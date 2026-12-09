@@ -7,7 +7,6 @@ import {
 import { CheckCircle } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { RESIDENCY_STATUS_OPTIONS } from "@/common/constants"
 import { seoMeta } from "@/common/seo"
 import { AuthLayout } from "@/components/Common/AuthLayout"
 import {
@@ -22,13 +21,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 
 /******************************************************************************
@@ -42,7 +34,6 @@ const formSchema = z
       .min(1, { message: "Email is required" })
       .email({ message: "Please enter a valid email address" }),
     full_name: z.string().min(1, { message: "Full name is required" }),
-    citizenship: z.string().optional(),
     password: z
       .string()
       .min(1, { message: "Password is required" })
@@ -126,7 +117,6 @@ function SignUp() {
     defaultValues: {
       email: "",
       full_name: "",
-      citizenship: "",
       password: "",
       confirm_password: "",
     },
@@ -198,34 +188,6 @@ function SignUp() {
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage className="text-xs" />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="citizenship"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Residency Status</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger data-testid="citizenship-select">
-                        <SelectValue placeholder="Select your status (optional)" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {RESIDENCY_STATUS_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormDescription className="text-xs">
-                    Helps us personalize your property journey
-                  </FormDescription>
                   <FormMessage className="text-xs" />
                 </FormItem>
               )}

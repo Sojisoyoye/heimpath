@@ -58,6 +58,74 @@ def test_register_creates_user(client: TestClient, db: Session) -> None:
     assert get_user_by_email(session=db, email=email) is not None
 
 
+def test_register_without_residency_status_stores_null(
+    client: TestClient, db: Session
+) -> None:
+    """Signup no longer asks for residency status; it must stay optional."""
+    email = random_email()
+    r = client.post(
+        f"{AUTH}/register",
+        json={"email": email, "password": _VALID_PASSWORD, "full_name": "No Status"},
+    )
+    assert r.status_code == 201
+    assert r.json()["citizenship"] is None
+    user = get_user_by_email(session=db, email=email)
+    assert user is not None
+    assert user.citizenship is None
+
+
+def test_register_with_residency_status_still_accepted(
+    client: TestClient, db: Session
+) -> None:
+    """Older clients that still send citizenship keep working."""
+    email = random_email()
+    r = client.post(
+        f"{AUTH}/register",
+        json={
+            "email": email,
+            "password": _VALID_PASSWORD,
+            "citizenship": "eu_citizen",
+        },
+    )
+    assert r.status_code == 201
+    assert r.json()["citizenship"] == "eu_citizen"
+    user = get_user_by_email(session=db, email=email)
+    assert user is not None
+    assert user.citizenship == "eu_citizen"
+
+
+def test_user_without_residency_status_can_read_and_update_profile(
+    client: TestClient, db: Session
+) -> None:
+    """Profile endpoints must handle a null residency status."""
+    email = random_email()
+    client.post(f"{AUTH}/register", json={"email": email, "password": _VALID_PASSWORD})
+    user = get_user_by_email(session=db, email=email)
+    assert user is not None
+    user.email_verified = True
+    db.add(user)
+    db.commit()
+
+    login = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": _VALID_PASSWORD},
+    )
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    me = client.get(f"{settings.API_V1_STR}/users/me", headers=headers)
+    assert me.status_code == 200
+    assert me.json()["citizenship"] is None
+
+    updated = client.patch(
+        f"{settings.API_V1_STR}/users/me",
+        headers=headers,
+        json={"citizenship": "non_resident"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["citizenship"] == "non_resident"
+
+
 def test_register_duplicate_email_returns_400(client: TestClient) -> None:
     email = random_email()
     client.post(f"{AUTH}/register", json={"email": email, "password": _VALID_PASSWORD})
