@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from app.tasks.scheduled_tasks import (
     cleanup_stuck_documents_task,
     generate_recurring_transactions_task,
+    purge_expired_documents_task,
 )
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -180,3 +181,64 @@ class TestCleanupStuckDocumentsTask:
             cleanup_stuck_documents_task.apply()
 
         mock_record.assert_called_once_with("stuck_document_cleanup")
+
+
+# ── purge_expired_documents_task ──────────────────────────────────────────────
+
+
+class TestPurgeExpiredDocumentsTask:
+    def test_calls_purge_expired_documents(self) -> None:
+        """Task delegates to purge_expired_documents and returns the count."""
+        mock_session = AsyncMock()
+
+        @asynccontextmanager
+        async def _factory():
+            yield mock_session
+
+        with (
+            patch("app.tasks.scheduled_tasks.async_engine") as mock_engine,
+            patch(
+                "app.tasks.scheduled_tasks.AsyncSessionLocal",
+                return_value=_factory(),
+            ),
+            patch(
+                "app.tasks.scheduled_tasks.purge_expired_documents",
+                new_callable=AsyncMock,
+                return_value=4,
+            ) as mock_purge,
+            patch("app.tasks.scheduled_tasks.record_job_run") as mock_record,
+        ):
+            mock_engine.dispose = AsyncMock()
+            result = purge_expired_documents_task.apply()
+
+        mock_purge.assert_awaited_once_with(mock_session)
+        assert result.get() == 4
+        mock_record.assert_called_once_with("document_retention_purge")
+
+    def test_captures_exception_and_always_records_job(self) -> None:
+        """Failures go to Sentry and the heartbeat is still recorded."""
+
+        @asynccontextmanager
+        async def _failing_factory():
+            raise RuntimeError("session error")
+            yield  # unreachable — makes this a valid async generator
+
+        with (
+            patch(
+                "app.tasks.scheduled_tasks.AsyncSessionLocal",
+                return_value=_failing_factory(),
+            ),
+            patch("app.tasks.scheduled_tasks.record_job_run") as mock_record,
+            patch("app.tasks.scheduled_tasks.sentry_sdk") as mock_sentry,
+        ):
+            result = purge_expired_documents_task.apply()
+
+        assert result.get() == 0
+        mock_sentry.capture_exception.assert_called_once()
+        mock_record.assert_called_once_with("document_retention_purge")
+
+    def test_scheduled_daily_in_celery_beat(self) -> None:
+        from app.worker import celery_app
+
+        entry = celery_app.conf.beat_schedule["purge-expired-documents"]
+        assert entry["task"] == "app.tasks.scheduled_tasks.purge_expired_documents"

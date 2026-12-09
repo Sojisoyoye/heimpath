@@ -27,6 +27,7 @@ class TestSchedulerHealth:
         body = response.json()
         assert "recurring_generation" in body
         assert "stuck_document_cleanup" in body
+        assert "document_retention_purge" in body
 
     def test_ok_status_for_recent_jobs(
         self, client: TestClient, superuser_token_headers: dict
@@ -126,6 +127,28 @@ class TestTriggerJob:
         body = response.json()
         assert body["job"] == "stuck_document_cleanup"
         assert body["count"] == "3"
+
+    def test_trigger_document_retention_purge_returns_202(
+        self, client: TestClient, superuser_token_headers: dict
+    ) -> None:
+        """Triggering document_retention_purge returns 202 with count."""
+        with (
+            patch(
+                "app.api.routes.admin.purge_expired_documents",
+                new_callable=AsyncMock,
+                return_value=7,
+            ),
+            patch("app.api.routes.admin.record_job_run"),
+        ):
+            response = client.post(
+                f"{settings.API_V1_STR}/admin/jobs/document_retention_purge/trigger",
+                headers=superuser_token_headers,
+            )
+
+        assert response.status_code == 202
+        body = response.json()
+        assert body["job"] == "document_retention_purge"
+        assert body["count"] == "7"
 
     def test_trigger_unknown_job_returns_404(
         self, client: TestClient, superuser_token_headers: dict

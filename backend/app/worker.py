@@ -35,5 +35,9 @@ celery_app.conf.update(
             "task": "app.tasks.scheduled_tasks.cleanup_stuck_documents",
             "schedule": crontab(minute="*/30"),  # every 30 minutes
         },
+        "purge-expired-documents": {
+            "task": "app.tasks.scheduled_tasks.purge_expired_documents",
+            "schedule": crontab(hour=3, minute=15),  # daily 03:15 UTC (GDPR retention)
+        },
     },
 )
