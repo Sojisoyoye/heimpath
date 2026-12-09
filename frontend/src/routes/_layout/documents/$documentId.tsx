@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -146,6 +147,11 @@ function DocumentDetailPage() {
             <span className="text-sm text-muted-foreground">
               {doc.pageCount} {doc.pageCount === 1 ? "page" : "pages"}
             </span>
+            {doc.expiresAt && (
+              <span className="text-sm text-muted-foreground">
+                · {formatAutoDeleteLabel(doc.expiresAt)}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">

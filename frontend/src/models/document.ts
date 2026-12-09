@@ -27,6 +27,8 @@ export interface DocumentSummary {
   shareId: string | null
   journeyStepId: string | null
   createdAt: string
+  /** When the document is automatically deleted (GDPR retention). */
+  expiresAt: string
 }
 
 export interface TranslatedPage {
@@ -229,6 +231,8 @@ export interface DocumentDetail {
   shareId: string | null
   journeyStepId: string | null
   createdAt: string
+  /** When the document is automatically deleted (GDPR retention). */
+  expiresAt: string
   translation: DocumentTranslation | null
 }
 

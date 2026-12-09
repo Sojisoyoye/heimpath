@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react"
 
+import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -176,6 +177,11 @@ function DocumentCard(props: IProps) {
               minute: "2-digit",
             })}
           </p>
+          {doc.expiresAt && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {formatAutoDeleteLabel(doc.expiresAt)}
+            </p>
+          )}
         </CardContent>
       </Card>
     </Link>
