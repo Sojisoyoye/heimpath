@@ -12,6 +12,7 @@ import type {
   PropertyGoalsUpdate,
   StepStatus,
 } from "@/models/journey"
+import { isQuickPlanJourney } from "@/models/journey"
 import { queryKeys } from "@/query/queryKeys"
 import { JourneyService } from "@/services/JourneyService"
 
@@ -117,8 +118,14 @@ export function useUpdateTask(journeyId: string) {
                 : task,
             )
 
-            // Compute new step status from task completion
-            const allDone = updatedTasks.every((t) => t.is_completed)
+            // Compute new step status from task completion. Quick-plan (v3)
+            // steps are done once their required tasks are checked.
+            const requiredTasks = updatedTasks.filter((t) => t.is_required)
+            const gatingTasks =
+              isQuickPlanJourney(journey) && requiredTasks.length > 0
+                ? requiredTasks
+                : updatedTasks
+            const allDone = gatingTasks.every((t) => t.is_completed)
             const anyDone = updatedTasks.some((t) => t.is_completed)
 
             let newStatus: StepStatus = step.status

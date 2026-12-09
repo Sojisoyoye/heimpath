@@ -1,6 +1,7 @@
 /**
  * Journey Detail Component
- * Full journey view with phase-first navigation and all steps
+ * Full journey view with phase-first navigation and all steps.
+ * Quick-plan (v3) journeys render the focused JourneyPlan instead.
  */
 
 import { Link, useNavigate } from "@tanstack/react-router"
@@ -33,13 +34,15 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useCreatePropertyFromJourney } from "@/hooks/mutations"
 import { usePortfolioProperties } from "@/hooks/queries"
 import useCustomToast from "@/hooks/useCustomToast"
-import type {
-  JourneyPhase,
-  JourneyProgress,
-  JourneyPublic,
+import {
+  isQuickPlanJourney,
+  type JourneyPhase,
+  type JourneyProgress,
+  type JourneyPublic,
 } from "@/models/journey"
 import { JourneyCompletionCta } from "./JourneyCompletionCta"
 import { JourneyProvider } from "./JourneyContext"
+import { JourneyPlan } from "./JourneyPlan"
 import { NextStepWidget } from "./NextStepWidget"
 import { ProgressBar } from "./ProgressBar"
 import { StepTabView } from "./StepTabView"
@@ -333,6 +336,16 @@ function JourneyDetail(props: IProps) {
 
   if (isLoading || !journey) {
     return <JourneyDetailSkeleton />
+  }
+
+  if (isQuickPlanJourney(journey)) {
+    return (
+      <JourneyPlan
+        journey={journey}
+        onTaskToggle={onTaskToggle}
+        onDelete={onDelete}
+      />
+    )
   }
 
   const stateName =

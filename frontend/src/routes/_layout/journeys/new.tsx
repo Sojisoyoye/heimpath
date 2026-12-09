@@ -1,6 +1,6 @@
 /**
  * New Journey Page
- * Multi-step wizard for creating a personalized property buying journey
+ * Quick start for a buying plan (rental wizard when that flag is on)
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router"
@@ -38,10 +38,9 @@ function NewJourneyPage() {
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold">Start Your Property Journey</h1>
+        <h1 className="text-2xl font-bold">Create your buying plan</h1>
         <p className="text-muted-foreground">
-          Answer a few questions to get your personalised path from renter to
-          property owner
+          Answer up to 3 questions. Your step-by-step plan appears next.
         </p>
       </div>
 

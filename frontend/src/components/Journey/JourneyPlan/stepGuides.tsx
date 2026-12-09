@@ -1,0 +1,119 @@
+/**
+ * Quick-plan step guides
+ * Per content_key: the one primary CTA and the "Learn more" content, which
+ * reuses the detailed guides written for the phased (v2) journey.
+ */
+
+import type { ReactNode } from "react"
+import type { JourneyPublic, JourneyStep } from "@/models/journey"
+import { BuyingCostsGuide } from "../StepContent/BuyingCostsGuide"
+import { DueDiligenceAndOffer } from "../StepContent/DueDiligenceAndOffer"
+import { FindAndEvaluateGuide } from "../StepContent/FindAndEvaluateGuide"
+import { LoanCommitmentGuide } from "../StepContent/LoanCommitmentGuide"
+import { NotaryAndContract } from "../StepContent/NotaryAndContract"
+import { NotarySigningGuide } from "../StepContent/NotarySigningGuide"
+import { OwnershipTransferGuide } from "../StepContent/OwnershipTransferGuide"
+import { PaymentAndTransferTaxGuide } from "../StepContent/PaymentAndTransferTaxGuide"
+import { ProofOfFundsGuide } from "../StepContent/ProofOfFundsGuide"
+import { RegistrationAndInsurance } from "../StepContent/RegistrationAndInsurance"
+import { SecureFinancing } from "../StepContent/SecureFinancing"
+
+/******************************************************************************
+                              Types
+******************************************************************************/
+
+interface IPlanCta {
+  label: string
+  to: string
+  search?: Record<string, string>
+}
+
+interface IGuideProps {
+  journey: JourneyPublic
+  step: JourneyStep
+}
+
+interface IStepGuide {
+  cta?: (journey: JourneyPublic) => IPlanCta
+  learnMore: (props: IGuideProps) => ReactNode
+}
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** "flat" for apartments, "property" for other types (matches the backend). */
+function propertyNoun(journey: JourneyPublic): string {
+  return !journey.property_type || journey.property_type === "apartment"
+    ? "flat"
+    : "property"
+}
+
+function isMortgage(journey: JourneyPublic): boolean {
+  return journey.financing_type !== "cash"
+}
+
+/******************************************************************************
+                              Constants
+******************************************************************************/
+
+const STEP_GUIDES: Record<string, IStepGuide> = {
+  total_cost: {
+    cta: () => ({
+      label: "Calculate my total cost",
+      to: "/calculators",
+      search: { tab: "costs" },
+    }),
+    learnMore: ({ step }) => <BuyingCostsGuide step={step} />,
+  },
+  financing_ready: {
+    cta: () => ({
+      label: "Check what I can borrow",
+      to: "/calculators",
+      search: { tab: "eligibility" },
+    }),
+    learnMore: ({ step }) => <SecureFinancing step={step} />,
+  },
+  funds_ready: {
+    learnMore: ({ step }) => <ProofOfFundsGuide step={step} />,
+  },
+  find_and_evaluate: {
+    cta: (journey) => ({
+      label: `Evaluate a ${propertyNoun(journey)}`,
+      to: "/evaluate",
+    }),
+    learnMore: ({ journey, step }) => (
+      <FindAndEvaluateGuide journeyId={journey.id} stepId={step.id} />
+    ),
+  },
+  paperwork_and_offer: {
+    learnMore: ({ step }) => <DueDiligenceAndOffer step={step} />,
+  },
+  notary_contract: {
+    learnMore: ({ journey, step }) => (
+      <>
+        <NotaryAndContract step={step} />
+        {isMortgage(journey) && <LoanCommitmentGuide step={step} />}
+        <NotarySigningGuide step={step} />
+      </>
+    ),
+  },
+  payment_transfer: {
+    learnMore: ({ step }) => <PaymentAndTransferTaxGuide step={step} />,
+  },
+  keys_registration: {
+    learnMore: ({ step }) => (
+      <>
+        <OwnershipTransferGuide step={step} />
+        <RegistrationAndInsurance step={step} />
+      </>
+    ),
+  },
+}
+
+/******************************************************************************
+                              Export
+******************************************************************************/
+
+export { STEP_GUIDES }
+export type { IPlanCta, IStepGuide }

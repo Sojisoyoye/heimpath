@@ -89,7 +89,7 @@ test.describe("Mobile viewport QA (393×852)", () => {
     await page.waitForLoadState("networkidle")
 
     await expect(
-      page.getByRole("heading", { name: "Start Your Property Journey" }),
+      page.getByRole("heading", { name: "Create your buying plan" }),
     ).toBeVisible({ timeout: 10_000 })
 
     const offender = await firstOverflow(page)
