@@ -1276,9 +1276,10 @@ def test_saving_evaluation_completes_v3_evaluate_step(
     assert evaluate_task["is_completed"] is True
 
 
-def test_saving_evaluation_ignores_other_users_step(
+def test_saving_evaluation_rejects_other_users_step(
     client: TestClient, db: Session
 ) -> None:
+    """A journey_step_id from someone else's journey is a 404 and saves nothing."""
     owner_headers, _ = get_auth_headers(client, db)
     journey_id = create_journey(client, owner_headers)["id"]
     step = _detail(client, owner_headers, journey_id)["steps"][2]
@@ -1293,10 +1294,16 @@ def test_saving_evaluation_ignores_other_users_step(
             "inputs": _EVALUATION_INPUTS,
         },
     )
-    assert r.status_code == 201
+    assert r.status_code == 404
 
     step_now = _detail(client, owner_headers, journey_id)["steps"][2]
     assert step_now["status"] == "not_started"
+    saved = client.get(
+        f"{settings.API_V1_STR}/calculators/property-evaluations",
+        headers=other_headers,
+    )
+    assert saved.status_code == 200
+    assert saved.json()["count"] == 0
 
 
 def test_create_journey_rejects_unknown_state_code(

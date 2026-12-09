@@ -200,6 +200,7 @@ function QuickStartForm(props: Readonly<IProps>) {
   const budgetRef = useRef<HTMLInputElement>(null)
   const pendingCaretDigits = useRef<number | null>(null)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run after every budget reformat
   useLayoutEffect(() => {
     const el = budgetRef.current
     const digits = pendingCaretDigits.current
@@ -208,7 +209,7 @@ function QuickStartForm(props: Readonly<IProps>) {
     if (document.activeElement !== el) return
     const pos = caretAfterDigits(el.value, digits)
     el.setSelectionRange(pos, pos)
-  }, [])
+  }, [budget])
 
   const handleBudgetChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { value, selectionStart } = e.target

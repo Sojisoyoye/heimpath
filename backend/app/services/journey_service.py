@@ -944,7 +944,8 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
             # Notary and land registry together come to about 1.5-2%.
             "notary_fees": "1-1.5%",
             "land_registry": "0.5%",
-            # Buyer's share is capped at half, max 3.57% incl. VAT (§656c BGB).
+            # §656c BGB: the buyer pays at most the seller's share; usually up to
+            # 3.57% incl. VAT.
             "agent_commission": "up to 3.57% (if applicable)",
         },
     ),
@@ -1664,8 +1665,8 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         phase=JourneyPhase.BUYING,
         title="Review the contract and sign at the notary",
         description=(
-            "The sale becomes binding only when you sign at the notary, who "
-            "usually sends you the draft two weeks ahead to check."
+            "The notary often sends the draft about two weeks ahead; ask for "
+            "enough time to review it."
         ),
         estimated_duration_days=21,
         content_key="notary_contract",

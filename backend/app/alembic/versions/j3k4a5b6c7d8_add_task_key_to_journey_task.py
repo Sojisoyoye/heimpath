@@ -1,6 +1,6 @@
 """Add task_key to journey_task
 
-Revision ID: t9f0a1b2c3d4
+Revision ID: j3k4a5b6c7d8
 Revises: s8e9f0a1b2c3
 Create Date: 2026-12-09 12:00:00.000000
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic
-revision = "t9f0a1b2c3d4"
+revision = "j3k4a5b6c7d8"
 down_revision = "s8e9f0a1b2c3"
 branch_labels = None
 depends_on = None

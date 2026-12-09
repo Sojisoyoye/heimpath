@@ -176,6 +176,24 @@ def calculate_from_request(
 LEGACY_EVALUATION_TASK_TITLE = "Run evaluation calculator"
 
 
+def _ensure_step_owned(
+    session: Session,
+    user_id: uuid.UUID,
+    journey_step_id: uuid.UUID,
+) -> None:
+    """Raise 404 unless the journey step belongs to one of the user's journeys."""
+    statement = (
+        select(JourneyStep.id)
+        .join(Journey, JourneyStep.journey_id == Journey.id)
+        .where(JourneyStep.id == journey_step_id, Journey.user_id == user_id)
+    )
+    if session.exec(statement).first() is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Journey step not found",
+        )
+
+
 def _auto_complete_evaluation_task(
     session: Session,
     user_id: uuid.UUID,
@@ -227,7 +245,13 @@ def save_evaluation(
 
     Returns:
         Persisted PropertyEvaluation model.
+
+    Raises:
+        HTTPException: 404 if journey_step_id is not one of the user's steps.
     """
+    if data.journey_step_id:
+        _ensure_step_owned(session, user_id, data.journey_step_id)
+
     results = calculate_results(data.inputs)
 
     property_info = data.inputs.get("property_info", {})

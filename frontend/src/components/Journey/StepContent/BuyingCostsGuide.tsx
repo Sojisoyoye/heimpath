@@ -39,7 +39,7 @@ function BuyingCostsGuide(_props: Readonly<IProps>) {
             icon: Euro,
             label: "Maklerprovision (Agent Commission)",
             detail:
-              "If a buyer's agent is involved, commission is now legally split between buyer and seller (max 3.57% each incl. VAT since 2020).",
+              "Since 2020 the buyer pays at most the same share as the seller (§656c BGB); usually up to 3.57% incl. VAT.",
           },
         ]}
         tip="Budget about 6–12% of the purchase price for total Kaufnebenkosten (ancillary purchase costs, incl. agent commission if any) in addition to the property price."

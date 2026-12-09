@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 import type { ElementType } from "react"
 import { useEffect, useRef, useState } from "react"
+import { GERMAN_STATES } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
 import {
@@ -50,6 +51,8 @@ import { Card, CardContent } from "@/components/ui/card"
                               Route
 ******************************************************************************/
 
+const STATE_CODES = new Set<string>(GERMAN_STATES.map((s) => s.code))
+
 export const Route = createFileRoute("/_layout/calculators")({
   component: CalculatorsPage,
   validateSearch: (
@@ -57,7 +60,7 @@ export const Route = createFileRoute("/_layout/calculators")({
   ): { tab?: string; purchasePrice?: number; state?: string } => ({
     tab: (search.tab as string) || undefined,
     state:
-      typeof search.state === "string" && /^[A-Z]{2}$/.test(search.state)
+      typeof search.state === "string" && STATE_CODES.has(search.state)
         ? search.state
         : undefined,
     purchasePrice:

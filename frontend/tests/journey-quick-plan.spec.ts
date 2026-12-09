@@ -94,6 +94,47 @@ test.describe("quick-plan buying journey", () => {
     await expect(region.getByRole("link")).toHaveCount(0)
   })
 
+  test("Learn more has no in-app CTAs on any step", async ({ page }) => {
+    await createPlan(page)
+    const items = page
+      .getByRole("navigation", { name: "Your plan" })
+      .getByTestId("plan-step-item")
+    const count = await items.count()
+
+    for (let i = 0; i < count; i++) {
+      await items.nth(i).click()
+      const card = page.getByTestId("plan-step-card")
+      await card.getByRole("button", { name: "Learn more" }).click()
+      const region = card.getByTestId("plan-learn-more")
+      await expect(region).toBeVisible()
+      await expect(region.getByRole("button")).toHaveCount(0)
+      // Only external reference links (e.g. step 3 search portals) are allowed
+      const hrefs = await region
+        .getByRole("link")
+        .evaluateAll((links) => links.map((l) => l.getAttribute("href") ?? ""))
+      for (const href of hrefs) {
+        expect(href, `step ${i + 1} link ${href}`).toMatch(/^https?:\/\//)
+      }
+    }
+  })
+
+  test("budget keeps the caret when typing mid-number", async ({ page }) => {
+    await page.goto("/journeys/new")
+    const budget = page.locator("#quick-start-budget")
+    await budget.fill("350000")
+    await expect(budget).toHaveValue("350.000")
+
+    // Put the caret after "35" and type two digits
+    await budget.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 2))
+    await page.keyboard.type("12")
+
+    await expect(budget).toHaveValue("35.120.000")
+    // Caret sits right after the typed "12" (after "35.12")
+    expect(
+      await budget.evaluate((el: HTMLInputElement) => el.selectionStart),
+    ).toBe(5)
+  })
+
   test("state and budget personalise the total-cost step", async ({ page }) => {
     await page.goto("/journeys/new")
     await page.getByText("Buy to live in").click()
