@@ -99,7 +99,8 @@ def test_catalog_features_only_list_what_a_pass_unlocks(
     monkeypatch.setattr(settings, "FEATURE_CONTRACT_EXPLAINER_ENABLED", False)
     (p,) = client.get(f"{API}/passes").json()["data"]
     text = " ".join(p["features"]).lower()
-    assert "journey" not in text and "checklist" not in text
+    assert "personalised buying journey and checklists" in text  # gated (#312)
+    assert "glossary" not in text and "calculator" not in text  # free tools
     assert "contract" not in text
     assert "ai listing import" in text
 
@@ -792,3 +793,73 @@ def test_user_public_reports_lifetime_pass() -> None:
     assert public.subscription_tier == SubscriptionTier.PREMIUM
     assert public.pass_code == "buyer"
 
+
+# ── Journeys and viewings are pass features ─────────────────────────────────
+
+_GATED = [
+    ("get", "/journeys/"),
+    ("post", "/journeys/"),
+    ("get", "/viewings"),
+    ("post", "/viewings"),
+]
+
+
+@pytest.mark.parametrize(("method", "path"), _GATED)
+def test_journeys_and_viewings_need_the_pass(
+    client: TestClient, db: Session, method: str, path: str
+) -> None:
+    _, creds = _user(db)
+    r = client.request(
+        method.upper(),
+        f"{settings.API_V1_STR}{path}",
+        headers=_headers(client, creds),
+        json={} if method == "post" else None,
+    )
+    assert r.status_code == 402
+    assert r.json()["detail"]["code"] == "pass_required"
+
+
+def test_expired_pass_cannot_open_journeys(client: TestClient, db: Session) -> None:
+    user, creds = _user(db)
+    user.pass_code = "buyer"
+    user.pass_expires_at = NOW - timedelta(days=1)
+    db.add(user)
+    db.commit()
+    r = client.get(f"{settings.API_V1_STR}/journeys/", headers=_headers(client, creds))
+    assert r.status_code == 402
+
+
+@pytest.mark.parametrize("path", ["/journeys/", "/viewings"])
+def test_delete_stays_open_without_a_pass(
+    client: TestClient, db: Session, path: str
+) -> None:
+    """People without a pass can still remove their own data."""
+    _, creds = _user(db)
+    r = client.delete(
+        f"{settings.API_V1_STR}{path.rstrip('/')}/{uuid.uuid4()}",
+        headers=_headers(client, creds),
+    )
+    assert r.status_code == 404  # reached the route: not 402
+
+
+@pytest.mark.parametrize("who", ["pass", "legacy", "superuser"])
+def test_paid_users_reach_journeys(client: TestClient, db: Session, who: str) -> None:
+    user, creds = _user(db)
+    if who == "pass":
+        user.pass_code = "buyer"
+        user.pass_expires_at = NOW + timedelta(days=30)
+    elif who == "legacy":
+        user.subscription_tier = SubscriptionTier.PREMIUM
+    else:
+        user.is_superuser = True
+    db.add(user)
+    db.commit()
+    headers = _headers(client, creds)
+    assert (
+        client.get(f"{settings.API_V1_STR}/journeys/", headers=headers).status_code
+        == 200
+    )
+    assert (
+        client.get(f"{settings.API_V1_STR}/viewings", headers=headers).status_code
+        == 200
+    )

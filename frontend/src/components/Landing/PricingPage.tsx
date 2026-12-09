@@ -42,8 +42,8 @@ function buildFaq(lifetime: boolean, duration: string, price: string) {
           a: "We remind you two weeks before. After it ends, your saved evaluations stay in your account; you need the pass again to open and edit them. Buy again any time and the new period starts when your current one ends, so you lose no days.",
         },
     {
-      q: "Can I get a refund?",
-      a: "Yes. You can withdraw within 14 days of purchase and we refund the full price. Write to us from the email address on your account; our terms include a withdrawal form.",
+      q: "Can I withdraw after buying?",
+      a: "The pass starts as soon as you pay. Before checkout you confirm that you want this and that your 14-day right of withdrawal ends once performance has fully begun. Our terms explain the details and include a withdrawal form.",
     },
     {
       q: "Do I need to be in Germany to use HeimPath?",
@@ -83,8 +83,9 @@ function PricingPage() {
                 Pay once. Use it for your whole purchase.
               </h1>
               <p className="mt-6 text-lg text-muted-foreground">
-                Evaluate every listing you look at, save the ones you compare
-                and import listings with AI. One pass, {duration}.
+                Evaluate every listing you look at, save the ones you compare,
+                import listings with AI and follow a buying journey made for
+                you. One pass, {duration}.
               </p>
             </div>
           </AnimateIn>

@@ -7,6 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 import { DeleteJourneyDialog, JourneyList } from "@/components/Journey"
+import { PassGate } from "@/components/Pricing"
 import { Button } from "@/components/ui/button"
 import { useDeleteJourney } from "@/hooks/mutations/useJourneyMutations"
 import { useJourneys } from "@/hooks/queries"
@@ -17,7 +18,7 @@ import useCustomToast from "@/hooks/useCustomToast"
 ******************************************************************************/
 
 export const Route = createFileRoute("/_layout/journeys/")({
-  component: JourneysPage,
+  component: GatedJourneysPage,
   head: () => ({
     meta: [{ title: "My Journeys - HeimPath" }],
   }),
@@ -87,6 +88,18 @@ function JourneysPage() {
         isPending={deleteJourney.isPending}
       />
     </div>
+  )
+}
+
+/** JourneysPage behind the pass paywall (#312). */
+function GatedJourneysPage() {
+  return (
+    <PassGate
+      title="Your buying journey comes with the HeimPath Pass"
+      description="Get personalised steps, checklists and deadlines for your purchase, from first viewing to the keys."
+    >
+      <JourneysPage />
+    </PassGate>
   )
 }
 

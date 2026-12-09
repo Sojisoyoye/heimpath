@@ -22,6 +22,7 @@ const PASS_FALLBACK: PassResponse = {
     "Evaluate any listing in the app: cashflow, red flags, exposé email",
     "Save every evaluation you make",
     "AI listing import from pasted text or an exposé PDF",
+    "Personalised buying journey and checklists",
     "12 months of access, pay once",
   ],
   available: false,

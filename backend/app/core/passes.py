@@ -68,6 +68,7 @@ class PassDefinition:
             "Evaluate any listing in the app: cashflow, red flags, exposé email",
             "Save every evaluation you make",
             "AI listing import from pasted text or an exposé PDF",
+            "Personalised buying journey and checklists",
         ]
         if settings.FEATURE_CONTRACT_EXPLAINER_ENABLED:
             features.append("Full contract explainer: every clause")

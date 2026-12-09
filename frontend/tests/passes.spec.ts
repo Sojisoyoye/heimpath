@@ -59,5 +59,39 @@ test.describe("pass paywall", () => {
     await expect(page.getByTestId("plan-status")).toContainText(
       "No active pass",
     )
+
+    for (const path of ["/journeys", "/journeys/new", "/viewing-checklist"]) {
+      await page.goto(path)
+      await expect(page.getByTestId("pass-paywall")).toBeVisible()
+    }
+  })
+})
+
+test.describe("pass checkout button", () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test("needs the immediate-start consent and says it is a purchase", async ({
+    page,
+  }) => {
+    // CI has no Stripe price: pretend the pass is on sale.
+    await page.route("**/api/v1/subscriptions/passes", async (route) => {
+      const response = await route.fetch()
+      const body = await response.json()
+      body.data[0].available = true
+      await route.fulfill({ response, json: body })
+    })
+    const email = randomEmail()
+    const password = randomPassword()
+    await createUser({ email, password })
+    await logInUser(page, email, password)
+
+    await page.goto("/settings?tab=plan")
+    const buy = page.getByTestId("buy-pass-buyer")
+    await expect(buy).toHaveText("Buy now – €89 for 12 months")
+    await expect(buy).toBeDisabled()
+    const consent = page.getByTestId("pass-immediate-start-consent")
+    await expect(consent).not.toBeChecked()
+    await consent.click()
+    await expect(buy).toBeEnabled()
   })
 })

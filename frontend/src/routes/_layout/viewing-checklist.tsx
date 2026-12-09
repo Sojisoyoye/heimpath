@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { PassGate } from "@/components/Pricing"
 import { CreateViewingDialog } from "@/components/ViewingChecklist/CreateViewingDialog"
 import { DEFAULT_CHECKLIST } from "@/components/ViewingChecklist/checklistTemplate"
 import { ViewingDetail } from "@/components/ViewingChecklist/ViewingDetail"
@@ -18,7 +19,7 @@ import type { PropertyViewingUpdate } from "@/models/viewing"
 ******************************************************************************/
 
 export const Route = createFileRoute("/_layout/viewing-checklist")({
-  component: ViewingChecklistPage,
+  component: GatedViewingChecklistPage,
   validateSearch: (search: Record<string, unknown>) => ({
     viewingId:
       typeof search.viewingId === "string" ? search.viewingId : undefined,
@@ -162,5 +163,17 @@ function ViewingChecklistPage() {
         onCreate={handleCreate}
       />
     </>
+  )
+}
+
+/** ViewingChecklistPage behind the pass paywall (#312). */
+function GatedViewingChecklistPage() {
+  return (
+    <PassGate
+      title="The viewing checklist comes with the HeimPath Pass"
+      description="Check every property you visit with the same list and keep your notes in one place."
+    >
+      <ViewingChecklistPage />
+    </PassGate>
   )
 }
