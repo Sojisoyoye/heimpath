@@ -1,0 +1,162 @@
+[
+  {
+    "code": "BW",
+    "slug": "baden-wuerttemberg",
+    "name": "Baden-Württemberg",
+    "nameEn": "Baden-Württemberg",
+    "capital": "Stuttgart",
+    "rate": 5.0,
+    "since": "2011-11-05",
+    "previousRate": 3.5
+  },
+  {
+    "code": "BY",
+    "slug": "bayern",
+    "name": "Bayern",
+    "nameEn": "Bavaria",
+    "capital": "Munich",
+    "rate": 3.5,
+    "since": null,
+    "previousRate": null
+  },
+  {
+    "code": "BE",
+    "slug": "berlin",
+    "name": "Berlin",
+    "nameEn": "Berlin",
+    "capital": "Berlin",
+    "rate": 6.0,
+    "since": "2014-01-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "BB",
+    "slug": "brandenburg",
+    "name": "Brandenburg",
+    "nameEn": "Brandenburg",
+    "capital": "Potsdam",
+    "rate": 6.5,
+    "since": "2015-07-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "HB",
+    "slug": "bremen",
+    "name": "Bremen",
+    "nameEn": "Bremen",
+    "capital": "Bremen",
+    "rate": 5.5,
+    "since": "2025-07-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "HH",
+    "slug": "hamburg",
+    "name": "Hamburg",
+    "nameEn": "Hamburg",
+    "capital": "Hamburg",
+    "rate": 5.5,
+    "since": "2023-01-01",
+    "previousRate": 4.5
+  },
+  {
+    "code": "HE",
+    "slug": "hessen",
+    "name": "Hessen",
+    "nameEn": "Hesse",
+    "capital": "Wiesbaden",
+    "rate": 6.0,
+    "since": "2014-08-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "MV",
+    "slug": "mecklenburg-vorpommern",
+    "name": "Mecklenburg-Vorpommern",
+    "nameEn": "Mecklenburg-Western Pomerania",
+    "capital": "Schwerin",
+    "rate": 6.0,
+    "since": "2019-07-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "NI",
+    "slug": "niedersachsen",
+    "name": "Niedersachsen",
+    "nameEn": "Lower Saxony",
+    "capital": "Hanover",
+    "rate": 5.0,
+    "since": "2014-01-01",
+    "previousRate": 4.5
+  },
+  {
+    "code": "NW",
+    "slug": "nordrhein-westfalen",
+    "name": "Nordrhein-Westfalen",
+    "nameEn": "North Rhine-Westphalia",
+    "capital": "Düsseldorf",
+    "rate": 6.5,
+    "since": "2015-01-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "RP",
+    "slug": "rheinland-pfalz",
+    "name": "Rheinland-Pfalz",
+    "nameEn": "Rhineland-Palatinate",
+    "capital": "Mainz",
+    "rate": 5.0,
+    "since": "2012-03-01",
+    "previousRate": 3.5
+  },
+  {
+    "code": "SL",
+    "slug": "saarland",
+    "name": "Saarland",
+    "nameEn": "Saarland",
+    "capital": "Saarbrücken",
+    "rate": 6.5,
+    "since": "2015-01-01",
+    "previousRate": 5.5
+  },
+  {
+    "code": "SN",
+    "slug": "sachsen",
+    "name": "Sachsen",
+    "nameEn": "Saxony",
+    "capital": "Dresden",
+    "rate": 5.5,
+    "since": "2023-01-01",
+    "previousRate": 3.5
+  },
+  {
+    "code": "ST",
+    "slug": "sachsen-anhalt",
+    "name": "Sachsen-Anhalt",
+    "nameEn": "Saxony-Anhalt",
+    "capital": "Magdeburg",
+    "rate": 5.0,
+    "since": "2012-03-01",
+    "previousRate": 4.5
+  },
+  {
+    "code": "SH",
+    "slug": "schleswig-holstein",
+    "name": "Schleswig-Holstein",
+    "nameEn": "Schleswig-Holstein",
+    "capital": "Kiel",
+    "rate": 6.5,
+    "since": "2014-01-01",
+    "previousRate": 5.0
+  },
+  {
+    "code": "TH",
+    "slug": "thueringen",
+    "name": "Thüringen",
+    "nameEn": "Thuringia",
+    "capital": "Erfurt",
+    "rate": 5.0,
+    "since": "2024-01-01",
+    "previousRate": 6.5
+  }
+]

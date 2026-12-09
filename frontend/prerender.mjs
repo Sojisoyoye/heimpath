@@ -13,6 +13,14 @@ const { render } = await import("./dist/server/entry-server.js")
 
 const template = readFileSync(resolve(scriptDir, "dist/index.html"), "utf-8")
 
+// State transfer-tax pages share one slug list with the app and the sitemap.
+const TRANSFER_TAX_SLUGS = JSON.parse(
+  readFileSync(
+    resolve(scriptDir, "src/common/constants/transferTaxStates.json"),
+    "utf-8",
+  ),
+).map((s) => s.slug)
+
 const ROUTES = [
   "/",
   "/tools",
@@ -20,6 +28,8 @@ const ROUTES = [
   "/tools/property-cost-calculator",
   "/tools/rent-vs-buy-calculator",
   "/tools/roi-calculator",
+  "/tools/grunderwerbsteuer",
+  ...TRANSFER_TAX_SLUGS.map((slug) => `/tools/grunderwerbsteuer/${slug}`),
   "/imprint",
   "/privacy",
   "/terms",

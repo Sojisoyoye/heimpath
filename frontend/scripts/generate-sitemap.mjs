@@ -6,7 +6,7 @@
 // Safety: if the backend is unreachable or returns an error, this script
 // logs a warning and leaves the existing sitemap.xml untouched rather than
 // failing the build — SEO content freshness is not worth a broken deploy.
-import { writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -32,6 +32,14 @@ const TODAY = new Date().toISOString().slice(0, 10)
 
 // Static pages that exist today regardless of backend content. Kept in sync
 // with the previous hand-maintained sitemap.xml.
+// State transfer-tax pages share one slug list with the app and prerender.mjs.
+const TRANSFER_TAX_SLUGS = JSON.parse(
+  readFileSync(
+    resolve(scriptDir, "../src/common/constants/transferTaxStates.json"),
+    "utf-8",
+  ),
+).map((s) => s.slug)
+
 const STATIC_URLS = [
   { loc: "/", changefreq: "weekly", priority: "1.0" },
   { loc: "/pricing", changefreq: "monthly", priority: "0.9" },
@@ -53,6 +61,12 @@ const STATIC_URLS = [
     changefreq: "monthly",
     priority: "0.8",
   },
+  { loc: "/tools/grunderwerbsteuer", changefreq: "monthly", priority: "0.8" },
+  ...TRANSFER_TAX_SLUGS.map((slug) => ({
+    loc: `/tools/grunderwerbsteuer/${slug}`,
+    changefreq: "monthly",
+    priority: "0.7",
+  })),
   { loc: "/login", changefreq: "yearly", priority: "0.4" },
   { loc: "/signup", changefreq: "yearly", priority: "0.5" },
   { loc: "/terms", changefreq: "yearly", priority: "0.3" },

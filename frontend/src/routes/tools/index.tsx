@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { BarChart2, Calculator, Home, TrendingUp } from "lucide-react"
+import { BarChart2, Calculator, Home, Landmark, TrendingUp } from "lucide-react"
 
 import { toolsMeta } from "@/components/Tools/toolsMeta"
 import {
@@ -52,6 +52,13 @@ const TOOLS = [
       "Compare the net long-term cost of renting versus buying in Germany — including closing costs, equity, and investment opportunity cost.",
     href: "/tools/rent-vs-buy-calculator",
     icon: BarChart2,
+  },
+  {
+    title: "Transfer Tax by State",
+    description:
+      "Grunderwerbsteuer rates in all 16 German states, from 3.5% to 6.5%, with worked examples for each state.",
+    href: "/tools/grunderwerbsteuer",
+    icon: Landmark,
   },
 ] as const
 
