@@ -39,8 +39,11 @@ def test_short_text_rejected() -> None:
 
 def test_unconfigured_ai_raises_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(svc, "_get_anthropic_client", lambda: None)
-    with pytest.raises(svc.ListingImportUnavailableError):
+    with pytest.raises(svc.ListingImportUnavailableError) as exc:
         asyncio.run(svc.extract_listing(LISTING_TEXT))
+    # User-facing wording, no "not configured" developer jargon
+    assert str(exc.value) == svc.UNAVAILABLE_MESSAGE
+    assert "configured" not in str(exc.value)
 
 
 def test_extract_listing_uses_tool_output(monkeypatch: pytest.MonkeyPatch) -> None:
