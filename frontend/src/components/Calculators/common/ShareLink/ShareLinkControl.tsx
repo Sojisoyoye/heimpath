@@ -5,7 +5,7 @@
  */
 
 import { Share2 } from "lucide-react"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { SHARE_NOTICES } from "@/common/constants/shareNotices"
 import {
@@ -49,8 +49,11 @@ function ShareLinkControl(props: Readonly<IProps>) {
   const cachedShareId = useCachedShareId(kind, recordId)
   const [localShareId, setLocalShareId] = useState(props.shareId ?? null)
   const shareId = cachedShareId === undefined ? localShareId : cachedShareId
-  // Focus the new link only in the control that created it
-  const [justCreated, setJustCreated] = useState(false)
+  // Where focus goes after this control's own create / stop action, so it
+  // never drops to <body> when the element that had it disappears
+  const [focusTarget, setFocusTarget] = useState<"link" | "create" | null>(null)
+  const createButtonRef = useRef<HTMLButtonElement>(null)
+  const linkInputRef = useRef<HTMLInputElement>(null)
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const createShare = useCreateShareLink()
   const revokeShare = useRevokeShareLink()
@@ -61,7 +64,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
       {
         onSuccess: (newShareId) => {
           setLocalShareId(newShareId)
-          setJustCreated(true)
+          setFocusTarget("link")
           showSuccessToast("Share link created")
         },
         onError: handleError.bind(showErrorToast),
@@ -75,13 +78,27 @@ function ShareLinkControl(props: Readonly<IProps>) {
       {
         onSuccess: () => {
           setLocalShareId(null)
-          setJustCreated(false)
+          setFocusTarget("create")
           showSuccessToast("Sharing stopped. The old link no longer works.")
         },
         onError: handleError.bind(showErrorToast),
       },
     )
   }
+
+  // New link -> focus it; after "Stop sharing" -> focus the "Create share
+  // link" button that replaces it. Applied once, then cleared.
+  useEffect(() => {
+    const target =
+      focusTarget === "link" && shareId
+        ? linkInputRef.current
+        : focusTarget === "create" && !shareId
+          ? createButtonRef.current
+          : null
+    if (!target) return
+    target.focus()
+    setFocusTarget(null)
+  }, [focusTarget, shareId])
 
   return (
     <div className="space-y-2 rounded-lg border p-3">
@@ -94,10 +111,11 @@ function ShareLinkControl(props: Readonly<IProps>) {
           noticeId={noticeId}
           onStop={handleStop}
           isStopping={revokeShare.isPending}
-          focusOnMount={justCreated}
+          inputRef={linkInputRef}
         />
       ) : (
         <Button
+          ref={createButtonRef}
           variant="outline"
           size="sm"
           onClick={handleCreate}

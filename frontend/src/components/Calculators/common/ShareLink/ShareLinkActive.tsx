@@ -4,7 +4,7 @@
  */
 
 import { Copy } from "lucide-react"
-import { useEffect, useRef } from "react"
+import type { Ref } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -21,8 +21,8 @@ interface IProps {
   noticeId: string
   onStop: () => void
   isStopping: boolean
-  /** Move focus to the link, e.g. right after it was created. */
-  focusOnMount?: boolean
+  /** Lets the parent focus the link, e.g. right after creating it. */
+  inputRef?: Ref<HTMLInputElement>
 }
 
 /******************************************************************************
@@ -31,13 +31,8 @@ interface IProps {
 
 /** Default component. Share URL with copy and revoke buttons. */
 function ShareLinkActive(props: Readonly<IProps>) {
-  const { url, noticeId, onStop, isStopping, focusOnMount } = props
+  const { url, noticeId, onStop, isStopping, inputRef } = props
   const { showSuccessToast, showErrorToast } = useCustomToast()
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (focusOnMount) inputRef.current?.focus()
-  }, [focusOnMount])
 
   const handleCopy = async () => {
     try {

@@ -172,9 +172,10 @@ test.describe("creating, opening and revoking a share link", () => {
     await listItem.getByRole("button", { name: "Yes, stop sharing" }).click()
     // Neither control keeps showing the dead link
     await expect(linkInputs).toHaveCount(0)
+    // Focus moves to the button that replaces the link
     await expect(
       listItem.getByRole("button", { name: "Create share link" }),
-    ).toBeVisible()
+    ).toBeFocused()
 
     await asVisitor(browser, async (visitor) => {
       await visitor.goto(shareUrl)
@@ -281,7 +282,7 @@ test.describe("property evaluation share", () => {
       await item.getByRole("button", { name: "Yes, stop sharing" }).click()
       await expect(
         item.getByRole("button", { name: "Create share link" }),
-      ).toBeVisible()
+      ).toBeFocused()
       await asVisitor(browser, async (visitor) => {
         await visitor.goto(shareUrl)
         await expect(
