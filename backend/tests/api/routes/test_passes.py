@@ -31,7 +31,9 @@ from app.services.payment_service import (
 from tests.utils.utils import random_email, random_lower_string
 
 API = f"{settings.API_V1_STR}/subscriptions"
-FRONTEND = settings.FRONTEND_HOST.rstrip("/")
+# Pinned so checkout's same-origin check doesn't depend on the CI .env
+# (CircleCI may leave FRONTEND_HOST empty).
+FRONTEND = "http://localhost:5173"
 NOW = datetime.now(timezone.utc)
 CONSENT_AT = datetime(2026, 12, 1, 10, 30, tzinfo=timezone.utc)
 
@@ -41,6 +43,11 @@ def pass_prices(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "STRIPE_PASS_PRICE_ID", "price_pass")
     monkeypatch.setattr(settings, "PASS_DURATION_MONTHS", 12)
     monkeypatch.delenv("PASS_DURATION_MONTHS", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def frontend_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "FRONTEND_HOST", FRONTEND)
 
 
 @pytest.fixture(autouse=True)
