@@ -8,11 +8,27 @@
 
 import { expect, type Page, test } from "@playwright/test"
 
-async function createPlan(page: Page) {
+/**
+ * Opens the buying quick start. With the rental journey flag on, the page
+ * first asks buy vs rent; choosing "Buy Property" leads to the same form.
+ */
+async function openQuickStart(page: Page) {
   await page.goto("/journeys/new")
+  const heading = page.getByRole("heading", {
+    name: /^(Create your buying plan|Start your journey)$/,
+  })
+  await expect(heading).toBeVisible({ timeout: 10_000 })
+  if ((await heading.textContent())?.trim() === "Start your journey") {
+    await page.getByRole("button", { name: /Buy Property/ }).click()
+    await page.getByRole("button", { name: "Next" }).click()
+  }
   await expect(
-    page.getByRole("heading", { name: "Create your buying plan" }),
+    page.getByRole("button", { name: "Create my plan" }),
   ).toBeVisible()
+}
+
+async function createPlan(page: Page) {
+  await openQuickStart(page)
 
   // Interaction 1: the only required question
   await page.getByText("Buy to live in").click()
@@ -119,7 +135,7 @@ test.describe("quick-plan buying journey", () => {
   })
 
   test("budget keeps the caret when typing mid-number", async ({ page }) => {
-    await page.goto("/journeys/new")
+    await openQuickStart(page)
     const budget = page.locator("#quick-start-budget")
     await budget.fill("350000")
     await expect(budget).toHaveValue("350.000")
@@ -136,7 +152,7 @@ test.describe("quick-plan buying journey", () => {
   })
 
   test("state and budget personalise the total-cost step", async ({ page }) => {
-    await page.goto("/journeys/new")
+    await openQuickStart(page)
     await page.getByText("Buy to live in").click()
 
     await page.locator("#quick-start-state").click()
@@ -199,7 +215,7 @@ test.describe("quick-plan buying journey", () => {
   })
 
   test("purpose radios can be chosen with the keyboard", async ({ page }) => {
-    await page.goto("/journeys/new")
+    await openQuickStart(page)
     const submit = page.getByRole("button", { name: "Create my plan" })
     await expect(submit).toBeDisabled()
     await expect(page.getByText("Choose live in or rent out")).toBeVisible()
