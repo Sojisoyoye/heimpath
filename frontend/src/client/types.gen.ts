@@ -2372,9 +2372,9 @@ export type PropertyViewingUpdate = {
 /**
  * Answers from the onboarding questionnaire.
  *
- * The v3 quick start asks only three things: property use, location (state
- * and optional city) and an optional budget. Every other field is optional;
- * the service fills buying defaults (apartment, mortgage, flexible timeline).
+ * The v3 quick start asks property use, location (state code and optional
+ * city) and budget, plus optional property type and financing chips. Every
+ * other field is optional; the service defaults to apartment and mortgage.
  * Residency is no longer asked, so ``has_german_residency`` accepts null.
  */
 export type QuestionnaireAnswers = {

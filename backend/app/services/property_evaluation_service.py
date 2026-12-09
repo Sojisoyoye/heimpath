@@ -10,14 +10,16 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
+from sqlalchemy import or_
 from sqlmodel import Session, func, select
 
-from app.models.journey import JourneyTask
+from app.models.journey import Journey, JourneyStep, JourneyTask
 from app.models.property_evaluation import PropertyEvaluation
 from app.schemas.property_evaluation import (
     PropertyEvaluationCalculateRequest,
     PropertyEvaluationCreate,
 )
+from app.services import journey_service
 from app.services.property_evaluation_calculator import (
     EvaluationInputs,
     EvaluationResult,
@@ -171,20 +173,39 @@ def calculate_from_request(
 # ---------------------------------------------------------------------------
 
 
+LEGACY_EVALUATION_TASK_TITLE = "Run evaluation calculator"
+
+
 def _auto_complete_evaluation_task(
     session: Session,
+    user_id: uuid.UUID,
     journey_step_id: uuid.UUID,
 ) -> None:
-    """Find and mark the 'Run evaluation calculator' task as completed."""
-    statement = select(JourneyTask).where(
-        JourneyTask.step_id == journey_step_id,
-        JourneyTask.title == "Run evaluation calculator",
-        JourneyTask.is_completed == False,  # noqa: E712
+    """Complete the step's evaluation task, if the step belongs to the user.
+
+    v3 tasks carry task_key "run_evaluation"; v1/v2 tasks are matched by title.
+    The step and journey status are synced so a v3 step can complete.
+    """
+    statement = (
+        select(JourneyTask)
+        .join(JourneyStep, JourneyTask.step_id == JourneyStep.id)
+        .join(Journey, JourneyStep.journey_id == Journey.id)
+        .where(
+            JourneyTask.step_id == journey_step_id,
+            Journey.user_id == user_id,
+            or_(
+                JourneyTask.task_key == journey_service.EVALUATION_TASK_KEY,
+                JourneyTask.title == LEGACY_EVALUATION_TASK_TITLE,
+            ),
+            JourneyTask.is_completed == False,  # noqa: E712
+        )
     )
     task = session.exec(statement).first()
     if task:
         task.is_completed = True
         task.completed_at = datetime.now(timezone.utc)
+        session.add(task)
+        journey_service.sync_step_after_task_change(session, task.step, task)
 
 
 # ---------------------------------------------------------------------------
@@ -237,7 +258,7 @@ def save_evaluation(
     session.add(evaluation)
 
     if data.journey_step_id:
-        _auto_complete_evaluation_task(session, data.journey_step_id)
+        _auto_complete_evaluation_task(session, user_id, data.journey_step_id)
 
     session.commit()
     session.refresh(evaluation)

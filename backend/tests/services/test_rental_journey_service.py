@@ -26,7 +26,7 @@ def rental_answers() -> QuestionnaireAnswers:
     """Create questionnaire answers for a rental journey."""
     return QuestionnaireAnswers(
         journey_type=JourneyType.RENTAL,
-        property_location="Berlin",
+        property_location="BE",
         is_first_time_buyer=True,
         has_german_residency=False,
         budget_euros=1200,
@@ -39,7 +39,7 @@ def buying_answers() -> QuestionnaireAnswers:
     return QuestionnaireAnswers(
         journey_type=JourneyType.BUYING,
         property_type=PropertyType.APARTMENT,
-        property_location="Berlin",
+        property_location="BE",
         financing_type=FinancingType.MORTGAGE,
         is_first_time_buyer=True,
         has_german_residency=True,

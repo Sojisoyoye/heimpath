@@ -31,7 +31,7 @@ def create_journey(client: TestClient, headers: dict[str, str]) -> dict:
         "title": "Test Property Journey",
         "questionnaire": {
             "property_type": "apartment",
-            "property_location": "Berlin",
+            "property_location": "BE",
             "financing_type": "mortgage",
             "is_first_time_buyer": True,
             "has_german_residency": True,
@@ -54,7 +54,7 @@ def test_create_journey(client: TestClient, db: Session) -> None:
         "title": "My Berlin Apartment Journey",
         "questionnaire": {
             "property_type": "apartment",
-            "property_location": "Berlin",
+            "property_location": "BE",
             "financing_type": "mortgage",
             "is_first_time_buyer": True,
             "has_german_residency": True,
@@ -73,7 +73,7 @@ def test_create_journey(client: TestClient, db: Session) -> None:
     data = r.json()
     assert data["title"] == "My Berlin Apartment Journey"
     assert data["property_type"] == "apartment"
-    assert data["property_location"] == "Berlin"
+    assert data["property_location"] == "BE"
     assert data["financing_type"] == "mortgage"
     assert data["is_first_time_buyer"] is True
     assert data["budget_euros"] == 350000
@@ -88,7 +88,7 @@ def test_create_journey_unauthenticated(client: TestClient) -> None:
         "title": "Test Journey",
         "questionnaire": {
             "property_type": "apartment",
-            "property_location": "Berlin",
+            "property_location": "BE",
             "financing_type": "cash",
             "is_first_time_buyer": True,
             "has_german_residency": True,
@@ -795,10 +795,17 @@ def test_unknown_location_skips_insight_generation(
     client: TestClient, db: Session
 ) -> None:
     """When property_location is a city name (not a state code), no insights are set."""
+    from app.models.journey import Journey
+
     headers, _ = get_auth_headers(client, db)
-    # Use the default create_journey helper which sends "Berlin" (city, not state code)
     journey = create_journey(client, headers)
     journey_id = journey["id"]
+    # New input must be a state code; legacy journeys may still store a city name
+    legacy = db.get(Journey, uuid.UUID(journey_id))
+    assert legacy is not None
+    legacy.property_location = "Berlin"
+    db.add(legacy)
+    db.commit()
 
     client.patch(
         f"{settings.API_V1_STR}/journeys/{journey_id}/property-goals",
@@ -1082,7 +1089,7 @@ def test_create_journey_with_property_use_live_in_excludes_investor_steps(
         "title": "Live In Journey",
         "questionnaire": {
             "property_type": "apartment",
-            "property_location": "Berlin",
+            "property_location": "BE",
             "financing_type": "mortgage",
             "is_first_time_buyer": True,
             "has_german_residency": True,
@@ -1133,4 +1140,174 @@ def test_property_use_invalid_value_returns_422(
             "property_use": "invalid_value",
         },
     )
+    assert r.status_code == 422
+
+
+def _toggle_task(
+    client: TestClient,
+    headers: dict[str, str],
+    journey_id: str,
+    step_id: str,
+    task_id: str,
+    is_completed: bool,
+) -> None:
+    r = client.patch(
+        f"{settings.API_V1_STR}/journeys/{journey_id}/steps/{step_id}/tasks/{task_id}",
+        headers=headers,
+        json={"is_completed": is_completed},
+    )
+    assert r.status_code == 200
+
+
+def _detail(client: TestClient, headers: dict[str, str], journey_id: str) -> dict:
+    r = client.get(f"{settings.API_V1_STR}/journeys/{journey_id}", headers=headers)
+    assert r.status_code == 200
+    return r.json()
+
+
+def test_v3_financing_omitted_step_5_completes_on_required_tasks(
+    client: TestClient, db: Session
+) -> None:
+    """Without financing_type the plan defaults to mortgage; step 5 needs the
+    loan offer and the signature, not the optional draft review."""
+    headers, _ = get_auth_headers(client, db)
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={"questionnaire": {"property_use": "live_in"}},
+    )
+    journey_id = r.json()["id"]
+    step = next(
+        s
+        for s in _detail(client, headers, journey_id)["steps"]
+        if s["content_key"] == "notary_contract"
+    )
+    assert step["step_number"] == 5
+    required = [t for t in step["tasks"] if t["is_required"]]
+    assert [t["title"] for t in required] == [
+        "Get the binding loan offer before you sign",
+        "Sign the Kaufvertrag at the notary",
+    ]
+
+    _toggle_task(client, headers, journey_id, step["id"], required[0]["id"], True)
+    step_now = _detail(client, headers, journey_id)["steps"][4]
+    assert step_now["status"] == "in_progress"
+
+    _toggle_task(client, headers, journey_id, step["id"], required[1]["id"], True)
+    step_now = _detail(client, headers, journey_id)["steps"][4]
+    assert step_now["status"] == "completed"
+
+
+def test_v3_cash_buyer_can_finish_step_5_without_loan_offer(
+    client: TestClient, db: Session
+) -> None:
+    headers, _ = get_auth_headers(client, db)
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={"questionnaire": {"property_use": "live_in", "financing_type": "cash"}},
+    )
+    journey_id = r.json()["id"]
+    step = _detail(client, headers, journey_id)["steps"][4]
+    required = [t for t in step["tasks"] if t["is_required"]]
+    assert [t["title"] for t in required] == ["Sign the Kaufvertrag at the notary"]
+
+    _toggle_task(client, headers, journey_id, step["id"], required[0]["id"], True)
+
+    assert _detail(client, headers, journey_id)["steps"][4]["status"] == "completed"
+
+
+def test_v3_unchecking_optional_task_keeps_step_complete(
+    client: TestClient, db: Session
+) -> None:
+    headers, _ = get_auth_headers(client, db)
+    journey_id = create_journey(client, headers)["id"]
+    step = _detail(client, headers, journey_id)["steps"][0]
+    required = next(t for t in step["tasks"] if t["is_required"])
+    optional = next(t for t in step["tasks"] if not t["is_required"])
+
+    _toggle_task(client, headers, journey_id, step["id"], optional["id"], True)
+    _toggle_task(client, headers, journey_id, step["id"], required["id"], True)
+    assert _detail(client, headers, journey_id)["steps"][0]["status"] == "completed"
+
+    _toggle_task(client, headers, journey_id, step["id"], optional["id"], False)
+
+    assert _detail(client, headers, journey_id)["steps"][0]["status"] == "completed"
+
+
+_EVALUATION_INPUTS = {
+    "property_info": {"square_meters": 60.0, "purchase_price": 300_000.0},
+    "rent": {"rent_per_sqm": 12.0},
+    "operating_costs": {},
+    "financing": {"loan_percent": 80.0},
+}
+
+
+def test_saving_evaluation_completes_v3_evaluate_step(
+    client: TestClient, db: Session
+) -> None:
+    """Saving an evaluation for step 3 checks its keyed task and completes it."""
+    headers, _ = get_auth_headers(client, db)
+    journey_id = create_journey(client, headers)["id"]
+    step = next(
+        s
+        for s in _detail(client, headers, journey_id)["steps"]
+        if s["content_key"] == "find_and_evaluate"
+    )
+
+    r = client.post(
+        f"{settings.API_V1_STR}/calculators/property-evaluations",
+        headers=headers,
+        json={
+            "name": "Flat",
+            "journey_step_id": step["id"],
+            "inputs": _EVALUATION_INPUTS,
+        },
+    )
+    assert r.status_code == 201
+
+    step_now = next(
+        s
+        for s in _detail(client, headers, journey_id)["steps"]
+        if s["id"] == step["id"]
+    )
+    assert step_now["status"] == "completed"
+    evaluate_task = next(t for t in step_now["tasks"] if t["is_required"])
+    assert evaluate_task["is_completed"] is True
+
+
+def test_saving_evaluation_ignores_other_users_step(
+    client: TestClient, db: Session
+) -> None:
+    owner_headers, _ = get_auth_headers(client, db)
+    journey_id = create_journey(client, owner_headers)["id"]
+    step = _detail(client, owner_headers, journey_id)["steps"][2]
+
+    other_headers, _ = get_auth_headers(client, db)
+    r = client.post(
+        f"{settings.API_V1_STR}/calculators/property-evaluations",
+        headers=other_headers,
+        json={
+            "name": "Flat",
+            "journey_step_id": step["id"],
+            "inputs": _EVALUATION_INPUTS,
+        },
+    )
+    assert r.status_code == 201
+
+    step_now = _detail(client, owner_headers, journey_id)["steps"][2]
+    assert step_now["status"] == "not_started"
+
+
+def test_create_journey_rejects_unknown_state_code(
+    client: TestClient, db: Session
+) -> None:
+    headers, _ = get_auth_headers(client, db)
+
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={"questionnaire": {"property_location": "Atlantis"}},
+    )
+
     assert r.status_code == 422

@@ -5,7 +5,7 @@ guided property buying process.
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -941,9 +941,11 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
         ],
         estimated_costs={
             "grunderwerbsteuer": "3.5-6.5% (varies by state)",
-            "notary_fees": "1.5-2%",
+            # Notary and land registry together come to about 1.5-2%.
+            "notary_fees": "1-1.5%",
             "land_registry": "0.5%",
-            "agent_commission": "3-7% (if applicable)",
+            # Buyer's share is capped at half, max 3.57% incl. VAT (§656c BGB).
+            "agent_commission": "up to 3.57% (if applicable)",
         },
     ),
     # PREPARATION PHASE
@@ -1520,6 +1522,8 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
 # frontend ("Learn more"), keyed by content_key.
 CURRENT_BUYING_JOURNEY_VERSION = 3
 V3_MAX_TASKS_PER_STEP = 3
+# task_key of the task completed automatically when an evaluation is saved.
+EVALUATION_TASK_KEY = "run_evaluation"
 
 BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
     StepTemplate(
@@ -1545,7 +1549,7 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         related_laws=["GrEStG (Grunderwerbsteuergesetz)", "GNotKG"],
         estimated_costs={
             "grunderwerbsteuer": "3.5-6.5% (varies by state)",
-            "notary_fees": "1.5-2%",
+            "notary_fees": "1-1.5%",
             "land_registry": "0.5%",
             "agent_commission": "up to 3.57% (if applicable)",
         },
@@ -1606,8 +1610,8 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         phase=JourneyPhase.BUYING,
         title="Find and evaluate a flat",
         description=(
-            "An evaluation shows the monthly cost, the cash you need and the red "
-            "flags before you pay for surveys or lawyers."
+            "An evaluation shows the monthly cost, the cash you need and possible "
+            "red flags before you pay for surveys or lawyers."
         ),
         estimated_duration_days=30,
         content_key="find_and_evaluate",
@@ -1619,6 +1623,7 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
             {
                 "title": "Evaluate your favourite flat",
                 "is_required": True,
+                "task_key": EVALUATION_TASK_KEY,
             },
             {
                 "title": "Check the rent you can charge (Mietspiegel)",
@@ -1659,8 +1664,8 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         phase=JourneyPhase.BUYING,
         title="Review the contract and sign at the notary",
         description=(
-            "The sale becomes binding only when you sign at the notary, so ask for "
-            "the draft two weeks ahead to check it."
+            "The sale becomes binding only when you sign at the notary, who "
+            "usually sends you the draft two weeks ahead to check."
         ),
         estimated_duration_days=21,
         content_key="notary_contract",
@@ -1689,8 +1694,8 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         phase=JourneyPhase.CLOSING,
         title="Pay the tax and the purchase price",
         description=(
-            "Pay only when the notary asks you to; paying earlier puts your "
-            "money at risk."
+            "Pay the purchase price only after the notary's payment request "
+            "(Fälligkeitsmitteilung); paying earlier puts your money at risk."
         ),
         estimated_duration_days=30,
         content_key="payment_transfer",
@@ -2290,16 +2295,22 @@ def _personalize_total_cost(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Personalize the v3 "Know your total cost" step with budget and state.
 
-    Reuses the v2 cost estimate so both versions show the same figures.
+    Reuses the v2 cost arithmetic with the v3 fallback labels. A budget of 0
+    counts as no budget.
     """
-    _, estimated_costs = _personalize_buying_costs(_V2_BUYING_COSTS_TEMPLATE, answers)
+    budget = answers.budget_euros or None
+    answers = answers.model_copy(update={"budget_euros": budget})
+    cost_template = replace(
+        _V2_BUYING_COSTS_TEMPLATE, estimated_costs=template.estimated_costs
+    )
+    _, estimated_costs = _personalize_buying_costs(cost_template, answers)
     tasks = [dict(task) for task in template.tasks]
     state_entry = STATE_RATES.get(answers.property_location or "")
     total = estimated_costs.get("total_estimated")
-    if state_entry and total and answers.budget_euros is not None:
+    if state_entry and total and budget is not None:
         tasks[0]["description"] = (
-            f"About {total} on top of {_format_eur(answers.budget_euros)} "
-            f"in {state_entry[0]}."
+            f"About {total} on top of {_format_eur(budget)} in {state_entry[0]}, "
+            "incl. agent commission if any."
         )
     elif state_entry:
         tasks[0]["description"] = (
@@ -2487,6 +2498,7 @@ def generate_journey(
                 resource_url=task_data.get("resource_url"),
                 resource_type=task_data.get("resource_type"),
                 task_category=resolved_category,
+                task_key=task_data.get("task_key"),
             )
             session.add(task)
             task_order += 1
@@ -2777,8 +2789,17 @@ def _sync_step_status_from_tasks(
 
 def _completes_on_required_tasks(journey: Journey | None) -> bool:
     """True for journeys whose steps complete once required tasks are done (v3+)."""
-    version = getattr(journey, "journey_version", None)
-    return isinstance(version, int) and version >= 3
+    return journey is not None and (journey.journey_version or 1) >= 3
+
+
+def sync_step_after_task_change(
+    session: Session, step: JourneyStep, task: JourneyTask
+) -> None:
+    """Update the step and journey status after a task changed elsewhere.
+
+    Used when another feature completes a task (e.g. saving an evaluation).
+    """
+    _sync_step_status_from_tasks(session, step, task, step.journey)
 
 
 def _get_next_incomplete_step(

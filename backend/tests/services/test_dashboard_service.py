@@ -154,6 +154,8 @@ class TestGetJourneyOverview:
         mock_cost.return_value = 250_000.0
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.title = "Berlin Apartment"
         mock_journey.started_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -204,6 +206,8 @@ class TestGetJourneyOverview:
         mock_cost.return_value = None
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.title = "Completed Journey"
         mock_journey.started_at = datetime(2025, 6, 1, tzinfo=timezone.utc)
@@ -244,6 +248,8 @@ class TestGetJourneyOverview:
         mock_cost.return_value = None
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.title = "Test Journey"
         mock_journey.started_at = None
@@ -422,6 +428,7 @@ class TestBuildActivityTimeline:
     def test_merges_and_sorts_activities_by_timestamp(self, user_id: uuid.UUID) -> None:
         """Test that activities from different sources are merged and sorted."""
         mock_journey = MagicMock(spec=Journey)
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.title = "My Journey"
         mock_journey.started_at = datetime(2026, 2, 1, tzinfo=timezone.utc)

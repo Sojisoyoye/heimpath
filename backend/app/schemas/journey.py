@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.journey import (
     FinancingType,
@@ -106,13 +106,36 @@ class PropertyGoalsUpdate(BaseModel):
 # Budgets are stored in a 32-bit integer column.
 MAX_BUDGET_EUROS = 1_000_000_000
 
+# German state codes accepted as property_location (kept in sync with
+# calculator_service.STATE_RATES by tests).
+GERMAN_STATE_CODES = frozenset(
+    {
+        "BW",
+        "BY",
+        "BE",
+        "BB",
+        "HB",
+        "HH",
+        "HE",
+        "MV",
+        "NI",
+        "NW",
+        "RP",
+        "SL",
+        "SN",
+        "ST",
+        "SH",
+        "TH",
+    }
+)
+
 
 class QuestionnaireAnswers(BaseModel):
     """Answers from the onboarding questionnaire.
 
-    The v3 quick start asks only three things: property use, location (state
-    and optional city) and an optional budget. Every other field is optional;
-    the service fills buying defaults (apartment, mortgage, flexible timeline).
+    The v3 quick start asks property use, location (state code and optional
+    city) and budget, plus optional property type and financing chips. Every
+    other field is optional; the service defaults to apartment and mortgage.
     Residency is no longer asked, so ``has_german_residency`` accepts null.
     """
 
@@ -127,6 +150,23 @@ class QuestionnaireAnswers(BaseModel):
     budget_min_euros: int | None = Field(default=None, ge=0, le=MAX_BUDGET_EUROS)
     target_purchase_date: datetime | None = None
     property_use: Literal["live_in", "rent_out"] | None = None
+
+    @field_validator("property_location")
+    @classmethod
+    def _check_state_code(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        code = value.strip().upper()
+        if code not in GERMAN_STATE_CODES:
+            raise ValueError("property_location must be a German state code, e.g. BE")
+        return code
+
+    @field_validator("preferred_area")
+    @classmethod
+    def _strip_area(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
 
     @model_validator(mode="after")
     def _check_budget_range(self) -> "QuestionnaireAnswers":

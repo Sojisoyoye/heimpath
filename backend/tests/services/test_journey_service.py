@@ -44,7 +44,7 @@ def sample_answers() -> QuestionnaireAnswers:
     """Create sample questionnaire answers."""
     return QuestionnaireAnswers(
         property_type=PropertyType.APARTMENT,
-        property_location="Berlin",
+        property_location="BE",
         financing_type=FinancingType.MORTGAGE,
         is_first_time_buyer=True,
         has_german_residency=True,
@@ -58,7 +58,7 @@ def cash_buyer_answers() -> QuestionnaireAnswers:
     """Create questionnaire answers for cash buyer."""
     return QuestionnaireAnswers(
         property_type=PropertyType.HOUSE,
-        property_location="Munich",
+        property_location="BY",
         financing_type=FinancingType.CASH,
         is_first_time_buyer=False,
         has_german_residency=True,
@@ -71,7 +71,7 @@ def non_resident_answers() -> QuestionnaireAnswers:
     """Create questionnaire answers for non-German resident."""
     return QuestionnaireAnswers(
         property_type=PropertyType.APARTMENT,
-        property_location="Frankfurt",
+        property_location="HE",
         financing_type=FinancingType.MORTGAGE,
         is_first_time_buyer=True,
         has_german_residency=False,
@@ -226,7 +226,7 @@ class TestGenerateJourney:
         """Test that property_goals.budget_min_euros is pre-filled when provided."""
         answers = QuestionnaireAnswers(
             property_type=PropertyType.APARTMENT,
-            property_location="Berlin",
+            property_location="BE",
             financing_type=FinancingType.MORTGAGE,
             is_first_time_buyer=True,
             has_german_residency=True,
@@ -282,6 +282,7 @@ class TestGetJourney:
         """Test that journey is returned for valid ID."""
         mock_session = MagicMock()
         mock_journey = MagicMock(spec=Journey)
+        mock_journey.journey_version = 2
         mock_session.exec.return_value.first.return_value = mock_journey
 
         result = get_journey(
@@ -321,6 +322,8 @@ class TestUpdateStepStatus:
         mock_session.exec.return_value.first.return_value = mock_step
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
 
         _result = update_step_status(
@@ -342,6 +345,8 @@ class TestUpdateStepStatus:
         mock_session.exec.return_value.first.side_effect = [mock_step, None]
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
 
         update_step_status(
@@ -378,6 +383,8 @@ class TestGetProgress:
         step3.estimated_duration_days = 10
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 2
         mock_journey.current_phase = JourneyPhase.RESEARCH
@@ -405,6 +412,8 @@ class TestGetProgress:
         step2.estimated_duration_days = 7
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 1
         mock_journey.current_phase = JourneyPhase.RESEARCH
@@ -885,6 +894,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 1
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 1
         mock_journey.completed_at = None
@@ -918,6 +929,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 1
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 1
         mock_journey.completed_at = None
@@ -951,6 +964,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 2
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 3
         mock_journey.completed_at = None
@@ -987,6 +1002,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 1
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 1
 
@@ -1020,6 +1037,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 1
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 1
         mock_journey.completed_at = None
@@ -1051,6 +1070,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 3
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 3
         mock_journey.completed_at = None
@@ -1083,6 +1104,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 3
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 4
         mock_journey.completed_at = datetime.now(timezone.utc)
@@ -1115,6 +1138,8 @@ class TestUpdateTaskStatusSyncsStepStatus:
         mock_step.step_number = 1
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 1
         mock_journey.completed_at = None
@@ -1146,6 +1171,8 @@ class TestTaskCategoryGating:
         mock_step.step_number = step_number
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = step_number
         mock_journey.completed_at = None
@@ -1264,6 +1291,8 @@ class TestStep4StatusTransitions:
         mock_step.step_number = 4
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 4
         mock_journey.completed_at = None
@@ -1301,6 +1330,8 @@ class TestStep4StatusTransitions:
         mock_step.step_number = 4
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 4
         mock_journey.completed_at = None
@@ -1341,6 +1372,8 @@ class TestStep4StatusTransitions:
         mock_step.step_number = 4
 
         mock_journey = MagicMock(spec=Journey)
+
+        mock_journey.journey_version = 2
         mock_journey.id = uuid.uuid4()
         mock_journey.current_step_number = 4
         mock_journey.completed_at = None
@@ -1366,7 +1399,7 @@ class TestRentalInvestorSteps:
         """Create questionnaire answers for a rental investor."""
         return QuestionnaireAnswers(
             property_type=PropertyType.APARTMENT,
-            property_location="Berlin",
+            property_location="BE",
             financing_type=FinancingType.MORTGAGE,
             is_first_time_buyer=True,
             has_german_residency=True,
@@ -1379,7 +1412,7 @@ class TestRentalInvestorSteps:
         """Create questionnaire answers for a live-in buyer."""
         return QuestionnaireAnswers(
             property_type=PropertyType.APARTMENT,
-            property_location="Berlin",
+            property_location="BE",
             financing_type=FinancingType.MORTGAGE,
             is_first_time_buyer=True,
             has_german_residency=True,
@@ -1623,7 +1656,8 @@ class TestPersonalizeBuyingCosts:
         self, buying_costs_template: StepTemplate
     ) -> None:
         """Budget + unknown state → transfer tax uses original, notary/registry still personalized."""
-        answers = QuestionnaireAnswers(
+        # model_construct skips validation: legacy journeys may store city names
+        answers = QuestionnaireAnswers.model_construct(
             property_type=PropertyType.HOUSE,
             property_location="Frankfurt",  # Not a state code
             financing_type=FinancingType.MORTGAGE,
@@ -1693,7 +1727,7 @@ class TestOwnershipPhaseSteps:
         """Answers for a live-in apartment buyer (mortgage)."""
         return QuestionnaireAnswers(
             property_type=PropertyType.APARTMENT,
-            property_location="Berlin",
+            property_location="BE",
             financing_type=FinancingType.MORTGAGE,
             is_first_time_buyer=True,
             has_german_residency=True,
@@ -1706,7 +1740,7 @@ class TestOwnershipPhaseSteps:
         """Answers for a rent-out house buyer (mortgage)."""
         return QuestionnaireAnswers(
             property_type=PropertyType.HOUSE,
-            property_location="Berlin",
+            property_location="BE",
             financing_type=FinancingType.MORTGAGE,
             is_first_time_buyer=True,
             has_german_residency=True,
@@ -1719,7 +1753,7 @@ class TestOwnershipPhaseSteps:
         """Answers for a rent-out apartment buyer (cash)."""
         return QuestionnaireAnswers(
             property_type=PropertyType.APARTMENT,
-            property_location="Berlin",
+            property_location="BE",
             financing_type=FinancingType.CASH,
             is_first_time_buyer=False,
             has_german_residency=True,
@@ -2508,6 +2542,8 @@ class TestV3StepCompletion:
         step.step_number = 1
 
         journey = MagicMock(spec=Journey)
+
+        journey.journey_version = 2
         journey.journey_version = version
         journey.current_step_number = 1
         journey.completed_at = None
@@ -2564,3 +2600,68 @@ class TestV3StepCompletion:
         _sync_step_status_from_tasks(session, step, required, journey)
 
         assert step.status == StepStatus.IN_PROGRESS
+
+
+class TestQuestionnaireValidation:
+    def test_state_codes_match_cost_table(self) -> None:
+        from app.schemas.journey import GERMAN_STATE_CODES
+        from app.services.calculator_service import STATE_RATES
+
+        assert set(STATE_RATES) == GERMAN_STATE_CODES
+
+    def test_state_code_is_normalised(self) -> None:
+        assert QuestionnaireAnswers(property_location=" be ").property_location == "BE"
+
+    def test_blank_state_is_none(self) -> None:
+        assert QuestionnaireAnswers(property_location="").property_location is None
+
+    def test_city_name_rejected(self) -> None:
+        with pytest.raises(ValueError):
+            QuestionnaireAnswers(property_location="Munich")
+
+    def test_preferred_area_is_stripped(self) -> None:
+        assert (
+            QuestionnaireAnswers(preferred_area="  Altona ").preferred_area == "Altona"
+        )
+        assert QuestionnaireAnswers(preferred_area="   ").preferred_area is None
+
+
+class TestV3Copy:
+    def test_zero_budget_counts_as_no_budget(self) -> None:
+        _, tasks, steps = _generate_v3(
+            QuestionnaireAnswers(property_location="BY", budget_euros=0)
+        )
+
+        assert tasks["total_cost"][0].description == (
+            "Grunderwerbsteuer in Bayern is 3.5%."
+        )
+        assert "total_estimated" not in steps[0].estimated_costs
+
+    def test_cost_text_mentions_agent_commission(self) -> None:
+        _, tasks, _ = _generate_v3(
+            QuestionnaireAnswers(property_location="BE", budget_euros=300_000)
+        )
+
+        assert "incl. agent commission if any" in (
+            tasks["total_cost"][0].description or ""
+        )
+
+    def test_v3_fallback_costs_without_budget(self) -> None:
+        _, _, steps = _generate_v3(QuestionnaireAnswers())
+
+        assert steps[0].estimated_costs["notary_fees"] == "1-1.5%"
+        assert steps[0].estimated_costs["agent_commission"] == (
+            "up to 3.57% (if applicable)"
+        )
+
+    def test_evaluation_task_has_stable_key(self) -> None:
+        _, tasks, _ = _generate_v3(QuestionnaireAnswers())
+
+        keyed = [t for t in tasks["find_and_evaluate"] if t.task_key]
+        assert [t.task_key for t in keyed] == ["run_evaluation"]
+
+    def test_payment_step_names_the_payment_request(self) -> None:
+        template = next(
+            t for t in BUYING_STEP_TEMPLATES_V3 if t.content_key == "payment_transfer"
+        )
+        assert "Fälligkeitsmitteilung" in template.description
