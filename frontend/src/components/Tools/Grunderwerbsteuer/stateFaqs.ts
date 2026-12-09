@@ -71,7 +71,9 @@ function comparisonSentence(state: ITransferTaxState): string {
     (s) => s.rate === state.rate && s.code !== state.code,
   ).length
   const cheaperText =
-    cheaper === 1 ? "Only 1 state charges less" : `${cheaper} states charge less`
+    cheaper === 1
+      ? "Only 1 state charges less"
+      : `${cheaper} states charge less`
   const sameText = same > 0 ? `, and ${same} others charge the same` : ""
   return `${cheaperText} than ${state.nameEn}${sameText}. Rates range from ${formatRate(MIN_TRANSFER_TAX_RATE)} in Bavaria to ${formatRate(MAX_TRANSFER_TAX_RATE)}.`
 }
