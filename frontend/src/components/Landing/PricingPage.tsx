@@ -58,10 +58,8 @@ const TIERS = [
     features: [
       "Everything in Explorer",
       `Guided buying journey (${JOURNEY_SUMMARY})`,
-      "Document translation (Kaufvertrag + 4 types)",
       "Mortgage eligibility calculator",
       "Viewing checklist & property notes",
-      "Bank account guide for foreigners",
       "Articles & market updates",
       "Email support within 24 h",
     ],
@@ -82,7 +80,7 @@ const TIERS = [
     features: [
       "Everything in Buyer",
       "Unlimited property journeys",
-      "Portfolio dashboard (rental yield, running costs)",
+      "Portfolio dashboard (coming soon)",
       "ROI & AfA depreciation calculators",
       "Multi-property performance trends",
       "Priority support (response within 4 h)",

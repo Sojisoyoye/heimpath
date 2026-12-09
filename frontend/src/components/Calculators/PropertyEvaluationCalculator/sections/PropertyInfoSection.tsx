@@ -77,7 +77,7 @@ function PropertyInfoSection(props: IProps) {
           Property Information
         </CardTitle>
         <p className="text-xs font-normal opacity-80 mt-1">
-          Retrieve from Expose
+          Usually listed in the exposé
         </p>
       </CardHeader>
       <CardContent className="space-y-3 pt-4">

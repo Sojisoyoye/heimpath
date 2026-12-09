@@ -88,7 +88,7 @@ function OperatingCostsSection(props: IProps) {
         {/* Allocable and Non-Allocable Costs inputs */}
         <div className="space-y-3 border-t pt-4">
           <p className="text-sm font-medium text-muted-foreground">
-            Allocable and Non-Allocable Costs (retrieve from Abrechnung)
+            Allocable and Non-Allocable Costs (from the Hausgeldabrechnung)
           </p>
           <FormRow
             htmlFor="hausgeldAllocable"

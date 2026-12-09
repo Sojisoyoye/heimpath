@@ -23,6 +23,7 @@ import {
   PHASE_COLORS,
   PROPERTY_TYPES,
 } from "@/common/constants"
+import { FEATURES } from "@/common/constants/features"
 import { cn, formatDate, formatEur } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -65,6 +66,7 @@ function JourneyOverview(props: {
   progress?: JourneyProgress
 }) {
   const { journey, progress } = props
+  const isRental = journey.journey_type === "rental"
 
   const stateName =
     GERMAN_STATES.find((s) => s.code === journey.property_location)?.name ||
@@ -75,6 +77,15 @@ function JourneyOverview(props: {
   const financingLabel =
     FINANCING_TYPES.find((f) => f.value === journey.financing_type)?.label ||
     journey.financing_type
+  const daysToTarget = journey.target_purchase_date
+    ? Math.max(
+        0,
+        Math.ceil(
+          (new Date(journey.target_purchase_date).getTime() - Date.now()) /
+            86_400_000,
+        ),
+      )
+    : null
 
   return (
     <Card>
@@ -88,21 +99,26 @@ function JourneyOverview(props: {
             <span className="text-muted-foreground">Location:</span>
             <span className="font-medium">{stateName}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Home className="h-4 w-4 text-muted-foreground" />
-            <span className="text-muted-foreground">Property:</span>
-            <span className="font-medium">{propertyLabel}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Wallet className="h-4 w-4 text-muted-foreground" />
-            <span className="text-muted-foreground">Financing:</span>
-            <span className="font-medium">{financingLabel}</span>
-          </div>
+          {propertyLabel && (
+            <div className="flex items-center gap-2 text-sm">
+              <Home className="h-4 w-4 text-muted-foreground" />
+              <span className="text-muted-foreground">Property:</span>
+              <span className="font-medium">{propertyLabel}</span>
+            </div>
+          )}
+          {financingLabel && (
+            <div className="flex items-center gap-2 text-sm">
+              <Wallet className="h-4 w-4 text-muted-foreground" />
+              <span className="text-muted-foreground">Financing:</span>
+              <span className="font-medium">{financingLabel}</span>
+            </div>
+          )}
           {journey.budget_euros && (
             <div className="hidden items-start gap-2 text-sm sm:flex">
               <span className="text-muted-foreground">Budget:</span>
               <span className="font-medium">
                 {formatEur(journey.budget_euros)}
+                {isRental && " / month"}
               </span>
             </div>
           )}
@@ -127,11 +143,22 @@ function JourneyOverview(props: {
             </div>
           )}
           {progress?.estimated_days_remaining && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Est. remaining:</span>
-              <span className="font-medium">
-                {progress.estimated_days_remaining} days
-              </span>
+            <div className="space-y-1 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">
+                  Typical time left:
+                </span>
+                <span className="font-medium">
+                  ~{progress.estimated_days_remaining} days
+                </span>
+              </div>
+              {daysToTarget != null &&
+                progress.estimated_days_remaining > daysToTarget && (
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
+                    Longer than the {daysToTarget} days to your target date.
+                    Most buyers need more time for financing and the notary.
+                  </p>
+                )}
             </div>
           )}
         </div>
@@ -223,7 +250,9 @@ function JourneyDetail(props: IProps) {
   const navigate = useNavigate()
   const createFromJourney = useCreatePropertyFromJourney()
   const { showSuccessToast, showErrorToast } = useCustomToast()
-  const { data: portfolioData } = usePortfolioProperties()
+  const { data: portfolioData } = usePortfolioProperties({
+    enabled: FEATURES.portfolio,
+  })
 
   const handleAddToPortfolio = useCallback(() => {
     if (!journey) return
@@ -338,7 +367,9 @@ function JourneyDetail(props: IProps) {
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <h1 className="text-xl font-bold sm:text-2xl">
-              {propertyLabel} in {stateName}
+              {journey.journey_type === "rental"
+                ? `Apartment search in ${stateName}`
+                : `${propertyLabel || "Property"} in ${stateName}`}
             </h1>
             <div className="flex shrink-0 items-center gap-1">
               {onDelete && (
@@ -387,7 +418,8 @@ function JourneyDetail(props: IProps) {
       )}
 
       {/* Completion / Portfolio CTA */}
-      {isOwnershipComplete &&
+      {FEATURES.portfolio &&
+        isOwnershipComplete &&
         (linkedPortfolioProperty ? (
           <ManagePortfolioCta propertyId={linkedPortfolioProperty.id} />
         ) : (
@@ -408,7 +440,9 @@ function JourneyDetail(props: IProps) {
               requestedPhase={requestedPhase}
               scrollToActiveKey={scrollToActiveKey}
               onAddToPortfolio={
-                isOwnershipComplete && !linkedPortfolioProperty
+                FEATURES.portfolio &&
+                isOwnershipComplete &&
+                !linkedPortfolioProperty
                   ? handleAddToPortfolio
                   : undefined
               }

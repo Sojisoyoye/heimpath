@@ -63,7 +63,7 @@ function RentSection(props: IProps) {
       <CardContent className="space-y-3 pt-4">
         {/* Monthly Rent subsection */}
         <p className="text-sm font-medium text-muted-foreground">
-          Monthly Rent (retrieve from Expose)
+          Monthly Rent (from the exposé or rental contract)
         </p>
         <FormRow
           htmlFor="rentPerSqm"

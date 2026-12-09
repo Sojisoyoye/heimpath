@@ -611,6 +611,7 @@ export type DashboardOverviewResponse = {
     recent_activity: Array<ActivityItem>;
     documents_translated_this_month: number;
     total_calculations: number;
+    total_property_evaluations?: number;
     total_bookmarks: number;
 };
 
@@ -1202,6 +1203,7 @@ export type JourneyDetailResponse = {
 export type JourneyOverview = {
     id: string;
     title: string;
+    journey_type?: string;
     current_phase: string;
     current_step_number: number;
     progress_percentage: number;

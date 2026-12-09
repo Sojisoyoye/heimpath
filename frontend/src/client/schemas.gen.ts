@@ -2099,6 +2099,11 @@ export const DashboardOverviewResponseSchema = {
             type: 'integer',
             title: 'Total Calculations'
         },
+        total_property_evaluations: {
+            type: 'integer',
+            title: 'Total Property Evaluations',
+            default: 0
+        },
         total_bookmarks: {
             type: 'integer',
             title: 'Total Bookmarks'
@@ -3988,6 +3993,11 @@ export const JourneyOverviewSchema = {
         title: {
             type: 'string',
             title: 'Title'
+        },
+        journey_type: {
+            type: 'string',
+            title: 'Journey Type',
+            default: 'buying'
         },
         current_phase: {
             type: 'string',

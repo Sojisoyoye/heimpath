@@ -4,6 +4,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { requireFeature } from "@/common/utils/featureGuard"
 import { ContractExplainerPage } from "@/components/ContractExplainer/ContractExplainerPage"
 
 /******************************************************************************
@@ -12,6 +13,7 @@ import { ContractExplainerPage } from "@/components/ContractExplainer/ContractEx
 
 export const Route = createFileRoute("/_layout/contract-explainer")({
   component: ContractExplainerPage,
+  beforeLoad: requireFeature("contractExplainer"),
   head: () => ({
     meta: [{ title: "Contract Explainer - HeimPath" }],
   }),

@@ -6,6 +6,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight, Loader2, Sparkles } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
+import { FEATURES } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -57,6 +58,15 @@ const RENTAL_WIZARD_STEPS = [
 const STORAGE_STATE_KEY = "heimpath-wizard-state"
 const STORAGE_STEP_KEY = "heimpath-wizard-step"
 
+/** Step 1 (buy vs rent) is skipped while the rental journey is hidden. */
+const FIRST_STEP = FEATURES.rentalJourney ? 1 : 2
+
+/** Force the buying journey when rental journeys are switched off. */
+function withDefaultJourneyType(state: WizardState): WizardState {
+  if (FEATURES.rentalJourney) return state
+  return state.journeyType === "buying" ? state : { journeyType: "buying" }
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
@@ -70,17 +80,18 @@ function JourneyWizard(props: Readonly<IProps>) {
   const [currentStep, setCurrentStep] = useState<number>(() => {
     try {
       const stored = sessionStorage.getItem(STORAGE_STEP_KEY)
-      return stored ? Number(stored) : 1
+      return stored ? Math.max(Number(stored), FIRST_STEP) : FIRST_STEP
     } catch {
-      return 1
+      return FIRST_STEP
     }
   })
   const [state, setState] = useState<WizardState>(() => {
     try {
       const stored = sessionStorage.getItem(STORAGE_STATE_KEY)
-      return stored ? (JSON.parse(stored) as WizardState) : {}
+      const parsed = stored ? (JSON.parse(stored) as WizardState) : {}
+      return withDefaultJourneyType(parsed)
     } catch {
-      return {}
+      return withDefaultJourneyType({})
     }
   })
   const [showSummary, setShowSummary] = useState(false)
@@ -188,7 +199,7 @@ function JourneyWizard(props: Readonly<IProps>) {
   const handleBack = () => {
     if (showSummary) {
       setShowSummary(false)
-    } else if (currentStep > 1) {
+    } else if (currentStep > FIRST_STEP) {
       setCurrentStep((prev) => prev - 1)
     }
   }
@@ -410,7 +421,9 @@ function JourneyWizard(props: Readonly<IProps>) {
   return (
     <div className={cn("space-y-8 overflow-hidden", className)}>
       <WizardStepIndicator
-        steps={wizardSteps.map((s) => ({ id: s.id, title: s.title }))}
+        steps={wizardSteps
+          .filter((s) => s.id >= FIRST_STEP)
+          .map((s) => ({ id: s.id, title: s.title }))}
         currentStep={showSummary ? wizardSteps.length + 1 : currentStep}
         completedSteps={completedSteps}
       />
@@ -423,7 +436,7 @@ function JourneyWizard(props: Readonly<IProps>) {
         <Button
           variant="outline"
           onClick={handleBack}
-          disabled={currentStep === 1 && !showSummary}
+          disabled={currentStep === FIRST_STEP && !showSummary}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back

@@ -83,7 +83,7 @@ function CtaSection() {
               />
               <p className="flex-1 text-sm text-muted-foreground">
                 From your first search to closing day, HeimPath supports every
-                step — calculators, legal guidance, and document translation
+                step — property evaluation, calculators and legal guidance
                 included.
               </p>
               <a

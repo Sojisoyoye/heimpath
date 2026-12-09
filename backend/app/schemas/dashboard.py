@@ -26,6 +26,7 @@ class JourneyOverview(BaseModel):
 
     id: uuid.UUID
     title: str
+    journey_type: str = "buying"
     current_phase: str
     current_step_number: int
     progress_percentage: float
@@ -96,4 +97,5 @@ class DashboardOverviewResponse(BaseModel):
     recent_activity: list[ActivityItem]
     documents_translated_this_month: int
     total_calculations: int
+    total_property_evaluations: int = 0
     total_bookmarks: int

@@ -397,7 +397,7 @@ async def save_property_evaluation(
         type=NotificationType.CALCULATION_SAVED,
         title="Property Evaluation Saved",
         message="Your property evaluation has been saved.",
-        action_url="/calculators?tab=property-evaluation",
+        action_url="/evaluate",
     )
 
     return PropertyEvaluationResponse.model_validate(evaluation)

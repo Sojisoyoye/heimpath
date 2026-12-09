@@ -127,6 +127,14 @@ services:
     volumes:
       - ./frontend:/app/frontend
     command: sh -c "bun install && bun run dev --host"
+    environment:
+      # MVP feature flags (hidden sections). CI enables them so the existing
+      # e2e suite keeps covering the hidden code; default is the launch MVP.
+      - VITE_FEATURE_RENTAL_JOURNEY_ENABLED=${VITE_FEATURE_RENTAL_JOURNEY_ENABLED:-false}
+      - VITE_FEATURE_PORTFOLIO_ENABLED=${VITE_FEATURE_PORTFOLIO_ENABLED:-false}
+      - VITE_FEATURE_PROFESSIONALS_ENABLED=${VITE_FEATURE_PROFESSIONALS_ENABLED:-false}
+      - VITE_FEATURE_CONTRACT_EXPLAINER_ENABLED=${VITE_FEATURE_CONTRACT_EXPLAINER_ENABLED:-false}
+      - VITE_FEATURE_DOCUMENTS_ENABLED=${VITE_FEATURE_DOCUMENTS_ENABLED:-false}
     labels:
       # Security headers middleware (local: connect-src covers HTTP API on localhost)
       - "traefik.http.middlewares.security-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' http://api.${DOMAIN:-localhost.tiangolo.com} http://localhost:8000 https://sentry.io; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"

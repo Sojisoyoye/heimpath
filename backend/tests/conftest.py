@@ -36,6 +36,24 @@ def client() -> Generator[TestClient, None, None]:
         yield c
 
 
+_MVP_FEATURE_FLAGS = (
+    "FEATURE_RENTAL_JOURNEY_ENABLED",
+    "FEATURE_DOCUMENTS_ENABLED",
+    "FEATURE_CONTRACT_EXPLAINER_ENABLED",
+    "FEATURE_PROFESSIONALS_ENABLED",
+)
+
+
+@pytest.fixture(autouse=True)
+def enable_mvp_feature_flags(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Enable hidden-at-launch features so their existing tests keep running.
+
+    Tests that check the disabled behaviour set the flag back to False.
+    """
+    for flag in _MVP_FEATURE_FLAGS:
+        monkeypatch.setattr(settings, flag, True)
+
+
 @pytest.fixture(autouse=True)
 def clear_client_cookies(request: pytest.FixtureRequest) -> None:
     """Clear the module-scoped client's cookie jar before each test.

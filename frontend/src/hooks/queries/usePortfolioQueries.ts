@@ -10,10 +10,11 @@ import { PortfolioService } from "@/services/PortfolioService"
 /**
  * Get all properties for the current user
  */
-export function usePortfolioProperties() {
+export function usePortfolioProperties(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: queryKeys.portfolio.properties(),
     queryFn: () => PortfolioService.getProperties(),
+    enabled: options?.enabled ?? true,
   })
 }
 

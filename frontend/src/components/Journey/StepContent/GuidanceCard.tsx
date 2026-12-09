@@ -6,7 +6,7 @@
 import { Link } from "@tanstack/react-router"
 import type { LucideIcon } from "lucide-react"
 import { ArrowRight, Lightbulb } from "lucide-react"
-
+import { isPathEnabled } from "@/common/constants/features"
 import {
   Card,
   CardContent,
@@ -60,7 +60,7 @@ function GuidanceCard(props: Readonly<IProps>) {
             <p className="text-xs text-amber-800 dark:text-amber-200">{tip}</p>
           </div>
         )}
-        {ctaLabel && ctaHref && (
+        {ctaLabel && ctaHref && isPathEnabled(ctaHref) && (
           <Link
             to={ctaHref}
             search={ctaSearch}

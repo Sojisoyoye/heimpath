@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react"
 import { useState } from "react"
+import { FEATURES } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -253,13 +254,15 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
             Calculate your monthly repayments with Mortgage Amortisation
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-          <Link
-            to="/professionals"
-            className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-          >
-            Find a mortgage broker or financial advisor in our directory
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          {FEATURES.professionals && (
+            <Link
+              to="/professionals"
+              className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              Find a mortgage broker or financial advisor in our directory
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </CardContent>
       </Card>
     </div>
