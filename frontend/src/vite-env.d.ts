@@ -11,6 +11,10 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_ADVANCED_CALCULATORS_ENABLED?: string
   readonly VITE_FEATURE_MORTGAGE_GUIDE_ENABLED?: string
   readonly VITE_FEATURE_BANK_ACCOUNT_GUIDE_ENABLED?: string
+  // Umami analytics (task #313); analytics is off unless both ID and URL are set
+  readonly VITE_UMAMI_WEBSITE_ID?: string
+  readonly VITE_UMAMI_SCRIPT_URL?: string
+  readonly VITE_UMAMI_DOMAINS?: string
 }
 
 interface ImportMeta {

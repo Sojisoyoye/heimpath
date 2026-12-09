@@ -5,6 +5,7 @@ import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
+import { initAnalytics } from "./lib/analytics"
 import { queryClient } from "./query/client"
 import { initializeApiClient } from "./services"
 import "./index.css"
@@ -20,6 +21,9 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 
 // Initialize API client with base URL and token handler
 initializeApiClient()
+
+// Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set
+initAnalytics()
 
 const router = createRouter({
   routeTree,
