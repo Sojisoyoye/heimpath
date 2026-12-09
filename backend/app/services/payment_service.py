@@ -8,7 +8,7 @@ import hashlib
 import logging
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
@@ -71,6 +71,8 @@ class WebhookEventType(str, Enum):
     CHARGE_REFUNDED = "charge.refunded"
     CHARGE_DISPUTE_CREATED = "charge.dispute.created"
     CHARGE_DISPUTE_CLOSED = "charge.dispute.closed"
+    CHARGE_DISPUTE_UPDATED = "charge.dispute.updated"
+    CHECKOUT_ASYNC_PAYMENT_FAILED = "checkout.session.async_payment_failed"
 
 
 @dataclass
@@ -120,6 +122,20 @@ class WebhookEvent:
     fully_refunded: bool = False
     # charge.dispute.closed: "won", "lost", ...
     dispute_status: str | None = None
+    # charge.refunded: set for invoice (subscription) charges, never passes
+    invoice_id: str | None = None
+    # checkout.session.*: when the session (the order) was created
+    created_at: datetime | None = None
+
+
+def _term_message(duration_months: int | None) -> str:
+    """What the buyer gets, shown above Stripe's pay button."""
+    term = (
+        "lifetime access"
+        if duration_months is None
+        else f"{duration_months} months of access"
+    )
+    return f"HeimPath Pass: {term}, one payment, no automatic renewal."
 
 
 def _is_tax_setup_error(error: Exception) -> bool:
@@ -189,6 +205,43 @@ class PaymentService:
             Corresponding subscription tier, defaults to FREE if unknown.
         """
         return self._price_to_tier.get(price_id, SubscriptionTier.FREE)
+
+    def get_price(self, price_id: str) -> dict[str, Any]:
+        """unit_amount, currency and tax_behavior of a Stripe price.
+
+        Raises:
+            PaymentError: If Stripe cannot be reached or answers with an error.
+        """
+        try:
+            price = stripe_breaker.call(stripe.Price.retrieve, price_id)
+        except pybreaker.CircuitBreakerError as e:
+            raise PaymentError("Stripe circuit breaker is open") from e
+        except stripe.StripeError as e:
+            raise PaymentError(f"Could not read price {price_id}: {e}") from e
+        return {
+            "unit_amount": price.get("unit_amount"),
+            "currency": price.get("currency"),
+            "tax_behavior": price.get("tax_behavior"),
+            "type": price.get("type"),
+        }
+
+    def get_payment_intent_metadata(self, payment_intent_id: str) -> dict[str, Any]:
+        """Metadata of a PaymentIntent (pass checkouts set ``pass_code``).
+
+        Raises:
+            PaymentError: If Stripe cannot be reached or answers with an error.
+        """
+        try:
+            intent = stripe_breaker.call(
+                stripe.PaymentIntent.retrieve, payment_intent_id
+            )
+        except pybreaker.CircuitBreakerError as e:
+            raise PaymentError("Stripe circuit breaker is open") from e
+        except stripe.StripeError as e:
+            raise PaymentError(
+                f"Could not read payment intent {payment_intent_id}: {e}"
+            ) from e
+        return dict(intent.get("metadata") or {})
 
     def get_checkout_price_id(self, session_id: str) -> str | None:
         """Get the price ID from a completed checkout session's line items.
@@ -432,6 +485,9 @@ class PaymentService:
                     payment_intent_data={"metadata": metadata},
                     # Billing address for EU VAT and the invoice.
                     billing_address_collection="required",
+                    # The term next to the pay button, whatever the product
+                    # is called in the Stripe dashboard.
+                    custom_text={"submit": {"message": _term_message(duration_months)}},
                     invoice_creation={
                         "enabled": True,
                         **({"invoice_data": invoice_data} if invoice_data else {}),
@@ -610,11 +666,17 @@ class PaymentService:
         currency: str | None = None
         fully_refunded = False
         dispute_status: str | None = None
+        invoice_id: str | None = None
+        created_at: datetime | None = None
 
         if event.type in (
             WebhookEventType.CHECKOUT_COMPLETED.value,
             WebhookEventType.CHECKOUT_ASYNC_PAYMENT_SUCCEEDED.value,
+            WebhookEventType.CHECKOUT_ASYNC_PAYMENT_FAILED.value,
         ):
+            created = event_data.get("created")
+            if created:
+                created_at = datetime.fromtimestamp(int(created), tz=timezone.utc)
             customer_id = event_data.get("customer")
             subscription_id = event_data.get("subscription")
             metadata = event_data.get("metadata") or {}
@@ -627,6 +689,7 @@ class PaymentService:
         elif event.type == WebhookEventType.CHARGE_REFUNDED.value:
             customer_id = event_data.get("customer")
             payment_intent_id = event_data.get("payment_intent")
+            invoice_id = event_data.get("invoice")
             amount = event_data.get("amount") or 0
             amount_refunded = event_data.get("amount_refunded") or 0
             fully_refunded = bool(event_data.get("refunded")) or (
@@ -636,6 +699,7 @@ class PaymentService:
         elif event.type in (
             WebhookEventType.CHARGE_DISPUTE_CREATED.value,
             WebhookEventType.CHARGE_DISPUTE_CLOSED.value,
+            WebhookEventType.CHARGE_DISPUTE_UPDATED.value,
         ):
             payment_intent_id = event_data.get("payment_intent")
             dispute_status = event_data.get("status")
@@ -672,6 +736,8 @@ class PaymentService:
             currency=currency,
             fully_refunded=fully_refunded,
             dispute_status=dispute_status,
+            invoice_id=invoice_id,
+            created_at=created_at,
         )
 
 

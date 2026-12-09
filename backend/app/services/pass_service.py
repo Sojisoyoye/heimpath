@@ -101,24 +101,63 @@ def effective_tier(user: Any) -> SubscriptionTier:
 # ---------------------------------------------------------------------------
 
 
-def _stack_end(purchases: list[PassPurchase]) -> tuple[bool, datetime | None]:
-    """(has any counting purchase, end of access; None end = lifetime).
+def _windows(
+    purchases: list[PassPurchase],
+) -> list[tuple[PassPurchase, datetime, datetime | None]]:
+    """Access window of every counting purchase: (purchase, start, end).
 
+    Purchases run back to back in purchase order: each starts when it was
+    bought or when the previous one ends, whichever is later. End None means
+    lifetime; nothing after a lifetime purchase gets a window of its own.
     Refunded purchases and purchases under an open dispute do not count.
     """
     counting = sorted(
         (p for p in purchases if p.refunded_at is None and p.disputed_at is None),
         key=lambda p: _aware(p.purchased_at) or _utcnow(),  # type: ignore[arg-type]
     )
+    windows: list[tuple[PassPurchase, datetime, datetime | None]] = []
     cursor: datetime | None = None
     for purchase in counting:
-        if purchase.duration_months is None:
-            return True, None  # a lifetime purchase never ends
         purchased_at = _aware(purchase.purchased_at)  # type: ignore[arg-type]
         assert purchased_at is not None
         starts_at = max(purchased_at, cursor) if cursor else purchased_at
+        if purchase.duration_months is None:
+            windows.append((purchase, starts_at, None))
+            break  # a lifetime purchase never ends
         cursor = starts_at + relativedelta(months=int(purchase.duration_months))
-    return bool(counting), cursor
+        windows.append((purchase, starts_at, cursor))
+    return windows
+
+
+def _stack_end(purchases: list[PassPurchase]) -> tuple[bool, datetime | None]:
+    """(has any counting purchase, end of access; None end = lifetime)."""
+    windows = _windows(purchases)
+    if not windows:
+        return False, None
+    return True, windows[-1][2]
+
+
+def purchase_window(
+    session: Session, purchase: PassPurchase
+) -> tuple[datetime, datetime | None]:
+    """When this purchase's access starts and ends, with stacking applied.
+
+    For the order confirmation. A purchase without a window of its own (for
+    example bought on top of lifetime access) falls back to its own term.
+    """
+    if purchase.user_id is not None:
+        purchases = list(
+            session.execute(
+                select(PassPurchase).where(PassPurchase.user_id == purchase.user_id)
+            ).scalars()
+        )
+        for candidate, starts_at, ends_at in _windows(purchases):
+            if candidate.id == purchase.id:
+                return starts_at, ends_at
+    starts_at = _aware(purchase.purchased_at) or _utcnow()
+    if purchase.duration_months is None:
+        return starts_at, None
+    return starts_at, starts_at + relativedelta(months=int(purchase.duration_months))
 
 
 def lock_user(session: Session, user_id: uuid.UUID) -> User | None:
@@ -168,6 +207,7 @@ def grant_pass(
     purchased_at: datetime | None = None,
     immediate_start_consent_at: datetime | None = None,
     duration_months: int | None | bool = False,
+    ordered_at: datetime | None = None,
 ) -> PassPurchase | None:
     """Record a paid pass and extend the user's access.
 
@@ -178,13 +218,14 @@ def grant_pass(
     recorded (the money was taken) but flagged ``duplicate_lifetime`` and
     logged as an error, so the founder can refund it by hand in Stripe.
 
+    If the user was deleted before the webhook arrived, the payment is still
+    recorded with ``user_id`` NULL (bookkeeping, AO §147) and logged as an
+    error so the founder can refund it.
+
     Idempotent on the Stripe checkout session ID. Returns the new purchase,
-    or None if the user does not exist or the session was already recorded.
-    Does not commit.
+    or None if the session was already recorded. Does not commit.
     """
     user = lock_user(session, user_id)
-    if user is None:
-        return None
     existing = session.execute(
         select(PassPurchase).where(
             PassPurchase.stripe_checkout_session_id == checkout_session_id
@@ -196,7 +237,15 @@ def grant_pass(
 
     months = definition.duration_months if duration_months is False else duration_months
     flagged = None
-    if has_lifetime_pass(user):
+    if user is None:
+        flagged = "user_deleted"
+        logger.error(
+            "pass paid for deleted user %s (checkout %s): recorded without a "
+            "user; refund it manually in Stripe",
+            user_id,
+            checkout_session_id,
+        )
+    elif has_lifetime_pass(user):
         flagged = "duplicate_lifetime"
         logger.error(
             "user %s bought a pass while holding lifetime access (checkout %s); "
@@ -206,7 +255,7 @@ def grant_pass(
         )
     purchase = PassPurchase(
         id=uuid.uuid4(),
-        user_id=user.id,
+        user_id=user.id if user is not None else None,
         pass_code=definition.code.value,
         duration_months=months,
         flagged_reason=flagged,
@@ -216,10 +265,14 @@ def grant_pass(
         stripe_payment_intent_id=payment_intent_id,
         purchased_at=purchased_at or _utcnow(),
         immediate_start_consent_at=immediate_start_consent_at,
+        ordered_at=ordered_at,
+        # What the buyer bought, for the order confirmation (§312f(2) BGB).
+        features=list(definition.live_features),
     )
     session.add(purchase)
     session.flush()
-    recompute_user_pass(session, user)
+    if user is not None:
+        recompute_user_pass(session, user)
     return purchase
 
 
@@ -308,6 +361,59 @@ def close_pass_dispute(
 ) -> PassPurchase | None:
     """Restore the pass if the dispute was won; revoke it if lost."""
     return _apply(session, payment_intent_id, "dispute_won" if won else "dispute_lost")
+
+
+# ---------------------------------------------------------------------------
+# Scheduled job: order confirmations that never went out
+# ---------------------------------------------------------------------------
+
+# A confirmation not sent this long after the purchase is re-queued.
+CONFIRMATION_GRACE = timedelta(minutes=15)
+# Sweeps that may re-queue one confirmation before we give up and alert.
+CONFIRMATION_MAX_SWEEPS = 5
+# Older purchases are left alone (the alert has fired long before).
+CONFIRMATION_SWEEP_WINDOW = timedelta(days=7)
+
+
+def due_confirmations(
+    session: Session, now: datetime | None = None
+) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
+    """(purchases to re-queue, purchases that just ran out of attempts).
+
+    Matches purchases with an owner, not refunded, older than the grace
+    period and without a sent confirmation. Each match costs one attempt;
+    the purchase that uses up the last attempt is returned as given up (once)
+    and logged as an error. Commits.
+    """
+    now = now or _utcnow()
+    rows = session.execute(
+        update(PassPurchase)
+        .where(
+            PassPurchase.confirmation_sent_at.is_(None),
+            PassPurchase.refunded_at.is_(None),
+            PassPurchase.user_id.is_not(None),
+            PassPurchase.purchased_at <= now - CONFIRMATION_GRACE,
+            PassPurchase.purchased_at > now - CONFIRMATION_SWEEP_WINDOW,
+            PassPurchase.confirmation_attempts <= CONFIRMATION_MAX_SWEEPS,
+        )
+        .values(confirmation_attempts=PassPurchase.confirmation_attempts + 1)
+        .returning(PassPurchase.id, PassPurchase.confirmation_attempts)
+    ).all()
+    session.commit()
+    retry = [
+        row.id for row in rows if row.confirmation_attempts <= CONFIRMATION_MAX_SWEEPS
+    ]
+    given_up = [
+        row.id for row in rows if row.confirmation_attempts > CONFIRMATION_MAX_SWEEPS
+    ]
+    for purchase_id in given_up:
+        logger.error(
+            "pass confirmation %s still not sent after %d sweeps; send the "
+            "§312f(3) confirmation by hand",
+            purchase_id,
+            CONFIRMATION_MAX_SWEEPS,
+        )
+    return retry, given_up
 
 
 # ---------------------------------------------------------------------------

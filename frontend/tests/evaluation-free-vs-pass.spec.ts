@@ -43,7 +43,7 @@ async function expectFreeView(page: Page) {
   const panel = page.getByTestId("pass-unlock-panel")
   await expect(panel).toHaveCount(1)
   await expect(panel).toContainText(
-    "Unlock with the HeimPath Pass – €89 for 12 months, incl. VAT where applicable",
+    "Unlock with the HeimPath Pass – €89 for 12 months, incl. VAT",
   )
 
   // Pass features are not offered.

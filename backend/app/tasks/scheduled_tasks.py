@@ -137,4 +137,22 @@ def process_pass_expiries_task() -> dict[str, int]:
         return {"expired": 0, "reminded": 0}
     record_job_run("pass_expiries")
     logger.info("pass expiries processed: %s", result)
+    result["confirmations_requeued"] = _sweep_pass_confirmations()
     return result
+
+
+def _sweep_pass_confirmations() -> int:
+    """Re-queue order confirmations that never went out (#312). Never raises."""
+    from app.services.pass_service import due_confirmations
+    from app.tasks.email_tasks import send_pass_confirmation_task
+
+    try:
+        with Session(engine) as session:
+            retry, _ = due_confirmations(session)
+        for purchase_id in retry:
+            send_pass_confirmation_task.delay(str(purchase_id))
+    except Exception as exc:
+        sentry_sdk.capture_exception(exc)
+        logger.exception("Pass confirmation sweep failed")
+        return 0
+    return len(retry)

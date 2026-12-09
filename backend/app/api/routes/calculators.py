@@ -19,7 +19,7 @@ from fastapi import (
 
 from app.api.deps import (
     CurrentUser,
-    OptionalCurrentUser,
+    OptionalCurrentUserOr401,
     SessionDep,
     public_share_headers,
 )
@@ -259,9 +259,12 @@ async def compare_roi_scenarios(
     request: ROICompareRequest,
 ) -> ROICompareResponse:
     """
-    Compare 2-4 ROI scenarios side by side.
+    Compare 2-4 simple ROI scenarios side by side.
 
-    No authentication required. Pure calculation, no persistence.
+    No authentication required. Pure calculation, no persistence. A simple
+    public projection (gross yield, cashflow, appreciation): not the
+    multi-year evaluation model with tax, equity and sale, which is part of
+    the HeimPath Pass (POST /property-evaluations/calculate).
     """
     results = roi_service.compare_scenarios(request.scenarios)
     items = [ROICompareResultItem(**r) for r in results]
@@ -418,7 +421,7 @@ async def list_step_property_evaluations(
 )
 async def calculate_property_evaluation(
     request: PropertyEvaluationCalculateRequest,
-    current_user: OptionalCurrentUser = None,
+    current_user: OptionalCurrentUserOr401 = None,
 ) -> PropertyEvaluationCalculateResponse:
     """
     Run property evaluation calculation without saving.
@@ -426,7 +429,8 @@ async def calculate_property_evaluation(
     No authentication required. Without a pass (or anonymously) only the free
     part is returned: monthly cashflow, cash needed, yields and the top red
     flag (``full_report`` false). The multi-year model and all red flags need
-    the HeimPath Pass.
+    the HeimPath Pass. An invalid or expired token answers 401 (refresh it),
+    never the free part.
     """
     if request.purchase_price <= 0 or request.square_meters <= 0:
         raise HTTPException(

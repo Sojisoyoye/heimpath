@@ -34,8 +34,9 @@ function buildFaq(lifetime: boolean, offer: string) {
     },
     lifetime
       ? {
+          // TODO(legal-review): define "lifetime" before ever selling it.
           q: "What does lifetime access mean?",
-          a: "You keep access to everything the pass unlocks for as long as HeimPath runs. There is nothing to renew.",
+          a: "You keep access to everything the pass unlocks, with nothing to renew.",
         }
       : {
           q: "What happens when my pass ends?",

@@ -23,12 +23,15 @@ from app.core.config import settings
 from app.core.passes import (
     THE_PASS,
     PassCode,
+    PassDefinition,
     get_pass,
     get_pass_for_price,
     parse_duration_months,
+    vat_note,
 )
 from app.models import PassPurchase, ProcessedWebhookEvent, SubscriptionTier, User
 from app.services import pass_service
+from app.services.pass_price_check import pass_price_ok
 from app.services.payment_service import (
     CustomerNotFoundError,
     PaymentError,
@@ -104,6 +107,8 @@ class PassResponse(BaseModel):
     tier: SubscriptionTier
     features: list[str]
     available: bool
+    # Shown next to every price ("incl. VAT" or the §19 UStG note).
+    vat_note: str
 
 
 class PassCatalogResponse(BaseModel):
@@ -154,11 +159,18 @@ def list_passes() -> PassCatalogResponse:
     """
     List the one-time pass for the pricing page. Public; no login needed.
 
-    ``available`` is false when the pass has no Stripe price configured, so
-    the page can show it without offering a broken checkout.
+    ``available`` is false when the pass has no Stripe price configured, or
+    when the Stripe price does not match the displayed price (checked once,
+    see pass_price_check), so the page never offers a broken checkout.
     """
-    stripe_ready = get_payment_service() is not None
+    payment_service = get_payment_service()
     passes = [THE_PASS]
+
+    def available(p: PassDefinition) -> bool:
+        if payment_service is None or not p.stripe_price_id:
+            return False
+        return pass_price_ok(payment_service, p.stripe_price_id, p.price_eur_cents)
+
     return PassCatalogResponse(
         data=[
             PassResponse(
@@ -170,7 +182,8 @@ def list_passes() -> PassCatalogResponse:
                 lifetime=p.is_lifetime,
                 tier=p.tier,
                 features=p.live_features,
-                available=stripe_ready and bool(p.stripe_price_id),
+                available=available(p),
+                vat_note=vat_note(),
             )
             for p in passes
         ]
@@ -226,7 +239,9 @@ async def create_pass_checkout_session(
             detail="This pass is not on sale",
         )
     price_id = definition.stripe_price_id
-    if not price_id:
+    if not price_id or not pass_price_ok(
+        payment_service, price_id, definition.price_eur_cents
+    ):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="This pass is not available for purchase yet",
@@ -349,6 +364,35 @@ def _unmatched(event: Any, reason: str) -> None:
     raise _RetryLater(reason)
 
 
+def _unmatched_payment(
+    event: Any,
+    payment_service: PaymentService,
+    webhook_event: WebhookEvent,
+    reason: str,
+) -> None:
+    """A refund or dispute matched no recorded pass purchase.
+
+    Acknowledge it when the payment is not a pass at all: an invoice charge
+    (legacy subscription) or a PaymentIntent without our ``pass_code``
+    metadata. Only a pass payment we have not recorded yet is retried.
+    """
+    if webhook_event.invoice_id:
+        logger.info("%s: invoice charge, not a pass; acknowledged", reason)
+        return
+    intent = webhook_event.payment_intent_id
+    if not intent:
+        logger.info("%s: no payment intent, not a pass; acknowledged", reason)
+        return
+    try:
+        metadata = payment_service.get_payment_intent_metadata(intent)
+    except PaymentError as e:
+        raise _RetryLater(f"{reason}; payment intent lookup failed") from e
+    if not metadata.get("pass_code"):
+        logger.info("%s: payment intent is not a pass; acknowledged", reason)
+        return
+    _unmatched(event, reason)
+
+
 def _grant_pass_from_checkout(
     session: Session,
     payment_service: PaymentService,
@@ -396,6 +440,8 @@ def _grant_pass_from_checkout(
         amount_cents=webhook_event.amount_total or definition.price_eur_cents,
         currency=webhook_event.currency or "eur",
         purchased_at=datetime.now(timezone.utc),
+        # The order (and the withdrawal period) dates from the checkout.
+        ordered_at=webhook_event.created_at,
         immediate_start_consent_at=_parse_consent(webhook_event.metadata),
         # What the buyer was shown at checkout (server-set metadata).
         duration_months=parse_duration_months(
@@ -410,14 +456,26 @@ def _grant_pass_from_checkout(
     return purchase
 
 
-def _handle_dispute_closed(session: Session, event: Any, intent: str, status_: str):
+def _handle_dispute_closed(
+    session: Session,
+    payment_service: PaymentService,
+    event: Any,
+    webhook_event: WebhookEvent,
+    intent: str,
+    status_: str,
+) -> None:
     """won / warning_closed restore, lost revokes, anything else is ignored."""
     if status_ not in ("won", "warning_closed", "lost"):
         logger.info("dispute for %s closed with status %s: ignored", intent, status_)
         return
     purchase = pass_service.find_purchase(session, intent)
     if purchase is None:
-        _unmatched(event, f"dispute.closed for {intent} matches no purchase")
+        _unmatched_payment(
+            event,
+            payment_service,
+            webhook_event,
+            f"dispute.closed for {intent} matches no purchase",
+        )
         return
     if status_ == "lost":
         pass_service.close_pass_dispute(session, payment_intent_id=intent, won=False)
@@ -434,11 +492,12 @@ def _handle_pass_event(
     payment_service: PaymentService,
     event: Any,
     webhook_event: WebhookEvent,
-) -> tuple[bool, PassPurchase | None]:
+) -> tuple[bool, PassPurchase | None, _uuid.UUID | None]:
     """Apply a pass-related event.
 
-    Returns (handled, new purchase). Raises _RetryLater when the event refers
-    to a purchase we have not recorded yet.
+    Returns (handled, new purchase, user to tell that a delayed payment
+    failed). Raises _RetryLater when the event refers to a pass purchase we
+    have not recorded yet.
     """
     event_type = webhook_event.event_type
     intent = webhook_event.payment_intent_id
@@ -454,27 +513,57 @@ def _handle_pass_event(
         purchase = _grant_pass_from_checkout(
             session, payment_service, event["data"]["object"]["id"], webhook_event
         )
-        return True, purchase
+        return True, purchase, None
+    if (
+        event_type == WebhookEventType.CHECKOUT_ASYNC_PAYMENT_FAILED.value
+        and webhook_event.mode == "payment"
+    ):
+        # A delayed payment (e.g. SEPA) bounced: no pass, tell the buyer.
+        try:
+            return True, None, _uuid.UUID(str(webhook_event.metadata.get("user_id")))
+        except ValueError:
+            logger.error("async payment failed: invalid user_id in metadata")
+            return True, None, None
     if event_type == WebhookEventType.CHARGE_REFUNDED.value:
         # Only a full refund ends the pass; partial refunds (e.g. the pro-rata
         # refund after a withdrawal) are applied by hand and do not revoke.
         if webhook_event.fully_refunded and intent:
             if pass_service.refund_pass(session, payment_intent_id=intent) is None:
-                _unmatched(event, f"charge.refunded for {intent} matches no pass")
-    elif event_type == WebhookEventType.CHARGE_DISPUTE_CREATED.value:
-        # warning_* statuses are inquiries, not chargebacks: keep access.
-        if intent and not dispute_status.startswith("warning_"):
+                _unmatched_payment(
+                    event,
+                    payment_service,
+                    webhook_event,
+                    f"charge.refunded for {intent} matches no pass",
+                )
+    elif event_type in (
+        WebhookEventType.CHARGE_DISPUTE_CREATED.value,
+        WebhookEventType.CHARGE_DISPUTE_UPDATED.value,
+    ):
+        # warning_* statuses are inquiries, not chargebacks: keep access. An
+        # inquiry that escalates arrives as dispute.updated (needs_response).
+        escalated = (
+            event_type == WebhookEventType.CHARGE_DISPUTE_CREATED.value
+            and not dispute_status.startswith("warning_")
+        ) or dispute_status == "needs_response"
+        if intent and escalated:
             found = pass_service.suspend_pass_for_dispute(
                 session, payment_intent_id=intent
             )
             if found is None:
-                _unmatched(event, f"dispute.created for {intent} matches no pass")
+                _unmatched_payment(
+                    event,
+                    payment_service,
+                    webhook_event,
+                    f"{event_type} for {intent} matches no pass",
+                )
     elif event_type == WebhookEventType.CHARGE_DISPUTE_CLOSED.value:
         if intent:
-            _handle_dispute_closed(session, event, intent, dispute_status)
+            _handle_dispute_closed(
+                session, payment_service, event, webhook_event, intent, dispute_status
+            )
     else:
-        return False, None
-    return True, None
+        return False, None, None
+    return True, None, None
 
 
 @router.post("/portal", response_model=PortalResponse)
@@ -531,7 +620,9 @@ async def handle_webhook(
     - checkout.session.completed (mode=payment) and
       checkout.session.async_payment_succeeded: grant a one-time pass
     - charge.refunded: revoke a fully refunded pass
-    - charge.dispute.created / .closed: suspend, then restore or revoke
+    - checkout.session.async_payment_failed: email the buyer
+    - charge.dispute.created / .updated / .closed: suspend (not for
+      inquiries until they escalate), then restore or revoke
     - checkout.session.completed (mode=subscription): legacy subscription
     - customer.subscription.updated: Update tier on subscription changes
     - customer.subscription.deleted: Downgrade to free on cancellation
@@ -574,7 +665,7 @@ async def handle_webhook(
     # Note: session.commit() is intentionally deferred to the single atomic
     # commit below, which records both the state change and the event ID together.
     try:
-        handled, new_purchase = _handle_pass_event(
+        handled, new_purchase, payment_failed_user = _handle_pass_event(
             session, payment_service, event, webhook_event
         )
     except _RetryLater as e:
@@ -691,9 +782,11 @@ async def handle_webhook(
         )
         return WebhookResponse(received=True)
 
-    if new_purchase is not None:
+    if new_purchase is not None and new_purchase.user_id is not None:
         # §312f(3) BGB order confirmation, sent once by a worker.
         _enqueue_pass_confirmation(new_purchase.id)
+    if payment_failed_user is not None:
+        _enqueue_payment_failed(payment_failed_user)
 
     return WebhookResponse(received=True)
 
@@ -708,6 +801,16 @@ def _enqueue_pass_confirmation(purchase_id: _uuid.UUID) -> None:
         logger.exception(
             "could not queue pass confirmation for purchase %s", purchase_id
         )
+
+
+def _enqueue_payment_failed(user_id: _uuid.UUID) -> None:
+    """Queue the "your payment failed" email; never fail the webhook."""
+    from app.tasks.email_tasks import send_pass_payment_failed_task
+
+    try:
+        send_pass_payment_failed_task.delay(str(user_id))
+    except Exception:
+        logger.exception("could not queue payment-failed email for %s", user_id)
 
 
 @router.post("/cancel", response_model=SubscriptionResponse)

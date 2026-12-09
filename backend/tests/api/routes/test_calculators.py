@@ -59,6 +59,16 @@ class TestCalculateEndpoint:
         r = client.post(f"{BASE}/calculate", json=_calculate_payload())
         assert r.status_code == 200
 
+    def test_invalid_token_is_401_not_free_view(self, client: TestClient) -> None:
+        """A stale token must not silently fall back to the free view (#312)."""
+        r = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(),
+            headers={"Authorization": "Bearer not-a-valid-token"},
+        )
+        assert r.status_code == 401
+        assert r.headers.get("WWW-Authenticate") == "Bearer"
+
     def test_response_contains_expected_keys(self, client: TestClient) -> None:
         """Test that response has all major sections."""
         r = client.post(f"{BASE}/calculate", json=_calculate_payload())
@@ -388,8 +398,9 @@ class TestCalculateFreeVsPass:
         headers = _new_user_headers(client, db, tier=SubscriptionTier.PREMIUM)
         assert self._calc(client, headers)["full_report"] is True
 
-    def test_invalid_token_is_treated_as_anonymous(self, client: TestClient) -> None:
-        data = self._calc(client, {"Authorization": "Bearer not-a-token"})
+    def test_no_token_gets_the_free_view(self, client: TestClient) -> None:
+        """No token is anonymous; a bad token is 401 (TestCalculateEndpoint)."""
+        data = self._calc(client, {})
         assert data["full_report"] is False
 
 

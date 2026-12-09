@@ -50,6 +50,24 @@ def confirmation_queue():
         yield delay
 
 
+@pytest.fixture(autouse=True)
+def price_matches(request: pytest.FixtureRequest):
+    """Stripe price mocks match the displayed price unless a test checks it."""
+    from app.services import pass_price_check
+
+    pass_price_check.reset_cache()
+    if "real_price_check" in request.fixturenames:
+        yield
+        return
+    with patch("app.api.routes.subscriptions.pass_price_ok", return_value=True):
+        yield
+
+
+@pytest.fixture
+def real_price_check() -> None:
+    """Opt out of price_matches: exercise the real Stripe price check."""
+
+
 @pytest.fixture
 def lifetime(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "PASS_DURATION_MONTHS", 0)
@@ -309,6 +327,7 @@ def _send(
     price_error: bool = False,
     event_id: str | None = None,
     created: datetime | None = None,
+    intent_metadata: dict | Exception | None = None,
 ):
     raw = MagicMock()
     eid = event_id or f"evt_{random_lower_string()}"
@@ -322,11 +341,20 @@ def _send(
         subscription_id=None,
         price_id=None,
         status=None,
+        **({"created_at": created} if created else {}),
         **parsed_kwargs,
     )
     service = MagicMock()
     service.verify_webhook_signature.return_value = raw
     service.parse_webhook_event.return_value = parsed
+    # Refunds and disputes that match no purchase look the intent up: by
+    # default it is a pass payment (so it is retried).
+    if isinstance(intent_metadata, Exception):
+        service.get_payment_intent_metadata.side_effect = intent_metadata
+    else:
+        service.get_payment_intent_metadata.return_value = (
+            {"pass_code": "buyer"} if intent_metadata is None else intent_metadata
+        )
     if price_error:
         service.get_checkout_price_id.side_effect = PaymentError("stripe down")
     else:
@@ -1226,3 +1254,326 @@ def test_admin_withdrawal_ends_the_pass(
     assert client.post(url, headers=superuser_token_headers).status_code == 200
     db.refresh(user)
     assert user.pass_code is None
+
+
+# ── Round 3: non-pass payments, disputes, deleted users, price check ─────────
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_legacy_subscription_refund_is_acknowledged(
+    client: TestClient, db: Session
+) -> None:
+    """A refund of an invoice (legacy subscription) is never a pass: ack it."""
+    evt = f"evt_leg_{uuid.uuid4().hex}"
+    r = _send(
+        client,
+        WebhookEventType.CHARGE_REFUNDED.value,
+        {"id": "ch_leg"},
+        {
+            "metadata": {},
+            "payment_intent_id": f"pi_legacy_{uuid.uuid4().hex}",
+            "fully_refunded": True,
+            "invoice_id": "in_legacy",
+        },
+        event_id=evt,
+        intent_metadata=PaymentError("must not be looked up"),
+    )
+    assert r.status_code == 200
+    assert _event_recorded(db, evt)
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_refund_of_non_pass_payment_is_acknowledged(
+    client: TestClient, db: Session
+) -> None:
+    evt = f"evt_np_{uuid.uuid4().hex}"
+    r = _send(
+        client,
+        WebhookEventType.CHARGE_REFUNDED.value,
+        {"id": "ch_np"},
+        {
+            "metadata": {},
+            "payment_intent_id": f"pi_other_{uuid.uuid4().hex}",
+            "fully_refunded": True,
+        },
+        event_id=evt,
+        intent_metadata={},
+    )
+    assert r.status_code == 200
+    assert _event_recorded(db, evt)
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_unmatched_refund_lookup_error_is_retried(
+    client: TestClient, db: Session
+) -> None:
+    evt = f"evt_lk_{uuid.uuid4().hex}"
+    r = _send(
+        client,
+        WebhookEventType.CHARGE_REFUNDED.value,
+        {"id": "ch_lk"},
+        {
+            "metadata": {},
+            "payment_intent_id": f"pi_lk_{uuid.uuid4().hex}",
+            "fully_refunded": True,
+        },
+        event_id=evt,
+        intent_metadata=PaymentError("stripe down"),
+    )
+    assert r.status_code == 503
+    assert not _event_recorded(db, evt)
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_unmatched_pass_refund_is_retried(client: TestClient, db: Session) -> None:
+    evt = f"evt_pr_{uuid.uuid4().hex}"
+    r = _send(
+        client,
+        WebhookEventType.CHARGE_REFUNDED.value,
+        {"id": "ch_pr"},
+        {
+            "metadata": {},
+            "payment_intent_id": f"pi_pr_{uuid.uuid4().hex}",
+            "fully_refunded": True,
+        },
+        event_id=evt,
+    )
+    assert r.status_code == 503
+    assert not _event_recorded(db, evt)
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_dispute_updated_needs_response_suspends(
+    client: TestClient, db: Session
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_upd")
+    updated = WebhookEventType.CHARGE_DISPUTE_UPDATED.value
+
+    r = _dispute(client, user, "cs_upd", updated, "warning_under_review")
+    assert r.status_code == 200
+    db.refresh(user)
+    assert user.pass_code == "buyer"
+
+    r = _dispute(client, user, "cs_upd", updated, "needs_response")
+    assert r.status_code == 200
+    db.refresh(user)
+    assert user.pass_code is None
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_async_payment_failed_emails_the_buyer(
+    client: TestClient, db: Session, confirmation_queue: MagicMock
+) -> None:
+    user, _ = _user(db)
+    with patch("app.tasks.email_tasks.send_pass_payment_failed_task.delay") as failed:
+        r = _checkout_event(
+            client,
+            user,
+            "cs_bounce",
+            payment_status="unpaid",
+            event_type=WebhookEventType.CHECKOUT_ASYNC_PAYMENT_FAILED.value,
+        )
+    assert r.status_code == 200
+    failed.assert_called_once_with(str(user.id))
+    confirmation_queue.assert_not_called()
+    db.refresh(user)
+    assert user.pass_code is None
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_grant_for_deleted_user_is_recorded_and_flagged(
+    client: TestClient,
+    db: Session,
+    confirmation_queue: MagicMock,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    user, _ = _user(db)
+    session_id = f"cs_gone_{uuid.uuid4().hex[:8]}"
+    db.delete(user)
+    db.commit()
+
+    assert _checkout_event(client, user, session_id).status_code == 200
+    purchase = db.execute(
+        select(PassPurchase).where(
+            PassPurchase.stripe_checkout_session_id == f"{session_id}_{user.id.hex[:8]}"
+        )
+    ).scalar_one()
+    assert purchase.user_id is None
+    assert purchase.flagged_reason == "user_deleted"
+    confirmation_queue.assert_not_called()
+
+    flagged = client.get(
+        f"{settings.API_V1_STR}/admin/pass-purchases/flagged",
+        headers=superuser_token_headers,
+    ).json()
+    assert str(purchase.id) in {f["id"] for f in flagged}
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_order_date_comes_from_the_checkout_session(
+    client: TestClient, db: Session
+) -> None:
+    user, _ = _user(db)
+    created = NOW - timedelta(hours=6)
+    _checkout_event(client, user, "cs_ordered", created=created)
+    purchase = db.execute(
+        select(PassPurchase).where(PassPurchase.user_id == user.id)
+    ).scalar_one()
+    ordered = _aware(purchase.ordered_at)
+    assert ordered is not None
+    assert abs(ordered - created) < timedelta(seconds=2)
+
+
+def test_refunding_the_middle_of_three_stacked_purchases(db: Session) -> None:
+    user, _ = _user(db)
+    start = NOW - timedelta(days=30)
+    for days in (30, 20, 10):
+        _purchase(db, user, 12, NOW - timedelta(days=days))
+    _recompute(db, user, NOW)
+    assert _aware(user.pass_expires_at) == start + relativedelta(months=36)
+
+    middle = (
+        db.execute(
+            select(PassPurchase)
+            .where(PassPurchase.user_id == user.id)
+            .order_by(PassPurchase.purchased_at)
+        )
+        .scalars()
+        .all()[1]
+    )
+    middle.refunded_at = NOW
+    db.add(middle)
+    db.commit()
+    _recompute(db, user, NOW)
+    assert _aware(user.pass_expires_at) == start + relativedelta(months=24)
+
+
+def test_admin_finds_purchases_by_email(
+    client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+) -> None:
+    user, _ = _user(db)
+    _purchase(db, user, 12, NOW - timedelta(days=2))
+    url = f"{settings.API_V1_STR}/admin/pass-purchases"
+    assert client.get(url, headers=superuser_token_headers).status_code == 400
+    assert client.get(url, params={"email": user.email}).status_code == 401
+    rows = client.get(
+        url, params={"email": user.email.upper()}, headers=superuser_token_headers
+    ).json()
+    assert len(rows) == 1 and rows[0]["user_id"] == str(user.id)
+
+
+def _price_service(price: dict | Exception) -> MagicMock:
+    service = MagicMock()
+    if isinstance(price, Exception):
+        service.get_price.side_effect = price
+    else:
+        service.get_price.return_value = price
+    return service
+
+
+GOOD_PRICE = {
+    "unit_amount": 8900,
+    "currency": "eur",
+    "tax_behavior": "inclusive",
+    "type": "one_time",
+}
+
+
+@pytest.mark.usefixtures("pass_prices", "real_price_check")
+def test_price_mismatch_marks_the_pass_unavailable(
+    client: TestClient, db: Session
+) -> None:
+    service = _price_service({**GOOD_PRICE, "unit_amount": 9900})
+    with patch(
+        "app.api.routes.subscriptions.get_payment_service", return_value=service
+    ):
+        (p,) = client.get(f"{API}/passes").json()["data"]
+    assert p["available"] is False
+
+    _, creds = _user(db)
+    service.create_pass_checkout_session = AsyncMock()
+    r = _checkout(client, creds, _checkout_body(), service)
+    assert r.status_code == 503
+    service.create_pass_checkout_session.assert_not_called()
+
+
+@pytest.mark.usefixtures("pass_prices", "real_price_check")
+def test_matching_price_is_checked_once(client: TestClient) -> None:
+    service = _price_service(GOOD_PRICE)
+    with patch(
+        "app.api.routes.subscriptions.get_payment_service", return_value=service
+    ):
+        for _ in range(2):
+            (p,) = client.get(f"{API}/passes").json()["data"]
+            assert p["available"] is True
+    service.get_price.assert_called_once_with("price_pass")
+
+
+def test_price_problems_by_vat_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.pass_price_check import price_problems
+
+    exclusive = {**GOOD_PRICE, "tax_behavior": "exclusive"}
+    monkeypatch.setattr(settings, "VAT_MODE", "inclusive")
+    assert price_problems(GOOD_PRICE, 8900) == []
+    assert price_problems(exclusive, 8900)
+    assert price_problems({**GOOD_PRICE, "currency": "usd"}, 8900)
+    monkeypatch.setattr(settings, "VAT_MODE", "kleinunternehmer")
+    assert price_problems(exclusive, 8900) == []
+
+
+@pytest.mark.usefixtures("real_price_check")
+def test_price_lookup_error_is_not_cached() -> None:
+    from app.services.pass_price_check import pass_price_ok
+
+    service = _price_service(PaymentError("down"))
+    assert pass_price_ok(service, "price_x", 8900) is False
+    service.get_price.side_effect = None
+    service.get_price.return_value = GOOD_PRICE
+    assert pass_price_ok(service, "price_x", 8900) is True
+
+
+@pytest.mark.parametrize(
+    ("mode", "text"),
+    [("inclusive", "incl. VAT"), ("kleinunternehmer", "§19 UStG")],
+)
+def test_passes_report_the_vat_note(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, mode: str, text: str
+) -> None:
+    monkeypatch.setattr(settings, "VAT_MODE", mode)
+    (p,) = client.get(f"{API}/passes").json()["data"]
+    assert text in p["vat_note"]
+
+
+def test_vat_notes_match_the_frontend() -> None:
+    """One wording for both sides: the frontend copy must match VAT_NOTES."""
+    from pathlib import Path
+
+    from app.core.passes import VAT_NOTES
+
+    path = (
+        Path(__file__).resolve().parents[4] / "frontend/src/common/constants/passes.ts"
+    )
+    if not path.exists():
+        pytest.skip("frontend sources not available")
+    source = path.read_text()
+    for note in VAT_NOTES.values():
+        assert f'"{note}"' in source, note
+
+
+def test_terms_snapshot_matches_frontend() -> None:
+    """The emailed terms snapshot has every section of the /terms page."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    page = root / "frontend/src/routes/terms.tsx"
+    if not page.exists():
+        pytest.skip("frontend sources not available")
+    titles = re.findall(r'<LegalSection\s+title="([^"]+)"', page.read_text())
+    assert titles
+    snapshot = (
+        Path(__file__).resolve().parents[3] / "app/legal/terms.html"
+    ).read_text()
+    missing = [t for t in titles if t not in snapshot]
+    assert not missing, f"regenerate app/legal/terms.html: {missing}"

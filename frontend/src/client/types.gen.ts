@@ -1964,6 +1964,22 @@ export type PassCatalogResponse = {
 export type PassCode = 'buyer';
 
 /**
+ * A pass purchase found by the withdrawal lookup.
+ */
+export type PassPurchaseRow = {
+    id: string;
+    user_id: (string | null);
+    flagged_reason?: (string | null);
+    amount_cents: number;
+    currency: string;
+    stripe_payment_intent_id: (string | null);
+    purchased_at: string;
+    refunded_at: (string | null);
+    ordered_at: (string | null);
+    duration_months: (number | null);
+};
+
+/**
  * One purchasable pass, as shown on the pricing page.
  */
 export type PassResponse = {
@@ -1977,6 +1993,7 @@ export type PassResponse = {
     tier: SubscriptionTier;
     features: Array<(string)>;
     available: boolean;
+    vat_note: string;
 };
 
 export type PasswordRecoveryRequest = {
@@ -3156,6 +3173,12 @@ export type UserDataExport = {
     pass_expires_at?: (string | null);
     created_at: string;
     updated_at?: (string | null);
+    journeys?: Array<{
+        [key: string]: unknown;
+    }>;
+    property_viewings?: Array<{
+        [key: string]: unknown;
+    }>;
 };
 
 export type UserPublic = {
@@ -3266,6 +3289,13 @@ export type AdminTranslatorUsageResponse = (TranslatorUsageResponse);
 export type AdminGrowthMetricsResponse = (GrowthMetricsResponse);
 
 export type AdminFlaggedPassPurchasesResponse = (Array<FlaggedPassPurchase>);
+
+export type AdminFindPassPurchasesData = {
+    email?: (string | null);
+    paymentIntentId?: (string | null);
+};
+
+export type AdminFindPassPurchasesResponse = (Array<PassPurchaseRow>);
 
 export type AdminRecordPassWithdrawalData = {
     purchaseId: string;

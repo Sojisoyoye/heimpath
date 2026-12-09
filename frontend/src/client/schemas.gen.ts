@@ -6996,6 +6996,102 @@ export const PassCodeSchema = {
     description: 'Identifier of the pass (kept as an enum so the API schema is explicit).'
 } as const;
 
+export const PassPurchaseRowSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        user_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'User Id'
+        },
+        flagged_reason: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Flagged Reason'
+        },
+        amount_cents: {
+            type: 'integer',
+            title: 'Amount Cents'
+        },
+        currency: {
+            type: 'string',
+            title: 'Currency'
+        },
+        stripe_payment_intent_id: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Stripe Payment Intent Id'
+        },
+        purchased_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Purchased At'
+        },
+        refunded_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Refunded At'
+        },
+        ordered_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Ordered At'
+        },
+        duration_months: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Duration Months'
+        }
+    },
+    type: 'object',
+    required: ['id', 'user_id', 'amount_cents', 'currency', 'stripe_payment_intent_id', 'purchased_at', 'refunded_at', 'ordered_at', 'duration_months'],
+    title: 'PassPurchaseRow',
+    description: 'A pass purchase found by the withdrawal lookup.'
+} as const;
+
 export const PassResponseSchema = {
     properties: {
         code: {
@@ -7046,10 +7142,14 @@ export const PassResponseSchema = {
         available: {
             type: 'boolean',
             title: 'Available'
+        },
+        vat_note: {
+            type: 'string',
+            title: 'Vat Note'
         }
     },
     type: 'object',
-    required: ['code', 'name', 'tagline', 'price_eur_cents', 'duration_months', 'lifetime', 'tier', 'features', 'available'],
+    required: ['code', 'name', 'tagline', 'price_eur_cents', 'duration_months', 'lifetime', 'tier', 'features', 'available', 'vat_note'],
     title: 'PassResponse',
     description: 'One purchasable pass, as shown on the pricing page.'
 } as const;
@@ -11788,6 +11888,22 @@ export const UserDataExportSchema = {
                 }
             ],
             title: 'Updated At'
+        },
+        journeys: {
+            items: {
+                additionalProperties: true,
+                type: 'object'
+            },
+            type: 'array',
+            title: 'Journeys'
+        },
+        property_viewings: {
+            items: {
+                additionalProperties: true,
+                type: 'object'
+            },
+            type: 'array',
+            title: 'Property Viewings'
         }
     },
     type: 'object',

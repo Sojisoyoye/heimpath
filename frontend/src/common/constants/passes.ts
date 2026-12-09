@@ -9,6 +9,26 @@
 
 import type { PassResponse, UserPublic } from "@/client"
 
+/**
+ * VAT wording shown next to every price, chosen by VITE_VAT_MODE (same values
+ * as the backend VAT_MODE; TODO(founder): decide at launch). Keep the texts in
+ * sync with VAT_NOTES in backend/app/core/passes.py (a backend test checks).
+ * Pages prefer the API's `vat_note`; this is the prerender fallback.
+ */
+const VAT_NOTES = {
+  inclusive: "incl. VAT",
+  kleinunternehmer: "No VAT is charged under §19 UStG (small business)",
+} as const
+
+type VatMode = keyof typeof VAT_NOTES
+
+const VAT_MODE: VatMode =
+  import.meta.env.VITE_VAT_MODE === "kleinunternehmer"
+    ? "kleinunternehmer"
+    : "inclusive"
+
+const VAT_NOTE: string = VAT_NOTES[VAT_MODE]
+
 const PASS_FALLBACK: PassResponse = {
   code: "buyer",
   name: "HeimPath Pass",
@@ -26,14 +46,8 @@ const PASS_FALLBACK: PassResponse = {
     "12 months of access, no auto-renewal",
   ],
   available: false,
+  vat_note: VAT_NOTE,
 }
-
-/**
- * VAT wording shown next to every price.
- * TODO(founder): if HeimPath uses the §19 UStG small-business exemption
- * (Kleinunternehmerregelung), replace with "No VAT charged under §19 UStG".
- */
-const VAT_NOTE = "incl. VAT where applicable"
 
 /**
  * Exact wording of the checkout consent box (BGB §356(4), §357a(2)).
@@ -71,9 +85,11 @@ function formatPassTerm(months: number | null | undefined): string {
  * applicable". Never a bare "paid once".
  */
 function formatPassOffer(
-  pass: Pick<PassResponse, "price_eur_cents" | "duration_months">,
+  pass: Pick<PassResponse, "price_eur_cents" | "duration_months"> & {
+    vat_note?: string
+  },
 ): string {
-  return `${formatPassPrice(pass.price_eur_cents)} ${formatPassTerm(pass.duration_months)}, ${VAT_NOTE}`
+  return `${formatPassPrice(pass.price_eur_cents)} ${formatPassTerm(pass.duration_months)}, ${pass.vat_note ?? VAT_NOTE}`
 }
 
 /** True for active pass holders, legacy subscribers and admins. */
@@ -92,4 +108,5 @@ export {
   hasPaidAccess,
   PASS_FALLBACK,
   VAT_NOTE,
+  VAT_NOTES,
 }

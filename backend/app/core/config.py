@@ -162,6 +162,11 @@ class Settings(BaseSettings):
     # Stripe Tax computes VAT at checkout. Must be activated in the Stripe
     # dashboard; set False as a §19 UStG Kleinunternehmer (no VAT on invoices).
     STRIPE_AUTOMATIC_TAX: bool = True
+    # How prices are labelled. "inclusive": "incl. VAT" (VAT-registered, the
+    # Stripe price must be tax_behavior=inclusive). "kleinunternehmer": no VAT
+    # under §19 UStG (then also set STRIPE_AUTOMATIC_TAX=false).
+    # TODO(founder): decide at launch. Frontend: VITE_VAT_MODE, same values.
+    VAT_MODE: Literal["inclusive", "kleinunternehmer"] = "inclusive"
     # Seller details for the §312f(3) BGB order confirmation email.
     # TODO(founder): fill in before launch (same data as the Impressum).
     LEGAL_ENTITY_NAME: str = "[Company legal name to be added]"

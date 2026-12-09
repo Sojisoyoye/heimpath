@@ -435,6 +435,35 @@ class TestParsePassEvents:
         assert parsed.customer_id == "cus_123"
         assert parsed.metadata["user_id"].endswith("0001")
 
+    def test_round3_fields(self, payment_service: PaymentService) -> None:
+        """Order time, invoice (legacy refunds), dispute.updated, async failure."""
+        from datetime import datetime, timezone
+
+        parsed = payment_service.parse_webhook_event(
+            _event(
+                "checkout.session.async_payment_failed",
+                {"id": "cs_f", "mode": "payment", "created": 1764583200},
+            )
+        )
+        assert parsed.event_type == "checkout.session.async_payment_failed"
+        assert parsed.created_at == datetime(2025, 12, 1, 10, 0, tzinfo=timezone.utc)
+
+        refund = payment_service.parse_webhook_event(
+            _event(
+                "charge.refunded",
+                {"id": "ch_1", "payment_intent": "pi_1", "invoice": "in_1"},
+            )
+        )
+        assert refund.invoice_id == "in_1"
+
+        updated = payment_service.parse_webhook_event(
+            _event(
+                "charge.dispute.updated",
+                {"id": "dp_1", "payment_intent": "pi_1", "status": "needs_response"},
+            )
+        )
+        assert updated.dispute_status == "needs_response"
+
     def test_async_payment_succeeded(self, payment_service: PaymentService) -> None:
         parsed = payment_service.parse_webhook_event(
             _event(
@@ -539,6 +568,8 @@ class TestCreatePassCheckout:
         assert kwargs["mode"] == "payment"
         assert kwargs["automatic_tax"] == {"enabled": True}
         assert kwargs["customer_update"]["address"] == "auto"
+        message = kwargs["custom_text"]["submit"]["message"]
+        assert "no automatic renewal" in message
 
     @pytest.mark.asyncio
     async def test_automatic_tax_can_be_disabled(

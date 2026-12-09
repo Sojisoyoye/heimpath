@@ -135,11 +135,10 @@ function TermsPage() {
                 HeimPath sells one product, the HeimPath Pass, for a single
                 payment (currently {formatPassOffer(PASS_FALLBACK)}). The pass
                 unlocks the paid features of the app for the period of access
-                shown on the pricing page and at checkout, or for as long as
-                HeimPath operates if it is sold as lifetime access. Payment is
-                taken once through our payment processor (Stripe). The pass does
-                not renew automatically and we do not charge you again unless
-                you buy it again. Prices are shown in EUR, {VAT_NOTE}.
+                shown on the pricing page and at checkout. Payment is taken once
+                through our payment processor (Stripe). The pass does not renew
+                automatically and we do not charge you again unless you buy it
+                again. Prices are shown in EUR, {VAT_NOTE}.
               </p>
               <p>
                 If you buy the pass again while it is active, the new period

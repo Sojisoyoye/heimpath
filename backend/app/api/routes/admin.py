@@ -252,6 +252,57 @@ def flagged_pass_purchases(session: SessionDep) -> list[FlaggedPassPurchase]:
     ]
 
 
+class PassPurchaseRow(FlaggedPassPurchase):
+    """A pass purchase found by the withdrawal lookup."""
+
+    flagged_reason: str | None = None  # type: ignore[assignment]
+    ordered_at: datetime | None
+    duration_months: int | None
+
+
+@router.get(
+    "/pass-purchases",
+    dependencies=[Depends(get_current_active_superuser)],
+)
+def find_pass_purchases(
+    session: SessionDep,
+    email: str | None = None,
+    payment_intent_id: str | None = None,
+) -> list[PassPurchaseRow]:
+    """Purchases by buyer email or Stripe payment intent. Superuser-only.
+
+    Step 4 of the withdrawal runbook (backend/README.md): find the purchase
+    ID to pass to ``/pass-purchases/{id}/withdraw``.
+    """
+    if not email and not payment_intent_id:
+        raise HTTPException(status_code=400, detail="Give email or payment_intent_id")
+    query = select(PassPurchase)
+    if payment_intent_id:
+        query = query.where(PassPurchase.stripe_payment_intent_id == payment_intent_id)
+    if email:
+        query = query.join(User, User.id == PassPurchase.user_id).where(  # type: ignore[arg-type]
+            func.lower(User.email) == email.strip().lower()
+        )
+    rows = session.exec(
+        query.order_by(PassPurchase.purchased_at.desc())  # type: ignore[union-attr]
+    ).all()
+    return [
+        PassPurchaseRow(
+            id=row.id,
+            user_id=row.user_id,
+            flagged_reason=row.flagged_reason,
+            amount_cents=row.amount_cents,
+            currency=row.currency,
+            stripe_payment_intent_id=row.stripe_payment_intent_id,
+            purchased_at=row.purchased_at,
+            refunded_at=row.refunded_at,
+            ordered_at=row.ordered_at,
+            duration_months=row.duration_months,
+        )
+        for row in rows
+    ]
+
+
 @router.post(
     "/pass-purchases/{purchase_id}/withdraw",
     dependencies=[Depends(get_current_active_superuser)],

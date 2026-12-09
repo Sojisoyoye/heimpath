@@ -1,7 +1,7 @@
 """One-time pass purchase ledger (task #312)."""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
@@ -46,3 +46,13 @@ class PassPurchase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # "duplicate_lifetime": bought while already holding lifetime access, so
     # it should be refunded by hand in Stripe. Listed in the admin API.
     flagged_reason = Column(String(50), nullable=True)
+    # When the buyer placed the order (the Stripe checkout session was
+    # created): the order date and the start of the withdrawal period.
+    # purchased_at is when payment was confirmed and access started.
+    ordered_at = Column(DateTime(timezone=True), nullable=True)
+    # What the pass included when it was bought, for the order confirmation.
+    features = Column(JSONB, nullable=True)
+    # Confirmation sends queued by the hourly sweep (after the first try).
+    confirmation_attempts = Column(
+        Integer, nullable=False, default=0, server_default="0"
+    )

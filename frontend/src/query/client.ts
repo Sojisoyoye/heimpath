@@ -142,4 +142,4 @@ export const queryClient = new QueryClient({
   }),
 })
 
-export { refreshEntitlementsOnPaymentRequired }
+export { attemptRefresh, forceLogout, refreshEntitlementsOnPaymentRequired }

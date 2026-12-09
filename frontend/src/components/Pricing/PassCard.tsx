@@ -78,7 +78,9 @@ function PassCard(props: IProps) {
           <span className="text-4xl font-bold">{price}</span>
           <span className="ml-1 text-sm text-muted-foreground">{term},</span>
         </div>
-        <p className="text-xs text-muted-foreground">{VAT_NOTE}</p>
+        <p className="text-xs text-muted-foreground">
+          {pass.vat_note ?? VAT_NOTE}
+        </p>
       </CardHeader>
       <CardContent className="flex-1">
         <ul className="space-y-2.5">
@@ -125,6 +127,16 @@ function PassCard(props: IProps) {
             ) : (
               buyLabel
             )}
+          </Button>
+        ) : !pass.available ? (
+          // Not on sale yet: don't send visitors to sign up for it.
+          <Button
+            size="lg"
+            className="w-full"
+            disabled
+            data-testid={`buy-pass-${pass.code}`}
+          >
+            Available soon
           </Button>
         ) : (
           <Button size="lg" className="w-full" asChild>

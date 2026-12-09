@@ -83,9 +83,18 @@ class PassDefinition:
         return features
 
 
-# Shown next to every price. TODO(founder): "No VAT charged under §19 UStG"
-# if HeimPath is a Kleinunternehmer (keep the frontend VAT_NOTE in sync).
-VAT_NOTE = "incl. VAT where applicable"
+# Shown next to every price, chosen by VAT_MODE. Keep in sync with VAT_NOTES
+# in frontend/src/common/constants/passes.ts (a backend test checks this).
+VAT_NOTES: dict[str, str] = {
+    "inclusive": "incl. VAT",
+    "kleinunternehmer": "No VAT is charged under §19 UStG (small business)",
+}
+
+
+def vat_note() -> str:
+    """The VAT wording for the configured VAT_MODE."""
+    return VAT_NOTES[settings.VAT_MODE]
+
 
 # Exact wording of the checkout consent box (BGB §356(4), §357a(2)): the pass
 # is a digital service. Keep in sync with the frontend (PassCard) and the

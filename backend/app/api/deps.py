@@ -181,6 +181,34 @@ def get_optional_current_user(
 OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]
 
 
+def get_optional_current_user_or_401(
+    session: SessionDep,
+    token: Annotated[str | None, Depends(_resolve_token)] = None,
+) -> User | None:
+    """None without a token; 401 if a token is sent but is invalid or expired.
+
+    For public endpoints whose answer depends on the plan (the evaluation's
+    free part vs. the full report): a pass holder whose access token just
+    expired must get a 401, so the client refreshes the token, instead of a
+    silently reduced anonymous answer.
+    """
+    if not token:
+        return None
+    user = get_optional_current_user(session, token)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+
+OptionalCurrentUserOr401 = Annotated[
+    User | None, Depends(get_optional_current_user_or_401)
+]
+
+
 def get_current_active_superuser(current_user: CurrentUser) -> User:
     if not current_user.is_superuser:
         raise HTTPException(

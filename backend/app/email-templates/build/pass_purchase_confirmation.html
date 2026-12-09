@@ -117,6 +117,10 @@
                             <td>{{ access_period }}</td>
                           </tr>
                           <tr>
+                            <td style="padding:4px 12px 4px 0;font-weight:bold;">Access starts</td>
+                            <td>{{ start_date }}</td>
+                          </tr>
+                          <tr>
                             <td style="padding:4px 12px 4px 0;font-weight:bold;">Access ends</td>
                             <td>{{ end_date }}</td>
                           </tr>
@@ -125,6 +129,18 @@
                             <td>{{ seller_name }}, {{ seller_address }}, {{ seller_email }}</td>
                           </tr>
                         </table>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;padding-right:25px;padding-left:25px;word-break:break-word;">
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:17px;font-weight:bold;line-height:1.5;text-align:left;color:#333333;">What your pass includes</div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;padding-right:25px;padding-left:25px;word-break:break-word;">
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:15px;line-height:1.5;text-align:left;color:#333333;">
+                          <ul style="margin:0;padding-left:20px;">{% for feature in features %}<li>{{ feature }}</li>{% endfor %}</ul>
+                        </div>
                       </td>
                     </tr>
                     <tr>
@@ -241,7 +257,25 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-right:25px;padding-left:25px;word-break:break-word;">
-                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#777777;">Our terms of service: <a href="{{ terms_url }}">{{ terms_url }}</a>. Questions? Reply to this email or write to {{ seller_email }}.</div>
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:17px;font-weight:bold;line-height:1.5;text-align:left;color:#333333;">Terms of service (as of your order)</div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;padding-right:25px;padding-left:25px;word-break:break-word;">
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;">{{ terms_html | safe }}</div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="center" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                        <p style="border-top:solid 1px #dddddd;font-size:1px;margin:0px auto;width:100%;">
+                        </p>
+                        <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" style="border-top:solid 1px #dddddd;font-size:1px;margin:0px auto;width:510px;" role="presentation" width="510px" ><tr><td style="height:0;line-height:0;"> &nbsp;
+</td></tr></table><![endif]-->
+                      </td>
+                    </tr>
+                    <tr>
+                      <td align="left" style="font-size:0px;padding:10px 25px;padding-right:25px;padding-left:25px;word-break:break-word;">
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#777777;">Our terms of service online: <a href="{{ terms_url }}">{{ terms_url }}</a>. Questions? Reply to this email or write to {{ seller_email }}.</div>
                       </td>
                     </tr>
                   </tbody>
