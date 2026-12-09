@@ -1,8 +1,10 @@
-# Shared calculation pages (/shared/...) are private links: keep them out of
-# search indexes. Keyed on $request_uri because try_files rewrites $uri to
-# /index.html. An empty value means the header is not sent.
+# Shared pages (calculations, documents, contract analyses) are private
+# links: keep them out of search indexes. Keyed on $request_uri because
+# try_files rewrites $uri to /index.html. An empty value sends no header.
 map $request_uri $x_robots_tag {
   ~^/shared/ "noindex, nofollow";
+  ~^/documents/shared/ "noindex, nofollow";
+  ~^/contract-explainer/shared/ "noindex, nofollow";
   default "";
 }
 

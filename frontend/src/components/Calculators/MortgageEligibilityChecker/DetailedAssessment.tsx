@@ -8,13 +8,10 @@ import {
   ArrowRight,
   Download,
   Euro,
-  ExternalLink,
   Landmark,
   Lightbulb,
   RefreshCw,
   Save,
-  Share2,
-  Trash2,
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import {
@@ -22,7 +19,6 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
-import { buildShareUrl } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -50,12 +46,12 @@ import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import type {
   EmploymentStatus,
   FinancingAssessmentInput,
-  FinancingAssessmentSummary,
   FinancingResidencyStatus,
   SchufaRating,
 } from "@/models/calculator"
 import { handleError } from "@/utils"
 import { FormRow } from "../common/FormRow"
+import { ShareLinkControl } from "../common/ShareLink"
 import {
   DocumentChecklist,
   type IAssessmentScores,
@@ -63,12 +59,13 @@ import {
   LoanEstimates,
   ScoreBreakdown,
   StrengthsAndImprovements,
-} from "./AssessmentResultParts"
+} from "./AssessmentResult"
 import {
   EMPLOYMENT_OPTIONS,
   RESIDENCY_OPTIONS,
   SCHUFA_OPTIONS,
 } from "./assessmentOptions"
+import { SavedAssessments } from "./SavedAssessments"
 
 // ***************************************************************************
 //                              Types
@@ -106,12 +103,6 @@ interface WizardInputs {
 // ***************************************************************************
 //                              Constants
 // ***************************************************************************
-
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
 
 const ASSUMED_PROPERTY_PRICE = 300_000
 
@@ -557,78 +548,6 @@ function FinancingTipsCard(props: {
   )
 }
 
-function SavedAssessments(props: {
-  assessments: FinancingAssessmentSummary[]
-  onDelete: (id: string) => void
-  isDeleting: boolean
-}) {
-  const { assessments, onDelete, isDeleting } = props
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Saved Assessments</CardTitle>
-        <CardDescription>
-          Your previously saved financing assessments
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
-          {assessments.map((a) => (
-            <div
-              key={a.id}
-              className="flex items-center justify-between rounded-lg border p-3"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate font-medium">
-                    {a.name ||
-                      `Assessment — ${CURRENCY_FORMATTER.format(a.maxLoanEstimate)} max loan`}
-                  </p>
-                  <LikelihoodBadge
-                    score={a.totalScore}
-                    label={a.likelihoodLabel}
-                    size="sm"
-                  />
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {new Date(a.createdAt).toLocaleDateString("de-DE")}
-                </p>
-              </div>
-              <div className="ml-2 flex items-center gap-1">
-                {a.shareId && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      if (!a.shareId) return
-                      const url = buildShareUrl("financing", a.shareId)
-                      navigator.clipboard.writeText(url)
-                    }}
-                    title="Copy share link"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onDelete(a.id)}
-                  disabled={isDeleting}
-                  className="text-destructive hover:text-destructive"
-                  title="Delete"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
 // ***************************************************************************
 //                              Main Component
 // ***************************************************************************
@@ -645,7 +564,12 @@ function DetailedAssessment() {
   })
 
   const [saveName, setSaveName] = useState("")
-  const [shareUrl, setShareUrl] = useState("")
+  // The assessment just saved, with the inputs it was saved from
+  const [saved, setSaved] = useState<{
+    id: string
+    shareId?: string | null
+    inputs: WizardInputs
+  } | null>(null)
 
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const saveAssessment = useSaveFinancingAssessment()
@@ -675,7 +599,7 @@ function DetailedAssessment() {
       schufaRating: "",
       residencyStatus: "",
     })
-    setShareUrl("")
+    setSaved(null)
   }
 
   const handleExport = () => {
@@ -713,22 +637,13 @@ function DetailedAssessment() {
       residencyStatus: inputs.residencyStatus,
     }
     saveAssessment.mutate(input, {
-      onSuccess: (saved) => {
+      onSuccess: (record) => {
         setSaveName("")
         showSuccessToast("Financing assessment saved")
-        if (saved.shareId) {
-          setShareUrl(buildShareUrl("financing", saved.shareId))
-        }
+        setSaved({ id: record.id, shareId: record.shareId, inputs })
       },
       onError: handleError.bind(showErrorToast),
     })
-  }
-
-  const handleCopyShareUrl = () => {
-    if (shareUrl) {
-      navigator.clipboard.writeText(shareUrl)
-      showSuccessToast("Share link copied to clipboard")
-    }
   }
 
   const handleDelete = (id: string) => {
@@ -1021,6 +936,7 @@ function DetailedAssessment() {
 
                 <div className="space-y-2">
                   <Input
+                    aria-label="Assessment name"
                     placeholder="Name this assessment (optional)"
                     value={saveName}
                     onChange={(e) => setSaveName(e.target.value)}
@@ -1035,23 +951,14 @@ function DetailedAssessment() {
                   </Button>
                 </div>
 
-                {shareUrl && (
-                  <div className="space-y-2 rounded-lg border p-3">
-                    <p className="flex items-center gap-2 text-sm font-medium">
-                      <Share2 className="h-4 w-4" />
-                      Share Link
-                    </p>
-                    <div className="flex gap-2">
-                      <Input value={shareUrl} readOnly className="text-xs" />
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleCopyShareUrl}
-                      >
-                        Copy
-                      </Button>
-                    </div>
-                  </div>
+                {/* Only while the inputs still match what was saved */}
+                {saved && saved.inputs === inputs && (
+                  <ShareLinkControl
+                    key={saved.id}
+                    kind="financing"
+                    recordId={saved.id}
+                    shareId={saved.shareId}
+                  />
                 )}
               </div>
             ) : (

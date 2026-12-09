@@ -4,15 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import {
-  Calculator,
-  Download,
-  Euro,
-  ExternalLink,
-  Loader2,
-  RefreshCw,
-  Trash2,
-} from "lucide-react"
+import { Calculator, Download, Euro, Loader2, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   COST_DEFAULTS,
@@ -23,8 +15,7 @@ import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
-import { cn } from "@/common/utils"
-import { buildShareUrl } from "@/common/utils/shareLinks"
+import { cn, formatEur } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -65,6 +56,7 @@ import {
   HiddenCostsBreakdown,
   type ICostBreakdown,
 } from "./HiddenCosts/HiddenCostsBreakdown"
+import { SavedCalculations } from "./HiddenCosts/SavedCalculations"
 
 interface HiddenCostsInitialValues {
   propertyPrice?: number
@@ -94,12 +86,6 @@ interface CalculatorInputs {
 /******************************************************************************
                               Constants
 ******************************************************************************/
-
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
 
 const RENOVATION_MULTIPLIERS: Record<string, number> = {
   none: 0,
@@ -195,7 +181,10 @@ function HiddenCostsCalculator(props: IProps) {
   const [isCalculating, setIsCalculating] = useState(false)
   const calculateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [saveName, setSaveName] = useState("")
-  const [shareUrl, setShareUrl] = useState("")
+  const [savedRecord, setSavedRecord] = useState<{
+    id: string
+    shareId?: string | null
+  } | null>(null)
   const [showSignInPrompt, setShowSignInPrompt] = useState(false)
 
   const authenticated = isLoggedIn()
@@ -216,6 +205,8 @@ function HiddenCostsCalculator(props: IProps) {
     value: CalculatorInputs[K],
   ) => {
     setInputs((prev) => ({ ...prev, [key]: value }))
+    // The share control refers to the saved record, not the edited inputs
+    setSavedRecord(null)
   }
 
   const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -249,6 +240,7 @@ function HiddenCostsCalculator(props: IProps) {
     setIsCalculating(false)
     setHasCalculated(false)
     setInputs(buildInitialInputs())
+    setSavedRecord(null)
   }
 
   const handleExport = () => {
@@ -287,17 +279,9 @@ function HiddenCostsCalculator(props: IProps) {
     saveCalculation.mutate(input, {
       onSuccess: (saved) => {
         setSaveName("")
-        if (saved.shareId) {
-          setShareUrl(buildShareUrl("hidden-costs", saved.shareId))
-        }
+        setSavedRecord({ id: saved.id, shareId: saved.shareId })
       },
     })
-  }
-
-  const handleCopyShareUrl = () => {
-    if (shareUrl) {
-      navigator.clipboard.writeText(shareUrl)
-    }
   }
 
   const handleDelete = (id: string) => {
@@ -421,7 +405,7 @@ function HiddenCostsCalculator(props: IProps) {
             <FormRow
               htmlFor="includeMoving"
               label="Include Moving Costs"
-              tooltip={`~${CURRENCY_FORMATTER.format(MOVING_COST_ESTIMATE)} estimate`}
+              tooltip={`~${formatEur(MOVING_COST_ESTIMATE)} estimate`}
             >
               <Switch
                 id="includeMoving"
@@ -502,8 +486,8 @@ function HiddenCostsCalculator(props: IProps) {
                   onSaveNameChange={setSaveName}
                   onSave={handleSave}
                   isSaving={saveCalculation.isPending}
-                  shareUrl={shareUrl}
-                  onCopyShareUrl={handleCopyShareUrl}
+                  shareKind="hidden-costs"
+                  savedRecord={savedRecord}
                 />
               </div>
             ) : (
@@ -552,89 +536,6 @@ function HiddenCostsCalculator(props: IProps) {
         </DialogContent>
       </Dialog>
     </>
-  )
-}
-
-/** Saved calculations list. */
-function SavedCalculations(props: {
-  calculations: {
-    id: string
-    name?: string
-    shareId?: string
-    propertyPrice: number
-    stateCode: string
-    totalAdditionalCosts: number
-    totalCostOfOwnership: number
-    createdAt: string
-  }[]
-  onDelete: (id: string) => void
-  isDeleting: boolean
-}) {
-  const { calculations, onDelete, isDeleting } = props
-
-  return (
-    <Card className="mt-6">
-      <CardHeader>
-        <CardTitle className="text-lg">Saved Calculations</CardTitle>
-        <CardDescription>
-          Your previously saved cost calculations
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
-          {calculations.map((calc) => {
-            const stateName =
-              GERMAN_STATES.find((s) => s.code === calc.stateCode)?.name ||
-              calc.stateCode
-            return (
-              <div
-                key={calc.id}
-                className="flex items-center justify-between rounded-lg border p-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium truncate">
-                    {calc.name ||
-                      `${stateName} - ${CURRENCY_FORMATTER.format(calc.propertyPrice)}`}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Total:{" "}
-                    {CURRENCY_FORMATTER.format(calc.totalCostOfOwnership)}
-                    {" · "}
-                    {new Date(calc.createdAt).toLocaleDateString("de-DE")}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 ml-2">
-                  {calc.shareId && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        if (!calc.shareId) return
-                        const url = buildShareUrl("hidden-costs", calc.shareId)
-                        navigator.clipboard.writeText(url)
-                      }}
-                      title="Copy share link"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onDelete(calc.id)}
-                    disabled={isDeleting}
-                    className="text-destructive hover:text-destructive"
-                    title="Delete"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </CardContent>
-    </Card>
   )
 }
 

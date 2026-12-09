@@ -54,6 +54,12 @@ export interface HiddenCostCalculation {
   createdAt: string
 }
 
+/** Public view of a shared calculation (no ids). */
+export type HiddenCostCalculationPublic = Omit<
+  HiddenCostCalculation,
+  "id" | "shareId"
+>
+
 export interface HiddenCostCalculationSummary {
   id: string
   name?: string
@@ -239,6 +245,25 @@ export interface FinancingAssessment {
   documentChecklist: string[]
   createdAt: string
 }
+
+/**
+ * Public view of a shared assessment: no ids, none of the applicant's inputs
+ * and no strengths / improvements (their wording names those inputs).
+ */
+export type FinancingAssessmentPublic = Omit<
+  FinancingAssessment,
+  | "id"
+  | "shareId"
+  | "employmentStatus"
+  | "employmentYears"
+  | "monthlyNetIncome"
+  | "monthlyDebt"
+  | "availableDownPayment"
+  | "schufaRating"
+  | "residencyStatus"
+  | "strengths"
+  | "improvements"
+>
 
 export interface FinancingAssessmentSummary {
   id: string

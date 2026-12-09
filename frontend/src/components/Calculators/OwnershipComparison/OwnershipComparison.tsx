@@ -46,6 +46,12 @@ function OwnershipComparison(props: Readonly<IProps>) {
   const [lastInputs, setLastInputs] = useState<OwnershipComparisonInput | null>(
     null,
   )
+  // The comparison saved from the current results, for opt-in sharing
+  const [saved, setSaved] = useState<{
+    id: string
+    shareId: string | null
+    results: OwnershipComparisonResult
+  } | null>(null)
 
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const calculateMutation = useCalculateOwnershipComparison()
@@ -66,7 +72,12 @@ function OwnershipComparison(props: Readonly<IProps>) {
     saveMutation.mutate(
       { ...lastInputs, name: name || undefined },
       {
-        onSuccess: () => showSuccessToast("Ownership comparison saved"),
+        onSuccess: (record) => {
+          showSuccessToast("Ownership comparison saved")
+          if (results) {
+            setSaved({ id: record.id, shareId: record.shareId, results })
+          }
+        },
         onError: handleError.bind(showErrorToast),
       },
     )
@@ -105,6 +116,7 @@ function OwnershipComparison(props: Readonly<IProps>) {
                 results={results}
                 onSave={handleSave}
                 isSaving={saveMutation.isPending}
+                savedRecord={saved?.results === results ? saved : null}
                 savedComparisons={savedComparisons?.data ?? []}
                 onDelete={handleDelete}
                 isDeleting={deleteMutation.isPending}

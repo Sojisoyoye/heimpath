@@ -42,15 +42,3 @@ export const RESIDENCY_OPTIONS: {
   { value: "non_eu", label: "Non-EU Resident" },
   { value: "non_resident", label: "Non-Resident (Buying from Abroad)" },
 ]
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-/** Display label for an option value, falling back to the raw value. */
-export function optionLabel(
-  options: ReadonlyArray<{ value: string; label: string }>,
-  value: string,
-): string {
-  return options.find((o) => o.value === value)?.label ?? value
-}

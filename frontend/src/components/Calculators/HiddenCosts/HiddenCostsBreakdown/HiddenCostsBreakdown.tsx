@@ -4,27 +4,15 @@
  * public shared-calculation page.
  */
 
-import { Info } from "lucide-react"
-
-import { cn } from "@/common/utils"
+import { formatEur } from "@/common/utils"
 import { Separator } from "@/components/ui/separator"
+import { AdditionalCosts } from "./AdditionalCosts"
+import { CostLineItem } from "./CostLineItem"
+import type { ICostBreakdown } from "./types"
 
 /******************************************************************************
                               Types
 ******************************************************************************/
-
-export interface ICostBreakdown {
-  propertyPrice: number
-  transferTax: number
-  notaryFee: number
-  landRegistryFee: number
-  agentCommission: number
-  renovationEstimate: number
-  movingCosts: number
-  totalAdditionalCosts: number
-  totalCostOfOwnership: number
-  additionalCostPercentage: number
-}
 
 interface IProps {
   costs: ICostBreakdown
@@ -33,84 +21,8 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
-
-/******************************************************************************
                               Components
 ******************************************************************************/
-
-/** Cost line item display. */
-function CostLineItem(props: {
-  label: string
-  amount: number
-  percentage?: number
-  highlight?: boolean
-  info?: string
-}) {
-  const { label, amount, percentage, highlight, info } = props
-
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between py-2",
-        highlight && "font-semibold text-lg",
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <span>{label}</span>
-        {info && (
-          <span className="text-xs text-muted-foreground" title={info}>
-            <Info className="h-3 w-3" />
-          </span>
-        )}
-      </div>
-      <div className="text-right">
-        <span className={cn(highlight && "text-blue-600")}>
-          {CURRENCY_FORMATTER.format(amount)}
-        </span>
-        {percentage !== undefined && (
-          <span className="text-xs text-muted-foreground ml-2">
-            ({percentage.toFixed(1)}%)
-          </span>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** Renovation and moving costs, when any were included. */
-function AdditionalCosts(props: { costs: ICostBreakdown }) {
-  const { costs } = props
-  if (costs.renovationEstimate <= 0 && costs.movingCosts <= 0) return null
-
-  return (
-    <>
-      <Separator />
-      <div className="space-y-1">
-        <p className="text-sm font-medium text-muted-foreground">
-          Additional Costs
-        </p>
-        {costs.renovationEstimate > 0 && (
-          <CostLineItem
-            label="Renovation Estimate"
-            amount={costs.renovationEstimate}
-            percentage={(costs.renovationEstimate / costs.propertyPrice) * 100}
-          />
-        )}
-        {costs.movingCosts > 0 && (
-          <CostLineItem label="Moving Costs" amount={costs.movingCosts} />
-        )}
-      </div>
-    </>
-  )
-}
 
 /** Default component. Full hidden cost breakdown with totals. */
 function HiddenCostsBreakdown(props: Readonly<IProps>) {
@@ -174,7 +86,7 @@ function HiddenCostsBreakdown(props: Readonly<IProps>) {
         <div className="flex items-center justify-between">
           <span className="text-lg font-bold">Total Cost of Ownership</span>
           <span className="text-2xl font-bold text-blue-600">
-            {CURRENCY_FORMATTER.format(costs.totalCostOfOwnership)}
+            {formatEur(costs.totalCostOfOwnership)}
           </span>
         </div>
       </div>

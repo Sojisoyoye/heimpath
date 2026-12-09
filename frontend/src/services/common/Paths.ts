@@ -102,6 +102,16 @@ export const PATHS = {
     RENT_CEILING_CHECK: `${API_V1}/calculators/rent-ceiling/check`,
   },
 
+  // Opt-in share links of saved calculations (POST creates, DELETE revokes)
+  SHARE_LINKS: {
+    "hidden-costs": (id: string) =>
+      `${API_V1}/calculators/hidden-costs/${encodeURIComponent(id)}/share`,
+    financing: (id: string) =>
+      `${API_V1}/financing/eligibility/${encodeURIComponent(id)}/share`,
+    ownership: (id: string) =>
+      `${API_V1}/calculators/ownership-comparison/${encodeURIComponent(id)}/share`,
+  },
+
   // Financing
   FINANCING: {
     ELIGIBILITY: `${API_V1}/financing/eligibility`,

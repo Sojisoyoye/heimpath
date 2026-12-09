@@ -73,6 +73,30 @@ export interface OwnershipComparisonSaved {
   createdAt: string
 }
 
+/** Headline figures of one scenario in a shared comparison. */
+export interface OwnershipScenarioPublic {
+  totalNetRentalIncome: number
+  capitalGainsTax: number
+  netExitProceeds: number
+  totalWealth: number
+}
+
+/**
+ * Public view of a shared comparison: no ids, no portfolio inputs, no
+ * effective tax rates and no year-by-year projections.
+ */
+export interface OwnershipComparisonPublic {
+  name: string | null
+  holdingPeriod: number
+  annualAppreciation: number
+  private: OwnershipScenarioPublic
+  gmbh: OwnershipScenarioPublic
+  breakevenYear: number | null
+  gmbhAdvantageAtExit: number
+  recommendation: string
+  createdAt: string
+}
+
 export interface OwnershipComparisonSummary {
   id: string
   name: string | null
