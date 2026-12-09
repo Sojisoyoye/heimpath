@@ -120,7 +120,8 @@ class TestCalculate:
     def test_disclaimer_present(self) -> None:
         entry = _make_entry()
         result = calculate(entry, size_sqm=50.0, current_rent=400.0)
-        assert "Steuerberater" in result["disclaimer"]
+        assert "Mietspiegel" in result["disclaimer"]
+        assert "Steuerberater" not in result["disclaimer"]
 
 
 # ---------------------------------------------------------------------------

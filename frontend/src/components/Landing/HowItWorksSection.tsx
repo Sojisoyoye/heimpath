@@ -76,6 +76,8 @@ const PHASE_DETAILS: Record<
 }
 
 const INVESTOR_PHASES_TEXT = INVESTOR_ONLY_PHASE_LABELS.join(" and ")
+const INVESTOR_PHASES_VERB =
+  INVESTOR_ONLY_PHASE_LABELS.length > 1 ? "are" : "is"
 
 const PHASES = MARKETING_JOURNEY_PHASES.map((phase) => ({
   ...PHASE_DETAILS[phase.key],
@@ -123,7 +125,8 @@ function HowItWorksSection() {
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
               {PHASES.length} phases guide you from first research to managing
-              your portfolio — {INVESTOR_PHASES_TEXT} is added for investors.
+              your portfolio — {INVESTOR_PHASES_TEXT} {INVESTOR_PHASES_VERB}{" "}
+              added for investors.
             </p>
           </div>
         </AnimateIn>

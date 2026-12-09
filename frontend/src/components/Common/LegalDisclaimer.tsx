@@ -62,7 +62,7 @@ function LegalDisclaimer(props: Readonly<IProps>) {
             <p>{copy.body}</p>
           </>
         )}
-        {children != null && (
+        {children != null && children !== false && (
           <div className="text-xs opacity-90">{children}</div>
         )}
       </div>

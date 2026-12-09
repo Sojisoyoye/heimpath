@@ -50,6 +50,10 @@ export const LEGAL_DISCLAIMER_COPY: Record<
 export const AI_OUTPUT_NOTICE =
   "AI-generated translations and analyses may contain errors or omissions. The original German document is legally binding."
 
+/** One-line financing disclaimer used in copied affordability estimates. */
+export const FINANCIAL_EXPORT_DISCLAIMER_TEXT =
+  "Estimates only, not financing or investment advice. Actual offers depend on the bank's credit assessment. Does not replace a bank or independent mortgage adviser."
+
 /** One-line disclaimer used in generated PDF footers and copied text. */
 export const PDF_DISCLAIMER_TEXT =
   "General information only, not a legal service (RDG) or tax assistance (StBerG). Does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates."

@@ -28,6 +28,8 @@ function AssumptionsNote(props: Readonly<IProps>) {
 
   return (
     <div
+      role="note"
+      aria-label="Assumptions"
       className={cn(
         "rounded-md border border-dashed bg-muted/40 px-4 py-3 text-xs text-muted-foreground",
         className,

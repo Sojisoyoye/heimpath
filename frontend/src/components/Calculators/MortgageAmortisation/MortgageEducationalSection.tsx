@@ -156,7 +156,8 @@ function MortgageEducationalSection() {
             Based on simplified German mortgage formulas. Actual mortgage offers
             depend on your credit profile, employment status, property type, and
             current market conditions. Effektivzins, bank fees, and insurance
-            costs are not included. Compare multiple bank offers before signing.
+            costs are not included. Offers from different banks can vary
+            significantly.
           </AssumptionsNote>
         </CardContent>
       )}

@@ -139,11 +139,12 @@ function ImprintPage() {
             <LegalSection title="Liability for Content">
               <p>
                 As a service provider, we are responsible for our own content on
-                these pages in accordance with general laws. However, pursuant
-                to Art. 4 to 6 and Art. 8 of Regulation (EU) 2022/2065 (Digital
-                Services Act), we are not obligated to monitor transmitted or
-                stored third-party information or to investigate circumstances
-                that indicate illegal activity.
+                these pages in accordance with general laws. Pursuant to Art. 8
+                of Regulation (EU) 2022/2065 (Digital Services Act), we are not
+                obligated to monitor transmitted or stored third-party
+                information or to investigate circumstances that indicate
+                illegal activity; the liability exemptions of Art. 4 to 6 of the
+                Digital Services Act apply to third-party information.
               </p>
               <p>
                 Obligations to remove or block the use of information under
