@@ -4,68 +4,80 @@ import {
   Handshake,
   Home,
   KeyRound,
+  type LucideIcon,
   Search,
 } from "lucide-react"
+import {
+  JOURNEY_PHASES,
+  type JourneyPhaseKey,
+} from "@/common/constants/marketing"
 import { AnimateIn } from "./AnimateIn"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-const PHASES = [
+const PHASE_DETAILS: Record<
+  JourneyPhaseKey,
   {
+    icon: LucideIcon
+    description: string
+    color: string
+    ring: string
+  }
+> = {
+  research: {
     icon: Search,
-    title: "Research",
     description:
       "Explore the market, understand requirements, and identify the right location for your investment.",
     color: "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400",
     ring: "ring-blue-200 dark:ring-blue-800",
   },
-  {
+  preparation: {
     icon: ClipboardList,
-    title: "Preparation",
     description:
       "Gather documents, secure financing, and prepare for the buying process with expert checklists.",
     color:
       "bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-400",
     ring: "ring-purple-200 dark:ring-purple-800",
   },
-  {
+  buying: {
     icon: Handshake,
-    title: "Buying",
     description:
       "Navigate offers, notary appointments, and contract signing with step-by-step guidance.",
     color:
       "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400",
     ring: "ring-orange-200 dark:ring-orange-800",
   },
-  {
+  closing: {
     icon: KeyRound,
-    title: "Closing",
     description:
       "Complete registration, handle final payments, and receive the keys to your new property.",
     color:
       "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400",
     ring: "ring-green-200 dark:ring-green-800",
   },
-  {
+  ownership: {
     icon: Home,
-    title: "Ownership",
     description:
       "Handle land registry, insurance, tax setup, and property management after your purchase.",
     color: "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400",
     ring: "ring-teal-200 dark:ring-teal-800",
   },
-  {
+  rental_setup: {
     icon: Building2,
-    title: "Rental Setup",
     description:
       "Set up rental operations, understand landlord law, analyse yields, and onboard tenants.",
     color:
       "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400",
     ring: "ring-emerald-200 dark:ring-emerald-800",
   },
-] as const
+}
+
+const PHASES = JOURNEY_PHASES.map((phase) => ({
+  ...PHASE_DETAILS[phase.key],
+  title: phase.label,
+}))
 
 /******************************************************************************
                               Components
@@ -107,8 +119,8 @@ function HowItWorksSection() {
               How It Works
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              Six phases guide you from first research to managing your
-              portfolio.
+              {PHASES.length} phases guide you from first research to managing
+              your portfolio — Rental Setup is added for investors.
             </p>
           </div>
         </AnimateIn>

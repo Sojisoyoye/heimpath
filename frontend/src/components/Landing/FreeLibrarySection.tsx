@@ -1,6 +1,11 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, BookOpen, Languages, Scale } from "lucide-react"
 
+import {
+  ARTICLES_LABEL,
+  GLOSSARY_LABEL,
+  LAWS_LABEL,
+} from "@/common/constants/marketing"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 
@@ -14,8 +19,7 @@ const FREE_LIBRARY = [
   {
     icon: BookOpen,
     title: "Content Library",
-    description:
-      "12+ in-depth guides covering the buying process, costs and taxes, and common pitfalls for foreign buyers.",
+    description: `${ARTICLES_LABEL} covering the buying process, costs and taxes, and common pitfalls for foreign buyers.`,
     href: "/articles",
     cta: "Read the guides",
     color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400",
@@ -23,8 +27,7 @@ const FREE_LIBRARY = [
   {
     icon: Scale,
     title: "Legal Knowledge Base",
-    description:
-      "50+ German real estate laws and regulations explained in plain English.",
+    description: `${LAWS_LABEL} and regulations explained in plain English.`,
     href: "/laws",
     cta: "Browse the laws",
     color:
@@ -33,8 +36,7 @@ const FREE_LIBRARY = [
   {
     icon: Languages,
     title: "Real Estate Glossary",
-    description:
-      "50+ German property terms translated and explained — no dictionary needed.",
+    description: `${GLOSSARY_LABEL} translated and explained — no dictionary needed.`,
     href: "/glossary",
     cta: "Explore the glossary",
     color: "text-teal-600 bg-teal-50 dark:bg-teal-950/40 dark:text-teal-400",
@@ -71,8 +73,8 @@ function FreeLibrarySection() {
               No sign-up required
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              50+ German property laws, in-depth guides, and a full glossary of
-              real estate terms — all free to read.
+              {LAWS_LABEL}, in-depth guides, and a full glossary of real estate
+              terms — all free to read.
             </h2>
             <p className="mt-8 max-w-md text-sm text-muted-foreground">
               Want to save your favorites?{" "}

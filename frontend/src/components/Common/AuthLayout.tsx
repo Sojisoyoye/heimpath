@@ -1,5 +1,6 @@
 import { BarChart2, Calculator, FileText, Home, Scale } from "lucide-react"
 
+import { LAWS_LABEL } from "@/common/constants/marketing"
 import { Appearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
 import { Footer } from "./Footer"
@@ -21,7 +22,7 @@ const FEATURES = [
   {
     icon: Scale,
     title: "Legal Knowledge Base",
-    description: "50+ German real estate laws explained in plain English",
+    description: `${LAWS_LABEL} explained in plain English`,
   },
   {
     icon: Calculator,

@@ -1,0 +1,11 @@
+{
+  "lawCount": 19,
+  "glossaryTermMinimum": 50,
+  "articleMinimum": 12,
+  "journey": {
+    "minPhases": 5,
+    "maxPhases": 6,
+    "minSteps": 12,
+    "maxSteps": 18
+  }
+}
