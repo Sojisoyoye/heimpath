@@ -69,7 +69,7 @@ from app.services import (
     share_link_service,
 )
 from app.services.document_service import validate_pdf_bytes
-from app.services.entitlements import saved_evaluation_limit
+from app.services.entitlements import has_paid_access, saved_evaluation_limit
 
 router = APIRouter(prefix="/calculators", tags=["calculators"])
 
@@ -416,6 +416,18 @@ async def calculate_property_evaluation(
 MAX_EXPOSE_PDF_BYTES = 10 * 1024 * 1024
 
 
+def _require_pass_for_import(user: CurrentUser) -> None:  # type: ignore[valid-type]
+    """AI listing import is part of in-app data entry, which needs a pass (#312)."""
+    if not has_paid_access(user):
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail={
+                "code": "pass_required",
+                "message": "Importing listings needs a HeimPath pass.",
+            },
+        )
+
+
 def _enforce_listing_import_rate_limit(user_id: str) -> None:
     """Consume one listing-import slot; 429 when the hourly cap is reached."""
     info = rate_limit_service.record_listing_import(user_id)
@@ -459,8 +471,9 @@ async def import_listing_from_text(
     Extract evaluation inputs from pasted listing text.
 
     The user pastes the listing themselves; HeimPath does not fetch portal
-    pages. Text is processed in memory and not stored. Requires authentication.
+    pages. Text is processed in memory and not stored. Requires a pass.
     """
+    _require_pass_for_import(current_user)
     _enforce_listing_import_rate_limit(str(current_user.id))
     return await _run_listing_import(
         listing_import_service.extract_listing(request.text)
@@ -479,8 +492,9 @@ async def import_listing_from_pdf(
     Extract evaluation inputs from an uploaded exposé PDF.
 
     The file is read in memory and discarded; it is not stored.
-    Requires authentication.
+    Requires authentication and a pass.
     """
+    _require_pass_for_import(current_user)
     content = await file.read(MAX_EXPOSE_PDF_BYTES + 1)
     if len(content) > MAX_EXPOSE_PDF_BYTES:
         raise HTTPException(
@@ -512,8 +526,8 @@ async def save_property_evaluation(
     """
     Calculate and save a property evaluation.
 
-    Requires authentication. Free accounts can keep a limited number of
-    saved evaluations (FREE_SAVED_EVALUATION_LIMIT); paid plans are unlimited.
+    Requires authentication. Free accounts can keep FREE_SAVED_EVALUATION_LIMIT
+    saved evaluations (0 by default: saving needs a pass); passes are unlimited.
     Returns 402 with ``code="evaluation_limit_reached"`` when the limit is hit.
     """
     limit = saved_evaluation_limit(current_user)
@@ -528,8 +542,11 @@ async def save_property_evaluation(
                     "code": "evaluation_limit_reached",
                     "limit": limit,
                     "message": (
-                        f"Free accounts can save up to {limit} properties. "
-                        "Upgrade to save more, or delete one you no longer need."
+                        "Saving evaluations needs a HeimPath pass. "
+                        "You can still run the calculator for free."
+                        if limit == 0
+                        else f"Free accounts can save up to {limit} properties. "
+                        "Get the HeimPath Pass to save more, or delete one."
                     ),
                 },
             )

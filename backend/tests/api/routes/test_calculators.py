@@ -1,5 +1,7 @@
 """Tests for Property Evaluation /calculate endpoint."""
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -301,9 +303,42 @@ def _save_body(name: str = "Flat") -> dict:
 
 
 class TestSavedEvaluationLimit:
-    """Free accounts can save 3 evaluations; paid plans are unlimited."""
+    """Free accounts save FREE_SAVED_EVALUATION_LIMIT evaluations; passes unlimited."""
 
-    def test_free_user_limited_to_three(self, client: TestClient, db: Session) -> None:
+    def test_free_user_cannot_save_by_default(
+        self, client: TestClient, db: Session
+    ) -> None:
+        """#312: saving is a pass feature; the calculator itself stays free."""
+        assert settings.FREE_SAVED_EVALUATION_LIMIT == 0
+        headers = _new_user_headers(client, db)
+        r = client.post(BASE, headers=headers, json=_save_body())
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "evaluation_limit_reached"
+        assert r.json()["detail"]["limit"] == 0
+        assert "pass" in r.json()["detail"]["message"]
+
+    def test_pass_holder_unlimited(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db, pass_code="buyer")
+        for _ in range(2):
+            r = client.post(BASE, headers=headers, json=_save_body())
+            assert r.status_code == 201
+        assert client.get(BASE, headers=headers).json()["limit"] is None
+
+    def test_lifetime_pass_holder_unlimited(
+        self, client: TestClient, db: Session
+    ) -> None:
+        headers = _new_user_headers(client, db, pass_code="buyer", pass_days=None)
+        assert client.post(BASE, headers=headers, json=_save_body()).status_code == 201
+
+    def test_expired_pass_is_free(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db, pass_code="buyer", pass_days=-1)
+        r = client.post(BASE, headers=headers, json=_save_body())
+        assert r.status_code == 402
+
+    def test_free_user_limited_to_three(
+        self, client: TestClient, db: Session, monkeypatch
+    ) -> None:
+        monkeypatch.setattr(settings, "FREE_SAVED_EVALUATION_LIMIT", 3)
         headers = _new_user_headers(client, db)
         for i in range(3):
             r = client.post(BASE, headers=headers, json=_save_body(f"Flat {i}"))
@@ -318,7 +353,10 @@ class TestSavedEvaluationLimit:
         assert r.json()["detail"]["code"] == "evaluation_limit_reached"
         assert r.json()["detail"]["limit"] == 3
 
-    def test_deleting_frees_a_slot(self, client: TestClient, db: Session) -> None:
+    def test_deleting_frees_a_slot(
+        self, client: TestClient, db: Session, monkeypatch
+    ) -> None:
+        monkeypatch.setattr(settings, "FREE_SAVED_EVALUATION_LIMIT", 3)
         headers = _new_user_headers(client, db)
         ids = [
             client.post(BASE, headers=headers, json=_save_body()).json()["id"]
@@ -342,6 +380,8 @@ def _new_user_headers(
     client: TestClient,
     db: Session,
     tier: SubscriptionTier = SubscriptionTier.FREE,
+    pass_code: str | None = None,
+    pass_days: int | None = 30,
 ) -> dict[str, str]:
     email = random_email()
     password = random_lower_string()
@@ -349,6 +389,13 @@ def _new_user_headers(
         session=db, user_create=UserCreate(email=email, password=password)
     )
     user.subscription_tier = tier
+    if pass_code:
+        user.pass_code = pass_code
+        user.pass_expires_at = (
+            None  # lifetime access
+            if pass_days is None
+            else datetime.now(timezone.utc) + timedelta(days=pass_days)
+        )
     user.email_verified = True
     db.add(user)
     db.commit()
@@ -372,6 +419,12 @@ _LISTING = (
 class TestListingImport:
     """POST /property-evaluations/import/{text,pdf}."""
 
+    def test_requires_pass(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db)
+        r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "pass_required"
+
     def test_requires_auth(self, client: TestClient) -> None:
         r = client.post(f"{BASE}/import/text", json={"text": _LISTING})
         assert r.status_code == 401
@@ -387,7 +440,7 @@ class TestListingImport:
             "_call_claude",
             lambda _c, _t: {"purchase_price_eur": 299000, "state_code": "BE"},
         )
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
         assert r.status_code == 200
         assert r.json()["purchase_price_eur"] == 299000
@@ -399,17 +452,17 @@ class TestListingImport:
         from app.services import listing_import_service as svc
 
         monkeypatch.setattr(svc, "_get_anthropic_client", lambda: None)
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
         assert r.status_code == 503
 
     def test_short_text_422(self, client: TestClient, db: Session) -> None:
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": "hi"})
         assert r.status_code == 422
 
     def test_pdf_rejects_non_pdf(self, client: TestClient, db: Session) -> None:
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(
             f"{BASE}/import/pdf",
             headers=headers,
@@ -427,7 +480,7 @@ class TestListingImport:
         monkeypatch.setattr(
             svc, "_call_claude", lambda _c, _t: {"living_space_sqm": 62}
         )
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(
             f"{BASE}/import/pdf",
             headers=headers,
