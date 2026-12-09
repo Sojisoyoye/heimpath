@@ -152,4 +152,4 @@ class ContractTextRequest(BaseModel):
     text: str
     # Accepted for backwards compatibility but not stored: filenames often
     # contain personal data, so analyses get a generic label instead (GDPR).
-    filename: str = Field(default="Pasted contract", max_length=255)
+    filename: str = Field(default="Pasted contract", max_length=255, deprecated=True)

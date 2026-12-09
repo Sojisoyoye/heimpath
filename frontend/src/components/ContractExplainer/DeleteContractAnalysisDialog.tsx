@@ -26,11 +26,17 @@ interface IProps {
 ******************************************************************************/
 
 /** Default component. Confirmation dialog for contract analysis deletion. */
-function DeleteContractAnalysisDialog(props: IProps) {
+function DeleteContractAnalysisDialog(props: Readonly<IProps>) {
   const { open, onOpenChange, onConfirm, isPending = false } = props
 
+  // Keep the dialog open while the delete is in flight (no Escape/overlay close).
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (isPending && !nextOpen) return
+    onOpenChange(nextOpen)
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Delete analysis</DialogTitle>

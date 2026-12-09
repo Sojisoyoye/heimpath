@@ -29,8 +29,13 @@ def upgrade() -> None:
         sa.text(
             "UPDATE contract_analysis "
             "SET filename = :prefix || to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') "
-            "WHERE filename NOT LIKE :prefix_like"
-        ).bindparams(prefix=LABEL_PREFIX, prefix_like=LABEL_PREFIX + "%")
+            # Skip only rows already in the exact generated format, so a legacy
+            # filename that merely starts with the prefix is still scrubbed.
+            "WHERE filename !~ :label_pattern"
+        ).bindparams(
+            prefix=LABEL_PREFIX,
+            label_pattern="^" + LABEL_PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        )
     )
 
 

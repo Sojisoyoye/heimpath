@@ -289,7 +289,7 @@ async def delete_contract_analysis(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Analysis {analysis_id} not found",
-        )
+        ) from None
 
 
 @router.post(

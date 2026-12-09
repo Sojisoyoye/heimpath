@@ -1841,7 +1841,8 @@ export const ContractTextRequestSchema = {
             type: 'string',
             maxLength: 255,
             title: 'Filename',
-            default: 'Pasted contract'
+            default: 'Pasted contract',
+            deprecated: true
         }
     },
     type: 'object',

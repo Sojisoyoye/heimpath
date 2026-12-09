@@ -550,6 +550,9 @@ export type ContractSharedPreviewResponse = {
  */
 export type ContractTextRequest = {
     text: string;
+    /**
+     * @deprecated
+     */
     filename?: string;
 };
 
