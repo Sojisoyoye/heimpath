@@ -328,6 +328,7 @@ def _send(
     event_id: str | None = None,
     created: datetime | None = None,
     intent_metadata: dict | Exception | None = None,
+    dispute_status_now: str = "needs_response",
 ):
     raw = MagicMock()
     eid = event_id or f"evt_{random_lower_string()}"
@@ -346,6 +347,7 @@ def _send(
     )
     service = MagicMock()
     service.verify_webhook_signature.return_value = raw
+    service.get_dispute_status.return_value = dispute_status_now
     service.parse_webhook_event.return_value = parsed
     # Refunds and disputes that match no purchase look the intent up: by
     # default it is a pass payment (so it is retried).
@@ -1263,23 +1265,47 @@ def test_admin_withdrawal_ends_the_pass(
 def test_legacy_subscription_refund_is_acknowledged(
     client: TestClient, db: Session
 ) -> None:
-    """A refund of an invoice (legacy subscription) is never a pass: ack it."""
-    evt = f"evt_leg_{uuid.uuid4().hex}"
+    """A refund of an invoice (legacy subscription) is not a pass: ack it,
+    from the metadata, or from the invoice when Stripe cannot be asked."""
+    for metadata in ({}, PaymentError("stripe down")):
+        evt = f"evt_leg_{uuid.uuid4().hex}"
+        r = _send(
+            client,
+            WebhookEventType.CHARGE_REFUNDED.value,
+            {"id": "ch_leg"},
+            {
+                "metadata": {},
+                "payment_intent_id": f"pi_legacy_{uuid.uuid4().hex}",
+                "fully_refunded": True,
+                "invoice_id": "in_legacy",
+            },
+            event_id=evt,
+            intent_metadata=metadata,
+        )
+        assert r.status_code == 200
+        assert _event_recorded(db, evt)
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_unmatched_pass_payment_with_invoice_is_retried(
+    client: TestClient, db: Session
+) -> None:
+    """The metadata wins over the invoice: a pass payment is retried."""
+    evt = f"evt_pinv_{uuid.uuid4().hex}"
     r = _send(
         client,
         WebhookEventType.CHARGE_REFUNDED.value,
-        {"id": "ch_leg"},
+        {"id": "ch_pinv"},
         {
             "metadata": {},
-            "payment_intent_id": f"pi_legacy_{uuid.uuid4().hex}",
+            "payment_intent_id": f"pi_pinv_{uuid.uuid4().hex}",
             "fully_refunded": True,
-            "invoice_id": "in_legacy",
+            "invoice_id": "in_pass",
         },
         event_id=evt,
-        intent_metadata=PaymentError("must not be looked up"),
     )
-    assert r.status_code == 200
-    assert _event_recorded(db, evt)
+    assert r.status_code == 503
+    assert not _event_recorded(db, evt)
 
 
 @pytest.mark.usefixtures("pass_prices")
@@ -1359,6 +1385,22 @@ def test_dispute_updated_needs_response_suspends(
     assert r.status_code == 200
     db.refresh(user)
     assert user.pass_code is None
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_dispute_updated_after_close_is_ignored(
+    client: TestClient, db: Session
+) -> None:
+    """An out-of-order update must not suspend a pass whose dispute closed."""
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_late")
+    updated = WebhookEventType.CHARGE_DISPUTE_UPDATED.value
+    r = _dispute(
+        client, user, "cs_late", updated, "needs_response", dispute_status_now="won"
+    )
+    assert r.status_code == 200
+    db.refresh(user)
+    assert user.pass_code == "buyer"
 
 
 @pytest.mark.usefixtures("pass_prices")
@@ -1519,7 +1561,11 @@ def test_price_problems_by_vat_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     assert price_problems(exclusive, 8900)
     assert price_problems({**GOOD_PRICE, "currency": "usd"}, 8900)
     monkeypatch.setattr(settings, "VAT_MODE", "kleinunternehmer")
+    monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", False)
     assert price_problems(exclusive, 8900) == []
+    # Stripe would add VAT the page says is not charged: not on sale.
+    monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", True)
+    assert any("STRIPE_AUTOMATIC_TAX" in p for p in price_problems(exclusive, 8900))
 
 
 @pytest.mark.usefixtures("real_price_check")
@@ -1562,18 +1608,43 @@ def test_vat_notes_match_the_frontend() -> None:
 
 
 def test_terms_snapshot_matches_frontend() -> None:
-    """The emailed terms snapshot has every section of the /terms page."""
-    import re
-    from pathlib import Path
+    """The emailed terms are exactly the /terms page sections (body text)."""
+    from app.legal.terms_snapshot import SNAPSHOT, TERMS_TSX, render_snapshot
 
-    root = Path(__file__).resolve().parents[4]
-    page = root / "frontend/src/routes/terms.tsx"
-    if not page.exists():
+    if not TERMS_TSX.exists():
         pytest.skip("frontend sources not available")
-    titles = re.findall(r'<LegalSection\s+title="([^"]+)"', page.read_text())
-    assert titles
-    snapshot = (
-        Path(__file__).resolve().parents[3] / "app/legal/terms.html"
-    ).read_text()
-    missing = [t for t in titles if t not in snapshot]
-    assert not missing, f"regenerate app/legal/terms.html: {missing}"
+    expected = render_snapshot(TERMS_TSX.read_text(encoding="utf-8"))
+    assert SNAPSHOT.read_text(encoding="utf-8") == expected, (
+        "terms.tsx changed: run python scripts/sync_terms_snapshot.py"
+    )
+
+
+def test_terms_snapshot_rejects_unknown_expressions() -> None:
+    """A new value on the terms page needs an email placeholder first."""
+    from app.legal.terms_snapshot import jsx_to_email_html
+
+    source = '<LegalSection title="1. X"><p>Price {secretPrice}</p></LegalSection>'
+    with pytest.raises(ValueError, match="secretPrice"):
+        jsx_to_email_html(source)
+    ok = '<LegalSection title="1. X"><p>Only {offer}, {vatNote}</p></LegalSection>'
+    assert "{{ offer }}, {{ vat_note }}" in jsx_to_email_html(ok)
+
+
+def test_emailed_terms_use_the_configured_seller_and_vat(
+    monkeypatch: pytest.MonkeyPatch, client: TestClient
+) -> None:
+    """Email and /terms (via /passes) read the same VAT and seller values."""
+    from app.services.pass_confirmation import render_terms_html
+
+    monkeypatch.setattr(settings, "VAT_MODE", "kleinunternehmer")
+    monkeypatch.setattr(settings, "LEGAL_ENTITY_NAME", "Heim GmbH")
+    monkeypatch.setattr(settings, "LEGAL_ENTITY_ADDRESS", "Weg 1, 10115 Berlin")
+    terms = render_terms_html()
+    assert "Heim GmbH, Weg 1, 10115 Berlin" in terms
+    assert "no VAT is charged under §19 UStG" in terms
+    assert "{{" not in terms
+
+    body = client.get(f"{API}/passes").json()
+    assert body["seller"]["name"] == "Heim GmbH"
+    assert body["seller"]["address"] == "Weg 1, 10115 Berlin"
+    assert body["data"][0]["vat_note"].startswith("no VAT is charged")

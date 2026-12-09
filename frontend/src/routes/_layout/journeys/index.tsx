@@ -8,7 +8,11 @@ import { Plus } from "lucide-react"
 import { useState } from "react"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { DeleteJourneyDialog, JourneyList } from "@/components/Journey"
-import { PassPaywall, PassUnlockPanel } from "@/components/Pricing"
+import {
+  AccessCheckError,
+  PassPaywall,
+  PassUnlockPanel,
+} from "@/components/Pricing"
 import { Button } from "@/components/ui/button"
 import { useDeleteJourney } from "@/hooks/mutations/useJourneyMutations"
 import { useJourneys } from "@/hooks/queries"
@@ -127,7 +131,8 @@ function JourneysPage(props: Readonly<{ readOnly?: boolean }>) {
  * read-only (view, delete) and new users see the paywall (#312).
  */
 function GatedJourneysPage() {
-  const { user } = useAuth()
+  const { user, userError } = useAuth()
+  if (user === undefined && userError) return <AccessCheckError />
   // Wait for the user so pass holders never see the read-only view flash.
   if (user === undefined) return null
   return <JourneysPage readOnly={!hasPaidAccess(user)} />

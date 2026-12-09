@@ -6981,10 +6981,13 @@ export const PassCatalogResponseSchema = {
             },
             type: 'array',
             title: 'Data'
+        },
+        seller: {
+            '$ref': '#/components/schemas/SellerResponse'
         }
     },
     type: 'object',
-    required: ['data'],
+    required: ['data', 'seller'],
     title: 'PassCatalogResponse',
     description: 'The passes on sale (currently the single HeimPath Pass).'
 } as const;
@@ -11120,6 +11123,27 @@ export const SearchResultItemSchema = {
     required: ['id', 'title', 'snippet', 'result_type', 'url_path'],
     title: 'SearchResultItem',
     description: 'A single search result item from any content type.'
+} as const;
+
+export const SellerResponseSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        address: {
+            type: 'string',
+            title: 'Address'
+        },
+        email: {
+            type: 'string',
+            title: 'Email'
+        }
+    },
+    type: 'object',
+    required: ['name', 'address', 'email'],
+    title: 'SellerResponse',
+    description: 'Seller details for the terms page (same values as the order email).'
 } as const;
 
 export const ServiceTypeSchema = {

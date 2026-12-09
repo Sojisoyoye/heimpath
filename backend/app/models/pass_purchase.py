@@ -47,8 +47,8 @@ class PassPurchase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # it should be refunded by hand in Stripe. Listed in the admin API.
     flagged_reason = Column(String(50), nullable=True)
     # When the buyer placed the order (the Stripe checkout session was
-    # created): the order date and the start of the withdrawal period.
-    # purchased_at is when payment was confirmed and access started.
+    # created), shown as the order date. purchased_at is when the payment was
+    # confirmed: the contract is concluded and the withdrawal period starts.
     ordered_at = Column(DateTime(timezone=True), nullable=True)
     # What the pass included when it was bought, for the order confirmation.
     features = Column(JSONB, nullable=True)

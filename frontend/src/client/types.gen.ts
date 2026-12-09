@@ -1956,6 +1956,7 @@ export type OwnershipComparisonSummary = {
  */
 export type PassCatalogResponse = {
     data: Array<PassResponse>;
+    seller: SellerResponse;
 };
 
 /**
@@ -2902,6 +2903,15 @@ export type SearchResultItem = {
 };
 
 export type result_type = 'law' | 'article';
+
+/**
+ * Seller details for the terms page (same values as the order email).
+ */
+export type SellerResponse = {
+    name: string;
+    address: string;
+    email: string;
+};
 
 /**
  * Types of services a professional can provide.

@@ -8,6 +8,7 @@ import type { ReactNode } from "react"
 
 import { hasPaidAccess } from "@/common/constants/passes"
 import useAuth from "@/hooks/useAuth"
+import { AccessCheckError } from "./AccessCheckError"
 import { PassPaywall } from "./PassPaywall"
 
 interface IProps {
@@ -19,7 +20,9 @@ interface IProps {
 /** Default component. Paywall in place of a pass feature. */
 function PassGate(props: IProps) {
   const { title, description, children } = props
-  const { user } = useAuth()
+  const { user, userError } = useAuth()
+
+  if (user === undefined && userError) return <AccessCheckError />
 
   // Wait for the user so pass holders never see a paywall flash, and so the
   // gated page never fires requests the API would refuse.

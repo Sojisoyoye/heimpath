@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, HttpUrl
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import CurrentUser, SessionDep, get_db
 from app.core.config import settings
@@ -27,6 +28,7 @@ from app.core.passes import (
     get_pass,
     get_pass_for_price,
     parse_duration_months,
+    seller_details,
     vat_note,
 )
 from app.models import PassPurchase, ProcessedWebhookEvent, SubscriptionTier, User
@@ -111,10 +113,19 @@ class PassResponse(BaseModel):
     vat_note: str
 
 
+class SellerResponse(BaseModel):
+    """Seller details for the terms page (same values as the order email)."""
+
+    name: str
+    address: str
+    email: str
+
+
 class PassCatalogResponse(BaseModel):
     """The passes on sale (currently the single HeimPath Pass)."""
 
     data: list[PassResponse]
+    seller: SellerResponse
 
 
 class CreatePassCheckoutRequest(BaseModel):
@@ -186,7 +197,8 @@ def list_passes() -> PassCatalogResponse:
                 vat_note=vat_note(),
             )
             for p in passes
-        ]
+        ],
+        seller=SellerResponse(**seller_details()),
     )
 
 
@@ -239,8 +251,9 @@ async def create_pass_checkout_session(
             detail="This pass is not on sale",
         )
     price_id = definition.stripe_price_id
-    if not price_id or not pass_price_ok(
-        payment_service, price_id, definition.price_eur_cents
+    # The first check reaches Stripe: keep it off the event loop.
+    if not price_id or not await run_in_threadpool(
+        pass_price_ok, payment_service, price_id, definition.price_eur_cents
     ):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -372,13 +385,12 @@ def _unmatched_payment(
 ) -> None:
     """A refund or dispute matched no recorded pass purchase.
 
-    Acknowledge it when the payment is not a pass at all: an invoice charge
-    (legacy subscription) or a PaymentIntent without our ``pass_code``
-    metadata. Only a pass payment we have not recorded yet is retried.
+    The PaymentIntent's metadata decides: with our ``pass_code`` it is a pass
+    payment we have not recorded yet, so it is retried; without it (legacy
+    subscription invoices, other payments) it is acknowledged. If Stripe
+    cannot be asked, an invoice charge is acknowledged (passes never have an
+    invoice before payment) and anything else is retried.
     """
-    if webhook_event.invoice_id:
-        logger.info("%s: invoice charge, not a pass; acknowledged", reason)
-        return
     intent = webhook_event.payment_intent_id
     if not intent:
         logger.info("%s: no payment intent, not a pass; acknowledged", reason)
@@ -386,6 +398,9 @@ def _unmatched_payment(
     try:
         metadata = payment_service.get_payment_intent_metadata(intent)
     except PaymentError as e:
+        if webhook_event.invoice_id:
+            logger.info("%s: invoice charge, not a pass; acknowledged", reason)
+            return
         raise _RetryLater(f"{reason}; payment intent lookup failed") from e
     if not metadata.get("pass_code"):
         logger.info("%s: payment intent is not a pass; acknowledged", reason)
@@ -440,7 +455,7 @@ def _grant_pass_from_checkout(
         amount_cents=webhook_event.amount_total or definition.price_eur_cents,
         currency=webhook_event.currency or "eur",
         purchased_at=datetime.now(timezone.utc),
-        # The order (and the withdrawal period) dates from the checkout.
+        # Displayed order date; the withdrawal period runs from purchased_at.
         ordered_at=webhook_event.created_at,
         immediate_start_consent_at=_parse_consent(webhook_event.metadata),
         # What the buyer was shown at checkout (server-set metadata).
@@ -485,6 +500,27 @@ def _handle_dispute_closed(
         # Won but never suspended: dispute.created may still be on its way.
         _unmatched(event, f"dispute.closed (won) for {intent} has no suspension")
     # warning_closed without a suspension: an inquiry we never acted on.
+
+
+_OPEN_DISPUTE_STATUSES = frozenset({"needs_response", "under_review"})
+
+
+def _dispute_still_open(payment_service: PaymentService, event: Any) -> bool:
+    """True if Stripe reports the event's dispute as open now.
+
+    Raises _RetryLater when Stripe cannot be asked, so the event is retried.
+    """
+    dispute_id = event["data"]["object"].get("id")
+    if not dispute_id:
+        return True
+    try:
+        current = payment_service.get_dispute_status(dispute_id)
+    except PaymentError as e:
+        raise _RetryLater(f"dispute {dispute_id}: {e}") from e
+    if current not in _OPEN_DISPUTE_STATUSES:
+        logger.info("dispute %s is %s now: update ignored", dispute_id, current)
+        return False
+    return True
 
 
 def _handle_pass_event(
@@ -545,6 +581,10 @@ def _handle_pass_event(
             event_type == WebhookEventType.CHARGE_DISPUTE_CREATED.value
             and not dispute_status.startswith("warning_")
         ) or dispute_status == "needs_response"
+        if escalated and event_type == WebhookEventType.CHARGE_DISPUTE_UPDATED.value:
+            # An update can arrive after the dispute closed: act only if
+            # Stripe still has it open.
+            escalated = _dispute_still_open(payment_service, event)
         if intent and escalated:
             found = pass_service.suspend_pass_for_dispute(
                 session, payment_intent_id=intent

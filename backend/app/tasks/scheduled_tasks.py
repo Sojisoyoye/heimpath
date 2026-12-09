@@ -126,17 +126,19 @@ def process_pass_expiries_task() -> dict[str, int]:
     """Hourly: roll over finished pass windows and send reminders (#312).
 
     Heartbeat only on success, like the retention purge, so a failing job
-    shows up as stale in the scheduler health check.
+    shows up as stale in the scheduler health check. The order-confirmation
+    sweep runs either way: a failed expiry run must not hold back emails.
     """
+    result: dict[str, int] = {"expired": 0, "reminded": 0}
     try:
         with Session(engine) as session:
             result = process_pass_expiries(session)
     except Exception as exc:
         sentry_sdk.capture_exception(exc)
         logger.exception("Pass expiry processing failed")
-        return {"expired": 0, "reminded": 0}
-    record_job_run("pass_expiries")
-    logger.info("pass expiries processed: %s", result)
+    else:
+        record_job_run("pass_expiries")
+        logger.info("pass expiries processed: %s", result)
     result["confirmations_requeued"] = _sweep_pass_confirmations()
     return result
 

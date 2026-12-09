@@ -1,7 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { hasPaidAccess } from "@/common/constants/passes"
-import { PassPaywall, PassUnlockPanel } from "@/components/Pricing"
+import {
+  AccessCheckError,
+  PassPaywall,
+  PassUnlockPanel,
+} from "@/components/Pricing"
 import { CreateViewingDialog } from "@/components/ViewingChecklist/CreateViewingDialog"
 import { DEFAULT_CHECKLIST } from "@/components/ViewingChecklist/checklistTemplate"
 import { ViewingDetail } from "@/components/ViewingChecklist/ViewingDetail"
@@ -212,7 +216,8 @@ function Paywall() {
  * read-only (view, print, delete) and new users see the paywall (#312).
  */
 function GatedViewingChecklistPage() {
-  const { user } = useAuth()
+  const { user, userError } = useAuth()
+  if (user === undefined && userError) return <AccessCheckError />
   // Wait for the user so pass holders never see the read-only view flash.
   if (user === undefined) return null
   return <ViewingChecklistPage readOnly={!hasPaidAccess(user)} />

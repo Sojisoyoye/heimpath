@@ -35,6 +35,11 @@ def price_problems(price: dict, expected_cents: int) -> list[str]:
             f"tax_behavior {price.get('tax_behavior')!r} is not 'inclusive' "
             "(VAT_MODE=inclusive shows prices incl. VAT)"
         )
+    if settings.VAT_MODE == "kleinunternehmer" and settings.STRIPE_AUTOMATIC_TAX:
+        problems.append(
+            "VAT_MODE=kleinunternehmer but STRIPE_AUTOMATIC_TAX=true: Stripe "
+            "would add VAT; set STRIPE_AUTOMATIC_TAX=false"
+        )
     return problems
 
 
@@ -61,11 +66,6 @@ def pass_price_ok(
             "or VAT_MODE are fixed.",
             price_id,
             "; ".join(problems),
-        )
-    if settings.VAT_MODE == "kleinunternehmer" and settings.STRIPE_AUTOMATIC_TAX:
-        logger.error(
-            "VAT_MODE=kleinunternehmer but STRIPE_AUTOMATIC_TAX=true: Stripe "
-            "would add VAT. Set STRIPE_AUTOMATIC_TAX=false."
         )
     with _lock:
         _verdicts[price_id] = not problems

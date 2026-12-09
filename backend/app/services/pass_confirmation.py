@@ -21,6 +21,7 @@ from app.core.passes import (
     THE_PASS,
     PassDefinition,
     get_pass,
+    seller_details,
     vat_note,
 )
 from app.models import PassPurchase, User
@@ -55,6 +56,11 @@ def _emails_enabled() -> bool:
 _TERMS_FILE = Path(__file__).resolve().parent.parent / "legal" / "terms.html"
 
 
+def _seller_context() -> dict[str, str]:
+    """seller_name / seller_address / seller_email for the templates."""
+    return {f"seller_{key}": value for key, value in seller_details().items()}
+
+
 def _offer(definition: PassDefinition | None) -> str:
     """'€89 for 12 months, incl. VAT' as on the pricing page."""
     if definition is None:
@@ -70,7 +76,7 @@ def _offer(definition: PassDefinition | None) -> str:
 def render_terms_html() -> str:
     """The terms of service as HTML for the confirmation email (§312f(2) BGB).
 
-    A snapshot of the /terms page kept in app/legal/terms.html; prices, VAT
+    app/legal/terms.html, generated from the /terms page source; prices, VAT
     wording and seller details are filled in here.
     """
     template = _TERMS_FILE.read_text(encoding="utf-8")
@@ -79,9 +85,7 @@ def render_terms_html() -> str:
         {
             "offer": _offer(THE_PASS),
             "vat_note": vat_note(),
-            "seller_name": settings.LEGAL_ENTITY_NAME,
-            "seller_address": settings.LEGAL_ENTITY_ADDRESS,
-            "seller_email": settings.CONTACT_EMAIL,
+            **_seller_context(),
         },
     )
 
@@ -92,8 +96,9 @@ def build_confirmation_email(session: Session, purchase: PassPurchase) -> EmailD
     product = definition.name if definition else "HeimPath Pass"
     price = f"€{purchase.amount_cents / 100:,.2f}".replace(".00", "")
     months = purchase.duration_months
-    # The order dates from the checkout; access from the confirmed payment,
-    # or from the end of a pass still running (purchases stack).
+    # The order date shown is the checkout; the contract is concluded, and
+    # the withdrawal period starts, when the payment completed (purchased_at).
+    # Access starts then too, or at the end of a pass still running (stacking).
     ordered_at = purchase.ordered_at or purchase.purchased_at
     starts_at, ends_at = pass_service.purchase_window(session, purchase)
     if months is None:
@@ -121,6 +126,7 @@ def build_confirmation_email(session: Session, purchase: PassPurchase) -> EmailD
         context={
             "product": product,
             "order_date": _berlin(ordered_at),
+            "contract_date": _berlin(purchase.purchased_at),
             "price": price,
             "vat_note": vat_note(),
             "access_period": access_period,
@@ -129,9 +135,7 @@ def build_confirmation_email(session: Session, purchase: PassPurchase) -> EmailD
             "features": features,
             "consent_intro": consent_intro,
             "consent_text": IMMEDIATE_START_CONSENT_TEXT,
-            "seller_name": settings.LEGAL_ENTITY_NAME,
-            "seller_address": settings.LEGAL_ENTITY_ADDRESS,
-            "seller_email": settings.CONTACT_EMAIL,
+            **_seller_context(),
             "terms_url": f"{settings.FRONTEND_HOST.rstrip('/')}/terms",
             "terms_html": Markup(render_terms_html()),
         },

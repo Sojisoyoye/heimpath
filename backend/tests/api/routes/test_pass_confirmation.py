@@ -144,6 +144,11 @@ def test_order_date_is_the_checkout_and_end_date_is_stacked(db: Session) -> None
     )
     html = pass_confirmation.build_confirmation_email(db, second).html_content
     assert "7 February 2027" in html  # order date: checkout created (Berlin)
+    # The withdrawal period runs from contract conclusion: the payment.
+    assert (
+        "concluded, which is the day your payment was completed (08 February 2027)"
+        in html
+    )
     assert "10 December 2027" in html  # access starts when the first ends
     assert "10 December 2028" in html  # and runs 12 months from there
     assert first.id != second.id
@@ -213,3 +218,23 @@ def test_hourly_job_queues_the_sweep(db: Session) -> None:
         result = scheduled_tasks.process_pass_expiries_task.run()
     assert result["confirmations_requeued"] >= 1
     assert str(stale.id) in [c.args[0] for c in delay.call_args_list]
+
+
+def test_sweep_runs_when_expiry_processing_fails(db: Session) -> None:
+    from app.tasks import scheduled_tasks
+
+    now = datetime.now(timezone.utc)
+    stale = _purchase(db, purchased_at=now - timedelta(minutes=30))
+    with (
+        patch.object(
+            scheduled_tasks,
+            "process_pass_expiries",
+            side_effect=RuntimeError("db hiccup"),
+        ),
+        patch.object(scheduled_tasks, "record_job_run") as heartbeat,
+        patch("app.tasks.email_tasks.send_pass_confirmation_task.delay") as delay,
+    ):
+        result = scheduled_tasks.process_pass_expiries_task.run()
+    assert result["expired"] == 0
+    assert str(stale.id) in [c.args[0] for c in delay.call_args_list]
+    heartbeat.assert_not_called()  # still shows up as stale

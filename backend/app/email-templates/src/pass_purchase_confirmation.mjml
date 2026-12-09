@@ -11,6 +11,7 @@
         <mj-text>Thank you for your purchase. This email confirms your order. Please keep it for your records.</mj-text>
         <mj-table font-family="Arial, Helvetica, sans-serif" font-size="15px" color="#333" padding-left="25px" padding-right="25px">
           <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Order date</td><td>{{ order_date }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Payment completed</td><td>{{ contract_date }}</td></tr>
           <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Product</td><td>{{ product }} (one-time payment, no subscription, no automatic renewal)</td></tr>
           <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Price</td><td>{{ price }}, {{ vat_note }}</td></tr>
           <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Access period</td><td>{{ access_period }}</td></tr>
@@ -26,7 +27,7 @@
         <mj-text font-style="italic">"{{ consent_text }}"</mj-text>
         <mj-divider border-color="#ddd" border-width="1px" />
         <mj-text font-size="17px" font-weight="bold">Right of withdrawal</mj-text>
-        <mj-text>You have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period expires 14 days after the day the contract was concluded ({{ order_date }}).</mj-text>
+        <mj-text>You have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period expires 14 days after the day the contract was concluded, which is the day your payment was completed ({{ contract_date }}).</mj-text>
         <mj-text>To exercise the right of withdrawal, you must inform us ({{ seller_name }}, {{ seller_address }}, email: {{ seller_email }}) of your decision to withdraw from this contract by an unequivocal statement (for example a letter sent by post or an email). You may use the model withdrawal form below, but it is not obligatory. To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.</mj-text>
         <mj-text font-weight="bold">Effects of withdrawal</mj-text>
         <mj-text>If you withdraw from this contract, we shall reimburse all payments received from you without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw. We will use the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.</mj-text>

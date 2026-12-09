@@ -69,6 +69,16 @@ class TestCalculateEndpoint:
         assert r.status_code == 401
         assert r.headers.get("WWW-Authenticate") == "Bearer"
 
+    def test_expired_session_cookie_is_401(self, client: TestClient) -> None:
+        """The access_token cookie is gone but the refresh cookie remains."""
+        client.cookies.set("refresh_token", "some-refresh-token")
+        try:
+            r = client.post(f"{BASE}/calculate", json=_calculate_payload())
+        finally:
+            client.cookies.clear()
+        assert r.status_code == 401
+        assert r.headers.get("WWW-Authenticate") == "Bearer"
+
     def test_response_contains_expected_keys(self, client: TestClient) -> None:
         """Test that response has all major sections."""
         r = client.post(f"{BASE}/calculate", json=_calculate_payload())

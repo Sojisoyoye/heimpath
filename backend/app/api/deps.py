@@ -182,17 +182,26 @@ OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]
 
 
 def get_optional_current_user_or_401(
+    request: Request,
     session: SessionDep,
     token: Annotated[str | None, Depends(_resolve_token)] = None,
 ) -> User | None:
-    """None without a token; 401 if a token is sent but is invalid or expired.
+    """None for anonymous visitors; 401 when a signed-in session needs a refresh.
 
     For public endpoints whose answer depends on the plan (the evaluation's
-    free part vs. the full report): a pass holder whose access token just
-    expired must get a 401, so the client refreshes the token, instead of a
-    silently reduced anonymous answer.
+    free part vs. the full report): a pass holder whose access token expired
+    must get a 401, so the client refreshes the token, instead of a silently
+    reduced anonymous answer. That covers an invalid or expired token, and
+    no access token at all while a refresh_token cookie is present: the
+    access_token cookie expires with the token, so the browser drops it.
     """
     if not token:
+        if request.cookies.get("refresh_token"):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Access token expired",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return None
     user = get_optional_current_user(session, token)
     if user is None:

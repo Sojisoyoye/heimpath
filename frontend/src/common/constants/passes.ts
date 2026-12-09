@@ -17,7 +17,7 @@ import type { PassResponse, UserPublic } from "@/client"
  */
 const VAT_NOTES = {
   inclusive: "incl. VAT",
-  kleinunternehmer: "No VAT is charged under §19 UStG (small business)",
+  kleinunternehmer: "no VAT is charged under §19 UStG (small business)",
 } as const
 
 type VatMode = keyof typeof VAT_NOTES

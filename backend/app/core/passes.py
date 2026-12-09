@@ -87,13 +87,26 @@ class PassDefinition:
 # in frontend/src/common/constants/passes.ts (a backend test checks this).
 VAT_NOTES: dict[str, str] = {
     "inclusive": "incl. VAT",
-    "kleinunternehmer": "No VAT is charged under §19 UStG (small business)",
+    "kleinunternehmer": "no VAT is charged under §19 UStG (small business)",
 }
 
 
 def vat_note() -> str:
     """The VAT wording for the configured VAT_MODE."""
     return VAT_NOTES[settings.VAT_MODE]
+
+
+def seller_details() -> dict[str, str]:
+    """Seller name, address and email as printed in the terms and emails.
+
+    One source for the /terms page (via /subscriptions/passes) and the order
+    confirmation, from the LEGAL_ENTITY_* settings.
+    """
+    return {
+        "name": settings.LEGAL_ENTITY_NAME,
+        "address": settings.LEGAL_ENTITY_ADDRESS,
+        "email": settings.CONTACT_EMAIL,
+    }
 
 
 # Exact wording of the checkout consent box (BGB §356(4), §357a(2)): the pass

@@ -6,6 +6,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { ReadOnlyJourney } from "@/components/Journey/ReadOnlyJourney"
+import { AccessCheckError } from "@/components/Pricing"
 import useAuth from "@/hooks/useAuth"
 
 /******************************************************************************
@@ -31,7 +32,8 @@ function JourneyLayout() {
  */
 function GatedJourneyLayout() {
   const { journeyId } = Route.useParams()
-  const { user } = useAuth()
+  const { user, userError } = useAuth()
+  if (user === undefined && userError) return <AccessCheckError />
   // Wait for the user so pass holders never see the read-only view flash.
   if (user === undefined) return null
   if (!hasPaidAccess(user)) return <ReadOnlyJourney journeyId={journeyId} />

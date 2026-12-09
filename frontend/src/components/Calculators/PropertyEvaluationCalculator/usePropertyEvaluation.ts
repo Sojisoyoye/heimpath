@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { ApiError } from "@/client"
+import { ApiError, AuthService } from "@/client"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { attemptRefresh, forceLogout } from "@/query/client"
 import { CalculatorService } from "@/services/CalculatorService"
@@ -47,8 +47,14 @@ async function calculateWithRefresh(
     try {
       await attemptRefresh()
     } catch {
-      if (isLoggedIn()) forceLogout()
-      throw err
+      if (isLoggedIn()) {
+        forceLogout()
+        throw err
+      }
+      // The session ended (the refresh token is invalid too): clear its
+      // cookies so the API treats the visitor as anonymous, then calculate
+      // the free part.
+      await AuthService.logout({ requestBody: {} }).catch(() => undefined)
     }
     return CalculatorService.calculatePropertyEvaluation(input)
   }

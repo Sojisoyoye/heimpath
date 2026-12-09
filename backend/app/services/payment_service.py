@@ -243,6 +243,20 @@ class PaymentService:
             ) from e
         return dict(intent.get("metadata") or {})
 
+    def get_dispute_status(self, dispute_id: str) -> str:
+        """The dispute's current status (webhooks can arrive out of order).
+
+        Raises:
+            PaymentError: If Stripe cannot be reached or answers with an error.
+        """
+        try:
+            dispute = stripe_breaker.call(stripe.Dispute.retrieve, dispute_id)
+        except pybreaker.CircuitBreakerError as e:
+            raise PaymentError("Stripe circuit breaker is open") from e
+        except stripe.StripeError as e:
+            raise PaymentError(f"Could not read dispute {dispute_id}: {e}") from e
+        return str(dispute.get("status") or "")
+
     def get_checkout_price_id(self, session_id: str) -> str | None:
         """Get the price ID from a completed checkout session's line items.
 

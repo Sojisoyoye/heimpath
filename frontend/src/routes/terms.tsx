@@ -4,7 +4,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
-import { LEGAL_ENTITY } from "@/common/constants/legalEntity"
+import { SELLER_FALLBACK } from "@/common/constants/legalEntity"
 import {
   formatPassOffer,
   PASS_FALLBACK,
@@ -14,6 +14,7 @@ import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
 import { LandingHeader } from "@/components/Landing/LandingHeader"
+import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
@@ -37,8 +38,22 @@ const LAST_UPDATED = "December 9, 2026"
                               Components
 ******************************************************************************/
 
-/** Default component. Terms of Service page. */
+/**
+ * Default component. Terms of Service page.
+ *
+ * Sections 1–12 are also emailed with every pass purchase
+ * (backend/app/legal/terms.html, generated from this file by
+ * backend/scripts/sync_terms_snapshot.py; a backend test fails when they
+ * differ). Price, VAT wording and seller details come from the API, the
+ * same values the email uses; the constants are only the prerender fallback.
+ */
 function TermsPage() {
+  const { data } = usePasses()
+  const pass = data?.data[0] ?? PASS_FALLBACK
+  const offer = formatPassOffer(pass)
+  const vatNote = pass.vat_note ?? VAT_NOTE
+  const seller = data?.seller ?? SELLER_FALLBACK
+
   return (
     <div className="flex min-h-svh flex-col">
       <LandingHeader />
@@ -133,12 +148,12 @@ function TermsPage() {
             <LegalSection title="5. The HeimPath Pass and Payments">
               <p>
                 HeimPath sells one product, the HeimPath Pass, for a single
-                payment (currently {formatPassOffer(PASS_FALLBACK)}). The pass
-                unlocks the paid features of the app for the period of access
-                shown on the pricing page and at checkout. Payment is taken once
-                through our payment processor (Stripe). The pass does not renew
-                automatically and we do not charge you again unless you buy it
-                again. Prices are shown in EUR, {VAT_NOTE}.
+                payment (currently {offer}). The pass unlocks the paid features
+                of the app for the period of access shown on the pricing page
+                and at checkout. Payment is taken once through our payment
+                processor (Stripe). The pass does not renew automatically and we
+                do not charge you again unless you buy it again. Prices are
+                shown in EUR, {vatNote}.
               </p>
               <p>
                 If you buy the pass again while it is active, the new period
@@ -151,15 +166,14 @@ function TermsPage() {
                 withdraw from the purchase within 14 days of buying the pass,
                 without giving a reason. To withdraw, send a clear statement
                 (for example by email to{" "}
-                <a href={`mailto:${LEGAL_ENTITY.email}`} className="underline">
-                  {LEGAL_ENTITY.email}
+                <a href={`mailto:${seller.email}`} className="underline">
+                  {seller.email}
                 </a>{" "}
-                or by post to {LEGAL_ENTITY.legalName}, {LEGAL_ENTITY.street},{" "}
-                {LEGAL_ENTITY.postalCodeCity}, {LEGAL_ENTITY.country}). You may
-                use the model withdrawal form below, but you do not have to.
-                Sending your statement before the 14 days end is enough. We
-                refund you to your original payment method within 14 days of
-                receiving it and end the pass.
+                or by post to {seller.name}, {seller.address}). You may use the
+                model withdrawal form below, but you do not have to. Sending
+                your statement before the 14 days end is enough. We refund you
+                to your original payment method within 14 days of receiving it
+                and end the pass.
               </p>
               <p data-testid="withdrawal-expiry">
                 <strong>Immediate start and pro-rata refund.</strong> The pass
@@ -169,11 +183,11 @@ function TermsPage() {
                 of withdrawal. If you withdraw after the pass has started, you
                 pay for the days you used: we refund the price minus a pro-rata
                 amount for those days (&sect;357a(2) BGB). For example, with{" "}
-                {formatPassOffer(PASS_FALLBACK)}, withdrawing after 3 days means
-                paying for 3 days of the 12 months. Your right of withdrawal
-                ends early only if the service has been fully performed within
-                the 14 days. We store your request and its time with your order
-                and repeat it in your order confirmation email.
+                {offer}, withdrawing after 3 days means paying for 3 days of the
+                12 months. Your right of withdrawal ends early only if the
+                service has been fully performed within the 14 days. We store
+                your request and its time with your order and repeat it in your
+                order confirmation email.
               </p>
               <div
                 className="rounded-md border p-4 text-sm"
@@ -187,9 +201,7 @@ function TermsPage() {
                   from the contract.)
                 </p>
                 <p className="mt-2">
-                  To {LEGAL_ENTITY.legalName}, {LEGAL_ENTITY.street},{" "}
-                  {LEGAL_ENTITY.postalCodeCity}, {LEGAL_ENTITY.country},{" "}
-                  {LEGAL_ENTITY.email}:
+                  To {seller.name}, {seller.address}, {seller.email}:
                 </p>
                 <p className="mt-2">
                   I/We (*) hereby give notice that I/we (*) withdraw from my/our
@@ -252,17 +264,25 @@ function TermsPage() {
               </p>
             </LegalSection>
 
+            {/* TODO(legal-review): §8 liability wording (consumer carve-outs). */}
             <LegalSection title="8. Limitation of Liability">
               <p>
-                To the maximum extent permitted by applicable law, HeimPath
-                shall not be liable for any indirect, incidental, special,
-                consequential, or punitive damages arising from your use of or
-                inability to use the platform.
+                We are liable without limitation for damage caused intentionally
+                or by gross negligence, for injury to life, body or health, and
+                under the German Product Liability Act (Produkthaftungsgesetz).
               </p>
               <p>
-                Our total liability for any claim arising from these terms or
-                your use of the platform shall not exceed the amount you paid to
-                us in the 12 months preceding the claim.
+                For slight negligence we are liable only if we breach an
+                essential contractual obligation (a cardinal obligation: one
+                whose fulfilment makes the proper performance of the contract
+                possible in the first place and on whose fulfilment you may
+                regularly rely), and then only for the foreseeable damage
+                typical for this kind of contract. Otherwise we are not liable
+                for slight negligence.
+              </p>
+              <p>
+                These limits also apply to our employees, representatives and
+                agents. Mandatory statutory liability is not affected.
               </p>
               <p>
                 We do not guarantee the accuracy, completeness, or timeliness of
@@ -299,12 +319,20 @@ function TermsPage() {
               </p>
             </LegalSection>
 
+            {/* TODO(legal-review): §11 venue limited to merchants. */}
             <LegalSection title="11. Governing Law and Jurisdiction">
               <p>
                 These terms are governed by the laws of the Federal Republic of
-                Germany. Any disputes arising from these terms or your use of
-                the platform shall be subject to the exclusive jurisdiction of
-                the courts of Berlin, Germany.
+                Germany. If you are a consumer, this choice of law does not take
+                away the protection of the mandatory consumer law of the country
+                where you habitually reside.
+              </p>
+              <p>
+                If you are a merchant (Kaufmann), a legal entity under public
+                law or a special fund under public law, the exclusive place of
+                jurisdiction for all disputes arising from these terms is
+                Berlin, Germany. Consumers may sue and be sued at the courts
+                that have jurisdiction by law.
               </p>
               <p>
                 Consumer dispute resolution: we are neither obligated nor
