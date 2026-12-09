@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { AlertTriangle, FileText, Languages } from "lucide-react"
+import { FEATURES } from "@/common/constants/features"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -111,7 +112,11 @@ function SampleClauseSection() {
 
         <div className="mt-8 text-center">
           <Button asChild>
-            <Link to="/signup">Explain my contract</Link>
+            <Link to="/signup">
+              {FEATURES.contractExplainer
+                ? "Explain my contract"
+                : "Evaluate a property free"}
+            </Link>
           </Button>
         </div>
       </div>

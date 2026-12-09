@@ -6,6 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { PropertyEvaluationCalculator } from "@/components/Calculators/PropertyEvaluationCalculator"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 
 /******************************************************************************
                               Route
@@ -29,7 +30,12 @@ export const Route = createFileRoute("/_layout/evaluate")({
 /** Default component. Standalone property evaluation page. */
 function EvaluatePropertyPage() {
   const { price } = Route.useSearch()
-  return <PropertyEvaluationCalculator initialPurchasePrice={price} />
+  return (
+    <div className="space-y-4">
+      <PropertyEvaluationCalculator initialPurchasePrice={price} />
+      <LegalDisclaimer variant="tax" />
+    </div>
+  )
 }
 
 /******************************************************************************
