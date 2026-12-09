@@ -119,20 +119,30 @@ test.describe("creating, opening and revoking a share link", () => {
     await page.getByLabel("Calculation name").fill(name)
     await page.getByRole("button", { name: "Save Calculation" }).click()
 
-    // Saving alone creates no link: the owner has to opt in
-    const createButton = page
-      .getByRole("button", { name: "Create share link" })
-      .first()
-    await expect(createButton).toBeVisible()
-    await expect(page.getByLabel("Share link")).toHaveCount(0)
+    // Saving alone creates no link: the owner has to opt in. The record
+    // has two controls: one under the result, one in the saved list.
+    const listItem = page.getByRole("listitem").filter({ hasText: name })
+    await expect(
+      listItem.getByRole("button", { name: "Create share link" }),
+    ).toBeVisible()
+    await expect(listItem.getByLabel("Share link")).toHaveCount(0)
     await expect(
       page.getByText("Anyone with this link can see").first(),
     ).toBeVisible()
 
-    await createButton.click()
+    // Create from the result section (the first control on the page)
+    await page
+      .getByRole("button", { name: "Create share link" })
+      .first()
+      .click()
     const shareInput = page.getByLabel("Share link").first()
     await expect(shareInput).toHaveValue(/\/shared\/hidden-costs\/[\w-]+$/)
+    await expect(shareInput).toBeFocused()
     const shareUrl = await shareInput.inputValue()
+    const linkInputs = page.locator(`input[value="${shareUrl}"]`)
+    // The saved list shows the same link without a reload
+    await expect(listItem.getByLabel("Share link")).toHaveValue(shareUrl)
+    await expect(linkInputs).toHaveCount(2)
 
     await asVisitor(browser, async (visitor) => {
       await visitor.goto(shareUrl)
@@ -154,9 +164,16 @@ test.describe("creating, opening and revoking a share link", () => {
       await expectNoindex(visitor)
     })
 
-    await page.getByRole("button", { name: "Stop sharing" }).first().click()
+    // Stop sharing from the saved list, with a confirm step
+    await listItem.getByRole("button", { name: "Stop sharing" }).click()
+    await listItem.getByRole("button", { name: "Cancel" }).click()
+    await expect(linkInputs).toHaveCount(2)
+    await listItem.getByRole("button", { name: "Stop sharing" }).click()
+    await listItem.getByRole("button", { name: "Yes, stop sharing" }).click()
+    // Neither control keeps showing the dead link
+    await expect(linkInputs).toHaveCount(0)
     await expect(
-      page.getByRole("button", { name: "Create share link" }).first(),
+      listItem.getByRole("button", { name: "Create share link" }),
     ).toBeVisible()
 
     await asVisitor(browser, async (visitor) => {
@@ -261,6 +278,7 @@ test.describe("property evaluation share", () => {
       })
 
       await item.getByRole("button", { name: "Stop sharing" }).click()
+      await item.getByRole("button", { name: "Yes, stop sharing" }).click()
       await expect(
         item.getByRole("button", { name: "Create share link" }),
       ).toBeVisible()
@@ -287,6 +305,19 @@ test.describe("ownership comparison share", () => {
       "/calculators/ownership-comparison",
       { ...OWNERSHIP_INPUT, name: "Shared GmbH check" },
     )
+    const json = (await (
+      await page.request.get(
+        `/api/v1/calculators/ownership-comparison/share/${shareId}`,
+      )
+    ).json()) as Record<string, unknown>
+    expect(Object.keys(json).sort()).toEqual([
+      "advantage_percent",
+      "breakeven_year",
+      "created_at",
+      "name",
+      "recommendation",
+      "recommended_structure",
+    ])
 
     await asVisitor(browser, async (visitor) => {
       await visitor.goto(`/shared/ownership/${shareId}`)
@@ -295,14 +326,23 @@ test.describe("ownership comparison share", () => {
         await expect(
           visitor.getByRole("heading", { name: "Shared GmbH check" }),
         ).toBeVisible()
-        await expect(visitor.getByText("Total Wealth").first()).toBeVisible()
+        await expect(
+          visitor.getByText("Advantage in total wealth"),
+        ).toBeVisible()
         await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
           "data-variant",
           "tax",
         )
+        // Relative results only: no euro amounts or assumptions
         const text = await visitor.locator("main").innerText()
-        expect(text).not.toContain("1.200.000")
-        expect(text).not.toContain("Effective Tax Rate")
+        for (const needle of [
+          "€",
+          "1.200.000",
+          "Holding Period",
+          "Appreciation",
+        ]) {
+          expect(text, needle).not.toContain(needle)
+        }
       } else {
         await expect(
           visitor.getByRole("heading", { name: "Not available" }),
@@ -310,6 +350,44 @@ test.describe("ownership comparison share", () => {
         await expect(visitor.getByText("Shared GmbH check")).toHaveCount(0)
       }
     })
+  })
+})
+
+test.describe("copying a share link", () => {
+  test("shows an error toast when the clipboard is unavailable", async ({
+    page,
+  }) => {
+    const name = `Copy fails ${Math.random().toString(36).slice(2, 8)}`
+    const saved = await page.request.post("/api/v1/calculators/hidden-costs", {
+      data: {
+        name,
+        property_price: 300000,
+        state_code: "BE",
+        property_type: "apartment",
+      },
+    })
+    expect(saved.status()).toBe(201)
+    const { id } = (await saved.json()) as { id: string }
+    await page.request.post(`/api/v1/calculators/hidden-costs/${id}/share`)
+
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new Error("denied")) },
+      })
+    })
+    try {
+      await page.goto("/calculators?tab=costs")
+      const item = page.getByRole("listitem").filter({ hasText: name })
+      await item.getByRole("button", { name: "Copy", exact: true }).click()
+      await expect(
+        page.getByText(
+          "Could not copy the link. Select it and copy it manually.",
+        ),
+      ).toBeVisible()
+    } finally {
+      await page.request.delete(`/api/v1/calculators/hidden-costs/${id}`)
+    }
   })
 })
 
