@@ -4,7 +4,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.deps import CurrentUser, SessionDep, require_pass_except_delete
+from app.api.deps import CurrentUser, SessionDep, require_pass_for_changes
 from app.schemas.viewing import (
     PropertyViewingCreate,
     PropertyViewingListResponse,
@@ -17,7 +17,7 @@ from app.services import viewing_service
 router = APIRouter(
     prefix="/viewings",
     tags=["viewings"],
-    dependencies=[Depends(require_pass_except_delete)],
+    dependencies=[Depends(require_pass_for_changes)],
 )
 
 

@@ -5,9 +5,10 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { Bell, Crown, Settings, Shield, User } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { Bell, Crown, Loader2, Settings, Shield, User } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import type { SubscriptionResponse } from "@/client"
+import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { PassCard, PlanStatusCard } from "@/components/Pricing"
 import {
   DataExportButton,
@@ -22,7 +23,10 @@ import {
   CHECKOUT_BASELINE_KEY,
   passSignature,
 } from "@/hooks/mutations/useSubscriptionMutations"
-import { useCurrentPlan } from "@/hooks/queries/useSubscriptionQueries"
+import {
+  useCurrentPlan,
+  usePasses,
+} from "@/hooks/queries/useSubscriptionQueries"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
 import { queryKeys } from "@/query/queryKeys"
@@ -69,6 +73,7 @@ function ProfileTab() {
         email={user.email}
         citizenship={user.citizenship ?? undefined}
         subscriptionTier={user.subscription_tier || "free"}
+        hasPass={Boolean(user.pass_code) && user.subscription_tier !== "free"}
         emailVerified={user.email_verified ?? false}
         createdAt={user.created_at || new Date().toISOString()}
         avatarUrl={user.avatar_url ?? undefined}
@@ -97,32 +102,54 @@ function isPurchaseApplied(plan: SubscriptionResponse | undefined): boolean {
   return baseline === null || passSignature(plan) !== baseline
 }
 
+type CheckoutReturnState = "processing" | "delayed" | null
+
+const CHECKOUT_POLL_ATTEMPTS = 10
+const CHECKOUT_POLL_MS = 2000
+
 /**
- * After Stripe redirects back, the webhook may land a few seconds later.
- * Refetch the plan until the purchase shows up (or give up after ~20 s).
+ * After Stripe redirects back, the webhook may land a few seconds later, and
+ * asynchronous payment methods (SEPA, bank transfers) can take days. So we
+ * never say "payment received": we say it is processing, refetch the plan for
+ * ~20 s, and then tell the buyer we will email them (the order confirmation
+ * goes out when the pass is granted). ?checkout=success is removed from the
+ * URL straight away so a reload or a shared link does not repeat this.
  */
-function useCheckoutReturn(isReturn: boolean, applied: boolean) {
+function useCheckoutReturn(
+  isReturn: boolean,
+  applied: boolean,
+): CheckoutReturnState {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { showSuccessToast } = useCustomToast()
-  const toasted = useRef(false)
-
-  useEffect(() => {
-    if (!isReturn || toasted.current) return
-    toasted.current = true
-    showSuccessToast("Payment received. Activating your pass…")
-  }, [isReturn, showSuccessToast])
+  // The toast helper is a new function on every render; keep it out of the
+  // effect dependencies so re-renders do not restart the polling.
+  const toastRef = useRef(showSuccessToast)
+  toastRef.current = showSuccessToast
+  // Remember the return across the URL clean-up below.
+  const [returning] = useState(isReturn)
+  const [state, setState] = useState<CheckoutReturnState>(
+    isReturn ? "processing" : null,
+  )
+  const done = useRef(false)
 
   useEffect(() => {
     if (!isReturn) return
+    navigate({ to: "/settings", search: { tab: "plan" }, replace: true })
+  }, [isReturn, navigate])
+
+  useEffect(() => {
+    if (!returning || done.current) return
     if (applied) {
+      done.current = true
       try {
         sessionStorage.removeItem(CHECKOUT_BASELINE_KEY)
       } catch {
         // ignore
       }
       queryClient.invalidateQueries({ queryKey: ["currentUser"] })
-      navigate({ to: "/settings", search: { tab: "plan" }, replace: true })
+      setState(null)
+      toastRef.current("Your HeimPath Pass is active.")
       return
     }
     let attempts = 0
@@ -131,16 +158,46 @@ function useCheckoutReturn(isReturn: boolean, applied: boolean) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.subscriptions.current(),
       })
-      if (attempts >= 10) window.clearInterval(timer)
-    }, 2000)
+      if (attempts >= CHECKOUT_POLL_ATTEMPTS) {
+        window.clearInterval(timer)
+        setState("delayed")
+      }
+    }, CHECKOUT_POLL_MS)
     return () => window.clearInterval(timer)
-  }, [isReturn, applied, queryClient, navigate])
+  }, [returning, applied, queryClient])
+
+  return state
+}
+
+/** Status line shown while a returned checkout has not been applied yet. */
+function CheckoutReturnNotice(props: { state: CheckoutReturnState }) {
+  if (!props.state) return null
+  return (
+    <output
+      data-testid="checkout-return-status"
+      className="flex items-start gap-2 rounded-md border bg-muted/50 p-4 text-sm"
+    >
+      {props.state === "processing" && (
+        <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
+      )}
+      <p>
+        {props.state === "processing"
+          ? "Payment processing. Your pass starts as soon as the payment is confirmed."
+          : "Your payment is still processing. Some payment methods take a few days. We'll email you as soon as your pass is active."}
+      </p>
+    </output>
+  )
 }
 
 /** Plan tab content: current pass plus the pass to buy or extend. */
 function PlanTab(props: { isCheckoutReturn: boolean }) {
   const { data: plan } = useCurrentPlan()
-  useCheckoutReturn(props.isCheckoutReturn, isPurchaseApplied(plan))
+  const { data: passes } = usePasses()
+  const pass = passes?.data[0] ?? PASS_FALLBACK
+  const returnState = useCheckoutReturn(
+    props.isCheckoutReturn,
+    isPurchaseApplied(plan),
+  )
   // Lifetime holders have nothing to buy; legacy subscribers must cancel
   // first (the status card says so; checkout would answer 409).
   const canBuy =
@@ -150,6 +207,7 @@ function PlanTab(props: { isCheckoutReturn: boolean }) {
 
   return (
     <div className="space-y-6">
+      <CheckoutReturnNotice state={returnState} />
       <PlanStatusCard />
       {canBuy && (
         <>
@@ -158,7 +216,8 @@ function PlanTab(props: { isCheckoutReturn: boolean }) {
               {plan?.pass_code ? "Extend your pass" : "Get the HeimPath Pass"}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Pay once. No subscription, nothing renews automatically.
+              {formatPassOffer(pass)}. No subscription, nothing renews
+              automatically.
             </p>
           </div>
           <PassCard />

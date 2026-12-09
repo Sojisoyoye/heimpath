@@ -199,16 +199,20 @@ def public_share_headers(response: Response) -> None:
     response.headers.update(PUBLIC_SHARE_HEADERS)
 
 
-def require_pass_except_delete(request: Request, current_user: CurrentUser) -> None:
-    """Router dependency: the feature needs the HeimPath Pass (task #312).
+_ALWAYS_ALLOWED_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "DELETE"})
 
-    Superusers and legacy subscribers pass via ``has_paid_access``. DELETE is
-    always allowed, so people without a pass can still remove their own data.
+
+def require_pass_for_changes(request: Request, current_user: CurrentUser) -> None:
+    """Router dependency: changes need the HeimPath Pass (task #312).
+
+    Superusers and legacy subscribers pass via ``has_paid_access``. Reading
+    (GET/HEAD) and DELETE are always allowed, so people without a pass can
+    still see, export and remove their own data (GDPR Art. 15, 17, 20).
     Raises 402 with ``code="pass_required"``.
     """
     from app.services.entitlements import has_paid_access  # avoid import cycle
 
-    if request.method == "DELETE" or has_paid_access(current_user):
+    if request.method in _ALWAYS_ALLOWED_METHODS or has_paid_access(current_user):
         return
     raise HTTPException(
         status_code=status.HTTP_402_PAYMENT_REQUIRED,

@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
-from app.api.deps import CurrentUser, get_db, require_pass_except_delete
+from app.api.deps import CurrentUser, get_db, require_pass_for_changes
 from app.api.feature_flags import is_feature_enabled
 from app.models.journey import (
     Journey,
@@ -49,7 +49,7 @@ from app.services.market_data import compute_market_insights
 router = APIRouter(
     prefix="/journeys",
     tags=["journeys"],
-    dependencies=[Depends(require_pass_except_delete)],
+    dependencies=[Depends(require_pass_for_changes)],
 )
 
 

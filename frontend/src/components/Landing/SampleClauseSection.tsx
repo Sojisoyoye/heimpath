@@ -112,11 +112,14 @@ function SampleClauseSection() {
 
         <div className="mt-8 text-center">
           <Button asChild>
-            <Link to="/signup">
-              {FEATURES.contractExplainer
-                ? "Explain my contract"
-                : "Evaluate a property free"}
-            </Link>
+            {FEATURES.contractExplainer ? (
+              <Link to="/signup">Explain my contract</Link>
+            ) : (
+              // Free part of the evaluation, no account needed (#312).
+              <Link to="/tools/roi-calculator">
+                Check a listing's cashflow free
+              </Link>
+            )}
           </Button>
         </div>
       </div>

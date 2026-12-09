@@ -61,7 +61,7 @@ const CHECKLIST_ITEMS: ReadonlyArray<ChecklistItem> = [
   EVALUATION_ITEM,
   {
     id: "journey",
-    label: "Start a property journey",
+    label: "Start a property journey with the HeimPath Pass",
     icon: MapIcon,
     to: "/journeys/new",
   },

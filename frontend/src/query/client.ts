@@ -48,12 +48,26 @@ function shouldHandleAuthError(error: Error): error is ApiError {
 }
 
 /**
+ * A 402 means the server thinks the user has no paid access, so the cached
+ * user and plan are stale (the pass just ended, or was refunded). Refetch them
+ * so gated screens switch to their pass prompts. Exported for requests made
+ * outside React Query.
+ */
+function refreshEntitlementsOnPaymentRequired(error: unknown): void {
+  if (!(error instanceof ApiError) || error.status !== 402) return
+  if (!isLoggedIn()) return
+  void queryClient.invalidateQueries({ queryKey: ["currentUser"] })
+  void queryClient.invalidateQueries({ queryKey: ["subscriptions"] })
+}
+
+/**
  * Query error handler.
  *
  * On 401: attempt a silent refresh then invalidate all queries so they
  * automatically re-fire. On 403 or refresh failure, force logout.
  */
 const handleQueryError = (error: Error) => {
+  refreshEntitlementsOnPaymentRequired(error)
   if (!shouldHandleAuthError(error)) return
 
   if (error.status === 403) {
@@ -78,6 +92,7 @@ const handleQueryError = (error: Error) => {
  * On 403 or refresh failure, force logout.
  */
 const handleMutationError = (error: Error) => {
+  refreshEntitlementsOnPaymentRequired(error)
   if (!shouldHandleAuthError(error)) return
 
   if (error.status === 403) {
@@ -126,3 +141,5 @@ export const queryClient = new QueryClient({
     onError: handleMutationError,
   }),
 })
+
+export { refreshEntitlementsOnPaymentRequired }

@@ -808,15 +808,15 @@ def test_user_public_reports_lifetime_pass() -> None:
 # ── Journeys and viewings are pass features ─────────────────────────────────
 
 _GATED = [
-    ("get", "/journeys/"),
     ("post", "/journeys/"),
-    ("get", "/viewings"),
+    ("patch", f"/journeys/{uuid.uuid4()}"),
     ("post", "/viewings"),
+    ("patch", f"/viewings/{uuid.uuid4()}"),
 ]
 
 
 @pytest.mark.parametrize(("method", "path"), _GATED)
-def test_journeys_and_viewings_need_the_pass(
+def test_journey_and_viewing_changes_need_the_pass(
     client: TestClient, db: Session, method: str, path: str
 ) -> None:
     _, creds = _user(db)
@@ -824,20 +824,63 @@ def test_journeys_and_viewings_need_the_pass(
         method.upper(),
         f"{settings.API_V1_STR}{path}",
         headers=_headers(client, creds),
-        json={} if method == "post" else None,
+        json={},
     )
     assert r.status_code == 402
     assert r.json()["detail"]["code"] == "pass_required"
 
 
-def test_expired_pass_cannot_open_journeys(client: TestClient, db: Session) -> None:
+@pytest.mark.parametrize("path", ["/journeys/", "/viewings"])
+def test_reading_stays_open_without_a_pass(
+    client: TestClient, db: Session, path: str
+) -> None:
+    """GDPR: people without a pass can still see their own data."""
+    _, creds = _user(db)
+    r = client.get(f"{settings.API_V1_STR}{path}", headers=_headers(client, creds))
+    assert r.status_code == 200
+
+
+def test_expired_pass_reads_but_cannot_change_journeys(
+    client: TestClient, db: Session
+) -> None:
     user, creds = _user(db)
     user.pass_code = "buyer"
     user.pass_expires_at = NOW - timedelta(days=1)
     db.add(user)
     db.commit()
-    r = client.get(f"{settings.API_V1_STR}/journeys/", headers=_headers(client, creds))
-    assert r.status_code == 402
+    headers = _headers(client, creds)
+    url = f"{settings.API_V1_STR}/journeys/"
+    assert client.get(url, headers=headers).status_code == 200
+    assert client.post(url, headers=headers, json={}).status_code == 402
+
+
+def test_export_includes_journeys_and_viewings_without_a_pass(
+    client: TestClient, db: Session
+) -> None:
+    from app.models.journey import Journey
+    from app.models.viewing import PropertyViewing
+
+    user, creds = _user(db)
+    db.add(Journey(user_id=user.id, title="Export journey"))
+    db.add(
+        PropertyViewing(
+            user_id=user.id,
+            address="Sonnenallee 1, Berlin",
+            notes="Damp in the cellar",
+            checklist_data=[{"id": "c", "label": "Cellar", "items": []}],
+        )
+    )
+    db.commit()
+    r = client.get(
+        f"{settings.API_V1_STR}/users/me/export", headers=_headers(client, creds)
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert [j["title"] for j in data["journeys"]] == ["Export journey"]
+    assert data["journeys"][0]["steps"] == []
+    assert "user_id" not in data["journeys"][0]
+    assert data["property_viewings"][0]["notes"] == "Damp in the cellar"
+    assert data["property_viewings"][0]["checklist_data"][0]["label"] == "Cellar"
 
 
 @pytest.mark.parametrize("path", ["/journeys/", "/viewings"])

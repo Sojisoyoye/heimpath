@@ -19,6 +19,7 @@ import {
 
 import { JOURNEY_PHASES, PHASE_COLORS } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
+import { hasPaidAccess } from "@/common/constants/passes"
 import { cn, formatEur } from "@/common/utils"
 import BudgetGaugeCard from "@/components/Dashboard/BudgetGaugeCard"
 import DaysToTargetCard from "@/components/Dashboard/DaysToTargetCard"
@@ -38,6 +39,7 @@ import {
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
+import useAuth from "@/hooks/useAuth"
 import type {
   BookmarkedLawSummary,
   DashboardOverview,
@@ -94,8 +96,11 @@ function DashboardHeader(props: { userName: string }) {
 }
 
 /** Journey progress card for active journey. */
-function JourneyOverviewCard(props: { journey: JourneyOverview }) {
-  const { journey } = props
+function JourneyOverviewCard(props: {
+  journey: JourneyOverview
+  locked?: boolean
+}) {
+  const { journey, locked } = props
 
   return (
     <Card>
@@ -135,14 +140,21 @@ function JourneyOverviewCard(props: { journey: JourneyOverview }) {
               <p className="text-sm font-medium">{journey.nextStepTitle}</p>
             </div>
             <Button size="sm" asChild>
-              <Link
-                to="/journeys/$journeyId"
-                params={{ journeyId: journey.id }}
-                search={{ phase: undefined }}
-              >
-                Continue
-                <ArrowRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
+              {locked ? (
+                <Link to="/settings" search={{ tab: "plan" }}>
+                  Continue with the HeimPath Pass
+                  <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <Link
+                  to="/journeys/$journeyId"
+                  params={{ journeyId: journey.id }}
+                  search={{ phase: undefined }}
+                >
+                  Continue
+                  <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                </Link>
+              )}
             </Button>
           </div>
         )}
@@ -152,7 +164,7 @@ function JourneyOverviewCard(props: { journey: JourneyOverview }) {
 }
 
 /** CTA card when user has no journey yet. */
-function EmptyJourneyCard() {
+function EmptyJourneyCard(props: { locked?: boolean }) {
   return (
     <Card className="border-dashed">
       <CardContent className="flex flex-col items-center justify-center py-10 text-center">
@@ -163,10 +175,17 @@ function EmptyJourneyCard() {
           tailored to your situation.
         </p>
         <Button asChild>
-          <Link to="/journeys/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Start Journey
-          </Link>
+          {props.locked ? (
+            <Link to="/settings" search={{ tab: "plan" }}>
+              <Plus className="mr-2 h-4 w-4" />
+              Start with the HeimPath Pass
+            </Link>
+          ) : (
+            <Link to="/journeys/new">
+              <Plus className="mr-2 h-4 w-4" />
+              Start Journey
+            </Link>
+          )}
         </Button>
       </CardContent>
     </Card>
@@ -289,7 +308,7 @@ function PortfolioCta() {
 }
 
 /** Quick action buttons grid. */
-function QuickActions(props: { journeyId?: string }) {
+function QuickActions(props: { journeyId?: string; locked?: boolean }) {
   const allActions = [
     {
       label: "Evaluate Property",
@@ -350,14 +369,21 @@ function QuickActions(props: { journeyId?: string }) {
         ))}
         {props.journeyId && (
           <Button variant="ghost" className="justify-start gap-3" asChild>
-            <Link
-              to="/journeys/$journeyId"
-              params={{ journeyId: props.journeyId }}
-              search={{ phase: undefined }}
-            >
-              <MapIcon className="h-4 w-4 text-blue-600" />
-              Continue Journey
-            </Link>
+            {props.locked ? (
+              <Link to="/settings" search={{ tab: "plan" }}>
+                <MapIcon className="h-4 w-4 text-blue-600" />
+                Continue Journey with the HeimPath Pass
+              </Link>
+            ) : (
+              <Link
+                to="/journeys/$journeyId"
+                params={{ journeyId: props.journeyId }}
+                search={{ phase: undefined }}
+              >
+                <MapIcon className="h-4 w-4 text-blue-600" />
+                Continue Journey
+              </Link>
+            )}
           </Button>
         )}
       </CardContent>
@@ -576,6 +602,10 @@ function DashboardSkeleton() {
 /** Default component. Main dashboard layout. */
 function DashboardPage(props: Readonly<IProps>) {
   const { data, isLoading, userName } = props
+  const { user } = useAuth()
+  // Journeys are a pass feature: without paid access their links go to the
+  // plan tab instead of a paywall page (#312).
+  const journeyLocked = !hasPaidAccess(user)
 
   if (isLoading || !data) {
     return <DashboardSkeleton />
@@ -598,7 +628,10 @@ function DashboardPage(props: Readonly<IProps>) {
 
           {data.hasJourney && data.journey ? (
             <>
-              <JourneyOverviewCard journey={data.journey} />
+              <JourneyOverviewCard
+                journey={data.journey}
+                locked={journeyLocked}
+              />
               <div
                 className={cn(
                   "grid gap-4",
@@ -616,11 +649,12 @@ function DashboardPage(props: Readonly<IProps>) {
                   targetPurchaseDate={data.journey.targetPurchaseDate}
                   journeyId={data.journey.id}
                   isRental={isRentalJourney}
+                  locked={journeyLocked}
                 />
               </div>
             </>
           ) : (
-            <EmptyJourneyCard />
+            <EmptyJourneyCard locked={journeyLocked} />
           )}
 
           {data.hasJourney && FEATURES.portfolio && <PortfolioCta />}
@@ -639,7 +673,7 @@ function DashboardPage(props: Readonly<IProps>) {
         <div className="space-y-6">
           {/* Show Getting Started in sidebar for returning users */}
           {!isNewUser && <GettingStartedChecklist data={data} />}
-          <QuickActions journeyId={data.journey?.id} />
+          <QuickActions journeyId={data.journey?.id} locked={journeyLocked} />
         </div>
       </div>
     </div>

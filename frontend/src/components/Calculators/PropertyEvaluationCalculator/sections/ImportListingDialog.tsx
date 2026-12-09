@@ -5,6 +5,7 @@
  * processed once and not stored.
  */
 
+import { Link } from "@tanstack/react-router"
 import { FileUp, Loader2, Sparkles } from "lucide-react"
 import { useState } from "react"
 
@@ -24,6 +25,7 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import type { ListingExtraction } from "@/models/propertyEvaluation"
+import { refreshEntitlementsOnPaymentRequired } from "@/query/client"
 import { CalculatorService } from "@/services/CalculatorService"
 
 interface IProps {
@@ -52,12 +54,15 @@ function ImportListingDialog(props: IProps) {
   const [file, setFile] = useState<File | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // 402: the pass ended (or was refunded) since the page loaded.
+  const [needsPass, setNeedsPass] = useState(false)
 
   const canSubmit =
     !isLoading && (tab === "text" ? text.trim().length > 0 : file !== null)
 
   const handleSubmit = async () => {
     setError(null)
+    setNeedsPass(false)
     if (tab === "pdf" && file && file.size > MAX_PDF_MB * 1024 * 1024) {
       setError(`The PDF is larger than ${MAX_PDF_MB} MB.`)
       return
@@ -73,6 +78,11 @@ function ImportListingDialog(props: IProps) {
       setText("")
       setFile(null)
     } catch (err) {
+      if (err instanceof ApiError && err.status === 402) {
+        refreshEntitlementsOnPaymentRequired(err)
+        setNeedsPass(true)
+        return
+      }
       setError(errorMessage(err))
     } finally {
       setIsLoading(false)
@@ -156,6 +166,23 @@ function ImportListingDialog(props: IProps) {
         {error && (
           <p className="text-sm text-destructive" role="alert">
             {error}
+          </p>
+        )}
+        {needsPass && (
+          <p
+            className="rounded-md border bg-muted/40 p-3 text-sm"
+            role="alert"
+            data-testid="import-needs-pass"
+          >
+            AI listing import is part of the HeimPath Pass, and your account has
+            no active pass.{" "}
+            <Link
+              to="/settings"
+              search={{ tab: "plan" }}
+              className="font-medium underline"
+            >
+              Get the HeimPath Pass
+            </Link>
           </p>
         )}
 

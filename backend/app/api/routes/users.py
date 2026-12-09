@@ -39,7 +39,7 @@ from app.models import (
     UserUpdateMe,
 )
 from app.schemas.user import UserDataExport
-from app.services import auth_service
+from app.services import auth_service, data_export
 from app.services.document_retention_service import (
     get_user_document_file_paths,
     remove_stored_files,
@@ -177,17 +177,21 @@ async def read_user_me(current_user: CurrentUser) -> Any:
 
 
 @router.get("/me/export", response_model=UserDataExport)
-async def export_user_data(current_user: CurrentUser) -> Any:
+async def export_user_data(session: SessionDep, current_user: CurrentUser) -> Any:
     """
     Export all user data (GDPR Article 20 - Right to Data Portability).
 
     Returns all user data in a portable JSON format including:
     - User profile information
     - Account metadata
+    - Journeys with steps and tasks, and property viewings with notes
+      (available without a pass)
     """
     return UserDataExport(
         export_date=datetime.now(timezone.utc),
-        export_format_version="1.0",
+        export_format_version="1.1",
+        journeys=data_export.export_journeys(session, current_user.id),
+        property_viewings=data_export.export_viewings(session, current_user.id),
         id=current_user.id,
         email=current_user.email,
         full_name=current_user.full_name,

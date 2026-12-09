@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -133,3 +134,8 @@ class UserDataExport(BaseModel):
     pass_expires_at: datetime | None = None
     created_at: datetime
     updated_at: datetime | None = None
+
+    # Journeys (with steps and tasks) and property viewings with notes and
+    # checklists. Exported with or without a pass (task #312).
+    journeys: list[dict[str, Any]] = Field(default_factory=list)
+    property_viewings: list[dict[str, Any]] = Field(default_factory=list)

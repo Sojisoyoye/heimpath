@@ -24,7 +24,12 @@ interface IProps {
                               Functions
 ******************************************************************************/
 
-const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "long" })
+// Pass end dates are Berlin calendar dates (the order confirmation uses the
+// same zone), whatever the browser's time zone.
+const DATE = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeZone: "Europe/Berlin",
+})
 
 function daysUntil(iso: string): number {
   return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)

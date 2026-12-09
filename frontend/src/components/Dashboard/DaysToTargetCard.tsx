@@ -20,6 +20,8 @@ interface IProps {
   daysToTarget: number | null
   targetPurchaseDate: string | null
   journeyId: string
+  /** No paid access: the journey is locked, so link to the plan tab (#312). */
+  locked?: boolean
   isRental?: boolean
 }
 
@@ -55,7 +57,7 @@ const RENTAL_MILESTONES: { maxDays: number; message: string }[] = [
 ******************************************************************************/
 
 /** CTA when no target date is set. */
-function SetDateCta(props: Readonly<{ journeyId: string }>) {
+function SetDateCta(props: Readonly<{ journeyId: string; locked?: boolean }>) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -66,14 +68,21 @@ function SetDateCta(props: Readonly<{ journeyId: string }>) {
       </CardHeader>
       <CardContent>
         <Button variant="outline" size="sm" className="w-full" asChild>
-          <Link
-            to="/journeys/$journeyId"
-            params={{ journeyId: props.journeyId }}
-            search={{ phase: undefined }}
-          >
-            Set Target Date
-            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-          </Link>
+          {props.locked ? (
+            <Link to="/settings" search={{ tab: "plan" }}>
+              Set Target Date with the HeimPath Pass
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Link>
+          ) : (
+            <Link
+              to="/journeys/$journeyId"
+              params={{ journeyId: props.journeyId }}
+              search={{ phase: undefined }}
+            >
+              Set Target Date
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Link>
+          )}
         </Button>
       </CardContent>
     </Card>
@@ -82,10 +91,11 @@ function SetDateCta(props: Readonly<{ journeyId: string }>) {
 
 /** Default component. Countdown card for the dashboard. */
 function DaysToTargetCard(props: Readonly<IProps>) {
-  const { daysToTarget, targetPurchaseDate, journeyId, isRental } = props
+  const { daysToTarget, targetPurchaseDate, journeyId, isRental, locked } =
+    props
 
   if (daysToTarget == null || targetPurchaseDate == null) {
-    return <SetDateCta journeyId={journeyId} />
+    return <SetDateCta journeyId={journeyId} locked={locked} />
   }
 
   const milestones = isRental ? RENTAL_MILESTONES : MILESTONES
