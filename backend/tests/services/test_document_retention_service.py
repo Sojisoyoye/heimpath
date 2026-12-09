@@ -333,11 +333,19 @@ class TestRunDocumentRetention:
                 new_callable=AsyncMock,
                 return_value=2,
             ),
+            patch.object(
+                retention,
+                "purge_expired_contract_analyses",
+                new_callable=AsyncMock,
+                return_value=5,
+            ) as mock_contracts,
         ):
             result = await run_document_retention(session)
 
         assert result.deleted == 3
         assert result.orphans_removed == 2
+        assert result.contract_analyses_deleted == 5
+        mock_contracts.assert_awaited_once()
 
 
 class TestRemoveUserDocumentFiles:

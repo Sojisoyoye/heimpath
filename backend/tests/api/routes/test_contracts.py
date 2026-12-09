@@ -131,7 +131,9 @@ def test_analyze_contract_success(client: TestClient, db: Session) -> None:
 
     assert r.status_code == 201
     data = r.json()
-    assert data["filename"] == "test.pdf"
+    # The original filename (often personal data) is never stored (GDPR).
+    assert data["filename"].startswith("Kaufvertrag analysis")
+    assert "test.pdf" not in data["filename"]
     assert data["clause_count"] == 4
     assert data["overall_risk_assessment"] == "medium"
     assert "id" in data
@@ -484,14 +486,16 @@ def test_analyze_contract_text_success(client: TestClient, db: Session) -> None:
 
     assert r.status_code == 201
     data = r.json()
-    assert data["filename"] == "Pasted contract"
+    assert data["filename"].startswith("Kaufvertrag analysis")
     assert data["clause_count"] == 4
     assert data["overall_risk_assessment"] == "medium"
     assert "id" in data
 
 
-def test_analyze_contract_text_custom_filename(client: TestClient, db: Session) -> None:
-    """Custom filename is stored and returned."""
+def test_analyze_contract_text_custom_filename_not_stored(
+    client: TestClient, db: Session
+) -> None:
+    """A caller-supplied filename is ignored; a generic label is stored (GDPR)."""
     headers, _ = _get_auth_headers(client, db)
 
     with patch(
@@ -505,7 +509,8 @@ def test_analyze_contract_text_custom_filename(client: TestClient, db: Session) 
         )
 
     assert r.status_code == 201
-    assert r.json()["filename"] == "MyContract.txt"
+    assert "MyContract" not in r.json()["filename"]
+    assert r.json()["filename"].startswith("Kaufvertrag analysis")
 
 
 def test_analyze_contract_text_free_user_truncated(
@@ -611,3 +616,83 @@ def test_analyze_contract_text_returns_429_when_rate_limited(
         )
     assert r.status_code == 429
     assert "Retry-After" in r.headers
+
+
+# ---------------------------------------------------------------------------
+# DELETE /contracts/{analysis_id} + retention expiry (GDPR)
+# ---------------------------------------------------------------------------
+
+
+def _create_analysis(client: TestClient, headers: dict) -> dict:
+    with patch(
+        "app.services.contract_service.analyze_kaufvertrag",
+        new=AsyncMock(return_value=_MOCK_ANALYSIS),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/contracts/analyze-text",
+            json={"text": _SAMPLE_TEXT},
+            headers=headers,
+        )
+    assert r.status_code == 201
+    return r.json()
+
+
+def test_analysis_response_includes_expiry(client: TestClient, db: Session) -> None:
+    """expires_at = created_at + retention window, on detail and list."""
+    headers, _ = _get_auth_headers(client, db)
+    data = _create_analysis(client, headers)
+
+    created = datetime.fromisoformat(data["created_at"].replace("Z", "+00:00"))
+    expires = datetime.fromisoformat(data["expires_at"].replace("Z", "+00:00"))
+    assert expires - created == timedelta(days=settings.DOCUMENT_RETENTION_DAYS)
+
+    r = client.get(f"{settings.API_V1_STR}/contracts/", headers=headers)
+    assert r.status_code == 200
+    assert r.json()["data"][0]["expires_at"] == data["expires_at"]
+
+
+def test_delete_analysis_success(client: TestClient, db: Session) -> None:
+    """Owner can delete; analysis and its share link are gone afterwards."""
+    headers, _ = _get_auth_headers(client, db)
+    analysis_id = _create_analysis(client, headers)["id"]
+    share_id = client.post(
+        f"{settings.API_V1_STR}/contracts/{analysis_id}/share", headers=headers
+    ).json()["share_id"]
+
+    r = client.delete(f"{settings.API_V1_STR}/contracts/{analysis_id}", headers=headers)
+    assert r.status_code == 204
+
+    r = client.get(f"{settings.API_V1_STR}/contracts/{analysis_id}", headers=headers)
+    assert r.status_code == 404
+    r = client.get(f"{settings.API_V1_STR}/contracts/shared/{share_id}")
+    assert r.status_code == 404
+
+
+def test_delete_analysis_not_owned_returns_404(client: TestClient, db: Session) -> None:
+    """Another user cannot delete (or learn about) someone else's analysis."""
+    owner_headers, _ = _get_auth_headers(client, db)
+    other_headers, _ = _get_auth_headers(client, db)
+    analysis_id = _create_analysis(client, owner_headers)["id"]
+
+    r = client.delete(
+        f"{settings.API_V1_STR}/contracts/{analysis_id}", headers=other_headers
+    )
+    assert r.status_code == 404
+
+    r = client.get(
+        f"{settings.API_V1_STR}/contracts/{analysis_id}", headers=owner_headers
+    )
+    assert r.status_code == 200
+
+
+def test_delete_analysis_unknown_returns_404(client: TestClient, db: Session) -> None:
+    headers, _ = _get_auth_headers(client, db)
+    r = client.delete(
+        f"{settings.API_V1_STR}/contracts/{uuid.uuid4()}", headers=headers
+    )
+    assert r.status_code == 404
+
+
+def test_delete_analysis_unauthenticated(client: TestClient) -> None:
+    r = client.delete(f"{settings.API_V1_STR}/contracts/{uuid.uuid4()}")
+    assert r.status_code == 401

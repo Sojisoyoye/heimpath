@@ -8,6 +8,7 @@ import logging
 import secrets
 import tempfile
 import uuid
+from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -63,21 +64,30 @@ def _extract_pages_from_bytes(file_bytes: bytes) -> list[dict]:
     return pages
 
 
+ANALYSIS_LABEL_PREFIX = "Kaufvertrag analysis"
+
+
+def build_analysis_label(created_at: datetime | None = None) -> str:
+    """Generic, PII-free label stored instead of the uploaded filename (GDPR)."""
+    day = (created_at or datetime.now(timezone.utc)).date().isoformat()
+    return f"{ANALYSIS_LABEL_PREFIX} – {day}"
+
+
 async def analyze_contract_text(
     session: Session,
     user_id: uuid.UUID,
     text: str,
-    filename: str = "Pasted contract",
 ) -> ContractAnalysis:
     """Analyze pasted contract text without a PDF upload.
 
     Wraps the raw text into the single-page format expected by
-    analyze_kaufvertrag and stores the result in the database.
+    analyze_kaufvertrag and stores the result in the database. A generic
+    label is stored instead of a filename (GDPR).
     """
     pages = [{"page_number": 1, "original_text": text, "translated_text": ""}]
     analysis_data = await analyze_kaufvertrag(pages, document_type="kaufvertrag")
 
-    record = ContractAnalysis(user_id=user_id, filename=filename)
+    record = ContractAnalysis(user_id=user_id, filename=build_analysis_label())
     if analysis_data:
         _populate_record_from_analysis(record, analysis_data)
 
@@ -90,7 +100,6 @@ async def analyze_contract_text(
 async def analyze_contract_pdf(
     session: Session,
     user_id: uuid.UUID,
-    filename: str,
     file_bytes: bytes,
 ) -> ContractAnalysis:
     """Upload and analyze a PDF contract.
@@ -101,11 +110,11 @@ async def analyze_contract_pdf(
     Args:
         session: Synchronous DB session.
         user_id: ID of the requesting user.
-        filename: Original filename of the upload.
         file_bytes: Raw PDF content.
 
     Returns:
-        Newly created ContractAnalysis record.
+        Newly created ContractAnalysis record. The upload's filename is never
+        stored (it often contains personal data); a generic label is saved.
     """
     import asyncio
 
@@ -117,7 +126,7 @@ async def analyze_contract_pdf(
 
     record = ContractAnalysis(
         user_id=user_id,
-        filename=filename,
+        filename=build_analysis_label(),
     )
     if analysis_data:
         _populate_record_from_analysis(record, analysis_data)
@@ -203,6 +212,21 @@ def list_analyses(
         .all()
     )
     return records, total
+
+
+def delete_analysis(
+    session: Session,
+    analysis_id: uuid.UUID,
+    user_id: uuid.UUID,
+) -> None:
+    """Delete a contract analysis owned by the user; its share link goes with it.
+
+    Raises:
+        ContractAnalysisNotFoundError: If not found or not owned by user.
+    """
+    record = get_analysis_by_id(session, analysis_id, user_id)
+    session.delete(record)
+    session.commit()
 
 
 def generate_share_id(

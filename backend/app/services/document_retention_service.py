@@ -8,6 +8,8 @@ deleted ``settings.DOCUMENT_RETENTION_DAYS`` after upload by a daily job:
    document are deleted too.
 2. A sweep removes stored files that no document references any more (crash
    leftovers) once they are older than the window.
+3. Contract-explainer analyses (which quote contract personal data) are
+   deleted after the same window; their share links stop working with them.
 
 Files are only ever removed inside ``settings.UPLOAD_DIR``. Only counts are
 logged — never file paths, filenames or document content.
@@ -29,6 +31,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.data_retention import get_retention_days
+from app.models.contract import ContractAnalysis
 from app.models.document import Document, DocumentStatus
 from app.models.notification import Notification
 
@@ -50,6 +53,7 @@ class PurgeResult:
     # job cannot see the API's upload directory (e.g. no shared volume).
     missing_files: int = 0
     orphans_removed: int = 0
+    contract_analyses_deleted: int = 0
     locked: bool = False
 
 
@@ -179,6 +183,28 @@ async def purge_expired_documents(
     return result
 
 
+async def purge_expired_contract_analyses(
+    session: AsyncSession,
+    retention_days: int | None = None,
+    now: datetime | None = None,
+) -> int:
+    """Delete contract-explainer analyses created before the retention cutoff.
+
+    Analyses have no stored file, so a single bulk delete is enough; their
+    public share links stop resolving once the row is gone.
+
+    Returns:
+        Number of analyses deleted.
+    """
+    current = now or datetime.now(timezone.utc)
+    cutoff = current - timedelta(days=get_retention_days(retention_days))
+    deleted = await session.execute(
+        delete(ContractAnalysis).where(ContractAnalysis.created_at < cutoff)
+    )
+    await session.commit()
+    return deleted.rowcount or 0
+
+
 def _list_old_upload_files(cutoff: datetime) -> list[str]:
     """Names of regular files directly in the upload dir modified before ``cutoff``.
 
@@ -300,15 +326,25 @@ async def run_document_retention(
         result.orphans_removed = await sweep_orphaned_files(
             session, retention_days=retention_days, now=now
         )
+        result.contract_analyses_deleted = await purge_expired_contract_analyses(
+            session, retention_days=retention_days, now=now
+        )
 
-    if result.deleted or result.skipped or result.orphans_removed:
+    if (
+        result.deleted
+        or result.skipped
+        or result.orphans_removed
+        or result.contract_analyses_deleted
+    ):
         logger.info(
             "Document retention purge: deleted %d, skipped %d (file not removable), "
-            "file already missing %d, orphaned files removed %d",
+            "file already missing %d, orphaned files removed %d, "
+            "contract analyses deleted %d",
             result.deleted,
             result.skipped,
             result.missing_files,
             result.orphans_removed,
+            result.contract_analyses_deleted,
         )
     if result.missing_files:
         logger.warning(
