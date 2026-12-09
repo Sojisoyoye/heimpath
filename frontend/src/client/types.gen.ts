@@ -611,6 +611,7 @@ export type DashboardOverviewResponse = {
     recent_activity: Array<ActivityItem>;
     documents_translated_this_month: number;
     total_calculations: number;
+    total_property_evaluations?: number;
     total_bookmarks: number;
 };
 
