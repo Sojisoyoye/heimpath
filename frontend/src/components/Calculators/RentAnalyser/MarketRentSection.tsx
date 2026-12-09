@@ -114,9 +114,13 @@ function MarketRentSection(props: Readonly<IProps>) {
 
   const hasResult =
     estimate?.estimatedRentPerSqm != null && estimate.estimatedRentPerSqm > 0
-  useTrackOnFirstChange(estimate, hasResult, ANALYTICS_EVENTS.calculatorUsed, {
-    calculator: ANALYTICS_CALCULATORS.rentAnalyser,
-  })
+  // Triggered by the user's inputs (props), not by the query data.
+  useTrackOnFirstChange(
+    `${postcode}|${sizeSqm}|${buildingYear}`,
+    hasResult,
+    ANALYTICS_EVENTS.calculatorUsed,
+    { calculator: ANALYTICS_CALCULATORS.rentAnalyser },
+  )
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">

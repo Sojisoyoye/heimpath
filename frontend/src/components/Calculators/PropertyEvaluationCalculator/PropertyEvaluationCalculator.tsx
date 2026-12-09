@@ -3,7 +3,7 @@
  * Full-page calculator for investment property analysis
  */
 
-import { Link } from "@tanstack/react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import {
   ArrowLeft,
   Download,
@@ -457,10 +457,29 @@ function PropertyEvaluationCalculator(
     : state
 
   const { results, isLoading } = usePropertyEvaluation(effectiveState)
-  useTrackOnFirstChange(state, true, ANALYTICS_EVENTS.evaluationStarted)
-  useTrackOnFirstChange(state, !!results, ANALYTICS_EVENTS.calculatorUsed, {
-    calculator: ANALYTICS_CALCULATORS.propertyEvaluation,
+  // Analytics count user edits only: evaluation_started on /evaluate, and
+  // calculator_used once a result is shown. Programmatic state changes
+  // (reset, loading a saved evaluation, a listing import) go through
+  // setStateUntracked so they never count.
+  const isEvaluatePage = useRouterState({
+    select: (s) => s.location.pathname === "/evaluate",
   })
+  const setStartedBaseline = useTrackOnFirstChange(
+    state,
+    isEvaluatePage,
+    ANALYTICS_EVENTS.evaluationStarted,
+  )
+  const setUsedBaseline = useTrackOnFirstChange(
+    state,
+    !!results,
+    ANALYTICS_EVENTS.calculatorUsed,
+    { calculator: ANALYTICS_CALCULATORS.propertyEvaluation },
+  )
+  const setStateUntracked = (next: PropertyEvaluationState) => {
+    setStartedBaseline(next)
+    setUsedBaseline(next)
+    setState(next)
+  }
 
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const saveEvaluation = useSavePropertyEvaluation()
@@ -519,7 +538,7 @@ function PropertyEvaluationCalculator(
       initialSquareMeters,
       initialMonthlyRent,
     )
-    setState(newState)
+    setStateUntracked(newState)
     saveToStorage(storageKey, newState)
   }
 
@@ -572,7 +591,7 @@ function PropertyEvaluationCalculator(
     listingUrl: string,
   ) => {
     const applied = applyListingToState(state, extraction)
-    setState(applied.state)
+    setStateUntracked(applied.state)
     setImportSummary({
       filled: applied.filled,
       estimatedHausgeldSplit: applied.estimatedHausgeldSplit,
@@ -622,7 +641,7 @@ function PropertyEvaluationCalculator(
     setLoadingId(id)
     try {
       const evaluation = await CalculatorService.getPropertyEvaluation(id)
-      setState(evaluation.inputs)
+      setStateUntracked(evaluation.inputs)
       setSaveName(evaluation.name || "")
       window.scrollTo({ top: 0, behavior: "smooth" })
     } catch (err) {

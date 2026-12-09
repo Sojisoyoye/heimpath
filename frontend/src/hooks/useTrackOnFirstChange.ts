@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 
 import type { AnalyticsEventName } from "@/common/constants/analyticsEvents"
 import { type TrackArgs, track } from "@/lib/analytics"
@@ -9,12 +9,13 @@ import { type TrackArgs, track } from "@/lib/analytics"
 
 /**
  * Track an analytics event once per mount, the first time `watched` differs
- * from its value on mount while `isReady` is true.
+ * from its baseline while `isReady` is true.
  *
- * For calculators that recompute live: the defaults (or inputs restored from
- * storage) shown on mount don't count, only a result after the user changed
- * something. Pass state that only changes on user input (e.g. a useState
- * value), not an object recreated on every render.
+ * The baseline is the value on mount (defaults or inputs restored from
+ * storage). Pass state that only the user changes (e.g. form inputs), never
+ * query data or an object recreated on every render. Before changing that
+ * state programmatically (reset, loading a saved item, an import), call the
+ * returned `setBaseline(next)` so the change doesn't count as a user edit.
  */
 function useTrackOnFirstChange<E extends AnalyticsEventName>(
   watched: unknown,
@@ -22,17 +23,21 @@ function useTrackOnFirstChange<E extends AnalyticsEventName>(
   event: E,
   ...args: TrackArgs<E>
 ) {
-  const initialRef = useRef(watched)
+  const baselineRef = useRef(watched)
   const hasTrackedRef = useRef(false)
   const eventRef = useRef({ event, args })
   eventRef.current = { event, args }
 
   useEffect(() => {
     if (hasTrackedRef.current || !isReady) return
-    if (Object.is(watched, initialRef.current)) return
+    if (Object.is(watched, baselineRef.current)) return
     hasTrackedRef.current = true
     track(eventRef.current.event, ...eventRef.current.args)
   }, [watched, isReady])
+
+  return useCallback((next: unknown) => {
+    baselineRef.current = next
+  }, [])
 }
 
 /******************************************************************************
