@@ -444,9 +444,21 @@ function InvestorView(props: { results: EvaluationResults }) {
               {results.annualRows.length}-Year KPI Summary
             </p>
             <ResultLine
-              label="Total Net CF After Tax"
-              value={CURRENCY_FORMATTER.format(results.totalNetCfAfterTax)}
+              label="Cashflow after tax (all years)"
+              value={CURRENCY_FORMATTER.format(
+                results.totalOperatingCfAfterTax,
+              )}
               highlight
+              info="Rent minus all costs, loan payments and tax effects — without selling the property"
+            />
+            <ResultLine
+              label={`+ Assumed sale in year ${results.annualRows.length}`}
+              value={CURRENCY_FORMATTER.format(results.exitNetSaleProceeds)}
+              info="Projected property value minus the remaining loan. Excludes selling costs and any tax on the sale."
+            />
+            <ResultLine
+              label="= Total incl. sale"
+              value={CURRENCY_FORMATTER.format(results.totalNetCfAfterTax)}
             />
             <ResultLine
               label="Total Equity Invested"

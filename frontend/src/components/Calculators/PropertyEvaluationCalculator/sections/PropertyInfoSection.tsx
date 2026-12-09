@@ -3,12 +3,21 @@
  * Inputs for address, size, price, and transaction fees
  */
 
-import { Home } from "lucide-react"
+import { ChevronDown, Home } from "lucide-react"
+import { useState } from "react"
+import { GERMAN_STATES } from "@/common/constants"
 import { SECTION_COLORS } from "@/common/constants/propertyEvaluation"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0 as CURRENCY_FORMATTER } from "@/common/utils/formatters"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { FormRow } from "../../common/FormRow"
 import type { PropertyInfoInputs } from "../types"
 
@@ -41,6 +50,7 @@ function parseNumber(value: string): number {
 /** Default component. Property information section. */
 function PropertyInfoSection(props: IProps) {
   const { values, onChange, className } = props
+  const [showFees, setShowFees] = useState(false)
 
   const handleNumberChange = (
     field: keyof PropertyInfoInputs,
@@ -55,6 +65,14 @@ function PropertyInfoSection(props: IProps) {
   ) => {
     const num = parseFloat(value) || 0
     onChange({ [field]: num })
+  }
+
+  const handleStateChange = (code: string) => {
+    const state = GERMAN_STATES.find((s) => s.code === code)
+    onChange({
+      stateCode: code,
+      ...(state ? { transferTaxPercent: state.transferTaxRate } : {}),
+    })
   }
 
   const pricePerSqm =
@@ -89,6 +107,27 @@ function PropertyInfoSection(props: IProps) {
             value={values.address}
             onChange={(e) => onChange({ address: e.target.value })}
           />
+        </FormRow>
+        <FormRow
+          htmlFor="stateCode"
+          label="State (Bundesland)"
+          tooltip="Sets the property transfer tax (Grunderwerbsteuer) and compares price and rent with the state average"
+        >
+          <Select
+            value={values.stateCode ?? ""}
+            onValueChange={handleStateChange}
+          >
+            <SelectTrigger id="stateCode" className="w-full">
+              <SelectValue placeholder="Select state" />
+            </SelectTrigger>
+            <SelectContent>
+              {GERMAN_STATES.map((state) => (
+                <SelectItem key={state.code} value={state.code}>
+                  {state.name} ({state.transferTaxRate}% transfer tax)
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </FormRow>
         <FormRow
           htmlFor="squareMeters"
@@ -133,11 +172,31 @@ function PropertyInfoSection(props: IProps) {
           </div>
         )}
 
-        {/* Transaction Fees */}
-        <div className="space-y-3 border-t pt-4">
-          <p className="text-sm font-medium text-muted-foreground">
-            Transaction Costs
-          </p>
+        {/* Transaction Fees — collapsed; the total is shown below */}
+        <button
+          type="button"
+          className="flex w-full items-center justify-between border-t pt-4 text-left text-sm font-medium text-muted-foreground hover:text-foreground"
+          onClick={() => setShowFees((v) => !v)}
+          aria-expanded={showFees}
+          aria-controls="transaction-fees"
+        >
+          <span>
+            Purchase costs (Kaufnebenkosten)
+            <span className="block text-xs font-normal">
+              Broker {values.brokerFeePercent}% · notary{" "}
+              {values.notaryFeePercent}% · land registry{" "}
+              {values.landRegistryFeePercent}% · transfer tax{" "}
+              {values.transferTaxPercent}%
+            </span>
+          </span>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 shrink-0 transition-transform",
+              showFees && "rotate-180",
+            )}
+          />
+        </button>
+        <div id="transaction-fees" hidden={!showFees} className="space-y-3">
           <FormRow
             htmlFor="brokerFee"
             label="Broker Fee (%)"

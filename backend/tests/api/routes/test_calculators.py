@@ -1,8 +1,12 @@
 """Tests for Property Evaluation /calculate endpoint."""
 
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
+from app import crud
 from app.core.config import settings
+from app.models import SubscriptionTier, UserCreate
+from tests.utils.utils import random_email, random_lower_string
 
 BASE = f"{settings.API_V1_STR}/calculators/property-evaluations"
 
@@ -254,3 +258,102 @@ class TestROIRangeValidation:
             ),
         )
         assert r.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Red flags + saved-evaluation limit
+# ---------------------------------------------------------------------------
+
+
+class TestCalculateRedFlags:
+    """/calculate returns red flags and the operating/sale split."""
+
+    def test_returns_red_flags_with_state(self, client: TestClient) -> None:
+        r = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(
+                square_meters=62.0,
+                purchase_price=299_000.0,
+                rent_per_m2=13.5,
+                state_code="BE",
+            ),
+        )
+        assert r.status_code == 200
+        data = r.json()
+        codes = [f["code"] for f in data["red_flags"]]
+        assert "high_price_factor" in codes
+        for flag in data["red_flags"]:
+            assert {"code", "severity", "title", "detail", "ask"} <= flag.keys()
+        assert "total_operating_cf_after_tax" in data
+        assert "exit_net_sale_proceeds" in data
+
+
+def _save_body(name: str = "Flat") -> dict:
+    return {
+        "name": name,
+        "inputs": {
+            "property_info": {"square_meters": 60.0, "purchase_price": 300_000.0},
+            "rent": {"rent_per_sqm": 12.0},
+            "operating_costs": {},
+            "financing": {"loan_percent": 80.0},
+        },
+    }
+
+
+class TestSavedEvaluationLimit:
+    """Free accounts can save 3 evaluations; paid plans are unlimited."""
+
+    def test_free_user_limited_to_three(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db)
+        for i in range(3):
+            r = client.post(BASE, headers=headers, json=_save_body(f"Flat {i}"))
+            assert r.status_code == 201
+
+        r = client.get(BASE, headers=headers)
+        assert r.json()["limit"] == 3
+        assert r.json()["remaining"] == 0
+
+        r = client.post(BASE, headers=headers, json=_save_body("Flat 4"))
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "evaluation_limit_reached"
+        assert r.json()["detail"]["limit"] == 3
+
+    def test_deleting_frees_a_slot(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db)
+        ids = [
+            client.post(BASE, headers=headers, json=_save_body()).json()["id"]
+            for _ in range(3)
+        ]
+        client.delete(f"{BASE}/{ids[0]}", headers=headers)
+        r = client.post(BASE, headers=headers, json=_save_body())
+        assert r.status_code == 201
+
+    def test_premium_user_unlimited(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db, tier=SubscriptionTier.PREMIUM)
+        for _ in range(4):
+            r = client.post(BASE, headers=headers, json=_save_body())
+            assert r.status_code == 201
+        r = client.get(BASE, headers=headers)
+        assert r.json()["limit"] is None
+        assert r.json()["remaining"] is None
+
+
+def _new_user_headers(
+    client: TestClient,
+    db: Session,
+    tier: SubscriptionTier = SubscriptionTier.FREE,
+) -> dict[str, str]:
+    email = random_email()
+    password = random_lower_string()
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=email, password=password)
+    )
+    user.subscription_tier = tier
+    user.email_verified = True
+    db.add(user)
+    db.commit()
+    r = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": password},
+    )
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}

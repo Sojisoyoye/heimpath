@@ -52,6 +52,7 @@ from app.services import (
     property_evaluation_service,
     roi_service,
 )
+from app.services.entitlements import saved_evaluation_limit
 
 router = APIRouter(prefix="/calculators", tags=["calculators"])
 
@@ -383,8 +384,28 @@ async def save_property_evaluation(
     """
     Calculate and save a property evaluation.
 
-    Requires authentication.
+    Requires authentication. Free accounts can keep a limited number of
+    saved evaluations (FREE_SAVED_EVALUATION_LIMIT); paid plans are unlimited.
+    Returns 402 with ``code="evaluation_limit_reached"`` when the limit is hit.
     """
+    limit = saved_evaluation_limit(current_user)
+    if limit is not None:
+        saved = property_evaluation_service.count_user_evaluations(
+            session, current_user.id
+        )
+        if saved >= limit:
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail={
+                    "code": "evaluation_limit_reached",
+                    "limit": limit,
+                    "message": (
+                        f"Free accounts can save up to {limit} properties. "
+                        "Upgrade to save more, or delete one you no longer need."
+                    ),
+                },
+            )
+
     evaluation = property_evaluation_service.save_evaluation(
         session=session,
         user_id=current_user.id,
@@ -421,7 +442,11 @@ async def list_property_evaluations(
         current_user.id,
     )
     summaries = [PropertyEvaluationSummary.model_validate(ev) for ev in evaluations]
-    return PropertyEvaluationListResponse(data=summaries, count=len(summaries))
+    limit = saved_evaluation_limit(current_user)
+    remaining = None if limit is None else max(0, limit - len(summaries))
+    return PropertyEvaluationListResponse(
+        data=summaries, count=len(summaries), limit=limit, remaining=remaining
+    )
 
 
 @router.get(

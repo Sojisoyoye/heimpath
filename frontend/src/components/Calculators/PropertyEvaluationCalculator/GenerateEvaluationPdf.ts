@@ -353,7 +353,15 @@ export function generateEvaluationPdf(
       y = addTable(
         doc,
         [
-          ["Total Net CF After Tax", eur(results.totalNetCfAfterTax)],
+          [
+            "Cashflow after tax (all years)",
+            eur(results.totalOperatingCfAfterTax),
+          ],
+          [
+            "+ Assumed sale (value minus loan, before selling costs)",
+            eur(results.exitNetSaleProceeds),
+          ],
+          ["= Total incl. sale", eur(results.totalNetCfAfterTax)],
           ["Total Equity Invested", eur(results.totalEquityInvested)],
           ["Final Equity KPI", eur(results.finalEquityKpi)],
         ],

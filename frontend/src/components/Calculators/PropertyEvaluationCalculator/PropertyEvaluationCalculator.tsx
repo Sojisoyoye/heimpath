@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
+import { ApiError } from "@/client"
 import { GERMAN_STATES } from "@/common/constants"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
@@ -40,9 +41,11 @@ import {
   AfaCard,
   AnnualCashflowTable,
   EvaluationSection,
+  ExposeRequestCard,
   FinancingSection,
   OperatingCostsSection,
   PropertyInfoSection,
+  RedFlagsCard,
   RentSection,
 } from "./sections"
 import type {
@@ -90,6 +93,7 @@ function createInitialState(
   return {
     propertyInfo: {
       address: "",
+      stateCode: initialStateCode,
       squareMeters,
       purchasePrice: initialBudget && initialBudget > 0 ? initialBudget : 0,
       brokerFeePercent: EVALUATION_DEFAULTS.BROKER_FEE_PERCENT,
@@ -291,6 +295,49 @@ function SavedEvaluations(props: {
   )
 }
 
+/** Slim sticky bar on small screens showing the headline result. */
+function MobileResultBar(props: {
+  cashflowAfterTax: number
+  redFlagCount: number
+  isOwnerOccupier: boolean
+}) {
+  const { cashflowAfterTax, redFlagCount, isOwnerOccupier } = props
+  const scrollToResults = () =>
+    document
+      .getElementById("evaluation-results")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+
+  return (
+    <button
+      type="button"
+      onClick={scrollToResults}
+      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-left shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden"
+      data-testid="mobile-result-bar"
+    >
+      <span className="text-sm text-muted-foreground">
+        {isOwnerOccupier ? "Monthly cost" : "Cashflow after tax"}
+      </span>
+      <span className="flex items-center gap-3">
+        <span
+          className={cn(
+            "text-base font-semibold tabular-nums",
+            cashflowAfterTax >= 0
+              ? "text-emerald-600 dark:text-emerald-400"
+              : "text-red-600 dark:text-red-400",
+          )}
+        >
+          {formatEur(cashflowAfterTax)}/mo
+        </span>
+        {redFlagCount > 0 && (
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+            {redFlagCount} flag{redFlagCount === 1 ? "" : "s"}
+          </span>
+        )}
+      </span>
+    </button>
+  )
+}
+
 /** Default component. Property evaluation calculator. */
 function PropertyEvaluationCalculator(
   props: PropertyEvaluationCalculatorProps,
@@ -321,6 +368,7 @@ function PropertyEvaluationCalculator(
   const [saveName, setSaveName] = useState("")
   const [shareUrl, setShareUrl] = useState("")
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [limitReached, setLimitReached] = useState(false)
 
   const effectiveState = isOwnerOccupier
     ? {
@@ -337,6 +385,10 @@ function PropertyEvaluationCalculator(
   const { data: savedEvals } = useUserPropertyEvaluations()
 
   const storageKey = journeyId || "standalone"
+  const saveLimit = savedEvals?.limit ?? null
+  const savesRemaining = savedEvals?.remaining ?? null
+  const isAtSaveLimit =
+    limitReached || (savesRemaining !== null && savesRemaining <= 0)
 
   // Save to localStorage when state changes
   useEffect(() => {
@@ -417,7 +469,16 @@ function PropertyEvaluationCalculator(
             )
           }
         },
-        onError: handleError.bind(showErrorToast),
+        onError: (err) => {
+          if (err instanceof ApiError && err.status === 402) {
+            setLimitReached(true)
+            showErrorToast(
+              "You've used your free saved properties. Upgrade or delete one to save more.",
+            )
+            return
+          }
+          handleError.call(showErrorToast, err as Error)
+        },
       },
     )
   }
@@ -439,7 +500,10 @@ function PropertyEvaluationCalculator(
 
   const handleDelete = (id: string) => {
     deleteEvaluation.mutate(id, {
-      onSuccess: () => showSuccessToast("Evaluation deleted"),
+      onSuccess: () => {
+        setLimitReached(false)
+        showSuccessToast("Evaluation deleted")
+      },
     })
   }
 
@@ -473,7 +537,7 @@ function PropertyEvaluationCalculator(
     state.propertyInfo.purchasePrice * (1 + totalIncidentalCostsPercent / 100)
 
   return (
-    <div className={cn("space-y-6", className)}>
+    <div className={cn("space-y-6 pb-16 lg:pb-0", className)}>
       {/* Header */}
       <div className="space-y-3 sm:space-y-0 sm:flex sm:items-start sm:gap-4">
         <div className="flex items-start gap-3 sm:flex-1 min-w-0">
@@ -529,7 +593,7 @@ function PropertyEvaluationCalculator(
               values={state.rent}
               squareMeters={state.propertyInfo.squareMeters}
               totalAllocableCosts={totalAllocableCosts}
-              stateCode={initialState}
+              stateCode={state.propertyInfo.stateCode ?? initialState}
               onChange={updateRent}
             />
           )}
@@ -547,12 +611,17 @@ function PropertyEvaluationCalculator(
         </div>
 
         {/* Results section - sticky on desktop */}
-        <div className="lg:sticky lg:top-6 lg:self-start space-y-6">
+        <div
+          id="evaluation-results"
+          className="lg:sticky lg:top-6 lg:self-start space-y-6 scroll-mt-4"
+        >
           <EvaluationSection
             results={results}
             isOwnerOccupier={isOwnerOccupier}
             isLoading={isLoading}
           />
+
+          {results && <RedFlagsCard flags={results.redFlags ?? []} />}
 
           {/* Save Section */}
           <Card>
@@ -564,12 +633,33 @@ function PropertyEvaluationCalculator(
               />
               <Button
                 onClick={handleSave}
-                disabled={saveEvaluation.isPending || !results}
+                disabled={saveEvaluation.isPending || !results || isAtSaveLimit}
                 className="w-full gap-2"
               >
                 <Save className="h-4 w-4" />
                 {saveEvaluation.isPending ? "Saving..." : "Save Evaluation"}
               </Button>
+              {saveLimit !== null && !isAtSaveLimit && (
+                <p
+                  className="text-center text-xs text-muted-foreground"
+                  data-testid="save-allowance"
+                >
+                  {savesRemaining} of {saveLimit} free saved properties left
+                </p>
+              )}
+              {isAtSaveLimit && (
+                <div
+                  className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+                  data-testid="save-limit-reached"
+                >
+                  You've saved {saveLimit ?? 3} properties, the free limit. You
+                  can still evaluate as many as you like.{" "}
+                  <Link to="/pricing" className="font-medium underline">
+                    Upgrade to save more
+                  </Link>{" "}
+                  or delete one below.
+                </div>
+              )}
               {shareUrl && (
                 <div className="rounded-lg border p-3 space-y-2">
                   <p className="text-sm font-medium flex items-center gap-2">
@@ -590,6 +680,8 @@ function PropertyEvaluationCalculator(
               )}
             </CardContent>
           </Card>
+
+          <ExposeRequestCard address={state.propertyInfo.address} />
         </div>
       </div>
 
@@ -606,6 +698,15 @@ function PropertyEvaluationCalculator(
           depreciationRatePercent={state.rent.depreciationRatePercent}
           marginalTaxRatePercent={state.rent.marginalTaxRatePercent}
           annualRows={results.annualRows}
+        />
+      )}
+
+      {/* Mobile: keep the headline result in view while editing inputs */}
+      {results && (
+        <MobileResultBar
+          cashflowAfterTax={results.monthlyCashflowAfterTax}
+          redFlagCount={(results.redFlags ?? []).length}
+          isOwnerOccupier={isOwnerOccupier}
         />
       )}
 

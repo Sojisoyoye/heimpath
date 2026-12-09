@@ -7874,6 +7874,18 @@ export const PropertyEvaluationCalculateRequestSchema = {
             title: 'Address',
             default: ''
         },
+        state_code: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 2
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'State Code'
+        },
         square_meters: {
             type: 'number',
             maximum: 10000,
@@ -8216,6 +8228,16 @@ export const PropertyEvaluationCalculateResponseSchema = {
             title: 'Total Net Cf After Tax',
             default: 0
         },
+        total_operating_cf_after_tax: {
+            type: 'number',
+            title: 'Total Operating Cf After Tax',
+            default: 0
+        },
+        exit_net_sale_proceeds: {
+            type: 'number',
+            title: 'Exit Net Sale Proceeds',
+            default: 0
+        },
         total_equity_invested: {
             type: 'number',
             title: 'Total Equity Invested',
@@ -8225,6 +8247,14 @@ export const PropertyEvaluationCalculateResponseSchema = {
             type: 'number',
             title: 'Final Equity Kpi',
             default: 0
+        },
+        red_flags: {
+            items: {
+                '$ref': '#/components/schemas/RedFlag'
+            },
+            type: 'array',
+            title: 'Red Flags',
+            default: []
         },
         annual_rows: {
             items: {
@@ -8289,6 +8319,28 @@ export const PropertyEvaluationListResponseSchema = {
         count: {
             type: 'integer',
             title: 'Count'
+        },
+        limit: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Limit'
+        },
+        remaining: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Remaining'
         }
     },
     type: 'object',
@@ -9469,6 +9521,35 @@ export const RecurrenceIntervalSchema = {
     enum: ['monthly', 'annually'],
     title: 'RecurrenceInterval',
     description: 'Recurrence interval for recurring transactions.'
+} as const;
+
+export const RedFlagSchema = {
+    properties: {
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        severity: {
+            type: 'string',
+            enum: ['high', 'warning', 'info'],
+            title: 'Severity'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        },
+        detail: {
+            type: 'string',
+            title: 'Detail'
+        },
+        ask: {
+            type: 'string',
+            title: 'Ask'
+        }
+    },
+    type: 'object',
+    required: ['code', 'severity', 'title', 'detail', 'ask'],
+    title: 'RedFlag'
 } as const;
 
 export const RefreshTokenRequestSchema = {
