@@ -158,6 +158,19 @@ function TermsPage() {
                 refund the full price to your original payment method within 14
                 days of receiving it and end the pass.
               </p>
+              {/* TODO(legal-review): §312f(3) BGB wants this confirmation in
+                  the order confirmation on a durable medium (Stripe receipt or
+                  our own email); not sent yet. */}
+              <p data-testid="withdrawal-expiry">
+                <strong>Early end of the right of withdrawal.</strong> The pass
+                is a digital service that starts as soon as payment is
+                confirmed. Before checkout we therefore ask you to tick a box
+                confirming that (1) you want the pass to start immediately,
+                before the withdrawal period ends, and (2) you know that you
+                lose your right of withdrawal once performance has fully begun
+                (&sect;356(5) BGB). We store this confirmation and its time with
+                your order. Without it we cannot start checkout.
+              </p>
               <div
                 className="rounded-md border p-4 text-sm"
                 data-testid="withdrawal-form"

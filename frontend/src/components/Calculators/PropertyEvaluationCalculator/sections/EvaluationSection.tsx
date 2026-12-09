@@ -500,13 +500,13 @@ function SignupGate(props: { children: React.ReactNode }) {
       </div>
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/70 px-6 text-center backdrop-blur-sm">
         <p className="max-w-xs text-sm text-muted-foreground">
-          Sign up free (or log in) to see your full evaluation — yield,
-          cashflow, tax impact, and multi-year projections.
+          Sign up (or log in) to see your full evaluation — yield, cashflow, tax
+          impact, and multi-year projections.
         </p>
         <div className="flex gap-2">
           <Button size="sm" asChild>
             <Link to="/signup" search={{ redirect: getRedirectPath() }}>
-              Sign Up Free
+              Sign Up
             </Link>
           </Button>
           <Button size="sm" variant="outline" asChild>

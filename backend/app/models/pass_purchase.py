@@ -37,3 +37,6 @@ class PassPurchase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     refunded_at = Column(DateTime(timezone=True), nullable=True)
     # Set while a chargeback is open; the window is suspended until it closes.
     disputed_at = Column(DateTime(timezone=True), nullable=True)
+    # When the buyer ticked "start now, I lose my withdrawal right once
+    # performance has fully begun" (BGB §356(5)); NULL if not given.
+    immediate_start_consent_at = Column(DateTime(timezone=True), nullable=True)

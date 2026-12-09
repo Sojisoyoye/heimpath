@@ -33,6 +33,7 @@ from tests.utils.utils import random_email, random_lower_string
 API = f"{settings.API_V1_STR}/subscriptions"
 FRONTEND = settings.FRONTEND_HOST.rstrip("/")
 NOW = datetime.now(timezone.utc)
+CONSENT_AT = datetime(2026, 12, 1, 10, 30, tzinfo=timezone.utc)
 
 
 @pytest.fixture
@@ -125,11 +126,12 @@ def test_passes_available_with_stripe_and_price(client: TestClient) -> None:
 # ── Checkout ─────────────────────────────────────────────────────────────────
 
 
-def _checkout_body(code: str = "buyer", origin: str = FRONTEND) -> dict[str, str]:
+def _checkout_body(code: str = "buyer", origin: str = FRONTEND) -> dict:
     return {
         "pass_code": code,
         "success_url": f"{origin}/settings?checkout=success",
         "cancel_url": f"{origin}/pricing",
+        "immediate_start_consent": True,
     }
 
 
@@ -156,6 +158,26 @@ def test_pass_checkout_success(client: TestClient, db: Session) -> None:
     kwargs = service.create_pass_checkout_session.call_args.kwargs
     assert kwargs["price_id"] == "price_pass"
     assert kwargs["pass_code"] == "buyer"
+    consent_at = kwargs["immediate_start_consent_at"]
+    assert abs(consent_at - datetime.now(timezone.utc)) < timedelta(minutes=1)
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_pass_checkout_requires_immediate_start_consent(
+    client: TestClient, db: Session
+) -> None:
+    """BGB §356(5): no checkout without the explicit consent checkbox."""
+    _, creds = _user(db)
+    service = MagicMock()
+    service.create_pass_checkout_session = AsyncMock()
+    body = _checkout_body()
+    body["immediate_start_consent"] = False
+    r = _checkout(client, creds, body, service)
+    assert r.status_code == 422
+    assert "withdrawal" in r.json()["detail"]
+    del body["immediate_start_consent"]
+    assert _checkout(client, creds, body, service).status_code == 422
+    service.create_pass_checkout_session.assert_not_called()
 
 
 @pytest.mark.usefixtures("pass_prices")
@@ -325,7 +347,11 @@ def _checkout_event(
             "customer": f"cus_{session_id}_{user.id.hex[:8]}",
         },
         {
-            "metadata": {"user_id": str(user.id), "pass_code": "buyer"},
+            "metadata": {
+                "user_id": str(user.id),
+                "pass_code": "buyer",
+                "immediate_start_consent_at": CONSENT_AT.isoformat(),
+            },
             "mode": "payment",
             "payment_status": payment_status,
             "payment_intent_id": f"pi_{session_id}_{user.id.hex[:8]}",
@@ -354,6 +380,10 @@ def test_webhook_grants_pass_from_verified_price(
     assert expires is not None
     expected = NOW + relativedelta(months=12)
     assert abs(expires - expected) < timedelta(minutes=5)
+    purchase = db.execute(
+        select(PassPurchase).where(PassPurchase.user_id == user.id)
+    ).scalar_one()
+    assert _aware(purchase.immediate_start_consent_at) == CONSENT_AT
 
     me = client.get(
         f"{settings.API_V1_STR}/users/me", headers=_headers(client, creds)
@@ -761,3 +791,4 @@ def test_user_public_reports_lifetime_pass() -> None:
     public = UserPublic(id=uuid.uuid4(), email="l@example.com", pass_code="buyer")
     assert public.subscription_tier == SubscriptionTier.PREMIUM
     assert public.pass_code == "buyer"
+

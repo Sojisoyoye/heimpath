@@ -622,6 +622,7 @@ export type CreateCheckoutRequest = {
  */
 export type CreatePassCheckoutRequest = {
     pass_code?: PassCode;
+    immediate_start_consent?: boolean;
     success_url: string;
     cancel_url: string;
 };

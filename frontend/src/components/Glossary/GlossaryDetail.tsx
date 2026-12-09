@@ -109,7 +109,7 @@ function GlossaryDetail(props: Readonly<IProps>) {
       {term.exampleUsage && <ExampleUsage text={term.exampleUsage} />}
 
       {/* Lead-gen CTA for anonymous visitors */}
-      <LeadGenBanner message="Sign up for a free account to save glossary terms and personalize your learning path." />
+      <LeadGenBanner message="Create an account to save glossary terms and personalize your learning path." />
 
       {/* Related terms */}
       {term.relatedTerms.length > 0 && (

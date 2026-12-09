@@ -166,6 +166,7 @@ def grant_pass(
     amount_cents: int,
     currency: str,
     purchased_at: datetime | None = None,
+    immediate_start_consent_at: datetime | None = None,
 ) -> User | None:
     """Record a paid pass and extend the user's access.
 
@@ -196,6 +197,7 @@ def grant_pass(
             stripe_checkout_session_id=checkout_session_id,
             stripe_payment_intent_id=payment_intent_id,
             purchased_at=purchased_at or _utcnow(),
+            immediate_start_consent_at=immediate_start_consent_at,
         )
     )
     session.flush()

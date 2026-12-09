@@ -8,6 +8,7 @@ import hashlib
 import logging
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 from typing import Any
 
@@ -351,8 +352,13 @@ class PaymentService:
         success_url: str,
         cancel_url: str,
         stripe_customer_id: str | None = None,
+        immediate_start_consent_at: datetime | None = None,
     ) -> CheckoutSessionResult:
         """Create a one-time payment checkout session for a pass (#312).
+
+        ``immediate_start_consent_at`` (BGB §356(5) consent, given in the app
+        before checkout) travels in metadata so the webhook can store it with
+        the purchase.
 
         The pass is derived from the verified line-item price on completion,
         never from metadata; ``pass_code`` in metadata is informational only.
@@ -370,6 +376,11 @@ class PaymentService:
             if settings.STRIPE_AUTOMATIC_TAX
             else {}
         )
+        metadata = {"user_id": str(user_id), "pass_code": pass_code}
+        if immediate_start_consent_at is not None:
+            metadata["immediate_start_consent_at"] = (
+                immediate_start_consent_at.isoformat()
+            )
         try:
             customer_id = await self.get_or_create_customer(
                 user_id=user_id,
@@ -386,10 +397,8 @@ class PaymentService:
                     success_url=success_url,
                     cancel_url=cancel_url,
                     client_reference_id=str(user_id),
-                    metadata={"user_id": str(user_id), "pass_code": pass_code},
-                    payment_intent_data={
-                        "metadata": {"user_id": str(user_id), "pass_code": pass_code}
-                    },
+                    metadata=metadata,
+                    payment_intent_data={"metadata": metadata},
                     # Billing address for EU VAT and the invoice.
                     billing_address_collection="required",
                     invoice_creation={"enabled": True},

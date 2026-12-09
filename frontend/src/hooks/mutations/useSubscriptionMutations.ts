@@ -47,6 +47,8 @@ function useStartPassCheckout() {
       return SubscriptionsService.createPassCheckoutSession({
         requestBody: {
           pass_code: passCode,
+          // The buy button is only enabled once the consent box is ticked.
+          immediate_start_consent: true,
           success_url: `${origin}/settings?tab=plan&checkout=success`,
           cancel_url: `${window.location.href}`,
         },

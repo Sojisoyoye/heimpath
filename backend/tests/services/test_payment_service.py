@@ -1,6 +1,7 @@
 """Tests for the Payment Service."""
 
 import uuid
+from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
 import pybreaker
@@ -528,9 +529,13 @@ class TestCreatePassCheckout:
                 pass_code="buyer",
                 success_url="https://app/s",
                 cancel_url="https://app/c",
+                immediate_start_consent_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
             )
         kwargs = create.call_args.kwargs
         assert result.session_id == "cs_1"
+        consent = "2026-12-01T00:00:00+00:00"
+        assert kwargs["metadata"]["immediate_start_consent_at"] == consent
+        assert kwargs["payment_intent_data"]["metadata"] == kwargs["metadata"]
         assert kwargs["mode"] == "payment"
         assert kwargs["automatic_tax"] == {"enabled": True}
         assert kwargs["customer_update"]["address"] == "auto"

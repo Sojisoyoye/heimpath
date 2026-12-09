@@ -2082,6 +2082,11 @@ export const CreatePassCheckoutRequestSchema = {
             '$ref': '#/components/schemas/PassCode',
             default: 'buyer'
         },
+        immediate_start_consent: {
+            type: 'boolean',
+            title: 'Immediate Start Consent',
+            default: false
+        },
         success_url: {
             type: 'string',
             maxLength: 2083,

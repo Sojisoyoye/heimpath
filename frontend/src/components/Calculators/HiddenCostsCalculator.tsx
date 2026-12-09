@@ -517,8 +517,8 @@ function HiddenCostsCalculator(props: IProps) {
           <DialogHeader>
             <DialogTitle>Sign in to download your report</DialogTitle>
             <DialogDescription>
-              Create a free account (or log in) to download this cost breakdown
-              as a PDF.
+              Create an account (or log in) to download this cost breakdown as a
+              PDF.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -529,7 +529,7 @@ function HiddenCostsCalculator(props: IProps) {
             </Button>
             <Button asChild>
               <Link to="/signup" search={{ redirect: getRedirectPath() }}>
-                Sign Up Free
+                Sign Up
               </Link>
             </Button>
           </DialogFooter>

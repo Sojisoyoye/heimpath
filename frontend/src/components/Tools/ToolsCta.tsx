@@ -18,12 +18,12 @@ function ToolsCta() {
           Get the full HeimPath experience
         </h2>
         <p className="text-muted-foreground">
-          Create a free account to save your calculations, get shareable links,
-          and access our guided property buying journey.
+          Create an account to save your calculations, get shareable links, and
+          access our guided property buying journey.
         </p>
         <div className="flex items-center justify-center gap-3">
           <Button asChild size="lg">
-            <Link to="/signup">Sign Up Free</Link>
+            <Link to="/signup">Sign Up</Link>
           </Button>
           <Button variant="outline" asChild size="lg">
             <Link to="/login">Log In</Link>
@@ -40,10 +40,10 @@ function SaveSignUpCta() {
     <div className="rounded-lg border border-dashed p-4 text-center space-y-2">
       <p className="text-sm font-medium">Save & share your calculations</p>
       <p className="text-xs text-muted-foreground">
-        Create a free account to save results and get shareable links.
+        Create an account to save results and get shareable links.
       </p>
       <Button asChild size="sm">
-        <Link to="/signup">Sign Up Free</Link>
+        <Link to="/signup">Sign Up</Link>
       </Button>
     </div>
   )

@@ -24,6 +24,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
 import { useStartPassCheckout } from "@/hooks/mutations/useSubscriptionMutations"
 import {
   useCurrentPlan,
@@ -51,10 +52,17 @@ function PassCard(props: IProps) {
   // hydrates cleanly before switching to the signed-in button.
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
+  // BGB §356(5): explicit request for immediate start, never pre-ticked.
+  const [consent, setConsent] = useState(false)
 
   const pass = data?.data[0] ?? PASS_FALLBACK
   const isExtending = Boolean(plan?.pass_code)
   const duration = formatPassDuration(pass.duration_months)
+  const price = formatPassPrice(pass.price_eur_cents)
+  // BGB §312j(3): the button must say that clicking it means paying.
+  const buyLabel = pass.lifetime
+    ? `Buy now – ${price}, lifetime access`
+    : `Buy now – ${price} for ${pass.duration_months}${isExtending ? " more" : ""} months`
 
   return (
     <Card
@@ -85,11 +93,31 @@ function PassCard(props: IProps) {
         </ul>
       </CardContent>
       <CardFooter className="flex-col gap-3 pt-4">
+        {loggedIn && pass.available && (
+          <label
+            htmlFor="pass-immediate-start"
+            className="flex items-start gap-2 text-left text-xs leading-snug"
+          >
+            <Checkbox
+              id="pass-immediate-start"
+              checked={consent}
+              onCheckedChange={(value) => setConsent(value === true)}
+              className="mt-0.5"
+              data-testid="pass-immediate-start-consent"
+            />
+            {/* TODO(legal-review): confirm this wording before launch. */}
+            <span>
+              I want the pass to start immediately, before the 14-day withdrawal
+              period ends. I understand that I lose my right of withdrawal once
+              performance has fully begun.
+            </span>
+          </label>
+        )}
         {loggedIn ? (
           <Button
             size="lg"
             className="w-full"
-            disabled={checkout.isPending || !pass.available}
+            disabled={checkout.isPending || !pass.available || !consent}
             onClick={() => checkout.mutate(pass.code)}
             data-testid={`buy-pass-${pass.code}`}
           >
@@ -100,10 +128,8 @@ function PassCard(props: IProps) {
               </>
             ) : !pass.available ? (
               "Available soon"
-            ) : isExtending ? (
-              `Extend by ${duration.replace(" of access", "")}`
             ) : (
-              `Get the ${pass.name}`
+              buyLabel
             )}
           </Button>
         ) : (
@@ -118,11 +144,11 @@ function PassCard(props: IProps) {
           {pass.lifetime
             ? " "
             : " Buying again while your pass is active adds the new period after the current one ends. "}
-          You can withdraw within 14 days of purchase (see our{" "}
+          Your right of withdrawal and how it ends are explained in our{" "}
           <Link to="/terms" className="underline">
             terms
           </Link>
-          ).
+          .
         </p>
       </CardFooter>
     </Card>

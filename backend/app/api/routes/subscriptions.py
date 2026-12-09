@@ -110,6 +110,9 @@ class CreatePassCheckoutRequest(BaseModel):
     """Request to buy the one-time pass."""
 
     pass_code: PassCode = PassCode.BUYER
+    # BGB §356(5): the buyer asks for immediate start and acknowledges losing
+    # the withdrawal right once performance has fully begun. Required.
+    immediate_start_consent: bool = False
     success_url: HttpUrl
     cancel_url: HttpUrl
 
@@ -231,6 +234,15 @@ async def create_pass_checkout_session(
             ),
         )
 
+    if not request.immediate_start_consent:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                "Please confirm that the pass starts immediately and that you "
+                "lose your right of withdrawal once performance has fully begun."
+            ),
+        )
+
     if pass_service.has_lifetime_pass(current_user):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -255,6 +267,7 @@ async def create_pass_checkout_session(
             success_url=str(request.success_url),
             cancel_url=str(request.cancel_url),
             stripe_customer_id=current_user.stripe_customer_id,
+            immediate_start_consent_at=datetime.now(timezone.utc),
         )
     except CheckoutSessionError:
         logger.exception("pass checkout failed for user %s", current_user.id)
@@ -283,6 +296,16 @@ async def create_checkout_session(
             "Buy a one-time pass via /subscriptions/passes/checkout."
         ),
     )
+
+
+def _parse_consent(metadata: dict) -> datetime | None:
+    """The §356(5) consent time set by our own checkout call, if present."""
+    raw = metadata.get("immediate_start_consent_at")
+    try:
+        return datetime.fromisoformat(str(raw)) if raw else None
+    except ValueError:
+        logger.warning("ignoring malformed consent timestamp %r", raw)
+        return None
 
 
 def _grant_pass_from_checkout(
@@ -331,6 +354,7 @@ def _grant_pass_from_checkout(
         amount_cents=webhook_event.amount_total or definition.price_eur_cents,
         currency=webhook_event.currency or "eur",
         purchased_at=datetime.now(timezone.utc),
+        immediate_start_consent_at=_parse_consent(webhook_event.metadata),
     )
     if user is not None and webhook_event.customer_id and not user.stripe_customer_id:
         user.stripe_customer_id = webhook_event.customer_id
