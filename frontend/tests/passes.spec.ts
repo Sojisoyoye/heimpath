@@ -13,7 +13,7 @@
 
 import { expect, test } from "@playwright/test"
 
-import { createUser } from "./utils/privateApi.ts"
+import { createLapsedUserWithData, createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
 
@@ -26,13 +26,13 @@ test.describe("pricing page", () => {
     await expect(card).toContainText("HeimPath Pass")
     await expect(card).toContainText("€89")
     await expect(card).toContainText("for 12 months")
-    await expect(card).toContainText("incl. VAT where applicable")
+    await expect(card).toContainText("incl. VAT")
     await expect(page.locator("[data-testid^='pass-card-']")).toHaveCount(1)
     await expect(page.getByText("Most chosen")).toHaveCount(0)
     await expect(page.getByText("no automatic renewal")).toBeVisible()
     await expect(page.getByText("Free, no account needed")).toBeVisible()
     await expect(
-      page.getByText("€89 for 12 months, incl. VAT where applicable").first(),
+      page.getByText("€89 for 12 months, incl. VAT").first(),
     ).toBeVisible()
     await expect(page.getByText(/paid once|pay once/i)).toHaveCount(0)
     for (const q of [
@@ -81,6 +81,60 @@ test.describe("pass paywall", () => {
       await page.goto(path)
       await expect(page.getByTestId("pass-paywall")).toBeVisible()
     }
+  })
+})
+
+test.describe("saved data without a pass", () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test("journeys and viewings stay readable and deletable", async ({
+    page,
+  }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    const { journey } = await createLapsedUserWithData({ email, password })
+    await logInUser(page, email, password)
+
+    // Journeys: a read-only list with the unlock panel, no paywall.
+    await page.goto("/journeys")
+    await expect(page.getByTestId("journeys-read-only")).toBeVisible()
+    await expect(page.getByTestId("pass-paywall")).toHaveCount(0)
+    await expect(page.getByTestId("pass-unlock-panel")).toHaveCount(1)
+    await expect(page.getByRole("link", { name: "New Journey" })).toHaveCount(0)
+    await expect(page.getByRole("link", { name: "View Journey" })).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: "Continue Journey" }),
+    ).toHaveCount(0)
+
+    // Detail: steps readable, nothing to tick, delete works.
+    await page.goto(`/journeys/${journey.id}`)
+    const detail = page.getByTestId("journey-read-only")
+    await expect(detail).toContainText("Flat in Leipzig")
+    await expect(detail).toContainText("Step 1")
+    await expect(detail.getByRole("checkbox")).toHaveCount(0)
+    await detail.getByRole("button", { name: "Delete journey" }).click()
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /delete/i })
+      .click()
+    await expect(page).toHaveURL(/\/journeys$/)
+    // The last journey is gone: back to the plain paywall.
+    await expect(page.getByTestId("pass-paywall")).toBeVisible()
+
+    // Viewings: read-only list and detail, delete works.
+    await page.goto("/viewing-checklist")
+    await expect(page.getByTestId("pass-unlock-panel")).toBeVisible()
+    await expect(page.getByRole("button", { name: "New Viewing" })).toHaveCount(
+      0,
+    )
+    await page.getByText("Karl-Liebknecht-Str. 1, Leipzig").click()
+    await expect(page.getByRole("textbox").first()).toHaveAttribute(
+      "readonly",
+      "",
+    )
+    await page.getByRole("button", { name: "Back", exact: true }).click()
+    await page.getByRole("button", { name: "Delete viewing" }).click()
+    await expect(page.getByTestId("pass-paywall")).toBeVisible()
   })
 })
 

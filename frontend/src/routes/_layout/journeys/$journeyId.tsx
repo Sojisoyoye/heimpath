@@ -4,7 +4,9 @@
  */
 
 import { createFileRoute, Outlet } from "@tanstack/react-router"
-import { PassGate } from "@/components/Pricing"
+import { hasPaidAccess } from "@/common/constants/passes"
+import { ReadOnlyJourney } from "@/components/Journey/ReadOnlyJourney"
+import useAuth from "@/hooks/useAuth"
 
 /******************************************************************************
                               Route
@@ -23,16 +25,17 @@ function JourneyLayout() {
   return <Outlet />
 }
 
-/** JourneyLayout behind the pass paywall (#312). */
+/**
+ * JourneyLayout for pass holders; without a pass the saved journey is shown
+ * read-only with delete, in place of every child route (#312).
+ */
 function GatedJourneyLayout() {
-  return (
-    <PassGate
-      title="Your buying journey comes with the HeimPath Pass"
-      description="Get personalised steps, checklists and deadlines for your purchase, from first viewing to the keys."
-    >
-      <JourneyLayout />
-    </PassGate>
-  )
+  const { journeyId } = Route.useParams()
+  const { user } = useAuth()
+  // Wait for the user so pass holders never see the read-only view flash.
+  if (user === undefined) return null
+  if (!hasPaidAccess(user)) return <ReadOnlyJourney journeyId={journeyId} />
+  return <JourneyLayout />
 }
 
 /******************************************************************************

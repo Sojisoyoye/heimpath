@@ -19,6 +19,7 @@ export { NextStepWidget } from "./NextStepWidget"
 export { PhaseIndicator } from "./PhaseIndicator"
 export { ProgressBar } from "./ProgressBar"
 export { PropertyTypeSelector } from "./PropertyTypeSelector"
+export { ReadOnlyJourney } from "./ReadOnlyJourney"
 export { ResidencySelector } from "./ResidencySelector"
 export { StepCard } from "./StepCard"
 // Step content components
