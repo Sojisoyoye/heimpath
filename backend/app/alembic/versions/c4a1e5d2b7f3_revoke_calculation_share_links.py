@@ -8,7 +8,7 @@ have no public page at all. Clear the existing ids so nothing stays public
 without consent; owners can create a new link at any time.
 
 Revision ID: c4a1e5d2b7f3
-Revises: s8e9f0a1b2c3
+Revises: j3k4a5b6c7d8
 Create Date: 2026-12-09 22:00:00.000000
 
 """
@@ -18,7 +18,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic
 revision = "c4a1e5d2b7f3"
-down_revision = "s8e9f0a1b2c3"
+down_revision = "j3k4a5b6c7d8"
 branch_labels = None
 depends_on = None
 
