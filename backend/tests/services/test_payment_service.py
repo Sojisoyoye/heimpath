@@ -565,6 +565,73 @@ class TestCreatePassCheckout:
         assert "automatic_tax" not in create.call_args.kwargs
 
 
+class TestPassCheckoutExtras:
+    """Consent on the invoice, duration metadata, Stripe Tax errors."""
+
+    @pytest.mark.asyncio
+    async def test_invoice_footer_and_duration_metadata(
+        self, payment_service: PaymentService
+    ) -> None:
+        from app.core.passes import IMMEDIATE_START_CONSENT_TEXT
+
+        session = MagicMock(id="cs_1", url="https://stripe/x")
+        with (
+            patch.object(
+                payment_service, "get_or_create_customer", return_value="cus_9"
+            ),
+            patch.object(
+                stripe.checkout.Session, "create", return_value=session
+            ) as create,
+        ):
+            result = await payment_service.create_pass_checkout_session(
+                user_id=uuid.uuid4(),
+                email="a@example.com",
+                price_id="price_pass",
+                pass_code="buyer",
+                success_url="https://app/s",
+                cancel_url="https://app/c",
+                immediate_start_consent_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+                duration_months=None,
+            )
+        kwargs = create.call_args.kwargs
+        assert result.customer_id == "cus_9"
+        assert kwargs["metadata"]["duration_months"] == "lifetime"
+        invoice = kwargs["invoice_creation"]
+        assert invoice["enabled"] is True
+        assert IMMEDIATE_START_CONSENT_TEXT in invoice["invoice_data"]["footer"]
+        field = invoice["invoice_data"]["custom_fields"][0]
+        assert len(field["value"]) <= 30
+
+    @pytest.mark.asyncio
+    async def test_inactive_stripe_tax_raises_a_clear_error(
+        self,
+        payment_service: PaymentService,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        from app.core.config import settings
+        from app.services.payment_service import StripeTaxNotActiveError
+
+        monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", True)
+        error = stripe.InvalidRequestError(
+            "Stripe Tax has not been activated on your account.", param="automatic_tax"
+        )
+        with (
+            patch.object(payment_service, "get_or_create_customer", return_value="cus"),
+            patch.object(stripe.checkout.Session, "create", side_effect=error),
+            pytest.raises(StripeTaxNotActiveError),
+        ):
+            await payment_service.create_pass_checkout_session(
+                user_id=uuid.uuid4(),
+                email="a@example.com",
+                price_id="price_pass",
+                pass_code="buyer",
+                success_url="https://app/s",
+                cancel_url="https://app/c",
+            )
+        assert "STRIPE_AUTOMATIC_TAX=false" in caplog.text
+
+
 class TestReliability:
     """Tests for retry, idempotency, and circuit-breaker behaviour."""
 

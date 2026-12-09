@@ -11,7 +11,11 @@ celery_app = Celery(
     "heimpath",
     broker=settings.REDIS_URL,
     backend=settings.REDIS_URL,
-    include=["app.tasks.document_tasks", "app.tasks.scheduled_tasks"],
+    include=[
+        "app.tasks.document_tasks",
+        "app.tasks.email_tasks",
+        "app.tasks.scheduled_tasks",
+    ],
 )
 celery_app.conf.update(
     task_serializer="json",

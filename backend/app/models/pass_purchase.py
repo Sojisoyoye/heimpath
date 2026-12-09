@@ -37,6 +37,12 @@ class PassPurchase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     refunded_at = Column(DateTime(timezone=True), nullable=True)
     # Set while a chargeback is open; the window is suspended until it closes.
     disputed_at = Column(DateTime(timezone=True), nullable=True)
-    # When the buyer ticked "start now, I lose my withdrawal right once
-    # performance has fully begun" (BGB §356(5)); NULL if not given.
+    # When the buyer ticked the immediate-start box (BGB §356(4), §357a(2));
+    # NULL if not given.
     immediate_start_consent_at = Column(DateTime(timezone=True), nullable=True)
+    # When the §312f(3) order confirmation email was sent (claimed atomically).
+    confirmation_sent_at = Column(DateTime(timezone=True), nullable=True)
+    # Set when the purchase needs the founder's attention, e.g.
+    # "duplicate_lifetime": bought while already holding lifetime access, so
+    # it should be refunded by hand in Stripe. Listed in the admin API.
+    flagged_reason = Column(String(50), nullable=True)

@@ -43,6 +43,13 @@ def pass_prices(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PASS_DURATION_MONTHS", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def confirmation_queue():
+    """Never reach a real broker; tests assert on what was queued."""
+    with patch("app.tasks.email_tasks.send_pass_confirmation_task.delay") as delay:
+        yield delay
+
+
 @pytest.fixture
 def lifetime(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "PASS_DURATION_MONTHS", 0)
@@ -301,11 +308,13 @@ def _send(
     price_id: str | None = "price_pass",
     price_error: bool = False,
     event_id: str | None = None,
+    created: datetime | None = None,
 ):
     raw = MagicMock()
     eid = event_id or f"evt_{random_lower_string()}"
+    stamp = int((created or datetime.now(timezone.utc)).timestamp())
     raw.__getitem__ = MagicMock(
-        side_effect=lambda k: {"id": eid, "data": {"object": obj}}.get(k)
+        side_effect=lambda k: {"id": eid, "data": {"object": obj}, "created": stamp}[k]
     )
     parsed = WebhookEvent(
         event_type=event_type,
@@ -337,6 +346,7 @@ def _checkout_event(
     price_id: str = "price_pass",
     payment_status: str = "paid",
     event_type: str = WebhookEventType.CHECKOUT_COMPLETED.value,
+    metadata: dict | None = None,
     **kwargs,
 ):
     # Ledger rows outlive test users (SET NULL), so IDs must be unique per user.
@@ -352,6 +362,7 @@ def _checkout_event(
                 "user_id": str(user.id),
                 "pass_code": "buyer",
                 "immediate_start_consent_at": CONSENT_AT.isoformat(),
+                **(metadata or {}),
             },
             "mode": "payment",
             "payment_status": payment_status,
@@ -863,3 +874,312 @@ def test_paid_users_reach_journeys(client: TestClient, db: Session, who: str) ->
         client.get(f"{settings.API_V1_STR}/viewings", headers=headers).status_code
         == 200
     )
+
+
+# ── Re-review: dispute statuses, ordering, metadata, confirmation ───────────
+
+
+def _dispute(client, user, session_id, event_type, status_, **kwargs):
+    return _send(
+        client,
+        event_type,
+        {"id": f"dp_{uuid.uuid4().hex[:8]}"},
+        {
+            "metadata": {},
+            "payment_intent_id": _intent(user, session_id),
+            "dispute_status": status_,
+        },
+        **kwargs,
+    )
+
+
+def _event_recorded(db: Session, event_id: str) -> bool:
+    return (
+        db.execute(
+            select(ProcessedWebhookEvent).where(
+                ProcessedWebhookEvent.stripe_event_id == event_id
+            )
+        ).first()
+        is not None
+    )
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_inquiry_does_not_suspend_and_warning_closed_restores(
+    client: TestClient, db: Session
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_inq")
+    created = WebhookEventType.CHARGE_DISPUTE_CREATED.value
+    closed = WebhookEventType.CHARGE_DISPUTE_CLOSED.value
+
+    # An inquiry (warning_*) keeps access.
+    r = _dispute(client, user, "cs_inq", created, "warning_needs_response")
+    assert r.status_code == 200
+    db.refresh(user)
+    assert user.pass_code == "buyer"
+    # warning_closed with no suspension is a no-op, not a retry.
+    assert _dispute(client, user, "cs_inq", closed, "warning_closed").status_code == 200
+    db.refresh(user)
+    assert user.pass_code == "buyer"
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_warning_closed_restores_a_suspended_pass(
+    client: TestClient, db: Session
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_wc")
+    _dispute(
+        client,
+        user,
+        "cs_wc",
+        WebhookEventType.CHARGE_DISPUTE_CREATED.value,
+        "needs_response",
+    )
+    db.refresh(user)
+    assert user.pass_code is None
+    _dispute(
+        client,
+        user,
+        "cs_wc",
+        WebhookEventType.CHARGE_DISPUTE_CLOSED.value,
+        "warning_closed",
+    )
+    db.refresh(user)
+    assert user.pass_code == "buyer"
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_dispute_closed_with_other_status_is_ignored(
+    client: TestClient, db: Session
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_oth")
+    _dispute(
+        client,
+        user,
+        "cs_oth",
+        WebhookEventType.CHARGE_DISPUTE_CREATED.value,
+        "needs_response",
+    )
+    r = _dispute(
+        client,
+        user,
+        "cs_oth",
+        WebhookEventType.CHARGE_DISPUTE_CLOSED.value,
+        "under_review",
+    )
+    assert r.status_code == 200
+    db.refresh(user)
+    assert user.pass_code is None  # still suspended
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_dispute_lost_without_suspension_revokes(
+    client: TestClient, db: Session
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_lost2")
+    r = _dispute(
+        client, user, "cs_lost2", WebhookEventType.CHARGE_DISPUTE_CLOSED.value, "lost"
+    )
+    assert r.status_code == 200
+    db.refresh(user)
+    assert user.pass_code is None
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_won_before_created_is_retried(client: TestClient, db: Session) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_order")
+    evt = f"evt_w_{uuid.uuid4().hex}"
+    r = _dispute(
+        client,
+        user,
+        "cs_order",
+        WebhookEventType.CHARGE_DISPUTE_CLOSED.value,
+        "won",
+        event_id=evt,
+    )
+    assert r.status_code == 503
+    assert not _event_recorded(db, evt)
+
+
+@pytest.mark.parametrize(
+    ("event_type", "extra"),
+    [
+        (WebhookEventType.CHARGE_REFUNDED.value, {"fully_refunded": True}),
+        (
+            WebhookEventType.CHARGE_DISPUTE_CREATED.value,
+            {"dispute_status": "needs_response"},
+        ),
+        (WebhookEventType.CHARGE_DISPUTE_CLOSED.value, {"dispute_status": "lost"}),
+    ],
+)
+def test_unmatched_event_is_retried_until_three_days_old(
+    client: TestClient, db: Session, event_type: str, extra: dict
+) -> None:
+    intent = f"pi_unknown_{uuid.uuid4().hex}"
+    fresh = f"evt_f_{uuid.uuid4().hex}"
+    r = _send(
+        client,
+        event_type,
+        {"id": "x"},
+        {"metadata": {}, "payment_intent_id": intent, **extra},
+        event_id=fresh,
+    )
+    assert r.status_code == 503
+    assert not _event_recorded(db, fresh)
+
+    old = f"evt_o_{uuid.uuid4().hex}"
+    r = _send(
+        client,
+        event_type,
+        {"id": "x"},
+        {"metadata": {}, "payment_intent_id": intent, **extra},
+        event_id=old,
+        created=NOW - timedelta(days=4),
+    )
+    assert r.status_code == 200
+    assert _event_recorded(db, old)
+
+
+@pytest.mark.usefixtures("pass_prices")
+@pytest.mark.parametrize(
+    ("raw", "expected"), [("6", 6), ("lifetime", None), (None, 12), ("junk", 12)]
+)
+def test_grant_uses_duration_from_checkout_metadata(
+    client: TestClient, db: Session, raw: str | None, expected: int | None
+) -> None:
+    user, _ = _user(db)
+    metadata = {} if raw is None else {"duration_months": raw}
+    _checkout_event(client, user, "cs_dur", metadata=metadata)
+    purchase = db.execute(
+        select(PassPurchase).where(PassPurchase.user_id == user.id)
+    ).scalar_one()
+    assert purchase.duration_months == expected
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_lifetime_holder_double_purchase_is_flagged(
+    client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_lt1", metadata={"duration_months": "lifetime"})
+    _checkout_event(client, user, "cs_lt2", metadata={"duration_months": "lifetime"})
+    rows = (
+        db.execute(
+            select(PassPurchase)
+            .where(PassPurchase.user_id == user.id)
+            .order_by(PassPurchase.purchased_at)
+        )
+        .scalars()
+        .all()
+    )
+    assert [r.flagged_reason for r in rows] == [None, "duplicate_lifetime"]
+    db.refresh(user)
+    assert user.pass_code == "buyer" and user.pass_expires_at is None
+
+    flagged = client.get(
+        f"{settings.API_V1_STR}/admin/pass-purchases/flagged",
+        headers=superuser_token_headers,
+    )
+    assert flagged.status_code == 200
+    assert str(rows[1].id) in {f["id"] for f in flagged.json()}
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_new_purchase_queues_one_confirmation(
+    client: TestClient, db: Session, confirmation_queue: MagicMock
+) -> None:
+    user, _ = _user(db)
+    _checkout_event(client, user, "cs_conf")
+    _checkout_event(
+        client,
+        user,
+        "cs_conf",
+        event_type=WebhookEventType.CHECKOUT_ASYNC_PAYMENT_SUCCEEDED.value,
+    )
+    purchase = db.execute(
+        select(PassPurchase).where(PassPurchase.user_id == user.id)
+    ).scalar_one()
+    confirmation_queue.assert_called_once_with(str(purchase.id))
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_broker_outage_does_not_fail_the_webhook(
+    client: TestClient, db: Session, confirmation_queue: MagicMock
+) -> None:
+    confirmation_queue.side_effect = ConnectionError("broker down")
+    user, _ = _user(db)
+    assert _checkout_event(client, user, "cs_broker").status_code == 200
+    db.refresh(user)
+    assert user.pass_code == "buyer"
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_checkout_payment_error_is_502_and_tax_error_is_503(
+    client: TestClient, db: Session
+) -> None:
+    from app.services.payment_service import StripeTaxNotActiveError
+
+    _, creds = _user(db)
+    for error, code in (
+        (PaymentError("breaker open"), 502),
+        (StripeTaxNotActiveError("no tax"), 503),
+    ):
+        service = MagicMock()
+        service.create_pass_checkout_session = AsyncMock(side_effect=error)
+        r = _checkout(client, creds, _checkout_body(), service)
+        assert r.status_code == code
+        assert "breaker" not in r.json()["detail"]
+        assert "no tax" not in r.json()["detail"]
+
+
+@pytest.mark.usefixtures("pass_prices")
+def test_checkout_persists_customer_and_sends_duration(
+    client: TestClient, db: Session
+) -> None:
+    user, creds = _user(db)
+    customer = f"cus_new_{uuid.uuid4().hex[:10]}"
+    service = MagicMock()
+    service.create_pass_checkout_session = AsyncMock(
+        return_value=CheckoutSessionResult(
+            session_id="cs_c", url="https://stripe/c", customer_id=customer
+        )
+    )
+    assert _checkout(client, creds, _checkout_body(), service).status_code == 200
+    assert (
+        service.create_pass_checkout_session.call_args.kwargs["duration_months"] == 12
+    )
+    db.refresh(user)
+    assert user.stripe_customer_id == customer
+
+
+def test_admin_withdrawal_ends_the_pass(
+    client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+) -> None:
+    user, _ = _user(db)
+    intent = f"pi_wd_{uuid.uuid4().hex}"
+    purchase = PassPurchase(
+        id=uuid.uuid4(),
+        user_id=user.id,
+        pass_code="buyer",
+        duration_months=12,
+        amount_cents=8900,
+        currency="eur",
+        stripe_checkout_session_id=f"cs_{uuid.uuid4().hex}",
+        stripe_payment_intent_id=intent,
+        purchased_at=NOW - timedelta(days=3),
+    )
+    db.add(purchase)
+    db.commit()
+    _recompute(db, user, NOW)
+    assert user.pass_code == "buyer"
+
+    url = f"{settings.API_V1_STR}/admin/pass-purchases/{purchase.id}/withdraw"
+    assert client.post(url).status_code == 401
+    assert client.post(url, headers=superuser_token_headers).status_code == 200
+    db.refresh(user)
+    assert user.pass_code is None

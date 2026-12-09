@@ -9,7 +9,7 @@ longer sold. Provides:
 
 import logging
 import uuid as _uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -18,16 +18,22 @@ from pydantic import BaseModel, HttpUrl
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from app.api.deps import CurrentUser, get_db
+from app.api.deps import CurrentUser, SessionDep, get_db
 from app.core.config import settings
-from app.core.passes import THE_PASS, PassCode, get_pass, get_pass_for_price
-from app.models import ProcessedWebhookEvent, SubscriptionTier, User
+from app.core.passes import (
+    THE_PASS,
+    PassCode,
+    get_pass,
+    get_pass_for_price,
+    parse_duration_months,
+)
+from app.models import PassPurchase, ProcessedWebhookEvent, SubscriptionTier, User
 from app.services import pass_service
 from app.services.payment_service import (
-    CheckoutSessionError,
     CustomerNotFoundError,
     PaymentError,
     PaymentService,
+    StripeTaxNotActiveError,
     SubscriptionError,
     WebhookEvent,
     WebhookEventType,
@@ -197,6 +203,7 @@ def get_current_subscription(
 async def create_pass_checkout_session(
     request: CreatePassCheckoutRequest,
     current_user: CurrentUser,
+    session: SessionDep,
 ) -> CheckoutResponse:
     """
     Start a Stripe checkout for a one-time pass.
@@ -268,13 +275,25 @@ async def create_pass_checkout_session(
             cancel_url=str(request.cancel_url),
             stripe_customer_id=current_user.stripe_customer_id,
             immediate_start_consent_at=datetime.now(timezone.utc),
+            duration_months=definition.duration_months,
         )
-    except CheckoutSessionError:
+    except StripeTaxNotActiveError:
+        # Already logged with the fix (activate Stripe Tax or turn it off).
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Checkout is temporarily unavailable. Please try again later.",
+        )
+    except PaymentError:
         logger.exception("pass checkout failed for user %s", current_user.id)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Could not start checkout. Please try again.",
         )
+    if result.customer_id and result.customer_id != current_user.stripe_customer_id:
+        # Keep the Stripe customer so a second checkout does not create another.
+        current_user.stripe_customer_id = result.customer_id
+        session.add(current_user)
+        session.commit()
     return CheckoutResponse(session_id=result.session_id, url=result.url)
 
 
@@ -299,7 +318,7 @@ async def create_checkout_session(
 
 
 def _parse_consent(metadata: dict) -> datetime | None:
-    """The §356(5) consent time set by our own checkout call, if present."""
+    """The immediate-start consent time set by our own checkout call."""
     raw = metadata.get("immediate_start_consent_at")
     try:
         return datetime.fromisoformat(str(raw)) if raw else None
@@ -308,16 +327,38 @@ def _parse_consent(metadata: dict) -> datetime | None:
         return None
 
 
+class _RetryLater(Exception):
+    """The event arrived before the state it refers to: let Stripe retry."""
+
+
+# Events older than this are recorded even when they match nothing, so a
+# truly orphaned event does not retry for Stripe's full 3-day window.
+_UNMATCHED_EVENT_MAX_AGE = timedelta(days=3)
+
+
+def _unmatched(event: Any, reason: str) -> None:
+    """Raise _RetryLater for a recent event; log and accept an old one."""
+    try:
+        created = datetime.fromtimestamp(int(event["created"]), tz=timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        created = datetime.now(timezone.utc)
+    if datetime.now(timezone.utc) - created > _UNMATCHED_EVENT_MAX_AGE:
+        logger.warning("giving up on stripe event %s: %s", event["id"], reason)
+        return
+    raise _RetryLater(reason)
+
+
 def _grant_pass_from_checkout(
     session: Session,
     payment_service: PaymentService,
     checkout_id: str,
     webhook_event: WebhookEvent,
-) -> None:
+) -> PassPurchase | None:
     """Grant the pass paid for in a completed one-time checkout session.
 
-    Raises PaymentError when Stripe cannot confirm the price: the caller must
-    then answer 5xx without recording the event, so Stripe retries. Only a
+    Returns the new purchase (None if nothing was recorded). Raises
+    PaymentError when Stripe cannot confirm the price: the caller must then
+    answer 5xx without recording the event, so Stripe retries. Only a
     confirmed non-pass price (or bad metadata) is acknowledged and dropped.
     """
     if webhook_event.payment_status != "paid":
@@ -327,14 +368,14 @@ def _grant_pass_from_checkout(
             checkout_id,
             webhook_event.payment_status,
         )
-        return
+        return None
 
     user_id = webhook_event.metadata.get("user_id")
     try:
         user_uuid = _uuid.UUID(str(user_id))
     except ValueError:
         logger.error("pass checkout %s: invalid user_id in metadata", checkout_id)
-        return
+        return None
 
     # Trust only the verified line-item price, never metadata.
     price_id = payment_service.get_checkout_price_id(checkout_id)
@@ -343,9 +384,9 @@ def _grant_pass_from_checkout(
         logger.error(
             "pass checkout %s: price %s is not a pass price", checkout_id, price_id
         )
-        return
+        return None
 
-    user = pass_service.grant_pass(
+    purchase = pass_service.grant_pass(
         session,
         user_id=user_uuid,
         definition=definition,
@@ -355,10 +396,36 @@ def _grant_pass_from_checkout(
         currency=webhook_event.currency or "eur",
         purchased_at=datetime.now(timezone.utc),
         immediate_start_consent_at=_parse_consent(webhook_event.metadata),
+        # What the buyer was shown at checkout (server-set metadata).
+        duration_months=parse_duration_months(
+            webhook_event.metadata.get("duration_months")
+        ),
     )
-    if user is not None and webhook_event.customer_id and not user.stripe_customer_id:
-        user.stripe_customer_id = webhook_event.customer_id
-        session.add(user)
+    if purchase is not None and webhook_event.customer_id:
+        user = session.get(User, user_uuid)
+        if user is not None and not user.stripe_customer_id:
+            user.stripe_customer_id = webhook_event.customer_id
+            session.add(user)
+    return purchase
+
+
+def _handle_dispute_closed(session: Session, event: Any, intent: str, status_: str):
+    """won / warning_closed restore, lost revokes, anything else is ignored."""
+    if status_ not in ("won", "warning_closed", "lost"):
+        logger.info("dispute for %s closed with status %s: ignored", intent, status_)
+        return
+    purchase = pass_service.find_purchase(session, intent)
+    if purchase is None:
+        _unmatched(event, f"dispute.closed for {intent} matches no purchase")
+        return
+    if status_ == "lost":
+        pass_service.close_pass_dispute(session, payment_intent_id=intent, won=False)
+    elif purchase.disputed_at is not None:
+        pass_service.close_pass_dispute(session, payment_intent_id=intent, won=True)
+    elif status_ == "won":
+        # Won but never suspended: dispute.created may still be on its way.
+        _unmatched(event, f"dispute.closed (won) for {intent} has no suspension")
+    # warning_closed without a suspension: an inquiry we never acted on.
 
 
 def _handle_pass_event(
@@ -366,10 +433,15 @@ def _handle_pass_event(
     payment_service: PaymentService,
     event: Any,
     webhook_event: WebhookEvent,
-) -> bool:
-    """Apply a pass-related event. Returns False if the event is not one."""
+) -> tuple[bool, PassPurchase | None]:
+    """Apply a pass-related event.
+
+    Returns (handled, new purchase). Raises _RetryLater when the event refers
+    to a purchase we have not recorded yet.
+    """
     event_type = webhook_event.event_type
     intent = webhook_event.payment_intent_id
+    dispute_status = webhook_event.dispute_status or ""
     if (
         event_type
         in (
@@ -378,27 +450,30 @@ def _handle_pass_event(
         )
         and webhook_event.mode == "payment"
     ):
-        _grant_pass_from_checkout(
+        purchase = _grant_pass_from_checkout(
             session, payment_service, event["data"]["object"]["id"], webhook_event
         )
-    elif event_type == WebhookEventType.CHARGE_REFUNDED.value:
-        # Only a full refund ends the pass; partial refunds are goodwill.
+        return True, purchase
+    if event_type == WebhookEventType.CHARGE_REFUNDED.value:
+        # Only a full refund ends the pass; partial refunds (e.g. the pro-rata
+        # refund after a withdrawal) are applied by hand and do not revoke.
         if webhook_event.fully_refunded and intent:
             if pass_service.refund_pass(session, payment_intent_id=intent) is None:
-                logger.info("charge.refunded for %s matches no pass", intent)
+                _unmatched(event, f"charge.refunded for {intent} matches no pass")
     elif event_type == WebhookEventType.CHARGE_DISPUTE_CREATED.value:
-        if intent:
-            pass_service.suspend_pass_for_dispute(session, payment_intent_id=intent)
+        # warning_* statuses are inquiries, not chargebacks: keep access.
+        if intent and not dispute_status.startswith("warning_"):
+            found = pass_service.suspend_pass_for_dispute(
+                session, payment_intent_id=intent
+            )
+            if found is None:
+                _unmatched(event, f"dispute.created for {intent} matches no pass")
     elif event_type == WebhookEventType.CHARGE_DISPUTE_CLOSED.value:
         if intent:
-            pass_service.close_pass_dispute(
-                session,
-                payment_intent_id=intent,
-                won=webhook_event.dispute_status == "won",
-            )
+            _handle_dispute_closed(session, event, intent, dispute_status)
     else:
-        return False
-    return True
+        return False, None
+    return True, None
 
 
 @router.post("/portal", response_model=PortalResponse)
@@ -498,7 +573,17 @@ async def handle_webhook(
     # Note: session.commit() is intentionally deferred to the single atomic
     # commit below, which records both the state change and the event ID together.
     try:
-        handled = _handle_pass_event(session, payment_service, event, webhook_event)
+        handled, new_purchase = _handle_pass_event(
+            session, payment_service, event, webhook_event
+        )
+    except _RetryLater as e:
+        # Out-of-order delivery: do not record, answer 5xx so Stripe retries.
+        session.rollback()
+        logger.info("stripe event %s retried later: %s", stripe_event_id, e)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Event refers to state not recorded yet; please retry",
+        )
     except PaymentError:
         # Do not record the event: a 5xx makes Stripe retry later.
         session.rollback()
@@ -603,8 +688,25 @@ async def handle_webhook(
             "concurrent duplicate stripe event %s — already processed",
             stripe_event_id,
         )
+        return WebhookResponse(received=True)
+
+    if new_purchase is not None:
+        # §312f(3) BGB order confirmation, sent once by a worker.
+        _enqueue_pass_confirmation(new_purchase.id)
 
     return WebhookResponse(received=True)
+
+
+def _enqueue_pass_confirmation(purchase_id: _uuid.UUID) -> None:
+    """Queue the confirmation email; a broker outage must not fail the webhook."""
+    from app.tasks.email_tasks import send_pass_confirmation_task
+
+    try:
+        send_pass_confirmation_task.delay(str(purchase_id))
+    except Exception:
+        logger.exception(
+            "could not queue pass confirmation for purchase %s", purchase_id
+        )
 
 
 @router.post("/cancel", response_model=SubscriptionResponse)

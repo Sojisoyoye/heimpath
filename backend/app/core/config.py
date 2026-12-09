@@ -158,9 +158,15 @@ class Settings(BaseSettings):
     PASS_DURATION_MONTHS: int | None = 12
     # Days before a pass expires that the renewal reminder is sent.
     PASS_EXPIRY_REMINDER_DAYS: int = 14
-    # Stripe Tax computes VAT at checkout. Requires Stripe Tax to be set up and
-    # the pass price to use tax_behavior="inclusive" (EUR price incl. VAT).
+    # The pass price must use tax_behavior="inclusive" (EUR price incl. VAT).
+    # Stripe Tax computes VAT at checkout. Must be activated in the Stripe
+    # dashboard; set False as a §19 UStG Kleinunternehmer (no VAT on invoices).
     STRIPE_AUTOMATIC_TAX: bool = True
+    # Seller details for the §312f(3) BGB order confirmation email.
+    # TODO(founder): fill in before launch (same data as the Impressum).
+    LEGAL_ENTITY_NAME: str = "[Company legal name to be added]"
+    LEGAL_ENTITY_ADDRESS: str = "[Street address, Postal code City, Germany]"
+    CONTACT_EMAIL: str = "support@heimpath.com"
 
     @computed_field  # type: ignore[prop-decorator]
     @property

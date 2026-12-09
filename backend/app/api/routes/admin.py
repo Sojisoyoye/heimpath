@@ -1,11 +1,13 @@
 """Admin endpoints for scheduler job monitoring and manual triggering."""
 
 import logging
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import sentry_sdk
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
 from sqlalchemy import func
 from sqlmodel import Session, select
 
@@ -14,11 +16,12 @@ from app.core.database import AsyncSessionLocal
 from app.core.db import engine
 from app.models.feedback import Feedback
 from app.models.journey import Journey
+from app.models.pass_purchase import PassPurchase
 from app.models.user import User
 from app.schemas.admin import GrowthMetricsResponse, TranslatorUsageResponse
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
-from app.services.pass_service import process_pass_expiries
+from app.services.pass_service import process_pass_expiries, refund_pass
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.quota_service import get_usage_stats
 from app.services.scheduler_service import get_last_run, record_job_run
@@ -204,3 +207,64 @@ def growth_metrics(session: SessionDep) -> GrowthMetricsResponse:
         journeys_active=journeys_active,
         as_of=now.isoformat(),
     )
+
+
+class FlaggedPassPurchase(BaseModel):
+    """A pass purchase that needs the founder's attention (e.g. a refund)."""
+
+    id: uuid.UUID
+    user_id: uuid.UUID | None
+    flagged_reason: str
+    amount_cents: int
+    currency: str
+    stripe_payment_intent_id: str | None
+    purchased_at: datetime
+    refunded_at: datetime | None
+
+
+@router.get(
+    "/pass-purchases/flagged",
+    dependencies=[Depends(get_current_active_superuser)],
+)
+def flagged_pass_purchases(session: SessionDep) -> list[FlaggedPassPurchase]:
+    """Purchases to review, newest first. Superuser-only.
+
+    ``duplicate_lifetime``: bought while already holding lifetime access;
+    refund it in the Stripe dashboard (the refund webhook then records it).
+    """
+    rows = session.exec(
+        select(PassPurchase)
+        .where(PassPurchase.flagged_reason.is_not(None))  # type: ignore[union-attr]
+        .order_by(PassPurchase.purchased_at.desc())  # type: ignore[union-attr]
+    ).all()
+    return [
+        FlaggedPassPurchase(
+            id=row.id,
+            user_id=row.user_id,
+            flagged_reason=row.flagged_reason,
+            amount_cents=row.amount_cents,
+            currency=row.currency,
+            stripe_payment_intent_id=row.stripe_payment_intent_id,
+            purchased_at=row.purchased_at,
+            refunded_at=row.refunded_at,
+        )
+        for row in rows
+    ]
+
+
+@router.post(
+    "/pass-purchases/{purchase_id}/withdraw",
+    dependencies=[Depends(get_current_active_superuser)],
+)
+def record_pass_withdrawal(purchase_id: uuid.UUID, session: SessionDep) -> dict:
+    """End a pass after the buyer withdrew. Superuser-only.
+
+    Use after issuing the pro-rata (partial) refund in Stripe, which by itself
+    does not end the pass. Marks the purchase refunded and recomputes access.
+    """
+    purchase = session.get(PassPurchase, purchase_id)
+    if purchase is None or not purchase.stripe_payment_intent_id:
+        raise HTTPException(status_code=404, detail="Purchase not found")
+    refund_pass(session, payment_intent_id=purchase.stripe_payment_intent_id)
+    session.commit()
+    return {"status": "withdrawn", "purchase_id": str(purchase_id)}

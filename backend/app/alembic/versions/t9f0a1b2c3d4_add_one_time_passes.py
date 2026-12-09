@@ -6,6 +6,8 @@ Create Date: 2026-12-09 22:00:00.000000
 
 """
 
+import os
+
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
@@ -47,6 +49,8 @@ def upgrade() -> None:
         sa.Column(
             "immediate_start_consent_at", sa.DateTime(timezone=True), nullable=True
         ),
+        sa.Column("confirmation_sent_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("flagged_reason", sa.String(length=50), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["user.id"], ondelete="SET NULL"),
@@ -62,6 +66,16 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # GUARD: pass_purchase holds payment records that German tax law requires
+    # us to keep for 10 years (AO §147). Never drop it with rows in it unless
+    # an operator has exported them and sets ALLOW_PASS_LEDGER_DROP=1.
+    rows = op.get_bind().execute(sa.text("SELECT count(*) FROM pass_purchase")).scalar()
+    if rows and os.environ.get("ALLOW_PASS_LEDGER_DROP") != "1":
+        raise RuntimeError(
+            f"Refusing to drop pass_purchase: it holds {rows} payment record(s) "
+            "that must be retained (AO §147). Export them, then re-run with "
+            "ALLOW_PASS_LEDGER_DROP=1."
+        )
     op.drop_index("ix_pass_purchase_stripe_payment_intent_id", table_name="pass_purchase")
     op.drop_index("ix_pass_purchase_user_id", table_name="pass_purchase")
     op.drop_table("pass_purchase")

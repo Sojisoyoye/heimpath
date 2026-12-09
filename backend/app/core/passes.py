@@ -83,6 +83,37 @@ class PassDefinition:
         return features
 
 
+# Shown next to every price. TODO(founder): "No VAT charged under §19 UStG"
+# if HeimPath is a Kleinunternehmer (keep the frontend VAT_NOTE in sync).
+VAT_NOTE = "incl. VAT where applicable"
+
+# Exact wording of the checkout consent box (BGB §356(4), §357a(2)): the pass
+# is a digital service. Keep in sync with the frontend (PassCard) and the
+# confirmation email. TODO(legal-review): counsel to confirm before launch.
+IMMEDIATE_START_CONSENT_TEXT = (
+    "I want my HeimPath Pass to start immediately. If I withdraw within "
+    "14 days, I'll pay a pro-rata amount for the time used."
+)
+
+
+def parse_duration_months(raw: object) -> int | None | bool:
+    """Duration from server-set checkout metadata.
+
+    Returns months, None for lifetime ("lifetime" or "0"), or False when the
+    value is missing or malformed (callers then fall back to settings).
+    """
+    if raw is None or raw == "":
+        return False
+    text = str(raw).strip().lower()
+    if text in ("lifetime", "0"):
+        return None
+    try:
+        months = int(text)
+    except ValueError:
+        return False
+    return months if months > 0 else None
+
+
 THE_PASS = PassDefinition(
     code=PassCode.BUYER,
     name="HeimPath Pass",

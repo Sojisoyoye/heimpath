@@ -167,11 +167,19 @@ def grant_pass(
     currency: str,
     purchased_at: datetime | None = None,
     immediate_start_consent_at: datetime | None = None,
-) -> User | None:
+    duration_months: int | None | bool = False,
+) -> PassPurchase | None:
     """Record a paid pass and extend the user's access.
 
-    Idempotent on the Stripe checkout session ID. Returns the user, or None
-    if the user does not exist or the session was already recorded.
+    ``duration_months`` is what checkout metadata said the buyer was shown
+    (None = lifetime); False means unknown, so the current setting is used.
+
+    A purchase made while the user already holds lifetime access is still
+    recorded (the money was taken) but flagged ``duplicate_lifetime`` and
+    logged as an error, so the founder can refund it by hand in Stripe.
+
+    Idempotent on the Stripe checkout session ID. Returns the new purchase,
+    or None if the user does not exist or the session was already recorded.
     Does not commit.
     """
     user = lock_user(session, user_id)
@@ -186,23 +194,70 @@ def grant_pass(
         logger.info("pass already granted for checkout %s", checkout_session_id)
         return None
 
-    session.add(
-        PassPurchase(
-            id=uuid.uuid4(),
-            user_id=user.id,
-            pass_code=definition.code.value,
-            duration_months=definition.duration_months,
-            amount_cents=amount_cents,
-            currency=(currency or "eur").lower(),
-            stripe_checkout_session_id=checkout_session_id,
-            stripe_payment_intent_id=payment_intent_id,
-            purchased_at=purchased_at or _utcnow(),
-            immediate_start_consent_at=immediate_start_consent_at,
+    months = definition.duration_months if duration_months is False else duration_months
+    flagged = None
+    if has_lifetime_pass(user):
+        flagged = "duplicate_lifetime"
+        logger.error(
+            "user %s bought a pass while holding lifetime access (checkout %s); "
+            "refund it manually in Stripe",
+            user.id,
+            checkout_session_id,
         )
+    purchase = PassPurchase(
+        id=uuid.uuid4(),
+        user_id=user.id,
+        pass_code=definition.code.value,
+        duration_months=months,
+        flagged_reason=flagged,
+        amount_cents=amount_cents,
+        currency=(currency or "eur").lower(),
+        stripe_checkout_session_id=checkout_session_id,
+        stripe_payment_intent_id=payment_intent_id,
+        purchased_at=purchased_at or _utcnow(),
+        immediate_start_consent_at=immediate_start_consent_at,
     )
+    session.add(purchase)
     session.flush()
     recompute_user_pass(session, user)
-    return user
+    return purchase
+
+
+def find_purchase(session: Session, payment_intent_id: str) -> PassPurchase | None:
+    """The purchase paid by ``payment_intent_id``, if recorded."""
+    return session.execute(
+        select(PassPurchase).where(
+            PassPurchase.stripe_payment_intent_id == payment_intent_id
+        )
+    ).scalar_one_or_none()
+
+
+def claim_confirmation(session: Session, purchase_id: uuid.UUID) -> bool:
+    """Atomically mark the order confirmation sent; False if already claimed.
+
+    Commits, so a second worker sees the claim at once.
+    """
+    claimed = session.execute(
+        update(PassPurchase)
+        .where(
+            PassPurchase.id == purchase_id,
+            PassPurchase.confirmation_sent_at.is_(None),
+        )
+        .values(confirmation_sent_at=_utcnow())
+        .returning(PassPurchase.id)
+    ).first()
+    session.commit()
+    return claimed is not None
+
+
+def release_confirmation(session: Session, purchase_id: uuid.UUID) -> None:
+    """Undo a claim after a failed send so a retry can send again. Commits."""
+    session.execute(
+        update(PassPurchase)
+        .where(PassPurchase.id == purchase_id)
+        .values(confirmation_sent_at=None)
+    )
+    session.commit()
 
 
 def _apply(

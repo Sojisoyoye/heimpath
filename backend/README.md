@@ -269,6 +269,32 @@ Once the backend is running, you can access:
 | `POST /api/v1/laws/{id}/bookmark` | Bookmark a law |
 | `GET /api/v1/subscriptions/current` | Get subscription status |
 
+## HeimPath Pass operations (task #312)
+
+- **Order confirmation.** After a pass purchase is recorded, the webhook queues
+  `send_pass_confirmation` (Celery). It claims the purchase row
+  (`confirmation_sent_at`) and emails the §312f(3) BGB confirmation: order,
+  price, access period, the immediate-start consent with its time, and the full
+  withdrawal instructions with the model form. The consent is also printed in
+  the Stripe invoice footer.
+- **Withdrawals.** A buyer who withdraws within 14 days gets a pro-rata refund:
+  the full price minus the days of access used (§357a(2) BGB). Issue it by hand
+  as a *partial* refund in the Stripe dashboard. A partial refund does not end
+  the pass, so then call `POST /api/v1/admin/pass-purchases/{id}/withdraw`
+  (superuser) to end access. A full refund ends the pass automatically.
+- **Flagged purchases.** `GET /api/v1/admin/pass-purchases/flagged` (superuser)
+  lists purchases to review. `duplicate_lifetime` means the buyer already had
+  lifetime access: refund it in Stripe; the refund webhook records it.
+- **Disputes.** `charge.dispute.created` suspends the pass (inquiries with a
+  `warning_*` status do not). `charge.dispute.closed` restores it on `won` or
+  `warning_closed`, revokes it on `lost` and ignores other statuses.
+- **Event ordering.** A refund or dispute event for a purchase we have not
+  recorded yet answers 503 so Stripe retries; after 3 days it is accepted and
+  logged as a warning.
+- **Ledger retention.** `pass_purchase` rows are payment records (AO §147, 10
+  years). The migration downgrade refuses to drop a non-empty ledger unless
+  `ALLOW_PASS_LEDGER_DROP=1` is set.
+
 ## Email Templates
 
 The email templates are in `./backend/app/email-templates/`. Here, there are two directories: `build` and `src`. The `src` directory contains the source files that are used to build the final email templates. The `build` directory contains the final email templates that are used by the application.

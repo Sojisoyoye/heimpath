@@ -48,6 +48,10 @@ class CheckoutSessionError(PaymentError):
     pass
 
 
+class StripeTaxNotActiveError(CheckoutSessionError):
+    """STRIPE_AUTOMATIC_TAX is on but Stripe Tax is not activated."""
+
+
 class SubscriptionError(PaymentError):
     """Raised when subscription operations fail."""
 
@@ -75,6 +79,7 @@ class CheckoutSessionResult:
 
     session_id: str
     url: str
+    customer_id: str | None = None
 
 
 @dataclass
@@ -115,6 +120,12 @@ class WebhookEvent:
     fully_refunded: bool = False
     # charge.dispute.closed: "won", "lost", ...
     dispute_status: str | None = None
+
+
+def _is_tax_setup_error(error: Exception) -> bool:
+    """True if Stripe refused automatic tax because Stripe Tax is not set up."""
+    text = str(getattr(error, "user_message", None) or error).lower()
+    return "automatic_tax" in text or "stripe tax" in text or "tax settings" in text
 
 
 class PaymentService:
@@ -353,19 +364,24 @@ class PaymentService:
         cancel_url: str,
         stripe_customer_id: str | None = None,
         immediate_start_consent_at: datetime | None = None,
+        duration_months: int | None = None,
     ) -> CheckoutSessionResult:
         """Create a one-time payment checkout session for a pass (#312).
 
-        ``immediate_start_consent_at`` (BGB §356(5) consent, given in the app
-        before checkout) travels in metadata so the webhook can store it with
-        the purchase.
+        ``immediate_start_consent_at`` (BGB §356(4) consent, given in the app
+        before checkout) and ``duration_months`` (None = lifetime) travel in
+        server-set metadata so the webhook stores what the buyer was shown.
+        The consent statement is also printed on the Stripe invoice.
 
         The pass is derived from the verified line-item price on completion,
         never from metadata; ``pass_code`` in metadata is informational only.
 
         Raises:
+            StripeTaxNotActiveError: automatic tax is on but Stripe Tax is off.
             CheckoutSessionError: If session creation fails.
         """
+        from app.core.passes import IMMEDIATE_START_CONSENT_TEXT
+
         # Stripe Tax computes VAT from the billing address; pass prices are
         # tax-inclusive (tax_behavior="inclusive"), so buyers pay the shown price.
         tax_kwargs: dict[str, Any] = (
@@ -376,11 +392,26 @@ class PaymentService:
             if settings.STRIPE_AUTOMATIC_TAX
             else {}
         )
-        metadata = {"user_id": str(user_id), "pass_code": pass_code}
+        metadata = {
+            "user_id": str(user_id),
+            "pass_code": pass_code,
+            "duration_months": (
+                "lifetime" if duration_months is None else str(duration_months)
+            ),
+        }
+        invoice_data: dict[str, Any] = {}
         if immediate_start_consent_at is not None:
-            metadata["immediate_start_consent_at"] = (
-                immediate_start_consent_at.isoformat()
-            )
+            consent_iso = immediate_start_consent_at.isoformat()
+            metadata["immediate_start_consent_at"] = consent_iso
+            # Backup record of the consent on a durable medium (§312f(3) BGB).
+            invoice_data = {
+                "footer": (
+                    f'Consent given at {consent_iso}: "{IMMEDIATE_START_CONSENT_TEXT}"'
+                ),
+                "custom_fields": [
+                    {"name": "Immediate start consent", "value": consent_iso[:30]}
+                ],
+            }
         try:
             customer_id = await self.get_or_create_customer(
                 user_id=user_id,
@@ -401,15 +432,29 @@ class PaymentService:
                     payment_intent_data={"metadata": metadata},
                     # Billing address for EU VAT and the invoice.
                     billing_address_collection="required",
-                    invoice_creation={"enabled": True},
+                    invoice_creation={
+                        "enabled": True,
+                        **({"invoice_data": invoice_data} if invoice_data else {}),
+                    },
                     **tax_kwargs,
                 )
 
             session = stripe_breaker.call(_do_create)
-            return CheckoutSessionResult(session_id=session.id, url=session.url or "")
+            return CheckoutSessionResult(
+                session_id=session.id, url=session.url or "", customer_id=customer_id
+            )
         except pybreaker.CircuitBreakerError as e:
             raise CheckoutSessionError("Stripe circuit breaker is open") from e
         except stripe.StripeError as e:
+            if settings.STRIPE_AUTOMATIC_TAX and _is_tax_setup_error(e):
+                logger.error(
+                    "Stripe Tax is not active for this account but "
+                    "STRIPE_AUTOMATIC_TAX=true. Activate Stripe Tax in the Stripe "
+                    "dashboard, or set STRIPE_AUTOMATIC_TAX=false (e.g. as a §19 "
+                    "UStG Kleinunternehmer). Stripe said: %s",
+                    e,
+                )
+                raise StripeTaxNotActiveError(str(e)) from e
             raise CheckoutSessionError(f"Failed to create checkout session: {e}") from e
 
     async def create_portal_session(
