@@ -9,6 +9,8 @@ import {
   type UserPublic,
   UsersService,
 } from "@/client"
+import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
+import { track } from "@/lib/analytics"
 import { queryClient } from "@/query/client"
 import { handleError } from "@/utils"
 import { broadcastLogout } from "./useAuthSync"
@@ -36,11 +38,12 @@ const useAuth = (redirectTo?: string) => {
   })
 
   // Uses /auth/register which sets email_verified=False and sends a
-  // verification email. onSuccess is omitted — SignUp renders a
-  // "check your email" confirmation when isSuccess is true.
+  // verification email. SignUp renders a "check your email" confirmation
+  // when isSuccess is true; onSuccess only records the analytics event.
   const signUpMutation = useMutation({
     mutationFn: (data: RegisterRequest) =>
       AuthService.register({ requestBody: data }),
+    onSuccess: () => track(ANALYTICS_EVENTS.signupCompleted),
     onError: handleError.bind(showErrorToast),
   })
 

@@ -13,6 +13,10 @@ import {
   XCircle,
 } from "lucide-react"
 import { useState } from "react"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { FEATURES } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
@@ -31,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import {
   ELIGIBILITY_PROFILES,
   LENDER_STATUS_STYLES,
@@ -282,6 +287,12 @@ function QuickProfile() {
 
   const isComplete =
     nationalityGroup !== "" && employmentType !== "" && propertyUse !== ""
+  useTrackOnFirstChange(
+    `${nationalityGroup}|${employmentType}|${propertyUse}`,
+    isComplete,
+    ANALYTICS_EVENTS.calculatorUsed,
+    { calculator: ANALYTICS_CALCULATORS.mortgageEligibility },
+  )
 
   return (
     <div className="space-y-6">

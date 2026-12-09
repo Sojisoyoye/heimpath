@@ -14,6 +14,10 @@ import {
   TrendingUp,
 } from "lucide-react"
 import { GERMAN_STATES } from "@/common/constants"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -26,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { useRentEstimate } from "@/hooks/queries/useCalculatorQueries"
+import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import { FormRow } from "../common/FormRow"
 
 // ***************************************************************************
@@ -109,6 +114,13 @@ function MarketRentSection(props: Readonly<IProps>) {
 
   const hasResult =
     estimate?.estimatedRentPerSqm != null && estimate.estimatedRentPerSqm > 0
+  // Triggered by the user's inputs (props), not by the query data.
+  useTrackOnFirstChange(
+    `${postcode}|${sizeSqm}|${buildingYear}`,
+    hasResult,
+    ANALYTICS_EVENTS.calculatorUsed,
+    { calculator: ANALYTICS_CALCULATORS.rentAnalyser },
+  )
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">

@@ -20,6 +20,10 @@ import {
   GERMAN_STATES,
   PROPERTY_TYPES,
 } from "@/common/constants"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -53,6 +57,7 @@ import {
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserCalculations } from "@/hooks/queries/useCalculatorQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
+import { track } from "@/lib/analytics"
 import type { HiddenCostCalculationInput } from "@/models/calculator"
 import { FormRow } from "./common/FormRow"
 import { SaveShareSection } from "./common/SaveShareSection"
@@ -272,6 +277,9 @@ function HiddenCostsCalculator(props: IProps) {
     calculateTimerRef.current = setTimeout(() => {
       setIsCalculating(false)
       setHasCalculated(true)
+      track(ANALYTICS_EVENTS.calculatorUsed, {
+        calculator: ANALYTICS_CALCULATORS.hiddenCosts,
+      })
     }, 400)
   }
 

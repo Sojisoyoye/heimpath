@@ -5,6 +5,10 @@
 
 import { Calculator } from "lucide-react"
 import { useState } from "react"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
 import {
   Card,
@@ -13,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { track } from "@/lib/analytics"
 import type {
   MortgageInput,
   MortgageResult,
@@ -75,6 +80,9 @@ function MortgageAmortisation(props: Readonly<IProps>) {
     setLastInput(input)
     const res = calculateMortgage(input)
     setResult(res)
+    track(ANALYTICS_EVENTS.calculatorUsed, {
+      calculator: ANALYTICS_CALCULATORS.mortgageAmortisation,
+    })
   }
 
   return (

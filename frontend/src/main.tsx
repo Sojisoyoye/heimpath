@@ -5,6 +5,8 @@ import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
+import { initAnalytics } from "./lib/analytics"
+import { resolveRouteTemplate } from "./lib/routeTemplate"
 import { queryClient } from "./query/client"
 import { initializeApiClient } from "./services"
 import "./index.css"
@@ -27,6 +29,11 @@ const router = createRouter({
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
 })
+
+// Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set.
+// Payloads only carry route templates, resolved by the router.
+initAnalytics((pathname) => resolveRouteTemplate(router, pathname))
+
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router

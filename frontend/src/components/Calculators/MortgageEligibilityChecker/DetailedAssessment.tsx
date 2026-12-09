@@ -20,6 +20,10 @@ import {
   Trash2,
 } from "lucide-react"
 import { useMemo, useState } from "react"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -44,6 +48,7 @@ import {
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserFinancingAssessments } from "@/hooks/queries/useCalculatorQueries"
 import useCustomToast from "@/hooks/useCustomToast"
+import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import type {
   EmploymentStatus,
   FinancingAssessmentInput,
@@ -739,6 +744,9 @@ function DetailedAssessment() {
   const { data: savedAssessments } = useUserFinancingAssessments()
 
   const results = useMemo(() => calculateAssessment(inputs), [inputs])
+  useTrackOnFirstChange(inputs, !!results, ANALYTICS_EVENTS.calculatorUsed, {
+    calculator: ANALYTICS_CALCULATORS.mortgageEligibility,
+  })
 
   const handlePriceInput = (
     key: keyof WizardInputs,

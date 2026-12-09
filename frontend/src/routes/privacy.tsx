@@ -11,6 +11,7 @@ import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
 import { LandingHeader } from "@/components/Landing/LandingHeader"
+import { IS_ANALYTICS_CONFIGURED } from "@/lib/analytics"
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -248,6 +249,19 @@ function PrivacyPage() {
                         Error logs, device info, IP address
                       </td>
                     </tr>
+                    {IS_ANALYTICS_CONFIGURED && (
+                      <tr>
+                        <td className="py-2 pr-4">Umami Software, Inc.</td>
+                        <td className="py-2 pr-4">
+                          Cookieless website analytics (Umami Cloud, EU region)
+                        </td>
+                        <td className="py-2">
+                          Page type, hostname, referring domain, browser and
+                          device details, IP address (used transiently, not
+                          stored; see section 5)
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -264,11 +278,13 @@ function PrivacyPage() {
               <p>
                 Our backend and your uploaded documents are hosted by Hetzner in
                 the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and
-                our email provider) are based in the United States. Transfers to
-                them rely on the EU&ndash;US Data Privacy Framework adequacy
-                decision where the provider is certified, and otherwise on
-                Standard Contractual Clauses approved by the European Commission
-                (Art. 45 and 46 GDPR).
+                our email provider) are based in the United States.
+                {IS_ANALYTICS_CONFIGURED &&
+                  " Umami Software, Inc. is also based in the United States, but our analytics data is hosted in its EU region."}{" "}
+                Transfers to them rely on the EU&ndash;US Data Privacy Framework
+                adequacy decision where the provider is certified, and otherwise
+                on Standard Contractual Clauses approved by the European
+                Commission (Art. 45 and 46 GDPR).
                 {/* TODO(founder): verify each provider's DPF certification and
                     the Hetzner data centre location. */}
               </p>
@@ -280,13 +296,58 @@ function PrivacyPage() {
                 (e.g., authentication tokens, session management). These do not
                 require consent under the ePrivacy Directive.
               </p>
+              {/* Rendered only when this build has analytics configured
+                  (VITE_UMAMI_*), so the policy matches what the site does.
+                  TODO(legal-review): confirm this section with counsel:
+                  - Art. 6(1)(f) GDPR as legal basis and the view that no
+                    consent is needed under §25 TDDDG. The script reads screen
+                    size and language and checks a localStorage opt-out flag
+                    ("umami.disabled"), but writes nothing.
+                  - Visitor hash: Umami hashes IP + user agent + a server salt.
+                    In Umami's source the salt rotates monthly by default;
+                    confirm the rotation Umami Cloud uses before publishing a
+                    period. Umami derives country, region and city from the IP
+                    and says it does not store the IP.
+                  - AVV/DPA with Umami Software, Inc. and the EU region. */}
+              {IS_ANALYTICS_CONFIGURED && (
+                <>
+                  <p>
+                    We use Umami, a cookieless web analytics service by Umami
+                    Software, Inc., to understand how our website is used. Our
+                    analytics data is hosted in Umami&apos;s EU region. Umami
+                    sets no cookies and does not store identifiers on your
+                    device. We therefore consider that no consent is required
+                    under &sect;25 TDDDG (formerly TTDSG). Umami does not build
+                    a profile of you or follow you across other websites.
+                  </p>
+                  <p>
+                    For each page view, Umami receives the page address and page
+                    title, both replaced in your browser by a generic page type
+                    (for example &quot;/journeys/$journeyId&quot;), so IDs,
+                    share links, tokens and query strings are never sent. It
+                    also receives our website&apos;s hostname, the domain of the
+                    referring website, your browser, operating system, device
+                    type, screen size and language. Your IP address is used,
+                    together with your browser&apos;s user agent and a regularly
+                    rotating salt, to compute an anonymous visitor hash, and to
+                    derive your approximate location (country, region and city).
+                    The IP address itself is not stored.
+                  </p>
+                  <p>
+                    We also count a few anonymous actions, such as using a
+                    calculator or completing sign-up, without personal data such
+                    as your name, email address or account ID. If your browser
+                    sends a Do Not Track or Global Privacy Control signal, the
+                    analytics script is not loaded at all. The legal basis is
+                    our legitimate interest in improving our website (Art.
+                    6(1)(f) GDPR).
+                  </p>
+                </>
+              )}
               <p>
-                We do not currently use third-party analytics cookies or
-                advertising trackers. If this changes, we will implement a
-                cookie consent mechanism and update this policy.
-                {/* TODO(founder): when Umami Cloud (EU region, cookieless) goes
-                    live (task #313), add it to the processor table and
-                    describe it here. */}
+                We do not use advertising trackers or third-party analytics
+                cookies. If this changes, we will ask for your consent first and
+                update this policy.
               </p>
             </LegalSection>
 

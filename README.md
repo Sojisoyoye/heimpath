@@ -227,6 +227,19 @@ Each Vercel project has `VITE_API_URL` configured to point to the corresponding 
 - Production: `https://api.heimpath.com`
 - Staging: `https://api.staging.heimpath.com`
 
+Cookieless analytics (Umami Cloud, EU region) stays off until these build-time
+variables are set in the Vercel project settings (see `frontend/.env.example`):
+
+| Variable | Production (`heimpath`) | Staging (`heimpath-staging`) |
+|----------|-------------------------|------------------------------|
+| `VITE_UMAMI_WEBSITE_ID` | Website ID from the Umami dashboard | Unset, or a separate staging website ID |
+| `VITE_UMAMI_SCRIPT_URL` | Script URL from the dashboard's tracking code | Same as production, if staging is tracked |
+| `VITE_UMAMI_DOMAINS` | Unset (defaults to `heimpath.com`) | `staging.heimpath.com`, only if staging is tracked |
+
+Analytics needs both the ID and the script URL. Redeploy after changing them.
+Vercel sets no Content-Security-Policy. The nginx image and the Traefik labels do: give them
+the analytics hosts with `UMAMI_SCRIPT_ORIGIN` and `UMAMI_CONNECT_ORIGINS` (see `.env.example`).
+
 To deploy manually from the CLI:
 
 ```bash

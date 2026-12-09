@@ -3,7 +3,7 @@
  * Full-page calculator for investment property analysis
  */
 
-import { Link } from "@tanstack/react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import {
   ArrowLeft,
   Download,
@@ -17,6 +17,10 @@ import {
 import { useCallback, useEffect, useState } from "react"
 import { ApiError } from "@/client"
 import { GERMAN_STATES } from "@/common/constants"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -34,6 +38,8 @@ import {
   useSavePropertyEvaluation,
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
+import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
+import { track } from "@/lib/analytics"
 import type {
   ListingExtraction,
   PropertyEvaluationSummary,
@@ -451,6 +457,30 @@ function PropertyEvaluationCalculator(
     : state
 
   const { results, isLoading } = usePropertyEvaluation(effectiveState)
+  // Analytics count user edits only: evaluation_started on /evaluate, and
+  // calculator_used once a result is shown. Programmatic state changes
+  // (reset, loading a saved evaluation, a listing import) go through
+  // setStateUntracked so they never count.
+  const isEvaluatePage = useRouterState({
+    select: (s) =>
+      s.location.pathname.replace(/\/+$/, "").toLowerCase() === "/evaluate",
+  })
+  const setStartedBaseline = useTrackOnFirstChange(
+    state,
+    isEvaluatePage,
+    ANALYTICS_EVENTS.evaluationStarted,
+  )
+  const setUsedBaseline = useTrackOnFirstChange(
+    state,
+    !!results,
+    ANALYTICS_EVENTS.calculatorUsed,
+    { calculator: ANALYTICS_CALCULATORS.propertyEvaluation },
+  )
+  const setStateUntracked = (next: PropertyEvaluationState) => {
+    setStartedBaseline(next)
+    setUsedBaseline(next)
+    setState(next)
+  }
 
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const saveEvaluation = useSavePropertyEvaluation()
@@ -509,7 +539,7 @@ function PropertyEvaluationCalculator(
       initialSquareMeters,
       initialMonthlyRent,
     )
-    setState(newState)
+    setStateUntracked(newState)
     saveToStorage(storageKey, newState)
   }
 
@@ -536,6 +566,7 @@ function PropertyEvaluationCalculator(
         onSuccess: (saved) => {
           setSaveName("")
           showSuccessToast("Property evaluation saved")
+          track(ANALYTICS_EVENTS.evaluationSaved)
           if (saved.shareId) {
             setShareUrl(
               `${window.location.origin}/shared/evaluation/${saved.shareId}`,
@@ -561,7 +592,7 @@ function PropertyEvaluationCalculator(
     listingUrl: string,
   ) => {
     const applied = applyListingToState(state, extraction)
-    setState(applied.state)
+    setStateUntracked(applied.state)
     setImportSummary({
       filled: applied.filled,
       estimatedHausgeldSplit: applied.estimatedHausgeldSplit,
@@ -611,7 +642,7 @@ function PropertyEvaluationCalculator(
     setLoadingId(id)
     try {
       const evaluation = await CalculatorService.getPropertyEvaluation(id)
-      setState(evaluation.inputs)
+      setStateUntracked(evaluation.inputs)
       setSaveName(evaluation.name || "")
       window.scrollTo({ top: 0, behavior: "smooth" })
     } catch (err) {
