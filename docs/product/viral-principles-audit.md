@@ -383,4 +383,4 @@ Each step is one PR unless marked. "AC" = acceptance criteria. Follow
 5. **Rent vs. Buy public tool:** keep it as an SEO page although it's not one of the 5 MVP calculators?
 6. **Mortgage and bank-account guides:** OK to move them to the public layout (they are prerendered for SEO but redirect anonymous visitors to login)?
 7. **Signup "Residency Status" field:** drop it to shorten the path to payment?
-8. **Task #312 text** in `tasks.json` still describes Good/Better/Best (EUR 89/149/249). Should it be updated to the single pass as part of the #312 PR?
+8. ~~Task #312 text still describes Good/Better/Best~~ — resolved: updated to the single EUR 89 / 12-month pass.
