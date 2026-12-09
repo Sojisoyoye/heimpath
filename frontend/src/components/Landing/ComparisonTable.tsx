@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { Check, Handshake, User, X } from "lucide-react"
 import { Fragment } from "react"
+import { FEATURES } from "@/common/constants/features"
 import { JOURNEY_SUMMARY, LAW_COUNT } from "@/common/constants/marketing"
 import { Logo } from "@/components/Common/Logo"
 import { Button } from "@/components/ui/button"
@@ -24,7 +25,11 @@ const ROWS = [
     heimpath: "All 14 cost types",
   },
   {
-    feature: "State-by-state tax comparison",
+    // Side-by-side comparison is an advanced calculator; the MVP Hidden
+    // Costs calculator still covers every state's transfer tax rate.
+    feature: FEATURES.advancedCalculators
+      ? "State-by-state tax comparison"
+      : "Transfer tax for every state",
     diy: false,
     broker: false,
     heimpath: "All 16 German states",

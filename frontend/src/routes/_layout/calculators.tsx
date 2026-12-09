@@ -23,7 +23,8 @@ import {
   Zap,
 } from "lucide-react"
 import type { ElementType } from "react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { FEATURES } from "@/common/constants/features"
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
 import {
   AfaCalculator,
@@ -78,6 +79,8 @@ interface ICalculatorItem {
   icon: ElementType
   /** RDG/StBerG disclaimer flavour shown below this calculator's results. */
   disclaimerVariant: LegalDisclaimerVariant
+  /** Beyond the MVP set — shown only with `FEATURES.advancedCalculators`. */
+  advanced?: true
 }
 
 interface ICategory {
@@ -86,10 +89,10 @@ interface ICategory {
   items: ICalculatorItem[]
 }
 
-const CATEGORIES: ICategory[] = [
+const ALL_CATEGORIES: ICategory[] = [
   {
-    id: "buying-costs",
-    label: "Buying Costs",
+    id: "buying",
+    label: "Buying & Evaluating",
     items: [
       {
         tab: "costs",
@@ -99,27 +102,6 @@ const CATEGORIES: ICategory[] = [
         icon: Euro,
       },
       {
-        tab: "compare",
-        disclaimerVariant: "tax",
-        label: "State Comparison",
-        description:
-          "Compare Grunderwerbsteuer (Property Transfer Tax) rates across German states",
-        icon: ArrowUpDown,
-      },
-      {
-        tab: "cities",
-        disclaimerVariant: "financial",
-        label: "City Compare",
-        description: "Side-by-side investment comparison across cities",
-        icon: Building2,
-      },
-    ],
-  },
-  {
-    id: "investment",
-    label: "Investment Returns",
-    items: [
-      {
         tab: "property-evaluation",
         disclaimerVariant: "tax",
         label: "Property Evaluation",
@@ -128,19 +110,21 @@ const CATEGORIES: ICategory[] = [
         icon: ClipboardList,
       },
       {
-        tab: "ownership",
+        tab: "compare",
         disclaimerVariant: "tax",
-        label: "GmbH vs. Private",
-        description: "Tax comparison for corporate vs. personal ownership",
-        icon: Scale,
+        label: "State Comparison",
+        description:
+          "Compare Grunderwerbsteuer (Property Transfer Tax) rates across German states",
+        icon: ArrowUpDown,
+        advanced: true,
       },
       {
-        tab: "speculation-tax",
-        disclaimerVariant: "tax",
-        label: "Exit Tax",
-        description:
-          "Spekulationssteuer (Speculation Tax) on property sale within 10 years",
-        icon: TrendingDown,
+        tab: "cities",
+        disclaimerVariant: "financial",
+        label: "City Compare",
+        description: "Side-by-side investment comparison across cities",
+        icon: Building2,
+        advanced: true,
       },
       {
         tab: "afa",
@@ -148,12 +132,13 @@ const CATEGORIES: ICategory[] = [
         label: "Depreciation (AfA)",
         description: "Annual depreciation deductions on rental property",
         icon: TrendingDown,
+        advanced: true,
       },
     ],
   },
   {
     id: "financing",
-    label: "Financing",
+    label: "Financing & Renting",
     items: [
       {
         tab: "eligibility",
@@ -171,25 +156,43 @@ const CATEGORIES: ICategory[] = [
         icon: CalendarClock,
       },
       {
-        tab: "tax-guide",
-        disclaimerVariant: "tax",
-        label: "Cross-Border Tax",
-        description: "Double taxation treaty guidance for non-residents",
-        icon: Globe,
-      },
-    ],
-  },
-  {
-    id: "renting",
-    label: "Renting & Compliance",
-    items: [
-      {
         tab: "rent-analyser",
         disclaimerVariant: "combined",
         label: "Rent Analyser",
         description:
           "Market rent estimate (Mietspiegel) and Mietpreisbremse compliance check in one tool",
         icon: MapPin,
+      },
+    ],
+  },
+  {
+    id: "tax",
+    label: "Tax & Ownership",
+    items: [
+      {
+        tab: "ownership",
+        disclaimerVariant: "tax",
+        label: "GmbH vs. Private",
+        description: "Tax comparison for corporate vs. personal ownership",
+        icon: Scale,
+        advanced: true,
+      },
+      {
+        tab: "speculation-tax",
+        disclaimerVariant: "tax",
+        label: "Exit Tax",
+        description:
+          "Spekulationssteuer (Speculation Tax) on property sale within 10 years",
+        icon: TrendingDown,
+        advanced: true,
+      },
+      {
+        tab: "tax-guide",
+        disclaimerVariant: "tax",
+        label: "Cross-Border Tax",
+        description: "Double taxation treaty guidance for non-residents",
+        icon: Globe,
+        advanced: true,
       },
       {
         tab: "grundsteuer",
@@ -198,13 +201,21 @@ const CATEGORIES: ICategory[] = [
         description:
           "Annual Grundsteuer (Property Tax) estimate for any German property",
         icon: Home,
+        advanced: true,
       },
+    ],
+  },
+  {
+    id: "landlord",
+    label: "Landlord & Compliance",
+    items: [
       {
         tab: "tenant-trap",
         disclaimerVariant: "combined",
         label: "Tenant Risk",
         description: "Identify red flags in rental applications",
         icon: ShieldAlert,
+        advanced: true,
       },
       {
         tab: "geg-retrofit",
@@ -212,12 +223,24 @@ const CATEGORIES: ICategory[] = [
         label: "Energy Retrofit",
         description: "GEG compliance cost estimate and savings projection",
         icon: Zap,
+        advanced: true,
       },
     ],
   },
 ]
 
-/** Flat lookup: tab value → item metadata */
+/** Categories with flag-hidden calculators removed; empty ones are dropped. */
+const CATEGORIES: ICategory[] = ALL_CATEGORIES.map((category) => ({
+  ...category,
+  items: category.items.filter(
+    (item) => !item.advanced || FEATURES.advancedCalculators,
+  ),
+})).filter((category) => category.items.length > 0)
+
+/** Filter pills only help once there are more than a couple of sections. */
+const SHOW_CATEGORY_FILTER = CATEGORIES.length > 2
+
+/** Flat lookup of visible calculators: tab value → item metadata */
 const ITEM_MAP: Record<string, ICalculatorItem> = Object.fromEntries(
   CATEGORIES.flatMap((cat) => cat.items.map((item) => [item.tab, item])),
 )
@@ -228,11 +251,24 @@ const ITEM_MAP: Record<string, ICalculatorItem> = Object.fromEntries(
 
 interface ICalculatorGridProps {
   onSelect: (tab: string) => void
+  /** Card to focus on mount (keyboard users returning from a calculator). */
+  focusTab?: string
 }
 
 /** Grouped card grid — landing view when no calculator is selected */
-function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
+function CalculatorGrid({
+  onSelect,
+  focusTab,
+}: Readonly<ICalculatorGridProps>) {
   const [activeFilter, setActiveFilter] = useState<string | null>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!focusTab) return
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-calculator-tab="${focusTab}"]`)
+      ?.focus()
+  }, [focusTab])
 
   const visibleCategories =
     activeFilter == null
@@ -240,37 +276,41 @@ function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
       : CATEGORIES.filter((c) => c.id === activeFilter)
 
   return (
-    <div className="space-y-6">
+    <div ref={gridRef} className="space-y-6">
       {/* Category filter pills */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveFilter(null)}
-          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-            activeFilter == null
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-          }`}
-        >
-          All
-        </button>
-        {CATEGORIES.map((cat) => (
+      {SHOW_CATEGORY_FILTER && (
+        <div className="flex flex-wrap gap-2">
           <button
-            key={cat.id}
             type="button"
-            onClick={() =>
-              setActiveFilter(activeFilter === cat.id ? null : cat.id)
-            }
+            onClick={() => setActiveFilter(null)}
+            aria-pressed={activeFilter == null}
             className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              activeFilter === cat.id
+              activeFilter == null
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
             }`}
           >
-            {cat.label}
+            All
           </button>
-        ))}
-      </div>
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() =>
+                setActiveFilter(activeFilter === cat.id ? null : cat.id)
+              }
+              aria-pressed={activeFilter === cat.id}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                activeFilter === cat.id
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Calculator cards grouped by category */}
       <div className="space-y-8">
@@ -285,21 +325,38 @@ function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
                 return (
                   <Card
                     key={item.tab}
-                    className="cursor-pointer border transition-shadow hover:border-primary/40 hover:shadow-md"
-                    onClick={() => onSelect(item.tab)}
+                    className="relative border transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 hover:border-primary/40 hover:shadow-md"
                   >
                     <CardContent className="flex items-start gap-3 p-4">
                       <div className="mt-0.5 shrink-0 rounded-md bg-primary/10 p-2">
-                        <Icon className="h-4 w-4 text-primary" />
+                        <Icon
+                          aria-hidden="true"
+                          className="h-4 w-4 text-primary"
+                        />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
                           <p className="text-sm font-medium leading-snug">
-                            {item.label}
+                            {/* Stretched button: the whole card is clickable */}
+                            <button
+                              type="button"
+                              data-calculator-tab={item.tab}
+                              onClick={() => onSelect(item.tab)}
+                              aria-describedby={`calculator-desc-${item.tab}`}
+                              className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
+                            >
+                              {item.label}
+                            </button>
                           </p>
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <ChevronRight
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                          />
                         </div>
-                        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                        <p
+                          id={`calculator-desc-${item.tab}`}
+                          className="mt-0.5 text-xs leading-snug text-muted-foreground"
+                        >
                           {item.description}
                         </p>
                       </div>
@@ -319,6 +376,8 @@ interface IActiveCalculatorProps {
   tab: string
   purchasePrice?: number
   onBack: () => void
+  /** Move focus to the back button on mount (opened from the grid). */
+  autoFocusBack?: boolean
 }
 
 /** Renders the selected calculator with a back-to-grid breadcrumb */
@@ -326,8 +385,14 @@ function ActiveCalculator({
   tab,
   purchasePrice,
   onBack,
+  autoFocusBack = false,
 }: Readonly<IActiveCalculatorProps>) {
   const item = ITEM_MAP[tab]
+  const backRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (autoFocusBack) backRef.current?.focus()
+  }, [autoFocusBack])
 
   const calculator = (() => {
     switch (tab) {
@@ -379,12 +444,13 @@ function ActiveCalculator({
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button
+          ref={backRef}
           variant="ghost"
           size="sm"
           onClick={onBack}
           className="-ml-1 gap-1.5"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           All Calculators
         </Button>
         {item && (
@@ -414,8 +480,24 @@ function CalculatorsPage() {
 
   // Resolve legacy aliases so old deep-links still open the right calculator
   const resolvedTab = tab ? (TAB_ALIASES[tab] ?? tab) : undefined
+  const isKnownTab =
+    resolvedTab !== undefined && ITEM_MAP[resolvedTab] !== undefined
+  // Last calculator opened from the grid, for focus management
+  const [lastOpened, setLastOpened] = useState<string>()
+
+  // Drop a hidden or unknown ?tab= so reloads and shared links stay clean
+  useEffect(() => {
+    if (tab && !isKnownTab) {
+      navigate({
+        to: "/calculators",
+        search: (prev) => ({ ...prev, tab: undefined }),
+        replace: true,
+      })
+    }
+  }, [tab, isKnownTab, navigate])
 
   const handleSelect = (value: string) => {
+    setLastOpened(value)
     navigate({
       to: "/calculators",
       search: (prev) => ({ ...prev, tab: value }),
@@ -441,14 +523,15 @@ function CalculatorsPage() {
         </p>
       </div>
 
-      {resolvedTab !== undefined && ITEM_MAP[resolvedTab] !== undefined ? (
+      {isKnownTab ? (
         <ActiveCalculator
           tab={resolvedTab}
           purchasePrice={purchasePrice}
           onBack={handleBack}
+          autoFocusBack={lastOpened === resolvedTab}
         />
       ) : (
-        <CalculatorGrid onSelect={handleSelect} />
+        <CalculatorGrid onSelect={handleSelect} focusTab={lastOpened} />
       )}
     </div>
   )

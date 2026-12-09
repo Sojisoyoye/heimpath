@@ -21,6 +21,11 @@ export const FEATURES = {
     import.meta.env.VITE_FEATURE_CONTRACT_EXPLAINER_ENABLED,
   ),
   documents: isEnabled(import.meta.env.VITE_FEATURE_DOCUMENTS_ENABLED),
+  // Calculators beyond the MVP five (costs, evaluation, eligibility, mortgage,
+  // rent). Hidden tabs fall back to the /calculators hub.
+  advancedCalculators: isEnabled(
+    import.meta.env.VITE_FEATURE_ADVANCED_CALCULATORS_ENABLED,
+  ),
   // SEO content pages: visible by default, can be switched off (task #306).
   mortgageGuide: isEnabled(
     import.meta.env.VITE_FEATURE_MORTGAGE_GUIDE_ENABLED,

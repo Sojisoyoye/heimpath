@@ -47,8 +47,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        shardIndex: [1, 2]
-        shardTotal: [2]
+        include:
+          - { suite: all, shardIndex: 1, shardTotal: 2 }
+          - { suite: all, shardIndex: 2, shardTotal: 2 }
+          # Launch build: every hidden section off, as shipped by default
+          - { suite: launch-defaults, shardIndex: 1, shardTotal: 1 }
       fail-fast: false
     steps:
     - uses: actions/checkout@v6
@@ -81,9 +84,12 @@ jobs:
         echo "SENTRY_DSN=" >> .env
         echo "REDIS_PASSWORD=$(openssl rand -hex 16)" >> .env
         echo "DATABASE_USE_SSL=false" >> .env
-        # Enable hidden-at-launch sections so their e2e tests keep running
-        for f in RENTAL_JOURNEY DOCUMENTS CONTRACT_EXPLAINER PROFESSIONALS; do echo "FEATURE_${f}_ENABLED=true" >> .env; done
-        for f in RENTAL_JOURNEY PORTFOLIO PROFESSIONALS CONTRACT_EXPLAINER DOCUMENTS; do echo "VITE_FEATURE_${f}_ENABLED=true" >> .env; done
+        # Enable hidden-at-launch sections so their e2e tests keep running.
+        # The launch-defaults job keeps them off to cover the shipped build.
+        if [ "${{ matrix.suite }}" != "launch-defaults" ]; then
+          for f in RENTAL_JOURNEY DOCUMENTS CONTRACT_EXPLAINER PROFESSIONALS; do echo "FEATURE_${f}_ENABLED=true" >> .env; done
+          for f in RENTAL_JOURNEY PORTFOLIO PROFESSIONALS CONTRACT_EXPLAINER DOCUMENTS ADVANCED_CALCULATORS; do echo "VITE_FEATURE_${f}_ENABLED=true" >> .env; done
+        fi
     - uses: oven-sh/setup-bun@v2
     - uses: actions/setup-python@v6
       with:
@@ -103,13 +109,16 @@ jobs:
     - run: docker compose build backend frontend celery-worker playwright
     - run: docker compose down -v --remove-orphans
     - name: Run Playwright tests
-      run: docker compose run --rm playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+      env:
+        # Unique blob name per job so merge-multiple can't overwrite a shard
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.suite }}-${{ matrix.shardIndex }}.zip
+      run: docker compose run --rm -e PLAYWRIGHT_BLOB_OUTPUT_NAME playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} ${{ matrix.suite == 'launch-defaults' && 'tests/calculators.spec.ts' || '' }}
     - run: docker compose down -v --remove-orphans
     - name: Upload blob report to GitHub Actions Artifacts
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@v6
       with:
-        name: blob-report-${{ matrix.shardIndex }}
+        name: blob-report-${{ matrix.suite }}-${{ matrix.shardIndex }}
         path: frontend/blob-report
         include-hidden-files: true
         retention-days: 1
