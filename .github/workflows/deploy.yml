@@ -72,14 +72,29 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY
           script: |
             set -e
             cd /opt/heimpath
+
+            # Sync LLM_API_KEY from the GitHub secret into the server env file,
+            # so the key is managed in one place (no manual edits on the box).
+            # Skipped when the secret is unset; the legacy ANTHROPIC_API_KEY in
+            # the file keeps working as a fallback.
+            if [ -n "${LLM_API_KEY}" ]; then
+              ENV_FILE=.env.staging
+              TMP_ENV=$(mktemp)
+              grep -v '^LLM_API_KEY=' "${ENV_FILE}" > "${TMP_ENV}" || true
+              printf 'LLM_API_KEY=%s\n' "${LLM_API_KEY}" >> "${TMP_ENV}"
+              cat "${TMP_ENV}" > "${ENV_FILE}"
+              rm -f "${TMP_ENV}"
+              echo "LLM_API_KEY synced to ${ENV_FILE}"
+            fi
 
             PREVIOUS_TAG=$(cat .last-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
@@ -212,14 +227,29 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY
           script: |
             set -e
             cd /opt/heimpath
+
+            # Sync LLM_API_KEY from the GitHub secret into the server env file,
+            # so the key is managed in one place (no manual edits on the box).
+            # Skipped when the secret is unset; the legacy ANTHROPIC_API_KEY in
+            # the file keeps working as a fallback.
+            if [ -n "${LLM_API_KEY}" ]; then
+              ENV_FILE=.env
+              TMP_ENV=$(mktemp)
+              grep -v '^LLM_API_KEY=' "${ENV_FILE}" > "${TMP_ENV}" || true
+              printf 'LLM_API_KEY=%s\n' "${LLM_API_KEY}" >> "${TMP_ENV}"
+              cat "${TMP_ENV}" > "${ENV_FILE}"
+              rm -f "${TMP_ENV}"
+              echo "LLM_API_KEY synced to ${ENV_FILE}"
+            fi
 
             PREVIOUS_TAG=$(cat .last-prod-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
