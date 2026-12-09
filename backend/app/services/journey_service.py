@@ -5,7 +5,7 @@ guided property buying process.
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -13,11 +13,13 @@ from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
 from app.models.journey import (
+    FinancingType,
     Journey,
     JourneyPhase,
     JourneyStep,
     JourneyTask,
     JourneyType,
+    PropertyType,
     StepStatus,
     TaskCategory,
 )
@@ -939,9 +941,12 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
         ],
         estimated_costs={
             "grunderwerbsteuer": "3.5-6.5% (varies by state)",
-            "notary_fees": "1.5-2%",
+            # Notary and land registry together come to about 1.5-2%.
+            "notary_fees": "1-1.5%",
             "land_registry": "0.5%",
-            "agent_commission": "3-7% (if applicable)",
+            # §656c BGB: the buyer pays at most the seller's share; usually up to
+            # 3.57% incl. VAT.
+            "agent_commission": "up to 3.57% (if applicable)",
         },
     ),
     # PREPARATION PHASE
@@ -1512,6 +1517,234 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
     ),
 ]
 
+# v3 "journey lite": seven steps that follow the real purchase, at most three
+# tasks each. Only tasks that block the next step are required; a step counts
+# as done once its required tasks are checked. Guide content lives in the
+# frontend ("Learn more"), keyed by content_key.
+CURRENT_BUYING_JOURNEY_VERSION = 3
+V3_MAX_TASKS_PER_STEP = 3
+# task_key of the task completed automatically when an evaluation is saved.
+EVALUATION_TASK_KEY = "run_evaluation"
+
+BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
+    StepTemplate(
+        step_number=1,
+        phase=JourneyPhase.RESEARCH,
+        title="Know your total cost",
+        description=(
+            "Taxes and fees add about 6–12% to the price, and banks usually expect "
+            "you to pay them from your own savings."
+        ),
+        estimated_duration_days=1,
+        content_key="total_cost",
+        tasks=[
+            {
+                "title": "Calculate your total buying cost",
+                "is_required": True,
+            },
+            {
+                "title": "Set aside savings for the buying costs",
+                "is_required": False,
+            },
+        ],
+        related_laws=["GrEStG (Grunderwerbsteuergesetz)", "GNotKG"],
+        estimated_costs={
+            "grunderwerbsteuer": "3.5-6.5% (varies by state)",
+            "notary_fees": "1-1.5%",
+            "land_registry": "0.5%",
+            "agent_commission": "up to 3.57% (if applicable)",
+        },
+    ),
+    StepTemplate(
+        step_number=2,
+        phase=JourneyPhase.PREPARATION,
+        title="Get your financing ready",
+        description=(
+            "Agents and sellers often ask for a bank's written confirmation "
+            "before they accept your offer."
+        ),
+        estimated_duration_days=21,
+        content_key="financing_ready",
+        conditions={"financing_type": ["mortgage", "mixed"]},
+        tasks=[
+            {
+                "title": "Check how much you can borrow",
+                "is_required": False,
+            },
+            {
+                "title": "Gather payslips, bank statements and your SCHUFA report",
+                "is_required": False,
+            },
+            {
+                "title": "Get a written financing confirmation (Finanzierungsbestätigung)",
+                "is_required": True,
+            },
+        ],
+        related_laws=["BGB §488-505 (Darlehensvertrag)"],
+    ),
+    # Mutually exclusive with "Get your financing ready" — cash buyers only.
+    StepTemplate(
+        step_number=2,
+        phase=JourneyPhase.PREPARATION,
+        title="Get your funds ready",
+        description=(
+            "Anti-money-laundering rules require the notary to check where your "
+            "money comes from."
+        ),
+        estimated_duration_days=7,
+        content_key="funds_ready",
+        conditions={"financing_type": ["cash"]},
+        tasks=[
+            {
+                "title": "Get a proof-of-funds letter from your bank",
+                "is_required": True,
+            },
+            {
+                "title": "Plan the transfer to a German bank account",
+                "is_required": False,
+            },
+        ],
+        related_laws=["GwG §10-11 (Sorgfaltspflichten)"],
+    ),
+    StepTemplate(
+        step_number=3,
+        phase=JourneyPhase.BUYING,
+        title="Find and evaluate a flat",
+        description=(
+            "An evaluation shows the monthly cost, the cash you need and possible "
+            "red flags before you pay for surveys or lawyers."
+        ),
+        estimated_duration_days=30,
+        content_key="find_and_evaluate",
+        tasks=[
+            {
+                "title": "Shortlist flats on ImmoScout24 or Immowelt",
+                "is_required": False,
+            },
+            {
+                "title": "Evaluate your favourite flat",
+                "is_required": True,
+                "task_key": EVALUATION_TASK_KEY,
+            },
+            {
+                "title": "Check the rent you can charge (Mietspiegel)",
+                "is_required": False,
+                "conditions": {"property_use": ["rent_out"]},
+            },
+        ],
+    ),
+    StepTemplate(
+        step_number=4,
+        phase=JourneyPhase.BUYING,
+        title="Check the paperwork and make an offer",
+        description=(
+            "These documents show debts, rights of way and upcoming building "
+            "costs that the listing may leave out."
+        ),
+        estimated_duration_days=14,
+        content_key="paperwork_and_offer",
+        tasks=[
+            {
+                "title": "Read the Grundbuchauszug and the Energieausweis",
+                "is_required": True,
+            },
+            {
+                "title": "Read the Teilungserklärung and the last owners' meeting minutes",
+                "is_required": False,
+                "conditions": {"property_type": ["apartment"]},
+            },
+            {
+                "title": "Send a written offer (Kaufangebot)",
+                "is_required": True,
+            },
+        ],
+        related_laws=["GBO (Grundbuchordnung)", "GEG (Gebäudeenergiegesetz)"],
+    ),
+    StepTemplate(
+        step_number=5,
+        phase=JourneyPhase.BUYING,
+        title="Review the contract and sign at the notary",
+        description=(
+            "The notary often sends the draft about two weeks ahead; ask for "
+            "enough time to review it."
+        ),
+        estimated_duration_days=21,
+        content_key="notary_contract",
+        tasks=[
+            {
+                "title": "Read the draft Kaufvertrag and send your questions to the notary",
+                "is_required": False,
+            },
+            {
+                "title": "Get the binding loan offer before you sign",
+                "is_required": True,
+                "conditions": {"financing_type": ["mortgage", "mixed"]},
+            },
+            {
+                "title": "Sign the Kaufvertrag at the notary",
+                "is_required": True,
+            },
+        ],
+        related_laws=[
+            "BeurkG §17 (Beurkundungsgesetz)",
+            "BGB §311b (Formvorschriften)",
+        ],
+    ),
+    StepTemplate(
+        step_number=6,
+        phase=JourneyPhase.CLOSING,
+        title="Pay the tax and the purchase price",
+        description=(
+            "Pay the purchase price only after the notary's payment request "
+            "(Fälligkeitsmitteilung); paying earlier puts your money at risk."
+        ),
+        estimated_duration_days=30,
+        content_key="payment_transfer",
+        tasks=[
+            {
+                "title": "Pay the Grunderwerbsteuer when the tax office's bill arrives",
+                "is_required": True,
+            },
+            {
+                "title": "Pay the purchase price after the notary's payment request",
+                "is_required": True,
+            },
+        ],
+        related_laws=["BGB §925 (Auflassung)", "GrEStG (Grunderwerbsteuergesetz)"],
+    ),
+    StepTemplate(
+        step_number=7,
+        phase=JourneyPhase.OWNERSHIP,
+        title="Get the keys and register",
+        description=(
+            "You own the flat once the Grundbuch shows your name; from the "
+            "handover, insurance and running costs are yours."
+        ),
+        estimated_duration_days=30,
+        content_key="keys_registration",
+        tasks=[
+            {
+                "title": "Collect the keys and sign the handover protocol (Übergabeprotokoll)",
+                "is_required": True,
+            },
+            {
+                "title": "Check that the Grundbuch shows you as the owner",
+                "is_required": True,
+            },
+            {
+                "title": "Arrange insurance and set up Grundsteuer payments",
+                "is_required": False,
+            },
+        ],
+        related_laws=["GBO §13 (Eintragungsgrundsatz)", "GrStG (Grundsteuergesetz)"],
+    ),
+]
+
+# Defaults for questions the v3 quick start no longer asks.
+V3_DEFAULT_PROPERTY_TYPE = PropertyType.APARTMENT
+V3_DEFAULT_FINANCING_TYPE = FinancingType.MORTGAGE
+
+
 # Step templates for the tenant rental journey (apartment search → move-in).
 RENTAL_STEP_TEMPLATES: list[StepTemplate] = [
     # RENTAL_SEARCH phase
@@ -1920,7 +2153,7 @@ def _personalize_buying_costs(
     Returns a (tasks, estimated_costs) tuple ready to be stored on the step.
     """
     budget = answers.budget_euros
-    state_entry = STATE_RATES.get(answers.property_location)
+    state_entry = STATE_RATES.get(answers.property_location or "")
     fallback_costs = template.estimated_costs or {}
 
     notary_pct = COST_DEFAULTS.notary_fee_percent
@@ -2029,11 +2262,78 @@ def _should_include_step(template: StepTemplate, answers: QuestionnaireAnswers) 
     return _matches_conditions(template.conditions, answers)
 
 
+_BUYING_TEMPLATES_BY_VERSION: dict[int, list[StepTemplate]] = {
+    1: STEP_TEMPLATES,
+    2: BUYING_STEP_TEMPLATES_V2,
+    3: BUYING_STEP_TEMPLATES_V3,
+}
+
+# The v2 buying-costs template drives the cost estimate shown in v3 step 1.
+_V2_BUYING_COSTS_TEMPLATE = next(
+    t for t in BUYING_STEP_TEMPLATES_V2 if t.content_key == "buying_costs"
+)
+
+
+def _with_v3_defaults(answers: QuestionnaireAnswers) -> QuestionnaireAnswers:
+    """Fill the questions the v3 quick start no longer asks with defaults."""
+    return answers.model_copy(
+        update={
+            "property_type": answers.property_type or V3_DEFAULT_PROPERTY_TYPE,
+            "financing_type": answers.financing_type or V3_DEFAULT_FINANCING_TYPE,
+        }
+    )
+
+
+def _v3_wording(text: str | None, answers: QuestionnaireAnswers) -> str | None:
+    """Say "flat" for apartments and "property" for every other type."""
+    if text is None or answers.property_type == PropertyType.APARTMENT:
+        return text
+    return text.replace("flats", "properties").replace("flat", "property")
+
+
+def _personalize_total_cost(
+    template: StepTemplate, answers: QuestionnaireAnswers
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Personalize the v3 "Know your total cost" step with budget and state.
+
+    Reuses the v2 cost arithmetic with the v3 fallback labels. A budget of 0
+    counts as no budget.
+    """
+    budget = answers.budget_euros or None
+    answers = answers.model_copy(update={"budget_euros": budget})
+    cost_template = replace(
+        _V2_BUYING_COSTS_TEMPLATE, estimated_costs=template.estimated_costs
+    )
+    _, estimated_costs = _personalize_buying_costs(cost_template, answers)
+    tasks = [dict(task) for task in template.tasks]
+    state_entry = STATE_RATES.get(answers.property_location or "")
+    total = estimated_costs.get("total_estimated")
+    if state_entry and total and budget is not None:
+        tasks[0]["description"] = (
+            f"About {total} on top of {_format_eur(budget)} in {state_entry[0]}, "
+            "incl. agent commission if any."
+        )
+    elif state_entry:
+        tasks[0]["description"] = (
+            f"Grunderwerbsteuer in {state_entry[0]} is {state_entry[1]}%."
+        )
+    return tasks, estimated_costs
+
+
+def _resolve_buying_version(journey_version: int | None) -> int:
+    """Return the template version for a new buying journey."""
+    version = journey_version or CURRENT_BUYING_JOURNEY_VERSION
+    if version not in _BUYING_TEMPLATES_BY_VERSION:
+        raise ValueError(f"Unknown buying journey version {version}")
+    return version
+
+
 def generate_journey(
     session: Session,
     user_id: uuid.UUID,
     title: str,
     answers: QuestionnaireAnswers,
+    journey_version: int | None = None,
 ) -> Journey:
     """Generate a personalized journey based on questionnaire answers.
 
@@ -2042,11 +2342,20 @@ def generate_journey(
         user_id: User's UUID.
         title: Journey title.
         answers: Questionnaire answers for personalization.
+        journey_version: Buying template version. Defaults to the current
+            version (v3); older versions exist so legacy behaviour stays testable.
+            Ignored for rental journeys.
 
     Returns:
         Created Journey with generated steps.
     """
     is_rental = answers.journey_type == JourneyType.RENTAL
+    buying_version = _resolve_buying_version(journey_version)
+    is_v3 = not is_rental and buying_version >= 3
+    if is_v3:
+        answers = _with_v3_defaults(answers)
+    # Residency is no longer asked; the column stays non-null.
+    has_german_residency = bool(answers.has_german_residency)
 
     if is_rental:
         journey = Journey(
@@ -2055,7 +2364,7 @@ def generate_journey(
             title=title or "My Rental Journey",
             property_location=answers.property_location,
             is_first_time_buyer=answers.is_first_time_buyer,
-            has_german_residency=answers.has_german_residency,
+            has_german_residency=has_german_residency,
             budget_euros=answers.budget_euros,
             target_purchase_date=answers.target_purchase_date,
             current_phase=JourneyPhase.RENTAL_SEARCH,
@@ -2073,12 +2382,12 @@ def generate_journey(
             property_location=answers.property_location,
             financing_type=answers.financing_type,
             is_first_time_buyer=answers.is_first_time_buyer,
-            has_german_residency=answers.has_german_residency,
+            has_german_residency=has_german_residency,
             budget_euros=answers.budget_euros,
             target_purchase_date=answers.target_purchase_date,
             property_use=answers.property_use,
             started_at=datetime.now(timezone.utc),
-            journey_version=2,
+            journey_version=buying_version,
             property_goals={
                 "preferred_property_type": answers.property_type.value
                 if answers.property_type
@@ -2086,22 +2395,19 @@ def generate_journey(
                 "budget_min_euros": answers.budget_min_euros,
                 "budget_max_euros": answers.budget_euros,
                 "property_use": answers.property_use,
+                "preferred_area": answers.preferred_area,
             },
         )
     session.add(journey)
     session.flush()  # Get journey ID
 
-    # Select template list based on journey type and version.
-    # Rental journeys always use RENTAL_STEP_TEMPLATES.
-    # New buying journeys (v2) use the consolidated BUYING_STEP_TEMPLATES_V2.
-    # Existing buying journeys (v1, journey_version=1) keep the legacy STEP_TEMPLATES
-    # so that their existing steps are never altered.
+    # Rental journeys always use RENTAL_STEP_TEMPLATES. New buying journeys use
+    # the current version (v3). Steps are generated once, so journeys created on
+    # v1 or v2 keep their existing steps.
     if is_rental:
         templates = RENTAL_STEP_TEMPLATES
-    elif journey.journey_version == 2:
-        templates = BUYING_STEP_TEMPLATES_V2
     else:
-        templates = STEP_TEMPLATES
+        templates = _BUYING_TEMPLATES_BY_VERSION[buying_version]
 
     # Generate steps based on conditions
     step_number_map: dict[int, int] = {}  # Original -> New step number
@@ -2136,13 +2442,23 @@ def generate_journey(
             tasks_data, step_estimated_costs = _personalize_buying_costs(
                 template, answers
             )
+        elif is_v3 and template.content_key == "total_cost":
+            tasks_data, step_estimated_costs = _personalize_total_cost(
+                template, answers
+            )
+
+        step_title = template.title
+        step_description: str | None = template.description
+        if is_v3:
+            step_title = _v3_wording(step_title, answers) or step_title
+            step_description = _v3_wording(step_description, answers)
 
         step = JourneyStep(
             journey_id=journey.id,
             step_number=current_step,
             phase=template.phase,
-            title=template.title,
-            description=template.description,
+            title=step_title,
+            description=step_description,
             estimated_duration_days=template.estimated_duration_days,
             content_key=template.content_key,
             prerequisites=prerequisites,
@@ -2170,15 +2486,20 @@ def generate_journey(
             else:
                 resolved_category = TaskCategory.ACTION
 
+            task_title = task_data["title"]
+            if is_v3:
+                task_title = _v3_wording(task_title, answers) or task_title
+
             task = JourneyTask(
                 step_id=step.id,
                 order=task_order,
-                title=task_data["title"],
+                title=task_title,
                 is_required=task_data.get("is_required", True),
                 description=task_data.get("description"),
                 resource_url=task_data.get("resource_url"),
                 resource_type=task_data.get("resource_type"),
                 task_category=resolved_category,
+                task_key=task_data.get("task_key"),
             )
             session.add(task)
             task_order += 1
@@ -2405,21 +2726,22 @@ def _sync_step_status_from_tasks(
     # Only action tasks count toward step completion — resource and warning
     # tasks are informational and do not gate step progression.
     action_tasks = [t for t in all_tasks if t.task_category == TaskCategory.ACTION]
-
-    # Build completion map using the in-memory state for the updated task.
-    completed_count = 0
-    for t in action_tasks:
-        is_done = (
-            updated_task.is_completed if t.id == updated_task.id else t.is_completed
-        )
-        if is_done:
-            completed_count += 1
-
-    total_tasks = len(action_tasks)
-    if total_tasks == 0:
+    if not action_tasks:
         return
-    all_complete = completed_count == total_tasks
-    any_complete = completed_count > 0
+
+    def _is_done(t: JourneyTask) -> bool:
+        # Use the in-memory state for the task that was just updated.
+        return updated_task.is_completed if t.id == updated_task.id else t.is_completed
+
+    # v3 steps are done once their required tasks are checked; optional tasks
+    # never block. Earlier versions need every action task.
+    gating_tasks = action_tasks
+    if _completes_on_required_tasks(journey):
+        required_tasks = [t for t in action_tasks if t.is_required]
+        gating_tasks = required_tasks or action_tasks
+
+    all_complete = all(_is_done(t) for t in gating_tasks)
+    any_complete = any(_is_done(t) for t in action_tasks)
     now = datetime.now(timezone.utc)
 
     if all_complete and step.status != StepStatus.COMPLETED:
@@ -2464,6 +2786,21 @@ def _sync_step_status_from_tasks(
         step.status = StepStatus.IN_PROGRESS
         step.started_at = now
         session.add(step)
+
+
+def _completes_on_required_tasks(journey: Journey | None) -> bool:
+    """True for journeys whose steps complete once required tasks are done (v3+)."""
+    return journey is not None and (journey.journey_version or 1) >= 3
+
+
+def sync_step_after_task_change(
+    session: Session, step: JourneyStep, task: JourneyTask
+) -> None:
+    """Update the step and journey status after a task changed elsewhere.
+
+    Used when another feature completes a task (e.g. saving an evaluation).
+    """
+    _sync_step_status_from_tasks(session, step, task, step.journey)
 
 
 def _get_next_incomplete_step(

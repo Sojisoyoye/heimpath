@@ -100,6 +100,7 @@ def _build_journey_response(journey: Journey) -> JourneyResponse:
     return JourneyResponse(
         id=journey.id,
         journey_type=journey.journey_type,
+        journey_version=journey.journey_version,
         title=journey.title,
         current_phase=journey.current_phase,
         current_step_number=journey.current_step_number,
@@ -208,6 +209,8 @@ async def get_journey(
 
     return JourneyDetailResponse(
         id=journey.id,
+        journey_type=journey.journey_type,
+        journey_version=journey.journey_version,
         title=journey.title,
         current_phase=journey.current_phase,
         current_step_number=journey.current_step_number,

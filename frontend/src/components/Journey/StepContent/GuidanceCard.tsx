@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useShowGuideActions } from "./GuideActionsContext"
 
 interface IGuidanceItem {
   icon: LucideIcon
@@ -37,6 +38,7 @@ interface IProps {
 
 function GuidanceCard(props: Readonly<IProps>) {
   const { title, description, items, tip, ctaLabel, ctaHref, ctaSearch } = props
+  const showActions = useShowGuideActions()
 
   return (
     <Card>
@@ -60,7 +62,7 @@ function GuidanceCard(props: Readonly<IProps>) {
             <p className="text-xs text-amber-800 dark:text-amber-200">{tip}</p>
           </div>
         )}
-        {ctaLabel && ctaHref && isPathEnabled(ctaHref) && (
+        {showActions && ctaLabel && ctaHref && isPathEnabled(ctaHref) && (
           <Link
             to={ctaHref}
             search={ctaSearch}

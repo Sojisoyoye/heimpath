@@ -1200,6 +1200,7 @@ export type JourneyCreate = {
 export type JourneyDetailResponse = {
     id: string;
     journey_type?: JourneyType;
+    journey_version?: number;
     title: string;
     current_phase: JourneyPhase;
     current_step_number: number;
@@ -1280,6 +1281,7 @@ export type JourneyProgressResponse = {
 export type JourneyResponse = {
     id: string;
     journey_type?: JourneyType;
+    journey_version?: number;
     title: string;
     current_phase: JourneyPhase;
     current_step_number: number;
@@ -2369,14 +2371,20 @@ export type PropertyViewingUpdate = {
 
 /**
  * Answers from the onboarding questionnaire.
+ *
+ * The v3 quick start asks property use, location (state code and optional
+ * city) and budget, plus optional property type and financing chips. Every
+ * other field is optional; the service defaults to apartment and mortgage.
+ * Residency is no longer asked, so ``has_german_residency`` accepts null.
  */
 export type QuestionnaireAnswers = {
     journey_type?: JourneyType;
     property_type?: (PropertyType | null);
-    property_location: string;
+    property_location?: (string | null);
+    preferred_area?: (string | null);
     financing_type?: (FinancingType | null);
     is_first_time_buyer?: boolean;
-    has_german_residency?: boolean;
+    has_german_residency?: (boolean | null);
     budget_euros?: (number | null);
     budget_min_euros?: (number | null);
     target_purchase_date?: (string | null);

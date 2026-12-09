@@ -7,6 +7,7 @@ import { Clock, HelpCircle, UserCheck } from "lucide-react"
 
 import type { JourneyStep } from "@/models/journey"
 import { GuidanceCard } from "./GuidanceCard"
+import { useShowGuideActions } from "./GuideActionsContext"
 import { StepDocumentReview } from "./StepDocumentReview"
 
 interface IProps {
@@ -19,18 +20,19 @@ interface IProps {
 
 function NotaryAndContract(props: Readonly<IProps>) {
   const { step } = props
+  const showActions = useShowGuideActions()
 
   return (
     <div className="space-y-4">
       <GuidanceCard
         title="Reviewing the Kaufvertragsentwurf"
-        description="You are legally entitled to review the draft purchase contract for at least 14 days before signing."
+        description="Take time to review the draft purchase contract (Kaufvertragsentwurf) before signing."
         items={[
           {
             icon: Clock,
-            label: "14-Day Review Period",
+            label: "Two Weeks to Review",
             detail:
-              "Request the Kaufvertragsentwurf from the notary as early as possible. The 14-day minimum is a legal right in Germany — no seller can pressure you to waive it.",
+              "When a company (e.g. a developer) sells to a private buyer, the notary usually sends the draft at least two weeks before signing (§17 BeurkG). For private sales, ask the notary for the same time.",
           },
           {
             icon: HelpCircle,
@@ -45,12 +47,16 @@ function NotaryAndContract(props: Readonly<IProps>) {
               "The Notar is a neutral party — their fee is fixed by law and they are not your advocate. You can ask them to explain clauses, but engage your own lawyer for advice on negotiating terms.",
           },
         ]}
-        tip="Upload the Kaufvertragsentwurf below to get a translated summary and flag any unusual clauses for review."
+        tip={
+          showActions
+            ? "Upload the Kaufvertragsentwurf below to get a translated summary and flag any unusual clauses for review."
+            : undefined
+        }
         ctaLabel="Find a Real Estate Lawyer"
         ctaHref="/professionals"
         ctaSearch={{ type: "lawyer" }}
       />
-      <StepDocumentReview stepId={step.id} />
+      {showActions && <StepDocumentReview stepId={step.id} />}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.journey import (
     FinancingType,
@@ -103,20 +103,80 @@ class PropertyGoalsUpdate(BaseModel):
 
 # Questionnaire schemas
 
+# Budgets are stored in a 32-bit integer column.
+MAX_BUDGET_EUROS = 1_000_000_000
+
+# German state codes accepted as property_location (kept in sync with
+# calculator_service.STATE_RATES by tests).
+GERMAN_STATE_CODES = frozenset(
+    {
+        "BW",
+        "BY",
+        "BE",
+        "BB",
+        "HB",
+        "HH",
+        "HE",
+        "MV",
+        "NI",
+        "NW",
+        "RP",
+        "SL",
+        "SN",
+        "ST",
+        "SH",
+        "TH",
+    }
+)
+
 
 class QuestionnaireAnswers(BaseModel):
-    """Answers from the onboarding questionnaire."""
+    """Answers from the onboarding questionnaire.
+
+    The v3 quick start asks property use, location (state code and optional
+    city) and budget, plus optional property type and financing chips. Every
+    other field is optional; the service defaults to apartment and mortgage.
+    Residency is no longer asked, so ``has_german_residency`` accepts null.
+    """
 
     journey_type: JourneyType = JourneyType.BUYING
     property_type: PropertyType | None = None
-    property_location: str = Field(..., max_length=255)
+    property_location: str | None = Field(default=None, max_length=255)
+    preferred_area: str | None = Field(default=None, max_length=100)
     financing_type: FinancingType | None = None
     is_first_time_buyer: bool = True
-    has_german_residency: bool = False
-    budget_euros: int | None = Field(default=None, ge=0)  # max budget
-    budget_min_euros: int | None = Field(default=None, ge=0)  # min budget
+    has_german_residency: bool | None = None
+    budget_euros: int | None = Field(default=None, ge=0, le=MAX_BUDGET_EUROS)
+    budget_min_euros: int | None = Field(default=None, ge=0, le=MAX_BUDGET_EUROS)
     target_purchase_date: datetime | None = None
     property_use: Literal["live_in", "rent_out"] | None = None
+
+    @field_validator("property_location")
+    @classmethod
+    def _check_state_code(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        code = value.strip().upper()
+        if code not in GERMAN_STATE_CODES:
+            raise ValueError("property_location must be a German state code, e.g. BE")
+        return code
+
+    @field_validator("preferred_area")
+    @classmethod
+    def _strip_area(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
+
+    @model_validator(mode="after")
+    def _check_budget_range(self) -> "QuestionnaireAnswers":
+        if (
+            self.budget_min_euros is not None
+            and self.budget_euros is not None
+            and self.budget_min_euros > self.budget_euros
+        ):
+            raise ValueError("budget_min_euros cannot exceed budget_euros")
+        return self
 
 
 # Task schemas
@@ -239,6 +299,7 @@ class JourneyResponse(BaseModel):
 
     id: uuid.UUID
     journey_type: JourneyType = JourneyType.BUYING
+    journey_version: int = 1
     title: str
     current_phase: JourneyPhase
     current_step_number: int

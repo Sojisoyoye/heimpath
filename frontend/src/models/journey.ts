@@ -71,6 +71,8 @@ export interface JourneyStep {
 export interface JourneyPublic {
   id: string
   journey_type?: JourneyType
+  /** Template version: 1 legacy, 2 phased, 3 seven-step quick plan. */
+  journey_version?: number
   title: string
   current_phase: JourneyPhase
   current_step_number: number
@@ -109,10 +111,12 @@ export interface JourneyWizardData {
 export interface QuestionnaireAnswers {
   journey_type?: JourneyType
   property_type?: PropertyType
-  property_location: string
+  property_location?: string | null
+  /** City or neighbourhood within the state. */
+  preferred_area?: string | null
   financing_type?: FinancingType
-  is_first_time_buyer: boolean
-  has_german_residency: boolean
+  is_first_time_buyer?: boolean
+  has_german_residency?: boolean | null
   budget_euros?: number
   budget_min_euros?: number
   target_purchase_date?: string
@@ -205,4 +209,14 @@ export interface PropertyGoalsUpdate {
   property_use?: "live_in" | "rent_out"
   preferred_area?: string
   is_completed?: boolean
+}
+
+/** First journey version with the seven-step quick plan. */
+export const QUICK_PLAN_JOURNEY_VERSION = 3
+
+/** True for journeys that use the seven-step quick plan (v3+). */
+export function isQuickPlanJourney(
+  journey: Pick<JourneyPublic, "journey_version">,
+): boolean {
+  return (journey.journey_version ?? 1) >= QUICK_PLAN_JOURNEY_VERSION
 }

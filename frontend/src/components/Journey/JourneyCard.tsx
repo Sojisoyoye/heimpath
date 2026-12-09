@@ -23,7 +23,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import type { JourneyProgress, JourneyPublic } from "@/models/journey"
+import {
+  isQuickPlanJourney,
+  type JourneyProgress,
+  type JourneyPublic,
+} from "@/models/journey"
 import { ProgressBar } from "./ProgressBar"
 
 interface IProps {
@@ -47,7 +51,8 @@ function JourneyCard(props: IProps) {
 
   const stateName =
     GERMAN_STATES.find((s) => s.code === journey.property_location)?.name ||
-    journey.property_location
+    journey.property_location ||
+    "Location not set"
   const propertyLabel =
     PROPERTY_TYPES.find((p) => p.value === journey.property_type)?.label ||
     journey.property_type
@@ -94,14 +99,16 @@ function JourneyCard(props: IProps) {
                 <Trash2 className="h-4 w-4" />
               </Button>
             )}
-            <Badge
-              variant="secondary"
-              className={cn("shrink-0", PHASE_COLORS[journey.current_phase])}
-            >
-              {JOURNEY_PHASES.find((p) => p.key === journey.current_phase)
-                ?.label ?? journey.current_phase}{" "}
-              Phase
-            </Badge>
+            {!isQuickPlanJourney(journey) && (
+              <Badge
+                variant="secondary"
+                className={cn("shrink-0", PHASE_COLORS[journey.current_phase])}
+              >
+                {JOURNEY_PHASES.find((p) => p.key === journey.current_phase)
+                  ?.label ?? journey.current_phase}{" "}
+                Phase
+              </Badge>
+            )}
           </div>
         </div>
       </CardHeader>

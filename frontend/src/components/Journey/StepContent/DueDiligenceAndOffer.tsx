@@ -7,6 +7,7 @@ import { FileSearch, Scale, ShieldCheck } from "lucide-react"
 
 import type { JourneyStep } from "@/models/journey"
 import { GuidanceCard } from "./GuidanceCard"
+import { useShowGuideActions } from "./GuideActionsContext"
 import { StepDocumentReview } from "./StepDocumentReview"
 
 interface IProps {
@@ -19,6 +20,7 @@ interface IProps {
 
 function DueDiligenceAndOffer(props: Readonly<IProps>) {
   const { step } = props
+  const showActions = useShowGuideActions()
 
   return (
     <div className="space-y-4">
@@ -45,9 +47,13 @@ function DueDiligenceAndOffer(props: Readonly<IProps>) {
               "Ask the seller for all Baugenehmigungen. Unpermitted alterations (Schwarzbauten) transfer liability to the buyer. Request a Baulastenauskunft from the local building authority.",
           },
         ]}
-        tip="Upload the Grundbuch extract, Exposé, and any floor plans below to get an AI-assisted translation and risk summary."
+        tip={
+          showActions
+            ? "Upload the Grundbuch extract, Exposé, and any floor plans below to get an AI-assisted translation and risk summary."
+            : undefined
+        }
       />
-      <StepDocumentReview stepId={step.id} />
+      {showActions && <StepDocumentReview stepId={step.id} />}
     </div>
   )
 }

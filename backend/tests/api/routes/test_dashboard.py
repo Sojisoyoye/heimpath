@@ -32,7 +32,7 @@ def create_journey(client: TestClient, headers: dict[str, str]) -> dict:
         "title": "Test Property Journey",
         "questionnaire": {
             "property_type": "apartment",
-            "property_location": "Berlin",
+            "property_location": "BE",
             "financing_type": "mortgage",
             "is_first_time_buyer": True,
             "has_german_residency": True,

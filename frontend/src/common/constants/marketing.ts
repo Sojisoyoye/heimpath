@@ -60,4 +60,12 @@ export const INVESTOR_ONLY_PHASE_LABELS = MARKETING_JOURNEY_PHASES.filter(
 export const LAWS_LABEL = `${LAW_COUNT} German real estate laws`
 export const GLOSSARY_LABEL = `${GLOSSARY_TERM_MINIMUM}+ German property terms`
 export const ARTICLES_LABEL = `${ARTICLE_MINIMUM}+ in-depth guides`
-export const JOURNEY_SUMMARY = `${JOURNEY_PHASE_RANGE.min}–${JOURNEY_PHASE_RANGE.max} phases, ${JOURNEY_STEP_RANGE.min}–${JOURNEY_STEP_RANGE.max} steps`
+/** "7" when min and max match, otherwise "5–7". */
+function formatRange(range: { min: number; max: number }): string {
+  return range.min === range.max
+    ? String(range.min)
+    : `${range.min}–${range.max}`
+}
+
+/** Buying plans now show steps only, e.g. "7 steps". */
+export const JOURNEY_SUMMARY = `${formatRange(JOURNEY_STEP_RANGE)} steps`
