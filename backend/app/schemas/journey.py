@@ -103,6 +103,9 @@ class PropertyGoalsUpdate(BaseModel):
 
 # Questionnaire schemas
 
+# Budgets are stored in a 32-bit integer column.
+MAX_BUDGET_EUROS = 1_000_000_000
+
 
 class QuestionnaireAnswers(BaseModel):
     """Answers from the onboarding questionnaire.
@@ -120,8 +123,8 @@ class QuestionnaireAnswers(BaseModel):
     financing_type: FinancingType | None = None
     is_first_time_buyer: bool = True
     has_german_residency: bool | None = None
-    budget_euros: int | None = Field(default=None, ge=0)  # max budget
-    budget_min_euros: int | None = Field(default=None, ge=0)  # min budget
+    budget_euros: int | None = Field(default=None, ge=0, le=MAX_BUDGET_EUROS)
+    budget_min_euros: int | None = Field(default=None, ge=0, le=MAX_BUDGET_EUROS)
     target_purchase_date: datetime | None = None
     property_use: Literal["live_in", "rent_out"] | None = None
 

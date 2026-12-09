@@ -2147,7 +2147,7 @@ def _personalize_buying_costs(
     Returns a (tasks, estimated_costs) tuple ready to be stored on the step.
     """
     budget = answers.budget_euros
-    state_entry = STATE_RATES.get(answers.property_location)
+    state_entry = STATE_RATES.get(answers.property_location or "")
     fallback_costs = template.estimated_costs or {}
 
     notary_pct = COST_DEFAULTS.notary_fee_percent

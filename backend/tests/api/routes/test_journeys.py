@@ -465,6 +465,20 @@ def test_create_journey_rejects_negative_budget(
     assert r.status_code == 422
 
 
+def test_create_journey_rejects_budget_above_column_limit(
+    client: TestClient, db: Session
+) -> None:
+    headers, _ = get_auth_headers(client, db)
+
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={"questionnaire": {"budget_euros": 3_000_000_000}},
+    )
+
+    assert r.status_code == 422
+
+
 def test_v3_required_tasks_complete_step_and_advance_next_step(
     client: TestClient, db: Session
 ) -> None:

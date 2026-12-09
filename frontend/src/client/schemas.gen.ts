@@ -9400,6 +9400,7 @@ export const QuestionnaireAnswersSchema = {
             anyOf: [
                 {
                     type: 'integer',
+                    maximum: 1000000000,
                     minimum: 0
                 },
                 {
@@ -9412,6 +9413,7 @@ export const QuestionnaireAnswersSchema = {
             anyOf: [
                 {
                     type: 'integer',
+                    maximum: 1000000000,
                     minimum: 0
                 },
                 {
