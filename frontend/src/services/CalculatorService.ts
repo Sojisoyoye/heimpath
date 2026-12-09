@@ -195,7 +195,7 @@ class CalculatorServiceClass {
   async getROIByShareId(shareId: string): Promise<ROICalculation> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
-      url: `${PATHS.CALCULATORS.ROI}/share/${shareId}`,
+      url: `${PATHS.CALCULATORS.ROI}/share/${encodeURIComponent(shareId)}`,
     })
     return transformKeys<ROICalculation>(response)
   }

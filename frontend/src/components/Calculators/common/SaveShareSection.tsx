@@ -41,6 +41,7 @@ function SaveShareSection(props: Readonly<IProps>) {
     <>
       <div className="space-y-2">
         <Input
+          aria-label="Calculation name"
           placeholder="Name this calculation (optional)"
           value={saveName}
           onChange={(e) => onSaveNameChange(e.target.value)}
@@ -57,7 +58,12 @@ function SaveShareSection(props: Readonly<IProps>) {
             Share Link
           </p>
           <div className="flex gap-2">
-            <Input value={shareUrl} readOnly className="text-xs" />
+            <Input
+              value={shareUrl}
+              readOnly
+              aria-label="Share link"
+              className="text-xs"
+            />
             <Button variant="outline" size="sm" onClick={onCopyShareUrl}>
               Copy
             </Button>

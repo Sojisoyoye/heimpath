@@ -18,6 +18,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SharedRouteImport } from './routes/shared'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
@@ -56,6 +57,9 @@ import { Route as PublicGlossarySlugRouteImport } from './routes/_public/glossar
 import { Route as PublicLawsIndexRouteImport } from './routes/_public/laws/index'
 import { Route as PublicLawsLawIdRouteImport } from './routes/_public/laws/$lawId'
 import { Route as SharedEvaluationShareIdRouteImport } from './routes/shared/evaluation.$shareId'
+import { Route as SharedFinancingShareIdRouteImport } from './routes/shared/financing.$shareId'
+import { Route as SharedHiddenCostsShareIdRouteImport } from './routes/shared/hidden-costs.$shareId'
+import { Route as SharedOwnershipShareIdRouteImport } from './routes/shared/ownership.$shareId'
 import { Route as LayoutJourneysJourneyIdIndexRouteImport } from './routes/_layout/journeys/$journeyId.index'
 import { Route as LayoutJourneysJourneyIdPropertyEvaluationRouteImport } from './routes/_layout/journeys/$journeyId.property-evaluation'
 
@@ -100,6 +104,11 @@ const RecoverPasswordRoute = RecoverPasswordRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedRoute = SharedRouteImport.update({
+  id: '/shared',
+  path: '/shared',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -294,9 +303,25 @@ const PublicLawsLawIdRoute = PublicLawsLawIdRouteImport.update({
   getParentRoute: () => PublicRoute,
 } as any)
 const SharedEvaluationShareIdRoute = SharedEvaluationShareIdRouteImport.update({
-  id: '/shared/evaluation/$shareId',
-  path: '/shared/evaluation/$shareId',
-  getParentRoute: () => rootRouteImport,
+  id: '/evaluation/$shareId',
+  path: '/evaluation/$shareId',
+  getParentRoute: () => SharedRoute,
+} as any)
+const SharedFinancingShareIdRoute = SharedFinancingShareIdRouteImport.update({
+  id: '/financing/$shareId',
+  path: '/financing/$shareId',
+  getParentRoute: () => SharedRoute,
+} as any)
+const SharedHiddenCostsShareIdRoute =
+  SharedHiddenCostsShareIdRouteImport.update({
+    id: '/hidden-costs/$shareId',
+    path: '/hidden-costs/$shareId',
+    getParentRoute: () => SharedRoute,
+  } as any)
+const SharedOwnershipShareIdRoute = SharedOwnershipShareIdRouteImport.update({
+  id: '/ownership/$shareId',
+  path: '/ownership/$shareId',
+  getParentRoute: () => SharedRoute,
 } as any)
 const LayoutJourneysJourneyIdIndexRoute =
   LayoutJourneysJourneyIdIndexRouteImport.update({
@@ -319,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/shared': typeof SharedRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
@@ -350,6 +376,9 @@ export interface FileRoutesByFullPath {
   '/glossary/$slug': typeof PublicGlossarySlugRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
+  '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
+  '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
+  '/shared/ownership/$shareId': typeof SharedOwnershipShareIdRoute
   '/documents/': typeof LayoutDocumentsIndexRoute
   '/journeys/': typeof LayoutJourneysIndexRoute
   '/portfolio/': typeof LayoutPortfolioIndexRoute
@@ -368,6 +397,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/shared': typeof SharedRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -397,6 +427,9 @@ export interface FileRoutesByTo {
   '/glossary/$slug': typeof PublicGlossarySlugRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
+  '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
+  '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
+  '/shared/ownership/$shareId': typeof SharedOwnershipShareIdRoute
   '/documents': typeof LayoutDocumentsIndexRoute
   '/journeys': typeof LayoutJourneysIndexRoute
   '/portfolio': typeof LayoutPortfolioIndexRoute
@@ -418,6 +451,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/shared': typeof SharedRouteWithChildren
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
@@ -449,6 +483,9 @@ export interface FileRoutesById {
   '/_public/glossary/$slug': typeof PublicGlossarySlugRoute
   '/_public/laws/$lawId': typeof PublicLawsLawIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
+  '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
+  '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
+  '/shared/ownership/$shareId': typeof SharedOwnershipShareIdRoute
   '/_layout/documents/': typeof LayoutDocumentsIndexRoute
   '/_layout/journeys/': typeof LayoutJourneysIndexRoute
   '/_layout/portfolio/': typeof LayoutPortfolioIndexRoute
@@ -469,6 +506,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/recover-password'
     | '/reset-password'
+    | '/shared'
     | '/signup'
     | '/terms'
     | '/tools'
@@ -500,6 +538,9 @@ export interface FileRouteTypes {
     | '/glossary/$slug'
     | '/laws/$lawId'
     | '/shared/evaluation/$shareId'
+    | '/shared/financing/$shareId'
+    | '/shared/hidden-costs/$shareId'
+    | '/shared/ownership/$shareId'
     | '/documents/'
     | '/journeys/'
     | '/portfolio/'
@@ -518,6 +559,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/recover-password'
     | '/reset-password'
+    | '/shared'
     | '/signup'
     | '/terms'
     | '/unsubscribe'
@@ -547,6 +589,9 @@ export interface FileRouteTypes {
     | '/glossary/$slug'
     | '/laws/$lawId'
     | '/shared/evaluation/$shareId'
+    | '/shared/financing/$shareId'
+    | '/shared/hidden-costs/$shareId'
+    | '/shared/ownership/$shareId'
     | '/documents'
     | '/journeys'
     | '/portfolio'
@@ -567,6 +612,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/recover-password'
     | '/reset-password'
+    | '/shared'
     | '/signup'
     | '/terms'
     | '/tools'
@@ -598,6 +644,9 @@ export interface FileRouteTypes {
     | '/_public/glossary/$slug'
     | '/_public/laws/$lawId'
     | '/shared/evaluation/$shareId'
+    | '/shared/financing/$shareId'
+    | '/shared/hidden-costs/$shareId'
+    | '/shared/ownership/$shareId'
     | '/_layout/documents/'
     | '/_layout/journeys/'
     | '/_layout/portfolio/'
@@ -619,12 +668,12 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RecoverPasswordRoute: typeof RecoverPasswordRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SharedRoute: typeof SharedRouteWithChildren
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRouteWithChildren
   UnsubscribeRoute: typeof UnsubscribeRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
-  SharedEvaluationShareIdRoute: typeof SharedEvaluationShareIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -690,6 +739,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared': {
+      id: '/shared'
+      path: '/shared'
+      fullPath: '/shared'
+      preLoaderRoute: typeof SharedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -953,10 +1009,31 @@ declare module '@tanstack/react-router' {
     }
     '/shared/evaluation/$shareId': {
       id: '/shared/evaluation/$shareId'
-      path: '/shared/evaluation/$shareId'
+      path: '/evaluation/$shareId'
       fullPath: '/shared/evaluation/$shareId'
       preLoaderRoute: typeof SharedEvaluationShareIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof SharedRoute
+    }
+    '/shared/financing/$shareId': {
+      id: '/shared/financing/$shareId'
+      path: '/financing/$shareId'
+      fullPath: '/shared/financing/$shareId'
+      preLoaderRoute: typeof SharedFinancingShareIdRouteImport
+      parentRoute: typeof SharedRoute
+    }
+    '/shared/hidden-costs/$shareId': {
+      id: '/shared/hidden-costs/$shareId'
+      path: '/hidden-costs/$shareId'
+      fullPath: '/shared/hidden-costs/$shareId'
+      preLoaderRoute: typeof SharedHiddenCostsShareIdRouteImport
+      parentRoute: typeof SharedRoute
+    }
+    '/shared/ownership/$shareId': {
+      id: '/shared/ownership/$shareId'
+      path: '/ownership/$shareId'
+      fullPath: '/shared/ownership/$shareId'
+      preLoaderRoute: typeof SharedOwnershipShareIdRouteImport
+      parentRoute: typeof SharedRoute
     }
     '/_layout/journeys/$journeyId/': {
       id: '/_layout/journeys/$journeyId/'
@@ -1065,6 +1142,23 @@ const PublicRouteChildren: PublicRouteChildren = {
 const PublicRouteWithChildren =
   PublicRoute._addFileChildren(PublicRouteChildren)
 
+interface SharedRouteChildren {
+  SharedEvaluationShareIdRoute: typeof SharedEvaluationShareIdRoute
+  SharedFinancingShareIdRoute: typeof SharedFinancingShareIdRoute
+  SharedHiddenCostsShareIdRoute: typeof SharedHiddenCostsShareIdRoute
+  SharedOwnershipShareIdRoute: typeof SharedOwnershipShareIdRoute
+}
+
+const SharedRouteChildren: SharedRouteChildren = {
+  SharedEvaluationShareIdRoute: SharedEvaluationShareIdRoute,
+  SharedFinancingShareIdRoute: SharedFinancingShareIdRoute,
+  SharedHiddenCostsShareIdRoute: SharedHiddenCostsShareIdRoute,
+  SharedOwnershipShareIdRoute: SharedOwnershipShareIdRoute,
+}
+
+const SharedRouteWithChildren =
+  SharedRoute._addFileChildren(SharedRouteChildren)
+
 interface ToolsRouteChildren {
   ToolsMortgageCalculatorRoute: typeof ToolsMortgageCalculatorRoute
   ToolsPropertyCostCalculatorRoute: typeof ToolsPropertyCostCalculatorRoute
@@ -1093,12 +1187,12 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RecoverPasswordRoute: RecoverPasswordRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SharedRoute: SharedRouteWithChildren,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRouteWithChildren,
   UnsubscribeRoute: UnsubscribeRoute,
   VerifyEmailRoute: VerifyEmailRoute,
-  SharedEvaluationShareIdRoute: SharedEvaluationShareIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

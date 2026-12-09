@@ -10,6 +10,7 @@ import {
   EUR_FORMATTER_2 as CURRENCY_FORMATTER,
   PERCENT_FORMATTER,
 } from "@/common/utils/formatters"
+import { isValidShareId } from "@/common/utils/shareLinks"
 import {
   AnnualCashflowTable,
   EvaluationSection,
@@ -175,7 +176,9 @@ function SharedFooter() {
 /** Default component. Shared evaluation page. */
 function SharedEvaluationPage() {
   const { shareId } = Route.useParams()
-  const { data, isLoading, isError } = usePropertyEvaluationByShareId(shareId)
+  const { data, isLoading, isError } = usePropertyEvaluationByShareId(
+    isValidShareId(shareId) ? shareId : "",
+  )
 
   if (isLoading) {
     return (

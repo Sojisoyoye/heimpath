@@ -9,7 +9,6 @@ import {
   Download,
   Euro,
   ExternalLink,
-  Info,
   Loader2,
   RefreshCw,
   Trash2,
@@ -25,6 +24,7 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
+import { buildShareUrl } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -49,7 +49,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import {
   useDeleteCalculation,
@@ -62,6 +61,10 @@ import type { HiddenCostCalculationInput } from "@/models/calculator"
 import { FormRow } from "./common/FormRow"
 import { SaveShareSection } from "./common/SaveShareSection"
 import { generateHiddenCostsPdf } from "./HiddenCosts/GenerateHiddenCostsPdf"
+import {
+  HiddenCostsBreakdown,
+  type ICostBreakdown,
+} from "./HiddenCosts/HiddenCostsBreakdown"
 
 interface HiddenCostsInitialValues {
   propertyPrice?: number
@@ -78,19 +81,6 @@ interface IProps {
 /******************************************************************************
                               Types
 ******************************************************************************/
-
-interface CostBreakdown {
-  propertyPrice: number
-  transferTax: number
-  notaryFee: number
-  landRegistryFee: number
-  agentCommission: number
-  renovationEstimate: number
-  movingCosts: number
-  totalAdditionalCosts: number
-  totalCostOfOwnership: number
-  additionalCostPercentage: number
-}
 
 interface CalculatorInputs {
   propertyPrice: string
@@ -131,7 +121,7 @@ function getRedirectPath(): string {
 }
 
 /** Calculate all costs based on inputs. */
-function calculateCosts(inputs: CalculatorInputs): CostBreakdown | null {
+function calculateCosts(inputs: CalculatorInputs): ICostBreakdown | null {
   const price = parseFloat(inputs.propertyPrice.replace(/[^\d]/g, ""))
   if (Number.isNaN(price) || price <= 0) return null
 
@@ -174,45 +164,6 @@ function calculateCosts(inputs: CalculatorInputs): CostBreakdown | null {
 /******************************************************************************
                               Components
 ******************************************************************************/
-
-/** Cost line item display. */
-function CostLineItem(props: {
-  label: string
-  amount: number
-  percentage?: number
-  highlight?: boolean
-  info?: string
-}) {
-  const { label, amount, percentage, highlight, info } = props
-
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between py-2",
-        highlight && "font-semibold text-lg",
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <span>{label}</span>
-        {info && (
-          <span className="text-xs text-muted-foreground" title={info}>
-            <Info className="h-3 w-3" />
-          </span>
-        )}
-      </div>
-      <div className="text-right">
-        <span className={cn(highlight && "text-blue-600")}>
-          {CURRENCY_FORMATTER.format(amount)}
-        </span>
-        {percentage !== undefined && (
-          <span className="text-xs text-muted-foreground ml-2">
-            ({percentage.toFixed(1)}%)
-          </span>
-        )}
-      </div>
-    </div>
-  )
-}
 
 /** Build the calculator's default inputs, merging in any prefill values. */
 function buildInitialInputs(
@@ -337,8 +288,7 @@ function HiddenCostsCalculator(props: IProps) {
       onSuccess: (saved) => {
         setSaveName("")
         if (saved.shareId) {
-          const url = `${window.location.origin}/calculators?share=${saved.shareId}`
-          setShareUrl(url)
+          setShareUrl(buildShareUrl("hidden-costs", saved.shareId))
         }
       },
     })
@@ -533,95 +483,10 @@ function HiddenCostsCalculator(props: IProps) {
               </div>
             ) : costs ? (
               <div className="space-y-4">
-                <CostLineItem
-                  label="Property Price"
-                  amount={costs.propertyPrice}
+                <HiddenCostsBreakdown
+                  costs={costs}
+                  transferTaxRate={selectedState?.transferTaxRate}
                 />
-
-                <Separator />
-
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">
-                    Transaction Costs
-                  </p>
-                  <CostLineItem
-                    label={`Transfer Tax (${selectedState?.transferTaxRate}%)`}
-                    amount={costs.transferTax}
-                    percentage={(costs.transferTax / costs.propertyPrice) * 100}
-                    info="Grunderwerbsteuer (Property Transfer Tax) - varies by state"
-                  />
-                  <CostLineItem
-                    label="Notary Fee"
-                    amount={costs.notaryFee}
-                    percentage={(costs.notaryFee / costs.propertyPrice) * 100}
-                    info="Required for all property transactions"
-                  />
-                  <CostLineItem
-                    label="Land Registry Fee"
-                    amount={costs.landRegistryFee}
-                    percentage={
-                      (costs.landRegistryFee / costs.propertyPrice) * 100
-                    }
-                    info="Grundbucheintragung (Land Registry Registration)"
-                  />
-                  {costs.agentCommission > 0 && (
-                    <CostLineItem
-                      label="Agent Commission"
-                      amount={costs.agentCommission}
-                      percentage={
-                        (costs.agentCommission / costs.propertyPrice) * 100
-                      }
-                      info="Buyer's share of Maklergebühr (agent commission)"
-                    />
-                  )}
-                </div>
-
-                {(costs.renovationEstimate > 0 || costs.movingCosts > 0) && (
-                  <>
-                    <Separator />
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-muted-foreground">
-                        Additional Costs
-                      </p>
-                      {costs.renovationEstimate > 0 && (
-                        <CostLineItem
-                          label="Renovation Estimate"
-                          amount={costs.renovationEstimate}
-                          percentage={
-                            (costs.renovationEstimate / costs.propertyPrice) *
-                            100
-                          }
-                        />
-                      )}
-                      {costs.movingCosts > 0 && (
-                        <CostLineItem
-                          label="Moving Costs"
-                          amount={costs.movingCosts}
-                        />
-                      )}
-                    </div>
-                  </>
-                )}
-
-                <Separator />
-
-                <CostLineItem
-                  label="Total Additional Costs"
-                  amount={costs.totalAdditionalCosts}
-                  percentage={costs.additionalCostPercentage}
-                  highlight
-                />
-
-                <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-950/30">
-                  <div className="flex items-center justify-between">
-                    <span className="text-lg font-bold">
-                      Total Cost of Ownership
-                    </span>
-                    <span className="text-2xl font-bold text-blue-600">
-                      {CURRENCY_FORMATTER.format(costs.totalCostOfOwnership)}
-                    </span>
-                  </div>
-                </div>
 
                 <Button
                   onClick={handleExport}
@@ -744,7 +609,8 @@ function SavedCalculations(props: {
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        const url = `${window.location.origin}/calculators?share=${calc.shareId}`
+                        if (!calc.shareId) return
+                        const url = buildShareUrl("hidden-costs", calc.shareId)
                         navigator.clipboard.writeText(url)
                       }}
                       title="Copy share link"

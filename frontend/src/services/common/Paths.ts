@@ -77,7 +77,7 @@ export const PATHS = {
     HIDDEN_COSTS_DETAIL: (id: string) =>
       `${API_V1}/calculators/hidden-costs/${id}`,
     HIDDEN_COSTS_SHARE: (shareId: string) =>
-      `${API_V1}/calculators/hidden-costs/share/${shareId}`,
+      `${API_V1}/calculators/hidden-costs/share/${encodeURIComponent(shareId)}`,
     HIDDEN_COSTS_COMPARE: `${API_V1}/calculators/hidden-costs/compare`,
     STATE_RATES: `${API_V1}/calculators/state-rates`,
     ROI: `${API_V1}/calculators/roi`,
@@ -90,7 +90,7 @@ export const PATHS = {
     PROPERTY_EVALUATIONS_DETAIL: (id: string) =>
       `${API_V1}/calculators/property-evaluations/${id}`,
     PROPERTY_EVALUATIONS_SHARE: (shareId: string) =>
-      `${API_V1}/calculators/property-evaluations/share/${shareId}`,
+      `${API_V1}/calculators/property-evaluations/share/${encodeURIComponent(shareId)}`,
     PROPERTY_EVALUATIONS_STEP: (stepId: string) =>
       `${API_V1}/calculators/property-evaluations/step/${stepId}`,
     OWNERSHIP_COMPARISON_CALCULATE: `${API_V1}/calculators/ownership-comparison/calculate`,
@@ -98,7 +98,7 @@ export const PATHS = {
     OWNERSHIP_COMPARISON_DETAIL: (id: string) =>
       `${API_V1}/calculators/ownership-comparison/${id}`,
     OWNERSHIP_COMPARISON_SHARE: (shareId: string) =>
-      `${API_V1}/calculators/ownership-comparison/share/${shareId}`,
+      `${API_V1}/calculators/ownership-comparison/share/${encodeURIComponent(shareId)}`,
     RENT_CEILING_CHECK: `${API_V1}/calculators/rent-ceiling/check`,
   },
 
@@ -107,7 +107,7 @@ export const PATHS = {
     ELIGIBILITY: `${API_V1}/financing/eligibility`,
     ELIGIBILITY_DETAIL: (id: string) => `${API_V1}/financing/eligibility/${id}`,
     ELIGIBILITY_SHARE: (shareId: string) =>
-      `${API_V1}/financing/eligibility/share/${shareId}`,
+      `${API_V1}/financing/eligibility/share/${encodeURIComponent(shareId)}`,
   },
 
   // Documents

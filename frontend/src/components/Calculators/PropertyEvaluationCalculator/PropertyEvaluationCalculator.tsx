@@ -23,6 +23,7 @@ import {
 } from "@/common/constants/analyticsEvents"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
+import { buildShareUrl } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -568,9 +569,7 @@ function PropertyEvaluationCalculator(
           showSuccessToast("Property evaluation saved")
           track(ANALYTICS_EVENTS.evaluationSaved)
           if (saved.shareId) {
-            setShareUrl(
-              `${window.location.origin}/shared/evaluation/${saved.shareId}`,
-            )
+            setShareUrl(buildShareUrl("evaluation", saved.shareId))
           }
         },
         onError: (err) => {
@@ -622,7 +621,7 @@ function PropertyEvaluationCalculator(
   }
 
   const handleCopyShareId = (shareId: string) => {
-    const url = `${window.location.origin}/shared/evaluation/${shareId}`
+    const url = buildShareUrl("evaluation", shareId)
     navigator.clipboard.writeText(url).then(
       () => showSuccessToast("Share link copied to clipboard"),
       () => showErrorToast("Failed to copy link"),

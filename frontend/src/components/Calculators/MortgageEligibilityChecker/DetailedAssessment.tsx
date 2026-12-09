@@ -5,13 +5,10 @@
 
 import { Link } from "@tanstack/react-router"
 import {
-  AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Download,
   Euro,
   ExternalLink,
-  FileText,
   Landmark,
   Lightbulb,
   RefreshCw,
@@ -25,6 +22,7 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
+import { buildShareUrl } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -58,6 +56,19 @@ import type {
 } from "@/models/calculator"
 import { handleError } from "@/utils"
 import { FormRow } from "../common/FormRow"
+import {
+  DocumentChecklist,
+  type IAssessmentScores,
+  LikelihoodBadge,
+  LoanEstimates,
+  ScoreBreakdown,
+  StrengthsAndImprovements,
+} from "./AssessmentResultParts"
+import {
+  EMPLOYMENT_OPTIONS,
+  RESIDENCY_OPTIONS,
+  SCHUFA_OPTIONS,
+} from "./assessmentOptions"
 
 // ***************************************************************************
 //                              Types
@@ -103,50 +114,6 @@ const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
 })
 
 const ASSUMED_PROPERTY_PRICE = 300_000
-
-const EMPLOYMENT_OPTIONS: { value: EmploymentStatus; label: string }[] = [
-  { value: "permanent", label: "Permanent (Unbefristet)" },
-  { value: "fixed_term", label: "Fixed-term (Befristet)" },
-  { value: "self_employed", label: "Self-employed (Selbstständig)" },
-  { value: "freelance", label: "Freelance (Freiberuflich)" },
-  { value: "civil_servant", label: "Civil Servant (Beamter)" },
-]
-
-const SCHUFA_OPTIONS: { value: SchufaRating; label: string }[] = [
-  { value: "excellent", label: "Excellent — 776-999 pts" },
-  { value: "good", label: "Good — 709-775 pts" },
-  { value: "acceptable", label: "Acceptable — 642-708 pts" },
-  { value: "sufficient", label: "Sufficient — 100-641 pts" },
-  { value: "insufficient", label: "Insufficient — no score" },
-  { value: "unknown", label: "Unknown / Not yet obtained" },
-]
-
-const RESIDENCY_OPTIONS: {
-  value: FinancingResidencyStatus
-  label: string
-}[] = [
-  { value: "german_citizen", label: "German Citizen" },
-  { value: "eu_citizen", label: "EU Citizen" },
-  { value: "permanent_resident", label: "Permanent Resident" },
-  { value: "temporary_resident", label: "Temporary Resident" },
-  { value: "non_eu", label: "Non-EU Resident" },
-  { value: "non_resident", label: "Non-Resident (Buying from Abroad)" },
-]
-
-const LIKELIHOOD_COLORS: Record<string, string> = {
-  High: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  Good: "bg-lime-100 text-lime-800 dark:bg-lime-900/30 dark:text-lime-400",
-  Moderate:
-    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-  Low: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
-  "Very Low": "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-}
-
-const SCORE_BAR_COLORS: Record<string, string> = {
-  high: "bg-green-500",
-  medium: "bg-amber-500",
-  low: "bg-red-500",
-}
 
 type BankStatus = "yes" | "limited" | "unlikely"
 
@@ -361,17 +328,7 @@ function estimateRateRange(totalScore: number): [number, number] {
   return [6.0, 8.5]
 }
 
-type ScoreBreakdown = Pick<
-  AssessmentResults,
-  | "employmentScore"
-  | "incomeRatioScore"
-  | "downPaymentScore"
-  | "schufaScore"
-  | "residencyScore"
-  | "yearsBonusScore"
->
-
-function buildStrengths(scores: ScoreBreakdown): string[] {
+function buildStrengths(scores: IAssessmentScores): string[] {
   const strengths: string[] = []
   if (scores.employmentScore >= 16)
     strengths.push("Stable employment type is highly valued by German banks")
@@ -388,7 +345,7 @@ function buildStrengths(scores: ScoreBreakdown): string[] {
   return strengths
 }
 
-function buildImprovements(scores: ScoreBreakdown): string[] {
+function buildImprovements(scores: IAssessmentScores): string[] {
   const improvements: string[] = []
   if (scores.employmentScore < 12)
     improvements.push(
@@ -512,7 +469,7 @@ function calculateAssessment(inputs: WizardInputs): AssessmentResults | null {
   const ltvTotal = dp + maxLoan
   const ltv = ltvTotal > 0 ? maxLoan / ltvTotal : 0
 
-  const scores: ScoreBreakdown = {
+  const scores: IAssessmentScores = {
     employmentScore,
     incomeRatioScore,
     downPaymentScore,
@@ -543,55 +500,6 @@ function calculateAssessment(inputs: WizardInputs): AssessmentResults | null {
 // ***************************************************************************
 //                              Components
 // ***************************************************************************
-
-function LikelihoodBadge(props: {
-  score: number
-  label: string
-  size?: "sm" | "md"
-}) {
-  const { score, label, size = "md" } = props
-  const colorClass = LIKELIHOOD_COLORS[label] || LIKELIHOOD_COLORS.Moderate
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full font-semibold",
-        colorClass,
-        size === "sm" ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm",
-      )}
-    >
-      {score.toFixed(1)}/100 {label}
-    </span>
-  )
-}
-
-function ScoreBar(props: { label: string; score: number; maxScore: number }) {
-  const { label, score, maxScore } = props
-  const pct = maxScore > 0 ? (score / maxScore) * 100 : 0
-  const barColor =
-    pct >= 70
-      ? SCORE_BAR_COLORS.high
-      : pct >= 40
-        ? SCORE_BAR_COLORS.medium
-        : SCORE_BAR_COLORS.low
-
-  return (
-    <div className="space-y-1">
-      <div className="flex justify-between text-sm">
-        <span>{label}</span>
-        <span className="font-medium">
-          {score}/{maxScore}
-        </span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted">
-        <div
-          className={cn("h-full rounded-full transition-all", barColor)}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  )
-}
 
 function BankCompatibilityTable(props: {
   residencyStatus: FinancingResidencyStatus
@@ -693,7 +601,8 @@ function SavedAssessments(props: {
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      const url = `${window.location.origin}/calculators?financingShare=${a.shareId}`
+                      if (!a.shareId) return
+                      const url = buildShareUrl("financing", a.shareId)
                       navigator.clipboard.writeText(url)
                     }}
                     title="Copy share link"
@@ -808,8 +717,7 @@ function DetailedAssessment() {
         setSaveName("")
         showSuccessToast("Financing assessment saved")
         if (saved.shareId) {
-          const url = `${window.location.origin}/calculators?financingShare=${saved.shareId}`
-          setShareUrl(url)
+          setShareUrl(buildShareUrl("financing", saved.shareId))
         }
       },
       onError: handleError.bind(showErrorToast),
@@ -1051,79 +959,11 @@ function DetailedAssessment() {
           <CardContent>
             {results ? (
               <div className="space-y-6">
-                <div className="space-y-3">
-                  <h4 className="text-sm font-medium">Score Breakdown</h4>
-                  <ScoreBar
-                    label="Employment Type"
-                    score={results.employmentScore}
-                    maxScore={20}
-                  />
-                  <ScoreBar
-                    label="Debt-to-Income"
-                    score={results.incomeRatioScore}
-                    maxScore={20}
-                  />
-                  <ScoreBar
-                    label="Down Payment"
-                    score={results.downPaymentScore}
-                    maxScore={20}
-                  />
-                  <ScoreBar
-                    label="SCHUFA Rating"
-                    score={results.schufaScore}
-                    maxScore={15}
-                  />
-                  <ScoreBar
-                    label="Residency Status"
-                    score={results.residencyScore}
-                    maxScore={15}
-                  />
-                  <ScoreBar
-                    label="Employment Tenure"
-                    score={results.yearsBonusScore}
-                    maxScore={10}
-                  />
-                </div>
+                <ScoreBreakdown scores={results} />
 
                 <Separator />
 
-                <div className="space-y-3">
-                  <h4 className="text-sm font-medium">Loan Estimates</h4>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg border p-3">
-                      <p className="text-sm text-muted-foreground">
-                        Max Loan Estimate
-                      </p>
-                      <p className="text-xl font-bold">
-                        {CURRENCY_FORMATTER.format(results.maxLoanEstimate)}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border p-3">
-                      <p className="text-sm text-muted-foreground">
-                        Recommended Down Payment
-                      </p>
-                      <p className="text-xl font-bold">
-                        {results.recommendedDownPaymentPercent}%
-                      </p>
-                    </div>
-                    <div className="rounded-lg border p-3">
-                      <p className="text-sm text-muted-foreground">
-                        Expected Rate Range
-                      </p>
-                      <p className="text-xl font-bold">
-                        {results.expectedRateMin}% – {results.expectedRateMax}%
-                      </p>
-                    </div>
-                    <div className="rounded-lg border p-3">
-                      <p className="text-sm text-muted-foreground">
-                        Loan-to-Value Ratio
-                      </p>
-                      <p className="text-xl font-bold">
-                        {(results.ltvRatio * 100).toFixed(1)}%
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <LoanEstimates estimates={results} />
 
                 {inputs.residencyStatus && (
                   <>
@@ -1145,59 +985,14 @@ function DetailedAssessment() {
 
                 <Separator />
 
-                {results.strengths.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="flex items-center gap-2 text-sm font-medium">
-                      <CheckCircle2 className="h-4 w-4 text-green-600" />
-                      Strengths
-                    </h4>
-                    <ul className="space-y-1">
-                      {results.strengths.map((s) => (
-                        <li key={s} className="flex items-start gap-2 text-sm">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
-                          <span>{s}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {results.improvements.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="flex items-center gap-2 text-sm font-medium">
-                      <AlertTriangle className="h-4 w-4 text-amber-600" />
-                      Areas for Improvement
-                    </h4>
-                    <ul className="space-y-1">
-                      {results.improvements.map((imp) => (
-                        <li
-                          key={imp}
-                          className="flex items-start gap-2 text-sm"
-                        >
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                          <span>{imp}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                <StrengthsAndImprovements
+                  strengths={results.strengths}
+                  improvements={results.improvements}
+                />
 
                 <Separator />
 
-                <div className="space-y-2">
-                  <h4 className="flex items-center gap-2 text-sm font-medium">
-                    <FileText className="h-4 w-4" />
-                    Document Checklist
-                  </h4>
-                  <ul className="space-y-1">
-                    {results.documentChecklist.map((doc) => (
-                      <li key={doc} className="flex items-start gap-2 text-sm">
-                        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                        <span>{doc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <DocumentChecklist items={results.documentChecklist} />
 
                 <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-800 dark:bg-blue-950/20">
                   <p className="mb-2 text-sm font-medium text-blue-800 dark:text-blue-300">
