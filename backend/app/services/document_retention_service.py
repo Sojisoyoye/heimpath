@@ -46,6 +46,9 @@ class PurgeResult:
 
     deleted: int = 0
     skipped: int = 0
+    # Rows deleted whose file was already gone. A high count usually means the
+    # job cannot see the API's upload directory (e.g. no shared volume).
+    missing_files: int = 0
     orphans_removed: int = 0
     locked: bool = False
 
@@ -63,30 +66,45 @@ def _is_inside_upload_dir(file_path: str) -> bool:
     return True
 
 
-def remove_stored_file(file_path: str | None) -> bool:
-    """Delete a stored upload. Returns False if the file was not removed.
+FILE_REMOVED = "removed"
+FILE_MISSING = "missing"
+FILE_NOT_REMOVED = "not_removed"
+
+
+def _remove_stored_file_outcome(file_path: str | None) -> str:
+    """Delete a stored upload and report what happened.
 
     Paths outside ``settings.UPLOAD_DIR`` are never touched (defence in depth)
     and count as not removed, so their row is kept for investigation.
     """
     if not file_path:
-        return True
+        return FILE_MISSING
     if not _is_inside_upload_dir(file_path):
-        return False
+        return FILE_NOT_REMOVED
     try:
         os.remove(file_path)
     except FileNotFoundError:
-        return True
+        return FILE_MISSING
     except OSError:
-        return False
-    return True
+        return FILE_NOT_REMOVED
+    return FILE_REMOVED
+
+
+def remove_stored_file(file_path: str | None) -> bool:
+    """Delete a stored upload. Returns False if the file was not removed.
+
+    A file that is already gone counts as removed.
+    """
+    return _remove_stored_file_outcome(file_path) != FILE_NOT_REMOVED
 
 
 def _document_action_urls(document_ids: Iterable[uuid.UUID]) -> list[str]:
     return [f"/documents/{document_id}" for document_id in document_ids]
 
 
-async def _purge_batch(session: AsyncSession, rows: Sequence[Row]) -> int:
+async def _purge_batch(
+    session: AsyncSession, rows: Sequence[Row], result: PurgeResult
+) -> int:
     """Delete files, then rows and their notifications, for one batch.
 
     Rows are deleted in bulk so translations (large JSONB) are never loaded;
@@ -94,8 +112,12 @@ async def _purge_batch(session: AsyncSession, rows: Sequence[Row]) -> int:
     """
     removable: list[uuid.UUID] = []
     for row in rows:
-        if await asyncio.to_thread(remove_stored_file, row.file_path):
-            removable.append(row.id)
+        outcome = await asyncio.to_thread(_remove_stored_file_outcome, row.file_path)
+        if outcome == FILE_NOT_REMOVED:
+            continue
+        if outcome == FILE_MISSING:
+            result.missing_files += 1
+        removable.append(row.id)
     if removable:
         await session.execute(
             delete(Notification).where(
@@ -118,6 +140,10 @@ async def purge_expired_documents(
     Documents still being processed are skipped and picked up the next day
     (stuck ones are marked failed by the stuck-document cleanup). A document
     whose file cannot be removed keeps its row and is retried next run.
+
+    Known benign race: a retry queued just before expiry may find its document
+    already purged (the worker sets PROCESSING after dequeuing); the worker
+    then logs "not found" and does nothing.
 
     Args:
         session: Async database session.
@@ -147,14 +173,14 @@ async def purge_expired_documents(
         ).all()
         if not rows:
             break
-        deleted = await _purge_batch(session, rows)
+        deleted = await _purge_batch(session, rows, result)
         result.deleted += deleted
         result.skipped += len(rows) - deleted
     return result
 
 
 def _list_old_upload_files(cutoff: datetime) -> list[str]:
-    """Regular files directly in the upload dir last modified before ``cutoff``.
+    """Names of regular files directly in the upload dir modified before ``cutoff``.
 
     Symlinks and sub-directories are ignored, so nothing outside the upload
     directory can be reached.
@@ -169,7 +195,7 @@ def _list_old_upload_files(cutoff: datetime) -> list[str]:
             if not entry.is_file(follow_symlinks=False):
                 continue
             if entry.stat(follow_symlinks=False).st_mtime < cutoff_ts:
-                old_files.append(str(upload_dir / entry.name))
+                old_files.append(entry.name)
     return old_files
 
 
@@ -180,12 +206,17 @@ async def sweep_orphaned_files(
 ) -> int:
     """Remove stored files older than the window that no document references.
 
+    Files are matched on ``Document.stored_filename`` (the UUID file name), not
+    on the absolute path, so a different mount path in the worker cannot make
+    a referenced file look orphaned.
+
     Returns:
         Number of orphaned files removed.
     """
     current = now or datetime.now(timezone.utc)
     cutoff = current - timedelta(days=get_retention_days(retention_days))
     candidates = await asyncio.to_thread(_list_old_upload_files, cutoff)
+    upload_dir = _upload_dir()
 
     removed = 0
     for start in range(0, len(candidates), _REFERENCE_LOOKUP_CHUNK):
@@ -193,16 +224,21 @@ async def sweep_orphaned_files(
         referenced = set(
             (
                 await session.execute(
-                    select(Document.file_path).where(Document.file_path.in_(chunk))
+                    select(Document.stored_filename).where(
+                        Document.stored_filename.in_(chunk)
+                    )
                 )
             )
             .scalars()
             .all()
         )
-        for file_path in chunk:
-            if file_path in referenced:
+        for name in chunk:
+            if name in referenced:
                 continue
-            if await asyncio.to_thread(remove_stored_file, file_path):
+            outcome = await asyncio.to_thread(
+                _remove_stored_file_outcome, str(upload_dir / name)
+            )
+            if outcome == FILE_REMOVED:
                 removed += 1
     return removed
 
@@ -212,9 +248,14 @@ async def _purge_lock(session: AsyncSession) -> AsyncIterator[bool]:
     """Hold a Postgres advisory lock on a dedicated connection.
 
     The purge commits per batch, which returns the session's connection to
-    the pool, so the session-level lock lives on its own connection.
+    the pool, so the session-level lock lives on its own connection. That
+    connection runs in AUTOCOMMIT so it does not sit "idle in transaction"
+    for the whole run. If the unlock fails, the connection is invalidated
+    (closing it releases the lock) instead of returning a locked connection
+    to the pool, and the purge result is not turned into a failure.
     """
-    async with session.bind.connect() as lock_conn:
+    async with session.bind.connect() as raw_conn:
+        lock_conn = await raw_conn.execution_options(isolation_level="AUTOCOMMIT")
         acquired = bool(
             await lock_conn.scalar(
                 text("SELECT pg_try_advisory_lock(:key)"),
@@ -225,10 +266,17 @@ async def _purge_lock(session: AsyncSession) -> AsyncIterator[bool]:
             yield acquired
         finally:
             if acquired:
-                await lock_conn.execute(
-                    text("SELECT pg_advisory_unlock(:key)"),
-                    {"key": PURGE_ADVISORY_LOCK_KEY},
-                )
+                try:
+                    await lock_conn.execute(
+                        text("SELECT pg_advisory_unlock(:key)"),
+                        {"key": PURGE_ADVISORY_LOCK_KEY},
+                    )
+                except Exception:
+                    logger.exception(
+                        "Releasing the document retention lock failed; "
+                        "invalidating its connection"
+                    )
+                    await lock_conn.invalidate()
 
 
 async def run_document_retention(
@@ -256,32 +304,52 @@ async def run_document_retention(
     if result.deleted or result.skipped or result.orphans_removed:
         logger.info(
             "Document retention purge: deleted %d, skipped %d (file not removable), "
-            "orphaned files removed %d",
+            "file already missing %d, orphaned files removed %d",
             result.deleted,
             result.skipped,
+            result.missing_files,
             result.orphans_removed,
+        )
+    if result.missing_files:
+        logger.warning(
+            "Document retention purge: %d deleted document(s) had no stored file; "
+            "check that this process shares the API's upload directory",
+            result.missing_files,
         )
     return result
 
 
-def remove_user_document_files(session: Session, user_id: uuid.UUID) -> int:
-    """Delete every stored document file of a user (account deletion, GDPR).
-
-    Call before deleting the user: the rows go with the ``ON DELETE CASCADE``
-    foreign key, but the files on disk would otherwise stay behind. Files that
-    cannot be removed are left to the daily orphan sweep.
-
-    Returns:
-        Number of files that could not be removed.
-    """
-    file_paths = (
+def get_user_document_file_paths(session: Session, user_id: uuid.UUID) -> list[str]:
+    """Stored file paths of every document a user owns."""
+    return list(
         session.execute(select(Document.file_path).where(Document.user_id == user_id))
         .scalars()
         .all()
     )
+
+
+def remove_stored_files(file_paths: Iterable[str]) -> int:
+    """Delete stored uploads (blocking I/O; run in a thread from async code).
+
+    Returns:
+        Number of files that could not be removed; the daily orphan sweep
+        retries them.
+    """
     failed = sum(1 for file_path in file_paths if not remove_stored_file(file_path))
     if failed:
         logger.warning(
             "Account deletion: %d document file(s) left for the orphan sweep", failed
         )
     return failed
+
+
+def remove_user_document_files(session: Session, user_id: uuid.UUID) -> int:
+    """Delete every stored document file of a user (account deletion, GDPR).
+
+    Call before deleting the user: the rows go with the ``ON DELETE CASCADE``
+    foreign key, but the files on disk would otherwise stay behind.
+
+    Returns:
+        Number of files that could not be removed.
+    """
+    return remove_stored_files(get_user_document_file_paths(session, user_id))

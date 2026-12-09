@@ -130,7 +130,20 @@ class TestPurgeExpiredDocuments:
         result = await purge_expired_documents(session, retention_days=30, now=NOW)
 
         assert result.deleted == 1
+        assert result.missing_files == 1
         assert "document" in _deleted_tables(session)
+
+    @pytest.mark.asyncio
+    async def test_removed_file_is_not_counted_as_missing(
+        self, upload_dir: Path
+    ) -> None:
+        stored = upload_dir / "doc.pdf"
+        stored.write_bytes(b"%PDF-1.4")
+        session = _mock_session([_row(str(stored))])
+
+        result = await purge_expired_documents(session, retention_days=30, now=NOW)
+
+        assert result.missing_files == 0
 
     @pytest.mark.asyncio
     async def test_keeps_row_when_file_cannot_be_removed(
@@ -236,12 +249,15 @@ class TestSweepOrphanedFiles:
 
         session = AsyncMock()
         result = MagicMock()
-        result.scalars.return_value.all.return_value = [str(old_referenced)]
+        # Matched on stored_filename (the bare UUID file name), not the full path.
+        result.scalars.return_value.all.return_value = [old_referenced.name]
         session.execute.return_value = result
 
         removed = await sweep_orphaned_files(session, retention_days=30, now=NOW)
 
         assert removed == 1
+        lookup = session.execute.await_args.args[0].compile()
+        assert "document.stored_filename IN" in str(lookup)
         assert not old_orphan.exists()
         assert old_referenced.exists()
         assert fresh_orphan.exists()
@@ -354,3 +370,60 @@ class TestRemoveUserDocumentFiles:
             failed = remove_user_document_files(session, uuid.uuid4())
 
         assert failed == 1
+
+
+class TestPurgeLock:
+    @staticmethod
+    def _session_with_lock_conn(lock_conn: AsyncMock) -> MagicMock:
+        raw_conn = AsyncMock()
+        raw_conn.execution_options.return_value = lock_conn
+
+        @asynccontextmanager
+        async def _connect():
+            yield raw_conn
+
+        session = MagicMock()
+        session.bind.connect = _connect
+        session.raw_conn = raw_conn
+        return session
+
+    @pytest.mark.asyncio
+    async def test_uses_autocommit_and_releases_lock(self) -> None:
+        lock_conn = AsyncMock()
+        lock_conn.scalar.return_value = True
+        session = self._session_with_lock_conn(lock_conn)
+
+        async with retention._purge_lock(session) as acquired:
+            assert acquired is True
+
+        session.raw_conn.execution_options.assert_awaited_once_with(
+            isolation_level="AUTOCOMMIT"
+        )
+        unlock_sql = str(lock_conn.execute.await_args.args[0])
+        assert "pg_advisory_unlock" in unlock_sql
+        lock_conn.invalidate.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_failed_unlock_invalidates_connection_without_raising(
+        self,
+    ) -> None:
+        lock_conn = AsyncMock()
+        lock_conn.scalar.return_value = True
+        lock_conn.execute.side_effect = RuntimeError("connection lost")
+        session = self._session_with_lock_conn(lock_conn)
+
+        async with retention._purge_lock(session) as acquired:
+            assert acquired is True
+
+        lock_conn.invalidate.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_not_acquired_does_not_unlock(self) -> None:
+        lock_conn = AsyncMock()
+        lock_conn.scalar.return_value = False
+        session = self._session_with_lock_conn(lock_conn)
+
+        async with retention._purge_lock(session) as acquired:
+            assert acquired is False
+
+        lock_conn.execute.assert_not_awaited()
