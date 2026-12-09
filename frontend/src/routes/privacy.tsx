@@ -314,8 +314,13 @@ function PrivacyPage() {
                   <span className="font-medium text-foreground">
                     Contract analyses:
                   </span>{" "}
-                  The uploaded PDF is not retained after the analysis. The
-                  resulting analysis is retained while your account is active.
+                  The uploaded PDF or pasted text is not retained after the
+                  analysis, and the original filename is not stored. The
+                  resulting analysis (including quoted clause excerpts) is
+                  deleted automatically within 24 hours after the{" "}
+                  {DOCUMENT_RETENTION_DAYS}-day retention period ends. You can
+                  delete an analysis earlier at any time, which also disables
+                  any share link you created for it.
                 </li>
                 <li>
                   <span className="font-medium text-foreground">

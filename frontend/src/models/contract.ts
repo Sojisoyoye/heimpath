@@ -36,6 +36,8 @@ export interface ContractAnalysis {
   clauseCount: number
   isTruncated: boolean
   createdAt: string
+  /** When the daily purge deletes this analysis (within 24 hours after). */
+  expiresAt: string
 }
 
 export interface ContractAnalysisListItem {
@@ -45,6 +47,7 @@ export interface ContractAnalysisListItem {
   overallRiskAssessment: RiskLevel | null
   clauseCount: number
   createdAt: string
+  expiresAt: string
 }
 
 export interface ContractAnalysisListResponse {

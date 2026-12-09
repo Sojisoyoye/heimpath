@@ -14,9 +14,11 @@ import {
   Lock,
   Share2,
   Square,
+  Trash2,
   Upload,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import { cn } from "@/common/utils"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -29,12 +31,14 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   useAnalyzeContract,
   useAnalyzeContractText,
+  useDeleteContractAnalysis,
   useShareContractAnalysis,
 } from "@/hooks/mutations"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
 import type { ContractAnalysis, NotaryQuestion } from "@/models/contract"
 import { ClauseCard } from "./ClauseCard"
+import { DeleteContractAnalysisDialog } from "./DeleteContractAnalysisDialog"
 
 /******************************************************************************
                               Constants
@@ -208,14 +212,56 @@ function ShareButton(props: Readonly<IShareButtonProps>) {
   )
 }
 
+interface IDeleteButtonProps {
+  analysisId: string
+  onDeleted: () => void
+}
+
+/** Delete button — confirms, then permanently deletes the analysis. */
+function DeleteAnalysisButton(props: Readonly<IDeleteButtonProps>) {
+  const { analysisId, onDeleted } = props
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const { mutate: deleteAnalysis, isPending } = useDeleteContractAnalysis()
+
+  function handleConfirm() {
+    deleteAnalysis(analysisId, {
+      onSuccess: () => {
+        setIsDialogOpen(false)
+        onDeleted()
+      },
+    })
+  }
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setIsDialogOpen(true)}
+        disabled={isPending}
+      >
+        <Trash2 className="h-4 w-4 mr-1.5" />
+        Delete
+      </Button>
+      <DeleteContractAnalysisDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        onConfirm={handleConfirm}
+        isPending={isPending}
+      />
+    </>
+  )
+}
+
 interface IResultsProps {
   analysis: ContractAnalysis
   isPremium: boolean
+  onDeleted: () => void
 }
 
 /** Renders the full analysis results. */
 function AnalysisResults(props: Readonly<IResultsProps>) {
-  const { analysis, isPremium } = props
+  const { analysis, isPremium, onDeleted } = props
 
   const clauses = analysis.analyzedClauses ?? []
   const checklist = analysis.notaryChecklist ?? []
@@ -230,6 +276,9 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           <p className="text-sm text-muted-foreground">
             {analysis.clauseCount} clause{analysis.clauseCount !== 1 ? "s" : ""}{" "}
             analyzed
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {formatAutoDeleteLabel(analysis.expiresAt)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -247,6 +296,10 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
             </Badge>
           )}
           <ShareButton analysis={analysis} />
+          <DeleteAnalysisButton
+            analysisId={analysis.id}
+            onDeleted={onDeleted}
+          />
         </div>
       </div>
 
@@ -523,7 +576,11 @@ function ContractExplainerPage() {
           <Button variant="ghost" size="sm" onClick={() => setAnalysis(null)}>
             ← Analyze another contract
           </Button>
-          <AnalysisResults analysis={analysis} isPremium={isPremium} />
+          <AnalysisResults
+            analysis={analysis}
+            isPremium={isPremium}
+            onDeleted={() => setAnalysis(null)}
+          />
         </>
       )}
     </div>

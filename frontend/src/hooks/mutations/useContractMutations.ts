@@ -70,3 +70,26 @@ export function useShareContractAnalysis(analysisId: string) {
     },
   })
 }
+
+/**
+ * Permanently delete a contract analysis (its share link stops working too)
+ */
+export function useDeleteContractAnalysis() {
+  const queryClient = useQueryClient()
+  const { showSuccessToast, showErrorToast } = useCustomToast()
+
+  return useMutation({
+    mutationFn: (analysisId: string) =>
+      ContractService.deleteAnalysis(analysisId),
+    onSuccess: (_data, analysisId) => {
+      queryClient.removeQueries({
+        queryKey: queryKeys.contracts.detail(analysisId),
+      })
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all })
+      showSuccessToast("Contract analysis deleted.")
+    },
+    onError: () => {
+      showErrorToast("Could not delete the analysis. Please try again.")
+    },
+  })
+}
