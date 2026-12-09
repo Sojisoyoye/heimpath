@@ -4125,7 +4125,7 @@
         "description": "Kaufvertrag uploads carry sensitive PII. Guarantee no training use, delete automatically after a fixed window, and disclose it.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: translation now runs on Anthropic Claude (task 303; config ANTHROPIC_* in backend/app/core/config.py). Documents are stored on disk (Document.file_path) with DocumentTranslation JSONB results; deletion only happens on user action (document_service.delete_document). scheduler_service.py exists for periodic jobs.\n- Business action (non-code): confirm Anthropic commercial terms/DPA (AVV) is accepted for the account, request Zero Data Retention if available, record processor location. Document outcome in docs/compliance/ai-processing.md.\n- Add DOCUMENT_RETENTION_DAYS setting (proposed default 30) and a scheduled purge job that deletes the stored file and the Document + DocumentTranslation rows (or strips PII-bearing fields) once older than the window; log counts only, never content.\n- Show the retention window in the upload UI and on the document detail page ('auto-deletes on <date>').\n- Update frontend/src/routes/privacy.tsx: processors list (Anthropic, Stripe, hosting/Azure region, email provider, analytics), legal basis, retention window, international transfer mechanism (SCCs/DPF), deletion rights.\n- Ensure no document text is sent to logs/Sentry (scrub before_send).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pytest: purge job deletes files + rows older than window, keeps newer ones, idempotent, handles missing files.\n- Pytest: retention date exposed in document API schema.\n- Verify Sentry/logging scrubbers with a test payload.\n- Manual: privacy page lists all processors and the retention window.",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [],
         "priority": "high",
         "subtasks": [
@@ -4143,7 +4143,7 @@
             "title": "DOCUMENT_RETENTION_DAYS setting + scheduled purge job",
             "description": "TDD in backend; register with scheduler_service.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 309
           },
@@ -4152,7 +4152,7 @@
             "title": "Expose retention/expiry in API + upload UI",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 309
           },
@@ -4161,7 +4161,7 @@
             "title": "Log/Sentry PII scrubbing audit",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 309
           },
@@ -4170,7 +4170,7 @@
             "title": "Rewrite privacy policy processors + retention sections",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               1,
               2
@@ -4699,7 +4699,7 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-09T15:49:55.688744Z",
+      "lastModified": "2026-12-09T15:59:05.232008Z",
       "taskCount": 319,
       "completedCount": 302,
       "tags": [
