@@ -237,6 +237,8 @@ variables are set in the Vercel project settings (see `frontend/.env.example`):
 | `VITE_UMAMI_DOMAINS` | Unset (defaults to `heimpath.com`) | `staging.heimpath.com`, only if staging is tracked |
 
 Analytics needs both the ID and the script URL. Redeploy after changing them.
+Vercel sets no Content-Security-Policy. The nginx image and the Traefik labels do: give them
+the analytics hosts with `UMAMI_SCRIPT_ORIGIN` and `UMAMI_CONNECT_ORIGINS` (see `.env.example`).
 
 To deploy manually from the CLI:
 
