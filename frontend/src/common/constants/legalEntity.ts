@@ -4,9 +4,12 @@
  * (§5 DDG) and other legal pages.
  *
  * TODO: Replace every bracketed placeholder with the real company data before
- * public launch. `bun run check:legal` (with ENFORCE_LEGAL_PLACEHOLDERS=true)
- * fails while any value still contains a "[" placeholder.
+ * public launch. `bun run check:legal` (with ENFORCE_LEGAL_PLACEHOLDERS=true,
+ * set in the production deploy job) fails while any value still contains a
+ * "[" placeholder or a required field is empty.
  */
+
+import { CONTACT_EMAIL } from "./index"
 
 /******************************************************************************
                               Types
@@ -14,11 +17,13 @@
 
 export interface ILegalEntity {
   brandName: string
+  /** Full legal name including the legal form (e.g. "HeimPath UG (haftungsbeschränkt)"), §5 Abs. 1 Nr. 1 DDG. */
   legalName: string
   representative: string
   street: string
   postalCodeCity: string
   country: string
+  /** Required: a second fast contact channel besides email (§5 Abs. 1 Nr. 2 DDG). */
   phone: string
   email: string
   registerCourt: string
@@ -42,7 +47,7 @@ export const LEGAL_ENTITY: ILegalEntity = {
   postalCodeCity: "[Postal code, City]",
   country: "Germany",
   phone: "[Phone number to be added]",
-  email: "contact@heimpath.com",
+  email: CONTACT_EMAIL,
   registerCourt: "[Amtsgericht]",
   registerNumber: "[HRB number]",
   vatId: "[VAT ID to be added, e.g., DE XXXXXXXXX]",

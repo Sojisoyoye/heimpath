@@ -63,12 +63,8 @@ function CompanyDetails() {
           <a href={`mailto:${entity.email}`} className={LINK_CLASS}>
             {entity.email}
           </a>
-          {entity.phone && (
-            <>
-              <br />
-              Phone: {entity.phone}
-            </>
-          )}
+          <br />
+          Phone: {entity.phone}
         </p>
       </LegalSection>
 
@@ -137,13 +133,17 @@ function ImprintPage() {
               </p>
             </LegalSection>
 
+            {/* TODO(legal-review): confirm with counsel — the hosting
+                privileges and the no-general-monitoring rule moved from
+                §§7–10 TMG into the DSA (Regulation (EU) 2022/2065). */}
             <LegalSection title="Liability for Content">
               <p>
                 As a service provider, we are responsible for our own content on
-                these pages under general law pursuant to &sect;7 Abs. 1 DDG.
-                However, under &sect;&sect;8 to 10 DDG, we are not obligated to
-                monitor transmitted or stored third-party information or to
-                investigate circumstances that indicate illegal activity.
+                these pages in accordance with general laws. However, pursuant
+                to Art. 4 to 6 and Art. 8 of Regulation (EU) 2022/2065 (Digital
+                Services Act), we are not obligated to monitor transmitted or
+                stored third-party information or to investigate circumstances
+                that indicate illegal activity.
               </p>
               <p>
                 Obligations to remove or block the use of information under

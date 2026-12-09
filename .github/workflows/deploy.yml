@@ -251,6 +251,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Blocks production until the Impressum has real company data (§5 DDG).
+      - name: Check Impressum legal entity data
+        run: node scripts/check-legal-placeholders.mjs
+        working-directory: frontend
+        env:
+          ENFORCE_LEGAL_PLACEHOLDERS: "true"
+
       - name: Deploy to Vercel production
         run: |
           npx vercel deploy \

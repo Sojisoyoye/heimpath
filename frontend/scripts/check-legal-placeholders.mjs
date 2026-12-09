@@ -1,8 +1,11 @@
 /**
- * Fails when legal entity constants still contain "[...]" placeholders.
+ * Fails when legal entity constants are not ready for production:
+ * a value still contains a "[...]" placeholder, or a required field is
+ * missing or empty.
  *
- * Only enforced when ENFORCE_LEGAL_PLACEHOLDERS=true so existing builds and CI
- * keep working until the real company data has been provided.
+ * Only enforced when ENFORCE_LEGAL_PLACEHOLDERS=true (set in the production
+ * deploy job) so local builds, CI and staging keep working until the real
+ * company data has been provided.
  *
  * Usage: ENFORCE_LEGAL_PLACEHOLDERS=true bun run check:legal
  */
@@ -17,21 +20,45 @@ const LEGAL_ENTITY_PATH = resolve(
   "../src/common/constants/legalEntity.ts",
 )
 
-// Matches `key: "value"` pairs inside the LEGAL_ENTITY object literal.
-const STRING_PROPERTY_PATTERN = /^\s*(\w+):\s*"([^"]*)"/gm
+/** Impressum fields that must be present and non-empty (§5 DDG, §18 MStV). */
+const REQUIRED_FIELDS = [
+  "legalName",
+  "representative",
+  "street",
+  "postalCodeCity",
+  "country",
+  "phone",
+  "editorialResponsibleName",
+  "editorialResponsibleAddress",
+]
+
+// Matches `key: "value"`, `key: 'value'` and `key: \`value\`` pairs.
+const STRING_PROPERTY_PATTERN = /^\s*(\w+):\s*(["'`])((?:(?!\2).)*)\2/gm
 
 const source = readFileSync(LEGAL_ENTITY_PATH, "utf8")
-const placeholders = [...source.matchAll(STRING_PROPERTY_PATTERN)]
-  .filter(([, , value]) => value.includes("["))
-  .map(([, key, value]) => `  - ${key}: ${value}`)
+const values = new Map(
+  [...source.matchAll(STRING_PROPERTY_PATTERN)].map(([, key, , value]) => [
+    key,
+    value,
+  ]),
+)
 
-if (placeholders.length === 0) {
-  console.log("Legal entity check passed: no placeholders found.")
+const problems = [
+  ...[...values]
+    .filter(([, value]) => value.includes("["))
+    .map(([key, value]) => `  - ${key}: placeholder "${value}"`),
+  ...REQUIRED_FIELDS.filter((key) => !values.get(key)?.trim()).map(
+    (key) => `  - ${key}: required but missing or empty`,
+  ),
+]
+
+if (problems.length === 0) {
+  console.log("Legal entity check passed: all required fields are set.")
   process.exit(0)
 }
 
 const isEnforced = process.env.ENFORCE_LEGAL_PLACEHOLDERS === "true"
-const message = `Legal entity placeholders found in ${LEGAL_ENTITY_PATH}:\n${placeholders.join("\n")}`
+const message = `Legal entity data incomplete in ${LEGAL_ENTITY_PATH}:\n${problems.join("\n")}`
 
 if (isEnforced) {
   console.error(`ERROR: ${message}`)

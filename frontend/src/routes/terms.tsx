@@ -26,7 +26,7 @@ export const Route = createFileRoute("/terms")({
                               Constants
 ******************************************************************************/
 
-const LAST_UPDATED = "April 20, 2026"
+const LAST_UPDATED = "December 9, 2026"
 
 /******************************************************************************
                               Components
@@ -229,6 +229,11 @@ function TermsPage() {
                 Germany. Any disputes arising from these terms or your use of
                 the platform shall be subject to the exclusive jurisdiction of
                 the courts of Berlin, Germany.
+              </p>
+              <p>
+                Consumer dispute resolution: we are neither obligated nor
+                willing to participate in dispute resolution proceedings before
+                a consumer arbitration board (&sect;36 VSBG).
               </p>
             </LegalSection>
 
