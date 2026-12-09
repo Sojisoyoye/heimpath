@@ -248,6 +248,18 @@ function PrivacyPage() {
                         Error logs, device info, IP address
                       </td>
                     </tr>
+                    <tr>
+                      <td className="py-2 pr-4">Umami Software, Inc.</td>
+                      <td className="py-2 pr-4">
+                        Cookieless website analytics (Umami Cloud, EU-hosted)
+                      </td>
+                      <td className="py-2">
+                        Page path without query string, referring website,
+                        browser, operating system, device type, screen size,
+                        language, country; IP address is processed only to
+                        derive the country and is not stored
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -264,11 +276,13 @@ function PrivacyPage() {
               <p>
                 Our backend and your uploaded documents are hosted by Hetzner in
                 the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and
-                our email provider) are based in the United States. Transfers to
-                them rely on the EU&ndash;US Data Privacy Framework adequacy
-                decision where the provider is certified, and otherwise on
-                Standard Contractual Clauses approved by the European Commission
-                (Art. 45 and 46 GDPR).
+                our email provider) are based in the United States. Umami
+                Software, Inc. is also based in the United States, but our
+                analytics data is hosted in its EU region. Transfers to them
+                rely on the EU&ndash;US Data Privacy Framework adequacy decision
+                where the provider is certified, and otherwise on Standard
+                Contractual Clauses approved by the European Commission (Art. 45
+                and 46 GDPR).
                 {/* TODO(founder): verify each provider's DPF certification and
                     the Hetzner data centre location. */}
               </p>
@@ -280,13 +294,40 @@ function PrivacyPage() {
                 (e.g., authentication tokens, session management). These do not
                 require consent under the ePrivacy Directive.
               </p>
+              {/* TODO(legal-review): confirm the Umami wording below with
+                  counsel (Art. 6(1)(f) GDPR, no consent under §25 TDDDG).
+                  Points to check: the Umami script reads screen size and
+                  language and checks a localStorage opt-out flag
+                  ("umami.disabled") but writes nothing; Umami derives a
+                  short-lived visitor hash from IP and user agent with a
+                  rotating salt, and states that IP addresses are not stored.
+                  Also confirm the
+                  AVV/DPA with Umami Software, Inc. and that the account is
+                  hosted in the EU region. */}
               <p>
-                We do not currently use third-party analytics cookies or
-                advertising trackers. If this changes, we will implement a
-                cookie consent mechanism and update this policy.
-                {/* TODO(founder): when Umami Cloud (EU region, cookieless) goes
-                    live (task #313), add it to the processor table and
-                    describe it here. */}
+                To understand how our website is used, we use Umami, a
+                cookieless analytics service by Umami Software, Inc., hosted in
+                the EU (Umami Cloud, EU region). Umami sets no cookies and does
+                not store or read identifiers on your device, so no consent is
+                required under &sect;25 TDDDG (formerly TTDSG). It does not
+                build a profile of you or follow you across other websites.
+              </p>
+              <p>
+                Umami receives the page you visit (without query strings, and
+                with IDs such as share links removed), the referring website,
+                browser, operating system, device type, screen size, language
+                and country. Your IP address is used only to derive the country
+                and is not stored. We also count a few anonymous actions, such
+                as using a calculator or completing sign-up, without any
+                personal data such as your name, email address or account ID. If
+                your browser sends a Do Not Track signal, no analytics data is
+                collected. The legal basis is our legitimate interest in
+                improving our website (Art. 6(1)(f) GDPR).
+              </p>
+              <p>
+                We do not use advertising trackers or third-party analytics
+                cookies. If this changes, we will ask for your consent first and
+                update this policy.
               </p>
             </LegalSection>
 
