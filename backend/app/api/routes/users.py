@@ -1,3 +1,4 @@
+import asyncio
 import io
 import os
 import uuid
@@ -39,7 +40,10 @@ from app.models import (
 )
 from app.schemas.user import UserDataExport
 from app.services import auth_service
-from app.services.document_retention_service import remove_user_document_files
+from app.services.document_retention_service import (
+    get_user_document_file_paths,
+    remove_stored_files,
+)
 from app.utils import generate_new_account_email, send_email
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -59,6 +63,12 @@ def _avatar_dir() -> Path:
 def _avatar_path(user_id: uuid.UUID) -> Path:
     """Return the filesystem path for a user's avatar file."""
     return _avatar_dir() / f"{user_id}.webp"
+
+
+def _remove_user_files(avatar_path: Path, document_paths: list[str]) -> None:
+    """Delete a user's avatar and stored document files (GDPR erasure)."""
+    avatar_path.unlink(missing_ok=True)
+    remove_stored_files(document_paths)
 
 
 def _avatar_url(user_id: uuid.UUID) -> str:
@@ -210,10 +220,10 @@ async def delete_user_me(
     refresh_token = http_request.cookies.get("refresh_token")
     # Remove avatar file from disk (GDPR right-to-erasure)
     avatar_path = _avatar_path(current_user.id)
-    if avatar_path.exists():
-        avatar_path.unlink()
-    # Rows cascade with the user; stored PDFs would otherwise stay on disk.
-    remove_user_document_files(session, current_user.id)
+    # Rows cascade with the user; stored files would otherwise stay on disk.
+    # File I/O runs in a worker thread so it does not block the event loop.
+    document_paths = get_user_document_file_paths(session, current_user.id)
+    await asyncio.to_thread(_remove_user_files, avatar_path, document_paths)
     session.delete(current_user)
     session.commit()
     # Invalidate the refresh token after the account is confirmed deleted so that
@@ -419,9 +429,9 @@ async def delete_user(
         )
     # Remove avatar file from disk (GDPR right-to-erasure)
     avatar_path = _avatar_path(user.id)
-    if avatar_path.exists():
-        avatar_path.unlink()
-    # Rows cascade with the user; stored PDFs would otherwise stay on disk.
-    remove_user_document_files(session, user.id)
+    # Rows cascade with the user; stored files would otherwise stay on disk.
+    # File I/O runs in a worker thread so it does not block the event loop.
+    document_paths = get_user_document_file_paths(session, user.id)
+    await asyncio.to_thread(_remove_user_files, avatar_path, document_paths)
     session.delete(user)
     session.commit()

@@ -282,6 +282,102 @@ class TestSaveUploadPathSanitization:
         os.remove(written_files[0])
 
 
+_MINIMAL_PDF = b"%PDF-1.4\n%%EOF"
+
+
+class TestSaveUploadCleanup:
+    """A failed upload must not leave the (PII-bearing) PDF on disk."""
+
+    async def _upload(self, session: AsyncMock) -> None:
+        await document_service.save_upload(
+            session=session,
+            user_id=uuid.uuid4(),
+            file_content=_MINIMAL_PDF,
+            filename="Kaufvertrag.pdf",
+            is_premium=False,
+        )
+
+    @pytest.mark.asyncio
+    async def test_unparseable_pdf_removes_file(self, tmp_path: Path) -> None:
+        with (
+            patch.object(document_service.settings, "UPLOAD_DIR", str(tmp_path)),
+            patch(
+                "app.services.document_service._count_pages_sync",
+                side_effect=RuntimeError("broken pdf"),
+            ),
+            pytest.raises(RuntimeError),
+        ):
+            await self._upload(AsyncMock())
+
+        assert list(tmp_path.iterdir()) == []
+
+    @pytest.mark.asyncio
+    async def test_page_limit_removes_file(self, tmp_path: Path) -> None:
+        with (
+            patch.object(document_service.settings, "UPLOAD_DIR", str(tmp_path)),
+            patch(
+                "app.services.document_service._count_pages_sync",
+                return_value=10_000,
+            ),
+            pytest.raises(ValueError, match="page limit"),
+        ):
+            await self._upload(AsyncMock())
+
+        assert list(tmp_path.iterdir()) == []
+
+    @pytest.mark.asyncio
+    async def test_failed_commit_removes_file(self, tmp_path: Path) -> None:
+        session = AsyncMock()
+        session.add = MagicMock()
+        session.commit.side_effect = RuntimeError("db down")
+        with (
+            patch.object(document_service.settings, "UPLOAD_DIR", str(tmp_path)),
+            patch("app.services.document_service._count_pages_sync", return_value=1),
+            patch(
+                "app.services.document_service._extract_pages_sync",
+                return_value=[{"page_number": 1, "original_text": ""}],
+            ),
+            pytest.raises(RuntimeError, match="db down"),
+        ):
+            await self._upload(session)
+
+        assert list(tmp_path.iterdir()) == []
+
+
+class TestDeleteDocument:
+    @pytest.mark.asyncio
+    async def test_deletes_file_notifications_and_row(self, tmp_path: Path) -> None:
+        document_id = uuid.uuid4()
+        user_id = uuid.uuid4()
+        stored = tmp_path / "abc.pdf"
+        stored.write_bytes(_MINIMAL_PDF)
+        doc = Document(
+            id=document_id,
+            user_id=user_id,
+            original_filename="Kaufvertrag.pdf",
+            stored_filename=stored.name,
+            file_path=str(stored),
+            file_size_bytes=10,
+            page_count=1,
+            document_type=DocumentType.UNKNOWN.value,
+            status=DocumentStatus.COMPLETED.value,
+        )
+        select_result = MagicMock()
+        select_result.scalar_one_or_none.return_value = doc
+        session = AsyncMock()
+        session.execute.return_value = select_result
+
+        await document_service.delete_document(session, document_id, user_id)
+
+        assert not stored.exists()
+        statements = [call.args[0] for call in session.execute.await_args_list]
+        notification_delete = statements[1]
+        assert notification_delete.table.name == "notification"
+        assert f"/documents/{document_id}" in str(notification_delete.compile().params)
+        session.delete.assert_awaited_once_with(doc)
+        session.commit.assert_awaited_once()
+
+
 # ── process_document notification dispatch ───────────────────────────────────
 
 
