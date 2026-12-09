@@ -260,9 +260,9 @@ function RentCeilingSection(props: Readonly<IProps>) {
               <Alert variant="destructive">
                 <AlertOctagon className="h-4 w-4" />
                 <AlertDescription>
-                  You may be liable for up to 2 years of overpaid rent — consider
-                  speaking to a Rechtsanwalt specialising in tenancy law
-                  (Mietrecht).
+                  You may be liable for up to 2 years of overpaid rent —
+                  consider speaking to a Rechtsanwalt specialising in tenancy
+                  law (Mietrecht).
                 </AlertDescription>
               </Alert>
             )}
