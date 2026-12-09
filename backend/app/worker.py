@@ -2,8 +2,10 @@
 
 from celery import Celery
 from celery.schedules import crontab
+from celery.signals import beat_init, worker_process_init
 
 from app.core.config import settings
+from app.core.sentry import init_sentry
 
 celery_app = Celery(
     "heimpath",
@@ -41,3 +43,15 @@ celery_app.conf.update(
         },
     },
 )
+
+
+@worker_process_init.connect
+def _init_sentry_in_worker(**_kwargs: object) -> None:
+    """Report task errors to Sentry with the same PII scrubbing as the API."""
+    init_sentry()
+
+
+@beat_init.connect
+def _init_sentry_in_beat(**_kwargs: object) -> None:
+    """Report beat scheduler errors to Sentry with the same PII scrubbing."""
+    init_sentry()

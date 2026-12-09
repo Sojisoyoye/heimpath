@@ -44,6 +44,52 @@ def test_scrub_event_drops_frame_local_variables() -> None:
     assert frame["function"] == "f"
 
 
+def test_scrub_event_removes_query_string_and_url_query() -> None:
+    event = {
+        "request": {
+            "url": "https://api.example.com/api/v1/documents?search=Kaufvertrag_Mueller",
+            "query_string": "search=Kaufvertrag_Mueller",
+        }
+    }
+
+    scrubbed = scrub_event(event, {})
+
+    assert scrubbed["request"]["url"] == "https://api.example.com/api/v1/documents"
+    assert scrubbed["request"]["query_string"] == "[Filtered]"
+
+
+def test_scrub_event_drops_sensitive_breadcrumb_data() -> None:
+    event = {
+        "breadcrumbs": {
+            "values": [
+                {"category": "httplib", "data": {"url": "https://x/?q=Mueller"}},
+                {"category": "query", "data": {"params": ["Mueller"]}},
+                {"category": "ui.click", "data": {"target": "button"}},
+            ]
+        }
+    }
+
+    crumbs = scrub_event(event, {})["breadcrumbs"]["values"]
+
+    assert "data" not in crumbs[0]
+    assert "data" not in crumbs[1]
+    assert crumbs[2]["data"] == {"target": "button"}
+
+
+def test_scrub_event_keeps_only_identifier_extras() -> None:
+    event = {
+        "extra": {
+            "document_id": "123",
+            "user_id": "456",
+            "filename": "Kaufvertrag_Mueller.pdf",
+        }
+    }
+
+    scrubbed = scrub_event(event, {})
+
+    assert scrubbed["extra"] == {"document_id": "123", "user_id": "456"}
+
+
 def test_scrub_event_tolerates_minimal_events() -> None:
     assert scrub_event({"message": "x"}, {}) == {"message": "x"}
 
@@ -63,6 +109,7 @@ def test_init_sentry_disables_pii_and_registers_scrubber() -> None:
     assert kwargs["max_request_body_size"] == "never"
     assert kwargs["include_local_variables"] is False
     assert kwargs["before_send"] is scrub_event
+    assert kwargs["before_send_transaction"] is scrub_event
 
 
 def test_init_sentry_skipped_in_local() -> None:
