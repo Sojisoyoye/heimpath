@@ -24,7 +24,7 @@ const ROUTES = [
   "/privacy",
   "/terms",
   // Public content pages — high SEO value, pre-rendered for Google indexing
-  // _layout is a pathless layout route; URL paths don't include it
+  // _public is a pathless layout route; URL paths don't include it
   "/mortgage-guide",
   "/glossary",
   "/laws",

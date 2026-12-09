@@ -5,6 +5,7 @@
 
 import { Building2, Calendar, Crown, Globe, Mail, Zap } from "lucide-react"
 
+import { RESIDENCY_STATUS_OPTIONS } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { AvatarUpload } from "@/components/Profile/AvatarUpload"
 import { Badge } from "@/components/ui/badge"
@@ -51,6 +52,11 @@ const TIER_CONFIG: Record<
 /******************************************************************************
                               Functions
 ******************************************************************************/
+
+/** Human label for a stored residency status (raw value if unknown). */
+function formatResidency(value: string): string {
+  return RESIDENCY_STATUS_OPTIONS.find((o) => o.value === value)?.label ?? value
+}
 
 /** Format date for display. */
 function formatDate(dateStr: string): string {
@@ -124,7 +130,7 @@ function ProfileHeader(props: IProps) {
               {citizenship && (
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Globe className="h-4 w-4" />
-                  <span>{citizenship}</span>
+                  <span>{formatResidency(citizenship)}</span>
                 </div>
               )}
               <div className="flex items-center gap-2 text-muted-foreground">

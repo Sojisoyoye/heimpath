@@ -77,3 +77,36 @@ test("Anonymous user is redirected to /login from /laws/bookmarks", async ({
   await page.waitForURL("/login")
   await expect(page).toHaveURL("/login")
 })
+
+test("Anonymous user can open the mortgage guide without a redirect", async ({
+  page,
+}) => {
+  await page.goto("/mortgage-guide")
+
+  await expect(page).toHaveURL("/mortgage-guide")
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "German Mortgage Guide for Foreign Buyers",
+    }),
+  ).toBeVisible()
+  await expect(page.getByTestId("legal-disclaimer").first()).toBeVisible()
+  // Marketing shell, not the app shell, for anonymous visitors.
+  await expect(page.getByRole("link", { name: "Log In" })).toBeVisible()
+})
+
+test("Anonymous user can open the bank account guide without a redirect", async ({
+  page,
+}) => {
+  await page.goto("/bank-account-guide")
+
+  await expect(page).toHaveURL("/bank-account-guide")
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "German Bank Account for Foreign Buyers",
+    }),
+  ).toBeVisible()
+  await expect(page.getByTestId("legal-disclaimer").first()).toBeVisible()
+  await expect(page.getByRole("link", { name: "Log In" })).toBeVisible()
+})

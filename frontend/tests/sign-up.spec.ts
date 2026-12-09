@@ -47,6 +47,14 @@ test("Sign in link is visible", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible()
 })
 
+test("Residency status is not asked at signup", async ({ page }) => {
+  await page.goto("/signup")
+
+  await expect(page.getByTestId("email-input")).toBeVisible()
+  await expect(page.getByTestId("citizenship-select")).toHaveCount(0)
+  await expect(page.getByText("Residency Status")).toHaveCount(0)
+})
+
 test("Sign up with valid name, email, and password", async ({ page }) => {
   const full_name = "Test User"
   const email = randomEmail()
@@ -54,7 +62,17 @@ test("Sign up with valid name, email, and password", async ({ page }) => {
 
   await page.goto("/signup")
   await fillForm(page, full_name, email, password, password)
+
+  const registerRequest = page.waitForRequest(
+    (req) => req.url().includes("/auth/register") && req.method() === "POST",
+  )
   await page.getByRole("button", { name: "Create Account" }).click()
+
+  const body = (await registerRequest).postDataJSON()
+  expect(body).not.toHaveProperty("citizenship")
+  await expect(
+    page.getByRole("heading", { name: "Check your email" }),
+  ).toBeVisible()
 })
 
 test("Sign up with invalid email", async ({ page }) => {

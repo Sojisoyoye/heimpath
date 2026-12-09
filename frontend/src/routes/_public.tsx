@@ -1,8 +1,9 @@
 /**
  * Public Layout
  * Pathless layout (no URL segment) for content pages that must be readable
- * by anonymous visitors — Articles, Glossary, and Laws (freemium top-of-
- * funnel). This route has NO auth guard.
+ * by anonymous visitors — Articles, Glossary, Laws, the Mortgage Guide and
+ * the Bank Account Guide (free top-of-funnel). This route has NO auth guard,
+ * so child routes must not render user data without checking isLoggedIn().
  *
  * - Anonymous visitors get the marketing shell (LandingHeader + plain
  *   container + LandingFooter), matching the `/tools` pages.

@@ -11,7 +11,9 @@ import {
   ExternalLink,
   Landmark,
 } from "lucide-react"
+import { seoMeta } from "@/common/seo"
 import { requireFeature } from "@/common/utils/featureGuard"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import AffordabilityCalculator from "@/components/MortgageGuide/AffordabilityCalculator"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,12 +23,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
                               Route
 ******************************************************************************/
 
-export const Route = createFileRoute("/_layout/mortgage-guide")({
+export const Route = createFileRoute("/_public/mortgage-guide")({
   component: MortgageGuidePage,
   beforeLoad: requireFeature("mortgageGuide"),
-  head: () => ({
-    meta: [{ title: "Mortgage Guide for Foreign Buyers - HeimPath" }],
-  }),
+  head: () =>
+    seoMeta({
+      title: "Mortgage Guide for Foreign Buyers - HeimPath",
+      description:
+        "German mortgage eligibility by residency status: typical loan-to-value, down payment, required documents and the application process for foreign buyers.",
+      path: "/mortgage-guide",
+    }),
 })
 
 /******************************************************************************
@@ -326,6 +332,8 @@ function MortgageGuidePage() {
           .
         </p>
       </div>
+
+      <LegalDisclaimer variant="financial" />
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">
