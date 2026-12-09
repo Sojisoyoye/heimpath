@@ -37,6 +37,10 @@ celery_app.conf.update(
             "task": "app.tasks.scheduled_tasks.cleanup_stuck_documents",
             "schedule": crontab(minute="*/30"),  # every 30 minutes
         },
+        "send-buyer-pass-reminders": {
+            "task": "app.tasks.scheduled_tasks.send_buyer_pass_reminders",
+            "schedule": crontab(hour=8, minute=10),  # daily 08:10 UTC (#312)
+        },
         "purge-expired-documents": {
             "task": "app.tasks.scheduled_tasks.purge_expired_documents",
             "schedule": crontab(hour=3, minute=15),  # daily 03:15 UTC (GDPR retention)

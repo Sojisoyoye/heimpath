@@ -1,5 +1,7 @@
 """Tests for Property Evaluation /calculate endpoint."""
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -301,34 +303,54 @@ def _save_body(name: str = "Flat") -> dict:
 
 
 class TestSavedEvaluationLimit:
-    """Free accounts can save 3 evaluations; paid plans are unlimited."""
+    """No free tier (#312): saving needs paid access; paid plans are unlimited."""
 
-    def test_free_user_limited_to_three(self, client: TestClient, db: Session) -> None:
+    def test_free_user_needs_buyer_pass_to_save(
+        self, client: TestClient, db: Session
+    ) -> None:
         headers = _new_user_headers(client, db)
-        for i in range(3):
-            r = client.post(BASE, headers=headers, json=_save_body(f"Flat {i}"))
-            assert r.status_code == 201
+        r = client.post(BASE, headers=headers, json=_save_body())
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "buyer_pass_required"
 
         r = client.get(BASE, headers=headers)
-        assert r.json()["limit"] == 3
+        assert r.json()["limit"] == 0
         assert r.json()["remaining"] == 0
 
-        r = client.post(BASE, headers=headers, json=_save_body("Flat 4"))
-        assert r.status_code == 402
-        assert r.json()["detail"]["code"] == "evaluation_limit_reached"
-        assert r.json()["detail"]["limit"] == 3
-
-    def test_deleting_frees_a_slot(self, client: TestClient, db: Session) -> None:
+    def test_configured_free_limit_still_enforced(
+        self, client: TestClient, db: Session, monkeypatch
+    ) -> None:
+        monkeypatch.setattr(settings, "FREE_SAVED_EVALUATION_LIMIT", 2)
         headers = _new_user_headers(client, db)
         ids = [
             client.post(BASE, headers=headers, json=_save_body()).json()["id"]
-            for _ in range(3)
+            for _ in range(2)
         ]
-        client.delete(f"{BASE}/{ids[0]}", headers=headers)
         r = client.post(BASE, headers=headers, json=_save_body())
-        assert r.status_code == 201
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "evaluation_limit_reached"
 
-    def test_premium_user_unlimited(self, client: TestClient, db: Session) -> None:
+        client.delete(f"{BASE}/{ids[0]}", headers=headers)
+        assert client.post(BASE, headers=headers, json=_save_body()).status_code == 201
+
+    def test_buyer_pass_holder_unlimited(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db, buyer_pass=True)
+        for _ in range(4):
+            r = client.post(BASE, headers=headers, json=_save_body())
+            assert r.status_code == 201
+        r = client.get(BASE, headers=headers)
+        assert r.json()["limit"] is None
+
+    def test_expired_buyer_pass_blocks_saving(
+        self, client: TestClient, db: Session
+    ) -> None:
+        headers = _new_user_headers(client, db, buyer_pass=False, expired_pass=True)
+        r = client.post(BASE, headers=headers, json=_save_body())
+        assert r.status_code == 402
+
+    def test_legacy_premium_user_unlimited(
+        self, client: TestClient, db: Session
+    ) -> None:
         headers = _new_user_headers(client, db, tier=SubscriptionTier.PREMIUM)
         for _ in range(4):
             r = client.post(BASE, headers=headers, json=_save_body())
@@ -342,6 +364,8 @@ def _new_user_headers(
     client: TestClient,
     db: Session,
     tier: SubscriptionTier = SubscriptionTier.FREE,
+    buyer_pass: bool = False,
+    expired_pass: bool = False,
 ) -> dict[str, str]:
     email = random_email()
     password = random_lower_string()
@@ -350,6 +374,10 @@ def _new_user_headers(
     )
     user.subscription_tier = tier
     user.email_verified = True
+    if buyer_pass:
+        user.buyer_pass_expires_at = datetime.now(timezone.utc) + timedelta(days=200)
+    elif expired_pass:
+        user.buyer_pass_expires_at = datetime.now(timezone.utc) - timedelta(days=1)
     db.add(user)
     db.commit()
     r = client.post(
@@ -376,6 +404,18 @@ class TestListingImport:
         r = client.post(f"{BASE}/import/text", json={"text": _LISTING})
         assert r.status_code == 401
 
+    def test_free_user_needs_buyer_pass(self, client: TestClient, db: Session) -> None:
+        headers = _new_user_headers(client, db)
+        r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "buyer_pass_required"
+        r = client.post(
+            f"{BASE}/import/pdf",
+            headers=headers,
+            files={"file": ("expose.pdf", b"%PDF-1.4", "application/pdf")},
+        )
+        assert r.status_code == 402
+
     def test_text_import_returns_fields(
         self, client: TestClient, db: Session, monkeypatch
     ) -> None:
@@ -387,7 +427,7 @@ class TestListingImport:
             "_call_claude",
             lambda _c, _t: {"purchase_price_eur": 299000, "state_code": "BE"},
         )
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, buyer_pass=True)
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
         assert r.status_code == 200
         assert r.json()["purchase_price_eur"] == 299000
@@ -399,17 +439,17 @@ class TestListingImport:
         from app.services import listing_import_service as svc
 
         monkeypatch.setattr(svc, "_get_anthropic_client", lambda: None)
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, buyer_pass=True)
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
         assert r.status_code == 503
 
     def test_short_text_422(self, client: TestClient, db: Session) -> None:
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, buyer_pass=True)
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": "hi"})
         assert r.status_code == 422
 
     def test_pdf_rejects_non_pdf(self, client: TestClient, db: Session) -> None:
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, buyer_pass=True)
         r = client.post(
             f"{BASE}/import/pdf",
             headers=headers,
@@ -427,7 +467,7 @@ class TestListingImport:
         monkeypatch.setattr(
             svc, "_call_claude", lambda _c, _t: {"living_space_sqm": 62}
         )
-        headers = _new_user_headers(client, db)
+        headers = _new_user_headers(client, db, buyer_pass=True)
         r = client.post(
             f"{BASE}/import/pdf",
             headers=headers,

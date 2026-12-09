@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import Enum
 
-from pydantic import EmailStr
+from pydantic import EmailStr, computed_field
 from sqlalchemy import Column, DateTime
 from sqlalchemy import Enum as SAEnum
 from sqlmodel import Field, SQLModel
@@ -81,6 +81,11 @@ class User(UserBase, table=True):
         default=None, max_length=255, unique=True
     )
     avatar_url: str | None = Field(default=None)
+    # One-time Buyer Pass (#312): paid access until this time (UTC)
+    buyer_pass_expires_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
@@ -100,7 +105,20 @@ class UserPublic(UserBase):
     onboarding_persona: str | None = None
     avatar_url: str | None = None
     subscription_tier: SubscriptionTier = SubscriptionTier.FREE
+    buyer_pass_expires_at: datetime | None = None
     created_at: datetime | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def has_paid_access(self) -> bool:
+        """True for superusers, legacy paid subscribers and active Buyer Pass."""
+        from app.services.entitlements import paid_access
+
+        return paid_access(
+            is_superuser=bool(getattr(self, "is_superuser", False)),
+            tier=self.subscription_tier,
+            buyer_pass_expires_at=self.buyer_pass_expires_at,
+        )
 
 
 class UsersPublic(SQLModel):

@@ -123,23 +123,33 @@ function TermsPage() {
               </ul>
             </LegalSection>
 
-            <LegalSection title="5. Subscriptions and Payments">
+            {/* TODO(legal-review): confirm with counsel — Buyer Pass terms,
+                including the 14-day right of withdrawal for digital content
+                (§356(5) BGB) and the consent/acknowledgement shown at checkout. */}
+            <LegalSection title="5. Buyer Pass and Payments">
               <p>
-                HeimPath offers free and paid subscription tiers. Paid
-                subscriptions are billed through our payment processor (Stripe).
-                By subscribing to a paid plan, you authorize us to charge the
-                payment method on file.
+                HeimPath's free calculators and guides can be used without
+                payment. Property evaluation, listing import and related tools
+                require a Buyer Pass: a one-time payment that gives access for
+                12 months from the date of purchase. Payments are processed by
+                our payment processor (Stripe).
               </p>
               <p>
-                Subscription fees are billed in advance on a monthly or annual
-                basis. You may cancel your subscription at any time through your
-                account settings. Cancellation takes effect at the end of the
-                current billing period.
+                The Buyer Pass is not a subscription and does not renew
+                automatically. Buying another pass while one is active extends
+                access by 12 months from the current end date. When a pass ends,
+                your saved data stays in your account, but the paid tools are
+                locked until you buy a new pass.
               </p>
               <p>
-                We reserve the right to change subscription pricing with 30 days
-                advance notice. Existing subscribers will be notified before any
-                price change takes effect.
+                Customers who subscribed to a monthly or annual plan before the
+                Buyer Pass was introduced keep their plan. They may cancel at
+                any time through their account settings; cancellation takes
+                effect at the end of the current billing period.
+              </p>
+              <p>
+                We may change the price of the Buyer Pass for future purchases.
+                Price changes never affect a pass you have already bought.
               </p>
             </LegalSection>
 

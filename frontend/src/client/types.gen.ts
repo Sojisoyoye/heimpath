@@ -1862,6 +1862,13 @@ export type OwnershipComparisonSummary = {
     created_at: string;
 };
 
+/**
+ * Start a Buyer Pass checkout; ``return_path`` is where to land after paying.
+ */
+export type PassCheckoutRequest = {
+    return_path?: string;
+};
+
 export type PasswordRecoveryRequest = {
     email: string;
 };
@@ -2804,6 +2811,10 @@ export type SubscriptionResponse = {
     tier: SubscriptionTier;
     stripe_customer_id?: (string | null);
     status?: (string | null);
+    has_paid_access?: boolean;
+    buyer_pass_active?: boolean;
+    buyer_pass_expires_at?: (string | null);
+    has_subscription?: boolean;
 };
 
 /**
@@ -3004,7 +3015,12 @@ export type UserPublic = {
     onboarding_persona?: (string | null);
     avatar_url?: (string | null);
     subscription_tier?: SubscriptionTier;
+    buyer_pass_expires_at?: (string | null);
     created_at?: (string | null);
+    /**
+     * True for superusers, legacy paid subscribers and active Buyer Pass.
+     */
+    readonly has_paid_access: boolean;
 };
 
 export type UserRegister = {
@@ -3977,6 +3993,12 @@ export type SearchSearchData = {
 export type SearchSearchResponse = (GlobalSearchResponse);
 
 export type SubscriptionsGetCurrentSubscriptionResponse = (SubscriptionResponse);
+
+export type SubscriptionsCreatePassCheckoutSessionData = {
+    requestBody: PassCheckoutRequest;
+};
+
+export type SubscriptionsCreatePassCheckoutSessionResponse = (CheckoutResponse);
 
 export type SubscriptionsCreateCheckoutSessionData = {
     requestBody: CreateCheckoutRequest;

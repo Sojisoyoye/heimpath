@@ -4,7 +4,7 @@ import { createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, logOutUser } from "./utils/user"
 
-const tabs = ["Profile", "Subscription", "Security"]
+const tabs = ["Profile", "Billing", "Security"]
 
 test("Profile tab is active by default", async ({ page }) => {
   await page.goto("/settings")

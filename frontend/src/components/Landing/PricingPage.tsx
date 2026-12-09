@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router"
-import { Check } from "lucide-react"
+import { Check, Loader2 } from "lucide-react"
+import { useState } from "react"
 
+import { BUYER_PASS } from "@/common/constants/buyerPass"
 import { FEATURES } from "@/common/constants/features"
-import { JOURNEY_SUMMARY, LAWS_LABEL } from "@/common/constants/marketing"
+import { LAWS_LABEL } from "@/common/constants/marketing"
+import { startBuyerPassCheckout } from "@/components/Billing/BuyerPassPaywall"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -13,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { isLoggedIn } from "@/hooks/useAuth"
 import { AnimateIn } from "./AnimateIn"
 import { LandingFooter } from "./LandingFooter"
 import { LandingHeader } from "./LandingHeader"
@@ -23,80 +27,37 @@ import { LandingHeader } from "./LandingHeader"
 
 const TIERS = [
   {
-    id: "explorer",
-    name: "Explorer",
-    price: "Free",
-    priceDetail: "always free",
-    headline: "Do the rent-vs-buy math",
+    id: "free",
+    name: "Free",
+    price: "€0",
+    priceDetail: "no account needed",
+    headline: "Learn the German buying process",
     description:
-      "Free tools to understand the German property market before you commit.",
-    cta: "Get Started Free",
-    ctaTo: "/signup" as const,
+      "Free calculators and plain-English guides to understand the market before you commit.",
     highlight: false,
     features: [
-      "Property evaluation with red flags — save up to 3 properties",
-      "Exposé request email in German",
-      "Rent vs. Buy Wealth Calculator",
-      "Hidden Costs Calculator",
-      "German property glossary (English)",
+      "Purchase cost, mortgage and rent-vs-buy calculators",
       `${LAWS_LABEL} explained in plain English`,
+      "German property glossary (English)",
+      "Articles and buying guides",
       ...(FEATURES.advancedCalculators
         ? ["State-by-state tax comparison"]
         : []),
-      "Free tools at tools.heimpath.com",
     ],
   },
   {
-    id: "buyer",
-    name: "Buyer",
-    price: "€19",
-    priceDetail: "/ month · billed monthly",
-    yearlyPrice: "€149",
-    yearlyDetail: "/ year · save 35%",
-    headline: "Your full path to ownership",
+    id: "buyer-pass",
+    name: BUYER_PASS.name,
+    price: BUYER_PASS.price,
+    priceDetail: BUYER_PASS.priceDetail,
+    headline: "Evaluate every flat before you commit",
     description:
       "Everything you need to go from first search to signed Kaufvertrag.",
-    cta: "Get Started Free",
-    ctaTo: "/signup" as const,
     highlight: true,
-    badge: "Most Popular",
-    features: [
-      "Everything in Explorer",
-      "Unlimited saved property evaluations",
-      `Guided buying journey (${JOURNEY_SUMMARY})`,
-      "Mortgage eligibility calculator",
-      "Viewing checklist & property notes",
-      "Articles & market updates",
-      "Email support within 24 h",
-    ],
-  },
-  {
-    id: "investor",
-    name: "Investor",
-    price: "€39",
-    priceDetail: "/ month · billed monthly",
-    yearlyPrice: "€299",
-    yearlyDetail: "/ year · save 36%",
-    headline: "Build and track your portfolio",
-    description:
-      "Multi-property management and ROI tracking for serious portfolio builders.",
-    cta: "Get Started Free",
-    ctaTo: "/signup" as const,
-    highlight: false,
-    features: [
-      "Everything in Buyer",
-      "Unlimited property journeys",
-      "Portfolio dashboard (coming soon)",
-      "ROI & AfA depreciation calculators",
-      "Multi-property performance trends",
-      "Priority support (response within 4 h)",
-      "Early access to new features",
-    ],
+    badge: "One-time payment",
+    features: [...BUYER_PASS.features, "Everything in Free"],
   },
 ] as const
-
-const BETA_NOTE =
-  "Beta pricing — locked for life for early members. Rates increase when we exit beta."
 
 /******************************************************************************
                               Components
@@ -106,19 +67,69 @@ interface ITierCardProps {
   tier: (typeof TIERS)[number]
 }
 
+/** Call to action: free tools, or Buyer Pass checkout (sign up first if needed). */
+function TierCta({ tier }: ITierCardProps) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  if (tier.id === "free") {
+    return (
+      <Button size="lg" className="w-full" variant="outline" asChild>
+        <Link to="/tools">Use the free tools</Link>
+      </Button>
+    )
+  }
+  if (!isLoggedIn()) {
+    return (
+      <Button size="lg" className="w-full" asChild>
+        <Link to="/signup">Create account to buy</Link>
+      </Button>
+    )
+  }
+  const handleBuy = async () => {
+    setError(null)
+    setBusy(true)
+    try {
+      await startBuyerPassCheckout("/evaluate")
+    } catch {
+      setBusy(false)
+      setError("Could not start checkout. Please try again.")
+    }
+  }
+  return (
+    <div className="w-full space-y-2">
+      <Button
+        size="lg"
+        className="w-full gap-2"
+        onClick={handleBuy}
+        disabled={busy}
+        data-testid="pricing-buy-pass"
+      >
+        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        Get the {BUYER_PASS.name}
+      </Button>
+      {error && (
+        <p className="text-center text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function TierCard({ tier }: ITierCardProps) {
   return (
     <Card
-      className={`relative flex flex-col ${
+      className={`relative flex h-full flex-col ${
         tier.highlight
           ? "border-blue-600 shadow-lg ring-1 ring-blue-600"
           : "border"
       }`}
     >
-      {tier.highlight && (
+      {"badge" in tier && (
         <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
           <Badge className="bg-blue-600 text-white px-3 py-0.5 text-xs font-semibold shadow">
-            {"badge" in tier ? tier.badge : ""}
+            {tier.badge}
           </Badge>
         </div>
       )}
@@ -132,15 +143,6 @@ function TierCard({ tier }: ITierCardProps) {
           <span className="ml-1 text-sm text-muted-foreground">
             {tier.priceDetail}
           </span>
-          {"yearlyPrice" in tier && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              or{" "}
-              <span className="font-medium text-foreground">
-                {tier.yearlyPrice}
-              </span>{" "}
-              {tier.yearlyDetail}
-            </p>
-          )}
         </div>
       </CardHeader>
 
@@ -157,20 +159,13 @@ function TierCard({ tier }: ITierCardProps) {
       </CardContent>
 
       <CardFooter className="pt-4">
-        <Button
-          size="lg"
-          className="w-full"
-          variant={tier.highlight ? "default" : "outline"}
-          asChild
-        >
-          <Link to={tier.ctaTo}>{tier.cta}</Link>
-        </Button>
+        <TierCta tier={tier} />
       </CardFooter>
     </Card>
   )
 }
 
-/** Default component. Full pricing page with 3-tier table. */
+/** Default component. Pricing page: free tools and the one-time Buyer Pass. */
 function PricingPage() {
   return (
     <div className="flex min-h-svh flex-col">
@@ -182,16 +177,16 @@ function PricingPage() {
           <AnimateIn>
             <div className="mx-auto max-w-3xl px-4 text-center md:px-6">
               <Badge variant="secondary" className="mb-4">
-                Beta pricing — locked for early members
+                One price · no subscription
               </Badge>
               <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
                 The cheapest owner is the{" "}
                 <span className="text-blue-600">expat who did the math</span>
               </h1>
               <p className="mt-6 text-lg text-muted-foreground">
-                HeimPath costs less per month than one hour with a German
-                notary. Unlock the English-language tools, guided journey, and
-                legal clarity to buy with confidence.
+                One Buyer Pass costs less than an hour with a German notary.
+                Evaluate every flat you find, spot red flags early and follow a
+                guided journey to the signed contract, in English.
               </p>
             </div>
           </AnimateIn>
@@ -200,13 +195,7 @@ function PricingPage() {
         {/* Pricing tiers */}
         <section className="py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <AnimateIn>
-              <div className="mb-8 text-center text-sm text-muted-foreground">
-                {BETA_NOTE}
-              </div>
-            </AnimateIn>
-
-            <div className="grid gap-8 md:grid-cols-3">
+            <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
               {TIERS.map((tier, i) => (
                 <AnimateIn key={tier.id} delayMs={i * 100}>
                   <TierCard tier={tier} />
@@ -216,8 +205,8 @@ function PricingPage() {
 
             <AnimateIn>
               <p className="mt-8 text-center text-xs text-muted-foreground">
-                Sign up free — no credit card required. Upgrade when you're
-                ready. Cancel anytime.
+                {BUYER_PASS.reassurance} Buying again adds 12 months to your
+                current end date. Secure payment by Stripe.
               </p>
             </AnimateIn>
           </div>
@@ -238,38 +227,36 @@ function PricingPage() {
                     Do I need to be in Germany to use HeimPath?
                   </dt>
                   <dd className="mt-1 text-muted-foreground">
-                    No. Most users start researching from abroad. The Explorer
-                    plan is free and gives you all the tools to do the
-                    rent-vs-buy maths before you relocate.
+                    No. Most users start researching from abroad. The free
+                    calculators and guides work without an account, so you can
+                    do the rent-vs-buy maths before you relocate.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">Is this a subscription?</dt>
+                  <dd className="mt-1 text-muted-foreground">
+                    No. The Buyer Pass is a single payment of {BUYER_PASS.price}{" "}
+                    for 12 months of access. Nothing renews automatically; we
+                    email you 14 days before it ends.
                   </dd>
                 </div>
                 <div>
                   <dt className="font-semibold">
-                    Can I switch plans at any time?
+                    What happens after the 12 months?
                   </dt>
                   <dd className="mt-1 text-muted-foreground">
-                    Yes. Upgrade or downgrade at any time — changes take effect
-                    immediately and are prorated.
+                    Your saved properties stay in your account. Evaluating and
+                    importing new listings is locked until you buy another pass,
+                    which adds 12 months from your current end date.
                   </dd>
                 </div>
                 <div>
                   <dt className="font-semibold">
-                    What happens to my data if I cancel?
+                    I already have a monthly plan. What changes?
                   </dt>
                   <dd className="mt-1 text-muted-foreground">
-                    Your journeys, documents, and calculations are retained for
-                    30 days after cancellation. You can export everything before
-                    that window closes.
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">
-                    Is beta pricing really locked in forever?
-                  </dt>
-                  <dd className="mt-1 text-muted-foreground">
-                    Yes. Early members who sign up during the beta period keep
-                    their rate as long as their subscription stays active — even
-                    as we raise prices for new users.
+                    Nothing. Existing subscriptions keep full access and can be
+                    managed or cancelled from Settings → Billing.
                   </dd>
                 </div>
               </dl>

@@ -6672,6 +6672,20 @@ export const OwnershipComparisonSummarySchema = {
     description: 'Summary for list views.'
 } as const;
 
+export const PassCheckoutRequestSchema = {
+    properties: {
+        return_path: {
+            type: 'string',
+            maxLength: 200,
+            title: 'Return Path',
+            default: '/evaluate'
+        }
+    },
+    type: 'object',
+    title: 'PassCheckoutRequest',
+    description: 'Start a Buyer Pass checkout; ``return_path`` is where to land after paying.'
+} as const;
+
 export const PasswordRecoveryRequestSchema = {
     properties: {
         email: {
@@ -10729,6 +10743,33 @@ export const SubscriptionResponseSchema = {
                 }
             ],
             title: 'Status'
+        },
+        has_paid_access: {
+            type: 'boolean',
+            title: 'Has Paid Access',
+            default: false
+        },
+        buyer_pass_active: {
+            type: 'boolean',
+            title: 'Buyer Pass Active',
+            default: false
+        },
+        buyer_pass_expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Buyer Pass Expires At'
+        },
+        has_subscription: {
+            type: 'boolean',
+            title: 'Has Subscription',
+            default: false
         }
     },
     type: 'object',
@@ -11311,6 +11352,18 @@ export const UserPublicSchema = {
             '$ref': '#/components/schemas/SubscriptionTier',
             default: 'free'
         },
+        buyer_pass_expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Buyer Pass Expires At'
+        },
         created_at: {
             anyOf: [
                 {
@@ -11322,10 +11375,16 @@ export const UserPublicSchema = {
                 }
             ],
             title: 'Created At'
+        },
+        has_paid_access: {
+            type: 'boolean',
+            title: 'Has Paid Access',
+            description: 'True for superusers, legacy paid subscribers and active Buyer Pass.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['email', 'id'],
+    required: ['email', 'id', 'has_paid_access'],
     title: 'UserPublic'
 } as const;
 

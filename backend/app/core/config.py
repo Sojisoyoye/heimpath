@@ -149,6 +149,9 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET: str | None = None
     STRIPE_PREMIUM_PRICE_ID: str | None = None
     STRIPE_ENTERPRISE_PRICE_ID: str | None = None
+    # One-time Buyer Pass (#312). PASS_DURATION_MONTHS=0 means lifetime.
+    STRIPE_PASS_PRICE_ID: str | None = None
+    PASS_DURATION_MONTHS: int = 12
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -192,8 +195,9 @@ class Settings(BaseSettings):
     FEATURE_CONTRACT_EXPLAINER_ENABLED: bool = False
     FEATURE_PROFESSIONALS_ENABLED: bool = False
 
-    # Free plan: saved property evaluations (Buyer Pass/paid = unlimited)
-    FREE_SAVED_EVALUATION_LIMIT: int = 3
+    # Saved evaluations without paid access. 0 = no free tier (#312): the
+    # evaluation tool requires the Buyer Pass; public /tools stay free.
+    FREE_SAVED_EVALUATION_LIMIT: int = 0
 
     # Document upload settings
     UPLOAD_DIR: str = "./uploads/documents"

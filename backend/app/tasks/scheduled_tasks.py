@@ -14,6 +14,7 @@ from sqlmodel import Session
 
 from app.core.database import AsyncSessionLocal, async_engine
 from app.core.db import engine
+from app.services.buyer_pass_service import send_expiry_reminders
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
 from app.services.portfolio_service import generate_recurring_transactions
@@ -118,3 +119,25 @@ def purge_expired_documents_task() -> int:
         return 0
     record_job_run("document_retention_purge")
     return count
+
+
+@celery_app.task(name="app.tasks.scheduled_tasks.send_buyer_pass_reminders")
+def send_buyer_pass_reminders_task() -> int:
+    """Email users whose Buyer Pass ends in 14 days (daily, #312).
+
+    Access itself needs no job: it is checked against the expiry date on
+    every request. Records a heartbeat only after a successful run.
+
+    Returns:
+        Number of reminder emails sent (0 on error).
+    """
+    try:
+        with Session(engine) as session:
+            sent = send_expiry_reminders(session)
+    except Exception as exc:
+        sentry_sdk.capture_exception(exc)
+        logger.exception("Buyer Pass reminder job failed")
+        return 0
+    logger.info("Buyer Pass reminders sent: %d", sent)
+    record_job_run("buyer_pass_reminders")
+    return sent

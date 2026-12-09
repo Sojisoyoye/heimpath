@@ -15,6 +15,7 @@ from app.models.feedback import Feedback
 from app.models.journey import Journey
 from app.models.user import User
 from app.schemas.admin import GrowthMetricsResponse, TranslatorUsageResponse
+from app.services.buyer_pass_service import send_expiry_reminders
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
 from app.services.portfolio_service import generate_recurring_transactions
@@ -31,6 +32,7 @@ _JOB_INTERVALS: dict[str, int] = {
     "recurring_generation": 7 * 24 * 3600,  # weekly
     "stuck_document_cleanup": 5 * 60,  # every 5 minutes
     "document_retention_purge": 24 * 3600,  # daily
+    "buyer_pass_reminders": 24 * 3600,  # daily
 }
 
 
@@ -106,6 +108,10 @@ async def trigger_job(job_name: str) -> dict[str, str]:
                 count,
                 purge.contract_analyses_deleted,
             )
+        elif job_name == "buyer_pass_reminders":
+            with Session(engine) as session:
+                count = send_expiry_reminders(session)
+            logger.info("Manual trigger of buyer_pass_reminders: sent %d", count)
         else:  # stuck_document_cleanup
             async with AsyncSessionLocal() as session:
                 count = await mark_stuck_documents_failed(session)

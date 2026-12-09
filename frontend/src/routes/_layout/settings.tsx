@@ -5,12 +5,11 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 import { Bell, Crown, Settings, Shield, User } from "lucide-react"
+import { BuyerPassCard } from "@/components/Billing/BuyerPassCard"
 import {
   DataExportButton,
   DeleteAccountModal,
   ProfileHeader,
-  SubscriptionCard,
-  SubscriptionUpgrade,
 } from "@/components/Profile"
 import ChangePassword from "@/components/UserSettings/ChangePassword"
 import NotificationPreferences from "@/components/UserSettings/NotificationPreferences"
@@ -55,18 +54,15 @@ function ProfileTab() {
   )
 }
 
-/** Subscription tab content. */
+/** True right after Stripe redirects back from a Buyer Pass checkout. */
+function isReturningFromCheckout(): boolean {
+  if (typeof window === "undefined") return false
+  return new URLSearchParams(window.location.search).get("pass") === "success"
+}
+
+/** Billing tab content: the one-time Buyer Pass (#312). */
 function SubscriptionTab() {
-  const { user } = useAuth()
-
-  const currentTier = user?.subscription_tier || "free"
-
-  return (
-    <div className="space-y-6">
-      <SubscriptionCard tier={currentTier} />
-      <SubscriptionUpgrade currentTier={currentTier} />
-    </div>
-  )
+  return <BuyerPassCard />
 }
 
 /** Security tab content. */
@@ -102,7 +98,9 @@ function SettingsPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="profile">
+      <Tabs
+        defaultValue={isReturningFromCheckout() ? "subscription" : "profile"}
+      >
         <TabsList className="grid w-full grid-cols-4 max-w-lg">
           <TabsTrigger value="profile" className="gap-2">
             <User className="h-4 w-4" />
@@ -110,7 +108,7 @@ function SettingsPage() {
           </TabsTrigger>
           <TabsTrigger value="subscription" className="gap-2">
             <Crown className="h-4 w-4" />
-            <span className="hidden sm:inline">Subscription</span>
+            <span className="hidden sm:inline">Billing</span>
           </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2">
             <Bell className="h-4 w-4" />

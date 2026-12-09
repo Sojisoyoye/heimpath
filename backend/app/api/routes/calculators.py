@@ -56,7 +56,7 @@ from app.services import (
     roi_service,
 )
 from app.services.document_service import validate_pdf_bytes
-from app.services.entitlements import saved_evaluation_limit
+from app.services.entitlements import has_paid_access, saved_evaluation_limit
 
 router = APIRouter(prefix="/calculators", tags=["calculators"])
 
@@ -378,6 +378,21 @@ async def calculate_property_evaluation(
 MAX_EXPOSE_PDF_BYTES = 10 * 1024 * 1024
 
 
+BUYER_PASS_REQUIRED_DETAIL = {
+    "code": "buyer_pass_required",
+    "message": "This needs the Buyer Pass.",
+}
+
+
+def _require_paid_access(user: CurrentUser) -> None:
+    """402 unless the user has paid access (Buyer Pass or legacy plan)."""
+    if not has_paid_access(user):
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail=BUYER_PASS_REQUIRED_DETAIL,
+        )
+
+
 def _enforce_listing_import_rate_limit(user_id: str) -> None:
     """Consume one listing-import slot; 429 when the hourly cap is reached."""
     info = rate_limit_service.record_listing_import(user_id)
@@ -423,6 +438,7 @@ async def import_listing_from_text(
     The user pastes the listing themselves; HeimPath does not fetch portal
     pages. Text is processed in memory and not stored. Requires authentication.
     """
+    _require_paid_access(current_user)
     _enforce_listing_import_rate_limit(str(current_user.id))
     return await _run_listing_import(
         listing_import_service.extract_listing(request.text)
@@ -443,6 +459,7 @@ async def import_listing_from_pdf(
     The file is read in memory and discarded; it is not stored.
     Requires authentication.
     """
+    _require_paid_access(current_user)
     content = await file.read(MAX_EXPOSE_PDF_BYTES + 1)
     if len(content) > MAX_EXPOSE_PDF_BYTES:
         raise HTTPException(
@@ -483,6 +500,11 @@ async def save_property_evaluation(
         saved = property_evaluation_service.count_user_evaluations(
             session, current_user.id
         )
+        if limit == 0:
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail=BUYER_PASS_REQUIRED_DETAIL,
+            )
         if saved >= limit:
             raise HTTPException(
                 status_code=status.HTTP_402_PAYMENT_REQUIRED,

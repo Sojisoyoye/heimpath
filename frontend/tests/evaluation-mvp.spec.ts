@@ -11,6 +11,9 @@
  */
 
 import { expect, test } from "@playwright/test"
+import { createUser } from "./utils/privateApi.ts"
+import { randomEmail, randomPassword } from "./utils/random"
+import { logInUser } from "./utils/user"
 
 const LISTING_TEXT =
   "2-Zimmer-Wohnung, Sonnenallee 100, 12045 Berlin. Kaufpreis 299.000 €, " +
@@ -98,5 +101,26 @@ test.describe("property evaluation core loop", () => {
     const results = page.locator("#evaluation-results")
     await expect(results).toContainText("Cashflow after tax (all years)")
     await expect(results).toContainText("Assumed sale in year")
+  })
+})
+
+test.describe("Buyer Pass paywall (#312)", () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test("a user without a pass sees the paywall instead of the evaluator", async ({
+    page,
+  }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    await createUser({ email, password })
+    await logInUser(page, email, password)
+
+    await page.goto("/evaluate")
+    const paywall = page.getByTestId("buyer-pass-paywall")
+    await expect(paywall).toBeVisible()
+    await expect(paywall).toContainText("€89")
+    await expect(paywall).toContainText("No subscription")
+    await expect(page.locator("#purchasePrice")).toHaveCount(0)
+    await expect(page.getByTestId("import-listing-button")).toHaveCount(0)
   })
 })

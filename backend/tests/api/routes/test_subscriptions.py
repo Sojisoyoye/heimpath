@@ -1,7 +1,9 @@
 """Tests for Subscription API endpoints."""
 
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 from sqlmodel import select as sql_select
@@ -9,8 +11,8 @@ from sqlmodel import select as sql_select
 from app import crud
 from app.core.config import settings
 from app.models import ProcessedWebhookEvent, SubscriptionTier, User, UserCreate
+from app.services.entitlements import has_paid_access
 from app.services.payment_service import (
-    CheckoutSessionError,
     CheckoutSessionResult,
     CustomerNotFoundError,
     SubscriptionError,
@@ -70,82 +72,12 @@ def test_get_current_subscription_unauthenticated(client: TestClient) -> None:
     assert r.status_code == 401
 
 
-def test_create_checkout_session_stripe_not_configured(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Test checkout fails when Stripe is not configured."""
-    with patch("app.api.routes.subscriptions.get_payment_service", return_value=None):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 503
-        assert "not configured" in r.json()["detail"]
-
-
-def test_create_checkout_session_for_free_tier_fails(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Test checkout for free tier returns error."""
-    mock_service = MagicMock()
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "free",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 400
-        assert "Cannot checkout for free tier" in r.json()["detail"]
-
-
-def test_create_checkout_session_success(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Test successful checkout session creation."""
-    mock_service = MagicMock()
-    # Use AsyncMock for async method
-    mock_service.create_checkout_session = AsyncMock(
-        return_value=CheckoutSessionResult(
-            session_id="cs_test_123",
-            url="https://checkout.stripe.com/test",
-        )
-    )
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 200
-        data = r.json()
-        assert data["session_id"] == "cs_test_123"
-        assert data["url"] == "https://checkout.stripe.com/test"
-
-
 def test_create_portal_session_no_subscription(
     client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     """Test portal session fails for user without subscription."""
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
 
     with patch(
         "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
@@ -164,6 +96,7 @@ def test_cancel_subscription_no_active_subscription(
 ) -> None:
     """Test cancellation fails when user has no active subscription."""
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
 
     with patch(
         "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
@@ -182,6 +115,7 @@ def test_cancel_subscription_success(client: TestClient, db: Session) -> None:
     headers = _login_headers(client, username, password)
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.cancel_subscription = AsyncMock(return_value=None)
 
     with patch(
@@ -220,6 +154,7 @@ def test_cancel_subscription_no_stripe_subscription_id(
     headers = _login_headers(client, username, password)
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
 
     with patch(
         "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
@@ -246,6 +181,7 @@ def test_webhook_stripe_not_configured(client: TestClient) -> None:
 def test_webhook_invalid_signature(client: TestClient) -> None:
     """Test webhook returns error for invalid signature."""
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.side_effect = WebhookVerificationError(
         "Invalid signature"
     )
@@ -287,46 +223,6 @@ def test_get_current_subscription_premium_user(client: TestClient, db: Session) 
     data = r.json()
     assert data["tier"] == "premium"
     assert data["status"] == "active"
-
-
-def test_checkout_already_subscribed_to_same_tier(
-    client: TestClient, db: Session
-) -> None:
-    """Test checkout fails when already subscribed to same tier."""
-    # Create a user with premium subscription
-    username = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
-    user = crud.create_user(session=db, user_create=user_in)
-    user.subscription_tier = SubscriptionTier.PREMIUM
-    db.add(user)
-    db.commit()
-
-    # Login
-    login_data = {"username": username, "password": password}
-    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
-    tokens = r.json()
-    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
-
-    mock_service = MagicMock()
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 400
-        assert "Already subscribed" in r.json()["detail"]
-
-
-# ── Webhook: M1 — tier derived from price_id ──────────────────────────────────
 
 
 def _make_webhook_event(
@@ -378,6 +274,7 @@ def test_webhook_checkout_derives_tier_from_price_id(
     )
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
     # Price lookup returns the premium price — this is the trusted source
@@ -422,6 +319,7 @@ def test_webhook_checkout_unknown_price_logs_warning(
     )
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
     mock_service.get_checkout_price_id.return_value = "price_unknown"
@@ -475,6 +373,7 @@ def test_webhook_subscription_deleted_downgrades_user(
     )
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
 
@@ -517,6 +416,7 @@ def test_webhook_subscription_updated_changes_tier(
     )
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
     mock_service.get_tier_for_price.return_value = SubscriptionTier.ENTERPRISE
@@ -537,31 +437,6 @@ def test_webhook_subscription_updated_changes_tier(
 
 
 # ── Additional coverage: error paths ─────────────────────────────────────────
-
-
-def test_create_checkout_session_stripe_error(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Checkout returns 500 when Stripe raises CheckoutSessionError."""
-    mock_service = MagicMock()
-    mock_service.create_checkout_session = AsyncMock(
-        side_effect=CheckoutSessionError("Stripe API error")
-    )
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 500
-        assert "Stripe API error" in r.json()["detail"]
 
 
 def test_create_portal_session_stripe_not_configured(
@@ -591,6 +466,7 @@ def test_create_portal_session_customer_not_found(
     headers = _login_headers(client, username, password)
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.create_portal_session = AsyncMock(
         side_effect=CustomerNotFoundError("Customer not found")
     )
@@ -616,6 +492,7 @@ def test_webhook_checkout_no_user_id_in_metadata(client: TestClient) -> None:
         {},  # no user_id
     )
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
 
@@ -641,6 +518,7 @@ def test_webhook_checkout_invalid_uuid_user_id(client: TestClient) -> None:
         {"user_id": "not-a-valid-uuid"},
     )
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
 
@@ -672,6 +550,7 @@ def test_webhook_checkout_no_line_items(client: TestClient, db: Session) -> None
         {"user_id": str(user.id)},
     )
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
     mock_service.get_checkout_price_id.return_value = None
@@ -711,6 +590,7 @@ def test_cancel_subscription_stripe_error(client: TestClient, db: Session) -> No
     headers = _login_headers(client, username, password)
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.cancel_subscription = AsyncMock(
         side_effect=SubscriptionError("Stripe API unavailable")
     )
@@ -762,6 +642,7 @@ def test_webhook_duplicate_event_skips_state_change(
         }.get(k, MagicMock())
     )
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
 
@@ -807,6 +688,7 @@ def test_webhook_event_recorded_after_processing(
         }.get(k, MagicMock())
     )
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
 
@@ -854,6 +736,7 @@ def test_webhook_first_delivery_updates_tier_and_records_event(
     )
 
     mock_service = MagicMock()
+    mock_service.is_pass_price.return_value = False
     mock_service.verify_webhook_signature.return_value = raw_event
     mock_service.parse_webhook_event.return_value = parsed_event
     mock_service.get_checkout_price_id.return_value = "price_premium"
@@ -878,3 +761,225 @@ def test_webhook_first_delivery_updates_tier_and_records_event(
         )
     ).first()
     assert record is not None
+
+
+# ---------------------------------------------------------------------------
+# Buyer Pass (#312)
+# ---------------------------------------------------------------------------
+
+
+def test_subscription_checkout_is_retired(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """New subscriptions are no longer sold."""
+    r = client.post(
+        f"{settings.API_V1_STR}/subscriptions/checkout",
+        headers=normal_user_token_headers,
+        json={
+            "tier": "premium",
+            "success_url": "https://example.com/success",
+            "cancel_url": "https://example.com/cancel",
+        },
+    )
+    assert r.status_code == 410
+
+
+def test_pass_checkout_not_configured(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    with patch("app.api.routes.subscriptions.get_payment_service", return_value=None):
+        r = client.post(
+            f"{settings.API_V1_STR}/subscriptions/pass/checkout",
+            headers=normal_user_token_headers,
+            json={},
+        )
+    assert r.status_code == 503
+
+
+def test_pass_checkout_builds_redirects_server_side(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    mock_service = MagicMock()
+    mock_service.create_pass_checkout_session = AsyncMock(
+        return_value=CheckoutSessionResult(
+            session_id="cs_pass", url="https://checkout.stripe.com/pay/cs_pass"
+        )
+    )
+    with patch(
+        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/subscriptions/pass/checkout",
+            headers=normal_user_token_headers,
+            json={"return_path": "/evaluate"},
+        )
+    assert r.status_code == 200
+    assert r.json()["url"].startswith("https://checkout.stripe.com/")
+    kwargs = mock_service.create_pass_checkout_session.call_args.kwargs
+    base = settings.FRONTEND_HOST.rstrip("/")
+    assert kwargs["success_url"] == f"{base}/evaluate?pass=success"
+    assert kwargs["cancel_url"] == f"{base}/pricing?pass=cancelled"
+
+
+@pytest.mark.parametrize(
+    "path", ["https://evil.example/x", "//evil.example", "evaluate", "/a?b=c"]
+)
+def test_pass_checkout_rejects_external_return_path(
+    client: TestClient, normal_user_token_headers: dict[str, str], path: str
+) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/subscriptions/pass/checkout",
+        headers=normal_user_token_headers,
+        json={"return_path": path},
+    )
+    assert r.status_code == 422
+
+
+def _pass_checkout_event(user_id: str, event_id: str) -> tuple[MagicMock, WebhookEvent]:
+    return _make_webhook_event(
+        WebhookEventType.CHECKOUT_COMPLETED.value,
+        {"id": f"cs_{event_id}", "customer": f"cus_{event_id}", "subscription": None},
+        {"user_id": user_id},
+        event_id=event_id,
+    )
+
+
+def _pass_service(raw_event: MagicMock, parsed: WebhookEvent) -> MagicMock:
+    mock_service = MagicMock()
+    mock_service.verify_webhook_signature.return_value = raw_event
+    mock_service.parse_webhook_event.return_value = parsed
+    mock_service.get_checkout_price_id.return_value = "price_pass"
+    mock_service.is_pass_price.side_effect = lambda p: p == "price_pass"
+    return mock_service
+
+
+def _post_webhook(client: TestClient, service: MagicMock) -> None:
+    with patch(
+        "app.api.routes.subscriptions.get_payment_service", return_value=service
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/subscriptions/webhook",
+            content=b"{}",
+            headers={"Stripe-Signature": "sig"},
+        )
+    assert r.status_code == 200
+
+
+def _new_user(db: Session) -> User:
+    user = crud.create_user(
+        session=db,
+        user_create=UserCreate(email=random_email(), password=random_lower_string()),
+    )
+    db.commit()
+    return user
+
+
+def test_webhook_pass_purchase_grants_12_months_without_tier_change(
+    client: TestClient, db: Session
+) -> None:
+    user = _new_user(db)
+    raw, parsed = _pass_checkout_event(str(user.id), f"evt_{random_lower_string()}")
+    _post_webhook(client, _pass_service(raw, parsed))
+
+    db.refresh(user)
+    assert user.subscription_tier == SubscriptionTier.FREE
+    assert user.buyer_pass_expires_at is not None
+    days = (user.buyer_pass_expires_at - datetime.now(timezone.utc)).days
+    assert 360 <= days <= 366
+    assert has_paid_access(user)
+
+
+def test_webhook_second_pass_extends_from_current_end(
+    client: TestClient, db: Session
+) -> None:
+    user = _new_user(db)
+    first_end = datetime.now(timezone.utc) + timedelta(days=100)
+    user.buyer_pass_expires_at = first_end
+    db.add(user)
+    db.commit()
+
+    raw, parsed = _pass_checkout_event(str(user.id), f"evt_{random_lower_string()}")
+    _post_webhook(client, _pass_service(raw, parsed))
+
+    db.refresh(user)
+    gained = (user.buyer_pass_expires_at - first_end).days
+    assert 364 <= gained <= 366
+
+
+def test_webhook_full_refund_removes_pass(client: TestClient, db: Session) -> None:
+    user = _new_user(db)
+    user.buyer_pass_expires_at = datetime.now(timezone.utc) + timedelta(days=365)
+    db.add(user)
+    db.commit()
+
+    raw, parsed = _make_webhook_event(
+        WebhookEventType.CHARGE_REFUNDED.value,
+        {"id": "ch_1", "customer": "cus_pass", "payment_intent": "pi_1"},
+        {},
+    )
+    parsed.fully_refunded = True
+    service = MagicMock()
+    service.verify_webhook_signature.return_value = raw
+    service.parse_webhook_event.return_value = parsed
+    service.get_payment_intent_user_id.return_value = str(user.id)
+    _post_webhook(client, service)
+
+    db.refresh(user)
+    assert user.buyer_pass_expires_at is None
+    assert not has_paid_access(user)
+
+
+def test_webhook_refund_without_pass_metadata_is_ignored(
+    client: TestClient, db: Session
+) -> None:
+    user = _new_user(db)
+    end = datetime.now(timezone.utc) + timedelta(days=200)
+    user.buyer_pass_expires_at = end
+    db.add(user)
+    db.commit()
+
+    raw, parsed = _make_webhook_event(
+        WebhookEventType.CHARGE_REFUNDED.value,
+        {"id": "ch_2", "customer": "cus_x", "payment_intent": "pi_sub"},
+        {},
+    )
+    parsed.fully_refunded = True
+    service = MagicMock()
+    service.verify_webhook_signature.return_value = raw
+    service.parse_webhook_event.return_value = parsed
+    service.get_payment_intent_user_id.return_value = None
+    _post_webhook(client, service)
+
+    db.refresh(user)
+    assert user.buyer_pass_expires_at is not None
+
+
+def test_current_subscription_reports_pass(client: TestClient, db: Session) -> None:
+    email, password = random_email(), random_lower_string()
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=email, password=password)
+    )
+    user.email_verified = True
+    user.buyer_pass_expires_at = datetime.now(timezone.utc) + timedelta(days=30)
+    db.add(user)
+    db.commit()
+    token = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": password},
+    ).json()["access_token"]
+
+    r = client.get(
+        f"{settings.API_V1_STR}/subscriptions/current",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    body = r.json()
+    assert body["has_paid_access"] is True
+    assert body["buyer_pass_active"] is True
+    assert body["has_subscription"] is False
+
+    me = client.get(
+        f"{settings.API_V1_STR}/users/me",
+        headers={"Authorization": f"Bearer {token}"},
+    ).json()
+    assert me["has_paid_access"] is True
+    assert me["buyer_pass_expires_at"] is not None

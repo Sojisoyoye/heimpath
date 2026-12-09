@@ -1,7 +1,10 @@
 """Plan entitlements: what a user's plan unlocks.
 
-Single place to answer "is this a paying user?" so the Buyer Pass (task #312,
-one-time 12-month access) can plug in here without touching feature code.
+HeimPath sells one product: the Buyer Pass, a one-time payment for 12 months
+of access (task #312). Legacy PREMIUM/ENTERPRISE subscribers are
+grandfathered and keep full access. There is no free account tier for the
+evaluation tool (FREE_SAVED_EVALUATION_LIMIT defaults to 0); the public
+/tools calculators stay free and are not gated here.
 """
 
 from datetime import datetime, timezone
@@ -17,19 +20,40 @@ def _tier_value(tier: Any) -> str:
     return str(getattr(tier, "value", tier) or "")
 
 
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def buyer_pass_active(
+    buyer_pass_expires_at: datetime | None, now: datetime | None = None
+) -> bool:
+    """True while a Buyer Pass expiry lies in the future."""
+    if not isinstance(buyer_pass_expires_at, datetime):
+        return False
+    return _aware(buyer_pass_expires_at) > (now or datetime.now(timezone.utc))
+
+
+def paid_access(
+    *,
+    is_superuser: bool,
+    tier: Any,
+    buyer_pass_expires_at: datetime | None,
+) -> bool:
+    """Pure entitlement check shared by the API and UserPublic."""
+    if is_superuser:
+        return True
+    if _tier_value(tier) in PAID_TIERS:
+        return True
+    return buyer_pass_active(buyer_pass_expires_at)
+
+
 def has_paid_access(user: Any) -> bool:
-    """True for superusers, paid subscribers and active Buyer Pass holders."""
-    if getattr(user, "is_superuser", False):
-        return True
-    if _tier_value(getattr(user, "subscription_tier", None)) in PAID_TIERS:
-        return True
-    # Buyer Pass (#312) — honoured once the column exists.
-    pass_expires_at = getattr(user, "buyer_pass_expires_at", None)
-    if isinstance(pass_expires_at, datetime):
-        if pass_expires_at.tzinfo is None:
-            pass_expires_at = pass_expires_at.replace(tzinfo=timezone.utc)
-        return pass_expires_at > datetime.now(timezone.utc)
-    return False
+    """True for superusers, legacy paid subscribers and active Buyer Pass holders."""
+    return paid_access(
+        is_superuser=bool(getattr(user, "is_superuser", False)),
+        tier=getattr(user, "subscription_tier", None),
+        buyer_pass_expires_at=getattr(user, "buyer_pass_expires_at", None),
+    )
 
 
 def saved_evaluation_limit(user: Any) -> int | None:

@@ -61,6 +61,7 @@ class WebhookEventType(str, Enum):
     SUBSCRIPTION_DELETED = "customer.subscription.deleted"
     INVOICE_PAID = "invoice.paid"
     INVOICE_PAYMENT_FAILED = "invoice.payment_failed"
+    CHARGE_REFUNDED = "charge.refunded"
 
 
 @dataclass
@@ -99,6 +100,9 @@ class WebhookEvent:
     price_id: str | None
     status: str | None
     metadata: dict[str, Any]
+    mode: str | None = None
+    # charge.refunded: True only for a full refund
+    fully_refunded: bool = False
 
 
 class PaymentService:
@@ -120,6 +124,7 @@ class PaymentService:
         webhook_secret: str | None = None,
         premium_price_id: str | None = None,
         enterprise_price_id: str | None = None,
+        pass_price_id: str | None = None,
     ) -> None:
         """Initialize the payment service.
 
@@ -133,6 +138,7 @@ class PaymentService:
         self._webhook_secret = webhook_secret
         self._premium_price_id = premium_price_id
         self._enterprise_price_id = enterprise_price_id
+        self._pass_price_id = pass_price_id
 
         # Configure Stripe
         stripe.api_key = secret_key
@@ -162,6 +168,21 @@ class PaymentService:
             Corresponding subscription tier, defaults to FREE if unknown.
         """
         return self._price_to_tier.get(price_id, SubscriptionTier.FREE)
+
+    def get_payment_intent_user_id(self, payment_intent_id: str) -> str | None:
+        """Return the ``user_id`` metadata of a PaymentIntent, if any.
+
+        Buyer Pass checkouts tag the PaymentIntent with the user's id, which
+        lets a ``charge.refunded`` event be tied back to a pass purchase.
+        """
+        try:
+            intent = stripe.PaymentIntent.retrieve(payment_intent_id)
+            return (intent.get("metadata") or {}).get("user_id")
+        except stripe.StripeError as e:
+            logger.warning(
+                "Could not retrieve payment intent %s: %s", payment_intent_id, e
+            )
+            return None
 
     def get_checkout_price_id(self, session_id: str) -> str | None:
         """Get the price ID from a completed checkout session's line items.
@@ -252,6 +273,52 @@ class PaymentService:
                 pass
 
         return await self.create_customer(user_id, email, name)
+
+    def is_pass_price(self, price_id: str | None) -> bool:
+        """True when ``price_id`` is the one-time Buyer Pass price."""
+        return bool(self._pass_price_id) and price_id == self._pass_price_id
+
+    async def create_pass_checkout_session(
+        self,
+        user_id: uuid.UUID,
+        email: str,
+        success_url: str,
+        cancel_url: str,
+        stripe_customer_id: str | None = None,
+    ) -> CheckoutSessionResult:
+        """Create a one-time (mode=payment) checkout for the Buyer Pass.
+
+        Only ``user_id`` goes into metadata; the product is derived from the
+        verified price on the completed session, as for subscriptions.
+        """
+        if not self._pass_price_id:
+            raise CheckoutSessionError("No price configured for the Buyer Pass")
+
+        try:
+            customer_id = await self.get_or_create_customer(
+                user_id=user_id,
+                email=email,
+                stripe_customer_id=stripe_customer_id,
+            )
+
+            @stripe_retry
+            def _do_create():
+                return stripe.checkout.Session.create(
+                    customer=customer_id,
+                    mode="payment",
+                    line_items=[{"price": self._pass_price_id, "quantity": 1}],
+                    success_url=success_url,
+                    cancel_url=cancel_url,
+                    metadata={"user_id": str(user_id)},
+                    payment_intent_data={"metadata": {"user_id": str(user_id)}},
+                )
+
+            session = stripe_breaker.call(_do_create)
+            return CheckoutSessionResult(session_id=session.id, url=session.url or "")
+        except pybreaker.CircuitBreakerError as e:
+            raise CheckoutSessionError("Stripe circuit breaker is open") from e
+        except stripe.StripeError as e:
+            raise CheckoutSessionError(f"Failed to create checkout session: {e}") from e
 
     async def create_checkout_session(
         self,
@@ -464,11 +531,19 @@ class PaymentService:
         subscription_id: str | None = None
         price_id: str | None = None
         status: str | None = None
+        mode: str | None = None
+        fully_refunded = False
 
         if event.type == WebhookEventType.CHECKOUT_COMPLETED.value:
             customer_id = event_data.get("customer")
             subscription_id = event_data.get("subscription")
             metadata = event_data.get("metadata", {})
+            mode = event_data.get("mode")
+
+        elif event.type == WebhookEventType.CHARGE_REFUNDED.value:
+            customer_id = event_data.get("customer")
+            metadata = event_data.get("metadata", {}) or {}
+            fully_refunded = bool(event_data.get("refunded"))
 
         elif event.type in (
             WebhookEventType.SUBSCRIPTION_UPDATED.value,
@@ -495,6 +570,8 @@ class PaymentService:
             price_id=price_id,
             status=status,
             metadata=metadata,
+            mode=mode,
+            fully_refunded=fully_refunded,
         )
 
 
@@ -515,5 +592,6 @@ def get_payment_service() -> PaymentService | None:
             webhook_secret=settings.STRIPE_WEBHOOK_SECRET,
             premium_price_id=settings.STRIPE_PREMIUM_PRICE_ID,
             enterprise_price_id=settings.STRIPE_ENTERPRISE_PRICE_ID,
+            pass_price_id=settings.STRIPE_PASS_PRICE_ID,
         )
     return _payment_service
