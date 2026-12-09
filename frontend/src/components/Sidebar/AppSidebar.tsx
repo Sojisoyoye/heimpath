@@ -5,6 +5,7 @@ import {
   CheckSquare,
   Compass,
   FileText,
+  GraduationCap,
   Home,
   Landmark,
   Languages,
@@ -26,6 +27,7 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 import useAuth from "@/hooks/useAuth"
+import { CollapsibleNavGroup } from "./CollapsibleNavGroup"
 import { type Item, Main } from "./Main"
 import { User } from "./User"
 
@@ -112,7 +114,11 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <Main items={items} />
-        <Main label="Learn" items={visible(learnItems)} />
+        <CollapsibleNavGroup
+          title="Learn"
+          icon={GraduationCap}
+          items={visible(learnItems)}
+        />
       </SidebarContent>
       <SidebarFooter>
         <SidebarAppearance />
