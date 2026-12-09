@@ -20,6 +20,7 @@ import {
 import { GERMAN_STATES, LAW_CATEGORIES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
@@ -290,6 +291,8 @@ function LawDetail(props: IProps) {
           <p className="text-muted-foreground">{law.shortSummary}</p>
         </CardContent>
       </Card>
+
+      <LegalDisclaimer variant="legal" layout="compact" />
 
       {/* Main content tabs */}
       <Tabs defaultValue="explanation" className="space-y-4">

@@ -14,6 +14,7 @@ import {
   AnnualCashflowTable,
   EvaluationSection,
 } from "@/components/Calculators/PropertyEvaluationCalculator/sections"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { usePropertyEvaluationByShareId } from "@/hooks/queries/useCalculatorQueries"
@@ -232,6 +233,8 @@ function SharedEvaluationPage() {
         {!isOwnerOccupier && evaluation.results.annualRows.length > 0 && (
           <AnnualCashflowTable rows={evaluation.results.annualRows} />
         )}
+
+        <LegalDisclaimer variant="tax" />
 
         {/* CTA Footer */}
         <SharedFooter />

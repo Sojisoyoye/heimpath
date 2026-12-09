@@ -6,6 +6,7 @@
 import { AlertTriangle, Calculator, CheckCircle2, Copy } from "lucide-react"
 import { useState } from "react"
 import { formatEur, parsePosFloat } from "@/common/utils"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -469,6 +470,7 @@ function AffordabilityCalculator() {
             </div>
           )}
         </div>
+        <LegalDisclaimer variant="tax" layout="compact" className="mt-6" />
       </CardContent>
     </Card>
   )

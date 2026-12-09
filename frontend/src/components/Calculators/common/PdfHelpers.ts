@@ -5,6 +5,7 @@
 
 import type jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
+import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 
 /******************************************************************************
                               Constants
@@ -124,14 +125,14 @@ export function addFooter(doc: jsPDF): void {
     doc.setPage(i)
     const pageHeight = doc.internal.pageSize.getHeight()
 
-    // Disclaimer
+    // Disclaimer (RDG/StBerG) — wrapped to fit the content width
     doc.setFontSize(7)
     doc.setTextColor(...TEXT_MUTED)
-    doc.text(
-      "This report is for informational purposes only and does not constitute financial or legal advice.",
-      PAGE_MARGIN,
-      pageHeight - 14,
-    )
+    const disclaimerLines = doc.splitTextToSize(
+      PDF_DISCLAIMER_TEXT,
+      CONTENT_WIDTH,
+    ) as string[]
+    doc.text(disclaimerLines, PAGE_MARGIN, pageHeight - 17)
 
     // Branding + page number
     doc.setFontSize(8)

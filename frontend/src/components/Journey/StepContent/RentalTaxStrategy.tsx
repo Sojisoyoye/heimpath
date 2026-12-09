@@ -5,6 +5,7 @@
 
 import { Calculator, FileText, PiggyBank, Receipt } from "lucide-react"
 
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import type { JourneyStep } from "@/models/journey"
 import { GuidanceCard } from "./GuidanceCard"
 
@@ -59,6 +60,7 @@ function RentalTaxStrategy(_props: Readonly<IProps>) {
           },
         ]}
       />
+      <LegalDisclaimer variant="tax" layout="compact" />
     </div>
   )
 }

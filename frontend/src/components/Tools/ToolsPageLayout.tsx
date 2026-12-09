@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
+
 /******************************************************************************
                               Types
 ******************************************************************************/
@@ -25,6 +27,7 @@ function ToolsPageLayout(props: Readonly<IProps>) {
         <p className="text-muted-foreground">{description}</p>
       </div>
       {children}
+      <LegalDisclaimer variant="tax" />
     </div>
   )
 }
