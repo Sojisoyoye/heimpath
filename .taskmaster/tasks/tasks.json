@@ -4341,9 +4341,9 @@
         "id": "313",
         "title": "[P2 Analytics] Cookieless EU analytics (Umami Cloud, EU region) + core funnel events",
         "description": "Instrument calculator_used → lead_magnet_downloaded → signup_completed → pass_purchased / affiliate_clicked without a cookie banner.",
-        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: no analytics library in frontend (no plausible/posthog/gtag).\n- DECISION (founder, 2026-12-09): free option required. Plausible Cloud has no free plan (paid from ~$9/mo; only the self-hosted Community Edition is free). Use Umami Cloud Hobby (free, ~100k events/mo, cookieless, EU data region selected at signup). Keep the wrapper provider-agnostic so Plausible/Umami self-hosted can be swapped in later via env.\n- Add thin wrapper frontend/src/lib/analytics.ts: track(event, props) no-op when VITE_UMAMI_WEBSITE_ID / VITE_UMAMI_SCRIPT_URL unset; SPA pageview tracking on TanStack Router navigation.\n- Event catalog in one constants file. Fire: calculator_used (on each calculator Calculate/result render, prop: calculator), lead_magnet_downloaded, signup_completed, pass_purchased (on checkout success page), affiliate_clicked (prop: partner, placement).\n- Update CSP headers (deploy/nginx or Container App config) for the analytics host; update privacy policy processor list (task 309).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: no analytics library in frontend (no plausible/posthog/gtag).\n- DECISION (founder, 2026-12-09): free option required. Plausible Cloud has no free plan (paid from ~$9/mo; only the self-hosted Community Edition is free). Use Umami Cloud Hobby (free, ~100k events/mo, cookieless, EU data region selected at signup). Keep the wrapper provider-agnostic so Plausible/Umami self-hosted can be swapped in later via env.\n- Add thin wrapper frontend/src/lib/analytics.ts: track(event, props) no-op when VITE_UMAMI_WEBSITE_ID / VITE_UMAMI_SCRIPT_URL unset; SPA pageview tracking on TanStack Router navigation.\n- Event catalog in one constants file. Fire: calculator_used (on each calculator Calculate/result render, prop: calculator), lead_magnet_downloaded, signup_completed, pass_purchased (on checkout success page), affiliate_clicked (prop: partner, placement).\n- Update CSP headers (deploy/nginx or Container App config) for the analytics host; update privacy policy processor list (task 309).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.\n\nSTATUS (2026-12-09): code-complete on branch `umami`, waiting for the Umami website ID. Wrapper frontend/src/lib/analytics.ts (no-op until VITE_UMAMI_WEBSITE_ID + VITE_UMAMI_SCRIPT_URL are set; VITE_UMAMI_DOMAINS defaults to heimpath.com), catalog in frontend/src/common/constants/analyticsEvents.ts, events wired: calculator_used, signup_completed, evaluation_started, evaluation_saved, pricing_viewed. pass_purchased: no checkout-success handling on main yet; add it with the pricing rework. lead_magnet_downloaded and affiliate_clicked are in the catalog for later tasks. To finish: create the Umami Cloud EU website, set the env vars in the Vercel projects (heimpath, heimpath-staging), confirm script/collector hosts for the nginx CSP, and complete the TODO(legal-review) in privacy.tsx.",
         "testStrategy": "- Vitest: wrapper no-ops without env; events fire with correct names/props (mock).\n- Staging: events visible in dashboard; no cookies set (check document.cookie / devtools).",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [],
         "priority": "medium",
         "subtasks": [
@@ -4361,7 +4361,7 @@
             "title": "analytics.ts wrapper + pageviews + CSP",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 313
           },
@@ -4370,13 +4370,14 @@
             "title": "Wire funnel events across calculators, signup, checkout",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],
             "parentTaskId": 313
           }
-        ]
+        ],
+        "updatedAt": "2026-12-09T20:00:00.000Z"
       },
       {
         "id": "314",
