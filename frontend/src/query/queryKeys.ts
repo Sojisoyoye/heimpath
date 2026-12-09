@@ -73,8 +73,6 @@ export const queryKeys = {
       ] as const,
     roi: (id: string) => [...queryKeys.calculators.all, "roi", id] as const,
     roiList: () => [...queryKeys.calculators.all, "roiList"] as const,
-    roiShare: (shareId: string) =>
-      [...queryKeys.calculators.all, "roiShare", shareId] as const,
     stateRates: () => [...queryKeys.calculators.all, "stateRates"] as const,
     propertyEvaluation: (id: string) =>
       [...queryKeys.calculators.all, "propertyEvaluation", id] as const,

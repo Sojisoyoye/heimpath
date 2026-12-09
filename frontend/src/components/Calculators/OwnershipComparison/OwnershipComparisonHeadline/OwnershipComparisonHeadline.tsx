@@ -1,7 +1,7 @@
 /**
  * Ownership Comparison Headline
- * Recommendation, advantage amount and side-by-side scenario cards, shared
- * by the calculator results and the public shared-comparison page.
+ * Recommendation, advantage amount and side-by-side scenario cards of the
+ * calculator results.
  */
 
 import { Building2, TrendingDown, TrendingUp, User } from "lucide-react"

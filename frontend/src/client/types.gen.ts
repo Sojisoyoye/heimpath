@@ -1833,24 +1833,24 @@ export type OwnershipComparisonListResponse = {
 };
 
 /**
- * Public view of a shared ownership comparison.
+ * Public view of a shared ownership comparison: relative results only.
  *
- * Leaves out the portfolio inputs (property count, value, rental income,
- * personal tax rate), the effective tax rates and the year-by-year
- * projections, which repeat property value and rent per year.
- * No ``id`` or ``share_id``.
+ * No euro amounts and no assumptions. With the appreciation and holding
+ * period public, the exit proceeds and capital gains tax would give away
+ * the portfolio value, the personal tax rate and the trade-tax multiplier,
+ * and the rental income would approximate the rent. No ``id`` or
+ * ``share_id``.
  */
 export type OwnershipComparisonPublicResponse = {
     name?: (string | null);
-    holding_period: number;
-    annual_appreciation: number;
-    private: OwnershipScenarioPublic;
-    gmbh: OwnershipScenarioPublic;
+    recommended_structure: 'gmbh' | 'private' | 'similar';
+    advantage_percent: (number | null);
     breakeven_year: (number | null);
-    gmbh_advantage_at_exit: number;
     recommendation: string;
     created_at: string;
 };
+
+export type recommended_structure = 'gmbh' | 'private' | 'similar';
 
 /**
  * Request to calculate or save a GmbH vs. private ownership comparison.
@@ -1925,16 +1925,6 @@ export type OwnershipComparisonSummary = {
     gmbh_total_wealth: number;
     recommendation: string;
     created_at: string;
-};
-
-/**
- * Headline figures of one scenario in a shared comparison.
- */
-export type OwnershipScenarioPublic = {
-    total_net_rental_income: number;
-    capital_gains_tax: number;
-    net_exit_proceeds: number;
-    total_wealth: number;
 };
 
 export type PasswordRecoveryRequest = {
@@ -2701,7 +2691,6 @@ export type ROICalculationListResponse = {
 export type ROICalculationResponse = {
     id: string;
     name?: (string | null);
-    share_id?: (string | null);
     purchase_price: number;
     down_payment: number;
     monthly_rent: number;
@@ -2730,7 +2719,6 @@ export type ROICalculationResponse = {
 export type ROICalculationSummary = {
     id: string;
     name?: (string | null);
-    share_id?: (string | null);
     purchase_price: number;
     investment_grade: number;
     investment_grade_label: string;
@@ -3373,12 +3361,6 @@ export type CalculatorsCompareRoiScenariosData = {
 };
 
 export type CalculatorsCompareRoiScenariosResponse = (ROICompareResponse);
-
-export type CalculatorsGetSharedRoiCalculationData = {
-    shareId: string;
-};
-
-export type CalculatorsGetSharedRoiCalculationResponse = (ROICalculationResponse);
 
 export type CalculatorsListRoiCalculationsResponse = (ROICalculationListResponse);
 

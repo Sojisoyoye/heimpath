@@ -195,17 +195,6 @@ class CalculatorServiceClass {
   }
 
   /**
-   * Get a shared ROI calculation by share_id (no auth required)
-   */
-  async getROIByShareId(shareId: string): Promise<ROICalculation> {
-    const response = await request<Record<string, unknown>>(OpenAPI, {
-      method: "GET",
-      url: `${PATHS.CALCULATORS.ROI}/share/${encodeURIComponent(shareId)}`,
-    })
-    return transformKeys<ROICalculation>(response)
-  }
-
-  /**
    * Get all saved ROI calculations for the current user
    */
   async getUserROICalculations(): Promise<{

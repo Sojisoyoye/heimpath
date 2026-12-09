@@ -16,7 +16,7 @@ export const SHARE_NOTICES: Record<CalculationShareKind, string> = {
   financing:
     "Anyone with this link can see this assessment's name, your overall eligibility score and likelihood, and your max loan estimate as a €50k range. Your income, debts, SCHUFA rating, residency, employment, score breakdown, exact loan estimate and document checklist are not shown.",
   ownership:
-    "Anyone with this link can see this comparison's name, the recommendation, the breakeven year and the projected rental income, exit tax, exit proceeds and total wealth for both structures. Your number of properties, portfolio value, rent and personal tax rate are not shown, but the euro figures reflect the size of your portfolio.",
+    "Anyone with this link can see this comparison's name, the recommendation, which structure comes out ahead and by how many percent, and the GmbH breakeven year. No euro amounts and none of your inputs (properties, portfolio value, rent, tax rate, appreciation or holding period) are shown.",
   evaluation:
     "Anyone with this link can see this evaluation's name, the size and purchase price, closing costs, rent, running costs, loan share, interest rate, monthly loan payment, rental yield and cashflow before tax. The address, your income, your tax rate and all after-tax results are not shown.",
 }

@@ -47,14 +47,12 @@ function ScenarioCard(props: Readonly<IProps>) {
         )}
       </div>
       <dl className="space-y-2 text-sm">
-        {scenario.effectiveTaxRate !== undefined && (
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Effective Tax Rate</dt>
-            <dd className="font-medium">
-              {PERCENT_FORMATTER.format(scenario.effectiveTaxRate)}
-            </dd>
-          </div>
-        )}
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">Effective Tax Rate</dt>
+          <dd className="font-medium">
+            {PERCENT_FORMATTER.format(scenario.effectiveTaxRate)}
+          </dd>
+        </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Total Net Rental Income</dt>
           <dd>{formatEur(scenario.totalNetRentalIncome)}</dd>

@@ -49,7 +49,10 @@ function SavedEvaluations(props: Readonly<IProps>) {
           {evaluations.map((ev) => {
             const label = ev.name || "Unnamed evaluation"
             return (
-              <li key={ev.id} className="space-y-3 rounded-lg border p-3">
+              <li
+                key={ev.id}
+                className="space-y-3 rounded-lg border p-3 transition-colors hover:bg-accent"
+              >
                 <div className="flex w-full items-center justify-between gap-2">
                   <button
                     type="button"

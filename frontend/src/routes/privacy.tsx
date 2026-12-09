@@ -415,11 +415,12 @@ function PrivacyPage() {
                   and the maximum loan estimate as a &euro;50k range, not your
                   income, debts, SCHUFA rating, residency, employment, score
                   breakdown or document checklist. For ownership comparisons it
-                  shows the headline figures, not your number of properties,
-                  portfolio value, rent or tax rate. For property evaluations it
-                  shows the property&rsquo;s figures before tax, not the
-                  address, your income, your tax rate or any after-tax result.
-                  The text next to the button lists what each link shows.
+                  shows only relative results (the recommendation, the advantage
+                  in percent and the breakeven year), no euro amounts and none
+                  of your inputs. For property evaluations it shows the
+                  property&rsquo;s figures before tax, not the address, your
+                  income, your tax rate or any after-tax result. The text next
+                  to the button lists what each link shows.
                 </li>
                 <li>
                   You can stop sharing at any time with &ldquo;Stop

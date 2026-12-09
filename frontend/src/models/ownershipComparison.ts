@@ -74,25 +74,17 @@ export interface OwnershipComparisonSaved {
 }
 
 /** Headline figures of one scenario in a shared comparison. */
-export interface OwnershipScenarioPublic {
-  totalNetRentalIncome: number
-  capitalGainsTax: number
-  netExitProceeds: number
-  totalWealth: number
-}
-
 /**
- * Public view of a shared comparison: no ids, no portfolio inputs, no
- * effective tax rates and no year-by-year projections.
+ * Public view of a shared comparison: relative results only. No ids, euro
+ * amounts or assumptions (with those public, the portfolio value, tax rate
+ * and rent could be worked out).
  */
 export interface OwnershipComparisonPublic {
   name: string | null
-  holdingPeriod: number
-  annualAppreciation: number
-  private: OwnershipScenarioPublic
-  gmbh: OwnershipScenarioPublic
+  recommendedStructure: "gmbh" | "private" | "similar"
+  /** Lead of the better structure in percent; null when not meaningful. */
+  advantagePercent: number | null
   breakevenYear: number | null
-  gmbhAdvantageAtExit: number
   recommendation: string
   createdAt: string
 }

@@ -116,7 +116,6 @@ export interface ProjectionYear {
 export interface ROICalculation {
   id: string
   name?: string
-  shareId?: string
   // Inputs
   purchasePrice: number
   downPayment: number
@@ -145,7 +144,6 @@ export interface ROICalculation {
 export interface ROICalculationSummary {
   id: string
   name?: string
-  shareId?: string
   purchasePrice: number
   investmentGrade: number
   investmentGradeLabel: string

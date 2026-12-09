@@ -5,7 +5,7 @@
  */
 
 import { Share2 } from "lucide-react"
-import { useEffect, useId, useState } from "react"
+import { useId, useState } from "react"
 
 import { SHARE_NOTICES } from "@/common/constants/shareNotices"
 import {
@@ -17,6 +17,7 @@ import {
   useCreateShareLink,
   useRevokeShareLink,
 } from "@/hooks/mutations/useShareLinkMutations"
+import { useCachedShareId } from "@/hooks/queries/useShareLinkQueries"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
 import { ShareLinkActive } from "./ShareLinkActive"
@@ -29,7 +30,11 @@ interface IProps {
   kind: CalculationShareKind
   /** Id of the saved calculation. */
   recordId: string
-  /** Current share id from the server; null/undefined when not shared. */
+  /**
+   * Share id from the save response; null/undefined when not shared. Only
+   * used until the record shows up in the cached saved list, which is then
+   * the single source of truth for every control of this record.
+   */
   shareId?: string | null
 }
 
@@ -41,20 +46,22 @@ interface IProps {
 function ShareLinkControl(props: Readonly<IProps>) {
   const { kind, recordId } = props
   const noticeId = useId()
-  const [shareId, setShareId] = useState(props.shareId ?? null)
+  const cachedShareId = useCachedShareId(kind, recordId)
+  const [localShareId, setLocalShareId] = useState(props.shareId ?? null)
+  const shareId = cachedShareId === undefined ? localShareId : cachedShareId
+  // Focus the new link only in the control that created it
+  const [justCreated, setJustCreated] = useState(false)
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const createShare = useCreateShareLink()
   const revokeShare = useRevokeShareLink()
-
-  // Follow server state (e.g. the saved list refetched after a change)
-  useEffect(() => setShareId(props.shareId ?? null), [props.shareId])
 
   const handleCreate = () => {
     createShare.mutate(
       { kind, id: recordId },
       {
         onSuccess: (newShareId) => {
-          setShareId(newShareId)
+          setLocalShareId(newShareId)
+          setJustCreated(true)
           showSuccessToast("Share link created")
         },
         onError: handleError.bind(showErrorToast),
@@ -67,7 +74,8 @@ function ShareLinkControl(props: Readonly<IProps>) {
       { kind, id: recordId },
       {
         onSuccess: () => {
-          setShareId(null)
+          setLocalShareId(null)
+          setJustCreated(false)
           showSuccessToast("Sharing stopped. The old link no longer works.")
         },
         onError: handleError.bind(showErrorToast),
@@ -86,6 +94,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
           noticeId={noticeId}
           onStop={handleStop}
           isStopping={revokeShare.isPending}
+          focusOnMount={justCreated}
         />
       ) : (
         <Button

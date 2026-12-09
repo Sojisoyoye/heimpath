@@ -6515,19 +6515,21 @@ export const OwnershipComparisonPublicResponseSchema = {
             ],
             title: 'Name'
         },
-        holding_period: {
-            type: 'integer',
-            title: 'Holding Period'
+        recommended_structure: {
+            type: 'string',
+            enum: ['gmbh', 'private', 'similar'],
+            title: 'Recommended Structure'
         },
-        annual_appreciation: {
-            type: 'number',
-            title: 'Annual Appreciation'
-        },
-        private: {
-            '$ref': '#/components/schemas/OwnershipScenarioPublic'
-        },
-        gmbh: {
-            '$ref': '#/components/schemas/OwnershipScenarioPublic'
+        advantage_percent: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Advantage Percent'
         },
         breakeven_year: {
             anyOf: [
@@ -6540,10 +6542,6 @@ export const OwnershipComparisonPublicResponseSchema = {
             ],
             title: 'Breakeven Year'
         },
-        gmbh_advantage_at_exit: {
-            type: 'number',
-            title: 'Gmbh Advantage At Exit'
-        },
         recommendation: {
             type: 'string',
             title: 'Recommendation'
@@ -6555,14 +6553,15 @@ export const OwnershipComparisonPublicResponseSchema = {
         }
     },
     type: 'object',
-    required: ['holding_period', 'annual_appreciation', 'private', 'gmbh', 'breakeven_year', 'gmbh_advantage_at_exit', 'recommendation', 'created_at'],
+    required: ['recommended_structure', 'advantage_percent', 'breakeven_year', 'recommendation', 'created_at'],
     title: 'OwnershipComparisonPublicResponse',
-    description: `Public view of a shared ownership comparison.
+    description: `Public view of a shared ownership comparison: relative results only.
 
-Leaves out the portfolio inputs (property count, value, rental income,
-personal tax rate), the effective tax rates and the year-by-year
-projections, which repeat property value and rent per year.
-No \`\`id\`\` or \`\`share_id\`\`.`
+No euro amounts and no assumptions. With the appreciation and holding
+period public, the exit proceeds and capital gains tax would give away
+the portfolio value, the personal tax rate and the trade-tax multiplier,
+and the rental income would approximate the rent. No \`\`id\`\` or
+\`\`share_id\`\`.`
 } as const;
 
 export const OwnershipComparisonRequestSchema = {
@@ -6874,31 +6873,6 @@ export const OwnershipComparisonSummarySchema = {
     required: ['id', 'num_properties', 'total_property_value', 'private_total_wealth', 'gmbh_total_wealth', 'recommendation', 'created_at'],
     title: 'OwnershipComparisonSummary',
     description: 'Summary for list views.'
-} as const;
-
-export const OwnershipScenarioPublicSchema = {
-    properties: {
-        total_net_rental_income: {
-            type: 'number',
-            title: 'Total Net Rental Income'
-        },
-        capital_gains_tax: {
-            type: 'number',
-            title: 'Capital Gains Tax'
-        },
-        net_exit_proceeds: {
-            type: 'number',
-            title: 'Net Exit Proceeds'
-        },
-        total_wealth: {
-            type: 'number',
-            title: 'Total Wealth'
-        }
-    },
-    type: 'object',
-    required: ['total_net_rental_income', 'capital_gains_tax', 'net_exit_proceeds', 'total_wealth'],
-    title: 'OwnershipScenarioPublic',
-    description: 'Headline figures of one scenario in a shared comparison.'
 } as const;
 
 export const PasswordRecoveryRequestSchema = {
@@ -9882,17 +9856,6 @@ export const ROICalculationResponseSchema = {
             ],
             title: 'Name'
         },
-        share_id: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Share Id'
-        },
         purchase_price: {
             type: 'number',
             title: 'Purchase Price'
@@ -10001,17 +9964,6 @@ export const ROICalculationSummarySchema = {
                 }
             ],
             title: 'Name'
-        },
-        share_id: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Share Id'
         },
         purchase_price: {
             type: 'number',

@@ -109,18 +109,6 @@ export function useROICalculation(id: string) {
 }
 
 /**
- * Get a shared ROI calculation by share_id
- */
-export function useROIByShareId(shareId: string) {
-  return useQuery({
-    queryKey: queryKeys.calculators.roiShare(shareId),
-    queryFn: () => CalculatorService.getROIByShareId(shareId),
-    enabled: !!shareId,
-    retry: retryUnlessNotFound,
-  })
-}
-
-/**
  * Get all saved ROI calculations for current user
  */
 export function useUserROICalculations() {
