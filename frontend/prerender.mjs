@@ -14,6 +14,14 @@ const { render } = await import("./dist/server/entry-server.js")
 const template = readFileSync(resolve(scriptDir, "dist/index.html"), "utf-8")
 
 // State transfer-tax pages share one slug list with the app and the sitemap.
+// City guide pages share one slug list with the app.
+const CITY_GUIDE_SLUGS = JSON.parse(
+  readFileSync(
+    resolve(scriptDir, "src/common/constants/cityGuides.json"),
+    "utf-8",
+  ),
+).map((c) => c.slug)
+
 const TRANSFER_TAX_SLUGS = JSON.parse(
   readFileSync(
     resolve(scriptDir, "src/common/constants/transferTaxStates.json"),
@@ -39,6 +47,8 @@ const ROUTES = [
   "/glossary",
   "/laws",
   "/articles",
+  "/guides",
+  ...CITY_GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
   "/bank-account-guide",
   "/pricing",
 ]
