@@ -25,7 +25,8 @@ import { SecureFinancing } from "../StepContent/SecureFinancing"
 interface IPlanCta {
   label: string
   to: string
-  search?: Record<string, string>
+  params?: Record<string, string>
+  search?: Record<string, string | number>
 }
 
 interface IGuideProps {
@@ -59,10 +60,18 @@ function isMortgage(journey: JourneyPublic): boolean {
 
 const STEP_GUIDES: Record<string, IStepGuide> = {
   total_cost: {
-    cta: () => ({
+    cta: (journey) => ({
       label: "Calculate my total cost",
       to: "/calculators",
-      search: { tab: "costs" },
+      search: {
+        tab: "costs",
+        ...(journey.budget_euros
+          ? { purchasePrice: journey.budget_euros }
+          : {}),
+        ...(journey.property_location
+          ? { state: journey.property_location }
+          : {}),
+      },
     }),
     learnMore: ({ step }) => <BuyingCostsGuide step={step} />,
   },
@@ -80,7 +89,8 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
   find_and_evaluate: {
     cta: (journey) => ({
       label: `Evaluate a ${propertyNoun(journey)}`,
-      to: "/evaluate",
+      to: "/journeys/$journeyId/property-evaluation",
+      params: { journeyId: journey.id },
     }),
     learnMore: ({ journey, step }) => (
       <FindAndEvaluateGuide journeyId={journey.id} stepId={step.id} />

@@ -6,12 +6,13 @@
 
 import { Link } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react"
-import { type ReactNode, useId, useState } from "react"
+import { type ReactNode, useEffect, useId, useRef, useState } from "react"
 import { isPathEnabled } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import type { JourneyPublic, JourneyStep } from "@/models/journey"
+import { GuideActionsContext } from "../StepContent/GuideActionsContext"
 import { TaskCheckbox } from "../TaskCheckbox"
 import { formatReadingTime, stepReadingSeconds } from "./readingTime"
 import { STEP_GUIDES } from "./stepGuides"
@@ -22,6 +23,8 @@ interface IProps {
   onTaskToggle: (stepId: string, taskId: string, isCompleted: boolean) => void
   onBack?: () => void
   onNext?: () => void
+  /** Focus and scroll to the step title on mount (after Back / Next / select). */
+  focusOnMount?: boolean
 }
 
 /******************************************************************************
@@ -52,22 +55,41 @@ function LearnMore(props: Readonly<{ children: ReactNode }>) {
         />
         Learn more
       </button>
-      {isOpen && (
-        <div
-          id={regionId}
-          data-testid="plan-learn-more"
-          className="mt-3 space-y-4"
-        >
-          {children}
-        </div>
-      )}
+      <div
+        id={regionId}
+        data-testid="plan-learn-more"
+        hidden={!isOpen}
+        className="mt-3 space-y-4"
+      >
+        {/* Learn more is reading only: the card's single CTA stays the action */}
+        {isOpen && (
+          <GuideActionsContext.Provider value={false}>
+            {children}
+          </GuideActionsContext.Provider>
+        )}
+      </div>
     </div>
   )
 }
 
 /** Default component. Focused card for the selected step. */
 function PlanStepCard(props: Readonly<IProps>) {
-  const { journey, step, onTaskToggle, onBack, onNext } = props
+  const { journey, step, onTaskToggle, onBack, onNext, focusOnMount } = props
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (!focusOnMount) return
+    const title = titleRef.current
+    if (!title) return
+    title.focus({ preventScroll: true })
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
+    title.scrollIntoView?.({
+      block: "start",
+      behavior: reduceMotion ? "auto" : "smooth",
+    })
+  }, [focusOnMount])
 
   const guide = step.content_key ? STEP_GUIDES[step.content_key] : undefined
   const cta = guide?.cta?.(journey)
@@ -80,7 +102,13 @@ function PlanStepCard(props: Readonly<IProps>) {
         <p className="text-xs font-medium text-muted-foreground">
           {formatReadingTime(readingSeconds)}
         </p>
-        <h2 className="text-xl font-semibold leading-tight">{step.title}</h2>
+        <h2
+          ref={titleRef}
+          tabIndex={-1}
+          className="scroll-mt-20 text-xl font-semibold leading-tight focus:outline-none"
+        >
+          {step.title}
+        </h2>
         {step.description && (
           <p className="text-sm text-muted-foreground">{step.description}</p>
         )}
@@ -102,7 +130,7 @@ function PlanStepCard(props: Readonly<IProps>) {
 
         {showCta && cta && (
           <Button asChild size="lg" className="w-full sm:w-auto">
-            <Link to={cta.to} search={cta.search}>
+            <Link to={cta.to} params={cta.params} search={cta.search}>
               {cta.label}
               <ArrowRight className="ml-1 h-4 w-4" />
             </Link>

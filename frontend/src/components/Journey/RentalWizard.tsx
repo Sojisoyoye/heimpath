@@ -48,6 +48,17 @@ const STORAGE_STEP_KEY = "heimpath-wizard-step"
 const FIRST_STEP = 1
 
 /******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** Restore the saved step, clamped to the rental wizard's range. */
+function restoreStep(stored: string | null): number {
+  const step = Number(stored)
+  if (!Number.isInteger(step)) return FIRST_STEP
+  return Math.min(Math.max(step, FIRST_STEP), RENTAL_WIZARD_STEPS.length)
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
@@ -59,8 +70,7 @@ function RentalWizard(props: Readonly<IProps>) {
 
   const [currentStep, setCurrentStep] = useState<number>(() => {
     try {
-      const stored = sessionStorage.getItem(STORAGE_STEP_KEY)
-      return stored ? Math.max(Number(stored), FIRST_STEP) : FIRST_STEP
+      return restoreStep(sessionStorage.getItem(STORAGE_STEP_KEY))
     } catch {
       return FIRST_STEP
     }
@@ -68,7 +78,11 @@ function RentalWizard(props: Readonly<IProps>) {
   const [state, setState] = useState<WizardState>(() => {
     try {
       const stored = sessionStorage.getItem(STORAGE_STATE_KEY)
-      return stored ? (JSON.parse(stored) as WizardState) : {}
+      const restored = stored ? (JSON.parse(stored) as WizardState) : {}
+      // Buying is never persisted; drop it from older saved state too
+      return restored.journeyType === "buying"
+        ? { ...restored, journeyType: undefined }
+        : restored
     } catch {
       return {}
     }
@@ -81,13 +95,19 @@ function RentalWizard(props: Readonly<IProps>) {
     null,
   )
 
-  const isBuying = state.journeyType === "buying" && currentStep > FIRST_STEP
+  // Buying hands over to the quick start; kept out of the rental wizard state
+  const [showQuickStart, setShowQuickStart] = useState(false)
   const wizardSteps = RENTAL_WIZARD_STEPS
 
   // Persist selections to sessionStorage so Back navigation restores them
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state))
+      // Only rental answers are saved; the buying choice is not persisted
+      const toStore =
+        state.journeyType === "buying"
+          ? { ...state, journeyType: undefined }
+          : state
+      sessionStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(toStore))
     } catch {
       // ignore — sessionStorage unavailable
     }
@@ -107,14 +127,9 @@ function RentalWizard(props: Readonly<IProps>) {
 
   const handleJourneyTypeChange = (v: JourneyType) => {
     if (v === state.journeyType) return
-    // Reset step to 1 and clear type-specific fields when switching intent
-    setCurrentStep(1)
-    updateState({
-      journeyType: v,
-      budgetMin: undefined,
-      budgetMax: undefined,
-      targetDate: undefined,
-    })
+    // Keep saved rental answers: buying does not use the wizard fields
+    setCurrentStep(FIRST_STEP)
+    updateState({ journeyType: v })
   }
 
   const canProceed = (): boolean => {
@@ -141,7 +156,7 @@ function RentalWizard(props: Readonly<IProps>) {
   const handleNext = () => {
     if (state.journeyType === "buying") {
       // Buying uses the one-screen quick start instead of wizard steps
-      setCurrentStep(FIRST_STEP + 1)
+      setShowQuickStart(true)
     } else if (currentStep < wizardSteps.length) {
       setCurrentStep((prev) => prev + 1)
     } else if (currentStep === wizardSteps.length && !showSummary) {
@@ -277,8 +292,13 @@ function RentalWizard(props: Readonly<IProps>) {
     }
   }
 
-  if (isBuying) {
-    return <QuickStartForm className={className} />
+  if (showQuickStart) {
+    return (
+      <QuickStartForm
+        className={className}
+        onBack={() => setShowQuickStart(false)}
+      />
+    )
   }
 
   // Show generating/complete screen after successful submission

@@ -54,8 +54,12 @@ export const Route = createFileRoute("/_layout/calculators")({
   component: CalculatorsPage,
   validateSearch: (
     search: Record<string, unknown>,
-  ): { tab?: string; purchasePrice?: number } => ({
+  ): { tab?: string; purchasePrice?: number; state?: string } => ({
     tab: (search.tab as string) || undefined,
+    state:
+      typeof search.state === "string" && /^[A-Z]{2}$/.test(search.state)
+        ? search.state
+        : undefined,
     purchasePrice:
       typeof search.purchasePrice === "number"
         ? search.purchasePrice
@@ -375,6 +379,8 @@ function CalculatorGrid({
 interface IActiveCalculatorProps {
   tab: string
   purchasePrice?: number
+  /** Two-letter state code to prefill the costs calculator. */
+  state?: string
   onBack: () => void
   /** Move focus to the back button on mount (opened from the grid). */
   autoFocusBack?: boolean
@@ -384,6 +390,7 @@ interface IActiveCalculatorProps {
 function ActiveCalculator({
   tab,
   purchasePrice,
+  state,
   onBack,
   autoFocusBack = false,
 }: Readonly<IActiveCalculatorProps>) {
@@ -397,7 +404,15 @@ function ActiveCalculator({
   const calculator = (() => {
     switch (tab) {
       case "costs":
-        return <HiddenCostsCalculator />
+        return (
+          <HiddenCostsCalculator
+            initialValues={
+              purchasePrice || state
+                ? { propertyPrice: purchasePrice, state }
+                : undefined
+            }
+          />
+        )
       case "compare":
         return <StateComparison />
       // "roi" was merged into "property-evaluation" — redirect gracefully
@@ -475,7 +490,7 @@ const TAB_ALIASES: Record<string, string> = {
 
 /** Default component. Calculators page with grouped card grid navigation. */
 function CalculatorsPage() {
-  const { tab, purchasePrice } = Route.useSearch()
+  const { tab, purchasePrice, state } = Route.useSearch()
   const navigate = useNavigate()
 
   // Resolve legacy aliases so old deep-links still open the right calculator
@@ -527,6 +542,7 @@ function CalculatorsPage() {
         <ActiveCalculator
           tab={resolvedTab}
           purchasePrice={purchasePrice}
+          state={state}
           onBack={handleBack}
           autoFocusBack={lastOpened === resolvedTab}
         />

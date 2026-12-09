@@ -41,8 +41,15 @@ function describeJourney(journey: JourneyPublic): string {
   const place = [journey.property_goals?.preferred_area, stateName]
     .filter(Boolean)
     .join(", ")
-  const use = journey.property_use === "rent_out" ? "to rent out" : "to live in"
-  return `${noun}${place ? ` in ${place}` : ""} · ${use}`
+  const use =
+    journey.property_use === "rent_out"
+      ? "to rent out"
+      : journey.property_use === "live_in"
+        ? "to live in"
+        : undefined
+  return [`${noun}${place ? ` in ${place}` : ""}`, use]
+    .filter(Boolean)
+    .join(" · ")
 }
 
 /** Total reading time for every step, as shown by default. */
@@ -80,7 +87,16 @@ function JourneyPlan(props: Readonly<IProps>) {
   const progressPercent =
     steps.length > 0 ? (completedCount / steps.length) * 100 : 0
 
-  const goTo = (index: number) => setSelectedId(steps[index]?.id)
+  // Only move focus after the user navigates, not on first render
+  const [hasNavigated, setHasNavigated] = useState(false)
+  const selectStep = (stepId: string) => {
+    setHasNavigated(true)
+    setSelectedId(stepId)
+  }
+  const goTo = (index: number) => {
+    const target = steps[index]
+    if (target) selectStep(target.id)
+  }
 
   return (
     <JourneyProvider journey={journey}>
@@ -135,16 +151,20 @@ function JourneyPlan(props: Readonly<IProps>) {
         )}
 
         <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-          <PlanStepList
-            steps={steps}
-            selectedId={selectedStep?.id}
-            onSelect={setSelectedId}
-          />
+          {/* Card first on mobile so the current step is above the fold */}
+          <div className="order-last lg:order-first">
+            <PlanStepList
+              steps={steps}
+              selectedId={selectedStep?.id}
+              onSelect={selectStep}
+            />
+          </div>
           {selectedStep && (
             <PlanStepCard
               key={selectedStep.id}
               journey={journey}
               step={selectedStep}
+              focusOnMount={hasNavigated}
               onTaskToggle={onTaskToggle}
               onBack={
                 selectedIndex > 0 ? () => goTo(selectedIndex - 1) : undefined

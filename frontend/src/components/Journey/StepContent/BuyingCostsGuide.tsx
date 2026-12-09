@@ -27,7 +27,7 @@ function BuyingCostsGuide(_props: Readonly<IProps>) {
             icon: Receipt,
             label: "Grunderwerbsteuer (Transfer Tax)",
             detail:
-              "Ranges from 3.5% to 6.5% of the purchase price depending on the federal state (Bundesland). Payable within 4 weeks of the Grundbucheintrag.",
+              "Ranges from 3.5% to 6.5% of the purchase price depending on the federal state (Bundesland). Due about a month after the tax office's notice (Grunderwerbsteuerbescheid) and paid before the Grundbuch entry: the tax office then issues the Unbedenklichkeitsbescheinigung the land registry needs.",
           },
           {
             icon: Scale,
@@ -42,7 +42,7 @@ function BuyingCostsGuide(_props: Readonly<IProps>) {
               "If a buyer's agent is involved, commission is now legally split between buyer and seller (max 3.57% each incl. VAT since 2020).",
           },
         ]}
-        tip="Budget 7–12% of the purchase price for total Kaufnebenkosten (ancillary purchase costs) in addition to the property price."
+        tip="Budget about 6–12% of the purchase price for total Kaufnebenkosten (ancillary purchase costs, incl. agent commission if any) in addition to the property price."
       />
       <GuidanceCard
         title="Plan Your Full Budget"

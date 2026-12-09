@@ -67,4 +67,5 @@ function formatRange(range: { min: number; max: number }): string {
     : `${range.min}–${range.max}`
 }
 
-export const JOURNEY_SUMMARY = `${formatRange(JOURNEY_PHASE_RANGE)} phases, ${formatRange(JOURNEY_STEP_RANGE)} steps`
+/** Buying plans now show steps only, e.g. "7 steps". */
+export const JOURNEY_SUMMARY = `${formatRange(JOURNEY_STEP_RANGE)} steps`

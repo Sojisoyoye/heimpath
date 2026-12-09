@@ -1,12 +1,19 @@
 /**
  * Quick Start Form
  * One-screen setup for a buying plan: property use, optional location and
- * optional budget. Everything else uses defaults on the backend.
+ * optional budget, plus optional payment / property-type chips. Everything
+ * else uses defaults on the backend.
  */
 
 import { useNavigate } from "@tanstack/react-router"
-import { Building2, Euro, Home, Loader2 } from "lucide-react"
-import { type FormEvent, useState } from "react"
+import { ArrowLeft, Building2, Euro, Home, Loader2 } from "lucide-react"
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import { GERMAN_STATES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -21,12 +28,23 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useCreateJourney } from "@/hooks/mutations"
-import type { JourneyCreate } from "@/models/journey"
+import type {
+  FinancingType,
+  JourneyCreate,
+  PropertyType,
+} from "@/models/journey"
 
 type PropertyUse = "live_in" | "rent_out"
 
 interface IProps {
   className?: string
+  /** Shown as a Back button, e.g. to return to the buy / rent choice. */
+  onBack?: () => void
+}
+
+interface IChipOption<T extends string> {
+  value: T
+  label: string
 }
 
 /******************************************************************************
@@ -36,6 +54,16 @@ interface IProps {
 const PURPOSE_OPTIONS = [
   { value: "live_in" as const, label: "Buy to live in", Icon: Home },
   { value: "rent_out" as const, label: "Buy to rent out", Icon: Building2 },
+]
+
+const FINANCING_OPTIONS: IChipOption<FinancingType>[] = [
+  { value: "mortgage", label: "Mortgage" },
+  { value: "cash", label: "Cash" },
+]
+
+const PROPERTY_TYPE_OPTIONS: IChipOption<PropertyType>[] = [
+  { value: "apartment", label: "Apartment" },
+  { value: "house", label: "House" },
 ]
 
 const NO_STATE = "none"
@@ -50,6 +78,21 @@ const MAX_BUDGET_DIGITS = 9
 function parseEuros(value: string): number | undefined {
   const digits = value.replace(/\D/g, "").slice(0, MAX_BUDGET_DIGITS)
   return digits ? Number.parseInt(digits, 10) : undefined
+}
+
+function formatEuros(value?: number): string {
+  return value != null ? value.toLocaleString("de-DE") : ""
+}
+
+/** Index in `formatted` just after its `digitCount`-th digit. */
+function caretAfterDigits(formatted: string, digitCount: number): number {
+  if (digitCount <= 0) return 0
+  let seen = 0
+  for (let i = 0; i < formatted.length; i++) {
+    if (/\d/.test(formatted[i])) seen++
+    if (seen === digitCount) return i + 1
+  }
+  return formatted.length
 }
 
 /******************************************************************************
@@ -97,9 +140,52 @@ function PurposeOptions(props: {
   )
 }
 
+/** Compact radio chips for an optional detail with a preselected default. */
+function ChipGroup<T extends string>(props: {
+  name: string
+  legend: string
+  options: IChipOption<T>[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  const { name, legend, options, value, onChange } = props
+
+  return (
+    <fieldset className="flex flex-wrap items-center gap-2">
+      <legend className="float-left mr-1 text-sm text-muted-foreground">
+        {legend}
+      </legend>
+      {options.map((option) => {
+        const isSelected = value === option.value
+        return (
+          <label
+            key={option.value}
+            className={cn(
+              "inline-flex min-h-[36px] cursor-pointer items-center rounded-full border px-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+              isSelected
+                ? "border-primary bg-primary/5 font-medium text-primary"
+                : "border-muted hover:border-primary/50",
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={isSelected}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        )
+      })}
+    </fieldset>
+  )
+}
+
 /** Default component. Three-question setup that creates the plan. */
 function QuickStartForm(props: Readonly<IProps>) {
-  const { className } = props
+  const { className, onBack } = props
   const navigate = useNavigate()
   const createJourney = useCreateJourney()
 
@@ -107,6 +193,32 @@ function QuickStartForm(props: Readonly<IProps>) {
   const [stateCode, setStateCode] = useState<string>()
   const [city, setCity] = useState("")
   const [budget, setBudget] = useState<number>()
+  const [financingType, setFinancingType] = useState<FinancingType>("mortgage")
+  const [propertyType, setPropertyType] = useState<PropertyType>("apartment")
+
+  // Keep the caret in place when the budget is reformatted (350000 -> 350.000)
+  const budgetRef = useRef<HTMLInputElement>(null)
+  const pendingCaretDigits = useRef<number | null>(null)
+
+  useLayoutEffect(() => {
+    const el = budgetRef.current
+    const digits = pendingCaretDigits.current
+    if (!el || digits == null) return
+    pendingCaretDigits.current = null
+    if (document.activeElement !== el) return
+    const pos = caretAfterDigits(el.value, digits)
+    el.setSelectionRange(pos, pos)
+  }, [])
+
+  const handleBudgetChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { value, selectionStart } = e.target
+    const caret = selectionStart ?? value.length
+    pendingCaretDigits.current = Math.min(
+      value.slice(0, caret).replace(/\D/g, "").length,
+      MAX_BUDGET_DIGITS,
+    )
+    setBudget(parseEuros(value))
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -117,6 +229,8 @@ function QuickStartForm(props: Readonly<IProps>) {
       questionnaire: {
         journey_type: "buying",
         property_use: propertyUse,
+        property_type: propertyType,
+        financing_type: financingType,
         property_location: stateCode ?? null,
         preferred_area: city.trim() || null,
         budget_euros: budget,
@@ -141,13 +255,13 @@ function QuickStartForm(props: Readonly<IProps>) {
         <form onSubmit={handleSubmit} className="space-y-6">
           <PurposeOptions value={propertyUse} onChange={setPropertyUse} />
 
-          <div className="space-y-2">
-            <p className="font-medium">
+          <fieldset className="space-y-2">
+            <legend className="font-medium">
               Where?{" "}
               <span className="font-normal text-muted-foreground">
                 (optional)
               </span>
-            </p>
+            </legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label htmlFor="quick-start-state" className="sr-only">
@@ -185,7 +299,7 @@ function QuickStartForm(props: Readonly<IProps>) {
                 />
               </div>
             </div>
-          </div>
+          </fieldset>
 
           <div className="space-y-2">
             <Label htmlFor="quick-start-budget" className="font-medium">
@@ -200,11 +314,29 @@ function QuickStartForm(props: Readonly<IProps>) {
                 id="quick-start-budget"
                 inputMode="numeric"
                 placeholder="e.g. 350.000"
-                value={budget != null ? budget.toLocaleString("de-DE") : ""}
-                onChange={(e) => setBudget(parseEuros(e.target.value))}
+                ref={budgetRef}
+                value={formatEuros(budget)}
+                onChange={handleBudgetChange}
                 className="pl-9"
               />
             </div>
+          </div>
+
+          <div className="space-y-2" data-testid="quick-start-details">
+            <ChipGroup
+              name="financing-type"
+              legend="Paying with:"
+              options={FINANCING_OPTIONS}
+              value={financingType}
+              onChange={setFinancingType}
+            />
+            <ChipGroup
+              name="property-type"
+              legend="Property:"
+              options={PROPERTY_TYPE_OPTIONS}
+              value={propertyType}
+              onChange={setPropertyType}
+            />
           </div>
 
           <Button
@@ -212,6 +344,7 @@ function QuickStartForm(props: Readonly<IProps>) {
             size="lg"
             className="w-full"
             disabled={!propertyUse || createJourney.isPending}
+            aria-describedby={propertyUse ? undefined : "quick-start-hint"}
           >
             {createJourney.isPending ? (
               <>
@@ -222,6 +355,27 @@ function QuickStartForm(props: Readonly<IProps>) {
               "Create my plan"
             )}
           </Button>
+
+          {!propertyUse && (
+            <p
+              id="quick-start-hint"
+              className="text-center text-sm text-muted-foreground"
+            >
+              Choose live in or rent out to continue.
+            </p>
+          )}
+
+          {onBack && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={onBack}
+            >
+              <ArrowLeft className="mr-1 h-4 w-4" />
+              Back
+            </Button>
+          )}
 
           {createJourney.isError && (
             <p role="alert" className="text-center text-sm text-destructive">
