@@ -24,7 +24,9 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
+import sentry_sdk
 from sqlalchemy import Row, delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
@@ -198,6 +200,8 @@ async def purge_expired_contract_analyses(
     """
     current = now or datetime.now(timezone.utc)
     cutoff = current - timedelta(days=get_retention_days(retention_days))
+    # contract_analysis.created_at is not indexed: fine at the current table
+    # size (daily run); add an index if the table grows large.
     deleted = await session.execute(
         delete(ContractAnalysis).where(ContractAnalysis.created_at < cutoff)
     )
@@ -311,24 +315,56 @@ async def run_document_retention(
     now: datetime | None = None,
     batch_size: int = DEFAULT_BATCH_SIZE,
 ) -> PurgeResult:
-    """Run the full retention job: purge expired documents, then orphaned files.
+    """Run the full retention job: contract analyses, documents, orphaned files.
 
     Concurrent runs (scheduled job and admin trigger) are serialised with an
     advisory lock; a run that cannot take the lock does nothing.
+
+    Each step runs even if an earlier one fails, so one failure (e.g. an
+    unreadable upload dir) never blocks the other GDPR deletions. The first
+    error is re-raised at the end so the job heartbeat is not recorded.
     """
+    result = PurgeResult()
+    errors: list[Exception] = []
+
+    async def _run_step(name: str, step: Any) -> Any:
+        try:
+            return await step()
+        except Exception as exc:  # noqa: BLE001 - isolate steps, re-raised below
+            logger.exception("Document retention step %s failed", name)
+            sentry_sdk.capture_exception(exc)
+            errors.append(exc)
+            await session.rollback()
+            return None
+
     async with _purge_lock(session) as acquired:
         if not acquired:
             logger.info("Document retention purge already running; skipped")
             return PurgeResult(locked=True)
-        result = await purge_expired_documents(
-            session, retention_days=retention_days, now=now, batch_size=batch_size
+
+        contracts_deleted = await _run_step(
+            "contract_analyses",
+            lambda: purge_expired_contract_analyses(
+                session, retention_days=retention_days, now=now
+            ),
         )
-        result.orphans_removed = await sweep_orphaned_files(
-            session, retention_days=retention_days, now=now
+        documents = await _run_step(
+            "documents",
+            lambda: purge_expired_documents(
+                session, retention_days=retention_days, now=now, batch_size=batch_size
+            ),
         )
-        result.contract_analyses_deleted = await purge_expired_contract_analyses(
-            session, retention_days=retention_days, now=now
+        orphans_removed = await _run_step(
+            "orphaned_files",
+            lambda: sweep_orphaned_files(
+                session, retention_days=retention_days, now=now
+            ),
         )
+
+    if documents is not None:
+        result = documents
+    result.contract_analyses_deleted = contracts_deleted or 0
+    result.orphans_removed = orphans_removed or 0
 
     if (
         result.deleted
@@ -352,6 +388,8 @@ async def run_document_retention(
             "check that this process shares the API's upload directory",
             result.missing_files,
         )
+    if errors:
+        raise errors[0]
     return result
 
 

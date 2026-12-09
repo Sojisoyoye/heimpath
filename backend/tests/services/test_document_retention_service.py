@@ -347,6 +347,78 @@ class TestRunDocumentRetention:
         assert result.contract_analyses_deleted == 5
         mock_contracts.assert_awaited_once()
 
+    @pytest.mark.asyncio
+    async def test_failing_step_does_not_stop_the_others_and_is_reraised(
+        self,
+    ) -> None:
+        session = AsyncMock()
+        order: list[str] = []
+
+        async def _contracts(*_a: object, **_k: object) -> int:
+            order.append("contracts")
+            return 4
+
+        async def _documents(*_a: object, **_k: object) -> PurgeResult:
+            order.append("documents")
+            return PurgeResult(deleted=3)
+
+        async def _sweep(*_a: object, **_k: object) -> int:
+            order.append("sweep")
+            raise PermissionError("scandir denied")
+
+        with (
+            patch.object(
+                retention, "_purge_lock", side_effect=lambda _s: _lock(acquired=True)
+            ),
+            patch.object(
+                retention, "purge_expired_contract_analyses", side_effect=_contracts
+            ),
+            patch.object(retention, "purge_expired_documents", side_effect=_documents),
+            patch.object(retention, "sweep_orphaned_files", side_effect=_sweep),
+            patch.object(retention.sentry_sdk, "capture_exception") as mock_capture,
+            pytest.raises(PermissionError),
+        ):
+            await run_document_retention(session)
+
+        assert order == ["contracts", "documents", "sweep"]
+        mock_capture.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_failing_document_purge_still_runs_sweep_and_contracts(
+        self,
+    ) -> None:
+        session = AsyncMock()
+
+        with (
+            patch.object(
+                retention, "_purge_lock", side_effect=lambda _s: _lock(acquired=True)
+            ),
+            patch.object(
+                retention,
+                "purge_expired_contract_analyses",
+                new_callable=AsyncMock,
+                return_value=1,
+            ) as mock_contracts,
+            patch.object(
+                retention,
+                "purge_expired_documents",
+                new_callable=AsyncMock,
+                side_effect=RuntimeError("db hiccup"),
+            ),
+            patch.object(
+                retention,
+                "sweep_orphaned_files",
+                new_callable=AsyncMock,
+                return_value=0,
+            ) as mock_sweep,
+            patch.object(retention.sentry_sdk, "capture_exception"),
+            pytest.raises(RuntimeError),
+        ):
+            await run_document_retention(session)
+
+        mock_contracts.assert_awaited_once()
+        mock_sweep.assert_awaited_once()
+
 
 class TestRemoveUserDocumentFiles:
     def test_removes_every_stored_file_of_the_user(self, upload_dir: Path) -> None:

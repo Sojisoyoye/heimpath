@@ -82,6 +82,7 @@ async def trigger_job(job_name: str) -> dict[str, str]:
         raise HTTPException(status_code=404, detail=f"Unknown job: {job_name}")
 
     try:
+        extra: dict[str, str] = {}
         if job_name == "recurring_generation":
             with Session(engine) as session:
                 count = generate_recurring_transactions(session)
@@ -96,8 +97,15 @@ async def trigger_job(job_name: str) -> dict[str, str]:
                 )
         elif job_name == "document_retention_purge":
             async with AsyncSessionLocal() as session:
-                count = (await run_document_retention(session)).deleted
-            logger.info("Manual trigger of document_retention_purge: deleted %d", count)
+                purge = await run_document_retention(session)
+            count = purge.deleted
+            extra["contract_analyses_deleted"] = str(purge.contract_analyses_deleted)
+            logger.info(
+                "Manual trigger of document_retention_purge: deleted %d documents, "
+                "%d contract analyses",
+                count,
+                purge.contract_analyses_deleted,
+            )
         else:  # stuck_document_cleanup
             async with AsyncSessionLocal() as session:
                 count = await mark_stuck_documents_failed(session)
@@ -106,7 +114,7 @@ async def trigger_job(job_name: str) -> dict[str, str]:
             )
 
         record_job_run(job_name)
-        return {"job": job_name, "status": "triggered", "count": str(count)}
+        return {"job": job_name, "status": "triggered", "count": str(count), **extra}
 
     except Exception as exc:
         sentry_sdk.capture_exception(exc)

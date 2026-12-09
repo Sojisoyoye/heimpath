@@ -137,7 +137,7 @@ class TestTriggerJob:
             patch(
                 "app.api.routes.admin.run_document_retention",
                 new_callable=AsyncMock,
-                return_value=PurgeResult(deleted=7),
+                return_value=PurgeResult(deleted=7, contract_analyses_deleted=2),
             ),
             patch("app.api.routes.admin.record_job_run"),
         ):
@@ -150,6 +150,7 @@ class TestTriggerJob:
         body = response.json()
         assert body["job"] == "document_retention_purge"
         assert body["count"] == "7"
+        assert body["contract_analyses_deleted"] == "2"
 
     def test_trigger_unknown_job_returns_404(
         self, client: TestClient, superuser_token_headers: dict
