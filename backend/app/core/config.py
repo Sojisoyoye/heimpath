@@ -2,6 +2,7 @@ import warnings
 from typing import Annotated, Any, Literal
 
 from pydantic import (
+    AliasChoices,
     AnyUrl,
     BeforeValidator,
     EmailStr,
@@ -157,21 +158,32 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def translator_enabled(self) -> bool:
-        return self.anthropic_enabled
+        return self.llm_enabled
 
     # GrowthOS integration
     GROWTHOS_API_URL: str | None = None
     GROWTHOS_WEBHOOK_SECRET: str | None = None
 
-    # Anthropic (Claude) configuration for AI analysis
-    ANTHROPIC_API_KEY: str | None = None
-    ANTHROPIC_MODEL: str = "claude-sonnet-4-20250514"
-    ANTHROPIC_MAX_TOKENS: int = 4096
+    # LLM configuration for AI translation and analysis. Provider-neutral names
+    # so the provider can change; the current client is Anthropic (Claude).
+    # The legacy ANTHROPIC_* names are still read as a fallback.
+    LLM_API_KEY: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("LLM_API_KEY", "ANTHROPIC_API_KEY"),
+    )
+    LLM_MODEL: str = Field(
+        default="claude-sonnet-4-20250514",
+        validation_alias=AliasChoices("LLM_MODEL", "ANTHROPIC_MODEL"),
+    )
+    LLM_MAX_TOKENS: int = Field(
+        default=4096,
+        validation_alias=AliasChoices("LLM_MAX_TOKENS", "ANTHROPIC_MAX_TOKENS"),
+    )
 
     @computed_field  # type: ignore[prop-decorator]
     @property
-    def anthropic_enabled(self) -> bool:
-        return bool(self.ANTHROPIC_API_KEY)
+    def llm_enabled(self) -> bool:
+        return bool(self.LLM_API_KEY)
 
     # MVP feature flags — sections hidden at launch (default off).
     # Frontend mirrors these with VITE_FEATURE_*_ENABLED build-time vars.

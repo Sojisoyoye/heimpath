@@ -163,7 +163,9 @@ services:
       - SENTRY_DSN=${SENTRY_DSN}
       - AZURE_TRANSLATOR_KEY=${AZURE_TRANSLATOR_KEY}
       - AZURE_TRANSLATOR_REGION=${AZURE_TRANSLATOR_REGION}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      # Legacy name, still read by the backend as a fallback for LLM_API_KEY.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - UPLOAD_DIR=${UPLOAD_DIR:-./uploads/documents}
 
   celery-beat:

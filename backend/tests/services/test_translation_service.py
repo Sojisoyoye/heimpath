@@ -572,7 +572,7 @@ class TestGetTranslationService:
         """Test service returned when properly configured."""
         with patch("app.services.translation_service.settings") as mock_settings:
             mock_settings.translator_enabled = True
-            mock_settings.ANTHROPIC_API_KEY = "test_key"
+            mock_settings.LLM_API_KEY = "test_key"
 
             import app.services.translation_service as ts_module
 
