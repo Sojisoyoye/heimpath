@@ -179,6 +179,9 @@ class Settings(BaseSettings):
     FEATURE_CONTRACT_EXPLAINER_ENABLED: bool = False
     FEATURE_PROFESSIONALS_ENABLED: bool = False
 
+    # Free plan: saved property evaluations (Buyer Pass/paid = unlimited)
+    FREE_SAVED_EVALUATION_LIMIT: int = 3
+
     # Document upload settings
     UPLOAD_DIR: str = "./uploads/documents"
     MAX_FILE_SIZE_MB: int = 20

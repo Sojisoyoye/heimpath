@@ -818,7 +818,9 @@ export class CalculatorsService {
      * Save Property Evaluation
      * Calculate and save a property evaluation.
      *
-     * Requires authentication.
+     * Requires authentication. Free accounts can keep a limited number of
+     * saved evaluations (FREE_SAVED_EVALUATION_LIMIT); paid plans are unlimited.
+     * Returns 402 with ``code="evaluation_limit_reached"`` when the limit is hit.
      * @param data The data for the request.
      * @param data.requestBody
      * @returns PropertyEvaluationResponse Successful Response

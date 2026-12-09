@@ -33,6 +33,8 @@ const TIERS = [
     ctaTo: "/signup" as const,
     highlight: false,
     features: [
+      "Property evaluation with red flags — save up to 3 properties",
+      "Exposé request email in German",
       "Rent vs. Buy Wealth Calculator",
       "Hidden Costs Calculator",
       "German property glossary (English)",
@@ -57,6 +59,7 @@ const TIERS = [
     badge: "Most Popular",
     features: [
       "Everything in Explorer",
+      "Unlimited saved property evaluations",
       `Guided buying journey (${JOURNEY_SUMMARY})`,
       "Mortgage eligibility calculator",
       "Viewing checklist & property notes",

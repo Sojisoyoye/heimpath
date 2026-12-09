@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 
 from app.models.journey import JourneyTask
 from app.models.property_evaluation import PropertyEvaluation
@@ -23,6 +23,7 @@ from app.services.property_evaluation_calculator import (
     EvaluationResult,
     calculate,
 )
+from app.services.property_red_flags import compute_red_flags
 
 # ---------------------------------------------------------------------------
 # Calculation
@@ -102,6 +103,9 @@ def calculate_results(inputs: dict) -> dict:
 
     eval_inputs = _inputs_from_dict(inputs)
     result = calculate(eval_inputs)
+    result.red_flags = compute_red_flags(
+        eval_inputs, result, property_info.get("state_code")
+    )
     return _result_to_dict(result)
 
 
@@ -116,6 +120,7 @@ def _request_to_nested_dict(request: PropertyEvaluationCalculateRequest) -> dict
             "notary_fee_percent": request.notary_fee_percent,
             "land_registry_fee_percent": request.land_registry_fee_percent,
             "transfer_tax_percent": request.property_transfer_tax_percent,
+            "state_code": request.state_code,
         },
         "rent": {
             "rent_per_sqm": request.rent_per_m2,
@@ -155,7 +160,10 @@ def calculate_from_request(
     Converts percent-scale request fields to decimal-scale rates,
     runs the full calculation, and returns the typed result.
     """
-    return calculate(_inputs_from_dict(_request_to_nested_dict(request)))
+    eval_inputs = _inputs_from_dict(_request_to_nested_dict(request))
+    result = calculate(eval_inputs)
+    result.red_flags = compute_red_flags(eval_inputs, result, request.state_code)
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -263,6 +271,12 @@ def get_by_share_id(session: Session, share_id: str) -> PropertyEvaluation:
             detail="Shared evaluation not found",
         )
     return evaluation
+
+
+def count_user_evaluations(session: Session, user_id: uuid.UUID) -> int:
+    """Count saved evaluations owned by the user."""
+    statement = select(func.count()).where(PropertyEvaluation.user_id == user_id)
+    return int(session.exec(statement).one())
 
 
 def list_user_evaluations(

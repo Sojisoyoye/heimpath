@@ -2099,6 +2099,7 @@ export type ProjectionYear = {
  */
 export type PropertyEvaluationCalculateRequest = {
     address?: string;
+    state_code?: (string | null);
     square_meters?: number;
     purchase_price?: number;
     rent_per_m2?: number;
@@ -2168,8 +2169,11 @@ export type PropertyEvaluationCalculateResponse = {
     total_financing_cf?: number;
     total_net_cf_before_tax?: number;
     total_net_cf_after_tax?: number;
+    total_operating_cf_after_tax?: number;
+    exit_net_sale_proceeds?: number;
     total_equity_invested?: number;
     final_equity_kpi?: number;
+    red_flags?: Array<RedFlag>;
     annual_rows?: Array<AnnualCashflowRowResponse>;
 };
 
@@ -2187,6 +2191,8 @@ export type PropertyEvaluationCreate = {
 export type PropertyEvaluationListResponse = {
     data: Array<PropertyEvaluationSummary>;
     count: number;
+    limit?: (number | null);
+    remaining?: (number | null);
 };
 
 export type PropertyEvaluationResponse = {
@@ -2321,6 +2327,16 @@ export type QuestionnaireAnswers = {
  * Recurrence interval for recurring transactions.
  */
 export type RecurrenceInterval = 'monthly' | 'annually';
+
+export type RedFlag = {
+    code: string;
+    severity: 'high' | 'warning' | 'info';
+    title: string;
+    detail: string;
+    ask: string;
+};
+
+export type severity = 'high' | 'warning' | 'info';
 
 /**
  * Schema for token refresh request.
