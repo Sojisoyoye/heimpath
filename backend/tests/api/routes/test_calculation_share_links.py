@@ -13,9 +13,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app import crud
+from app.api.deps import PUBLIC_SHARE_HEADERS
 from app.core.config import settings
 from app.models import UserCreate
 from app.schemas.financing import loan_estimate_band
+from app.schemas.ownership_comparison import advantage_percent
 from tests.utils.utils import random_email, random_lower_string
 
 API = settings.API_V1_STR
@@ -103,9 +105,14 @@ KINDS = [
             "total_property_value",
             "annual_rental_income",
             "personal_marginal_tax_rate",
+            "annual_appreciation",
+            "holding_period",
+            "private",
+            "gmbh",
+            "gmbh_advantage_at_exit",
             "results",
         ),
-        public_keys=("recommendation", "private", "gmbh", "breakeven_year"),
+        public_keys=("recommendation", "advantage_percent", "breakeven_year"),
     ),
     ShareKind(
         name="evaluation",
@@ -269,6 +276,19 @@ class TestShareLinks:
         assert r.status_code == 204
         assert client.get(kind.public_path(share_id)).status_code == 404
 
+    def test_public_view_is_not_cached_or_indexed(
+        self, client: TestClient, owner: dict[str, str], kind: ShareKind
+    ) -> None:
+        saved = _save(client, owner, kind)
+        share_id = _share(client, owner, kind, saved["id"])
+
+        client.cookies.clear()
+        response = client.get(kind.public_path(share_id))
+        assert response.status_code == 200
+        for header, value in PUBLIC_SHARE_HEADERS.items():
+            assert response.headers[header] == value
+        assert "noindex" in response.headers["X-Robots-Tag"]
+
     def test_unknown_share_id_is_404(self, client: TestClient, kind: ShareKind) -> None:
         assert client.get(kind.public_path("doesNotExist")).status_code == 404
 
@@ -314,7 +334,10 @@ def test_public_financing_view_has_exactly_the_minimal_keys(
         (49_999.99, "€0–€50k"),
         (50_000, "€50k–€100k"),
         (212_345, "€200k–€250k"),
-        (1_234_567, "€1,200k–€1,250k"),
+        (999_999, "€950k–€1.0M"),
+        (1_000_000, "€1.0M–€1.05M"),
+        (1_234_567, "€1.2M–€1.25M"),
+        (2_960_000, "€2.95M–€3.0M"),
     ],
 )
 def test_loan_estimate_band(estimate: float, band: str) -> None:
@@ -375,3 +398,84 @@ def test_sharing_does_not_count_against_the_free_evaluation_limit(
     assert after["count"] == before["count"] + 1
     assert after["limit"] == before["limit"] == 3
     assert after["remaining"] == before["remaining"] - 1
+
+
+def test_public_ownership_view_is_relative_only(
+    client: TestClient, owner: dict[str, str]
+) -> None:
+    """No euro amounts or assumptions: they would reveal the hidden inputs."""
+    kind = KINDS[2]
+    saved = _save(client, owner, kind)
+    share_id = _share(client, owner, kind, saved["id"])
+
+    response = client.get(kind.public_path(share_id))
+    body = response.json()
+    assert set(body) == {
+        "name",
+        "recommended_structure",
+        "advantage_percent",
+        "breakeven_year",
+        "recommendation",
+        "created_at",
+    }
+    assert body["recommended_structure"] in {"gmbh", "private", "similar"}
+    assert body["advantage_percent"] == advantage_percent(
+        saved["private_total_wealth"], saved["gmbh_total_wealth"]
+    )
+
+    # Every number in the response is a percentage or a year
+    numbers = [v for v in body.values() if isinstance(v, int | float)]
+    assert all(abs(n) < 1_000 for n in numbers), numbers
+    # No euro figure from the saved results leaks in any form
+    results = saved["results"]
+    for scenario in ("private", "gmbh"):
+        for key in ("total_net_rental_income", "capital_gains_tax", "total_wealth"):
+            figure = round(results[scenario][key])
+            if abs(figure) >= 1_000:  # small values (e.g. 0) match dates
+                assert str(figure) not in response.text, key
+    assert "€" not in response.text
+
+
+@pytest.mark.parametrize(
+    ("private", "gmbh", "expected"),
+    [
+        (1_000_000, 1_100_000, 10.0),
+        (1_100_000, 1_000_000, 10.0),
+        (500_000, 500_000, 0.0),
+        (0, 100_000, None),
+        (-50_000, 100_000, None),
+    ],
+)
+def test_advantage_percent(private: float, gmbh: float, expected: float | None) -> None:
+    assert advantage_percent(private, gmbh) == expected
+
+
+def test_roi_calculations_are_private_with_no_public_route(
+    client: TestClient, owner: dict[str, str], db: Session
+) -> None:
+    """ROI saves create no share id, and there is no public ROI endpoint."""
+    from app.main import app
+    from app.models.roi import ROICalculation
+
+    r = client.post(
+        f"{API}/calculators/roi",
+        headers=owner,
+        json={
+            "purchase_price": 200_000.0,
+            "down_payment": 50_000.0,
+            "monthly_rent": 1_000.0,
+            "monthly_expenses": 200.0,
+            "annual_appreciation": 2.0,
+            "vacancy_rate": 5.0,
+            "mortgage_rate": 4.0,
+            "mortgage_term": 25,
+        },
+    )
+    assert r.status_code == 201, r.text
+    assert "share_id" not in r.json()
+    record = db.get(ROICalculation, r.json()["id"])
+    assert record is not None
+    assert record.share_id is None
+
+    paths = {getattr(route, "path", "") for route in app.routes}
+    assert f"{API}/calculators/roi/share/{{share_id}}" not in paths

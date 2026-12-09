@@ -84,7 +84,6 @@ class ROICalculationResponse(BaseModel):
 
     id: uuid.UUID
     name: str | None = None
-    share_id: str | None = None
     # Inputs
     purchase_price: float
     down_payment: float
@@ -117,7 +116,6 @@ class ROICalculationSummary(BaseModel):
 
     id: uuid.UUID
     name: str | None = None
-    share_id: str | None = None
     purchase_price: float
     investment_grade: float
     investment_grade_label: str

@@ -1,9 +1,10 @@
 """Revoke share links of saved calculations and property evaluations
 
-Saving a hidden cost calculation, financing assessment, ownership comparison
-or property evaluation used to create a share_id automatically, so every saved
-record had a public lookup key its owner never asked for. Sharing is now
-opt-in (POST .../{id}/share). Clear the existing ids so nothing stays public
+Saving a hidden cost calculation, financing assessment, ownership comparison,
+property evaluation or ROI calculation used to create a share_id
+automatically, so every saved record had a public lookup key its owner never
+asked for. Sharing is now opt-in (POST .../{id}/share), and ROI calculations
+have no public page at all. Clear the existing ids so nothing stays public
 without consent; owners can create a new link at any time.
 
 Revision ID: c4a1e5d2b7f3
@@ -27,6 +28,7 @@ TABLES = (
     "financing_assessment",
     "ownership_comparison",
     "property_evaluation",
+    "roi_calculation",
 )
 
 

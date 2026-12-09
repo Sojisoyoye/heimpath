@@ -7,9 +7,17 @@ including saving, sharing, and comparing scenarios.
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    UploadFile,
+    status,
+)
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, public_share_headers
 from app.models.notification import NotificationType
 from app.schemas.calculator import (
     HiddenCostCalculationCreate,
@@ -99,6 +107,7 @@ async def compare_states(
 
 @router.get(
     "/hidden-costs/share/{share_id}",
+    dependencies=[Depends(public_share_headers)],
     response_model=HiddenCostCalculationPublicResponse,
 )
 async def get_shared_calculation(
@@ -253,20 +262,6 @@ async def compare_roi_scenarios(
     return ROICompareResponse(scenarios=items)
 
 
-@router.get("/roi/share/{share_id}", response_model=ROICalculationResponse)
-async def get_shared_roi_calculation(
-    share_id: str,
-    session: SessionDep,
-) -> ROICalculationResponse:
-    """
-    Get a shared ROI calculation by share_id.
-
-    No authentication required.
-    """
-    calculation = roi_service.get_by_share_id(session, share_id)
-    return ROICalculationResponse.model_validate(calculation)
-
-
 @router.post(
     "/roi",
     response_model=ROICalculationResponse,
@@ -357,6 +352,7 @@ async def delete_roi_calculation(
 
 @router.get(
     "/property-evaluations/share/{share_id}",
+    dependencies=[Depends(public_share_headers)],
     response_model=PropertyEvaluationPublicResponse,
 )
 async def get_shared_property_evaluation(
@@ -677,7 +673,10 @@ async def calculate_ownership_comparison(
     return OwnershipComparisonResponse(**result)
 
 
-@router.get("/ownership-comparison/share/{share_id}")
+@router.get(
+    "/ownership-comparison/share/{share_id}",
+    dependencies=[Depends(public_share_headers)],
+)
 async def get_shared_ownership_comparison(
     share_id: str,
     session: SessionDep,

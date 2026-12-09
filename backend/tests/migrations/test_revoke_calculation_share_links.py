@@ -1,4 +1,4 @@
-"""Migration c4a1e5d2b7f3: clear auto-created calculation and evaluation share links."""
+"""Migration c4a1e5d2b7f3: clear auto-created share links of saved calculations."""
 
 from collections.abc import Generator
 
@@ -11,11 +11,13 @@ from app.schemas.calculator import HiddenCostCalculationCreate
 from app.schemas.financing import FinancingAssessmentCreate
 from app.schemas.ownership_comparison import OwnershipComparisonRequest
 from app.schemas.property_evaluation import PropertyEvaluationCreate
+from app.schemas.roi import ROICalculationCreate
 from app.services import (
     calculator_service,
     financing_service,
     ownership_comparison_service,
     property_evaluation_service,
+    roi_service,
     share_link_service,
 )
 from tests.utils.user import create_random_user
@@ -80,6 +82,20 @@ def _shared_records(db: Session) -> list[object]:
                     "operating_costs": {},
                     "financing": {"loan_percent": 80.0},
                 }
+            ),
+        ),
+        roi_service.save_calculation(
+            db,
+            user.id,
+            ROICalculationCreate(
+                purchase_price=200_000,
+                down_payment=50_000,
+                monthly_rent=1_000,
+                monthly_expenses=200,
+                annual_appreciation=2,
+                vacancy_rate=5,
+                mortgage_rate=4,
+                mortgage_term=25,
             ),
         ),
     ]

@@ -237,8 +237,9 @@ class PropertyEvaluationPublicResponse(BaseModel):
                 "created_at": evaluation.created_at,
                 "square_meters": evaluation.square_meters,
                 "purchase_price": evaluation.purchase_price,
-                "loan_percent": financing.get("loan_percent", 0.0),
-                "interest_rate_percent": financing.get("interest_rate_percent", 0.0),
+                # Same defaults as property_evaluation_service._inputs_from_dict
+                "loan_percent": financing.get("loan_percent", 100.0),
+                "interest_rate_percent": financing.get("interest_rate_percent", 4.0),
                 **{key: results.get(key, 0.0) for key in result_keys},
             }
         )

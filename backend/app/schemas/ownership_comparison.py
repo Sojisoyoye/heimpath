@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -98,31 +98,41 @@ class OwnershipComparisonSavedResponse(BaseModel):
     created_at: datetime
 
 
-class OwnershipScenarioPublic(BaseModel):
-    """Headline figures of one scenario in a shared comparison."""
+def advantage_percent(private_wealth: float, gmbh_wealth: float) -> float | None:
+    """Lead of the better structure over the other, in percent (1 decimal).
 
-    total_net_rental_income: float
-    capital_gains_tax: float
-    net_exit_proceeds: float
-    total_wealth: float
+    None when the other structure's total wealth is not positive, where a
+    percentage would be meaningless.
+    """
+    better, other = max(private_wealth, gmbh_wealth), min(private_wealth, gmbh_wealth)
+    if other <= 0:
+        return None
+    return round((better - other) / other * 100, 1)
+
+
+def recommended_structure(gmbh_advantage: float) -> str:
+    """Structure the comparison favours: gmbh, private or similar."""
+    if gmbh_advantage > 0:
+        return "gmbh"
+    if gmbh_advantage < 0:
+        return "private"
+    return "similar"
 
 
 class OwnershipComparisonPublicResponse(BaseModel):
-    """Public view of a shared ownership comparison.
+    """Public view of a shared ownership comparison: relative results only.
 
-    Leaves out the portfolio inputs (property count, value, rental income,
-    personal tax rate), the effective tax rates and the year-by-year
-    projections, which repeat property value and rent per year.
-    No ``id`` or ``share_id``.
+    No euro amounts and no assumptions. With the appreciation and holding
+    period public, the exit proceeds and capital gains tax would give away
+    the portfolio value, the personal tax rate and the trade-tax multiplier,
+    and the rental income would approximate the rent. No ``id`` or
+    ``share_id``.
     """
 
     name: str | None = None
-    holding_period: int
-    annual_appreciation: float
-    private: OwnershipScenarioPublic
-    gmbh: OwnershipScenarioPublic
+    recommended_structure: Literal["gmbh", "private", "similar"]
+    advantage_percent: float | None
     breakeven_year: int | None
-    gmbh_advantage_at_exit: float
     recommendation: str
     created_at: datetime
 
@@ -131,16 +141,17 @@ class OwnershipComparisonPublicResponse(BaseModel):
         cls, comparison: "OwnershipComparison"
     ) -> "OwnershipComparisonPublicResponse":
         """Build the public view from a saved OwnershipComparison row."""
-        results = comparison.results
         return cls.model_validate(
             {
                 "name": comparison.name,
-                "holding_period": comparison.holding_period,
-                "annual_appreciation": comparison.annual_appreciation,
-                "private": results["private"],
-                "gmbh": results["gmbh"],
+                "recommended_structure": recommended_structure(
+                    float(comparison.gmbh_advantage_at_exit)
+                ),
+                "advantage_percent": advantage_percent(
+                    float(comparison.private_total_wealth),
+                    float(comparison.gmbh_total_wealth),
+                ),
                 "breakeven_year": comparison.breakeven_year,
-                "gmbh_advantage_at_exit": comparison.gmbh_advantage_at_exit,
                 "recommendation": comparison.recommendation,
                 "created_at": comparison.created_at,
             }

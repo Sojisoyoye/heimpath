@@ -8,9 +8,11 @@ public lookup by share id stops matching.
 import secrets
 from typing import Protocol
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
 SHARE_ID_BYTES = 8  # secrets.token_urlsafe(8) -> 11 URL-safe characters
+SHARE_ID_ATTEMPTS = 2
 
 
 class Shareable(Protocol):
@@ -22,7 +24,8 @@ class Shareable(Protocol):
 def enable_share(session: Session, record: Shareable) -> str:
     """Create a share link for the record, or return the existing one.
 
-    Idempotent: calling it again keeps the current ``share_id``.
+    Idempotent: calling it again keeps the current ``share_id``. Retries once
+    with a new id if the random id collides with an existing one.
 
     Args:
         session: Sync database session.
@@ -31,11 +34,23 @@ def enable_share(session: Session, record: Shareable) -> str:
     Returns:
         The record's share id.
     """
-    if not record.share_id:
+    if record.share_id:
+        return str(record.share_id)
+
+    for attempt in range(1, SHARE_ID_ATTEMPTS + 1):
         record.share_id = secrets.token_urlsafe(SHARE_ID_BYTES)
         session.add(record)
-        session.commit()
-        session.refresh(record)
+        try:
+            session.commit()
+        except IntegrityError:
+            # share_id is unique: a collision is astronomically rare, so one
+            # retry with a fresh id is enough
+            session.rollback()
+            if attempt == SHARE_ID_ATTEMPTS:
+                raise
+            continue
+        break
+    session.refresh(record)
     return str(record.share_id)
 
 

@@ -4,7 +4,7 @@ from typing import Annotated, NoReturn
 
 import jwt
 import sentry_sdk
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError
 from pydantic import ValidationError
@@ -186,3 +186,19 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
             status_code=403, detail="The user doesn't have enough privileges"
         )
     return current_user
+
+
+PUBLIC_SHARE_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+}
+
+
+def public_share_headers(response: Response) -> None:
+    """Mark a public share-link response as uncacheable and unindexable.
+
+    Shared views are private links that their owner can revoke at any time:
+    no browser, proxy or CDN may keep a copy, and search engines must not
+    index them.
+    """
+    response.headers.update(PUBLIC_SHARE_HEADERS)

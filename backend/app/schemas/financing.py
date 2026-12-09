@@ -84,19 +84,27 @@ class FinancingAssessmentResponse(BaseModel):
 LOAN_BAND_STEP_EUR = 50_000
 
 
-def _format_thousands(amount: int) -> str:
-    return "€0" if amount == 0 else f"€{amount // 1000:,}k"
+def _format_band_edge(amount: int) -> str:
+    """€0, €250k, or millions from €1M up, e.g. €1.0M, €1.05M."""
+    if amount == 0:
+        return "€0"
+    if amount < 1_000_000:
+        return f"€{amount // 1000}k"
+    millions = f"{amount / 1_000_000:.2f}".rstrip("0")
+    if millions.endswith("."):
+        millions += "0"
+    return f"€{millions}M"
 
 
 def loan_estimate_band(max_loan_estimate: float) -> str:
-    """Coarse €50k band for a loan estimate, e.g. 212_000 -> "€200k–€250k".
+    """Coarse €50k band for a loan estimate.
 
-    Shared links show this band instead of the exact estimate, which is a
+    E.g. 212_000 -> "€200k–€250k", 1_020_000 -> "€1.0M–€1.05M". Shared links show this band instead of the exact estimate, which is a
     fixed multiple of the applicant's income after debts.
     """
     lower = int(max(max_loan_estimate, 0) // LOAN_BAND_STEP_EUR) * LOAN_BAND_STEP_EUR
     upper = lower + LOAN_BAND_STEP_EUR
-    return f"{_format_thousands(lower)}–{_format_thousands(upper)}"
+    return f"{_format_band_edge(lower)}–{_format_band_edge(upper)}"
 
 
 class FinancingAssessmentPublicResponse(BaseModel):
