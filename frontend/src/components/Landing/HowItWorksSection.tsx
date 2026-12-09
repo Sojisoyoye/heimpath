@@ -8,8 +8,9 @@ import {
   Search,
 } from "lucide-react"
 import {
-  JOURNEY_PHASES,
+  INVESTOR_ONLY_PHASE_LABELS,
   type JourneyPhaseKey,
+  MARKETING_JOURNEY_PHASES,
 } from "@/common/constants/marketing"
 import { AnimateIn } from "./AnimateIn"
 
@@ -74,7 +75,9 @@ const PHASE_DETAILS: Record<
   },
 }
 
-const PHASES = JOURNEY_PHASES.map((phase) => ({
+const INVESTOR_PHASES_TEXT = INVESTOR_ONLY_PHASE_LABELS.join(" and ")
+
+const PHASES = MARKETING_JOURNEY_PHASES.map((phase) => ({
   ...PHASE_DETAILS[phase.key],
   title: phase.label,
 }))
@@ -120,7 +123,7 @@ function HowItWorksSection() {
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
               {PHASES.length} phases guide you from first research to managing
-              your portfolio — Rental Setup is added for investors.
+              your portfolio — {INVESTOR_PHASES_TEXT} is added for investors.
             </p>
           </div>
         </AnimateIn>

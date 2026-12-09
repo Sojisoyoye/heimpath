@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { AlertTriangle, FileText, Languages } from "lucide-react"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -7,14 +8,16 @@ import { type ISampleClause, sampleClause } from "@/data/sampleClause"
 import { AnimateIn } from "./AnimateIn"
 
 /******************************************************************************
-                              Constants
+                              Types
 ******************************************************************************/
 
-/**
- * TODO(founder): add the real founder story here (why HeimPath was built).
- * Leave empty until real copy is supplied — an empty string renders nothing.
- */
-const FOUNDER_STORY = ""
+interface IClauseProps {
+  clause: ISampleClause
+}
+
+/******************************************************************************
+                              Constants
+******************************************************************************/
 
 const TAB_CLASS = "px-3 text-xs sm:text-sm"
 
@@ -23,7 +26,7 @@ const TAB_CLASS = "px-3 text-xs sm:text-sm"
 ******************************************************************************/
 
 /** Risk explanation panel for the sample clause. */
-function RiskPanel(props: { clause: ISampleClause }) {
+function RiskPanel(props: Readonly<IClauseProps>) {
   const { clause } = props
 
   return (
@@ -42,7 +45,7 @@ function RiskPanel(props: { clause: ISampleClause }) {
 }
 
 /** Interactive German → English → risk preview of a single clause. */
-function SampleClauseCard(props: { clause: ISampleClause }) {
+function SampleClauseCard(props: Readonly<IClauseProps>) {
   const { clause } = props
 
   return (
@@ -80,24 +83,8 @@ function SampleClauseCard(props: { clause: ISampleClause }) {
         </TabsContent>
       </Tabs>
 
-      <p className="mt-6 border-t pt-4 text-xs text-muted-foreground">
-        Example of common contract wording. General information only — not legal
-        advice and no substitute for a Notar or Rechtsanwalt.
-      </p>
+      <LegalDisclaimer variant="legal" layout="compact" className="mt-6" />
     </div>
-  )
-}
-
-/** Founder story block — renders nothing until real copy is provided. */
-function FounderStory(props: { story: string }) {
-  if (!props.story) return null
-
-  return (
-    <AnimateIn>
-      <blockquote className="mx-auto mt-12 max-w-2xl border-l-4 border-primary/40 pl-6 text-base leading-relaxed text-muted-foreground">
-        {props.story}
-      </blockquote>
-    </AnimateIn>
   )
 }
 
@@ -127,8 +114,6 @@ function SampleClauseSection() {
             <Link to="/signup">Explain my contract</Link>
           </Button>
         </div>
-
-        <FounderStory story={FOUNDER_STORY} />
       </div>
     </section>
   )

@@ -41,15 +41,17 @@ interface IJourneyPhase {
   isInvestorOnly: boolean
 }
 
-/** Buying journey phases in order; keys match backend JourneyPhase values. */
-export const JOURNEY_PHASES: readonly IJourneyPhase[] = [
-  { key: "research", label: "Research", isInvestorOnly: false },
-  { key: "preparation", label: "Preparation", isInvestorOnly: false },
-  { key: "buying", label: "Buying", isInvestorOnly: false },
-  { key: "closing", label: "Closing", isInvestorOnly: false },
-  { key: "ownership", label: "Ownership", isInvestorOnly: false },
-  { key: "rental_setup", label: "Rental Setup", isInvestorOnly: true },
-]
+/**
+ * Buying journey phases in order; keys match backend JourneyPhase values
+ * (drift-guarded by tests/core/test_marketing_claims.py).
+ */
+export const MARKETING_JOURNEY_PHASES: readonly IJourneyPhase[] = MARKETING
+  .journey.phases as IJourneyPhase[]
+
+/** Labels of phases that only appear in investor (rent-out) journeys. */
+export const INVESTOR_ONLY_PHASE_LABELS = MARKETING_JOURNEY_PHASES.filter(
+  (phase) => phase.isInvestorOnly,
+).map((phase) => phase.label)
 
 /******************************************************************************
                               Display strings

@@ -4,6 +4,14 @@ import { type ITestimonial, testimonials } from "@/data/testimonials"
 import { AnimateIn } from "./AnimateIn"
 
 /******************************************************************************
+                              Types
+******************************************************************************/
+
+interface ITestimonialCardProps {
+  testimonial: ITestimonial
+}
+
+/******************************************************************************
                               Constants
 ******************************************************************************/
 
@@ -14,7 +22,7 @@ const MAX_DISPLAYED = 3
 ******************************************************************************/
 
 /** Single verified testimonial card. */
-function TestimonialCard(props: { testimonial: ITestimonial }) {
+function TestimonialCard(props: Readonly<ITestimonialCardProps>) {
   const { quote, name, country, city, feature, month } = props.testimonial
 
   return (
@@ -40,11 +48,10 @@ function TestimonialCard(props: { testimonial: ITestimonial }) {
 
 /** Testimonials grid — renders only verified, consented user quotes. */
 function TestimonialsSection() {
-  const real = testimonials.filter((t) => t.isReal)
-  if (real.length === 0) return null
+  if (testimonials.length === 0) return null
 
-  const display = real.slice(0, MAX_DISPLAYED)
-  const plural = real.length > 1 ? "s" : ""
+  const display = testimonials.slice(0, MAX_DISPLAYED)
+  const plural = testimonials.length > 1 ? "s" : ""
 
   return (
     <section className="py-20 md:py-28" id="testimonials">
@@ -55,7 +62,7 @@ function TestimonialsSection() {
               What Expats Say About HeimPath
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              {real.length} verified user{plural} sharing real outcomes.
+              {testimonials.length} verified user{plural} sharing real outcomes.
             </p>
           </div>
         </AnimateIn>

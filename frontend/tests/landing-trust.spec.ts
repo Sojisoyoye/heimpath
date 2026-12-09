@@ -7,6 +7,8 @@ test("Landing page shows no illustrative testimonials or unverified metrics", as
   page,
 }) => {
   await page.goto("/")
+  // Positive assertion first so the negative checks can't pass on a blank page.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 
   const body = page.locator("body")
   await expect(body).not.toContainText("Illustrative")

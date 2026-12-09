@@ -6,6 +6,14 @@
     "minPhases": 5,
     "maxPhases": 6,
     "minSteps": 12,
-    "maxSteps": 18
+    "maxSteps": 18,
+    "phases": [
+      { "key": "research", "label": "Research", "isInvestorOnly": false },
+      { "key": "preparation", "label": "Preparation", "isInvestorOnly": false },
+      { "key": "buying", "label": "Buying", "isInvestorOnly": false },
+      { "key": "closing", "label": "Closing", "isInvestorOnly": false },
+      { "key": "ownership", "label": "Ownership", "isInvestorOnly": false },
+      { "key": "rental_setup", "label": "Rental Setup", "isInvestorOnly": true }
+    ]
   }
 }

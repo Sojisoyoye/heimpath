@@ -25,7 +25,7 @@ export const sampleClause: ISampleClause = {
   riskPoints: [
     "Proving the seller knew about a defect (Arglist) is difficult in practice.",
     "Have the property inspected by a Baugutachter before the notary appointment.",
-    "Ask the seller to list known defects in the contract — anything listed is no longer 'hidden'.",
+    "Ask the seller to declare in writing all defects they know of — a false declaration helps prove Arglist later.",
     "Negotiate the price based on the inspection report before you sign.",
   ],
 }

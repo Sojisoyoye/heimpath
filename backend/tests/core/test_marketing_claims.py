@@ -13,6 +13,7 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
+from app.models.journey import JourneyPhase
 from app.seed_glossary import TERMS, _slugify
 from app.seed_laws import LAWS
 from app.services.journey_service import (
@@ -43,8 +44,8 @@ def _load_module(path: Path) -> ModuleType:
     return module
 
 
-def _journey_scenarios() -> list[tuple[int, int]]:
-    """Return (phase_count, step_count) for every buying questionnaire combo."""
+def _journey_scenarios() -> list[tuple[str, set[str], int]]:
+    """Return (property_use, phases, step_count) for every questionnaire combo."""
     results = []
     for financing, use, residency in itertools.product(
         FINANCING_TYPES, PROPERTY_USES, RESIDENCY_OPTIONS
@@ -59,13 +60,15 @@ def _journey_scenarios() -> list[tuple[int, int]]:
             for t in BUYING_STEP_TEMPLATES_V2
             if _matches_conditions(t.conditions, answers)
         ]
-        results.append((len({t.phase for t in steps}), len(steps)))
+        phases = {getattr(t.phase, "value", t.phase) for t in steps}
+        results.append((use, phases, len(steps)))
     return results
 
 
 def test_law_count_matches_seeded_laws() -> None:
     citations = {law["citation"] for law in LAWS}
-    assert len(citations) >= _load_marketing()["lawCount"]
+    # Shown as an exact number ("19 German real estate laws"), so must match.
+    assert len(citations) == _load_marketing()["lawCount"]
 
 
 def test_glossary_minimum_is_backed_by_seeded_terms() -> None:
@@ -82,10 +85,34 @@ def test_article_minimum_is_backed_by_seeded_articles() -> None:
 def test_journey_ranges_match_buying_templates() -> None:
     journey = _load_marketing()["journey"]
     scenarios = _journey_scenarios()
-    phase_counts = [phases for phases, _ in scenarios]
-    step_counts = [steps for _, steps in scenarios]
+    phase_counts = [len(phases) for _, phases, _ in scenarios]
+    step_counts = [steps for _, _, steps in scenarios]
 
     assert min(phase_counts) == journey["minPhases"]
     assert max(phase_counts) == journey["maxPhases"]
     assert min(step_counts) == journey["minSteps"]
     assert max(step_counts) == journey["maxSteps"]
+
+
+def test_journey_phase_keys_match_backend_enum_order() -> None:
+    marketed = [p["key"] for p in _load_marketing()["journey"]["phases"]]
+    buying_phases = [
+        phase.value for phase in JourneyPhase if not phase.value.startswith("rental_")
+    ] + [JourneyPhase.RENTAL_SETUP.value]
+
+    assert marketed == buying_phases
+    assert len(marketed) == _load_marketing()["journey"]["maxPhases"]
+
+
+def test_investor_only_phases_match_templates() -> None:
+    marketed = {
+        p["key"] for p in _load_marketing()["journey"]["phases"] if p["isInvestorOnly"]
+    }
+    live_in_phases = set().union(
+        *(phases for use, phases, _ in _journey_scenarios() if use == "live_in")
+    )
+    rent_out_phases = set().union(
+        *(phases for use, phases, _ in _journey_scenarios() if use == "rent_out")
+    )
+
+    assert marketed == rent_out_phases - live_in_phases
