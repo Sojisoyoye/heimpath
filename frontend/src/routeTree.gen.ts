@@ -24,16 +24,16 @@ import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
-import { Route as LayoutBankAccountGuideRouteImport } from './routes/_layout/bank-account-guide'
 import { Route as LayoutCalculatorsRouteImport } from './routes/_layout/calculators'
 import { Route as LayoutContractExplainerRouteImport } from './routes/_layout/contract-explainer'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
 import { Route as LayoutEvaluateRouteImport } from './routes/_layout/evaluate'
-import { Route as LayoutMortgageGuideRouteImport } from './routes/_layout/mortgage-guide'
 import { Route as LayoutNotificationsRouteImport } from './routes/_layout/notifications'
 import { Route as LayoutSearchRouteImport } from './routes/_layout/search'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutViewingChecklistRouteImport } from './routes/_layout/viewing-checklist'
+import { Route as PublicBankAccountGuideRouteImport } from './routes/_public/bank-account-guide'
+import { Route as PublicMortgageGuideRouteImport } from './routes/_public/mortgage-guide'
 import { Route as ToolsIndexRouteImport } from './routes/tools/index'
 import { Route as ToolsMortgageCalculatorRouteImport } from './routes/tools/mortgage-calculator'
 import { Route as ToolsPropertyCostCalculatorRouteImport } from './routes/tools/property-cost-calculator'
@@ -132,11 +132,6 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutBankAccountGuideRoute = LayoutBankAccountGuideRouteImport.update({
-  id: '/bank-account-guide',
-  path: '/bank-account-guide',
-  getParentRoute: () => LayoutRoute,
-} as any)
 const LayoutCalculatorsRoute = LayoutCalculatorsRouteImport.update({
   id: '/calculators',
   path: '/calculators',
@@ -155,11 +150,6 @@ const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
 const LayoutEvaluateRoute = LayoutEvaluateRouteImport.update({
   id: '/evaluate',
   path: '/evaluate',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutMortgageGuideRoute = LayoutMortgageGuideRouteImport.update({
-  id: '/mortgage-guide',
-  path: '/mortgage-guide',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutNotificationsRoute = LayoutNotificationsRouteImport.update({
@@ -181,6 +171,16 @@ const LayoutViewingChecklistRoute = LayoutViewingChecklistRouteImport.update({
   id: '/viewing-checklist',
   path: '/viewing-checklist',
   getParentRoute: () => LayoutRoute,
+} as any)
+const PublicBankAccountGuideRoute = PublicBankAccountGuideRouteImport.update({
+  id: '/bank-account-guide',
+  path: '/bank-account-guide',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicMortgageGuideRoute = PublicMortgageGuideRouteImport.update({
+  id: '/mortgage-guide',
+  path: '/mortgage-guide',
+  getParentRoute: () => PublicRoute,
 } as any)
 const ToolsIndexRoute = ToolsIndexRouteImport.update({
   id: '/',
@@ -325,16 +325,16 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin': typeof LayoutAdminRoute
-  '/bank-account-guide': typeof LayoutBankAccountGuideRoute
   '/calculators': typeof LayoutCalculatorsRoute
   '/contract-explainer': typeof LayoutContractExplainerRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/evaluate': typeof LayoutEvaluateRoute
-  '/mortgage-guide': typeof LayoutMortgageGuideRoute
   '/notifications': typeof LayoutNotificationsRoute
   '/search': typeof LayoutSearchRoute
   '/settings': typeof LayoutSettingsRoute
   '/viewing-checklist': typeof LayoutViewingChecklistRoute
+  '/bank-account-guide': typeof PublicBankAccountGuideRoute
+  '/mortgage-guide': typeof PublicMortgageGuideRoute
   '/tools/mortgage-calculator': typeof ToolsMortgageCalculatorRoute
   '/tools/property-cost-calculator': typeof ToolsPropertyCostCalculatorRoute
   '/tools/rent-vs-buy-calculator': typeof ToolsRentVsBuyCalculatorRoute
@@ -373,16 +373,16 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin': typeof LayoutAdminRoute
-  '/bank-account-guide': typeof LayoutBankAccountGuideRoute
   '/calculators': typeof LayoutCalculatorsRoute
   '/contract-explainer': typeof LayoutContractExplainerRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/evaluate': typeof LayoutEvaluateRoute
-  '/mortgage-guide': typeof LayoutMortgageGuideRoute
   '/notifications': typeof LayoutNotificationsRoute
   '/search': typeof LayoutSearchRoute
   '/settings': typeof LayoutSettingsRoute
   '/viewing-checklist': typeof LayoutViewingChecklistRoute
+  '/bank-account-guide': typeof PublicBankAccountGuideRoute
+  '/mortgage-guide': typeof PublicMortgageGuideRoute
   '/tools/mortgage-calculator': typeof ToolsMortgageCalculatorRoute
   '/tools/property-cost-calculator': typeof ToolsPropertyCostCalculatorRoute
   '/tools/rent-vs-buy-calculator': typeof ToolsRentVsBuyCalculatorRoute
@@ -424,16 +424,16 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_layout/admin': typeof LayoutAdminRoute
-  '/_layout/bank-account-guide': typeof LayoutBankAccountGuideRoute
   '/_layout/calculators': typeof LayoutCalculatorsRoute
   '/_layout/contract-explainer': typeof LayoutContractExplainerRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/evaluate': typeof LayoutEvaluateRoute
-  '/_layout/mortgage-guide': typeof LayoutMortgageGuideRoute
   '/_layout/notifications': typeof LayoutNotificationsRoute
   '/_layout/search': typeof LayoutSearchRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/viewing-checklist': typeof LayoutViewingChecklistRoute
+  '/_public/bank-account-guide': typeof PublicBankAccountGuideRoute
+  '/_public/mortgage-guide': typeof PublicMortgageGuideRoute
   '/tools/mortgage-calculator': typeof ToolsMortgageCalculatorRoute
   '/tools/property-cost-calculator': typeof ToolsPropertyCostCalculatorRoute
   '/tools/rent-vs-buy-calculator': typeof ToolsRentVsBuyCalculatorRoute
@@ -475,16 +475,16 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/verify-email'
     | '/admin'
-    | '/bank-account-guide'
     | '/calculators'
     | '/contract-explainer'
     | '/dashboard'
     | '/evaluate'
-    | '/mortgage-guide'
     | '/notifications'
     | '/search'
     | '/settings'
     | '/viewing-checklist'
+    | '/bank-account-guide'
+    | '/mortgage-guide'
     | '/tools/mortgage-calculator'
     | '/tools/property-cost-calculator'
     | '/tools/rent-vs-buy-calculator'
@@ -523,16 +523,16 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/verify-email'
     | '/admin'
-    | '/bank-account-guide'
     | '/calculators'
     | '/contract-explainer'
     | '/dashboard'
     | '/evaluate'
-    | '/mortgage-guide'
     | '/notifications'
     | '/search'
     | '/settings'
     | '/viewing-checklist'
+    | '/bank-account-guide'
+    | '/mortgage-guide'
     | '/tools/mortgage-calculator'
     | '/tools/property-cost-calculator'
     | '/tools/rent-vs-buy-calculator'
@@ -573,16 +573,16 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/verify-email'
     | '/_layout/admin'
-    | '/_layout/bank-account-guide'
     | '/_layout/calculators'
     | '/_layout/contract-explainer'
     | '/_layout/dashboard'
     | '/_layout/evaluate'
-    | '/_layout/mortgage-guide'
     | '/_layout/notifications'
     | '/_layout/search'
     | '/_layout/settings'
     | '/_layout/viewing-checklist'
+    | '/_public/bank-account-guide'
+    | '/_public/mortgage-guide'
     | '/tools/mortgage-calculator'
     | '/tools/property-cost-calculator'
     | '/tools/rent-vs-buy-calculator'
@@ -734,13 +734,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/bank-account-guide': {
-      id: '/_layout/bank-account-guide'
-      path: '/bank-account-guide'
-      fullPath: '/bank-account-guide'
-      preLoaderRoute: typeof LayoutBankAccountGuideRouteImport
-      parentRoute: typeof LayoutRoute
-    }
     '/_layout/calculators': {
       id: '/_layout/calculators'
       path: '/calculators'
@@ -767,13 +760,6 @@ declare module '@tanstack/react-router' {
       path: '/evaluate'
       fullPath: '/evaluate'
       preLoaderRoute: typeof LayoutEvaluateRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/mortgage-guide': {
-      id: '/_layout/mortgage-guide'
-      path: '/mortgage-guide'
-      fullPath: '/mortgage-guide'
-      preLoaderRoute: typeof LayoutMortgageGuideRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/notifications': {
@@ -803,6 +789,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/viewing-checklist'
       preLoaderRoute: typeof LayoutViewingChecklistRouteImport
       parentRoute: typeof LayoutRoute
+    }
+    '/_public/bank-account-guide': {
+      id: '/_public/bank-account-guide'
+      path: '/bank-account-guide'
+      fullPath: '/bank-account-guide'
+      preLoaderRoute: typeof PublicBankAccountGuideRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/mortgage-guide': {
+      id: '/_public/mortgage-guide'
+      path: '/mortgage-guide'
+      fullPath: '/mortgage-guide'
+      preLoaderRoute: typeof PublicMortgageGuideRouteImport
+      parentRoute: typeof PublicRoute
     }
     '/tools/': {
       id: '/tools/'
@@ -994,12 +994,10 @@ const LayoutJourneysJourneyIdRouteWithChildren =
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
-  LayoutBankAccountGuideRoute: typeof LayoutBankAccountGuideRoute
   LayoutCalculatorsRoute: typeof LayoutCalculatorsRoute
   LayoutContractExplainerRoute: typeof LayoutContractExplainerRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
   LayoutEvaluateRoute: typeof LayoutEvaluateRoute
-  LayoutMortgageGuideRoute: typeof LayoutMortgageGuideRoute
   LayoutNotificationsRoute: typeof LayoutNotificationsRoute
   LayoutSearchRoute: typeof LayoutSearchRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
@@ -1018,12 +1016,10 @@ interface LayoutRouteChildren {
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
-  LayoutBankAccountGuideRoute: LayoutBankAccountGuideRoute,
   LayoutCalculatorsRoute: LayoutCalculatorsRoute,
   LayoutContractExplainerRoute: LayoutContractExplainerRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
   LayoutEvaluateRoute: LayoutEvaluateRoute,
-  LayoutMortgageGuideRoute: LayoutMortgageGuideRoute,
   LayoutNotificationsRoute: LayoutNotificationsRoute,
   LayoutSearchRoute: LayoutSearchRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
@@ -1045,6 +1041,8 @@ const LayoutRouteWithChildren =
   LayoutRoute._addFileChildren(LayoutRouteChildren)
 
 interface PublicRouteChildren {
+  PublicBankAccountGuideRoute: typeof PublicBankAccountGuideRoute
+  PublicMortgageGuideRoute: typeof PublicMortgageGuideRoute
   PublicArticlesSlugRoute: typeof PublicArticlesSlugRoute
   PublicGlossarySlugRoute: typeof PublicGlossarySlugRoute
   PublicLawsLawIdRoute: typeof PublicLawsLawIdRoute
@@ -1054,6 +1052,8 @@ interface PublicRouteChildren {
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
+  PublicBankAccountGuideRoute: PublicBankAccountGuideRoute,
+  PublicMortgageGuideRoute: PublicMortgageGuideRoute,
   PublicArticlesSlugRoute: PublicArticlesSlugRoute,
   PublicGlossarySlugRoute: PublicGlossarySlugRoute,
   PublicLawsLawIdRoute: PublicLawsLawIdRoute,

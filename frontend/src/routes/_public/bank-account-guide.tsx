@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { requireFeature } from "@/common/utils/featureGuard"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,7 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
                               Route
 ******************************************************************************/
 
-export const Route = createFileRoute("/_layout/bank-account-guide")({
+export const Route = createFileRoute("/_public/bank-account-guide")({
   component: BankAccountGuidePage,
   beforeLoad: requireFeature("bankAccountGuide"),
   head: () => ({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_layout/bank-account-guide")({
         "German Bank Account for Non-Residents & Foreign Buyers - HeimPath",
       description:
         "How to open a German bank account as a foreign buyer or non-resident. Compare N26, DKB, Deutsche Bank and Commerzbank, required documents, and step-by-step process.",
+      path: "/bank-account-guide",
     }),
   }),
 })
@@ -369,6 +371,8 @@ function BankAccountGuidePage() {
           before your purchase.
         </p>
       </div>
+
+      <LegalDisclaimer variant="financial" />
 
       <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
         <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
