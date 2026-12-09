@@ -5,7 +5,6 @@ import { cn } from "@/common/utils"
 import {
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -20,11 +19,9 @@ export type Item = {
 
 interface MainProps {
   items: Item[]
-  /** Optional section heading (hidden when the sidebar is collapsed to icons) */
-  label?: string
 }
 
-export function Main({ items, label }: MainProps) {
+export function Main({ items }: MainProps) {
   const { isMobile, setOpenMobile } = useSidebar()
   const router = useRouterState()
   const currentPath = router.location.pathname
@@ -37,7 +34,6 @@ export function Main({ items, label }: MainProps) {
 
   return (
     <SidebarGroup>
-      {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => {
