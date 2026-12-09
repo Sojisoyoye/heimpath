@@ -31,7 +31,8 @@ import { User } from "./User"
 
 type NavItem = Item & { enabled?: boolean }
 
-const allItems: NavItem[] = [
+/** Core app: evaluating and buying a property */
+const appItems: NavItem[] = [
   { icon: Home, title: "Dashboard", path: "/dashboard" },
   {
     icon: TrendingUp,
@@ -64,6 +65,19 @@ const allItems: NavItem[] = [
     path: "/viewing-checklist",
   },
   {
+    icon: UserCheck,
+    title: "Professionals",
+    path: "/professionals",
+    enabled: FEATURES.professionals,
+  },
+]
+
+/** Public reading content (laws, glossary, articles, guides) */
+const learnItems: NavItem[] = [
+  { icon: Scale, title: "Laws", path: "/laws" },
+  { icon: Languages, title: "Glossary", path: "/glossary" },
+  { icon: BookOpen, title: "Articles", path: "/articles" },
+  {
     icon: Landmark,
     title: "Mortgage Guide",
     path: "/mortgage-guide",
@@ -75,27 +89,21 @@ const allItems: NavItem[] = [
     path: "/bank-account-guide",
     enabled: FEATURES.bankAccountGuide,
   },
-  { icon: Scale, title: "Laws", path: "/laws" },
-  { icon: Languages, title: "Glossary", path: "/glossary" },
-  { icon: BookOpen, title: "Articles", path: "/articles" },
-  {
-    icon: UserCheck,
-    title: "Professionals",
-    path: "/professionals",
-    enabled: FEATURES.professionals,
-  },
 ]
 
-const baseItems: Item[] = allItems
-  .filter((item) => item.enabled !== false)
-  .map(({ enabled: _enabled, ...item }) => item)
+/** Drop items whose feature flag is off. */
+function visible(items: NavItem[]): Item[] {
+  return items
+    .filter((item) => item.enabled !== false)
+    .map(({ enabled: _enabled, ...item }) => item)
+}
 
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
 
   const items = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
-    : baseItems
+    ? [...visible(appItems), { icon: Users, title: "Admin", path: "/admin" }]
+    : visible(appItems)
 
   return (
     <Sidebar collapsible="icon">
@@ -104,6 +112,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <Main items={items} />
+        <Main label="Learn" items={visible(learnItems)} />
       </SidebarContent>
       <SidebarFooter>
         <SidebarAppearance />
