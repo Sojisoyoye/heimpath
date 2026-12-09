@@ -27,7 +27,7 @@ GERMAN_STATES: dict[str, dict] = {
     "BY": {"name": "Bayern", "transfer_tax_rate": 3.5},
     "BE": {"name": "Berlin", "transfer_tax_rate": 6.0},
     "BB": {"name": "Brandenburg", "transfer_tax_rate": 6.5},
-    "HB": {"name": "Bremen", "transfer_tax_rate": 5.0},
+    "HB": {"name": "Bremen", "transfer_tax_rate": 5.5},
     "HH": {"name": "Hamburg", "transfer_tax_rate": 5.5},
     "HE": {"name": "Hessen", "transfer_tax_rate": 6.0},
     "MV": {"name": "Mecklenburg-Vorpommern", "transfer_tax_rate": 6.0},
@@ -38,7 +38,7 @@ GERMAN_STATES: dict[str, dict] = {
     "SN": {"name": "Sachsen", "transfer_tax_rate": 5.5},
     "ST": {"name": "Sachsen-Anhalt", "transfer_tax_rate": 5.0},
     "SH": {"name": "Schleswig-Holstein", "transfer_tax_rate": 6.5},
-    "TH": {"name": "Thüringen", "transfer_tax_rate": 6.5},
+    "TH": {"name": "Thüringen", "transfer_tax_rate": 5.0},
 }
 
 # Average prices per sqm by German state (2024 estimates) — mirrors frontend

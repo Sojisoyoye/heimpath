@@ -2,25 +2,13 @@
  * Application constants
  */
 
-// German states for property location selection
-export const GERMAN_STATES = [
-  { code: "BW", name: "Baden-Württemberg", transferTaxRate: 5.0 },
-  { code: "BY", name: "Bayern", transferTaxRate: 3.5 },
-  { code: "BE", name: "Berlin", transferTaxRate: 6.0 },
-  { code: "BB", name: "Brandenburg", transferTaxRate: 6.5 },
-  { code: "HB", name: "Bremen", transferTaxRate: 5.0 },
-  { code: "HH", name: "Hamburg", transferTaxRate: 5.5 },
-  { code: "HE", name: "Hessen", transferTaxRate: 6.0 },
-  { code: "MV", name: "Mecklenburg-Vorpommern", transferTaxRate: 6.0 },
-  { code: "NI", name: "Niedersachsen", transferTaxRate: 5.0 },
-  { code: "NW", name: "Nordrhein-Westfalen", transferTaxRate: 6.5 },
-  { code: "RP", name: "Rheinland-Pfalz", transferTaxRate: 5.0 },
-  { code: "SL", name: "Saarland", transferTaxRate: 6.5 },
-  { code: "SN", name: "Sachsen", transferTaxRate: 5.5 },
-  { code: "ST", name: "Sachsen-Anhalt", transferTaxRate: 5.0 },
-  { code: "SH", name: "Schleswig-Holstein", transferTaxRate: 6.5 },
-  { code: "TH", name: "Thüringen", transferTaxRate: 6.5 },
-] as const
+import { TRANSFER_TAX_STATES } from "./grunderwerbsteuer"
+
+// German states for property location selection. Rates come from the single
+// Grunderwerbsteuer source (grunderwerbsteuer.ts / transferTaxStates.json).
+export const GERMAN_STATES = TRANSFER_TAX_STATES.map(
+  ({ code, name, rate }) => ({ code, name, transferTaxRate: rate }),
+)
 
 // Property types
 export const PROPERTY_TYPES = [

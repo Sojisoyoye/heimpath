@@ -23,7 +23,7 @@ from app.services import (
 from tests.utils.user import create_random_user
 
 REVISION = "c4a1e5d2b7f3"
-PREVIOUS = "j3k4a5b6c7d8"
+PREVIOUS = "u1a2b3c4d5e6"
 
 
 @pytest.fixture

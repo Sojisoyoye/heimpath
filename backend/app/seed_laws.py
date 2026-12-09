@@ -225,7 +225,7 @@ LAWS: list[dict] = [
             "It is triggered by any legal transaction that results in a transfer of ownership of German real "
             "estate, including standard purchases, foreclosure acquisitions, and certain corporate transactions.\n\n"
             "Tax rates vary significantly between German states (Bundesländer), ranging from 3.5% in Bavaria "
-            "(Bayern) to 6.5% in Brandenburg, Nordrhein-Westfalen, Saarland, Schleswig-Holstein, and Thüringen. "
+            "(Bayern) to 6.5% in Brandenburg, Nordrhein-Westfalen, Saarland, and Schleswig-Holstein. "
             "The tax is calculated on the full purchase price as stated in the notarized contract.\n\n"
             "The tax must be paid before ownership transfer can be completed. The tax office issues a clearance "
             "certificate (Unbedenklichkeitsbescheinigung) which the land registry requires before registering "
@@ -861,8 +861,8 @@ STATE_VARIATIONS: list[dict] = [
     {
         "state_code": "HB",
         "state_name": "Bremen",
-        "rate": "5.0%",
-        "description": "Bremen applies a transfer tax rate of 5.0%, effective since January 2014.",
+        "rate": "5.5%",
+        "description": "Bremen applies a transfer tax rate of 5.5%, effective since July 2025 (previously 5.0%).",
     },
     {
         "state_code": "HH",
@@ -927,8 +927,8 @@ STATE_VARIATIONS: list[dict] = [
     {
         "state_code": "TH",
         "state_name": "Thüringen",
-        "rate": "6.5%",
-        "description": "Thuringia applies the maximum transfer tax rate of 6.5%, effective since January 2017.",
+        "rate": "5.0%",
+        "description": "Thuringia applies a transfer tax rate of 5.0%, effective since January 2024 (previously 6.5%).",
     },
 ]
 

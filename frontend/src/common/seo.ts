@@ -106,4 +106,4 @@ function seoMeta(options: SeoOptions): SeoHead {
                               Export
 ******************************************************************************/
 
-export { seoMeta }
+export { seoMeta, SITE_URL }

@@ -60,6 +60,8 @@ import { Route as SharedEvaluationShareIdRouteImport } from './routes/shared/eva
 import { Route as SharedFinancingShareIdRouteImport } from './routes/shared/financing.$shareId'
 import { Route as SharedHiddenCostsShareIdRouteImport } from './routes/shared/hidden-costs.$shareId'
 import { Route as SharedOwnershipShareIdRouteImport } from './routes/shared/ownership.$shareId'
+import { Route as ToolsGrunderwerbsteuerIndexRouteImport } from './routes/tools/grunderwerbsteuer/index'
+import { Route as ToolsGrunderwerbsteuerStateRouteImport } from './routes/tools/grunderwerbsteuer/$state'
 import { Route as LayoutJourneysJourneyIdIndexRouteImport } from './routes/_layout/journeys/$journeyId.index'
 import { Route as LayoutJourneysJourneyIdPropertyEvaluationRouteImport } from './routes/_layout/journeys/$journeyId.property-evaluation'
 
@@ -323,6 +325,18 @@ const SharedOwnershipShareIdRoute = SharedOwnershipShareIdRouteImport.update({
   path: '/ownership/$shareId',
   getParentRoute: () => SharedRoute,
 } as any)
+const ToolsGrunderwerbsteuerIndexRoute =
+  ToolsGrunderwerbsteuerIndexRouteImport.update({
+    id: '/grunderwerbsteuer/',
+    path: '/grunderwerbsteuer/',
+    getParentRoute: () => ToolsRoute,
+  } as any)
+const ToolsGrunderwerbsteuerStateRoute =
+  ToolsGrunderwerbsteuerStateRouteImport.update({
+    id: '/grunderwerbsteuer/$state',
+    path: '/grunderwerbsteuer/$state',
+    getParentRoute: () => ToolsRoute,
+  } as any)
 const LayoutJourneysJourneyIdIndexRoute =
   LayoutJourneysJourneyIdIndexRouteImport.update({
     id: '/',
@@ -379,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
   '/shared/ownership/$shareId': typeof SharedOwnershipShareIdRoute
+  '/tools/grunderwerbsteuer/$state': typeof ToolsGrunderwerbsteuerStateRoute
   '/documents/': typeof LayoutDocumentsIndexRoute
   '/journeys/': typeof LayoutJourneysIndexRoute
   '/portfolio/': typeof LayoutPortfolioIndexRoute
@@ -386,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/articles/': typeof PublicArticlesIndexRoute
   '/glossary/': typeof PublicGlossaryIndexRoute
   '/laws/': typeof PublicLawsIndexRoute
+  '/tools/grunderwerbsteuer/': typeof ToolsGrunderwerbsteuerIndexRoute
   '/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
   '/journeys/$journeyId/': typeof LayoutJourneysJourneyIdIndexRoute
 }
@@ -430,6 +446,7 @@ export interface FileRoutesByTo {
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
   '/shared/ownership/$shareId': typeof SharedOwnershipShareIdRoute
+  '/tools/grunderwerbsteuer/$state': typeof ToolsGrunderwerbsteuerStateRoute
   '/documents': typeof LayoutDocumentsIndexRoute
   '/journeys': typeof LayoutJourneysIndexRoute
   '/portfolio': typeof LayoutPortfolioIndexRoute
@@ -437,6 +454,7 @@ export interface FileRoutesByTo {
   '/articles': typeof PublicArticlesIndexRoute
   '/glossary': typeof PublicGlossaryIndexRoute
   '/laws': typeof PublicLawsIndexRoute
+  '/tools/grunderwerbsteuer': typeof ToolsGrunderwerbsteuerIndexRoute
   '/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
   '/journeys/$journeyId': typeof LayoutJourneysJourneyIdIndexRoute
 }
@@ -486,6 +504,7 @@ export interface FileRoutesById {
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
   '/shared/ownership/$shareId': typeof SharedOwnershipShareIdRoute
+  '/tools/grunderwerbsteuer/$state': typeof ToolsGrunderwerbsteuerStateRoute
   '/_layout/documents/': typeof LayoutDocumentsIndexRoute
   '/_layout/journeys/': typeof LayoutJourneysIndexRoute
   '/_layout/portfolio/': typeof LayoutPortfolioIndexRoute
@@ -493,6 +512,7 @@ export interface FileRoutesById {
   '/_public/articles/': typeof PublicArticlesIndexRoute
   '/_public/glossary/': typeof PublicGlossaryIndexRoute
   '/_public/laws/': typeof PublicLawsIndexRoute
+  '/tools/grunderwerbsteuer/': typeof ToolsGrunderwerbsteuerIndexRoute
   '/_layout/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
   '/_layout/journeys/$journeyId/': typeof LayoutJourneysJourneyIdIndexRoute
 }
@@ -541,6 +561,7 @@ export interface FileRouteTypes {
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
     | '/shared/ownership/$shareId'
+    | '/tools/grunderwerbsteuer/$state'
     | '/documents/'
     | '/journeys/'
     | '/portfolio/'
@@ -548,6 +569,7 @@ export interface FileRouteTypes {
     | '/articles/'
     | '/glossary/'
     | '/laws/'
+    | '/tools/grunderwerbsteuer/'
     | '/journeys/$journeyId/property-evaluation'
     | '/journeys/$journeyId/'
   fileRoutesByTo: FileRoutesByTo
@@ -592,6 +614,7 @@ export interface FileRouteTypes {
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
     | '/shared/ownership/$shareId'
+    | '/tools/grunderwerbsteuer/$state'
     | '/documents'
     | '/journeys'
     | '/portfolio'
@@ -599,6 +622,7 @@ export interface FileRouteTypes {
     | '/articles'
     | '/glossary'
     | '/laws'
+    | '/tools/grunderwerbsteuer'
     | '/journeys/$journeyId/property-evaluation'
     | '/journeys/$journeyId'
   id:
@@ -647,6 +671,7 @@ export interface FileRouteTypes {
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
     | '/shared/ownership/$shareId'
+    | '/tools/grunderwerbsteuer/$state'
     | '/_layout/documents/'
     | '/_layout/journeys/'
     | '/_layout/portfolio/'
@@ -654,6 +679,7 @@ export interface FileRouteTypes {
     | '/_public/articles/'
     | '/_public/glossary/'
     | '/_public/laws/'
+    | '/tools/grunderwerbsteuer/'
     | '/_layout/journeys/$journeyId/property-evaluation'
     | '/_layout/journeys/$journeyId/'
   fileRoutesById: FileRoutesById
@@ -1035,6 +1061,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SharedOwnershipShareIdRouteImport
       parentRoute: typeof SharedRoute
     }
+    '/tools/grunderwerbsteuer/': {
+      id: '/tools/grunderwerbsteuer/'
+      path: '/grunderwerbsteuer'
+      fullPath: '/tools/grunderwerbsteuer/'
+      preLoaderRoute: typeof ToolsGrunderwerbsteuerIndexRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/grunderwerbsteuer/$state': {
+      id: '/tools/grunderwerbsteuer/$state'
+      path: '/grunderwerbsteuer/$state'
+      fullPath: '/tools/grunderwerbsteuer/$state'
+      preLoaderRoute: typeof ToolsGrunderwerbsteuerStateRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/_layout/journeys/$journeyId/': {
       id: '/_layout/journeys/$journeyId/'
       path: '/'
@@ -1165,6 +1205,8 @@ interface ToolsRouteChildren {
   ToolsRentVsBuyCalculatorRoute: typeof ToolsRentVsBuyCalculatorRoute
   ToolsRoiCalculatorRoute: typeof ToolsRoiCalculatorRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
+  ToolsGrunderwerbsteuerStateRoute: typeof ToolsGrunderwerbsteuerStateRoute
+  ToolsGrunderwerbsteuerIndexRoute: typeof ToolsGrunderwerbsteuerIndexRoute
 }
 
 const ToolsRouteChildren: ToolsRouteChildren = {
@@ -1173,6 +1215,8 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsRentVsBuyCalculatorRoute: ToolsRentVsBuyCalculatorRoute,
   ToolsRoiCalculatorRoute: ToolsRoiCalculatorRoute,
   ToolsIndexRoute: ToolsIndexRoute,
+  ToolsGrunderwerbsteuerStateRoute: ToolsGrunderwerbsteuerStateRoute,
+  ToolsGrunderwerbsteuerIndexRoute: ToolsGrunderwerbsteuerIndexRoute,
 }
 
 const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)

@@ -28,7 +28,7 @@ STATE_RATES: dict[str, tuple[str, float]] = {
     "BY": ("Bayern", 3.5),
     "BE": ("Berlin", 6.0),
     "BB": ("Brandenburg", 6.5),
-    "HB": ("Bremen", 5.0),
+    "HB": ("Bremen", 5.5),
     "HH": ("Hamburg", 5.5),
     "HE": ("Hessen", 6.0),
     "MV": ("Mecklenburg-Vorpommern", 6.0),
@@ -39,7 +39,7 @@ STATE_RATES: dict[str, tuple[str, float]] = {
     "SN": ("Sachsen", 5.5),
     "ST": ("Sachsen-Anhalt", 5.0),
     "SH": ("Schleswig-Holstein", 6.5),
-    "TH": ("Thüringen", 6.5),
+    "TH": ("Thüringen", 5.0),
 }
 
 COST_DEFAULTS = CostDefaults(
