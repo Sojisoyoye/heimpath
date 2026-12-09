@@ -1,10 +1,4 @@
-import {
-  Calculator,
-  FileText,
-  Home,
-  LayoutDashboard,
-  TrendingUp,
-} from "lucide-react"
+import { Calculator, Home, Scale, SearchCheck, TrendingUp } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -15,6 +9,12 @@ import { AnimateIn } from "./AnimateIn"
 ******************************************************************************/
 
 const FEATURES = [
+  {
+    icon: SearchCheck,
+    title: "Property Evaluation",
+    description: "Cashflow, yield and red flags for any listing you find.",
+    color: "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400",
+  },
   {
     icon: Home,
     title: "Guided Property Journeys",
@@ -35,17 +35,11 @@ const FEATURES = [
       "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400",
   },
   {
-    icon: FileText,
-    title: "Document Translation",
-    description: "AI translations with confidence scores.",
+    icon: Scale,
+    title: "German Property Law",
+    description: "Plain-English guides to the laws that affect buyers.",
     color:
       "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Portfolio Management",
-    description: "Track yields, costs, and performance after purchase.",
-    color: "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400",
   },
 ] as const
 
@@ -87,7 +81,7 @@ function FeaturesSection() {
 
           <AnimateIn delayMs={100}>
             <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              Everything You Need — From Search to Portfolio
+              Everything You Need — From Search to Signing
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground">
               Purpose-built tools for international buyers navigating the German

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-
+import { FEATURES } from "@/common/constants/features"
 import { Logo } from "@/components/Common/Logo"
 import { Separator } from "@/components/ui/separator"
 
@@ -15,7 +15,9 @@ const FOOTER_COLUMNS: readonly [string, readonly [string, string][]][] = [
       ["Features", "/#features"],
       ["How It Works", "/#how-it-works"],
       ["Pricing", "/pricing"],
-      ["Portfolio", "/portfolio"],
+      ...(FEATURES.portfolio
+        ? [["Portfolio", "/portfolio"] as [string, string]]
+        : []),
     ],
   ],
   [

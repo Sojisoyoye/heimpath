@@ -36,10 +36,10 @@ const ROWS = [
     heimpath: `${LAW_COUNT} laws in plain English`,
   },
   {
-    feature: "Contract translation",
+    feature: "Property evaluation",
     diy: false,
     broker: false,
-    heimpath: "Kaufvertrag & 4 others",
+    heimpath: "Cashflow, yield & costs",
   },
   {
     feature: "Guided buying journey",

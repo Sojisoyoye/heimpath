@@ -228,3 +228,48 @@ def test_dashboard_isolation_between_users(client: TestClient, db: Session) -> N
     assert data["has_journey"] is False
     assert data["journey"] is None
     assert data["recent_activity"] == []
+
+
+def test_dashboard_buying_journey_has_type_and_only_buying_phases(
+    client: TestClient, db: Session
+) -> None:
+    """Dashboard exposes journey_type and omits phases the journey lacks."""
+    headers, _ = get_auth_headers(client, db)
+    create_journey(client, headers)
+
+    r = client.get(f"{settings.API_V1_STR}/dashboard/", headers=headers)
+    journey = r.json()["journey"]
+
+    assert journey["journey_type"] == "buying"
+    assert all(v["total"] > 0 for v in journey["phases"].values())
+    assert not any(k.startswith("rental_search") for k in journey["phases"])
+
+
+def test_dashboard_rental_journey_shows_rental_phases(
+    client: TestClient, db: Session
+) -> None:
+    """A rental journey must not show buying phases with 0/0 steps."""
+    headers, _ = get_auth_headers(client, db)
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={
+            "title": "My Rental Journey",
+            "questionnaire": {
+                "journey_type": "rental",
+                "property_location": "BE",
+                "is_first_time_buyer": True,
+                "has_german_residency": True,
+                "budget_euros": 1400,
+            },
+        },
+    )
+    assert r.status_code == 201
+
+    r = client.get(f"{settings.API_V1_STR}/dashboard/", headers=headers)
+    journey = r.json()["journey"]
+
+    assert journey["journey_type"] == "rental"
+    assert "rental_search" in journey["phases"]
+    assert "research" not in journey["phases"]
+    assert "buying" not in journey["phases"]

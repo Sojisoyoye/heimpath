@@ -1202,6 +1202,7 @@ export type JourneyDetailResponse = {
 export type JourneyOverview = {
     id: string;
     title: string;
+    journey_type?: string;
     current_phase: string;
     current_step_number: number;
     progress_percentage: number;

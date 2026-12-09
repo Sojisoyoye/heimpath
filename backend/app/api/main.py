@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.api.feature_flags import require_feature
 from app.api.routes import (
     admin,
     articles,
@@ -36,7 +37,9 @@ api_router.include_router(journeys.router)
 api_router.include_router(subscriptions.router)
 api_router.include_router(laws.router)
 api_router.include_router(translations.router)
-api_router.include_router(documents.router)
+api_router.include_router(
+    documents.router, dependencies=[Depends(require_feature("documents"))]
+)
 api_router.include_router(calculators.router)
 api_router.include_router(financing.router)
 api_router.include_router(dashboard.router)
@@ -44,8 +47,12 @@ api_router.include_router(notifications.router)
 api_router.include_router(articles.router)
 api_router.include_router(search.router)
 api_router.include_router(market.router)
-api_router.include_router(professionals.router)
-api_router.include_router(contracts.router)
+api_router.include_router(
+    professionals.router, dependencies=[Depends(require_feature("professionals"))]
+)
+api_router.include_router(
+    contracts.router, dependencies=[Depends(require_feature("contract_explainer"))]
+)
 api_router.include_router(portfolio.router)
 api_router.include_router(glossary.router)
 api_router.include_router(feedback.router)

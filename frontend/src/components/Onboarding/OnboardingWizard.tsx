@@ -137,8 +137,7 @@ const PRIORITY_CONFIG: Record<
       "Get a personalised step-by-step guide tailored to your citizenship and situation. We'll walk you through every phase from research to closing.",
   },
   evaluate_property: {
-    route: "/calculators",
-    search: { tab: "property-evaluation" },
+    route: "/evaluate",
     cta: "Evaluate a Property",
     detail:
       "Found a listing? Enter the details and we'll calculate your monthly costs, cashflow projections, and expected return on investment.",

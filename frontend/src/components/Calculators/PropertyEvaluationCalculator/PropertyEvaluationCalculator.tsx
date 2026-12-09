@@ -228,14 +228,16 @@ function SavedEvaluations(props: {
           {evaluations.map((ev) => {
             const isLoading = loadingId === ev.id
             return (
-              <button
+              <div
                 key={ev.id}
-                type="button"
-                className="flex w-full cursor-pointer items-center justify-between rounded-lg border p-3 text-left transition-colors hover:bg-accent"
-                disabled={!!loadingId}
-                onClick={() => onLoad(ev.id)}
+                className="flex w-full items-center justify-between gap-2 rounded-lg border p-3 transition-colors hover:bg-accent"
               >
-                <div className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 cursor-pointer text-left"
+                  disabled={!!loadingId}
+                  onClick={() => onLoad(ev.id)}
+                >
                   <p className="truncate font-medium text-sm">
                     {ev.name || "Unnamed evaluation"}
                   </p>
@@ -252,7 +254,7 @@ function SavedEvaluations(props: {
                     </span>
                     <span>{ev.grossRentalYield.toFixed(1)}% yield</span>
                   </div>
-                </div>
+                </button>
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
                 ) : (
@@ -262,11 +264,9 @@ function SavedEvaluations(props: {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onCopyShare(ev.shareId as string)
-                        }}
+                        onClick={() => onCopyShare(ev.shareId as string)}
                         title="Copy share link"
+                        aria-label="Copy share link"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </Button>
@@ -275,16 +275,14 @@ function SavedEvaluations(props: {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onDelete(ev.id)
-                      }}
+                      onClick={() => onDelete(ev.id)}
+                      aria-label="Delete evaluation"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 )}
-              </button>
+              </div>
             )
           })}
         </div>

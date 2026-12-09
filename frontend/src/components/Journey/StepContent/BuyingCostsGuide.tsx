@@ -56,7 +56,8 @@ function BuyingCostsGuide(_props: Readonly<IProps>) {
           },
         ]}
         ctaLabel="Open Cost Calculator"
-        ctaHref="/calculators/buying-costs"
+        ctaHref="/calculators"
+        ctaSearch={{ tab: "costs" }}
       />
     </div>
   )

@@ -13,7 +13,9 @@ from sqlmodel import Session, func, select
 from app.models.calculator import HiddenCostCalculation
 from app.models.document import Document
 from app.models.financing import FinancingAssessment
+from app.models.journey import JourneyType
 from app.models.legal import Law, LawBookmark
+from app.models.property_evaluation import PropertyEvaluation
 from app.models.roi import ROICalculation
 from app.schemas.dashboard import (
     ActivityItem,
@@ -52,6 +54,7 @@ def get_dashboard_overview(
     docs_this_month = _count_documents_this_month(session, user_id)
     total_calcs = _count_total_calculations(session, user_id)
     total_bookmarks = _count_total_bookmarks(session, user_id)
+    total_evaluations = _count_property_evaluations(session, user_id)
 
     return DashboardOverviewResponse(
         journey=journey_overview,
@@ -63,6 +66,7 @@ def get_dashboard_overview(
         documents_translated_this_month=docs_this_month,
         total_calculations=total_calcs,
         total_bookmarks=total_bookmarks,
+        total_property_evaluations=total_evaluations,
     )
 
 
@@ -85,6 +89,7 @@ def get_journey_overview(
     return JourneyOverview(
         id=journey.id,
         title=journey.title,
+        journey_type=_journey_type_value(journey.journey_type),
         current_phase=progress["current_phase"],
         current_step_number=progress["current_step_number"],
         progress_percentage=progress["progress_percentage"],
@@ -95,12 +100,22 @@ def get_journey_overview(
         started_at=journey.started_at,
         next_step_title=next_step.title if next_step else None,
         next_step_id=next_step.id if next_step else None,
-        phases=progress["phases"],
+        # Only phases this journey actually has (rental vs buying)
+        phases={k: v for k, v in progress["phases"].items() if v["total"] > 0},
         budget_euros=journey.budget_euros,
         target_purchase_date=journey.target_purchase_date,
         days_to_target=days_to_target,
         estimated_total_cost=estimated_total_cost,
     )
+
+
+def _journey_type_value(journey_type: object) -> str:
+    """Normalise a journey type (enum or str) to its string value."""
+    if isinstance(journey_type, JourneyType):
+        return journey_type.value
+    if isinstance(journey_type, str) and journey_type:
+        return journey_type
+    return JourneyType.BUYING.value
 
 
 def _compute_days_to_target(
@@ -450,6 +465,15 @@ def _count_total_calculations(
         .scalar_subquery()
     )
     return int(session.exec(select(hc_sub + roi_sub + fin_sub)).one())
+
+
+def _count_property_evaluations(
+    session: Session,
+    user_id: uuid.UUID,
+) -> int:
+    """Count saved property evaluations for the user."""
+    statement = select(func.count()).where(PropertyEvaluation.user_id == user_id)
+    return int(session.exec(statement).one())
 
 
 def _count_total_bookmarks(

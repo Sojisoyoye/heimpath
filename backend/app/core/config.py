@@ -172,6 +172,13 @@ class Settings(BaseSettings):
     def anthropic_enabled(self) -> bool:
         return bool(self.ANTHROPIC_API_KEY)
 
+    # MVP feature flags — sections hidden at launch (default off).
+    # Frontend mirrors these with VITE_FEATURE_*_ENABLED build-time vars.
+    FEATURE_RENTAL_JOURNEY_ENABLED: bool = False
+    FEATURE_DOCUMENTS_ENABLED: bool = False
+    FEATURE_CONTRACT_EXPLAINER_ENABLED: bool = False
+    FEATURE_PROFESSIONALS_ENABLED: bool = False
+
     # Document upload settings
     UPLOAD_DIR: str = "./uploads/documents"
     MAX_FILE_SIZE_MB: int = 20

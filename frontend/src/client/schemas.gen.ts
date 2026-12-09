@@ -3989,6 +3989,11 @@ export const JourneyOverviewSchema = {
             type: 'string',
             title: 'Title'
         },
+        journey_type: {
+            type: 'string',
+            title: 'Journey Type',
+            default: 'buying'
+        },
         current_phase: {
             type: 'string',
             title: 'Current Phase'

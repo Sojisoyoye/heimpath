@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Landmark,
 } from "lucide-react"
+import { requireFeature } from "@/common/utils/featureGuard"
 import AffordabilityCalculator from "@/components/MortgageGuide/AffordabilityCalculator"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const Route = createFileRoute("/_layout/mortgage-guide")({
   component: MortgageGuidePage,
+  beforeLoad: requireFeature("mortgageGuide"),
   head: () => ({
     meta: [{ title: "Mortgage Guide for Foreign Buyers - HeimPath" }],
   }),
