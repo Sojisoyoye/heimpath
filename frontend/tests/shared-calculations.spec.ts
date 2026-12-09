@@ -32,20 +32,32 @@ const FINANCING_INPUT = {
   residency_status: "eu_citizen",
 }
 
-/** Financing inputs and advice that must never reach a shared page. */
-const FINANCING_PRIVATE_KEYS = [
-  "id",
-  "share_id",
-  "monthly_net_income",
-  "monthly_debt",
-  "available_down_payment",
-  "schufa_rating",
-  "residency_status",
-  "employment_status",
-  "employment_years",
-  "strengths",
-  "improvements",
+/** The only keys a shared financing assessment may return. */
+const FINANCING_PUBLIC_KEYS = [
+  "created_at",
+  "likelihood_label",
+  "max_loan_band",
+  "name",
+  "total_score",
 ]
+
+const EVALUATION_INPUT = {
+  name: "Shared flat check",
+  inputs: {
+    property_info: {
+      address: "Sonnenallee 100, 12045 Berlin",
+      square_meters: 60,
+      purchase_price: 300000,
+    },
+    rent: {
+      rent_per_sqm: 12,
+      personal_taxable_income: 87654,
+      marginal_tax_rate_percent: 42,
+    },
+    operating_costs: {},
+    financing: { loan_percent: 80 },
+  },
+}
 
 const OWNERSHIP_INPUT = {
   num_properties: 3,
@@ -167,10 +179,8 @@ test.describe("creating, opening and revoking a share link", () => {
     const json = (await (
       await page.request.get(`/api/v1/financing/eligibility/share/${shareId}`)
     ).json()) as Record<string, unknown>
-    for (const key of FINANCING_PRIVATE_KEYS) {
-      expect(json, key).not.toHaveProperty(key)
-    }
-    expect(json).toHaveProperty("total_score")
+    expect(Object.keys(json).sort()).toEqual(FINANCING_PUBLIC_KEYS)
+    expect(json.max_loan_band).toMatch(/^€\d[\d,]*k?–€[\d,]+k$/)
 
     await asVisitor(browser, async (visitor) => {
       await visitor.goto(`/shared/financing/${shareId}`)
@@ -178,8 +188,10 @@ test.describe("creating, opening and revoking a share link", () => {
       await expect(
         visitor.getByRole("heading", { name: "Shared financing check" }),
       ).toBeVisible()
-      await expect(visitor.getByText("Score Breakdown")).toBeVisible()
       await expect(visitor.getByText("Max Loan Estimate")).toBeVisible()
+      await expect(
+        visitor.getByText(json.max_loan_band as string),
+      ).toBeVisible()
       await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
         "data-variant",
         "financial",
@@ -195,10 +207,76 @@ test.describe("creating, opening and revoking a share link", () => {
         "709-775",
         "Strengths",
         "Areas for Improvement",
+        "Score Breakdown",
+        "Document Checklist",
       ]) {
         expect(text, needle).not.toContain(needle)
       }
     })
+  })
+})
+
+test.describe("property evaluation share", () => {
+  test("is opt-in from the saved list and hides address and tax", async ({
+    page,
+    browser,
+  }) => {
+    const saved = await page.request.post(
+      "/api/v1/calculators/property-evaluations",
+      { data: EVALUATION_INPUT },
+    )
+    expect(saved.status()).toBe(201)
+    const { id, share_id: shareIdOnSave } = (await saved.json()) as {
+      id: string
+      share_id: string | null
+    }
+    expect(shareIdOnSave).toBeNull()
+
+    try {
+      await page.goto("/calculators?tab=property-evaluation")
+      const item = page
+        .getByRole("listitem")
+        .filter({ hasText: EVALUATION_INPUT.name })
+        .first()
+      await expect(item.getByText("The address, your income")).toBeVisible()
+      await item.getByRole("button", { name: "Create share link" }).click()
+      const shareInput = item.getByLabel("Share link")
+      await expect(shareInput).toHaveValue(/\/shared\/evaluation\/[\w-]+$/)
+      const shareUrl = await shareInput.inputValue()
+
+      await asVisitor(browser, async (visitor) => {
+        await visitor.goto(shareUrl)
+        await expect(
+          visitor.getByRole("heading", { name: EVALUATION_INPUT.name }),
+        ).toBeVisible()
+        await expect(visitor.getByText("300.000 €").first()).toBeVisible()
+        await expect(
+          visitor.getByText("Monthly Cashflow (before tax)"),
+        ).toBeVisible()
+        await expectNoindex(visitor)
+        const text = await visitor.locator("main").innerText()
+        for (const needle of ["Sonnenallee", "12045", "87.654", "42.00 %"]) {
+          expect(text, needle).not.toContain(needle)
+        }
+      })
+
+      await item.getByRole("button", { name: "Stop sharing" }).click()
+      await expect(
+        item.getByRole("button", { name: "Create share link" }),
+      ).toBeVisible()
+      await asVisitor(browser, async (visitor) => {
+        await visitor.goto(shareUrl)
+        await expect(
+          visitor.getByRole("heading", {
+            name: "Shared calculation not found",
+          }),
+        ).toBeVisible()
+      })
+    } finally {
+      await page.request.delete(
+        `/api/v1/calculators/property-evaluations/${id}`,
+      )
+    }
   })
 })
 
@@ -243,7 +321,7 @@ test.describe("invalid share links", () => {
       await page.goto(`/shared/${kind}/doesNotExist1`)
 
       await expect(
-        page.getByRole("heading", { name: /not found/i }),
+        page.getByRole("heading", { name: "Shared calculation not found" }),
       ).toBeVisible()
       await expect(page).not.toHaveURL(/\/login/)
     })
