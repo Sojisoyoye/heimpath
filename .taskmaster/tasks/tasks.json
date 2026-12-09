@@ -4727,8 +4727,8 @@
             "id": 1,
             "title": "Page-by-page audit (decisions a–e approved)",
             "description": "Decisions a–e approved 2026-12-09 (see details). Produce docs/product/viral-principles-audit.md: every route (public + logged-in + emails + OG) × applicable principles, current state, change, owner.",
-            "details": "Use the route list in frontend/src/routes and Landing components. Output is the source of truth for the remaining subtasks.",
-            "status": "pending",
+            "details": "Use the route list in frontend/src/routes and Landing components. Output is the source of truth for the remaining subtasks. DONE 2026-12-09: audit written to docs/product/viral-principles-audit.md (32 principles, final decisions a-e incl. single EUR 89 pass, legal constraints, every route + emails + OG with owner/priority, colour audit, weak words, unverifiable claims, CTA and multi-CTA lists, ordered PR plan for subtasks 2-9, open founder questions). It is the source of truth for subtasks 2-9.",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 322
           },
@@ -4768,9 +4768,9 @@
           },
           {
             "id": 5,
-            "title": "Pricing model: no free plan, hard paywall, 3 one-time tiers",
-            "description": "Implement decisions (a)(b): three one-time tiers (Good EUR 89 Buyer Pass / Better EUR 149 / Best EUR 249), no free account tier (FREE_SAVED_EVALUATION_LIMIT=0), paywall before property data, 'Pricing' in header; update quotas, pricing page, comparison table. Grandfather existing subscribers.",
-            "details": "Extends #312 (Buyer Pass) — build #312 to support multiple one-time products. Keep public calculators free as the try-before-buy layer.",
+            "title": "Pricing model: single EUR 89 Buyer Pass (12 months), no free plan, hard paywall",
+            "description": "Implement decisions (a)(b) as updated by the founder: ONE one-time Buyer Pass, EUR 89 incl. VAT for 12 months, no tiers, no subscription (principle 12 Good/Better/Best consciously not applied). No free account tier (FREE_SAVED_EVALUATION_LIMIT=0): saving and /evaluate need a pass. Public /tools calculators, laws, glossary and articles stay free as the try-before-buy + SEO layer. Grandfather existing EUR 19/39 subscribers.",
+            "details": "Backend + checkout are COVERED BY #312 (in progress, not merged): one-time Stripe Checkout (mode=payment), buyer_pass_expires_at, stackable renewals, refund revoke, expiry email, BGB 312j button text and 356(5) withdrawal waiver at checkout. Remaining work here (after #312 merges), per docs/product/viral-principles-audit.md section 4 step 3: (1) paywall screen for users without a pass on /evaluate and save (402 -> buy CTA 'Buy now - EUR 89 for 12 months'); (2) rebuild /pricing as one card (remove beta, free tier, monthly/yearly, SLA hours, notary comparison, tools.heimpath.com); (3) replace the settings Subscription tab (Free/Premium EUR 19/Enterprise EUR 99 grid with a dead 'Upgrade' button) with a pass status/expiry card, billing portal only for grandfathered subscribers; (4) rewrite every 'free account' / 'Sign Up Free' / 'No credit card' / 'Free during beta' string (ToolsCta, LeadGenBanner, SignupGate, HiddenCosts PDF dialog, landing hero/CTA/library/comparison, signup meta) to pass copy; (5) Terms section 5, privacy payment wording and index.html JSON-LD offer to the one-time pass; (6) signup -> checkout flow; (7) 'Pricing' in the header on mobile; (8) price read from marketing.json buyerPass {priceEur: 89, months: 12}. Keep public calculators free; the free/paid split of the public evaluation result is an open founder question in the audit doc.",
             "status": "pending",
             "dependencies": [
               1
