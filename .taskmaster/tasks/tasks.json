@@ -3,8 +3,8 @@
     "projectName": "HeimPath - German Real Estate Navigator",
     "version": "1.0.0",
     "createdAt": "2026-01-30T12:00:00.000Z",
-    "updatedAt": "2026-06-19T08:56:59.565Z",
-    "totalTasks": 294,
+    "updatedAt": "2026-12-09T12:15:52.799489Z",
+    "totalTasks": 319,
     "sourceFile": "scripts/prd.txt"
   },
   "master": {
@@ -4020,12 +4020,687 @@
             "parentId": "undefined"
           }
         ]
+      },
+      {
+        "id": "307",
+        "title": "[P0 Legal] Fix Impressum: DDG citations, remove EU ODR link, real entity details",
+        "description": "Bring /imprint in line with current German law before any paid traffic (Abmahnung risk).",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: frontend/src/routes/imprint.tsx cites §5 TMG / §7(1) TMG (lines 3-7, 24, 51, 138), contains placeholders '[Company legal name to be added]', '[Street address]', '[Phone number to be added]' (lines ~62-64) and links to the EU ODR platform (lines ~121-126), shut down July 2025.\n- Replace TMG references with Digitale-Dienste-Gesetz (§5 DDG for the Impressum duty, §7 DDG for liability).\n- Remove the ODR paragraph/link entirely; keep the VSBG consumer-dispute statement (willing/not willing to participate).\n- Move entity details into a single typed constant (e.g. frontend/src/common/constants/legalEntity.ts): legal name, representative, street, postcode/city, phone, email, register court + HRB, USt-IdNr. (optional), responsible person per §18(2) MStV.\n- BLOCKER: real company data must come from the founder. Add a build-time/CI check that fails production builds if any value still contains '['.\n- Also update meta description, LegalSection.tsx and footer copy that mention TMG.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- grep -ri 'TMG\\|odr' frontend/src returns nothing.\n- Unit test: imprint renders every field from legalEntity constant; no '[' placeholder text.\n- Placeholder guard script fails when a placeholder is reintroduced.\n- Manual review of rendered /imprint by founder.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Replace TMG with DDG citations + remove ODR link",
+            "description": "Copy/legal-reference edits in imprint.tsx, meta tags, LegalSection.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 307
+          },
+          {
+            "id": 2,
+            "title": "Extract legal entity constants + placeholder build guard",
+            "description": "legalEntity.ts and a scripts/check or vitest test failing on '[...]' placeholders.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 307
+          },
+          {
+            "id": 3,
+            "title": "Populate real entity data",
+            "description": "Requires founder input: legal name, address, phone, representative, register/VAT.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 307
+          }
+        ]
+      },
+      {
+        "id": "308",
+        "title": "[P0 Legal] Reusable <LegalDisclaimer /> (RDG/StBerG) on AI translation, legal content and tax calculators",
+        "description": "Persistent, visible disclaimer that HeimPath gives general educational info only — not legal or tax advice, not a replacement for Notar, Rechtsanwalt or Steuerberater.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Create frontend/src/components/Common/LegalDisclaimer.tsx with variants: 'legal' (RDG — Kaufvertrag/Mietvertrag translation, clause analysis, laws, articles), 'tax' (StBerG — AfA, Grunderwerbsteuer, Grundsteuer, ROI/tax outputs), 'combined'. Compact + full layouts, accessible (role='note'), not dismissible on result views.\n- Mount on: document translation/clause analysis views (Documents/, contract explainer), shared translation pages (routes/shared), law + article detail pages (_public/laws, _public/articles), all calculator result sections incl. public /tools/* pages, Journey tax steps (OwnershipTaxFinance, RentalTaxStrategy).\n- Backend: include a short disclaimer string in AI analysis API responses and generated PDFs (e.g. GenerateHiddenCostsPdf.ts, any translation export) so it survives copy/export.\n- Store copy (EN + DE) in one constants file.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Vitest: component renders correct copy per variant.\n- Test each mounted view renders the disclaimer (snapshot or getByRole('note')).\n- Exported PDFs contain disclaimer text.\n- Playwright smoke on /tools/* and a public law page.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Build LegalDisclaimer component + copy constants",
+            "description": "EN/DE copy, variants, accessibility.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 308
+          },
+          {
+            "id": 2,
+            "title": "Mount on translation/contract analysis + shared views",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 308
+          },
+          {
+            "id": 3,
+            "title": "Mount on laws, articles, journey tax steps",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 308
+          },
+          {
+            "id": 4,
+            "title": "Mount on all calculator results + PDF exports",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 308
+          },
+          {
+            "id": 5,
+            "title": "Add disclaimer field to AI analysis API responses",
+            "description": "Backend schema change + tests.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 308
+          }
+        ]
+      },
+      {
+        "id": "309",
+        "title": "[P0 GDPR] AI document uploads: ZDR/AVV verification, auto-deletion TTL, privacy policy update",
+        "description": "Kaufvertrag uploads carry sensitive PII. Guarantee no training use, delete automatically after a fixed window, and disclose it.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: translation now runs on Anthropic Claude (task 303; config ANTHROPIC_* in backend/app/core/config.py). Documents are stored on disk (Document.file_path) with DocumentTranslation JSONB results; deletion only happens on user action (document_service.delete_document). scheduler_service.py exists for periodic jobs.\n- Business action (non-code): confirm Anthropic commercial terms/DPA (AVV) is accepted for the account, request Zero Data Retention if available, record processor location. Document outcome in docs/compliance/ai-processing.md.\n- Add DOCUMENT_RETENTION_DAYS setting (proposed default 30) and a scheduled purge job that deletes the stored file and the Document + DocumentTranslation rows (or strips PII-bearing fields) once older than the window; log counts only, never content.\n- Show the retention window in the upload UI and on the document detail page ('auto-deletes on <date>').\n- Update frontend/src/routes/privacy.tsx: processors list (Anthropic, Stripe, hosting/Azure region, email provider, analytics), legal basis, retention window, international transfer mechanism (SCCs/DPF), deletion rights.\n- Ensure no document text is sent to logs/Sentry (scrub before_send).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pytest: purge job deletes files + rows older than window, keeps newer ones, idempotent, handles missing files.\n- Pytest: retention date exposed in document API schema.\n- Verify Sentry/logging scrubbers with a test payload.\n- Manual: privacy page lists all processors and the retention window.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Verify Anthropic DPA/ZDR and document processor details",
+            "description": "Founder/ops action; produce docs/compliance/ai-processing.md.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 309
+          },
+          {
+            "id": 2,
+            "title": "DOCUMENT_RETENTION_DAYS setting + scheduled purge job",
+            "description": "TDD in backend; register with scheduler_service.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 309
+          },
+          {
+            "id": 3,
+            "title": "Expose retention/expiry in API + upload UI",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 309
+          },
+          {
+            "id": 4,
+            "title": "Log/Sentry PII scrubbing audit",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 309
+          },
+          {
+            "id": 5,
+            "title": "Rewrite privacy policy processors + retention sections",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1,
+              2
+            ],
+            "parentTaskId": 309
+          }
+        ]
+      },
+      {
+        "id": "310",
+        "title": "[P0 Trust] Remove illustrative testimonials and unverified '€2.3M tracked' claim",
+        "description": "Eliminate content that could be challenged under UWG (misleading claims) and replace it with genuine trust signals.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: frontend/src/data/testimonials.ts has placeholder testimonials (Chidi O., Priya S., Ahmed K.) rendered by components/Landing/TestimonialsSection.tsx with an 'Illustrative' badge; HeroSection.tsx:69 says \"Join investors who've tracked €2.3M in European property deals\".\n- Remove all isReal=false testimonials; TestimonialsSection renders only when real testimonials exist.\n- Replace the slot with a Founder Story section and/or an interactive sample: one real (anonymised/sample) Kaufvertrag clause shown in German → plain English → risk explanation, using static data (no API call).\n- Remove the €2.3M line (no verifiable backing data). If a metric is wanted later, it must be computed from real DB aggregates.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- grep for 'Chidi', 'Illustrative', '2.3M' returns nothing.\n- Vitest: TestimonialsSection returns null with no real testimonials.\n- Landing page visual check on mobile + desktop.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Remove illustrative testimonials + gate section on real data",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 310
+          },
+          {
+            "id": 2,
+            "title": "Remove €2.3M hero claim",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 310
+          },
+          {
+            "id": 3,
+            "title": "Build Founder Story / sample clause preview section",
+            "description": "Founder to supply story copy; sample clause can ship first.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 310
+          }
+        ]
+      },
+      {
+        "id": "311",
+        "title": "[P0 Trust] Single source of truth for marketing metrics and journey phase/step counts",
+        "description": "Resolve '50+ laws' vs '19 laws' and '5 phases, 13 steps' vs 6-step list contradictions.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: '50+ laws' in AuthLayout.tsx:24, FreeLibrarySection.tsx:27/37/74; '19 laws' in PricingPage.tsx:38 and ComparisonTable.tsx:35; '5 phases, 13 steps' in PricingPage.tsx:59 and ComparisonTable.tsx:47, while the landing journey shows 6 steps (Research → Rental Setup).\n- Determine true numbers: count laws/glossary terms/articles in DB seed data and journey phases/steps in backend journey definitions.\n- Create frontend/src/common/constants/marketing.ts (LAW_COUNT, GLOSSARY_TERM_COUNT, JOURNEY_PHASES, JOURNEY_STEP_COUNT, phase labels) and replace every hardcoded occurrence.\n- Add a backend test that asserts the seeded law/term counts are >= the marketed numbers so copy can't drift above reality.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- grep for hardcoded '50+' / '19 laws' / '13 steps' in components returns nothing.\n- Backend test comparing seed counts to marketing constants (exported as JSON or duplicated with a sync test).\n- Visual review of landing, pricing, comparison table, auth layout.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Audit real counts from seed data + journey definitions",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 311
+          },
+          {
+            "id": 2,
+            "title": "Create marketing.ts constants and refactor all usages",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 311
+          },
+          {
+            "id": 3,
+            "title": "Drift guard test",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 311
+          }
+        ]
+      },
+      {
+        "id": "312",
+        "title": "[P1 Monetization] Replace €19/mo Buyer subscription with one-time 12-month Buyer Pass",
+        "description": "One-time payment (€99–€149, final price TBD by founder) granting 12 months of Buyer access; keep €39/mo recurring only for Investor.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: SubscriptionTier = FREE/PREMIUM/ENTERPRISE (backend/app/models/user.py). payment_service.py creates Checkout with mode='subscription' and maps STRIPE_PREMIUM_PRICE_ID / STRIPE_ENTERPRISE_PRICE_ID to tiers; webhooks in api/routes/subscriptions.py with idempotency via ProcessedWebhookEvent. PricingPage.tsx shows Buyer €19/mo (€149/yr) and Investor €39/mo (€299/yr).\n- Data model: add user.buyer_pass_expires_at (timestamptz, nullable) + Alembic migration. Effective tier = PREMIUM if active subscription OR buyer_pass_expires_at > now.\n- Config: STRIPE_BUYER_PASS_PRICE_ID (one-time price).\n- PaymentService.create_checkout_session: support mode='payment' for Buyer Pass (metadata user_id only; product derived from verified price on receipt).\n- Webhook: handle checkout.session.completed for mode=payment → set expiry = max(now, current expiry) + 365 days (stackable renewals); handle charge.refunded → revoke.\n- Access enforcement: central helper (e.g. get_effective_tier(user)) used by quota_service and premium guards; daily scheduler job downgrades expired passes + sends a 'pass expiring in 14 days' email.\n- Existing €19/mo subscribers: grandfather (keep subscription active) — no forced migration.\n- Frontend: PricingPage + ComparisonTable show 'Buyer Pass €X one-time · 12 months access'; checkout button posts the new product; account/settings shows pass expiry; billing portal only for subscriptions.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pytest: checkout session mode=payment for buyer pass; webhook sets/extends expiry; idempotent replay; refund revokes; expired pass → FREE effective tier; existing subscription unaffected.\n- Stripe CLI test-mode end-to-end on staging.\n- Vitest: pricing cards + settings expiry display.",
+        "status": "pending",
+        "dependencies": [
+          "311"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Migration: buyer_pass_expires_at + effective-tier helper",
+            "description": "TDD; refactor quota/premium guards to use helper.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 312
+          },
+          {
+            "id": 2,
+            "title": "Stripe one-time checkout for Buyer Pass",
+            "description": "STRIPE_BUYER_PASS_PRICE_ID, mode='payment'.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 312
+          },
+          {
+            "id": 3,
+            "title": "Webhook handling: grant/extend/refund",
+            "description": "Reuse ProcessedWebhookEvent idempotency.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 312
+          },
+          {
+            "id": 4,
+            "title": "Expiry job + reminder email",
+            "description": "scheduler_service + email template.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 312
+          },
+          {
+            "id": 5,
+            "title": "Pricing page, comparison table, settings UI",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 312
+          },
+          {
+            "id": 6,
+            "title": "Create Stripe product/price in test + live (ops)",
+            "description": "Founder decides final price €99 vs €149.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 312
+          }
+        ]
+      },
+      {
+        "id": "313",
+        "title": "[P2 Analytics] Cookieless EU analytics (Plausible or PostHog EU) + core funnel events",
+        "description": "Instrument calculator_used → lead_magnet_downloaded → signup_completed → pass_purchased / affiliate_clicked without a cookie banner.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: no analytics library in frontend (no plausible/posthog/gtag).\n- Recommended: Plausible (cookieless, EU-hosted, no consent banner needed); PostHog EU only if session replay/feature flags are wanted (then needs consent for cookies or cookieless mode).\n- Add thin wrapper frontend/src/lib/analytics.ts: track(event, props) no-op when VITE_ANALYTICS_DOMAIN unset; SPA pageview tracking on TanStack Router navigation.\n- Event catalog in one constants file. Fire: calculator_used (on each calculator Calculate/result render, prop: calculator), lead_magnet_downloaded, signup_completed, pass_purchased (on checkout success page), affiliate_clicked (prop: partner, placement).\n- Update CSP headers (deploy/nginx or Container App config) for the analytics host; update privacy policy processor list (task 309).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Vitest: wrapper no-ops without env; events fire with correct names/props (mock).\n- Staging: events visible in dashboard; no cookies set (check document.cookie / devtools).",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Choose provider + set up account/site (ops)",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 313
+          },
+          {
+            "id": 2,
+            "title": "analytics.ts wrapper + pageviews + CSP",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 313
+          },
+          {
+            "id": 3,
+            "title": "Wire funnel events across calculators, signup, checkout",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 313
+          }
+        ]
+      },
+      {
+        "id": "314",
+        "title": "[P1 Monetization] Contextual partner/affiliate CTA cards in calculator results",
+        "description": "B2B2C lead handoff to English-speaking mortgage brokers, Steuerberater and Baugutachter from inside calculator results.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Partner config (frontend constants first; later backend-managed): id, category (mortgage|tax|inspection), name, url, utm params, enabled flag. Partners named in spec: Hypofriend, Interhyp, Dr. Klein, LoanLink — only enable once an affiliate agreement exists.\n- <PartnerCta /> component: non-intrusive card with contextual copy using the result (e.g. 'See which German banks will finance your €450k budget → Free English mortgage check'). Marked as 'Partner'/'Anzeige' per UWG/TMG ad-labeling rules.\n- Placements: Affordability (components/MortgageGuide/AffordabilityCalculator.tsx), Mortgage calculator, ROI calculator, Rent vs Buy, Property cost/Hidden costs (Steuerberater/Gutachter).\n- Outbound links built with UTM (utm_source=heimpath&utm_medium=calculator&utm_campaign=<calculator>), rel='sponsored noopener'.\n- Track affiliate_clicked via analytics (task 313) and persist server-side click log (reuse/extend professionals POST /{id}/click pattern) for partner reconciliation.\n- Feature-flag the whole module (VITE_FEATURE_PARTNER_CTAS).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Vitest: card renders contextual copy from result values; UTM URL builder; hidden when flag off or partner disabled.\n- Pytest: click-log endpoint (rate limited, no PII).\n- Manual: ad label visible, link opens in new tab with UTMs.",
+        "status": "pending",
+        "dependencies": [
+          "313"
+        ],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Partner config + UTM URL builder",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 314
+          },
+          {
+            "id": 2,
+            "title": "PartnerCta component with ad labeling",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 314
+          },
+          {
+            "id": 3,
+            "title": "Mount in calculator result views",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 314
+          },
+          {
+            "id": 4,
+            "title": "Click tracking: analytics event + backend click log",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              3
+            ],
+            "parentTaskId": 314
+          }
+        ]
+      },
+      {
+        "id": "315",
+        "title": "[P2 Growth] Lead magnet PDF + email capture ('2026 Expat Checklist for Buying Property in Germany')",
+        "description": "Capture calculator visitors (6–12 month research cycle) with a downloadable checklist.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Content: write the checklist (founder/content) and produce a branded PDF (static asset in frontend/public or generated). \n- Backend: Lead model (email, source, calculator, consent_text, consent_at, confirmed_at, unsubscribed_at, utm) + migration; POST /api/v1/leads (rate limited, honeypot) with GDPR double opt-in: send confirmation email, deliver PDF link after confirmation; link existing user on signup.\n- Frontend: <LeadMagnetOffer /> inline block shown after Rent vs Buy, Grunderwerbsteuer/property cost and AfA results, plus optional modal; explicit consent checkbox text; success state.\n- Fire lead_magnet_downloaded event (task 313).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pytest: create lead, duplicate email idempotent, confirmation token flow, unsubscribe, rate limit.\n- Vitest: offer renders after results; validation; consent required.\n- Manual: receive confirmation + PDF on staging.",
+        "status": "pending",
+        "dependencies": [
+          "313"
+        ],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Write checklist content + produce PDF",
+            "description": "Founder/content task.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 315
+          },
+          {
+            "id": 2,
+            "title": "Lead model, migration, double opt-in endpoints",
+            "description": "TDD.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 315
+          },
+          {
+            "id": 3,
+            "title": "LeadMagnetOffer UI after calculator results",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 315
+          },
+          {
+            "id": 4,
+            "title": "Confirmation + delivery email templates",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 315
+          }
+        ]
+      },
+      {
+        "id": "316",
+        "title": "[P2 Growth] Automated 5-part email drip sequence",
+        "description": "Educate leads/signups over 2–3 weeks and soft-pitch the Buyer Pass.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Emails: (1) Kaufnebenkosten / true closing costs, (2) German mortgages for expats / Blue Card holders, (3) What happens at the Notar, (4) Hidden traps: Hausgeld, Sonderumlage, Erbbaurecht, (5) Buyer Pass soft pitch. Each links to the relevant free tool/article with UTMs.\n- Model: DripEnrollment (lead_id or user_id, sequence, step, next_send_at, completed/stopped) + migration. Enroll on lead confirmation and on signup (dedupe by email).\n- Scheduler job (scheduler_service) sends due emails with existing email infra (backend/app/utils.py + email-templates), schedule e.g. day 0, 3, 7, 12, 18. Stop on unsubscribe or Buyer Pass purchase (skip pitch).\n- One-click unsubscribe (List-Unsubscribe header; reuse /unsubscribe route). Include LegalDisclaimer text in footer.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pytest: enrollment dedupe, step scheduling, stop on unsubscribe/purchase, job idempotency (no double-send).\n- Render tests for all 5 templates.\n- Staging: run sequence with compressed delays.",
+        "status": "pending",
+        "dependencies": [
+          "315",
+          "312"
+        ],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Write 5 email copies",
+            "description": "Content task.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 316
+          },
+          {
+            "id": 2,
+            "title": "DripEnrollment model + enrollment hooks",
+            "description": "TDD.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 316
+          },
+          {
+            "id": 3,
+            "title": "Scheduler send job + templates + unsubscribe",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 316
+          }
+        ]
+      },
+      {
+        "id": "317",
+        "title": "[P2 SEO] 16 state-specific Grunderwerbsteuer calculator pages",
+        "description": "/calculators/grunderwerbsteuer/[state] with preselected rate, unique copy and FAQ schema.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Single source of state rates (check existing data in common/constants/index.ts and PaymentAndTransferTaxGuide.tsx; consolidate into constants/grunderwerbsteuer.ts with rate + effective date per state).\n- Public route outside auth (pattern like routes/tools/*): /calculators/grunderwerbsteuer/$state with slug list (bayern, berlin, nordrhein-westfalen, baden-wuerttemberg, hamburg, …16), 404 on unknown slug; index page listing all states.\n- Per-state content file: intro, notary/land-registry cost context, 3–5 FAQs; FAQPage + BreadcrumbList JSON-LD; unique title/meta/canonical.\n- Prerendering: extend task 305 SSR/prerender approach and add URLs to frontend/scripts/generate-sitemap.mjs.\n- Include LegalDisclaimer (tax) and PartnerCta placements.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Vitest: each slug renders correct preselected rate; unknown slug → 404.\n- Sitemap contains 17 URLs; prerendered HTML contains title, rate and JSON-LD (Rich Results test on staging).",
+        "status": "pending",
+        "dependencies": [
+          "305",
+          "308"
+        ],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Consolidate state rate constants",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 317
+          },
+          {
+            "id": 2,
+            "title": "Dynamic state route + calculator preselection",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 317
+          },
+          {
+            "id": 3,
+            "title": "Per-state copy + FAQ JSON-LD + meta",
+            "description": "Content-heavy.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 317
+          },
+          {
+            "id": 4,
+            "title": "Sitemap + prerender integration",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 317
+          }
+        ]
+      },
+      {
+        "id": "318",
+        "title": "[P2 SEO] City-specific expat buying guides",
+        "description": "/guides/buy-apartment-[city]-foreigner for Berlin, Munich, Frankfurt, Hamburg, Leipzig, Düsseldorf, Stuttgart.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Decide storage: reuse Articles system (backend article_service, _public/articles) with a 'city-guide' category + custom slug route, or static MDX/TS content. Recommendation: reuse articles backend to stay CMS-driven, add route alias /guides/$slug.\n- Per city: market overview, price ranges, Grunderwerbsteuer for the state (link to task 317 page), Mietpreisbremse status, neighbourhood notes, Erbbaurecht prevalence, links to calculators.\n- Article JSON-LD, breadcrumbs, sitemap + prerender.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Route renders each city; unknown slug 404; sitemap entries; prerendered HTML check.",
+        "status": "pending",
+        "dependencies": [
+          "305",
+          "317"
+        ],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Route + storage decision and implementation",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 318
+          },
+          {
+            "id": 2,
+            "title": "Write 7 city guides",
+            "description": "Content task.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 318
+          },
+          {
+            "id": 3,
+            "title": "Schema, sitemap, internal links",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 318
+          }
+        ]
+      },
+      {
+        "id": "319",
+        "title": "[P2 SEO] High-intent long-tail landing pages + glossary deep dives",
+        "description": "Pages for 'German mortgage for EU Blue Card holders', '110% financing in Germany for expats', and deep-dive glossary pages for Erbbaurecht, Sonderumlage, Eigenbedarf, Vorfälligkeitsentschädigung, Hausgeld, Teilungserklärung.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Landing pages as articles with dedicated slugs, strong internal links to mortgage/affordability calculators and PartnerCta (mortgage).\n- Glossary: extend glossary term model/content with long-form 'deep dive' section (examples, risks, what to ask the seller/Verwalter) for the 6 terms; DefinedTerm JSON-LD.\n- Note: Mortgage Guide section is currently feature-flagged off (task 306) — keep these pages independent of it.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pages render publicly, appear in sitemap, have unique meta; glossary deep-dive renders only when content exists.",
+        "status": "pending",
+        "dependencies": [
+          "305"
+        ],
+        "priority": "low",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Two mortgage long-tail landing pages",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 319
+          },
+          {
+            "id": 2,
+            "title": "Glossary deep-dive field + 6 term write-ups",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 319
+          }
+        ]
+      },
+      {
+        "id": "320",
+        "title": "[P3 GTM] Beta program tooling: free 6-month Buyer Pass codes + real testimonial collection",
+        "description": "Support recruiting 15–20 beta users (Reddit, expat groups) in exchange for interviews and named testimonials.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Admin-issued redeem codes granting buyer_pass_expires_at = now + 180 days (single-use, expiry date, tracked by source) — or Stripe promotion codes at 100% off for the Buyer Pass price.\n- Testimonial submission: simple in-app form (quote, name/initials, city, consent to publish) stored with is_approved; admin approval feeds data/testimonials (isReal=true) used by TestimonialsSection (task 310).\n- Non-code GTM (Reddit/Toytown answering, relocation agency + creator partnerships with 30% affiliate cut, short-form 'hidden trap' content) tracked outside the codebase.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pytest: code redemption grants 180 days, single-use, expired code rejected.\n- Testimonial submit/approve flow tests; only approved testimonials render.",
+        "status": "pending",
+        "dependencies": [
+          "312",
+          "310"
+        ],
+        "priority": "low",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Beta redeem codes (or Stripe promo) for 6-month pass",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 320
+          },
+          {
+            "id": 2,
+            "title": "Testimonial submission + approval flow",
+            "description": "",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 320
+          }
+        ]
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-07-15T20:10:26.142Z",
-      "taskCount": 305,
+      "lastModified": "2026-12-09T12:15:52.799489Z",
+      "taskCount": 319,
       "completedCount": 299,
       "tags": [
         "master"
