@@ -30,6 +30,7 @@ import type {
 } from "@/models/ownershipComparison"
 import type {
   EvaluationResults,
+  ListingExtraction,
   PropertyEvaluationInput,
   PropertyEvaluationRecord,
   PropertyEvaluationState,
@@ -322,6 +323,28 @@ class CalculatorServiceClass {
       mediaType: "application/json",
     })
     return transformKeys<EvaluationResults>(response)
+  }
+
+  /** Extract evaluation inputs from pasted listing text (not stored). */
+  async importListingFromText(text: string): Promise<ListingExtraction> {
+    const response = await request<Record<string, unknown>>(OpenAPI, {
+      method: "POST",
+      url: PATHS.CALCULATORS.PROPERTY_EVALUATIONS_IMPORT_TEXT,
+      body: { text },
+      mediaType: "application/json",
+    })
+    return transformKeys<ListingExtraction>(response)
+  }
+
+  /** Extract evaluation inputs from an exposé PDF (not stored). */
+  async importListingFromPdf(file: File): Promise<ListingExtraction> {
+    const response = await request<Record<string, unknown>>(OpenAPI, {
+      method: "POST",
+      url: PATHS.CALCULATORS.PROPERTY_EVALUATIONS_IMPORT_PDF,
+      formData: { file },
+      mediaType: "multipart/form-data",
+    })
+    return transformKeys<ListingExtraction>(response)
   }
 
   /** Flatten nested PropertyEvaluationState to flat API request body.

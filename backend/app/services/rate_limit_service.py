@@ -599,6 +599,26 @@ def record_contract_analysis(user_id: str) -> RateLimitInfo:
     )
 
 
+LISTING_IMPORT_HOURLY_MAX: int = 20
+LISTING_IMPORT_HOURLY_WINDOW: int = 3600  # 1 hour
+LISTING_IMPORT_HOURLY_LOCKOUT: int = 3600  # 1 hour
+
+_LISTING_IMPORT_ATTEMPTS_PREFIX = "api:ratelimit:listing_import:attempts:"
+_LISTING_IMPORT_LOCKOUT_PREFIX = "api:ratelimit:listing_import:lockout:"
+
+
+def record_listing_import(user_id: str) -> RateLimitInfo:
+    """Record a listing import / extraction request (20 per hour per user)."""
+    return _record_attempt(
+        user_id,
+        _LISTING_IMPORT_ATTEMPTS_PREFIX,
+        _LISTING_IMPORT_LOCKOUT_PREFIX,
+        LISTING_IMPORT_HOURLY_MAX,
+        LISTING_IMPORT_HOURLY_WINDOW,
+        LISTING_IMPORT_HOURLY_LOCKOUT,
+    )
+
+
 # ── Shared helper ──────────────────────────────────────────────────────────────
 
 
