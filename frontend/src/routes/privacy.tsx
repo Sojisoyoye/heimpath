@@ -113,8 +113,9 @@ function PrivacyPage() {
                   if you wish
                 </li>
                 <li>
-                  Documents and their translations are automatically deleted{" "}
-                  {DOCUMENT_RETENTION_DAYS} days after upload (see section 6)
+                  Documents and their translations are deleted automatically
+                  about {DOCUMENT_RETENTION_DAYS} days after upload (see section
+                  6)
                 </li>
               </ul>
               <p className="font-medium text-foreground">Payment data</p>
@@ -172,9 +173,10 @@ function PrivacyPage() {
                   processor below, and keep docs/compliance/ai-processing.md
                   in sync. */}
               <p>
-                We share data with the following third-party processors, each
-                bound by data processing agreements
-                (Auftragsverarbeitungsvertrag / AVV) under Art. 28 GDPR:
+                We use the following third-party processors. Where required, we
+                conclude data processing agreements
+                (Auftragsverarbeitungsvertrag / AVV) under Art. 28 GDPR with
+                them:
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -251,12 +253,13 @@ function PrivacyPage() {
               </div>
               <p>
                 Text extracted from uploaded documents is sent to Anthropic only
-                to generate the translation and analysis you request. We use
-                Anthropic&apos;s commercial API, under whose terms customer
-                content is not used to train models.
-                {/* TODO(founder): confirm the no-training term and whether
-                    zero data retention is enabled for our API account; add the
-                    retention period on Anthropic's side here. */}
+                to generate the translation and analysis you request, via
+                Anthropic&apos;s commercial API.
+                {/* TODO(founder): once confirmed in writing, state whether
+                    customer content is excluded from model training, whether
+                    zero data retention is enabled for our API account, and the
+                    retention period on Anthropic's side. Do not publish these
+                    claims before they are verified. */}
               </p>
               <p>
                 Our backend and your uploaded documents are hosted by Hetzner in
@@ -300,16 +303,18 @@ function PrivacyPage() {
                   <span className="font-medium text-foreground">
                     Uploaded documents:
                   </span>{" "}
-                  The file, extracted text and translation are automatically
-                  deleted {DOCUMENT_RETENTION_DAYS} days after upload. You can
-                  delete a document earlier at any time; account deletion also
-                  removes all documents.
+                  The file, extracted text and translation are deleted
+                  automatically within 24 hours after the{" "}
+                  {DOCUMENT_RETENTION_DAYS}
+                  -day retention period ends. You can delete a document earlier
+                  at any time; account deletion also removes all documents and
+                  their stored files.
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
                     Contract analyses:
                   </span>{" "}
-                  The uploaded PDF is processed in memory and not stored. The
+                  The uploaded PDF is not retained after the analysis. The
                   resulting analysis is retained while your account is active.
                 </li>
                 <li>

@@ -14,7 +14,9 @@ import retention from "./dataRetention.json"
 
 const DOCUMENT_RETENTION_DAYS: number = retention.documentRetentionDays
 
-const DOCUMENT_RETENTION_NOTICE = `Uploaded documents are automatically deleted after ${DOCUMENT_RETENTION_DAYS} days.`
+// The daily purge runs once a day, so deletion happens up to 24 hours after
+// the expiry date — the copy must not promise an exact moment.
+const DOCUMENT_RETENTION_NOTICE = `Uploaded documents are deleted automatically about ${DOCUMENT_RETENTION_DAYS} days after upload.`
 
 const EXPIRY_DATE_FORMAT: Intl.DateTimeFormatOptions = {
   year: "numeric",
@@ -26,13 +28,16 @@ const EXPIRY_DATE_FORMAT: Intl.DateTimeFormatOptions = {
                               Functions
 ******************************************************************************/
 
-/** Format a document's automatic-deletion date, e.g. "Auto-deletes on Jan 8, 2027". */
+/**
+ * Format a document's automatic-deletion window,
+ * e.g. "Deleted automatically within 24 hours after Jan 8, 2027".
+ */
 function formatAutoDeleteLabel(expiresAt: string): string {
   const date = new Date(expiresAt).toLocaleDateString(
     "en-US",
     EXPIRY_DATE_FORMAT,
   )
-  return `Auto-deletes on ${date}`
+  return `Deleted automatically within 24 hours after ${date}`
 }
 
 /******************************************************************************

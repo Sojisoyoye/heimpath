@@ -177,11 +177,9 @@ function DocumentCard(props: IProps) {
               minute: "2-digit",
             })}
           </p>
-          {doc.expiresAt && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {formatAutoDeleteLabel(doc.expiresAt)}
-            </p>
-          )}
+          <p className="text-xs text-muted-foreground mt-1">
+            {formatAutoDeleteLabel(doc.expiresAt)}
+          </p>
         </CardContent>
       </Card>
     </Link>

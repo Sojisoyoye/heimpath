@@ -147,11 +147,9 @@ function DocumentDetailPage() {
             <span className="text-sm text-muted-foreground">
               {doc.pageCount} {doc.pageCount === 1 ? "page" : "pages"}
             </span>
-            {doc.expiresAt && (
-              <span className="text-sm text-muted-foreground">
-                · {formatAutoDeleteLabel(doc.expiresAt)}
-              </span>
-            )}
+            <span className="text-sm text-muted-foreground">
+              · {formatAutoDeleteLabel(doc.expiresAt)}
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
