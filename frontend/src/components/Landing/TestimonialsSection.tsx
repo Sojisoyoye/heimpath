@@ -1,21 +1,22 @@
 import { Quote } from "lucide-react"
 import { CONTACT_EMAIL } from "@/common/constants"
-import { testimonials } from "@/data/testimonials"
+import { type ITestimonial, testimonials } from "@/data/testimonials"
 import { AnimateIn } from "./AnimateIn"
+
+/******************************************************************************
+                              Constants
+******************************************************************************/
+
+const MAX_DISPLAYED = 3
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-function TestimonialCard({
-  quote,
-  name,
-  country,
-  city,
-  feature,
-  month,
-  isReal,
-}: (typeof testimonials)[number]) {
+/** Single verified testimonial card. */
+function TestimonialCard(props: { testimonial: ITestimonial }) {
+  const { quote, name, country, city, feature, month } = props.testimonial
+
   return (
     <div className="flex flex-col rounded-xl border bg-card p-6 shadow-sm">
       <Quote className="mb-4 h-6 w-6 shrink-0 text-primary/40" />
@@ -31,26 +32,19 @@ function TestimonialCard({
             {city} · {feature}
           </p>
         </div>
-        <div className="text-right">
-          <p className="text-xs text-muted-foreground">{month}</p>
-          {!isReal && (
-            <p className="text-[10px] text-muted-foreground/60">
-              ✦ Illustrative
-            </p>
-          )}
-        </div>
+        <p className="text-xs text-muted-foreground">{month}</p>
       </div>
     </div>
   )
 }
 
-/** Testimonials grid — shows real quotes when available, illustrative ones until then. */
+/** Testimonials grid — renders only verified, consented user quotes. */
 function TestimonialsSection() {
   const real = testimonials.filter((t) => t.isReal)
-  const illustrative = testimonials.filter((t) => !t.isReal)
-  const realCount = real.length
-  const display = [...real, ...illustrative].slice(0, 3)
-  const hasIllustrative = display.some((t) => !t.isReal)
+  if (real.length === 0) return null
+
+  const display = real.slice(0, MAX_DISPLAYED)
+  const plural = real.length > 1 ? "s" : ""
 
   return (
     <section className="py-20 md:py-28" id="testimonials">
@@ -61,40 +55,30 @@ function TestimonialsSection() {
               What Expats Say About HeimPath
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              {realCount > 0
-                ? `${realCount} verified user${realCount > 1 ? "s" : ""} sharing real outcomes.`
-                : "Be among the first to share your HeimPath story."}
+              {real.length} verified user{plural} sharing real outcomes.
             </p>
           </div>
         </AnimateIn>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {display.map((t, i) => (
-            <AnimateIn key={i} delayMs={i * 80}>
-              <TestimonialCard {...t} />
+            <AnimateIn key={`${t.name}-${t.month}`} delayMs={i * 80}>
+              <TestimonialCard testimonial={t} />
             </AnimateIn>
           ))}
         </div>
 
-        {hasIllustrative && (
-          <AnimateIn>
-            <div className="mt-10 rounded-xl border border-dashed bg-muted/30 p-6 text-center">
-              <p className="text-sm font-medium">
-                Used HeimPath? Tell us what it saved you.
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Some quotes above are illustrative — we&apos;re collecting real
-                stories from our first users.
-              </p>
-              <a
-                href={`mailto:${CONTACT_EMAIL}?subject=HeimPath%20Testimonial`}
-                className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Share your story →
-              </a>
-            </div>
-          </AnimateIn>
-        )}
+        <AnimateIn>
+          <p className="mt-10 text-center text-sm">
+            Used HeimPath?{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}?subject=HeimPath%20Testimonial`}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Share your story →
+            </a>
+          </p>
+        </AnimateIn>
       </div>
     </section>
   )
