@@ -1701,6 +1701,11 @@ export const ContractAnalysisResponseSchema = {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        disclaimer: {
+            type: 'string',
+            title: 'Disclaimer',
+            default: 'HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. AI-generated translations and analyses may contain errors. Consult a qualified professional before making any decision.'
         }
     },
     type: 'object',
@@ -1780,6 +1785,11 @@ export const ContractSharedPreviewResponseSchema = {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        disclaimer: {
+            type: 'string',
+            title: 'Disclaimer',
+            default: 'HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. AI-generated translations and analyses may contain errors. Consult a qualified professional before making any decision.'
         }
     },
     type: 'object',
@@ -2588,6 +2598,11 @@ export const DocumentTranslationResponseSchema = {
                 }
             ],
             title: 'Partial Translation Coverage'
+        },
+        disclaimer: {
+            type: 'string',
+            title: 'Disclaimer',
+            default: 'HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. AI-generated translations and analyses may contain errors. Consult a qualified professional before making any decision.'
         }
     },
     type: 'object',

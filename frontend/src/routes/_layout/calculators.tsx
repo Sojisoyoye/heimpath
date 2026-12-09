@@ -40,6 +40,7 @@ import {
   StateComparison,
   TenantTrapCalculator,
 } from "@/components/Calculators"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -374,6 +375,7 @@ function ActiveCalculator({
         )}
       </div>
       {calculator}
+      <LegalDisclaimer variant="tax" />
     </div>
   )
 }
