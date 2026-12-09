@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from app.core.data_retention import get_document_expiry
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
 
 _SHARED_UPGRADE_CTA = "Sign up to see the full analysis — all clauses, notary checklist, and risk assessment."
@@ -62,6 +63,12 @@ class ContractAnalysisResponse(BaseModel):
     def disclaimer(self) -> str:
         """RDG/StBerG disclaimer — fixed server-side, never caller-supplied."""
         return LEGAL_DISCLAIMER_TEXT
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def expires_at(self) -> datetime:
+        """When the daily purge deletes this analysis (within 24 hours after)."""
+        return get_document_expiry(self.created_at)
 
 
 class ContractSharedPreviewResponse(BaseModel):
@@ -123,6 +130,12 @@ class ContractAnalysisListItem(BaseModel):
     clause_count: int
     created_at: datetime
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def expires_at(self) -> datetime:
+        """When the daily purge deletes this analysis (within 24 hours after)."""
+        return get_document_expiry(self.created_at)
+
 
 class ContractAnalysisListResponse(BaseModel):
     """Paginated list of contract analyses."""
@@ -137,4 +150,6 @@ class ContractTextRequest(BaseModel):
     """Request body for analyzing pasted contract text."""
 
     text: str
-    filename: str = Field(default="Pasted contract", max_length=255)
+    # Accepted for backwards compatibility but not stored: filenames often
+    # contain personal data, so analyses get a generic label instead (GDPR).
+    filename: str = Field(default="Pasted contract", max_length=255, deprecated=True)

@@ -178,7 +178,6 @@ async def analyze_contract(
     record = await contract_service.analyze_contract_pdf(
         session=session,
         user_id=current_user.id,
-        filename=file.filename,
         file_bytes=file_bytes,
     )
 
@@ -220,7 +219,6 @@ async def analyze_contract_text(
         session=session,
         user_id=current_user.id,
         text=body.text,
-        filename=body.filename,
     )
 
     return _build_response(record, is_premium=_is_premium(current_user))
@@ -272,6 +270,26 @@ async def get_contract_analysis(
         )
 
     return _build_response(record, is_premium=_is_premium(current_user))
+
+
+@router.delete("/{analysis_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_contract_analysis(
+    analysis_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> None:
+    """Delete a contract analysis owned by the current user.
+
+    Its public share link stops working. Returns 404 for analyses that do not
+    exist or belong to someone else, so existence is never revealed.
+    """
+    try:
+        contract_service.delete_analysis(session, analysis_id, current_user.id)
+    except contract_service.ContractAnalysisNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Analysis {analysis_id} not found",
+        ) from None
 
 
 @router.post(

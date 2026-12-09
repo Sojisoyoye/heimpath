@@ -1573,10 +1573,17 @@ export const ContractAnalysisListItemSchema = {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        expires_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Expires At',
+            description: 'When the daily purge deletes this analysis (within 24 hours after).',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'filename', 'share_id', 'overall_risk_assessment', 'clause_count', 'created_at'],
+    required: ['id', 'filename', 'share_id', 'overall_risk_assessment', 'clause_count', 'created_at', 'expires_at'],
     title: 'ContractAnalysisListItem',
     description: 'Summary item for listing analyses.'
 } as const;
@@ -1721,10 +1728,17 @@ export const ContractAnalysisResponseSchema = {
             title: 'Disclaimer',
             description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
             readOnly: true
+        },
+        expires_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Expires At',
+            description: 'When the daily purge deletes this analysis (within 24 hours after).',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'notary_checklist', 'overall_risk_assessment', 'overall_risk_explanation', 'clause_count', 'is_truncated', 'created_at', 'disclaimer'],
+    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'notary_checklist', 'overall_risk_assessment', 'overall_risk_explanation', 'clause_count', 'is_truncated', 'created_at', 'disclaimer', 'expires_at'],
     title: 'ContractAnalysisResponse',
     description: 'Full response for a contract analysis.'
 } as const;
@@ -1827,7 +1841,8 @@ export const ContractTextRequestSchema = {
             type: 'string',
             maxLength: 255,
             title: 'Filename',
-            default: 'Pasted contract'
+            default: 'Pasted contract',
+            deprecated: true
         }
     },
     type: 'object',

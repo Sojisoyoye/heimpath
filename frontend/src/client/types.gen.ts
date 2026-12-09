@@ -479,6 +479,10 @@ export type ContractAnalysisListItem = {
     overall_risk_assessment: (string | null);
     clause_count: number;
     created_at: string;
+    /**
+     * When the daily purge deletes this analysis (within 24 hours after).
+     */
+    readonly expires_at: string;
 };
 
 /**
@@ -511,6 +515,10 @@ export type ContractAnalysisResponse = {
      * RDG/StBerG disclaimer — fixed server-side, never caller-supplied.
      */
     readonly disclaimer: string;
+    /**
+     * When the daily purge deletes this analysis (within 24 hours after).
+     */
+    readonly expires_at: string;
 };
 
 /**
@@ -542,6 +550,9 @@ export type ContractSharedPreviewResponse = {
  */
 export type ContractTextRequest = {
     text: string;
+    /**
+     * @deprecated
+     */
     filename?: string;
 };
 
@@ -3397,6 +3408,12 @@ export type ContractsGetContractAnalysisData = {
 };
 
 export type ContractsGetContractAnalysisResponse = (ContractAnalysisResponse);
+
+export type ContractsDeleteContractAnalysisData = {
+    analysisId: string;
+};
+
+export type ContractsDeleteContractAnalysisResponse = (void);
 
 export type ContractsShareContractAnalysisData = {
     analysisId: string;

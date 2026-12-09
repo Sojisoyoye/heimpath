@@ -83,11 +83,11 @@ def _get_anthropic_client() -> anthropic.Anthropic | None:
     global _client  # noqa: PLW0603
     if _client is not None:
         return _client
-    if not settings.anthropic_enabled:
+    if not settings.llm_enabled:
         return None
     import anthropic as anthropic_mod
 
-    _client = anthropic_mod.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    _client = anthropic_mod.Anthropic(api_key=settings.LLM_API_KEY)
     return _client
 
 
@@ -132,8 +132,8 @@ def _build_clauses_text(clauses: list[dict]) -> str:
 def _call_claude(client: anthropic.Anthropic, clauses_text: str) -> str:
     """Make a synchronous API call to Claude for clause risk annotation."""
     message = client.messages.create(
-        model=settings.ANTHROPIC_MODEL,
-        max_tokens=settings.ANTHROPIC_MAX_TOKENS,
+        model=settings.LLM_MODEL,
+        max_tokens=settings.LLM_MAX_TOKENS,
         system=_SYSTEM_PROMPT,
         messages=[
             {

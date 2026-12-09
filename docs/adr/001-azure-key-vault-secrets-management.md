@@ -8,7 +8,7 @@
 
 ## Context
 
-All application secrets (STRIPE_SECRET_KEY, ANTHROPIC_API_KEY, AZURE_TRANSLATOR_KEY,
+All application secrets (STRIPE_SECRET_KEY, LLM_API_KEY, AZURE_TRANSLATOR_KEY,
 SECRET_KEY, POSTGRES_PASSWORD) are currently stored as plain-text values in:
 
 1. **Azure Container App inline secrets** — visible to anyone with Contributor access to
@@ -68,7 +68,7 @@ inline configuration, reducing the blast radius of a compromised resource group.
 |--------|-----------|-----------|
 | `SECRET_KEY` (JWT signing) | Key Vault | High sensitivity — compromise allows token forgery |
 | `STRIPE_SECRET_KEY` | Key Vault | High sensitivity — payment processing |
-| `ANTHROPIC_API_KEY` | Key Vault | High sensitivity — billable API access |
+| `LLM_API_KEY` | Key Vault | High sensitivity — billable API access. Legacy name `ANTHROPIC_API_KEY` is still read as a fallback. |
 | `AZURE_TRANSLATOR_KEY` | Key Vault | High sensitivity — billable API access |
 | `POSTGRES_PASSWORD` | Inline (phase 2) | Lower immediate risk; DB is network-isolated |
 | `REDIS_URL` (incl. access key) | Inline (phase 2) | Same rationale as DB |

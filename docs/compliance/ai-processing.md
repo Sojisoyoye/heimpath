@@ -10,7 +10,7 @@ evidence of compliance until every TODO is resolved and dated.
 |---|---|
 | Data | Text extracted from user-uploaded PDFs (Kaufvertrag, Mietvertrag, Exposé, Grundbuchauszug, …). Typically contains names, addresses, ID numbers and bank details of buyers and sellers. |
 | Purpose | Translation into English, clause detection, risk explanation, document-type analysis, contract explainer. |
-| Processor | Anthropic PBC — Claude API (`ANTHROPIC_MODEL` in `backend/app/core/config.py`). |
+| Processor | Anthropic PBC — Claude API (`LLM_MODEL` in `backend/app/core/config.py`; legacy `ANTHROPIC_MODEL` is still read). |
 | Legal basis | Art. 6(1)(b) GDPR (performance of the contract with the user). |
 | HeimPath retention | Stored file, extracted text and translation are deleted automatically `DOCUMENT_RETENTION_DAYS` (default 30) days after upload by the daily `purge-expired-documents` Celery beat job. Contract-explainer PDFs are not stored; the resulting analysis is kept until account deletion. |
 

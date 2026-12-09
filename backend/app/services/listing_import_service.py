@@ -111,11 +111,11 @@ def _get_anthropic_client() -> anthropic.Anthropic | None:
     global _client  # noqa: PLW0603
     if _client is not None:
         return _client
-    if not settings.anthropic_enabled:
+    if not settings.llm_enabled:
         return None
     import anthropic as anthropic_mod
 
-    _client = anthropic_mod.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    _client = anthropic_mod.Anthropic(api_key=settings.LLM_API_KEY)
     return _client
 
 
@@ -144,7 +144,7 @@ def extract_pdf_text(file_bytes: bytes) -> str:
 def _call_claude(client: anthropic.Anthropic, text: str) -> dict[str, Any]:
     """Ask Claude for the structured listing facts via a forced tool call."""
     message = client.messages.create(
-        model=settings.ANTHROPIC_MODEL,
+        model=settings.LLM_MODEL,
         max_tokens=1024,
         system=_SYSTEM_PROMPT,
         tools=[_TOOL],

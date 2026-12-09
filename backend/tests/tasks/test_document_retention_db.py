@@ -24,11 +24,13 @@ from sqlmodel import Session
 
 from app.core.config import settings
 from app.models import User
+from app.models.contract import ContractAnalysis
 from app.models.document import Document, DocumentStatus, DocumentTranslation
 from app.models.notification import Notification, NotificationType
 from app.services import document_retention_service as retention
 from app.services.document_retention_service import (
     PURGE_ADVISORY_LOCK_KEY,
+    purge_expired_contract_analyses,
     purge_expired_documents,
     run_document_retention,
 )
@@ -220,3 +222,49 @@ async def test_run_skips_while_another_purge_holds_the_lock(
     assert result.locked is False
     assert result.deleted == 1
     assert not stored.exists()
+
+
+async def _add_analysis(
+    session: AsyncSession, owner_id: uuid.UUID, created_at: datetime
+) -> uuid.UUID:
+    analysis = ContractAnalysis(
+        user_id=owner_id,
+        filename="Kaufvertrag analysis",
+        share_id=uuid.uuid4().hex[:12],
+        summary="Buyer: Max Mustermann, Hauptstr. 5",
+        analyzed_clauses=[],
+        created_at=created_at,
+        updated_at=created_at,
+    )
+    session.add(analysis)
+    await session.commit()
+    return analysis.id
+
+
+@pytest.mark.asyncio
+async def test_purge_contract_analyses_respects_cutoff(
+    session: AsyncSession, owner: User
+) -> None:
+    expired_id = await _add_analysis(session, owner.id, CUTOFF - timedelta(days=1))
+    at_cutoff_id = await _add_analysis(session, owner.id, CUTOFF)
+    fresh_id = await _add_analysis(session, owner.id, NOW - timedelta(days=1))
+
+    deleted = await purge_expired_contract_analyses(session, retention_days=30, now=NOW)
+
+    assert deleted == 1
+    assert not await _exists(session, ContractAnalysis, id=expired_id)
+    assert await _exists(session, ContractAnalysis, id=at_cutoff_id)
+    assert await _exists(session, ContractAnalysis, id=fresh_id)
+
+
+@pytest.mark.asyncio
+@pytest.mark.usefixtures("upload_dir")
+async def test_run_retention_also_purges_contract_analyses(
+    session: AsyncSession, owner: User
+) -> None:
+    expired_id = await _add_analysis(session, owner.id, CUTOFF - timedelta(days=2))
+
+    result = await run_document_retention(session, retention_days=30, now=NOW)
+
+    assert result.contract_analyses_deleted == 1
+    assert not await _exists(session, ContractAnalysis, id=expired_id)

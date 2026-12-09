@@ -33,14 +33,11 @@ class ContractServiceClass {
   /**
    * Analyze pasted contract text and receive an AI clause-by-clause analysis
    */
-  async analyzeContractText(
-    text: string,
-    filename = "Pasted contract",
-  ): Promise<ContractAnalysis> {
+  async analyzeContractText(text: string): Promise<ContractAnalysis> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "POST",
       url: PATHS.CONTRACTS.ANALYZE_TEXT,
-      body: { text, filename },
+      body: { text },
       mediaType: "application/json",
     })
     return transformKeys<ContractAnalysis>(response)
@@ -70,6 +67,16 @@ class ContractServiceClass {
       url: PATHS.CONTRACTS.DETAIL(analysisId),
     })
     return transformKeys<ContractAnalysis>(response)
+  }
+
+  /**
+   * Permanently delete a contract analysis (also disables its share link)
+   */
+  async deleteAnalysis(analysisId: string): Promise<void> {
+    await request<void>(OpenAPI, {
+      method: "DELETE",
+      url: PATHS.CONTRACTS.DETAIL(analysisId),
+    })
   }
 
   /**
