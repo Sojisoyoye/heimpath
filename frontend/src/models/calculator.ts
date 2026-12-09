@@ -247,23 +247,18 @@ export interface FinancingAssessment {
 }
 
 /**
- * Public view of a shared assessment: no ids, none of the applicant's inputs
- * and no strengths / improvements (their wording names those inputs).
+ * Public view of a shared assessment: the overall result and a coarse
+ * max-loan band only (no ids, inputs, factor scores, exact estimate or
+ * checklist).
  */
-export type FinancingAssessmentPublic = Omit<
-  FinancingAssessment,
-  | "id"
-  | "shareId"
-  | "employmentStatus"
-  | "employmentYears"
-  | "monthlyNetIncome"
-  | "monthlyDebt"
-  | "availableDownPayment"
-  | "schufaRating"
-  | "residencyStatus"
-  | "strengths"
-  | "improvements"
->
+export interface FinancingAssessmentPublic {
+  name?: string | null
+  totalScore: number
+  likelihoodLabel: string
+  /** e.g. "€200k–€250k" (computed server-side in €50k steps) */
+  maxLoanBand: string
+  createdAt: string
+}
 
 export interface FinancingAssessmentSummary {
   id: string

@@ -921,26 +921,18 @@ export type FinancingAssessmentListResponse = {
 /**
  * Public view of a shared financing assessment.
  *
- * Leaves out the applicant's inputs (income, debt, SCHUFA rating, residency,
- * employment) and the strengths / improvements advice, whose wording names
- * those inputs (e.g. "Good SCHUFA credit rating"). No ``id`` or ``share_id``.
+ * Only the overall result: name, total score, likelihood label, a coarse
+ * max-loan band and the creation date. The exact loan estimate (a multiple
+ * of income after debts), the per-factor scores (which reveal the SCHUFA
+ * and residency bands), the document checklist (employment type and
+ * residency), the applicant's inputs and the advice are never returned.
+ * No ``id`` or ``share_id``.
  */
 export type FinancingAssessmentPublicResponse = {
     name?: (string | null);
-    employment_score: number;
-    income_ratio_score: number;
-    down_payment_score: number;
-    schufa_score: number;
-    residency_score: number;
-    years_bonus_score: number;
     total_score: number;
     likelihood_label: string;
-    max_loan_estimate: number;
-    recommended_down_payment_percent: number;
-    expected_rate_min: number;
-    expected_rate_max: number;
-    ltv_ratio: number;
-    document_checklist: Array<(string)>;
+    max_loan_band: string;
     created_at: string;
 };
 
@@ -2338,6 +2330,35 @@ export type PropertyEvaluationListResponse = {
     remaining?: (number | null);
 };
 
+/**
+ * Public view of a shared property evaluation.
+ *
+ * Property-level figures only: size, price, closing costs, rent, running
+ * costs, financing terms, yield and cashflow before tax. Leaves out the
+ * address, the owner's taxable income and tax rate, every after-tax figure
+ * and the year-by-year table (which carries the owner's adjusted taxable
+ * income). No ``id`` or ``share_id``.
+ */
+export type PropertyEvaluationPublicResponse = {
+    name?: (string | null);
+    created_at: string;
+    square_meters: number;
+    purchase_price: number;
+    price_per_m2: number;
+    total_closing_costs: number;
+    total_investment: number;
+    total_cold_rent_monthly: number;
+    warm_rent_monthly: number;
+    total_hausgeld_monthly: number;
+    non_allocable_costs_monthly: number;
+    loan_percent: number;
+    interest_rate_percent: number;
+    monthly_debt_service: number;
+    gross_rental_yield: number;
+    factor_cold_rent_vs_price: number;
+    monthly_cashflow_pretax: number;
+};
+
 export type PropertyEvaluationResponse = {
     id: string;
     name?: (string | null);
@@ -3383,7 +3404,7 @@ export type CalculatorsGetSharedPropertyEvaluationData = {
     shareId: string;
 };
 
-export type CalculatorsGetSharedPropertyEvaluationResponse = (PropertyEvaluationResponse);
+export type CalculatorsGetSharedPropertyEvaluationResponse = (PropertyEvaluationPublicResponse);
 
 export type CalculatorsListStepPropertyEvaluationsData = {
     stepId: string;
@@ -3428,6 +3449,18 @@ export type CalculatorsDeletePropertyEvaluationData = {
 };
 
 export type CalculatorsDeletePropertyEvaluationResponse = (void);
+
+export type CalculatorsSharePropertyEvaluationData = {
+    evalId: string;
+};
+
+export type CalculatorsSharePropertyEvaluationResponse = (ShareLinkResponse);
+
+export type CalculatorsUnsharePropertyEvaluationData = {
+    evalId: string;
+};
+
+export type CalculatorsUnsharePropertyEvaluationResponse = (void);
 
 export type CalculatorsCalculateOwnershipComparisonData = {
     requestBody: OwnershipComparisonRequest;

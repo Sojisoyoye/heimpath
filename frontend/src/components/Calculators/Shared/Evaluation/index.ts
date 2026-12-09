@@ -1,2 +1,1 @@
-export { SharedEvaluationCta } from "./SharedEvaluationCta"
-export { SharedEvaluationInputs } from "./SharedEvaluationInputs"
+export { SharedEvaluationView } from "./SharedEvaluationView"

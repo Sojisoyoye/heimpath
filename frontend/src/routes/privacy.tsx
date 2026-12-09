@@ -401,22 +401,25 @@ function PrivacyPage() {
 
             <LegalSection title="7. Calculation Share Links">
               <p>
-                Saved calculations (hidden costs, mortgage eligibility and GmbH
-                vs. private comparisons) are private. A share link exists only
-                if you create one with the &ldquo;Create share link&rdquo;
-                button; saving never creates one.
+                Saved calculations (hidden costs, mortgage eligibility, GmbH vs.
+                private comparisons and property evaluations) are private. A
+                share link exists only if you create one with the &ldquo;Create
+                share link&rdquo; button; saving never creates one.
               </p>
               <ul className="list-disc space-y-1 pl-6">
                 <li>
                   Anyone with the link can open a read-only page without an
                   account. It shows the calculation&rsquo;s name and results,
                   never your name, email or other account details. For mortgage
-                  eligibility it shows the score, loan estimates and document
-                  checklist, not your income, debts, SCHUFA rating or residency
-                  status. For ownership comparisons it shows the headline
-                  figures, not your number of properties, portfolio value, rent
-                  or tax rate. The text next to the button lists what each link
-                  shows.
+                  eligibility it shows only the overall score, the likelihood
+                  and the maximum loan estimate as a &euro;50k range, not your
+                  income, debts, SCHUFA rating, residency, employment, score
+                  breakdown or document checklist. For ownership comparisons it
+                  shows the headline figures, not your number of properties,
+                  portfolio value, rent or tax rate. For property evaluations it
+                  shows the property&rsquo;s figures before tax, not the
+                  address, your income, your tax rate or any after-tax result.
+                  The text next to the button lists what each link shows.
                 </li>
                 <li>
                   You can stop sharing at any time with &ldquo;Stop

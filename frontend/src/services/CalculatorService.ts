@@ -36,6 +36,7 @@ import type {
   EvaluationResults,
   ListingExtraction,
   PropertyEvaluationInput,
+  PropertyEvaluationPublic,
   PropertyEvaluationRecord,
   PropertyEvaluationState,
   PropertyEvaluationSummary,
@@ -417,12 +418,12 @@ class CalculatorServiceClass {
   /** Get a shared property evaluation by share_id (no auth required) */
   async getPropertyEvaluationByShareId(
     shareId: string,
-  ): Promise<PropertyEvaluationRecord> {
+  ): Promise<PropertyEvaluationPublic> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
       url: PATHS.CALCULATORS.PROPERTY_EVALUATIONS_SHARE(shareId),
     })
-    return transformKeys<PropertyEvaluationRecord>(response)
+    return transformKeys<PropertyEvaluationPublic>(response)
   }
 
   /** Get all saved property evaluations for the current user */

@@ -1,8 +1,7 @@
 /**
  * Shared Financing Assessment Page
  * Public read-only view of a shared mortgage eligibility assessment — no auth
- * required. Shows the score, estimates and checklist only, never the
- * applicant's inputs.
+ * required. Shows the overall score, likelihood and a max-loan range only.
  */
 
 import { createFileRoute } from "@tanstack/react-router"

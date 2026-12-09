@@ -2913,30 +2913,6 @@ export const FinancingAssessmentPublicResponseSchema = {
             ],
             title: 'Name'
         },
-        employment_score: {
-            type: 'number',
-            title: 'Employment Score'
-        },
-        income_ratio_score: {
-            type: 'number',
-            title: 'Income Ratio Score'
-        },
-        down_payment_score: {
-            type: 'number',
-            title: 'Down Payment Score'
-        },
-        schufa_score: {
-            type: 'number',
-            title: 'Schufa Score'
-        },
-        residency_score: {
-            type: 'number',
-            title: 'Residency Score'
-        },
-        years_bonus_score: {
-            type: 'number',
-            title: 'Years Bonus Score'
-        },
         total_score: {
             type: 'number',
             title: 'Total Score'
@@ -2945,32 +2921,9 @@ export const FinancingAssessmentPublicResponseSchema = {
             type: 'string',
             title: 'Likelihood Label'
         },
-        max_loan_estimate: {
-            type: 'number',
-            title: 'Max Loan Estimate'
-        },
-        recommended_down_payment_percent: {
-            type: 'number',
-            title: 'Recommended Down Payment Percent'
-        },
-        expected_rate_min: {
-            type: 'number',
-            title: 'Expected Rate Min'
-        },
-        expected_rate_max: {
-            type: 'number',
-            title: 'Expected Rate Max'
-        },
-        ltv_ratio: {
-            type: 'number',
-            title: 'Ltv Ratio'
-        },
-        document_checklist: {
-            items: {
-                type: 'string'
-            },
-            type: 'array',
-            title: 'Document Checklist'
+        max_loan_band: {
+            type: 'string',
+            title: 'Max Loan Band'
         },
         created_at: {
             type: 'string',
@@ -2979,13 +2932,16 @@ export const FinancingAssessmentPublicResponseSchema = {
         }
     },
     type: 'object',
-    required: ['employment_score', 'income_ratio_score', 'down_payment_score', 'schufa_score', 'residency_score', 'years_bonus_score', 'total_score', 'likelihood_label', 'max_loan_estimate', 'recommended_down_payment_percent', 'expected_rate_min', 'expected_rate_max', 'ltv_ratio', 'document_checklist', 'created_at'],
+    required: ['total_score', 'likelihood_label', 'max_loan_band', 'created_at'],
     title: 'FinancingAssessmentPublicResponse',
     description: `Public view of a shared financing assessment.
 
-Leaves out the applicant's inputs (income, debt, SCHUFA rating, residency,
-employment) and the strengths / improvements advice, whose wording names
-those inputs (e.g. "Good SCHUFA credit rating"). No \`\`id\`\` or \`\`share_id\`\`.`
+Only the overall result: name, total score, likelihood label, a coarse
+max-loan band and the creation date. The exact loan estimate (a multiple
+of income after debts), the per-factor scores (which reveal the SCHUFA
+and residency bands), the document checklist (employment type and
+residency), the applicant's inputs and the advice are never returned.
+No \`\`id\`\` or \`\`share_id\`\`.`
 } as const;
 
 export const FinancingAssessmentResponseSchema = {
@@ -8907,6 +8863,97 @@ export const PropertyEvaluationListResponseSchema = {
     type: 'object',
     required: ['data', 'count'],
     title: 'PropertyEvaluationListResponse'
+} as const;
+
+export const PropertyEvaluationPublicResponseSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        square_meters: {
+            type: 'number',
+            title: 'Square Meters'
+        },
+        purchase_price: {
+            type: 'number',
+            title: 'Purchase Price'
+        },
+        price_per_m2: {
+            type: 'number',
+            title: 'Price Per M2'
+        },
+        total_closing_costs: {
+            type: 'number',
+            title: 'Total Closing Costs'
+        },
+        total_investment: {
+            type: 'number',
+            title: 'Total Investment'
+        },
+        total_cold_rent_monthly: {
+            type: 'number',
+            title: 'Total Cold Rent Monthly'
+        },
+        warm_rent_monthly: {
+            type: 'number',
+            title: 'Warm Rent Monthly'
+        },
+        total_hausgeld_monthly: {
+            type: 'number',
+            title: 'Total Hausgeld Monthly'
+        },
+        non_allocable_costs_monthly: {
+            type: 'number',
+            title: 'Non Allocable Costs Monthly'
+        },
+        loan_percent: {
+            type: 'number',
+            title: 'Loan Percent'
+        },
+        interest_rate_percent: {
+            type: 'number',
+            title: 'Interest Rate Percent'
+        },
+        monthly_debt_service: {
+            type: 'number',
+            title: 'Monthly Debt Service'
+        },
+        gross_rental_yield: {
+            type: 'number',
+            title: 'Gross Rental Yield'
+        },
+        factor_cold_rent_vs_price: {
+            type: 'number',
+            title: 'Factor Cold Rent Vs Price'
+        },
+        monthly_cashflow_pretax: {
+            type: 'number',
+            title: 'Monthly Cashflow Pretax'
+        }
+    },
+    type: 'object',
+    required: ['created_at', 'square_meters', 'purchase_price', 'price_per_m2', 'total_closing_costs', 'total_investment', 'total_cold_rent_monthly', 'warm_rent_monthly', 'total_hausgeld_monthly', 'non_allocable_costs_monthly', 'loan_percent', 'interest_rate_percent', 'monthly_debt_service', 'gross_rental_yield', 'factor_cold_rent_vs_price', 'monthly_cashflow_pretax'],
+    title: 'PropertyEvaluationPublicResponse',
+    description: `Public view of a shared property evaluation.
+
+Property-level figures only: size, price, closing costs, rent, running
+costs, financing terms, yield and cashflow before tax. Leaves out the
+address, the owner's taxable income and tax rate, every after-tax figure
+and the year-by-year table (which carries the owner's adjusted taxable
+income). No \`\`id\`\` or \`\`share_id\`\`.`
 } as const;
 
 export const PropertyEvaluationResponseSchema = {

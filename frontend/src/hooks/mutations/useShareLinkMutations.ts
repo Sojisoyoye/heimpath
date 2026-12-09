@@ -30,12 +30,19 @@ function invalidateShareQueries(
   queryClient: QueryClient,
   kind: CalculationShareKind,
 ) {
-  const listKey = {
-    "hidden-costs": queryKeys.calculators.hiddenCostsList(),
-    financing: queryKeys.financing.eligibilityList(),
-    ownership: queryKeys.calculators.ownershipComparisonList(),
+  const listKeys = {
+    "hidden-costs": [queryKeys.calculators.hiddenCostsList()],
+    financing: [queryKeys.financing.eligibilityList()],
+    ownership: [queryKeys.calculators.ownershipComparisonList()],
+    // Saved evaluations are listed per user and per journey step
+    evaluation: [
+      queryKeys.calculators.propertyEvaluationList(),
+      [...queryKeys.calculators.all, "propertyEvaluationStep"],
+    ],
   }[kind]
-  queryClient.invalidateQueries({ queryKey: listKey })
+  for (const queryKey of listKeys) {
+    queryClient.invalidateQueries({ queryKey })
+  }
 }
 
 /** Create (or fetch the existing) share link; resolves to the share id. */

@@ -1,19 +1,14 @@
 /**
  * Shared Assessment View
- * Score, estimates and document checklist of a shared financing assessment.
- * The applicant's inputs and the strengths / improvements advice are not
- * part of the public view.
+ * Overall result of a shared financing assessment: likelihood, total score
+ * and a coarse max-loan band. Inputs, factor scores, the exact estimate and
+ * the document checklist are not part of the public view.
  */
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import type { FinancingAssessmentPublic } from "@/models/calculator"
-import {
-  DocumentChecklist,
-  LikelihoodBadge,
-  LoanEstimates,
-  ScoreBreakdown,
-} from "../../MortgageEligibilityChecker/AssessmentResult"
+import { LikelihoodBadge } from "../../MortgageEligibilityChecker/AssessmentResult"
+import { EstimateTile } from "../../MortgageEligibilityChecker/AssessmentResult/EstimateTile"
 
 /******************************************************************************
                               Types
@@ -27,7 +22,7 @@ interface IProps {
                               Components
 ******************************************************************************/
 
-/** Default component. Read-only assessment result card. */
+/** Default component. Read-only assessment summary card. */
 function SharedAssessmentView(props: Readonly<IProps>) {
   const { assessment } = props
 
@@ -35,19 +30,23 @@ function SharedAssessmentView(props: Readonly<IProps>) {
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>Assessment Results</CardTitle>
+          <CardTitle>Assessment Result</CardTitle>
           <LikelihoodBadge
             score={assessment.totalScore}
             label={assessment.likelihoodLabel}
           />
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <ScoreBreakdown scores={assessment} />
-        <Separator />
-        <LoanEstimates estimates={assessment} />
-        <Separator />
-        <DocumentChecklist items={assessment.documentChecklist} />
+      <CardContent className="space-y-3">
+        <div className="sm:max-w-xs">
+          <EstimateTile
+            label="Max Loan Estimate"
+            value={assessment.maxLoanBand}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          The loan estimate is shown as a range on shared links.
+        </p>
       </CardContent>
     </Card>
   )

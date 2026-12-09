@@ -110,6 +110,8 @@ export const PATHS = {
       `${API_V1}/financing/eligibility/${encodeURIComponent(id)}/share`,
     ownership: (id: string) =>
       `${API_V1}/calculators/ownership-comparison/${encodeURIComponent(id)}/share`,
+    evaluation: (id: string) =>
+      `${API_V1}/calculators/property-evaluations/${encodeURIComponent(id)}/share`,
   },
 
   // Financing

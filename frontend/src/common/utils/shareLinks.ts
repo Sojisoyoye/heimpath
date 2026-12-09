@@ -7,10 +7,14 @@
                               Types
 ******************************************************************************/
 
-/** Calculations whose owner can create and revoke a share link. */
-export type CalculationShareKind = "hidden-costs" | "financing" | "ownership"
+/** Saved calculations whose owner can create and revoke a share link. */
+export type CalculationShareKind =
+  | "hidden-costs"
+  | "financing"
+  | "ownership"
+  | "evaluation"
 
-export type ShareKind = CalculationShareKind | "evaluation"
+export type ShareKind = CalculationShareKind
 
 /******************************************************************************
                               Constants
