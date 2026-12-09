@@ -14,6 +14,8 @@
 export const ANALYTICS_EVENTS = {
   calculatorUsed: "calculator_used",
   signupCompleted: "signup_completed",
+  // Not instrumented yet: main has no checkout-success handling. Fire it
+  // there when the pricing/checkout rework lands.
   passPurchased: "pass_purchased",
   evaluationStarted: "evaluation_started",
   evaluationSaved: "evaluation_saved",
@@ -34,6 +36,19 @@ export const ANALYTICS_CALCULATORS = {
   rentVsBuy: "rent_vs_buy",
 } as const
 
+/**
+ * Values for the `partner` prop of `affiliate_clicked`. Empty until the
+ * affiliate task adds real partners, so the event can't be sent yet.
+ */
+export const ANALYTICS_AFFILIATE_PARTNERS = {} as const
+
+/** Values for the `placement` prop of `affiliate_clicked`. */
+export const ANALYTICS_AFFILIATE_PLACEMENTS = {
+  calculatorResult: "calculator_result",
+  evaluationResult: "evaluation_result",
+  guide: "guide",
+} as const
+
 /******************************************************************************
                               Types
 ******************************************************************************/
@@ -44,6 +59,12 @@ export type AnalyticsEventName =
 export type AnalyticsCalculator =
   (typeof ANALYTICS_CALCULATORS)[keyof typeof ANALYTICS_CALCULATORS]
 
+export type AnalyticsAffiliatePartner =
+  (typeof ANALYTICS_AFFILIATE_PARTNERS)[keyof typeof ANALYTICS_AFFILIATE_PARTNERS]
+
+export type AnalyticsAffiliatePlacement =
+  (typeof ANALYTICS_AFFILIATE_PLACEMENTS)[keyof typeof ANALYTICS_AFFILIATE_PLACEMENTS]
+
 /** Props allowed per event; `undefined` means the event takes no props. */
 export interface IAnalyticsEventProps {
   calculator_used: { calculator: AnalyticsCalculator }
@@ -53,5 +74,8 @@ export interface IAnalyticsEventProps {
   evaluation_saved: undefined
   pricing_viewed: undefined
   lead_magnet_downloaded: undefined
-  affiliate_clicked: { partner: string; placement: string }
+  affiliate_clicked: {
+    partner: AnalyticsAffiliatePartner
+    placement: AnalyticsAffiliatePlacement
+  }
 }

@@ -12,12 +12,14 @@
  *
  * Privacy:
  * - Umami sets no cookies and stores nothing on the device.
- * - Browsers sending Do Not Track are not tracked (data-do-not-track).
+ * - With Do Not Track or Global Privacy Control on, no script is loaded.
  * - Only the hosts in VITE_UMAMI_DOMAINS (default: the production host) are
  *   tracked, so staging and preview deployments send nothing by default.
- * - Query strings and hashes are dropped (they can carry tokens), and IDs in
- *   paths (share IDs, record IDs) are replaced with placeholders before any
- *   payload leaves the browser.
+ * - Allow-list: page URLs, same-origin referrers and titles are replaced by
+ *   the matched route template (e.g. /journeys/$journeyId), or /404, before
+ *   any payload leaves the browser. Raw paths, query strings and hashes
+ *   (IDs, share tokens, reset tokens) are never sent. External referrers are
+ *   reduced to their origin.
  *
  * Pageviews: Umami's tracker hooks history.pushState/replaceState and
  * popstate, which is how TanStack Router navigates, so SPA pageviews are
@@ -35,12 +37,22 @@ import type {
 
 type AnalyticsProps = Record<string, string | number | boolean>
 
-export type TrackArgs<E extends AnalyticsEventName> =
-  IAnalyticsEventProps[E] extends undefined ? [] : [IAnalyticsEventProps[E]]
+type RouteResolver = (pathname: string) => string
 
-type UmamiPayload = Record<string, unknown> & {
+/** Rejects keys that the event's props type doesn't declare. */
+type Exact<P, Expected> = P & Record<Exclude<keyof P, keyof Expected>, never>
+
+export type TrackArgs<
+  E extends AnalyticsEventName,
+  P = IAnalyticsEventProps[E],
+> = IAnalyticsEventProps[E] extends undefined
+  ? []
+  : [props: Exact<P, IAnalyticsEventProps[E]>]
+
+export type UmamiPayload = Record<string, unknown> & {
   url?: unknown
   referrer?: unknown
+  title?: unknown
 }
 
 interface IUmamiTracker {
@@ -54,6 +66,9 @@ declare global {
       type: string,
       payload: UmamiPayload,
     ) => UmamiPayload
+  }
+  interface Navigator {
+    globalPrivacyControl?: boolean
   }
 }
 
@@ -69,26 +84,20 @@ const SCRIPT_URL = import.meta.env.VITE_UMAMI_SCRIPT_URL?.trim() ?? ""
 const PRODUCTION_HOST = "heimpath.com"
 const DOMAINS = import.meta.env.VITE_UMAMI_DOMAINS?.trim() || PRODUCTION_HOST
 
+/** Build-time flag: analytics is set up for this build (used by the policy). */
+export const IS_ANALYTICS_CONFIGURED = !!WEBSITE_ID && !!SCRIPT_URL
+
 const BEFORE_SEND_HOOK = "heimpathAnalyticsBeforeSend"
 const MAX_QUEUED_EVENTS = 20
-
-// Routes whose path segments hold record or share IDs. Public content slugs
-// (articles, glossary, laws) are kept: they identify pages, not people.
-const REDACTED_PATHS: ReadonlyArray<[RegExp, string]> = [
-  [/^\/shared\/evaluation\/[^/]+/, "/shared/evaluation/:shareId"],
-  [/^\/journeys\/(?!new(?:\/|$))[^/]+/, "/journeys/:journeyId"],
-  [/^\/portfolio\/[^/]+/, "/portfolio/:propertyId"],
-  [/^\/documents\/[^/]+/, "/documents/:documentId"],
-  [/^\/professionals\/[^/]+/, "/professionals/:professionalId"],
-]
-const UUID_SEGMENT =
-  /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=\/|$)/gi
+const UNKNOWN_ROUTE = "/404"
 
 /******************************************************************************
                               State
 ******************************************************************************/
 
+let resolveRoute: RouteResolver = () => UNKNOWN_ROUTE
 let isInitialized = false
+let isDisabled = false
 let isScriptSettled = false
 let queuedEvents: Array<[string, AnalyticsProps | undefined]> = []
 
@@ -96,49 +105,61 @@ let queuedEvents: Array<[string, AnalyticsProps | undefined]> = []
                               Functions
 ******************************************************************************/
 
-function isConfigured(): boolean {
-  return typeof window !== "undefined" && !!WEBSITE_ID && !!SCRIPT_URL
+function isActive(): boolean {
+  return typeof window !== "undefined" && IS_ANALYTICS_CONFIGURED && !isDisabled
 }
 
-/** Replace IDs in a path with placeholders. */
-function redactPath(pathname: string): string {
-  const path = REDACTED_PATHS.reduce(
-    (current, [pattern, placeholder]) => current.replace(pattern, placeholder),
-    pathname,
+/** Do Not Track or Global Privacy Control is on. */
+function hasPrivacySignal(): boolean {
+  return (
+    navigator.doNotTrack === "1" ||
+    navigator.globalPrivacyControl === true ||
+    (window as Window & { doNotTrack?: string }).doNotTrack === "1"
   )
-  return path.replace(UUID_SEGMENT, "/:id")
 }
 
-/** Page URL without query string, hash or IDs. */
-function sanitizeUrl(raw: unknown): unknown {
-  if (typeof raw !== "string" || !raw) return raw
+function routeOf(pathname: string): string {
+  return resolveRoute(pathname.split(/[?#]/)[0] || "/")
+}
+
+/** Page URL as origin + route template. */
+function sanitizeUrl(raw: unknown): string {
+  if (typeof raw !== "string" || !raw) return ""
   try {
     const url = new URL(raw, window.location.origin)
-    return `${url.origin}${redactPath(url.pathname)}`
+    return `${url.origin}${routeOf(url.pathname)}`
   } catch {
     return ""
   }
 }
 
 /**
- * Same-origin referrers arrive as a path (Umami strips the origin) and are
- * redacted like page URLs; external referrers are reduced to their origin.
+ * Same-origin referrers (Umami sends them as a path) become route templates;
+ * external referrers are reduced to their origin.
  */
-function sanitizeReferrer(raw: unknown): unknown {
-  if (typeof raw !== "string" || !raw) return raw
-  if (raw.startsWith("/")) return redactPath(raw.split(/[?#]/)[0])
+function sanitizeReferrer(raw: unknown): string {
+  if (typeof raw !== "string" || !raw) return ""
+  if (raw.startsWith("/")) return routeOf(raw)
   try {
-    return new URL(raw).origin
+    const url = new URL(raw)
+    if (url.origin === window.location.origin) return routeOf(url.pathname)
+    return url.origin
   } catch {
     return ""
   }
 }
 
-function beforeSend(_type: string, payload: UmamiPayload): UmamiPayload {
+/**
+ * Allow-list a tracker payload: only route templates, never raw paths.
+ * Exported for tests.
+ */
+export function sanitizeAnalyticsPayload(payload: UmamiPayload): UmamiPayload {
+  const url = sanitizeUrl(payload.url)
   return {
     ...payload,
-    url: sanitizeUrl(payload.url),
+    url,
     referrer: sanitizeReferrer(payload.referrer),
+    title: url ? new URL(url).pathname : "",
   }
 }
 
@@ -150,18 +171,24 @@ function settleScript() {
 }
 
 /**
- * Inject the analytics script once. Browser-only; a no-op when the env vars
- * are unset or when called during SSR/prerender.
+ * Register the route resolver and inject the analytics script once.
+ * Browser-only; a no-op when the env vars are unset, during SSR/prerender,
+ * or when the browser sends Do Not Track or Global Privacy Control.
  */
-export function initAnalytics() {
-  if (isInitialized || !isConfigured()) return
+export function initAnalytics(routeResolver: RouteResolver) {
+  resolveRoute = routeResolver
+  if (isInitialized || !isActive()) return
   isInitialized = true
+  if (hasPrivacySignal()) {
+    isDisabled = true
+    return
+  }
 
-  window[BEFORE_SEND_HOOK] = beforeSend
+  window[BEFORE_SEND_HOOK] = (_type, payload) =>
+    sanitizeAnalyticsPayload(payload)
 
   const script = document.createElement("script")
   script.src = SCRIPT_URL
-  script.defer = true
   script.dataset.websiteId = WEBSITE_ID
   script.dataset.domains = DOMAINS
   script.dataset.doNotTrack = "true"
@@ -176,13 +203,13 @@ export function initAnalytics() {
 
 /**
  * Send a custom event from the catalog. A no-op when analytics is not
- * configured. Events fired before the script loads are queued.
+ * active. Events fired before the script loads are queued.
  */
-export function track<E extends AnalyticsEventName>(
-  event: E,
-  ...args: TrackArgs<E>
-) {
-  if (!isConfigured()) return
+export function track<
+  E extends AnalyticsEventName,
+  P extends IAnalyticsEventProps[E] = IAnalyticsEventProps[E],
+>(event: E, ...args: TrackArgs<E, P>) {
+  if (!isActive()) return
   const props = args[0] as AnalyticsProps | undefined
   if (isScriptSettled) {
     window.umami?.track(event, props)
