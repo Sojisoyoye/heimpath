@@ -74,6 +74,35 @@ class HiddenCostCalculationResponse(BaseModel):
     created_at: datetime
 
 
+class HiddenCostCalculationPublicResponse(BaseModel):
+    """Public view of a shared calculation.
+
+    No ``id`` or ``share_id``: a share link reveals only the calculation.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str | None = None
+    # Inputs
+    property_price: float
+    state_code: str
+    property_type: str
+    include_agent: bool
+    renovation_level: str
+    include_moving: bool
+    # Results
+    transfer_tax: float
+    notary_fee: float
+    land_registry_fee: float
+    agent_commission: float
+    renovation_estimate: float
+    moving_costs: float
+    total_additional_costs: float
+    total_cost_of_ownership: float
+    additional_cost_percentage: float
+    created_at: datetime
+
+
 class HiddenCostCalculationSummary(BaseModel):
     """Summary for list views."""
 

@@ -14,6 +14,7 @@ from app.models.notification import NotificationType
 from app.schemas.calculator import (
     HiddenCostCalculationCreate,
     HiddenCostCalculationListResponse,
+    HiddenCostCalculationPublicResponse,
     HiddenCostCalculationResponse,
     HiddenCostCalculationSummary,
     StateComparisonResponse,
@@ -23,6 +24,7 @@ from app.schemas.listing_import import ListingExtraction, ListingImportTextReque
 from app.schemas.mietpreisbremse import RentCeilingCheckResponse
 from app.schemas.ownership_comparison import (
     OwnershipComparisonListResponse,
+    OwnershipComparisonPublicResponse,
     OwnershipComparisonRequest,
     OwnershipComparisonResponse,
     OwnershipComparisonSavedResponse,
@@ -45,6 +47,7 @@ from app.schemas.roi import (
     ROICompareResponse,
     ROICompareResultItem,
 )
+from app.schemas.share_link import ShareLinkResponse
 from app.services import (
     calculator_service,
     listing_import_service,
@@ -54,6 +57,7 @@ from app.services import (
     property_evaluation_service,
     rate_limit_service,
     roi_service,
+    share_link_service,
 )
 from app.services.document_service import validate_pdf_bytes
 from app.services.entitlements import saved_evaluation_limit
@@ -93,19 +97,20 @@ async def compare_states(
 
 
 @router.get(
-    "/hidden-costs/share/{share_id}", response_model=HiddenCostCalculationResponse
+    "/hidden-costs/share/{share_id}",
+    response_model=HiddenCostCalculationPublicResponse,
 )
 async def get_shared_calculation(
     share_id: str,
     session: SessionDep,
-) -> HiddenCostCalculationResponse:
+) -> HiddenCostCalculationPublicResponse:
     """
     Get a shared calculation by share_id.
 
-    No authentication required.
+    No authentication required. 404 once the owner stops sharing.
     """
     calculation = calculator_service.get_by_share_id(session, share_id)
-    return HiddenCostCalculationResponse.model_validate(calculation)
+    return HiddenCostCalculationPublicResponse.model_validate(calculation)
 
 
 @router.post(
@@ -191,6 +196,41 @@ async def delete_calculation(
     Requires authentication and ownership.
     """
     calculator_service.delete_calculation(session, calc_id, current_user.id)
+
+
+@router.post("/hidden-costs/{calc_id}/share", response_model=ShareLinkResponse)
+async def share_calculation(
+    calc_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> ShareLinkResponse:
+    """
+    Create a public share link for a saved calculation (idempotent).
+
+    Requires authentication and ownership.
+    """
+    calculation = calculator_service.get_calculation(session, calc_id, current_user.id)
+    return ShareLinkResponse(
+        share_id=share_link_service.enable_share(session, calculation)
+    )
+
+
+@router.delete(
+    "/hidden-costs/{calc_id}/share",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def unshare_calculation(
+    calc_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> None:
+    """
+    Revoke the share link of a saved calculation.
+
+    Requires authentication and ownership.
+    """
+    calculation = calculator_service.get_calculation(session, calc_id, current_user.id)
+    share_link_service.disable_share(session, calculation)
 
 
 # ---------------------------------------------------------------------------
@@ -600,14 +640,14 @@ async def calculate_ownership_comparison(
 async def get_shared_ownership_comparison(
     share_id: str,
     session: SessionDep,
-) -> OwnershipComparisonSavedResponse:
+) -> OwnershipComparisonPublicResponse:
     """
     Get a shared ownership comparison by share_id.
 
-    No authentication required.
+    No authentication required. 404 once the owner stops sharing.
     """
     comparison = ownership_comparison_service.get_by_share_id(session, share_id)
-    return OwnershipComparisonSavedResponse.model_validate(comparison)
+    return OwnershipComparisonPublicResponse.from_model(comparison)
 
 
 @router.post(
@@ -694,6 +734,45 @@ async def delete_ownership_comparison(
     Requires authentication and ownership.
     """
     ownership_comparison_service.delete_comparison(session, calc_id, current_user.id)
+
+
+@router.post("/ownership-comparison/{calc_id}/share")
+async def share_ownership_comparison(
+    calc_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> ShareLinkResponse:
+    """
+    Create a public share link for a saved ownership comparison (idempotent).
+
+    Requires authentication and ownership.
+    """
+    comparison = ownership_comparison_service.get_comparison(
+        session, calc_id, current_user.id
+    )
+    return ShareLinkResponse(
+        share_id=share_link_service.enable_share(session, comparison)
+    )
+
+
+@router.delete(
+    "/ownership-comparison/{calc_id}/share",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def unshare_ownership_comparison(
+    calc_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> None:
+    """
+    Revoke the share link of a saved ownership comparison.
+
+    Requires authentication and ownership.
+    """
+    comparison = ownership_comparison_service.get_comparison(
+        session, calc_id, current_user.id
+    )
+    share_link_service.disable_share(session, comparison)
 
 
 # ---------------------------------------------------------------------------

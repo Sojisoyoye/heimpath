@@ -78,6 +78,37 @@ class FinancingAssessmentResponse(BaseModel):
     created_at: datetime
 
 
+class FinancingAssessmentPublicResponse(BaseModel):
+    """Public view of a shared financing assessment.
+
+    Leaves out the applicant's inputs (income, debt, SCHUFA rating, residency,
+    employment) and the strengths / improvements advice, whose wording names
+    those inputs (e.g. "Good SCHUFA credit rating"). No ``id`` or ``share_id``.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str | None = None
+    # Score breakdown
+    employment_score: float
+    income_ratio_score: float
+    down_payment_score: float
+    schufa_score: float
+    residency_score: float
+    years_bonus_score: float
+    # Results
+    total_score: float
+    likelihood_label: str
+    # Estimates
+    max_loan_estimate: float
+    recommended_down_payment_percent: float
+    expected_rate_min: float
+    expected_rate_max: float
+    ltv_ratio: float
+    document_checklist: list[str]
+    created_at: datetime
+
+
 class FinancingAssessmentSummary(BaseModel):
     """Summary for list views."""
 

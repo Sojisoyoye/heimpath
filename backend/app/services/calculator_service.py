@@ -4,7 +4,6 @@ Handles cost calculations, state rate lookups, state comparisons,
 and CRUD operations for saved calculations.
 """
 
-import secrets
 import uuid
 from dataclasses import dataclass, field
 
@@ -195,7 +194,7 @@ def save_calculation(
     user_id: uuid.UUID,
     inputs: HiddenCostCalculationCreate,
 ) -> HiddenCostCalculation:
-    """Calculate, generate share_id, and persist.
+    """Calculate and persist (private: no share link).
 
     Args:
         session: Sync database session.
@@ -214,7 +213,6 @@ def save_calculation(
     calculation = HiddenCostCalculation(
         user_id=user_id,
         name=inputs.name,
-        share_id=secrets.token_urlsafe(8),
         # Inputs
         property_price=inputs.property_price,
         state_code=inputs.state_code,

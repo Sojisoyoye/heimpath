@@ -119,12 +119,11 @@ def test_save_assessment_strong_profile_scores_high(
     assert data["likelihood_label"] == "High"
 
 
-def test_save_assessment_generates_share_id(client: TestClient, db: Session) -> None:
-    """Saved assessment always has a share_id."""
+def test_save_assessment_is_private(client: TestClient, db: Session) -> None:
+    """Saving never creates a share link; sharing is opt-in."""
     headers, _ = get_auth_headers(client, db)
     data = create_assessment(client, headers)
-    assert data["share_id"] is not None
-    assert len(data["share_id"]) > 0
+    assert data["share_id"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -246,7 +245,11 @@ def test_get_shared_assessment_no_auth_required(
     """Share endpoint is public — no authentication needed."""
     headers, _ = get_auth_headers(client, db)
     created = create_assessment(client, headers)
-    share_id = created["share_id"]
+    shared = client.post(
+        f"{settings.API_V1_STR}/financing/eligibility/{created['id']}/share",
+        headers=headers,
+    )
+    share_id = shared.json()["share_id"]
 
     r = client.get(
         f"{settings.API_V1_STR}/financing/eligibility/share/{share_id}",
@@ -254,7 +257,7 @@ def test_get_shared_assessment_no_auth_required(
 
     assert r.status_code == 200
     data = r.json()
-    assert data["share_id"] == share_id
+    assert data["total_score"] == created["total_score"]
     assert data["likelihood_label"] in ("High", "Good", "Moderate", "Low", "Very Low")
 
 

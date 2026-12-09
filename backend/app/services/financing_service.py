@@ -4,7 +4,6 @@ Handles scoring, likelihood assessment, loan estimates,
 advisory generation, and CRUD operations for saved assessments.
 """
 
-import secrets
 import uuid
 from dataclasses import dataclass
 
@@ -408,7 +407,7 @@ def save_assessment(
     user_id: uuid.UUID,
     inputs: FinancingAssessmentCreate,
 ) -> FinancingAssessment:
-    """Assess, generate share_id, and persist.
+    """Assess and persist (private: no share link).
 
     Args:
         session: Sync database session.
@@ -423,7 +422,6 @@ def save_assessment(
     assessment = FinancingAssessment(
         user_id=user_id,
         name=inputs.name,
-        share_id=secrets.token_urlsafe(8),
         # Inputs
         employment_status=inputs.employment_status,
         employment_years=inputs.employment_years,

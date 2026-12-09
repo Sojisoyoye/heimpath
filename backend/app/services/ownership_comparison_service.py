@@ -4,7 +4,6 @@ Calculates year-by-year tax impact for both ownership structures,
 computes capital gains tax at exit, and determines breakeven point.
 """
 
-import secrets
 import uuid
 
 from fastapi import HTTPException, status
@@ -291,7 +290,7 @@ def save_comparison(
     user_id: uuid.UUID,
     inputs: OwnershipComparisonRequest,
 ) -> OwnershipComparison:
-    """Calculate, generate share_id, and persist.
+    """Calculate and persist (private: no share link).
 
     Args:
         session: Sync database session.
@@ -306,7 +305,6 @@ def save_comparison(
     comparison = OwnershipComparison(
         user_id=user_id,
         name=inputs.name,
-        share_id=secrets.token_urlsafe(8),
         # Frozen inputs
         num_properties=inputs.num_properties,
         annual_rental_income=inputs.annual_rental_income,

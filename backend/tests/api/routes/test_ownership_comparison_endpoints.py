@@ -167,7 +167,7 @@ class TestSaveEndpoint:
         assert r.status_code == 201
         data = r.json()
         assert data["name"] == "Test Save"
-        assert data["share_id"] is not None
+        assert data["share_id"] is None  # sharing is opt-in
         assert data["private_total_wealth"] > 0
 
     def test_saved_has_results_json(
@@ -217,12 +217,16 @@ class TestShareEndpoint:
             json=_calculate_payload(),
             headers=normal_user_token_headers,
         )
-        share_id = r.json()["share_id"]
+        saved = r.json()
+        shared = client.post(
+            f"{BASE}/{saved['id']}/share", headers=normal_user_token_headers
+        )
+        share_id = shared.json()["share_id"]
 
         # Access without auth
         r2 = client.get(f"{BASE}/share/{share_id}")
         assert r2.status_code == 200
-        assert r2.json()["share_id"] == share_id
+        assert r2.json()["recommendation"] == saved["recommendation"]
 
 
 # ---------------------------------------------------------------------------

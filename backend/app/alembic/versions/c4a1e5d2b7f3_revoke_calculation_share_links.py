@@ -1,0 +1,38 @@
+"""Revoke share links of hidden cost, financing and ownership calculations
+
+Saving one of these calculations used to create a share_id automatically, so
+every saved calculation had a public lookup key its owner never asked for.
+Sharing is now opt-in (POST .../{id}/share). Existing links never worked in
+the app (they led to the login page), so nobody relies on them; clear them
+so no calculation stays public without consent.
+
+Revision ID: c4a1e5d2b7f3
+Revises: s8e9f0a1b2c3
+Create Date: 2026-12-09 22:00:00.000000
+
+"""
+
+import sqlalchemy as sa
+from alembic import op
+
+# revision identifiers, used by Alembic
+revision = "c4a1e5d2b7f3"
+down_revision = "s8e9f0a1b2c3"
+branch_labels = None
+depends_on = None
+
+# Fixed list (not built from user input) — safe to interpolate.
+TABLES = ("hidden_cost_calculation", "financing_assessment", "ownership_comparison")
+
+
+def upgrade() -> None:
+    for table in TABLES:
+        op.execute(
+            sa.text(f"UPDATE {table} SET share_id = NULL WHERE share_id IS NOT NULL")
+        )
+
+
+def downgrade() -> None:
+    # Irreversible by design: revoked links must not come back, and the old
+    # share ids are gone. Leaving share_id NULL is valid for the old code.
+    pass

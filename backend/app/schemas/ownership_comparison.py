@@ -2,8 +2,12 @@
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:
+    from app.models.ownership_comparison import OwnershipComparison
 
 
 class OwnershipComparisonRequest(BaseModel):
@@ -92,6 +96,55 @@ class OwnershipComparisonSavedResponse(BaseModel):
     # Full results as JSON
     results: dict
     created_at: datetime
+
+
+class OwnershipScenarioPublic(BaseModel):
+    """Headline figures of one scenario in a shared comparison."""
+
+    total_net_rental_income: float
+    capital_gains_tax: float
+    net_exit_proceeds: float
+    total_wealth: float
+
+
+class OwnershipComparisonPublicResponse(BaseModel):
+    """Public view of a shared ownership comparison.
+
+    Leaves out the portfolio inputs (property count, value, rental income,
+    personal tax rate), the effective tax rates and the year-by-year
+    projections, which repeat property value and rent per year.
+    No ``id`` or ``share_id``.
+    """
+
+    name: str | None = None
+    holding_period: int
+    annual_appreciation: float
+    private: OwnershipScenarioPublic
+    gmbh: OwnershipScenarioPublic
+    breakeven_year: int | None
+    gmbh_advantage_at_exit: float
+    recommendation: str
+    created_at: datetime
+
+    @classmethod
+    def from_model(
+        cls, comparison: "OwnershipComparison"
+    ) -> "OwnershipComparisonPublicResponse":
+        """Build the public view from a saved OwnershipComparison row."""
+        results = comparison.results
+        return cls.model_validate(
+            {
+                "name": comparison.name,
+                "holding_period": comparison.holding_period,
+                "annual_appreciation": comparison.annual_appreciation,
+                "private": results["private"],
+                "gmbh": results["gmbh"],
+                "breakeven_year": comparison.breakeven_year,
+                "gmbh_advantage_at_exit": comparison.gmbh_advantage_at_exit,
+                "recommendation": comparison.recommendation,
+                "created_at": comparison.created_at,
+            }
+        )
 
 
 class OwnershipComparisonSummary(BaseModel):
