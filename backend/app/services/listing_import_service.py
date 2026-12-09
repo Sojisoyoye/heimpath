@@ -30,6 +30,10 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 MAX_INPUT_CHARS = 30_000
+UNAVAILABLE_MESSAGE = (
+    "Automatic import isn't available right now. "
+    "You can still fill in the form by hand."
+)
 MIN_INPUT_CHARS = 40
 
 _client: anthropic.Anthropic | None = None
@@ -194,16 +198,15 @@ async def extract_listing(text: str) -> ListingExtraction:
 
     client = _get_anthropic_client()
     if client is None:
-        raise ListingImportUnavailableError("Listing import is not configured.")
+        logger.warning("Listing import requested but ANTHROPIC_API_KEY is not set")
+        raise ListingImportUnavailableError(UNAVAILABLE_MESSAGE)
 
     try:
         raw = await _breaker_async_call(
             anthropic_breaker, asyncio.to_thread, _call_claude, client, cleaned
         )
     except pybreaker.CircuitBreakerError as exc:
-        raise ListingImportUnavailableError(
-            "Listing import is temporarily unavailable."
-        ) from exc
+        raise ListingImportUnavailableError(UNAVAILABLE_MESSAGE) from exc
     except Exception as exc:
         logger.exception("Listing extraction failed")
         raise ListingImportUnavailableError(

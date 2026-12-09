@@ -72,7 +72,10 @@ test.describe("property evaluation core loop", () => {
     await page.route("**/property-evaluations/import/text", (route) =>
       route.fulfill({
         status: 503,
-        json: { detail: "Listing import is temporarily unavailable." },
+        json: {
+          detail:
+            "Automatic import isn't available right now. You can still fill in the form by hand.",
+        },
       }),
     )
 
@@ -83,7 +86,7 @@ test.describe("property evaluation core loop", () => {
     await page.getByTestId("import-listing-submit").click()
 
     await expect(page.getByRole("alert")).toContainText(
-      "temporarily unavailable",
+      "isn't available right now",
     )
   })
 
