@@ -1,11 +1,12 @@
 /**
  * Shared calculation links E2E Test
  *
- * Saved calculations get a public, read-only page under /shared/... that a
- * recipient without an account can open. Old links that pointed at
- * /calculators?share=<id> (and financingShare / ownershipShare) redirect
- * there before the auth guard. Shares are created as the logged-in
- * superuser and opened in a fresh, logged-out browser context.
+ * Sharing is opt-in: saving keeps a calculation private until its owner
+ * clicks "Create share link". The link opens a public, read-only page under
+ * /shared/... for visitors without an account, shows only the public view
+ * of the calculation, and stops working after "Stop sharing". Shares are
+ * created as the logged-in superuser and opened in a fresh, logged-out
+ * browser context.
  */
 
 import {
@@ -24,12 +25,27 @@ const LOGGED_OUT = { storageState: { cookies: [], origins: [] } }
 const FINANCING_INPUT = {
   employment_status: "permanent",
   employment_years: 4,
-  monthly_net_income: 4200,
-  monthly_debt: 150,
+  monthly_net_income: 4321,
+  monthly_debt: 155,
   available_down_payment: 80000,
   schufa_rating: "good",
   residency_status: "eu_citizen",
 }
+
+/** Financing inputs and advice that must never reach a shared page. */
+const FINANCING_PRIVATE_KEYS = [
+  "id",
+  "share_id",
+  "monthly_net_income",
+  "monthly_debt",
+  "available_down_payment",
+  "schufa_rating",
+  "residency_status",
+  "employment_status",
+  "employment_years",
+  "strengths",
+  "improvements",
+]
 
 const OWNERSHIP_INPUT = {
   num_properties: 3,
@@ -40,22 +56,33 @@ const OWNERSHIP_INPUT = {
   total_property_value: 1200000,
 }
 
-/** Create a saved record via the API as the logged-in user; returns share_id. */
+/** Save a record and opt in to sharing via the API; returns the share id. */
 async function createShare(
   request: APIRequestContext,
   path: string,
   data: Record<string, unknown>,
 ): Promise<string> {
-  const response = await request.post(`/api/v1${path}`, { data })
-  expect(response.status()).toBe(201)
-  const body = (await response.json()) as { share_id: string }
-  return body.share_id
+  const saved = await request.post(`/api/v1${path}`, { data })
+  expect(saved.status()).toBe(201)
+  const { id, share_id: shareIdOnSave } = (await saved.json()) as {
+    id: string
+    share_id: string | null
+  }
+  expect(shareIdOnSave).toBeNull()
+
+  const shared = await request.post(`/api/v1${path}/${id}/share`)
+  expect(shared.status()).toBe(200)
+  return ((await shared.json()) as { share_id: string }).share_id
 }
 
-/** Open a fresh logged-out page (no auth cookies, no local storage). */
-async function newLoggedOutPage(browser: Browser): Promise<Page> {
+/** Run `fn` with a fresh logged-out page; the context is always closed. */
+async function asVisitor(browser: Browser, fn: (page: Page) => Promise<void>) {
   const context = await browser.newContext(LOGGED_OUT)
-  return context.newPage()
+  try {
+    await fn(await context.newPage())
+  } finally {
+    await context.close()
+  }
 }
 
 async function expectNoindex(page: Page) {
@@ -65,8 +92,8 @@ async function expectNoindex(page: Page) {
   )
 }
 
-test.describe("creating and opening a share link", () => {
-  test("hidden cost share opens read-only for a logged-out visitor", async ({
+test.describe("creating, opening and revoking a share link", () => {
+  test("hidden cost share is opt-in, public and revocable", async ({
     page,
     browser,
   }) => {
@@ -80,32 +107,55 @@ test.describe("creating and opening a share link", () => {
     await page.getByLabel("Calculation name").fill(name)
     await page.getByRole("button", { name: "Save Calculation" }).click()
 
-    const shareInput = page.getByLabel("Share link")
+    // Saving alone creates no link: the owner has to opt in
+    const createButton = page
+      .getByRole("button", { name: "Create share link" })
+      .first()
+    await expect(createButton).toBeVisible()
+    await expect(page.getByLabel("Share link")).toHaveCount(0)
+    await expect(
+      page.getByText("Anyone with this link can see").first(),
+    ).toBeVisible()
+
+    await createButton.click()
+    const shareInput = page.getByLabel("Share link").first()
     await expect(shareInput).toHaveValue(/\/shared\/hidden-costs\/[\w-]+$/)
     const shareUrl = await shareInput.inputValue()
 
-    const visitor = await newLoggedOutPage(browser)
-    await visitor.goto(shareUrl)
+    await asVisitor(browser, async (visitor) => {
+      await visitor.goto(shareUrl)
+      await expect(visitor).toHaveURL(shareUrl)
+      await expect(visitor.getByRole("heading", { name })).toBeVisible()
+      await expect(visitor.getByText("read-only view")).toBeVisible()
+      await expect(visitor.getByText("Total Cost of Ownership")).toBeVisible()
+      await expect(visitor.getByText("400.000 €").first()).toBeVisible()
+      await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
+        "data-variant",
+        "tax",
+      )
+      await expect(
+        visitor.getByRole("link", { name: "Create a free account" }),
+      ).toBeVisible()
+      await expect(
+        visitor.getByRole("button", { name: "Save Calculation" }),
+      ).toHaveCount(0)
+      await expectNoindex(visitor)
+    })
 
-    await expect(visitor).toHaveURL(shareUrl)
-    await expect(visitor.getByRole("heading", { name })).toBeVisible()
-    await expect(visitor.getByText("read-only view")).toBeVisible()
-    await expect(visitor.getByText("Total Cost of Ownership")).toBeVisible()
-    await expect(visitor.getByText("400.000 €").first()).toBeVisible()
-
-    const disclaimer = visitor.getByTestId("legal-disclaimer")
-    await expect(disclaimer).toHaveAttribute("data-variant", "tax")
+    await page.getByRole("button", { name: "Stop sharing" }).first().click()
     await expect(
-      visitor.getByRole("link", { name: "Create a free account" }),
+      page.getByRole("button", { name: "Create share link" }).first(),
     ).toBeVisible()
-    // Read-only: no save controls for the visitor
-    await expect(
-      visitor.getByRole("button", { name: "Save Calculation" }),
-    ).toHaveCount(0)
-    await expectNoindex(visitor)
+
+    await asVisitor(browser, async (visitor) => {
+      await visitor.goto(shareUrl)
+      await expect(
+        visitor.getByRole("heading", { name: "Shared calculation not found" }),
+      ).toBeVisible()
+    })
   })
 
-  test("financing share opens for a logged-out visitor", async ({
+  test("financing share shows no personal inputs", async ({
     page,
     browser,
   }) => {
@@ -114,19 +164,41 @@ test.describe("creating and opening a share link", () => {
       name: "Shared financing check",
     })
 
-    const visitor = await newLoggedOutPage(browser)
-    await visitor.goto(`/shared/financing/${shareId}`)
+    const json = (await (
+      await page.request.get(`/api/v1/financing/eligibility/share/${shareId}`)
+    ).json()) as Record<string, unknown>
+    for (const key of FINANCING_PRIVATE_KEYS) {
+      expect(json, key).not.toHaveProperty(key)
+    }
+    expect(json).toHaveProperty("total_score")
 
-    await expect(
-      visitor.getByRole("heading", { name: "Shared financing check" }),
-    ).toBeVisible()
-    await expect(visitor.getByText("Score Breakdown")).toBeVisible()
-    await expect(visitor.getByText("Max Loan Estimate")).toBeVisible()
-    await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
-      "data-variant",
-      "financial",
-    )
-    await expectNoindex(visitor)
+    await asVisitor(browser, async (visitor) => {
+      await visitor.goto(`/shared/financing/${shareId}`)
+
+      await expect(
+        visitor.getByRole("heading", { name: "Shared financing check" }),
+      ).toBeVisible()
+      await expect(visitor.getByText("Score Breakdown")).toBeVisible()
+      await expect(visitor.getByText("Max Loan Estimate")).toBeVisible()
+      await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
+        "data-variant",
+        "financial",
+      )
+      await expectNoindex(visitor)
+
+      const text = await visitor.locator("main").innerText()
+      for (const needle of [
+        "4.321",
+        "Monthly Net Income",
+        "Monthly Debt",
+        "EU Citizen",
+        "709-775",
+        "Strengths",
+        "Areas for Improvement",
+      ]) {
+        expect(text, needle).not.toContain(needle)
+      }
+    })
   })
 })
 
@@ -138,64 +210,28 @@ test.describe("ownership comparison share", () => {
       { ...OWNERSHIP_INPUT, name: "Shared GmbH check" },
     )
 
-    const visitor = await newLoggedOutPage(browser)
-    await visitor.goto(`/shared/ownership/${shareId}`)
+    await asVisitor(browser, async (visitor) => {
+      await visitor.goto(`/shared/ownership/${shareId}`)
 
-    if (ADVANCED_ENABLED) {
-      await expect(
-        visitor.getByRole("heading", { name: "Shared GmbH check" }),
-      ).toBeVisible()
-      await expect(visitor.getByText("Year-by-Year Projections")).toBeVisible()
-      await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
-        "data-variant",
-        "tax",
-      )
-    } else {
-      await expect(
-        visitor.getByRole("heading", { name: "Not available" }),
-      ).toBeVisible()
-      await expect(visitor.getByText("Shared GmbH check")).toHaveCount(0)
-    }
-  })
-})
-
-test.describe("legacy share links", () => {
-  test.use(LOGGED_OUT)
-
-  const LEGACY_LINKS = [
-    { param: "share", path: "/shared/hidden-costs/" },
-    { param: "financingShare", path: "/shared/financing/" },
-    { param: "ownershipShare", path: "/shared/ownership/" },
-  ] as const
-
-  for (const link of LEGACY_LINKS) {
-    test(`/calculators?${link.param}= redirects to ${link.path}`, async ({
-      page,
-    }) => {
-      await page.goto(`/calculators?${link.param}=Legacy_Id-12`)
-      await expect(page).toHaveURL(`${link.path}Legacy_Id-12`)
+      if (ADVANCED_ENABLED) {
+        await expect(
+          visitor.getByRole("heading", { name: "Shared GmbH check" }),
+        ).toBeVisible()
+        await expect(visitor.getByText("Total Wealth").first()).toBeVisible()
+        await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
+          "data-variant",
+          "tax",
+        )
+        const text = await visitor.locator("main").innerText()
+        expect(text).not.toContain("1.200.000")
+        expect(text).not.toContain("Effective Tax Rate")
+      } else {
+        await expect(
+          visitor.getByRole("heading", { name: "Not available" }),
+        ).toBeVisible()
+        await expect(visitor.getByText("Shared GmbH check")).toHaveCount(0)
+      }
     })
-  }
-
-  test("legacy link shows the shared result, not the login page", async ({
-    browser,
-    page,
-  }) => {
-    const owner = await browser.newContext({
-      storageState: "playwright/.auth/user.json",
-    })
-    const shareId = await createShare(owner.request, "/financing/eligibility", {
-      ...FINANCING_INPUT,
-      name: "Legacy financing link",
-    })
-    await owner.close()
-
-    await page.goto(`/calculators?financingShare=${shareId}`)
-
-    await expect(page).toHaveURL(`/shared/financing/${shareId}`)
-    await expect(
-      page.getByRole("heading", { name: "Legacy financing link" }),
-    ).toBeVisible()
   })
 })
 
@@ -225,5 +261,12 @@ test.describe("invalid share links", () => {
       page.getByRole("heading", { name: "Shared calculation not found" }),
     ).toBeVisible()
     expect(apiCalls).toEqual([])
+  })
+
+  test("legacy ?share= link no longer leads to a shared page", async ({
+    page,
+  }) => {
+    await page.goto("/calculators?share=Legacy_Id-12")
+    await expect(page).not.toHaveURL(/\/shared\//)
   })
 })
