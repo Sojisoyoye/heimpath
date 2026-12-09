@@ -61,6 +61,11 @@ class WebhookEventType(str, Enum):
     SUBSCRIPTION_DELETED = "customer.subscription.deleted"
     INVOICE_PAID = "invoice.paid"
     INVOICE_PAYMENT_FAILED = "invoice.payment_failed"
+    # One-time passes (#312)
+    CHECKOUT_ASYNC_PAYMENT_SUCCEEDED = "checkout.session.async_payment_succeeded"
+    CHARGE_REFUNDED = "charge.refunded"
+    CHARGE_DISPUTE_CREATED = "charge.dispute.created"
+    CHARGE_DISPUTE_CLOSED = "charge.dispute.closed"
 
 
 @dataclass
@@ -99,6 +104,16 @@ class WebhookEvent:
     price_id: str | None
     status: str | None
     metadata: dict[str, Any]
+    # Checkout-session details (one-time passes)
+    mode: str | None = None
+    payment_status: str | None = None
+    payment_intent_id: str | None = None
+    amount_total: int | None = None
+    currency: str | None = None
+    # charge.refunded: True only when the whole charge was refunded
+    fully_refunded: bool = False
+    # charge.dispute.closed: "won", "lost", ...
+    dispute_status: str | None = None
 
 
 class PaymentService:
@@ -173,18 +188,26 @@ class PaymentService:
             session_id: Stripe checkout session ID.
 
         Returns:
-            Price ID of the first line item, or None if unavailable.
+            Price ID of the first line item, or None if the session has none.
+
+        Raises:
+            PaymentError: If Stripe cannot be reached or answers with an error.
+                Callers must not acknowledge the webhook then, so Stripe
+                retries instead of a paid purchase being dropped.
         """
         try:
-            line_items = stripe.checkout.Session.list_line_items(session_id, limit=1)
-            if line_items.data:
-                return line_items.data[0].price.id
-            return None
-        except stripe.StripeError as e:
-            logger.warning(
-                "get_checkout_price_id failed for session %s: %s", session_id, e
+            line_items = stripe_breaker.call(
+                stripe.checkout.Session.list_line_items, session_id, limit=1
             )
-            return None
+        except pybreaker.CircuitBreakerError as e:
+            raise PaymentError("Stripe circuit breaker is open") from e
+        except stripe.StripeError as e:
+            raise PaymentError(
+                f"Could not read line items for session {session_id}: {e}"
+            ) from e
+        if line_items.data:
+            return line_items.data[0].price.id
+        return None
 
     async def create_customer(
         self,
@@ -314,6 +337,67 @@ class PaymentService:
                 session_id=session.id,
                 url=session.url or "",
             )
+        except pybreaker.CircuitBreakerError as e:
+            raise CheckoutSessionError("Stripe circuit breaker is open") from e
+        except stripe.StripeError as e:
+            raise CheckoutSessionError(f"Failed to create checkout session: {e}") from e
+
+    async def create_pass_checkout_session(
+        self,
+        user_id: uuid.UUID,
+        email: str,
+        price_id: str,
+        pass_code: str,
+        success_url: str,
+        cancel_url: str,
+        stripe_customer_id: str | None = None,
+    ) -> CheckoutSessionResult:
+        """Create a one-time payment checkout session for a pass (#312).
+
+        The pass is derived from the verified line-item price on completion,
+        never from metadata; ``pass_code`` in metadata is informational only.
+
+        Raises:
+            CheckoutSessionError: If session creation fails.
+        """
+        # Stripe Tax computes VAT from the billing address; pass prices are
+        # tax-inclusive (tax_behavior="inclusive"), so buyers pay the shown price.
+        tax_kwargs: dict[str, Any] = (
+            {
+                "automatic_tax": {"enabled": True},
+                "customer_update": {"address": "auto", "name": "auto"},
+            }
+            if settings.STRIPE_AUTOMATIC_TAX
+            else {}
+        )
+        try:
+            customer_id = await self.get_or_create_customer(
+                user_id=user_id,
+                email=email,
+                stripe_customer_id=stripe_customer_id,
+            )
+
+            @stripe_retry
+            def _do_create():
+                return stripe.checkout.Session.create(
+                    customer=customer_id,
+                    mode="payment",
+                    line_items=[{"price": price_id, "quantity": 1}],
+                    success_url=success_url,
+                    cancel_url=cancel_url,
+                    client_reference_id=str(user_id),
+                    metadata={"user_id": str(user_id), "pass_code": pass_code},
+                    payment_intent_data={
+                        "metadata": {"user_id": str(user_id), "pass_code": pass_code}
+                    },
+                    # Billing address for EU VAT and the invoice.
+                    billing_address_collection="required",
+                    invoice_creation={"enabled": True},
+                    **tax_kwargs,
+                )
+
+            session = stripe_breaker.call(_do_create)
+            return CheckoutSessionResult(session_id=session.id, url=session.url or "")
         except pybreaker.CircuitBreakerError as e:
             raise CheckoutSessionError("Stripe circuit breaker is open") from e
         except stripe.StripeError as e:
@@ -465,10 +549,42 @@ class PaymentService:
         price_id: str | None = None
         status: str | None = None
 
-        if event.type == WebhookEventType.CHECKOUT_COMPLETED.value:
+        mode: str | None = None
+        payment_status: str | None = None
+        payment_intent_id: str | None = None
+        amount_total: int | None = None
+        currency: str | None = None
+        fully_refunded = False
+        dispute_status: str | None = None
+
+        if event.type in (
+            WebhookEventType.CHECKOUT_COMPLETED.value,
+            WebhookEventType.CHECKOUT_ASYNC_PAYMENT_SUCCEEDED.value,
+        ):
             customer_id = event_data.get("customer")
             subscription_id = event_data.get("subscription")
-            metadata = event_data.get("metadata", {})
+            metadata = event_data.get("metadata") or {}
+            mode = event_data.get("mode")
+            payment_status = event_data.get("payment_status")
+            payment_intent_id = event_data.get("payment_intent")
+            amount_total = event_data.get("amount_total")
+            currency = event_data.get("currency")
+
+        elif event.type == WebhookEventType.CHARGE_REFUNDED.value:
+            customer_id = event_data.get("customer")
+            payment_intent_id = event_data.get("payment_intent")
+            amount = event_data.get("amount") or 0
+            amount_refunded = event_data.get("amount_refunded") or 0
+            fully_refunded = bool(event_data.get("refunded")) or (
+                amount > 0 and amount_refunded >= amount
+            )
+
+        elif event.type in (
+            WebhookEventType.CHARGE_DISPUTE_CREATED.value,
+            WebhookEventType.CHARGE_DISPUTE_CLOSED.value,
+        ):
+            payment_intent_id = event_data.get("payment_intent")
+            dispute_status = event_data.get("status")
 
         elif event.type in (
             WebhookEventType.SUBSCRIPTION_UPDATED.value,
@@ -495,6 +611,13 @@ class PaymentService:
             price_id=price_id,
             status=status,
             metadata=metadata,
+            mode=mode,
+            payment_status=payment_status,
+            payment_intent_id=payment_intent_id,
+            amount_total=amount_total,
+            currency=currency,
+            fully_refunded=fully_refunded,
+            dispute_status=dispute_status,
         )
 
 

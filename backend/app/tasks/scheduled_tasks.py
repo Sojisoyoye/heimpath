@@ -16,6 +16,7 @@ from app.core.database import AsyncSessionLocal, async_engine
 from app.core.db import engine
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
+from app.services.pass_service import process_pass_expiries
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.scheduler_service import record_job_run
 from app.worker import celery_app
@@ -118,3 +119,22 @@ def purge_expired_documents_task() -> int:
         return 0
     record_job_run("document_retention_purge")
     return count
+
+
+@celery_app.task(name="app.tasks.scheduled_tasks.process_pass_expiries")
+def process_pass_expiries_task() -> dict[str, int]:
+    """Hourly: roll over finished pass windows and send reminders (#312).
+
+    Heartbeat only on success, like the retention purge, so a failing job
+    shows up as stale in the scheduler health check.
+    """
+    try:
+        with Session(engine) as session:
+            result = process_pass_expiries(session)
+    except Exception as exc:
+        sentry_sdk.capture_exception(exc)
+        logger.exception("Pass expiry processing failed")
+        return {"expired": 0, "reminded": 0}
+    record_job_run("pass_expiries")
+    logger.info("pass expiries processed: %s", result)
+    return result

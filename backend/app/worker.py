@@ -41,6 +41,11 @@ celery_app.conf.update(
             "task": "app.tasks.scheduled_tasks.purge_expired_documents",
             "schedule": crontab(hour=3, minute=15),  # daily 03:15 UTC (GDPR retention)
         },
+        "process-pass-expiries": {
+            "task": "app.tasks.scheduled_tasks.process_pass_expiries",
+            # Hourly: roll finished pass windows, send reminders (#312)
+            "schedule": crontab(minute=40),
+        },
     },
 )
 

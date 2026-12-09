@@ -198,6 +198,8 @@ async def export_user_data(current_user: CurrentUser) -> Any:
         subscription_tier=current_user.subscription_tier.value
         if hasattr(current_user.subscription_tier, "value")
         else str(current_user.subscription_tier),
+        pass_code=current_user.pass_code,
+        pass_expires_at=current_user.pass_expires_at,
         created_at=current_user.created_at,
         updated_at=current_user.updated_at,
     )

@@ -6,7 +6,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 
-from app._models_sqlmodel import SubscriptionTier
 from app.api.deps import CurrentUser, SessionDep
 from app.models.contract import ContractAnalysis
 from app.schemas.contract import (
@@ -20,6 +19,7 @@ from app.schemas.contract import (
 )
 from app.services import contract_service, rate_limit_service
 from app.services.document_service import validate_pdf_bytes
+from app.services.entitlements import has_paid_access
 
 logger = logging.getLogger(__name__)
 
@@ -36,10 +36,7 @@ _FREE_TIER_LIMIT = contract_service.FREE_TIER_CLAUSE_LIMIT
 
 
 def _is_premium(user: CurrentUser) -> bool:  # type: ignore[valid-type]
-    return user.subscription_tier in (
-        SubscriptionTier.PREMIUM,
-        SubscriptionTier.ENTERPRISE,
-    )
+    return has_paid_access(user)
 
 
 def _enforce_rate_limit(user_id: str) -> None:

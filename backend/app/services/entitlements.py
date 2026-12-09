@@ -1,35 +1,23 @@
 """Plan entitlements: what a user's plan unlocks.
 
-Single place to answer "is this a paying user?" so the Buyer Pass (task #312,
-one-time 12-month access) can plug in here without touching feature code.
+Single place to answer "is this a paying user?". A user is paid through the
+one-time HeimPath Pass (task #312), a grandfathered legacy subscription, or
+as a superuser; feature code should ask here rather than read
+``subscription_tier`` directly.
 """
 
-from datetime import datetime, timezone
 from typing import Any
 
 from app.core.config import settings
 from app.models import SubscriptionTier
+from app.services.pass_service import effective_tier
 
-PAID_TIERS = {SubscriptionTier.PREMIUM.value, SubscriptionTier.ENTERPRISE.value}
-
-
-def _tier_value(tier: Any) -> str:
-    return str(getattr(tier, "value", tier) or "")
+PAID_TIERS = {SubscriptionTier.PREMIUM, SubscriptionTier.ENTERPRISE}
 
 
 def has_paid_access(user: Any) -> bool:
-    """True for superusers, paid subscribers and active Buyer Pass holders."""
-    if getattr(user, "is_superuser", False):
-        return True
-    if _tier_value(getattr(user, "subscription_tier", None)) in PAID_TIERS:
-        return True
-    # Buyer Pass (#312) — honoured once the column exists.
-    pass_expires_at = getattr(user, "buyer_pass_expires_at", None)
-    if isinstance(pass_expires_at, datetime):
-        if pass_expires_at.tzinfo is None:
-            pass_expires_at = pass_expires_at.replace(tzinfo=timezone.utc)
-        return pass_expires_at > datetime.now(timezone.utc)
-    return False
+    """True for superusers, active pass holders and legacy paid subscribers."""
+    return effective_tier(user) in PAID_TIERS
 
 
 def saved_evaluation_limit(user: Any) -> int | None:

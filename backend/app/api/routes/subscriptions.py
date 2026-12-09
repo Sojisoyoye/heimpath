@@ -1,13 +1,17 @@
-"""Subscription management API endpoints.
+"""Plans and payments API endpoints.
 
-Provides Stripe-based subscription management including:
-- Creating checkout sessions for subscription upgrades
-- Managing subscriptions via customer portal
-- Processing Stripe webhooks
+HeimPath sells one-time passes (task #312); recurring subscriptions are no
+longer sold. Provides:
+- The public pass catalog and one-time pass checkout
+- Customer portal and cancellation for grandfathered subscribers
+- Stripe webhook processing for passes, refunds and legacy subscriptions
 """
 
 import logging
 import uuid as _uuid
+from datetime import datetime, timezone
+from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, HttpUrl
@@ -15,11 +19,17 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.api.deps import CurrentUser, get_db
+from app.core.config import settings
+from app.core.passes import THE_PASS, PassCode, get_pass, get_pass_for_price
 from app.models import ProcessedWebhookEvent, SubscriptionTier, User
+from app.services import pass_service
 from app.services.payment_service import (
     CheckoutSessionError,
     CustomerNotFoundError,
+    PaymentError,
+    PaymentService,
     SubscriptionError,
+    WebhookEvent,
     WebhookEventType,
     WebhookVerificationError,
     get_payment_service,
@@ -61,11 +71,47 @@ class PortalResponse(BaseModel):
 
 
 class SubscriptionResponse(BaseModel):
-    """Current subscription status."""
+    """Current plan status: effective tier plus pass and legacy subscription."""
 
     tier: SubscriptionTier
     stripe_customer_id: str | None = None
     status: str | None = None
+    pass_code: PassCode | None = None
+    pass_name: str | None = None
+    # When access ends; None with a pass_code means lifetime access.
+    pass_expires_at: datetime | None = None
+    pass_lifetime: bool = False
+    has_legacy_subscription: bool = False
+
+
+class PassResponse(BaseModel):
+    """One purchasable pass, as shown on the pricing page."""
+
+    code: PassCode
+    name: str
+    tagline: str
+    price_eur_cents: int
+    currency: str = "eur"
+    # Months of access per purchase; None means lifetime access.
+    duration_months: int | None
+    lifetime: bool
+    tier: SubscriptionTier
+    features: list[str]
+    available: bool
+
+
+class PassCatalogResponse(BaseModel):
+    """The passes on sale (currently the single HeimPath Pass)."""
+
+    data: list[PassResponse]
+
+
+class CreatePassCheckoutRequest(BaseModel):
+    """Request to buy the one-time pass."""
+
+    pass_code: PassCode = PassCode.BUYER
+    success_url: HttpUrl
+    cancel_url: HttpUrl
 
 
 class WebhookResponse(BaseModel):
@@ -77,34 +123,84 @@ class WebhookResponse(BaseModel):
 # Endpoints
 
 
+def _has_legacy_subscription(user: User) -> bool:
+    """A grandfathered recurring subscription is still running."""
+    return bool(user.stripe_subscription_id) and (
+        user.subscription_tier != SubscriptionTier.FREE
+    )
+
+
+def _same_origin_as_frontend(url: HttpUrl) -> bool:
+    """True if ``url`` points at our own frontend (no open redirect via Stripe)."""
+    allowed = {
+        (urlsplit(origin).scheme, urlsplit(origin).netloc)
+        for origin in settings.all_cors_origins
+    }
+    parts = urlsplit(str(url))
+    return (parts.scheme, parts.netloc) in allowed
+
+
+@router.get("/passes", response_model=PassCatalogResponse)
+def list_passes() -> PassCatalogResponse:
+    """
+    List the one-time pass for the pricing page. Public; no login needed.
+
+    ``available`` is false when the pass has no Stripe price configured, so
+    the page can show it without offering a broken checkout.
+    """
+    stripe_ready = get_payment_service() is not None
+    passes = [THE_PASS]
+    return PassCatalogResponse(
+        data=[
+            PassResponse(
+                code=p.code,
+                name=p.name,
+                tagline=p.tagline,
+                price_eur_cents=p.price_eur_cents,
+                duration_months=p.duration_months,
+                lifetime=p.is_lifetime,
+                tier=p.tier,
+                features=p.live_features,
+                available=stripe_ready and bool(p.stripe_price_id),
+            )
+            for p in passes
+        ]
+    )
+
+
 @router.get("/current", response_model=SubscriptionResponse)
 def get_current_subscription(
     current_user: CurrentUser,
 ) -> SubscriptionResponse:
     """
-    Get the current user's subscription status.
-
-    Returns the subscription tier and status.
+    Get the current user's plan: effective tier, pass and legacy subscription.
     """
+    tier = pass_service.effective_tier(current_user)
+    active = pass_service.active_pass(current_user)
+    has_legacy = _has_legacy_subscription(current_user)
     return SubscriptionResponse(
-        tier=current_user.subscription_tier,
+        tier=tier,
         stripe_customer_id=current_user.stripe_customer_id,
-        status="active"
-        if current_user.subscription_tier != SubscriptionTier.FREE
-        else None,
+        status="active" if tier != SubscriptionTier.FREE else None,
+        pass_code=active.code if active else None,
+        pass_name=active.name if active else None,
+        pass_expires_at=current_user.pass_expires_at,
+        pass_lifetime=active is not None and current_user.pass_expires_at is None,
+        has_legacy_subscription=has_legacy,
     )
 
 
-@router.post("/checkout", response_model=CheckoutResponse)
-async def create_checkout_session(
-    request: CreateCheckoutRequest,
+@router.post("/passes/checkout", response_model=CheckoutResponse)
+async def create_pass_checkout_session(
+    request: CreatePassCheckoutRequest,
     current_user: CurrentUser,
 ) -> CheckoutResponse:
     """
-    Create a Stripe checkout session for subscription upgrade.
+    Start a Stripe checkout for a one-time pass.
 
-    The user will be redirected to Stripe's hosted checkout page.
-    After payment, they will be redirected to the success_url or cancel_url.
+    Buying while a pass is active extends access from the current end date.
+    Holders of lifetime access cannot buy again (409). The pass is granted by
+    the webhook, not by this call.
     """
     payment_service = get_payment_service()
     if payment_service is None:
@@ -113,33 +209,172 @@ async def create_checkout_session(
             detail="Payment service is not configured",
         )
 
-    if request.tier == SubscriptionTier.FREE:
+    definition = get_pass(request.pass_code)
+    if definition is None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot checkout for free tier",
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="This pass is not on sale",
+        )
+    price_id = definition.stripe_price_id
+    if not price_id:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="This pass is not available for purchase yet",
         )
 
-    if current_user.subscription_tier == request.tier:
+    if _has_legacy_subscription(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "You still have a monthly subscription. Cancel it in "
+                "Manage subscription first, then buy a pass when it has ended."
+            ),
+        )
+
+    if pass_service.has_lifetime_pass(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You already have lifetime access.",
+        )
+
+    if not (
+        _same_origin_as_frontend(request.success_url)
+        and _same_origin_as_frontend(request.cancel_url)
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Already subscribed to {request.tier.value} tier",
+            detail="Redirect URLs must point to the HeimPath app",
         )
 
     try:
-        result = await payment_service.create_checkout_session(
+        result = await payment_service.create_pass_checkout_session(
             user_id=current_user.id,
             email=current_user.email,
-            tier=request.tier,
+            price_id=price_id,
+            pass_code=definition.code.value,
             success_url=str(request.success_url),
             cancel_url=str(request.cancel_url),
             stripe_customer_id=current_user.stripe_customer_id,
         )
-        return CheckoutResponse(session_id=result.session_id, url=result.url)
-    except CheckoutSessionError as e:
+    except CheckoutSessionError:
+        logger.exception("pass checkout failed for user %s", current_user.id)
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e),
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not start checkout. Please try again.",
         )
+    return CheckoutResponse(session_id=result.session_id, url=result.url)
+
+
+@router.post("/checkout", response_model=CheckoutResponse, deprecated=True)
+async def create_checkout_session(
+    _request: CreateCheckoutRequest,
+    _current_user: CurrentUser,
+) -> CheckoutResponse:
+    """
+    Retired: recurring subscriptions are no longer sold (task #312).
+
+    Existing subscribers keep their plan and can manage it via ``/portal``.
+    New buyers use ``POST /subscriptions/passes/checkout``.
+    """
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail=(
+            "Subscriptions are no longer sold. "
+            "Buy a one-time pass via /subscriptions/passes/checkout."
+        ),
+    )
+
+
+def _grant_pass_from_checkout(
+    session: Session,
+    payment_service: PaymentService,
+    checkout_id: str,
+    webhook_event: WebhookEvent,
+) -> None:
+    """Grant the pass paid for in a completed one-time checkout session.
+
+    Raises PaymentError when Stripe cannot confirm the price: the caller must
+    then answer 5xx without recording the event, so Stripe retries. Only a
+    confirmed non-pass price (or bad metadata) is acknowledged and dropped.
+    """
+    if webhook_event.payment_status != "paid":
+        # Delayed methods (e.g. SEPA) finish via async_payment_succeeded.
+        logger.info(
+            "pass checkout %s not paid yet (%s)",
+            checkout_id,
+            webhook_event.payment_status,
+        )
+        return
+
+    user_id = webhook_event.metadata.get("user_id")
+    try:
+        user_uuid = _uuid.UUID(str(user_id))
+    except ValueError:
+        logger.error("pass checkout %s: invalid user_id in metadata", checkout_id)
+        return
+
+    # Trust only the verified line-item price, never metadata.
+    price_id = payment_service.get_checkout_price_id(checkout_id)
+    definition = get_pass_for_price(price_id)
+    if definition is None:
+        logger.error(
+            "pass checkout %s: price %s is not a pass price", checkout_id, price_id
+        )
+        return
+
+    user = pass_service.grant_pass(
+        session,
+        user_id=user_uuid,
+        definition=definition,
+        checkout_session_id=checkout_id,
+        payment_intent_id=webhook_event.payment_intent_id,
+        amount_cents=webhook_event.amount_total or definition.price_eur_cents,
+        currency=webhook_event.currency or "eur",
+        purchased_at=datetime.now(timezone.utc),
+    )
+    if user is not None and webhook_event.customer_id and not user.stripe_customer_id:
+        user.stripe_customer_id = webhook_event.customer_id
+        session.add(user)
+
+
+def _handle_pass_event(
+    session: Session,
+    payment_service: PaymentService,
+    event: Any,
+    webhook_event: WebhookEvent,
+) -> bool:
+    """Apply a pass-related event. Returns False if the event is not one."""
+    event_type = webhook_event.event_type
+    intent = webhook_event.payment_intent_id
+    if (
+        event_type
+        in (
+            WebhookEventType.CHECKOUT_COMPLETED.value,
+            WebhookEventType.CHECKOUT_ASYNC_PAYMENT_SUCCEEDED.value,
+        )
+        and webhook_event.mode == "payment"
+    ):
+        _grant_pass_from_checkout(
+            session, payment_service, event["data"]["object"]["id"], webhook_event
+        )
+    elif event_type == WebhookEventType.CHARGE_REFUNDED.value:
+        # Only a full refund ends the pass; partial refunds are goodwill.
+        if webhook_event.fully_refunded and intent:
+            if pass_service.refund_pass(session, payment_intent_id=intent) is None:
+                logger.info("charge.refunded for %s matches no pass", intent)
+    elif event_type == WebhookEventType.CHARGE_DISPUTE_CREATED.value:
+        if intent:
+            pass_service.suspend_pass_for_dispute(session, payment_intent_id=intent)
+    elif event_type == WebhookEventType.CHARGE_DISPUTE_CLOSED.value:
+        if intent:
+            pass_service.close_pass_dispute(
+                session,
+                payment_intent_id=intent,
+                won=webhook_event.dispute_status == "won",
+            )
+    else:
+        return False
+    return True
 
 
 @router.post("/portal", response_model=PortalResponse)
@@ -193,7 +428,11 @@ async def handle_webhook(
     and updates user subscription tiers accordingly.
 
     Events handled:
-    - checkout.session.completed: Activate subscription after payment
+    - checkout.session.completed (mode=payment) and
+      checkout.session.async_payment_succeeded: grant a one-time pass
+    - charge.refunded: revoke a fully refunded pass
+    - charge.dispute.created / .closed: suspend, then restore or revoke
+    - checkout.session.completed (mode=subscription): legacy subscription
     - customer.subscription.updated: Update tier on subscription changes
     - customer.subscription.deleted: Downgrade to free on cancellation
     """
@@ -234,8 +473,21 @@ async def handle_webhook(
     # Handle different event types.
     # Note: session.commit() is intentionally deferred to the single atomic
     # commit below, which records both the state change and the event ID together.
-    if webhook_event.event_type == WebhookEventType.CHECKOUT_COMPLETED.value:
-        # Subscription purchased — derive tier from price_id, not metadata,
+    try:
+        handled = _handle_pass_event(session, payment_service, event, webhook_event)
+    except PaymentError:
+        # Do not record the event: a 5xx makes Stripe retry later.
+        session.rollback()
+        logger.exception("stripe lookup failed for event %s", stripe_event_id)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Payment provider unavailable; please retry",
+        )
+
+    if handled:
+        pass
+    elif webhook_event.event_type == WebhookEventType.CHECKOUT_COMPLETED.value:
+        # Legacy subscription purchased — derive tier from price_id, not metadata,
         # to prevent tier elevation via attacker-controlled metadata values.
         user_id = webhook_event.metadata.get("user_id")
         session_id = event["data"]["object"]["id"]
@@ -251,7 +503,15 @@ async def handle_webhook(
                 )
                 return WebhookResponse(received=True)
 
-            price_id = payment_service.get_checkout_price_id(session_id)
+            try:
+                price_id = payment_service.get_checkout_price_id(session_id)
+            except PaymentError:
+                session.rollback()
+                logger.exception("stripe lookup failed for event %s", stripe_event_id)
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Payment provider unavailable; please retry",
+                )
             if price_id is None:
                 logger.warning(
                     "checkout.session.completed: no line items for session %s",
@@ -373,7 +633,8 @@ async def cancel_subscription(
         )
 
     return SubscriptionResponse(
-        tier=current_user.subscription_tier,
+        tier=pass_service.effective_tier(current_user),
         stripe_customer_id=current_user.stripe_customer_id,
         status="cancellation_scheduled",
+        has_legacy_subscription=True,
     )

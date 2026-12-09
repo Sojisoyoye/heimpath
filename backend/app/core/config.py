@@ -149,6 +149,18 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET: str | None = None
     STRIPE_PREMIUM_PRICE_ID: str | None = None
     STRIPE_ENTERPRISE_PRICE_ID: str | None = None
+    # The HeimPath Pass (task #312): one one-time EUR price in Stripe.
+    # Legacy subscription price IDs above only serve grandfathered subscribers.
+    STRIPE_PASS_PRICE_ID: str | None = None
+    # Display price in EUR; must match the Stripe price (tax-inclusive).
+    PASS_PRICE_EUR: int = 89
+    # Months of access per purchase. 0 (or empty) = lifetime access.
+    PASS_DURATION_MONTHS: int | None = 12
+    # Days before a pass expires that the renewal reminder is sent.
+    PASS_EXPIRY_REMINDER_DAYS: int = 14
+    # Stripe Tax computes VAT at checkout. Requires Stripe Tax to be set up and
+    # the pass price to use tax_behavior="inclusive" (EUR price incl. VAT).
+    STRIPE_AUTOMATIC_TAX: bool = True
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -192,8 +204,9 @@ class Settings(BaseSettings):
     FEATURE_CONTRACT_EXPLAINER_ENABLED: bool = False
     FEATURE_PROFESSIONALS_ENABLED: bool = False
 
-    # Free plan: saved property evaluations (Buyer Pass/paid = unlimited)
-    FREE_SAVED_EVALUATION_LIMIT: int = 3
+    # Free plan: saved property evaluations (any pass or paid plan = unlimited).
+    # 0 = free accounts can run the calculator but saving needs a pass (#312).
+    FREE_SAVED_EVALUATION_LIMIT: int = 0
 
     # Document upload settings
     UPLOAD_DIR: str = "./uploads/documents"

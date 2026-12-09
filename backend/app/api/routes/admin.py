@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import sentry_sdk
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import func
 from sqlmodel import Session, select
 
@@ -17,6 +18,7 @@ from app.models.user import User
 from app.schemas.admin import GrowthMetricsResponse, TranslatorUsageResponse
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
+from app.services.pass_service import process_pass_expiries
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.quota_service import get_usage_stats
 from app.services.scheduler_service import get_last_run, record_job_run
@@ -31,7 +33,13 @@ _JOB_INTERVALS: dict[str, int] = {
     "recurring_generation": 7 * 24 * 3600,  # weekly
     "stuck_document_cleanup": 5 * 60,  # every 5 minutes
     "document_retention_purge": 24 * 3600,  # daily
+    "pass_expiries": 3600,  # hourly (#312)
 }
+
+
+def _run_pass_expiries() -> dict[str, int]:
+    with Session(engine) as session:
+        return process_pass_expiries(session)
 
 
 @router.get(
@@ -106,6 +114,12 @@ async def trigger_job(job_name: str) -> dict[str, str]:
                 count,
                 purge.contract_analyses_deleted,
             )
+        elif job_name == "pass_expiries":
+            # Sync DB work: run it in the threadpool, not on the event loop.
+            outcome = await run_in_threadpool(_run_pass_expiries)
+            count = outcome["expired"]
+            extra["reminded"] = str(outcome["reminded"])
+            logger.info("Manual trigger of pass_expiries: %s", outcome)
         else:  # stuck_document_cleanup
             async with AsyncSessionLocal() as session:
                 count = await mark_stuck_documents_failed(session)

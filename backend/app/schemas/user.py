@@ -129,5 +129,7 @@ class UserDataExport(BaseModel):
     onboarding_persona: str | None = None
     avatar_url: str | None = None
     subscription_tier: str
+    pass_code: str | None = None
+    pass_expires_at: datetime | None = None
     created_at: datetime
     updated_at: datetime | None = None

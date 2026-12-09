@@ -290,6 +290,10 @@ Key backend environment variables:
 | `POSTGRES_DB` | Database name |
 | `STRIPE_SECRET_KEY` | Stripe API key |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook verification |
+| `STRIPE_PASS_PRICE_ID` | One-time EUR price (tax-inclusive) for the HeimPath Pass |
+| `PASS_PRICE_EUR` | Display price of the pass in EUR (default 89) |
+| `PASS_DURATION_MONTHS` | Months of access per purchase (default 12; 0 or empty = lifetime) |
+| `STRIPE_AUTOMATIC_TAX` | Let Stripe Tax compute VAT at checkout (default true) |
 | `SMTP_HOST` | Email server host |
 | `SMTP_USER` | Email server user |
 | `SMTP_PASSWORD` | Email server password |

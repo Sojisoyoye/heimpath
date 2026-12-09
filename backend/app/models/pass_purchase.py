@@ -1,0 +1,39 @@
+"""One-time pass purchase ledger (task #312)."""
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy.dialects.postgresql import UUID
+
+from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+
+class PassPurchase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """One paid (or refunded) one-time pass.
+
+    The ledger is the source of truth for a user's pass. ``user.pass_code`` and
+    ``user.pass_expires_at`` are recomputed from it whenever a purchase is
+    added, refunded or disputed.
+
+    Rows are kept when the account is deleted (``user_id`` becomes NULL): they
+    are payment records needed for bookkeeping and hold no personal data
+    beyond pseudonymous Stripe IDs.
+    """
+
+    __tablename__ = "pass_purchase"
+
+    user_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("user.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    pass_code = Column(String(20), nullable=False)
+    # NULL = lifetime access (PASS_DURATION_MONTHS=0 at purchase time).
+    duration_months = Column(Integer, nullable=True)
+    amount_cents = Column(Integer, nullable=False)
+    currency = Column(String(3), nullable=False, default="eur")
+    stripe_checkout_session_id = Column(String(255), nullable=False, unique=True)
+    stripe_payment_intent_id = Column(String(255), nullable=True, index=True)
+    purchased_at = Column(DateTime(timezone=True), nullable=False)
+    refunded_at = Column(DateTime(timezone=True), nullable=True)
+    # Set while a chargeback is open; the window is suspended until it closes.
+    disputed_at = Column(DateTime(timezone=True), nullable=True)

@@ -198,6 +198,10 @@ Key environment variables to configure:
 | `FIRST_SUPERUSER_PASSWORD` | Admin password |
 | `STRIPE_SECRET_KEY` | Stripe API key (optional) |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook secret (optional) |
+| `STRIPE_PASS_PRICE_ID` | One-time EUR price (tax-inclusive) for the HeimPath Pass |
+| `PASS_PRICE_EUR` | Display price of the pass in EUR (default 89) |
+| `PASS_DURATION_MONTHS` | Months of access per purchase (default 12; 0 or empty = lifetime) |
+| `STRIPE_AUTOMATIC_TAX` | Let Stripe Tax compute VAT at checkout (default true) |
 | `SENTRY_DSN` | Sentry DSN for error tracking (optional) |
 | `AZURE_TRANSLATOR_KEY` | Azure Translator API key (optional) |
 | `AZURE_TRANSLATOR_REGION` | Azure Translator region (optional) |

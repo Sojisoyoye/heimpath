@@ -27,7 +27,10 @@ PREVIOUS = "u1a2b3c4d5e6"
 
 
 @pytest.fixture
-def alembic_cfg() -> Generator[Config, None, None]:
+def alembic_cfg(monkeypatch: pytest.MonkeyPatch) -> Generator[Config, None, None]:
+    # Later migrations (the pass ledger, #312) refuse to drop payment records
+    # unless told to; this test database holds only test data.
+    monkeypatch.setenv("ALLOW_PASS_LEDGER_DROP", "1")
     cfg = Config("alembic.ini")
     yield cfg
     # Leave the test database at head for the rest of the suite

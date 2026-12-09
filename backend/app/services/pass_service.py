@@ -1,0 +1,340 @@
+"""HeimPath Pass lifecycle (task #312): grant, extend, refund, dispute, expire.
+
+The ``pass_purchase`` ledger is the source of truth. After every change the
+user's denormalised pass columns are recomputed from it under a row lock, so
+entitlement checks stay a cheap attribute read and concurrent webhooks cannot
+interleave.
+
+Columns kept on ``user``:
+- ``pass_code``: "buyer" while the pass is valid, else None.
+- ``pass_expires_at``: when access ends; NULL with a pass_code = lifetime.
+
+Extending: purchases run back to back, so buying again while the pass is
+valid extends access from the current end date. A lifetime purchase never
+ends. Purchases are stored with their own duration, so changing
+``PASS_DURATION_MONTHS`` later never alters what someone already bought.
+"""
+
+import logging
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from dateutil.relativedelta import relativedelta
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.passes import PassDefinition, get_pass
+from app.models import PassPurchase, SubscriptionTier, User
+from app.models.notification import NotificationType
+
+logger = logging.getLogger(__name__)
+
+_BERLIN = ZoneInfo("Europe/Berlin")
+
+_TIER_RANK = {
+    SubscriptionTier.FREE.value: 0,
+    SubscriptionTier.PREMIUM.value: 1,
+    SubscriptionTier.ENTERPRISE.value: 2,
+}
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _aware(value: datetime | None) -> datetime | None:
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+# ---------------------------------------------------------------------------
+# Entitlement helpers (pure; no DB access)
+# ---------------------------------------------------------------------------
+
+
+def active_pass(user: Any, now: datetime | None = None) -> PassDefinition | None:
+    """The pass if it is valid now (lifetime or not yet expired), else None."""
+    definition = get_pass(getattr(user, "pass_code", None))
+    if definition is None:
+        return None
+    expires_at = _aware(getattr(user, "pass_expires_at", None))
+    if expires_at is None:
+        return definition  # lifetime access
+    return definition if expires_at > (now or _utcnow()) else None
+
+
+def has_lifetime_pass(user: Any) -> bool:
+    return (
+        active_pass(user) is not None and getattr(user, "pass_expires_at", None) is None
+    )
+
+
+def legacy_tier(user: Any) -> SubscriptionTier:
+    """The grandfathered subscription tier stored on the user."""
+    raw = getattr(user, "subscription_tier", None)
+    try:
+        return SubscriptionTier(str(getattr(raw, "value", raw) or "free"))
+    except ValueError:
+        return SubscriptionTier.FREE
+
+
+def effective_tier(user: Any) -> SubscriptionTier:
+    """Highest of: superuser (top tier), legacy subscription, active pass."""
+    if getattr(user, "is_superuser", False):
+        return SubscriptionTier.ENTERPRISE
+    tier = legacy_tier(user)
+    definition = active_pass(user)
+    if (
+        definition is not None
+        and _TIER_RANK[definition.tier.value] > _TIER_RANK[tier.value]
+    ):
+        return definition.tier
+    return tier
+
+
+# ---------------------------------------------------------------------------
+# Ledger
+# ---------------------------------------------------------------------------
+
+
+def _stack_end(purchases: list[PassPurchase]) -> tuple[bool, datetime | None]:
+    """(has any counting purchase, end of access; None end = lifetime).
+
+    Refunded purchases and purchases under an open dispute do not count.
+    """
+    counting = sorted(
+        (p for p in purchases if p.refunded_at is None and p.disputed_at is None),
+        key=lambda p: _aware(p.purchased_at) or _utcnow(),  # type: ignore[arg-type]
+    )
+    cursor: datetime | None = None
+    for purchase in counting:
+        if purchase.duration_months is None:
+            return True, None  # a lifetime purchase never ends
+        purchased_at = _aware(purchase.purchased_at)  # type: ignore[arg-type]
+        assert purchased_at is not None
+        starts_at = max(purchased_at, cursor) if cursor else purchased_at
+        cursor = starts_at + relativedelta(months=int(purchase.duration_months))
+    return bool(counting), cursor
+
+
+def lock_user(session: Session, user_id: uuid.UUID) -> User | None:
+    """Load the user row with SELECT ... FOR UPDATE (fresh values)."""
+    return session.execute(
+        select(User)
+        .where(User.id == user_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).scalar_one_or_none()
+
+
+def recompute_user_pass(
+    session: Session, user: User, now: datetime | None = None
+) -> None:
+    """Rebuild the user's pass columns from the ledger.
+
+    Callers must hold the user's row lock (``lock_user``). Does not commit.
+    """
+    now = now or _utcnow()
+    purchases = list(
+        session.execute(
+            select(PassPurchase).where(PassPurchase.user_id == user.id)
+        ).scalars()
+    )
+    has_any, ends_at = _stack_end(purchases)
+    valid = has_any and (ends_at is None or ends_at > now)
+
+    if _aware(user.pass_expires_at) != ends_at:
+        # A new end date deserves a fresh reminder.
+        user.pass_reminder_sent_at = None
+    user.pass_code = "buyer" if valid else None
+    # Keep a past end date for the UI ("ended on ..."); clear when no purchase.
+    user.pass_expires_at = ends_at if has_any else None
+    session.add(user)
+
+
+def grant_pass(
+    session: Session,
+    *,
+    user_id: uuid.UUID,
+    definition: PassDefinition,
+    checkout_session_id: str,
+    payment_intent_id: str | None,
+    amount_cents: int,
+    currency: str,
+    purchased_at: datetime | None = None,
+) -> User | None:
+    """Record a paid pass and extend the user's access.
+
+    Idempotent on the Stripe checkout session ID. Returns the user, or None
+    if the user does not exist or the session was already recorded.
+    Does not commit.
+    """
+    user = lock_user(session, user_id)
+    if user is None:
+        return None
+    existing = session.execute(
+        select(PassPurchase).where(
+            PassPurchase.stripe_checkout_session_id == checkout_session_id
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        logger.info("pass already granted for checkout %s", checkout_session_id)
+        return None
+
+    session.add(
+        PassPurchase(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            pass_code=definition.code.value,
+            duration_months=definition.duration_months,
+            amount_cents=amount_cents,
+            currency=(currency or "eur").lower(),
+            stripe_checkout_session_id=checkout_session_id,
+            stripe_payment_intent_id=payment_intent_id,
+            purchased_at=purchased_at or _utcnow(),
+        )
+    )
+    session.flush()
+    recompute_user_pass(session, user)
+    return user
+
+
+def _apply(
+    session: Session, payment_intent_id: str, change: str
+) -> PassPurchase | None:
+    """Lock the owner, change the purchase, recompute. Does not commit."""
+    purchase = session.execute(
+        select(PassPurchase).where(
+            PassPurchase.stripe_payment_intent_id == payment_intent_id
+        )
+    ).scalar_one_or_none()
+    if purchase is None:
+        return None
+    user = lock_user(session, purchase.user_id) if purchase.user_id else None
+    session.refresh(purchase)  # re-read under the user lock
+    now = _utcnow()
+    if change == "refund":
+        purchase.refunded_at = purchase.refunded_at or now
+    elif change == "dispute_open":
+        purchase.disputed_at = purchase.disputed_at or now
+    elif change == "dispute_won":
+        purchase.disputed_at = None
+    elif change == "dispute_lost":
+        # A lost chargeback returns the money: treat it as a refund.
+        purchase.disputed_at = None
+        purchase.refunded_at = purchase.refunded_at or now
+    session.add(purchase)
+    session.flush()
+    if user is not None:
+        recompute_user_pass(session, user, now)
+    return purchase
+
+
+def refund_pass(session: Session, *, payment_intent_id: str) -> PassPurchase | None:
+    """End the pass paid by ``payment_intent_id`` (full refund)."""
+    return _apply(session, payment_intent_id, "refund")
+
+
+def suspend_pass_for_dispute(
+    session: Session, *, payment_intent_id: str
+) -> PassPurchase | None:
+    """Suspend the disputed pass while the chargeback is open."""
+    return _apply(session, payment_intent_id, "dispute_open")
+
+
+def close_pass_dispute(
+    session: Session, *, payment_intent_id: str, won: bool
+) -> PassPurchase | None:
+    """Restore the pass if the dispute was won; revoke it if lost."""
+    return _apply(session, payment_intent_id, "dispute_won" if won else "dispute_lost")
+
+
+# ---------------------------------------------------------------------------
+# Scheduled job: expire and remind (lifetime passes are skipped)
+# ---------------------------------------------------------------------------
+
+
+def _claim_reminder(session: Session, user_id: uuid.UUID, now: datetime) -> bool:
+    """Atomically mark the reminder sent; False if another run already did."""
+    claimed = session.execute(
+        update(User)
+        .where(User.id == user_id, User.pass_reminder_sent_at.is_(None))  # type: ignore[union-attr]
+        .values(pass_reminder_sent_at=now)
+        .returning(User.id)
+    ).first()
+    session.commit()
+    return claimed is not None
+
+
+def process_pass_expiries(session: Session) -> dict[str, int]:
+    """Clear expired passes and send one reminder per end date.
+
+    Users with lifetime access (``pass_expires_at`` NULL) never match. Safe to
+    run concurrently and repeatedly: expiry takes the row lock (skipping rows
+    another run holds) and reminders are claimed with a conditional
+    UPDATE ... RETURNING. Commits.
+    """
+    from app.services import notification_service  # avoid import cycle
+
+    now = _utcnow()
+    expired_ids = list(
+        session.execute(
+            select(User.id).where(
+                User.pass_code.is_not(None),  # type: ignore[union-attr]
+                User.pass_expires_at.is_not(None),  # type: ignore[union-attr]
+                User.pass_expires_at <= now,  # type: ignore[operator]
+            )
+        ).scalars()
+    )
+    expired = 0
+    for user_id in expired_ids:
+        user = session.execute(
+            select(User)
+            .where(User.id == user_id)
+            .with_for_update(skip_locked=True)
+            .execution_options(populate_existing=True)
+        ).scalar_one_or_none()
+        if user is None:
+            continue
+        recompute_user_pass(session, user, now)
+        session.commit()
+        expired += 1
+
+    horizon = now + timedelta(days=settings.PASS_EXPIRY_REMINDER_DAYS)
+    due = list(
+        session.execute(
+            select(User.id, User.pass_expires_at).where(
+                User.pass_code.is_not(None),  # type: ignore[union-attr]
+                User.pass_expires_at > now,  # type: ignore[operator]
+                User.pass_expires_at <= horizon,  # type: ignore[operator]
+                User.pass_reminder_sent_at.is_(None),  # type: ignore[union-attr]
+            )
+        ).all()
+    )
+    reminded = 0
+    for user_id, expires_at in due:
+        expires_at = _aware(expires_at)
+        if expires_at is None or not _claim_reminder(session, user_id, now):
+            continue
+        ends_local = expires_at.astimezone(_BERLIN)
+        try:
+            notification_service.create_notification(
+                session,
+                user_id=user_id,
+                type=NotificationType.SUBSCRIPTION_EXPIRING,
+                title=f"Your HeimPath Pass ends on {ends_local:%d %B %Y}",
+                message=(
+                    "Your access ends soon. Your saved data stays in your account. "
+                    "Buy the pass again any time; the new period starts when your "
+                    "current one ends, so you lose no days."
+                ),
+                action_url="/settings?tab=plan",
+            )
+            reminded += 1
+        except Exception:
+            logger.exception("pass expiry reminder failed for user %s", user_id)
+    return {"expired": expired, "reminded": reminded}
