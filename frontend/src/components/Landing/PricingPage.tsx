@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { Check } from "lucide-react"
 
+import { JOURNEY_SUMMARY, LAWS_LABEL } from "@/common/constants/marketing"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,7 +36,7 @@ const TIERS = [
       "Rent vs. Buy Wealth Calculator",
       "Hidden Costs Calculator",
       "German property glossary (English)",
-      "19 laws explained in plain English",
+      `${LAWS_LABEL} explained in plain English`,
       "State-by-state tax comparison",
       "Free tools at tools.heimpath.com",
     ],
@@ -56,7 +57,7 @@ const TIERS = [
     badge: "Most Popular",
     features: [
       "Everything in Explorer",
-      "Guided buying journey (5 phases, 13 steps)",
+      `Guided buying journey (${JOURNEY_SUMMARY})`,
       "Document translation (Kaufvertrag + 4 types)",
       "Mortgage eligibility calculator",
       "Viewing checklist & property notes",

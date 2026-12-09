@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { Check, Handshake, User, X } from "lucide-react"
 import { Fragment } from "react"
+import { JOURNEY_SUMMARY, LAW_COUNT } from "@/common/constants/marketing"
 import { Logo } from "@/components/Common/Logo"
 import { Button } from "@/components/ui/button"
 import { AnimateIn } from "./AnimateIn"
@@ -32,7 +33,7 @@ const ROWS = [
     feature: "Legal explanations",
     diy: false,
     broker: false,
-    heimpath: "19 laws in plain English",
+    heimpath: `${LAW_COUNT} laws in plain English`,
   },
   {
     feature: "Contract translation",
@@ -44,7 +45,7 @@ const ROWS = [
     feature: "Guided buying journey",
     diy: false,
     broker: false,
-    heimpath: "5 phases, 13 steps",
+    heimpath: JOURNEY_SUMMARY,
   },
   {
     feature: "AfA depreciation calculator",

@@ -7,6 +7,7 @@ import { HeroSection } from "./HeroSection"
 import { HowItWorksSection } from "./HowItWorksSection"
 import { LandingFooter } from "./LandingFooter"
 import { LandingHeader } from "./LandingHeader"
+import { SampleClauseSection } from "./SampleClauseSection"
 import { TestimonialsSection } from "./TestimonialsSection"
 
 // Lazy-loaded so the calculator's auth-aware hooks (isLoggedIn) are excluded
@@ -36,6 +37,7 @@ function LandingPage() {
         <HowItWorksSection />
         <FreeLibrarySection />
         <ComparisonTable />
+        <SampleClauseSection />
         <TestimonialsSection />
         <CtaSection />
       </main>
