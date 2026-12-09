@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.legal import LEGAL_DISCLAIMER_TEXT
+
 _SHARED_UPGRADE_CTA = "Sign up to see the full analysis — all clauses, notary checklist, and risk assessment."
 
 # Must match contract_service.FREE_TIER_CLAUSE_LIMIT — kept here to avoid a
@@ -54,6 +56,7 @@ class ContractAnalysisResponse(BaseModel):
     clause_count: int
     is_truncated: bool
     created_at: datetime
+    disclaimer: str = LEGAL_DISCLAIMER_TEXT
 
 
 class ContractSharedPreviewResponse(BaseModel):
@@ -76,6 +79,7 @@ class ContractSharedPreviewResponse(BaseModel):
     requires_subscription: bool
     upgrade_cta: str
     created_at: datetime
+    disclaimer: str = LEGAL_DISCLAIMER_TEXT
 
     @classmethod
     def from_full_response(

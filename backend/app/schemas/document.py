@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.legal import LEGAL_DISCLAIMER_TEXT
+
 
 class DocumentTypeEnum(str, Enum):
     """Document type choices."""
@@ -178,6 +180,7 @@ class DocumentTranslationResponse(BaseModel):
     requires_manual_review: bool = False
     translation_confidence_score: float | None = None
     partial_translation_coverage: float | None = None
+    disclaimer: str = LEGAL_DISCLAIMER_TEXT
 
 
 class DocumentDetailResponse(BaseModel):
