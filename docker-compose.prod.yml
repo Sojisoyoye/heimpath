@@ -62,6 +62,11 @@ services:
         condition: service_healthy
       prestart:
         condition: service_completed_successfully
+    volumes:
+      # Shared with celery-worker so the scheduled GDPR purge can delete the
+      # same files the API stores (UPLOAD_DIR=./uploads/documents resolves to
+      # /app/backend/uploads/documents; avatars live in /app/backend/uploads).
+      - app-uploads:/app/backend/uploads
     networks:
       - heimpath
       - modish_modish
@@ -99,6 +104,11 @@ services:
         condition: service_healthy
       prestart:
         condition: service_completed_successfully
+    volumes:
+      # Shared with celery-worker so the scheduled GDPR purge can delete the
+      # same files the API stores (UPLOAD_DIR=./uploads/documents resolves to
+      # /app/backend/uploads/documents; avatars live in /app/backend/uploads).
+      - app-uploads:/app/backend/uploads
     networks:
       - heimpath
 
@@ -136,6 +146,7 @@ services:
 
 volumes:
   app-redis-data:
+  app-uploads:
 
 networks:
   heimpath:

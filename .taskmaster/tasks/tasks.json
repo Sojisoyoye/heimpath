@@ -3,8 +3,8 @@
     "projectName": "HeimPath - German Real Estate Navigator",
     "version": "1.0.0",
     "createdAt": "2026-01-30T12:00:00.000Z",
-    "updatedAt": "2026-12-09T12:15:52.799489Z",
-    "totalTasks": 319,
+    "updatedAt": "2026-12-09T16:14:13.518470Z",
+    "totalTasks": 320,
     "sourceFile": "scripts/prd.txt"
   },
   "master": {
@@ -4027,7 +4027,7 @@
         "description": "Bring /imprint in line with current German law before any paid traffic (Abmahnung risk).",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: frontend/src/routes/imprint.tsx cites §5 TMG / §7(1) TMG (lines 3-7, 24, 51, 138), contains placeholders '[Company legal name to be added]', '[Street address]', '[Phone number to be added]' (lines ~62-64) and links to the EU ODR platform (lines ~121-126), shut down July 2025.\n- Replace TMG references with Digitale-Dienste-Gesetz (§5 DDG for the Impressum duty, §7 DDG for liability).\n- Remove the ODR paragraph/link entirely; keep the VSBG consumer-dispute statement (willing/not willing to participate).\n- Move entity details into a single typed constant (e.g. frontend/src/common/constants/legalEntity.ts): legal name, representative, street, postcode/city, phone, email, register court + HRB, USt-IdNr. (optional), responsible person per §18(2) MStV.\n- BLOCKER: real company data must come from the founder. Add a build-time/CI check that fails production builds if any value still contains '['.\n- Also update meta description, LegalSection.tsx and footer copy that mention TMG.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- grep -ri 'TMG\\|odr' frontend/src returns nothing.\n- Unit test: imprint renders every field from legalEntity constant; no '[' placeholder text.\n- Placeholder guard script fails when a placeholder is reintroduced.\n- Manual review of rendered /imprint by founder.",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [],
         "priority": "high",
         "subtasks": [
@@ -4036,7 +4036,7 @@
             "title": "Replace TMG with DDG citations + remove ODR link",
             "description": "Copy/legal-reference edits in imprint.tsx, meta tags, LegalSection.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 307
           },
@@ -4045,7 +4045,7 @@
             "title": "Extract legal entity constants + placeholder build guard",
             "description": "legalEntity.ts and a scripts/check or vitest test failing on '[...]' placeholders.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 307
           },
@@ -4068,7 +4068,7 @@
         "description": "Persistent, visible disclaimer that HeimPath gives general educational info only — not legal or tax advice, not a replacement for Notar, Rechtsanwalt or Steuerberater.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Create frontend/src/components/Common/LegalDisclaimer.tsx with variants: 'legal' (RDG — Kaufvertrag/Mietvertrag translation, clause analysis, laws, articles), 'tax' (StBerG — AfA, Grunderwerbsteuer, Grundsteuer, ROI/tax outputs), 'combined'. Compact + full layouts, accessible (role='note'), not dismissible on result views.\n- Mount on: document translation/clause analysis views (Documents/, contract explainer), shared translation pages (routes/shared), law + article detail pages (_public/laws, _public/articles), all calculator result sections incl. public /tools/* pages, Journey tax steps (OwnershipTaxFinance, RentalTaxStrategy).\n- Backend: include a short disclaimer string in AI analysis API responses and generated PDFs (e.g. GenerateHiddenCostsPdf.ts, any translation export) so it survives copy/export.\n- Store copy (EN + DE) in one constants file.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Vitest: component renders correct copy per variant.\n- Test each mounted view renders the disclaimer (snapshot or getByRole('note')).\n- Exported PDFs contain disclaimer text.\n- Playwright smoke on /tools/* and a public law page.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [],
         "priority": "high",
         "subtasks": [
@@ -4077,7 +4077,7 @@
             "title": "Build LegalDisclaimer component + copy constants",
             "description": "EN/DE copy, variants, accessibility.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 308
           },
@@ -4086,7 +4086,7 @@
             "title": "Mount on translation/contract analysis + shared views",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 308
           },
@@ -4095,7 +4095,7 @@
             "title": "Mount on laws, articles, journey tax steps",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 308
           },
@@ -4104,7 +4104,7 @@
             "title": "Mount on all calculator results + PDF exports",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 308
           },
@@ -4113,7 +4113,7 @@
             "title": "Add disclaimer field to AI analysis API responses",
             "description": "Backend schema change + tests.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 308
           }
@@ -4125,7 +4125,7 @@
         "description": "Kaufvertrag uploads carry sensitive PII. Guarantee no training use, delete automatically after a fixed window, and disclose it.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: translation now runs on Anthropic Claude (task 303; config ANTHROPIC_* in backend/app/core/config.py). Documents are stored on disk (Document.file_path) with DocumentTranslation JSONB results; deletion only happens on user action (document_service.delete_document). scheduler_service.py exists for periodic jobs.\n- Business action (non-code): confirm Anthropic commercial terms/DPA (AVV) is accepted for the account, request Zero Data Retention if available, record processor location. Document outcome in docs/compliance/ai-processing.md.\n- Add DOCUMENT_RETENTION_DAYS setting (proposed default 30) and a scheduled purge job that deletes the stored file and the Document + DocumentTranslation rows (or strips PII-bearing fields) once older than the window; log counts only, never content.\n- Show the retention window in the upload UI and on the document detail page ('auto-deletes on <date>').\n- Update frontend/src/routes/privacy.tsx: processors list (Anthropic, Stripe, hosting/Azure region, email provider, analytics), legal basis, retention window, international transfer mechanism (SCCs/DPF), deletion rights.\n- Ensure no document text is sent to logs/Sentry (scrub before_send).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pytest: purge job deletes files + rows older than window, keeps newer ones, idempotent, handles missing files.\n- Pytest: retention date exposed in document API schema.\n- Verify Sentry/logging scrubbers with a test payload.\n- Manual: privacy page lists all processors and the retention window.",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [],
         "priority": "high",
         "subtasks": [
@@ -4143,7 +4143,7 @@
             "title": "DOCUMENT_RETENTION_DAYS setting + scheduled purge job",
             "description": "TDD in backend; register with scheduler_service.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 309
           },
@@ -4152,7 +4152,7 @@
             "title": "Expose retention/expiry in API + upload UI",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 309
           },
@@ -4161,7 +4161,7 @@
             "title": "Log/Sentry PII scrubbing audit",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 309
           },
@@ -4170,7 +4170,7 @@
             "title": "Rewrite privacy policy processors + retention sections",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               1,
               2
@@ -4185,7 +4185,7 @@
         "description": "Eliminate content that could be challenged under UWG (misleading claims) and replace it with genuine trust signals.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: frontend/src/data/testimonials.ts has placeholder testimonials (Chidi O., Priya S., Ahmed K.) rendered by components/Landing/TestimonialsSection.tsx with an 'Illustrative' badge; HeroSection.tsx:69 says \"Join investors who've tracked €2.3M in European property deals\".\n- Remove all isReal=false testimonials; TestimonialsSection renders only when real testimonials exist.\n- Replace the slot with a Founder Story section and/or an interactive sample: one real (anonymised/sample) Kaufvertrag clause shown in German → plain English → risk explanation, using static data (no API call).\n- Remove the €2.3M line (no verifiable backing data). If a metric is wanted later, it must be computed from real DB aggregates.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- grep for 'Chidi', 'Illustrative', '2.3M' returns nothing.\n- Vitest: TestimonialsSection returns null with no real testimonials.\n- Landing page visual check on mobile + desktop.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [],
         "priority": "high",
         "subtasks": [
@@ -4194,7 +4194,7 @@
             "title": "Remove illustrative testimonials + gate section on real data",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 310
           },
@@ -4203,7 +4203,7 @@
             "title": "Remove €2.3M hero claim",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 310
           },
@@ -4224,7 +4224,7 @@
         "description": "Resolve '50+ laws' vs '19 laws' and '5 phases, 13 steps' vs 6-step list contradictions.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: '50+ laws' in AuthLayout.tsx:24, FreeLibrarySection.tsx:27/37/74; '19 laws' in PricingPage.tsx:38 and ComparisonTable.tsx:35; '5 phases, 13 steps' in PricingPage.tsx:59 and ComparisonTable.tsx:47, while the landing journey shows 6 steps (Research → Rental Setup).\n- Determine true numbers: count laws/glossary terms/articles in DB seed data and journey phases/steps in backend journey definitions.\n- Create frontend/src/common/constants/marketing.ts (LAW_COUNT, GLOSSARY_TERM_COUNT, JOURNEY_PHASES, JOURNEY_STEP_COUNT, phase labels) and replace every hardcoded occurrence.\n- Add a backend test that asserts the seeded law/term counts are >= the marketed numbers so copy can't drift above reality.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- grep for hardcoded '50+' / '19 laws' / '13 steps' in components returns nothing.\n- Backend test comparing seed counts to marketing constants (exported as JSON or duplicated with a sync test).\n- Visual review of landing, pricing, comparison table, auth layout.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [],
         "priority": "high",
         "subtasks": [
@@ -4233,7 +4233,7 @@
             "title": "Audit real counts from seed data + journey definitions",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 311
           },
@@ -4242,7 +4242,7 @@
             "title": "Create marketing.ts constants and refactor all usages",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               1
             ],
@@ -4253,7 +4253,7 @@
             "title": "Drift guard test",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],
@@ -4695,13 +4695,26 @@
             "parentTaskId": 320
           }
         ]
+      },
+      {
+        "id": "321",
+        "title": "[P1 GDPR] Retention window and user deletion for contract-explainer analyses",
+        "description": "Contract-explainer analyses quote personal data from the uploaded contract but are kept until account deletion; give them a retention window and let users delete them.",
+        "details": "Found in the #309 review (2026-12-09).\n\nCurrent state: backend/app/models/contract.py ContractAnalysis stores `summary`, `analyzed_clauses` and `filename`, which quote names, addresses and other contract PII. Rows are kept until the account is deleted, there is no endpoint to delete a single analysis, and an analysis can be exposed publicly via its `share_id` link (shared preview endpoint).\n\n- Add a retention window (reuse DOCUMENT_RETENTION_DAYS or a dedicated CONTRACT_ANALYSIS_RETENTION_DAYS) and purge expired analyses in the daily document_retention_purge job (same advisory lock, counts-only logging).\n- Add DELETE /api/v1/contracts/{id} (owner only, 204) and a delete action in the contract explainer UI.\n- Revoke share links on deletion/expiry; consider expiring share_id links earlier than the analysis.\n- Avoid storing the original filename (or strip it to a generic label).\n- Expose expires_at in the contract analysis response and show it in the UI.\n- Update the privacy policy 'Contract analyses' retention bullet.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "testStrategy": "- Pytest (DB-backed): analyses older than the window are deleted by the purge, newer ones kept, shared preview of a purged analysis returns 404.\n- Pytest: DELETE endpoint deletes own analysis (204), 404 for another user's analysis, unauthenticated 401.\n- Vitest/Playwright: delete action removes the analysis from the list; expiry date shown.\n- Privacy page reflects the new retention.",
+        "status": "pending",
+        "dependencies": [
+          "309"
+        ],
+        "priority": "high",
+        "subtasks": []
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-09T12:15:52.799489Z",
-      "taskCount": 319,
-      "completedCount": 299,
+      "lastModified": "2026-12-09T16:14:13.518470Z",
+      "taskCount": 320,
+      "completedCount": 302,
       "tags": [
         "master"
       ]

@@ -16,6 +16,7 @@ from app.api.main import api_router
 from app.core.config import settings
 from app.core.db import get_pool_stats
 from app.core.middleware import RequestTimeoutMiddleware
+from app.core.sentry import init_sentry
 
 logger = logging.getLogger(__name__)
 
@@ -134,13 +135,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-if settings.SENTRY_DSN and settings.ENVIRONMENT in ("staging", "production"):
-    sentry_sdk.init(
-        dsn=str(settings.SENTRY_DSN),
-        environment=settings.ENVIRONMENT,
-        enable_tracing=True,
-        traces_sample_rate=1.0 if settings.ENVIRONMENT == "staging" else 0.1,
-    )
+init_sentry()
 
 IS_LOCAL_ENV = settings.ENVIRONMENT == "local"
 app = FastAPI(

@@ -14,7 +14,11 @@ from app.core.db import engine as sync_engine
 from app.models.document import Document, DocumentStatus
 from app.models.notification import NotificationType
 from app.services import document_service, notification_service
-from app.services.document_service import _MAX_NOTIFICATION_RETRIES
+from app.services.document_service import (
+    _MAX_NOTIFICATION_RETRIES,
+    DOCUMENT_TRANSLATED_MESSAGE,
+    TRANSLATION_FAILED_MESSAGE,
+)
 from app.services.scheduler_service import record_job_run
 from app.worker import celery_app
 
@@ -95,9 +99,9 @@ async def _retry_failed_notifications_async() -> int:
                     else "Translation Failed"
                 )
                 message = (
-                    f'Your document "{document.original_filename}" has been translated.'
+                    DOCUMENT_TRANSLATED_MESSAGE
                     if document.status == DocumentStatus.COMPLETED.value
-                    else f'Translation of "{document.original_filename}" could not be completed.'
+                    else TRANSLATION_FAILED_MESSAGE
                 )
 
                 with SyncSession(sync_engine) as sync_session:

@@ -5,6 +5,7 @@ from pydantic import (
     AnyUrl,
     BeforeValidator,
     EmailStr,
+    Field,
     HttpUrl,
     PostgresDsn,
     computed_field,
@@ -187,6 +188,9 @@ class Settings(BaseSettings):
     MAX_FILE_SIZE_MB: int = 20
     MAX_PAGES_FREE: int = 10
     MAX_PAGES_PREMIUM: int = 20
+    # GDPR: uploaded documents (file + translation) are deleted this many days
+    # after upload. Keep in sync with frontend/src/common/constants/dataRetention.json.
+    DOCUMENT_RETENTION_DAYS: int = Field(default=30, ge=1)
 
     # Translation model — use haiku for speed and cost efficiency
     TRANSLATION_MODEL: str = "claude-haiku-4-5-20251001"

@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from app.core.data_retention import get_document_expiry
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
 
 
@@ -61,6 +62,12 @@ class DocumentSummary(BaseModel):
     share_id: str | None = None
     journey_step_id: uuid.UUID | None = None
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def expires_at(self) -> datetime:
+        """When the document is automatically deleted (GDPR retention)."""
+        return get_document_expiry(self.created_at)
 
 
 class DocumentListResponse(BaseModel):
@@ -207,6 +214,12 @@ class DocumentDetailResponse(BaseModel):
     # Shared preview fields — only set on unauthenticated shared responses
     requires_subscription: bool = False
     upgrade_cta: str | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def expires_at(self) -> datetime:
+        """When the document is automatically deleted (GDPR retention)."""
+        return get_document_expiry(self.created_at)
 
 
 class DocumentShareResponse(BaseModel):

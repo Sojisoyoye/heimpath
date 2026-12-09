@@ -1508,6 +1508,7 @@ export class DocumentsService {
             errors: {
                 404: 'Document not found',
                 409: 'Document is not in failed state',
+                410: 'Document is past its retention period',
                 422: 'Validation Error',
                 429: 'Maximum retry limit reached'
             }

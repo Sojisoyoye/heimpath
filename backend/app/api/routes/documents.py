@@ -7,6 +7,7 @@ and risk warnings.
 
 import logging
 import uuid
+from datetime import datetime, timezone
 
 from fastapi import (
     APIRouter,
@@ -19,6 +20,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import AsyncSessionDep, CurrentUser
 from app.core.config import settings
+from app.core.data_retention import get_document_expiry
 from app.models import SubscriptionTier
 from app.models.document import Document, DocumentStatus, DocumentType
 from app.schemas.document import (
@@ -479,6 +481,7 @@ async def get_document_status(
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "Document not found"},
         status.HTTP_409_CONFLICT: {"description": "Document is not in failed state"},
+        status.HTTP_410_GONE: {"description": "Document is past its retention period"},
         status.HTTP_429_TOO_MANY_REQUESTS: {
             "description": "Maximum retry limit reached"
         },
@@ -501,6 +504,14 @@ async def retry_document_processing(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Only failed documents can be retried",
+        )
+    if datetime.now(timezone.utc) >= get_document_expiry(document.created_at):
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail=(
+                "This document has passed its retention period and is about to be "
+                "deleted automatically. Please upload it again."
+            ),
         )
     if document.processing_attempt >= MAX_USER_RETRIES:
         raise HTTPException(

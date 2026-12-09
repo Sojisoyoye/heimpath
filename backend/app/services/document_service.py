@@ -15,7 +15,7 @@ from pathlib import Path
 
 import sentry_sdk
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlmodel import Session as SyncSession
@@ -28,7 +28,7 @@ from app.models.document import (
     DocumentTranslation,
     DocumentType,
 )
-from app.models.notification import NotificationType
+from app.models.notification import Notification, NotificationType
 from app.schemas.translation import SupportedLanguage
 from app.services.clause_analyzer_service import analyze_kaufvertrag
 from app.services.clause_risk_analyzer_service import analyze_clause_risks
@@ -38,6 +38,11 @@ from app.services.notification_service import create_notification
 from app.services.translation_service import get_translation_service
 
 logger = logging.getLogger(__name__)
+
+# Notification texts deliberately omit the uploaded filename: filenames often
+# contain personal data and notifications outlive the document itself.
+DOCUMENT_TRANSLATED_MESSAGE = "Your document has been translated."
+TRANSLATION_FAILED_MESSAGE = "Your document could not be translated."
 
 _MAX_NOTIFICATION_RETRIES = 3
 
@@ -281,38 +286,46 @@ async def save_upload(
     with open(file_path, "wb") as f:
         f.write(file_content)
 
-    # Extract page count and detect type
-    page_count = await asyncio.to_thread(_count_pages_sync, file_path)
+    # Any failure between writing the file and committing its row (page limit,
+    # unparseable PDF, DB error) must not leave personal data on disk.
+    try:
+        page_count = await asyncio.to_thread(_count_pages_sync, file_path)
 
-    max_pages = settings.MAX_PAGES_PREMIUM if is_premium else settings.MAX_PAGES_FREE
-    if page_count > max_pages:
-        os.remove(file_path)
-        raise ValueError(
-            f"Document has {page_count} pages, exceeding the {max_pages}-page limit. "
-            f"{'Upgrade to premium for more pages.' if not is_premium else 'Maximum pages exceeded.'}"
+        max_pages = (
+            settings.MAX_PAGES_PREMIUM if is_premium else settings.MAX_PAGES_FREE
         )
+        if page_count > max_pages:
+            raise ValueError(
+                f"Document has {page_count} pages, exceeding the {max_pages}-page limit. "
+                f"{'Upgrade to premium for more pages.' if not is_premium else 'Maximum pages exceeded.'}"
+            )
 
-    # Quick type detection from first pages
-    pages = await asyncio.to_thread(_extract_pages_sync, file_path)
-    combined_text = " ".join(p["original_text"] for p in pages[:3])
-    document_type = _detect_document_type(combined_text)
+        # Quick type detection from first pages
+        pages = await asyncio.to_thread(_extract_pages_sync, file_path)
+        combined_text = " ".join(p["original_text"] for p in pages[:3])
+        document_type = _detect_document_type(combined_text)
 
-    # Create DB record
-    document = Document(
-        user_id=user_id,
-        journey_step_id=journey_step_id,
-        original_filename=filename,
-        stored_filename=stored_filename,
-        file_path=file_path,
-        file_size_bytes=len(file_content),
-        page_count=page_count,
-        document_type=document_type.value,
-        status=DocumentStatus.UPLOADED.value,
-    )
-    session.add(document)
-    await session.commit()
+        document = Document(
+            user_id=user_id,
+            journey_step_id=journey_step_id,
+            original_filename=filename,
+            stored_filename=stored_filename,
+            file_path=file_path,
+            file_size_bytes=len(file_content),
+            page_count=page_count,
+            document_type=document_type.value,
+            status=DocumentStatus.UPLOADED.value,
+        )
+        session.add(document)
+        await session.commit()
+    except BaseException:
+        try:
+            os.remove(file_path)
+        except OSError:
+            logger.warning("Could not remove stored file after a failed upload")
+        raise
+
     await session.refresh(document)
-
     return document
 
 
@@ -521,7 +534,7 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                         user_id=document.user_id,
                         type=NotificationType.DOCUMENT_TRANSLATED,
                         title="Document Translated",
-                        message=f'Your document "{document.original_filename}" has been translated.',
+                        message=DOCUMENT_TRANSLATED_MESSAGE,
                         action_url=f"/documents/{document_id}",
                     )
             except Exception:
@@ -567,7 +580,7 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                                 user_id=document.user_id,
                                 type=NotificationType.TRANSLATION_FAILED,
                                 title="Translation Failed",
-                                message=f'Translation of "{document.original_filename}" could not be completed.',
+                                message=TRANSLATION_FAILED_MESSAGE,
                                 action_url=f"/documents/{document_id}",
                             )
                     except Exception:
@@ -778,6 +791,12 @@ async def delete_document(
     if document.file_path and os.path.exists(document.file_path):
         await asyncio.to_thread(os.remove, document.file_path)
 
+    # Notifications linking to the document would outlive it (and dangle).
+    await session.execute(
+        delete(Notification).where(
+            Notification.action_url == f"/documents/{document_id}"
+        )
+    )
     await session.delete(document)
     await session.commit()
 

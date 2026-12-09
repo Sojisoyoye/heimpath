@@ -15,6 +15,7 @@ from app.models.feedback import Feedback
 from app.models.journey import Journey
 from app.models.user import User
 from app.schemas.admin import GrowthMetricsResponse, TranslatorUsageResponse
+from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.quota_service import get_usage_stats
@@ -29,6 +30,7 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 _JOB_INTERVALS: dict[str, int] = {
     "recurring_generation": 7 * 24 * 3600,  # weekly
     "stuck_document_cleanup": 5 * 60,  # every 5 minutes
+    "document_retention_purge": 24 * 3600,  # daily
 }
 
 
@@ -92,6 +94,10 @@ async def trigger_job(job_name: str) -> dict[str, str]:
                     "Manual trigger of recurring_generation produced %d transactions",
                     count,
                 )
+        elif job_name == "document_retention_purge":
+            async with AsyncSessionLocal() as session:
+                count = (await run_document_retention(session)).deleted
+            logger.info("Manual trigger of document_retention_purge: deleted %d", count)
         else:  # stuck_document_cleanup
             async with AsyncSessionLocal() as session:
                 count = await mark_stuck_documents_failed(session)

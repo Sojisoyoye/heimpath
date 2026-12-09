@@ -102,7 +102,10 @@ def _parse_analysis_response(text: str) -> dict | None:
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError:
-        logger.warning("Failed to parse clause analysis JSON: %s", text[:200])
+        # Never log the model output: it quotes the user's contract (PII).
+        logger.warning(
+            "Failed to parse clause analysis JSON (response length %d)", len(text)
+        )
         return None
 
     # Validate required top-level keys

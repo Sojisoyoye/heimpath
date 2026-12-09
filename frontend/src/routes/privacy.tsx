@@ -6,6 +6,7 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 
+import { DOCUMENT_RETENTION_DAYS } from "@/common/constants/dataRetention"
 import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/privacy")({
                               Constants
 ******************************************************************************/
 
-const LAST_UPDATED = "April 20, 2026"
+const LAST_UPDATED = "December 9, 2026"
 
 /******************************************************************************
                               Components
@@ -106,8 +107,15 @@ function PrivacyPage() {
                   agreements, rental contracts)
                 </li>
                 <li>
-                  These may contain personal data — please redact sensitive
-                  information before uploading if you wish
+                  These may contain personal data of you and third parties
+                  (e.g., names, addresses, ID and bank details of buyer and
+                  seller) — please redact sensitive information before uploading
+                  if you wish
+                </li>
+                <li>
+                  Documents and their translations are deleted automatically
+                  about {DOCUMENT_RETENTION_DAYS} days after upload (see section
+                  6)
                 </li>
               </ul>
               <p className="font-medium text-foreground">Payment data</p>
@@ -161,10 +169,14 @@ function PrivacyPage() {
             </LegalSection>
 
             <LegalSection title="4. Third-Party Services">
+              {/* TODO(founder): confirm a signed AVV/DPA exists with every
+                  processor below, and keep docs/compliance/ai-processing.md
+                  in sync. */}
               <p>
-                We share data with the following third-party processors, each
-                bound by data processing agreements
-                (Auftragsverarbeitungsvertrag / AVV):
+                We use the following third-party processors. Where required, we
+                conclude data processing agreements
+                (Auftragsverarbeitungsvertrag / AVV) under Art. 28 GDPR with
+                them:
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -206,12 +218,13 @@ function PrivacyPage() {
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-2 pr-4">Microsoft Azure</td>
+                      <td className="py-2 pr-4">Anthropic PBC</td>
                       <td className="py-2 pr-4">
-                        Document translation (Azure Translator)
+                        AI translation and analysis of uploaded documents
+                        (Claude API)
                       </td>
                       <td className="py-2">
-                        Uploaded documents (translation only)
+                        Text extracted from uploaded documents
                       </td>
                     </tr>
                     <tr>
@@ -221,8 +234,10 @@ function PrivacyPage() {
                         Email, subscription plan, payment details
                       </td>
                     </tr>
+                    {/* TODO(founder): confirm which email provider production
+                        uses (Resend, SendGrid or SMTP) and name only that one. */}
                     <tr>
-                      <td className="py-2 pr-4">SendGrid</td>
+                      <td className="py-2 pr-4">Resend / SendGrid</td>
                       <td className="py-2 pr-4">Transactional emails</td>
                       <td className="py-2">Email address, name</td>
                     </tr>
@@ -237,9 +252,25 @@ function PrivacyPage() {
                 </table>
               </div>
               <p>
-                All processors are located within the EU/EEA or operate under
-                Standard Contractual Clauses (SCCs) approved by the European
-                Commission for data transfers outside the EU.
+                Text extracted from uploaded documents is sent to Anthropic only
+                to generate the translation and analysis you request, via
+                Anthropic&apos;s commercial API.
+                {/* TODO(founder): once confirmed in writing, state whether
+                    customer content is excluded from model training, whether
+                    zero data retention is enabled for our API account, and the
+                    retention period on Anthropic's side. Do not publish these
+                    claims before they are verified. */}
+              </p>
+              <p>
+                Our backend and your uploaded documents are hosted by Hetzner in
+                the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and
+                our email provider) are based in the United States. Transfers to
+                them rely on the EU&ndash;US Data Privacy Framework adequacy
+                decision where the provider is certified, and otherwise on
+                Standard Contractual Clauses approved by the European Commission
+                (Art. 45 and 46 GDPR).
+                {/* TODO(founder): verify each provider's DPF certification and
+                    the Hetzner data centre location. */}
               </p>
             </LegalSection>
 
@@ -253,6 +284,9 @@ function PrivacyPage() {
                 We do not currently use third-party analytics cookies or
                 advertising trackers. If this changes, we will implement a
                 cookie consent mechanism and update this policy.
+                {/* TODO(founder): when Umami Cloud (EU region, cookieless) goes
+                    live (task #313), add it to the processor table and
+                    describe it here. */}
               </p>
             </LegalSection>
 
@@ -269,8 +303,19 @@ function PrivacyPage() {
                   <span className="font-medium text-foreground">
                     Uploaded documents:
                   </span>{" "}
-                  Retained while your account is active. Deleted within 30 days
-                  of account deletion or upon your request.
+                  The file, extracted text and translation are deleted
+                  automatically within 24 hours after the{" "}
+                  {DOCUMENT_RETENTION_DAYS}
+                  -day retention period ends. You can delete a document earlier
+                  at any time; account deletion also removes all documents and
+                  their stored files.
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">
+                    Contract analyses:
+                  </span>{" "}
+                  The uploaded PDF is not retained after the analysis. The
+                  resulting analysis is retained while your account is active.
                 </li>
                 <li>
                   <span className="font-medium text-foreground">

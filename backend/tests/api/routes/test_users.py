@@ -1,5 +1,6 @@
 import io
 import uuid
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from app import crud
 from app.core.config import settings
 from app.core.security import verify_password
 from app.models import User, UserCreate
+from app.models.document import Document
 from tests.utils.user import create_random_user
 from tests.utils.utils import random_email, random_lower_string
 
@@ -1005,3 +1007,67 @@ def test_export_includes_avatar_url(
     )
     assert r.status_code == 200
     assert "/users/avatars/" in r.json()["avatar_url"]
+
+
+def _add_stored_document(db: Session, user_id: uuid.UUID, upload_dir: Path) -> Path:
+    """Create a document row with a stored PDF for ``user_id``."""
+    stored = upload_dir / f"{uuid.uuid4().hex}.pdf"
+    stored.write_bytes(b"%PDF-1.4")
+    db.add(
+        Document(
+            user_id=user_id,
+            original_filename="Kaufvertrag.pdf",
+            stored_filename=stored.name,
+            file_path=str(stored),
+            file_size_bytes=8,
+            page_count=1,
+        )
+    )
+    db.commit()
+    return stored
+
+
+def test_delete_user_me_removes_stored_document_files(
+    client: TestClient, db: Session, tmp_path: Path
+) -> None:
+    """Account deletion removes uploaded PDFs, not only the rows (GDPR)."""
+    username = random_email()
+    password = random_lower_string()
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=username, password=password)
+    )
+    with patch.object(settings, "UPLOAD_DIR", str(tmp_path)):
+        stored = _add_stored_document(db, user.id, tmp_path)
+        r = client.post(
+            f"{settings.API_V1_STR}/login/access-token",
+            data={"username": username, "password": password},
+        )
+        headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+        r = client.delete(f"{settings.API_V1_STR}/users/me", headers=headers)
+
+    assert r.status_code == 204
+    assert not stored.exists()
+
+
+def test_delete_user_removes_stored_document_files(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+    tmp_path: Path,
+) -> None:
+    """Admin deletion of a user also removes their uploaded PDFs."""
+    user = crud.create_user(
+        session=db,
+        user_create=UserCreate(email=random_email(), password=random_lower_string()),
+    )
+    with patch.object(settings, "UPLOAD_DIR", str(tmp_path)):
+        stored = _add_stored_document(db, user.id, tmp_path)
+
+        r = client.delete(
+            f"{settings.API_V1_STR}/users/{user.id}",
+            headers=superuser_token_headers,
+        )
+
+    assert r.status_code == 204
+    assert not stored.exists()

@@ -2303,10 +2303,17 @@ export const DocumentDetailResponseSchema = {
                 }
             ],
             title: 'Upgrade Cta'
+        },
+        expires_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Expires At',
+            description: 'When the document is automatically deleted (GDPR retention).',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'original_filename', 'file_size_bytes', 'page_count', 'document_type', 'status', 'created_at'],
+    required: ['id', 'original_filename', 'file_size_bytes', 'page_count', 'document_type', 'status', 'created_at', 'expires_at'],
     title: 'DocumentDetailResponse',
     description: 'Full document detail with optional translation.'
 } as const;
@@ -2491,10 +2498,17 @@ export const DocumentSummarySchema = {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        expires_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Expires At',
+            description: 'When the document is automatically deleted (GDPR retention).',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'original_filename', 'file_size_bytes', 'page_count', 'document_type', 'status', 'created_at'],
+    required: ['id', 'original_filename', 'file_size_bytes', 'page_count', 'document_type', 'status', 'created_at', 'expires_at'],
     title: 'DocumentSummary',
     description: 'Summary of a document for list views.'
 } as const;

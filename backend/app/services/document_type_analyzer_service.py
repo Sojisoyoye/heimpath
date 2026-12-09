@@ -177,7 +177,11 @@ def _parse_response(text: str, required_keys: set[str]) -> dict | None:
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError:
-        logger.warning("Failed to parse document type analysis JSON: %s", text[:200])
+        # Never log the model output: it quotes the user's contract (PII).
+        logger.warning(
+            "Failed to parse document type analysis JSON (response length %d)",
+            len(text),
+        )
         return None
 
     if not required_keys.issubset(data.keys()):

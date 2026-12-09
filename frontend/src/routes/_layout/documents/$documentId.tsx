@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import { requireFeature } from "@/common/utils/featureGuard"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
@@ -147,6 +148,9 @@ function DocumentDetailPage() {
             </Badge>
             <span className="text-sm text-muted-foreground">
               {doc.pageCount} {doc.pageCount === 1 ? "page" : "pages"}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              · {formatAutoDeleteLabel(doc.expiresAt)}
             </span>
           </div>
         </div>

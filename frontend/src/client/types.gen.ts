@@ -688,6 +688,10 @@ export type DocumentDetailResponse = {
     translation?: (DocumentTranslationResponse | null);
     requires_subscription?: boolean;
     upgrade_cta?: (string | null);
+    /**
+     * When the document is automatically deleted (GDPR retention).
+     */
+    readonly expires_at: string;
 };
 
 /**
@@ -752,6 +756,10 @@ export type DocumentSummary = {
     share_id?: (string | null);
     journey_step_id?: (string | null);
     created_at: string;
+    /**
+     * When the document is automatically deleted (GDPR retention).
+     */
+    readonly expires_at: string;
 };
 
 /**
