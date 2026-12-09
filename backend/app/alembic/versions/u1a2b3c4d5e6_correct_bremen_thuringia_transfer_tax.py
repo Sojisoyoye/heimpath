@@ -5,7 +5,7 @@ its rate to 5.0% on 1 January 2024. seed_laws only inserts missing rows, so
 existing databases need the stored values corrected.
 
 Revision ID: u1a2b3c4d5e6
-Revises: s8e9f0a1b2c3
+Revises: j3k4a5b6c7d8
 Create Date: 2026-12-09
 """
 
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "u1a2b3c4d5e6"
-down_revision = "s8e9f0a1b2c3"
+down_revision = "j3k4a5b6c7d8"
 branch_labels = None
 depends_on = None
 
