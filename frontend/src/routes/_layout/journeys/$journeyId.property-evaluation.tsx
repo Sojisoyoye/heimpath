@@ -6,6 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { PropertyEvaluationCalculator } from "@/components/Calculators/PropertyEvaluationCalculator"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useJourney } from "@/hooks/queries"
 
@@ -63,13 +64,16 @@ function PropertyEvaluationPage() {
   )
 
   return (
-    <PropertyEvaluationCalculator
-      journeyId={journeyId}
-      journeyStepId={evaluationStep?.id}
-      initialState={journey?.property_location}
-      initialBudget={journey?.budget_euros}
-      propertyUse={journey?.property_goals?.property_use}
-    />
+    <div className="space-y-4">
+      <PropertyEvaluationCalculator
+        journeyId={journeyId}
+        journeyStepId={evaluationStep?.id}
+        initialState={journey?.property_location}
+        initialBudget={journey?.budget_euros}
+        propertyUse={journey?.property_goals?.property_use}
+      />
+      <LegalDisclaimer variant="tax" />
+    </div>
   )
 }
 

@@ -17,6 +17,7 @@ import {
 } from "recharts"
 import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -25,7 +26,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Disclaimer } from "@/components/ui/disclaimer"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { FormRow } from "./common/FormRow"
@@ -709,15 +709,14 @@ function AfaCalculator({ className }: Readonly<IProps>) {
               </div>
             </div>
 
-            <Disclaimer>
-              Estimates only. The land/building split must be confirmed by your
-              Finanzamt via a Kaufpreisaufteilung. Foreign owners must file a
-              German Einkommensteuererklärung (income tax return) to claim
+            <AssumptionsNote>
+              The land/building split must be confirmed by your Finanzamt via a
+              Kaufpreisaufteilung. Foreign owners must file a German
+              Einkommensteuererklärung (income tax return) to claim
               Werbungskosten deductions. Renovation costs before first letting
-              may also be depreciable. Consult a <em>Steuerberater</em> for your
-              exact position. The 3% AfA rate applies to buildings completed on
-              or after 1 January 2023 (Jahressteuergesetz 2022).
-            </Disclaimer>
+              may also be depreciable. The 3% AfA rate applies to buildings
+              completed on or after 1 January 2023 (Jahressteuergesetz 2022).
+            </AssumptionsNote>
           </CardContent>
         </Card>
       )}

@@ -10,6 +10,8 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useState } from "react"
+import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AnimateIn } from "../AnimateIn"
 import { MortgagePreview } from "./MortgagePreview"
@@ -25,6 +27,12 @@ type CalculatorTab = "mortgage" | "purchase-cost" | "property-evaluation"
 /******************************************************************************
                               Constants
 ******************************************************************************/
+
+const TAB_DISCLAIMER: Record<CalculatorTab, LegalDisclaimerVariant> = {
+  mortgage: "financial",
+  "purchase-cost": "tax",
+  "property-evaluation": "tax",
+}
 
 const TAB_COPY: Record<
   CalculatorTab,
@@ -130,6 +138,11 @@ function CalculatorsSection() {
                 </TabsContent>
               </div>
             </Tabs>
+            <LegalDisclaimer
+              variant={TAB_DISCLAIMER[tab]}
+              layout="compact"
+              className="mt-4"
+            />
           </AnimateIn>
         </div>
       </div>

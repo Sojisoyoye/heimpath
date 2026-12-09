@@ -5,7 +5,9 @@
 
 import { AlertTriangle, Calculator, CheckCircle2, Copy } from "lucide-react"
 import { useState } from "react"
+import { FINANCIAL_EXPORT_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 import { formatEur, parsePosFloat } from "@/common/utils"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -310,6 +312,7 @@ function AffordabilityResult({
         lines.push("Target: monthly repayment would exceed 35% income limit")
       }
     }
+    lines.push("", FINANCIAL_EXPORT_DISCLAIMER_TEXT)
     try {
       await navigator.clipboard.writeText(lines.join("\n"))
       showSuccessToast("Estimate copied to clipboard")
@@ -469,6 +472,11 @@ function AffordabilityCalculator() {
             </div>
           )}
         </div>
+        <LegalDisclaimer
+          variant="financial"
+          layout="compact"
+          className="mt-6"
+        />
       </CardContent>
     </Card>
   )

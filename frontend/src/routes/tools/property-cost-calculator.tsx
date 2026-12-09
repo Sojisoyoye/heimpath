@@ -50,6 +50,7 @@ function PropertyCostCalculatorPage() {
 
   return (
     <ToolsPageLayout
+      disclaimerVariant="tax"
       title="German Property Purchase Cost Calculator"
       description="Find out the true cost of buying property in Germany. Transfer tax rates vary by state — our calculator covers all 16 Bundesländer plus notary fees, land registry, and agent commission."
     >

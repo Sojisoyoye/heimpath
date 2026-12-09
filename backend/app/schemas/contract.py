@@ -4,7 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+
+from app.core.legal import LEGAL_DISCLAIMER_TEXT
 
 _SHARED_UPGRADE_CTA = "Sign up to see the full analysis — all clauses, notary checklist, and risk assessment."
 
@@ -55,6 +57,12 @@ class ContractAnalysisResponse(BaseModel):
     is_truncated: bool
     created_at: datetime
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def disclaimer(self) -> str:
+        """RDG/StBerG disclaimer — fixed server-side, never caller-supplied."""
+        return LEGAL_DISCLAIMER_TEXT
+
 
 class ContractSharedPreviewResponse(BaseModel):
     """Limited response for unauthenticated shared contract previews.
@@ -76,6 +84,12 @@ class ContractSharedPreviewResponse(BaseModel):
     requires_subscription: bool
     upgrade_cta: str
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def disclaimer(self) -> str:
+        """RDG/StBerG disclaimer — fixed server-side, never caller-supplied."""
+        return LEGAL_DISCLAIMER_TEXT
 
     @classmethod
     def from_full_response(

@@ -7,7 +7,7 @@ import { HeroSection } from "./HeroSection"
 import { HowItWorksSection } from "./HowItWorksSection"
 import { LandingFooter } from "./LandingFooter"
 import { LandingHeader } from "./LandingHeader"
-import { TestimonialsSection } from "./TestimonialsSection"
+import { SampleClauseSection } from "./SampleClauseSection"
 
 // Lazy-loaded so the calculator's auth-aware hooks (isLoggedIn) are excluded
 // from the homepage's SSG/SSR render (Suspense renders the fallback during
@@ -36,7 +36,7 @@ function LandingPage() {
         <HowItWorksSection />
         <FreeLibrarySection />
         <ComparisonTable />
-        <TestimonialsSection />
+        <SampleClauseSection />
         <CtaSection />
       </main>
       <LandingFooter />

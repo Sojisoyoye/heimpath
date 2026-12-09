@@ -5,6 +5,7 @@
 
 import type jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
+import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 
 /******************************************************************************
                               Constants
@@ -15,6 +16,8 @@ export const TEXT_DARK = [17, 24, 39] as const // #111827
 export const TEXT_MUTED = [107, 114, 128] as const // #6b7280
 export const PAGE_MARGIN = 20
 export const CONTENT_WIDTH = 170 // A4 width (210) minus 2 * margin
+/** Space kept free at the page bottom for the disclaimer + branding footer. */
+export const FOOTER_RESERVED_HEIGHT = 25
 
 /******************************************************************************
                               Functions
@@ -90,7 +93,11 @@ export function addTable(
 ): number {
   autoTable(doc, {
     startY,
-    margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
+    margin: {
+      left: PAGE_MARGIN,
+      right: PAGE_MARGIN,
+      bottom: FOOTER_RESERVED_HEIGHT,
+    },
     tableWidth: CONTENT_WIDTH,
     head: [],
     body: rows,
@@ -124,14 +131,14 @@ export function addFooter(doc: jsPDF): void {
     doc.setPage(i)
     const pageHeight = doc.internal.pageSize.getHeight()
 
-    // Disclaimer
+    // Disclaimer (RDG/StBerG) — wrapped to fit the content width
     doc.setFontSize(7)
     doc.setTextColor(...TEXT_MUTED)
-    doc.text(
-      "This report is for informational purposes only and does not constitute financial or legal advice.",
-      PAGE_MARGIN,
-      pageHeight - 14,
-    )
+    const disclaimerLines = doc.splitTextToSize(
+      PDF_DISCLAIMER_TEXT,
+      CONTENT_WIDTH,
+    ) as string[]
+    doc.text(disclaimerLines, PAGE_MARGIN, pageHeight - 17)
 
     // Branding + page number
     doc.setFontSize(8)
@@ -152,7 +159,7 @@ export function addFooter(doc: jsPDF): void {
 /** Check if we need a new page and add one if so. */
 export function ensureSpace(doc: jsPDF, y: number, needed: number): number {
   const pageHeight = doc.internal.pageSize.getHeight()
-  if (y + needed > pageHeight - 25) {
+  if (y + needed > pageHeight - FOOTER_RESERVED_HEIGHT) {
     doc.addPage()
     return PAGE_MARGIN
   }

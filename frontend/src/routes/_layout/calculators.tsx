@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 import type { ElementType } from "react"
 import { useState } from "react"
+import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
 import {
   AfaCalculator,
   CityComparison,
@@ -40,6 +41,7 @@ import {
   StateComparison,
   TenantTrapCalculator,
 } from "@/components/Calculators"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -74,6 +76,8 @@ interface ICalculatorItem {
   label: string
   description: string
   icon: ElementType
+  /** RDG/StBerG disclaimer flavour shown below this calculator's results. */
+  disclaimerVariant: LegalDisclaimerVariant
 }
 
 interface ICategory {
@@ -89,12 +93,14 @@ const CATEGORIES: ICategory[] = [
     items: [
       {
         tab: "costs",
+        disclaimerVariant: "tax",
         label: "Hidden Costs",
         description: "Calculate purchase fees, taxes and notary costs",
         icon: Euro,
       },
       {
         tab: "compare",
+        disclaimerVariant: "tax",
         label: "State Comparison",
         description:
           "Compare Grunderwerbsteuer (Property Transfer Tax) rates across German states",
@@ -102,6 +108,7 @@ const CATEGORIES: ICategory[] = [
       },
       {
         tab: "cities",
+        disclaimerVariant: "financial",
         label: "City Compare",
         description: "Side-by-side investment comparison across cities",
         icon: Building2,
@@ -114,6 +121,7 @@ const CATEGORIES: ICategory[] = [
     items: [
       {
         tab: "property-evaluation",
+        disclaimerVariant: "tax",
         label: "Property Evaluation",
         description:
           "Yield, cashflow, AfA depreciation and multi-year investment model",
@@ -121,12 +129,14 @@ const CATEGORIES: ICategory[] = [
       },
       {
         tab: "ownership",
+        disclaimerVariant: "tax",
         label: "GmbH vs. Private",
         description: "Tax comparison for corporate vs. personal ownership",
         icon: Scale,
       },
       {
         tab: "speculation-tax",
+        disclaimerVariant: "tax",
         label: "Exit Tax",
         description:
           "Spekulationssteuer (Speculation Tax) on property sale within 10 years",
@@ -134,6 +144,7 @@ const CATEGORIES: ICategory[] = [
       },
       {
         tab: "afa",
+        disclaimerVariant: "tax",
         label: "Depreciation (AfA)",
         description: "Annual depreciation deductions on rental property",
         icon: TrendingDown,
@@ -146,6 +157,7 @@ const CATEGORIES: ICategory[] = [
     items: [
       {
         tab: "eligibility",
+        disclaimerVariant: "financial",
         label: "Mortgage Eligibility Checker",
         description:
           "Lender access overview and numeric eligibility score for foreign buyers",
@@ -153,12 +165,14 @@ const CATEGORIES: ICategory[] = [
       },
       {
         tab: "mortgage",
+        disclaimerVariant: "financial",
         label: "Mortgage Amortisation",
         description: "Monthly repayment schedule and interest breakdown",
         icon: CalendarClock,
       },
       {
         tab: "tax-guide",
+        disclaimerVariant: "tax",
         label: "Cross-Border Tax",
         description: "Double taxation treaty guidance for non-residents",
         icon: Globe,
@@ -171,6 +185,7 @@ const CATEGORIES: ICategory[] = [
     items: [
       {
         tab: "rent-analyser",
+        disclaimerVariant: "combined",
         label: "Rent Analyser",
         description:
           "Market rent estimate (Mietspiegel) and Mietpreisbremse compliance check in one tool",
@@ -178,6 +193,7 @@ const CATEGORIES: ICategory[] = [
       },
       {
         tab: "grundsteuer",
+        disclaimerVariant: "tax",
         label: "Property Tax",
         description:
           "Annual Grundsteuer (Property Tax) estimate for any German property",
@@ -185,12 +201,14 @@ const CATEGORIES: ICategory[] = [
       },
       {
         tab: "tenant-trap",
+        disclaimerVariant: "combined",
         label: "Tenant Risk",
         description: "Identify red flags in rental applications",
         icon: ShieldAlert,
       },
       {
         tab: "geg-retrofit",
+        disclaimerVariant: "combined",
         label: "Energy Retrofit",
         description: "GEG compliance cost estimate and savings projection",
         icon: Zap,
@@ -374,6 +392,7 @@ function ActiveCalculator({
         )}
       </div>
       {calculator}
+      <LegalDisclaimer variant={item?.disclaimerVariant ?? "combined"} />
     </div>
   )
 }

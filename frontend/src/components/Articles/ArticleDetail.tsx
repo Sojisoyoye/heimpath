@@ -20,6 +20,7 @@ import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
@@ -340,6 +341,11 @@ function ArticleDetail(props: IProps) {
 
       {/* Key Takeaways */}
       <KeyTakeaways takeaways={article.keyTakeaways} />
+
+      <LegalDisclaimer
+        variant={article.category === "costs_and_taxes" ? "combined" : "legal"}
+        layout="compact"
+      />
 
       {/* Main content area with sidebar */}
       <div className="grid gap-8 lg:grid-cols-[1fr_250px]">

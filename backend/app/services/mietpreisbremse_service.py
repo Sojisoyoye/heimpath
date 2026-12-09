@@ -29,8 +29,8 @@ CITY_SOURCES: dict[str, str] = {
 }
 
 DISCLAIMER = (
-    "Based on publicly available Mietspiegel data — "
-    "verify with a licensed Steuerberater before any legal decisions."
+    "Based on publicly available Mietspiegel data; local Mietspiegel "
+    "values and exemptions may differ."
 )
 
 

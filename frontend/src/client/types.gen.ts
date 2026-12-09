@@ -500,6 +500,10 @@ export type ContractAnalysisResponse = {
     clause_count: number;
     is_truncated: boolean;
     created_at: string;
+    /**
+     * RDG/StBerG disclaimer — fixed server-side, never caller-supplied.
+     */
+    readonly disclaimer: string;
 };
 
 /**
@@ -520,6 +524,10 @@ export type ContractSharedPreviewResponse = {
     requires_subscription: boolean;
     upgrade_cta: string;
     created_at: string;
+    /**
+     * RDG/StBerG disclaimer — fixed server-side, never caller-supplied.
+     */
+    readonly disclaimer: string;
 };
 
 /**
@@ -759,6 +767,10 @@ export type DocumentTranslationResponse = {
     requires_manual_review?: boolean;
     translation_confidence_score?: (number | null);
     partial_translation_coverage?: (number | null);
+    /**
+     * RDG/StBerG disclaimer — fixed server-side, never caller-supplied.
+     */
+    readonly disclaimer: string;
 };
 
 /**

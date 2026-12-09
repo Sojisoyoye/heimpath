@@ -158,8 +158,22 @@ jobs:
   # ── Job 5: Manual approval gate ────────────────────────────────────────────
   # "production" environment has required reviewers configured in GitHub.
   # This single job is the only gate — deploy-prod-* jobs do NOT repeat it.
+  # Blocks production until the Impressum has real company data (§5 DDG).
+  # Runs before the approval gate so no one approves a deploy that would fail,
+  # and gates both prod jobs so production is never half-deployed.
+  legal-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Impressum legal entity data
+        run: node scripts/check-legal-placeholders.mjs
+        working-directory: frontend
+        env:
+          ENFORCE_LEGAL_PLACEHOLDERS: "true"
+
   await-approval:
-    needs: smoke-tests
+    needs: [smoke-tests, legal-preflight]
     runs-on: ubuntu-latest
     environment: production
     steps:

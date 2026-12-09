@@ -17,6 +17,7 @@ import {
 } from "recharts"
 import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -25,7 +26,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Disclaimer } from "@/components/ui/disclaimer"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
@@ -860,15 +860,11 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
               </div>
             </div>
 
-            {/* Legal Disclaimer */}
-            <Disclaimer>
-              This calculator provides estimates only and does not constitute
-              tax advice. The § 23 EStG speculation tax is assessed at your
-              personal marginal income tax rate. Consult a qualified{" "}
-              <em>Steuerberater</em> for your specific situation. Church tax
-              (Kirchensteuer) and solidarity surcharge (Solidaritätszuschlag)
-              are not included.
-            </Disclaimer>
+            <AssumptionsNote>
+              The § 23 EStG speculation tax is assessed at your personal
+              marginal income tax rate. Church tax (Kirchensteuer) and
+              solidarity surcharge (Solidaritätszuschlag) are not included.
+            </AssumptionsNote>
           </CardContent>
         </Card>
       )}

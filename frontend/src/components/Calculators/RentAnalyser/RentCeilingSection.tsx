@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,7 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Disclaimer } from "@/components/ui/disclaimer"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -260,8 +260,9 @@ function RentCeilingSection(props: Readonly<IProps>) {
               <Alert variant="destructive">
                 <AlertOctagon className="h-4 w-4" />
                 <AlertDescription>
-                  You may be liable for up to 2 years of overpaid rent — consult
-                  a Steuerberater immediately.
+                  You may be liable for up to 2 years of overpaid rent —
+                  consider speaking to a Rechtsanwalt specialising in tenancy
+                  law (Mietrecht).
                 </AlertDescription>
               </Alert>
             )}
@@ -303,10 +304,9 @@ function RentCeilingSection(props: Readonly<IProps>) {
               />
             )}
 
-            <Disclaimer className="mt-3">
-              <p>Source: {result.dataSource}</p>
-              <p className="mt-1">{result.disclaimer}</p>
-            </Disclaimer>
+            <AssumptionsNote className="mt-3">
+              Source: {result.dataSource}. {result.disclaimer}
+            </AssumptionsNote>
           </CardContent>
         </Card>
       )}

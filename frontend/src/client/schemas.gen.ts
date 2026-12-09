@@ -1701,10 +1701,16 @@ export const ContractAnalysisResponseSchema = {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        disclaimer: {
+            type: 'string',
+            title: 'Disclaimer',
+            description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'notary_checklist', 'overall_risk_assessment', 'overall_risk_explanation', 'clause_count', 'is_truncated', 'created_at'],
+    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'notary_checklist', 'overall_risk_assessment', 'overall_risk_explanation', 'clause_count', 'is_truncated', 'created_at', 'disclaimer'],
     title: 'ContractAnalysisResponse',
     description: 'Full response for a contract analysis.'
 } as const;
@@ -1780,10 +1786,16 @@ export const ContractSharedPreviewResponseSchema = {
             type: 'string',
             format: 'date-time',
             title: 'Created At'
+        },
+        disclaimer: {
+            type: 'string',
+            title: 'Disclaimer',
+            description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'overall_risk_assessment', 'clause_count', 'is_truncated', 'requires_subscription', 'upgrade_cta', 'created_at'],
+    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'overall_risk_assessment', 'clause_count', 'is_truncated', 'requires_subscription', 'upgrade_cta', 'created_at', 'disclaimer'],
     title: 'ContractSharedPreviewResponse',
     description: `Limited response for unauthenticated shared contract previews.
 
@@ -2588,10 +2600,16 @@ export const DocumentTranslationResponseSchema = {
                 }
             ],
             title: 'Partial Translation Coverage'
+        },
+        disclaimer: {
+            type: 'string',
+            title: 'Disclaimer',
+            description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'document_id', 'source_language', 'target_language', 'translated_pages', 'clauses_detected', 'risk_warnings'],
+    required: ['id', 'document_id', 'source_language', 'target_language', 'translated_pages', 'clauses_detected', 'risk_warnings', 'disclaimer'],
     title: 'DocumentTranslationResponse',
     description: 'Full translation result for a document.'
 } as const;

@@ -17,7 +17,9 @@ import {
   Upload,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import { cn } from "@/common/utils"
+import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -247,6 +249,8 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           <ShareButton analysis={analysis} />
         </div>
       </div>
+
+      <LegalDisclaimer variant="legal">{AI_OUTPUT_NOTICE}</LegalDisclaimer>
 
       {/* Summary */}
       {analysis.summary && (
