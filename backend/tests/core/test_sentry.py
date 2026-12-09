@@ -65,6 +65,10 @@ def test_scrub_event_drops_sensitive_breadcrumb_data() -> None:
                 {"category": "httplib", "data": {"url": "https://x/?q=Mueller"}},
                 {"category": "query", "data": {"params": ["Mueller"]}},
                 {"category": "ui.click", "data": {"target": "button"}},
+                {
+                    "category": "redis",
+                    "message": "GET rate_limit:attempts:max@example.com",
+                },
             ]
         }
     }
@@ -74,6 +78,37 @@ def test_scrub_event_drops_sensitive_breadcrumb_data() -> None:
     assert "data" not in crumbs[0]
     assert "data" not in crumbs[1]
     assert crumbs[2]["data"] == {"target": "button"}
+    assert crumbs[3]["message"] == "[Filtered]"
+
+
+def test_scrub_event_redacts_redis_and_http_spans() -> None:
+    event = {
+        "type": "transaction",
+        "spans": [
+            {
+                "op": "db.redis",
+                "description": "INCR rate_limit:attempts:max@example.com",
+                "data": {"db.redis.key": "rate_limit:attempts:max@example.com"},
+            },
+            {
+                "op": "http.client",
+                "description": "GET https://api.example.com/search?q=Mueller",
+                "data": {
+                    "url": "https://api.example.com/search?q=Mueller",
+                    "http.query": "q=Mueller",
+                },
+            },
+            {"op": "db", "description": "SELECT document.id FROM document"},
+        ],
+    }
+
+    spans = scrub_event(event, {})["spans"]
+
+    assert spans[0]["description"] == "[Filtered]"
+    assert "db.redis.key" not in spans[0]["data"]
+    assert spans[1]["description"] == "GET https://api.example.com/search"
+    assert spans[1]["data"] == {"url": "https://api.example.com/search"}
+    assert spans[2]["description"] == "SELECT document.id FROM document"
 
 
 def test_scrub_event_keeps_only_identifier_extras() -> None:
@@ -88,6 +123,27 @@ def test_scrub_event_keeps_only_identifier_extras() -> None:
     scrubbed = scrub_event(event, {})
 
     assert scrubbed["extra"] == {"document_id": "123", "user_id": "456"}
+
+
+def test_scrub_event_keeps_allowlisted_extras_and_celery_task_name() -> None:
+    event = {
+        "extra": {
+            "max_retries": 3,
+            "celery-job": {
+                "task_name": "app.tasks.document_tasks.process_document_task",
+                "args": ["Kaufvertrag_Mueller.pdf"],
+                "kwargs": {"email": "max@example.com"},
+            },
+            "email": "max@example.com",
+        }
+    }
+
+    scrubbed = scrub_event(event, {})
+
+    assert scrubbed["extra"] == {
+        "max_retries": 3,
+        "celery-job": {"task_name": "app.tasks.document_tasks.process_document_task"},
+    }
 
 
 def test_scrub_event_tolerates_minimal_events() -> None:
