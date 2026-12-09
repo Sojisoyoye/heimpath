@@ -4264,8 +4264,8 @@
       {
         "id": "312",
         "title": "[P1 Monetization] Replace €19/mo Buyer subscription with one-time 12-month Buyer Pass",
-        "description": "One-time payment (€99–€149, final price TBD by founder) granting 12 months of Buyer access; keep €39/mo recurring only for Investor.",
-        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: SubscriptionTier = FREE/PREMIUM/ENTERPRISE (backend/app/models/user.py). payment_service.py creates Checkout with mode='subscription' and maps STRIPE_PREMIUM_PRICE_ID / STRIPE_ENTERPRISE_PRICE_ID to tiers; webhooks in api/routes/subscriptions.py with idempotency via ProcessedWebhookEvent. PricingPage.tsx shows Buyer €19/mo (€149/yr) and Investor €39/mo (€299/yr).\n- Data model: add user.buyer_pass_expires_at (timestamptz, nullable) + Alembic migration. Effective tier = PREMIUM if active subscription OR buyer_pass_expires_at > now.\n- Config: STRIPE_BUYER_PASS_PRICE_ID (one-time price).\n- PaymentService.create_checkout_session: support mode='payment' for Buyer Pass (metadata user_id only; product derived from verified price on receipt).\n- Webhook: handle checkout.session.completed for mode=payment → set expiry = max(now, current expiry) + 365 days (stackable renewals); handle charge.refunded → revoke.\n- Access enforcement: central helper (e.g. get_effective_tier(user)) used by quota_service and premium guards; daily scheduler job downgrades expired passes + sends a 'pass expiring in 14 days' email.\n- Existing €19/mo subscribers: grandfather (keep subscription active) — no forced migration.\n- Frontend: PricingPage + ComparisonTable show 'Buyer Pass €X one-time · 12 months access'; checkout button posts the new product; account/settings shows pass expiry; billing portal only for subscriptions.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "description": "One-time payment of €89 granting 12 months of Buyer access; keep €39/mo recurring only for Investor.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: SubscriptionTier = FREE/PREMIUM/ENTERPRISE (backend/app/models/user.py). payment_service.py creates Checkout with mode='subscription' and maps STRIPE_PREMIUM_PRICE_ID / STRIPE_ENTERPRISE_PRICE_ID to tiers; webhooks in api/routes/subscriptions.py with idempotency via ProcessedWebhookEvent. PricingPage.tsx shows Buyer €19/mo (€149/yr) and Investor €39/mo (€299/yr).\nDECISION (founder, 2026-12-09): Buyer Pass price = €89 one-time, 12 months.\n- Data model: add user.buyer_pass_expires_at (timestamptz, nullable) + Alembic migration. Effective tier = PREMIUM if active subscription OR buyer_pass_expires_at > now.\n- Config: STRIPE_BUYER_PASS_PRICE_ID (one-time price).\n- PaymentService.create_checkout_session: support mode='payment' for Buyer Pass (metadata user_id only; product derived from verified price on receipt).\n- Webhook: handle checkout.session.completed for mode=payment → set expiry = max(now, current expiry) + 365 days (stackable renewals); handle charge.refunded → revoke.\n- Access enforcement: central helper (e.g. get_effective_tier(user)) used by quota_service and premium guards; daily scheduler job downgrades expired passes + sends a 'pass expiring in 14 days' email.\n- Existing €19/mo subscribers: grandfather (keep subscription active) — no forced migration.\n- Frontend: PricingPage + ComparisonTable show 'Buyer Pass €X one-time · 12 months access'; checkout button posts the new product; account/settings shows pass expiry; billing portal only for subscriptions.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pytest: checkout session mode=payment for buyer pass; webhook sets/extends expiry; idempotent replay; refund revokes; expired pass → FREE effective tier; existing subscription unaffected.\n- Stripe CLI test-mode end-to-end on staging.\n- Vitest: pricing cards + settings expiry display.",
         "status": "pending",
         "dependencies": [
@@ -4318,7 +4318,7 @@
           {
             "id": 5,
             "title": "Pricing page, comparison table, settings UI",
-            "description": "",
+            "description": "Pricing page + comparison table show 'Buyer Pass €89 one-time · 12 months access'.",
             "details": "",
             "status": "pending",
             "dependencies": [
@@ -4329,7 +4329,7 @@
           {
             "id": 6,
             "title": "Create Stripe product/price in test + live (ops)",
-            "description": "Founder decides final price €99 vs €149.",
+            "description": "Create one-time €89 Buyer Pass price in Stripe test + live; set STRIPE_BUYER_PASS_PRICE_ID.",
             "details": "",
             "status": "pending",
             "dependencies": [],
@@ -4339,9 +4339,9 @@
       },
       {
         "id": "313",
-        "title": "[P2 Analytics] Cookieless EU analytics (Plausible or PostHog EU) + core funnel events",
+        "title": "[P2 Analytics] Cookieless EU analytics (Umami Cloud, EU region) + core funnel events",
         "description": "Instrument calculator_used → lead_magnet_downloaded → signup_completed → pass_purchased / affiliate_clicked without a cookie banner.",
-        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: no analytics library in frontend (no plausible/posthog/gtag).\n- Recommended: Plausible (cookieless, EU-hosted, no consent banner needed); PostHog EU only if session replay/feature flags are wanted (then needs consent for cookies or cookieless mode).\n- Add thin wrapper frontend/src/lib/analytics.ts: track(event, props) no-op when VITE_ANALYTICS_DOMAIN unset; SPA pageview tracking on TanStack Router navigation.\n- Event catalog in one constants file. Fire: calculator_used (on each calculator Calculate/result render, prop: calculator), lead_magnet_downloaded, signup_completed, pass_purchased (on checkout success page), affiliate_clicked (prop: partner, placement).\n- Update CSP headers (deploy/nginx or Container App config) for the analytics host; update privacy policy processor list (task 309).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
+        "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\nCurrent state: no analytics library in frontend (no plausible/posthog/gtag).\n- DECISION (founder, 2026-12-09): free option required. Plausible Cloud has no free plan (paid from ~$9/mo; only the self-hosted Community Edition is free). Use Umami Cloud Hobby (free, ~100k events/mo, cookieless, EU data region selected at signup). Keep the wrapper provider-agnostic so Plausible/Umami self-hosted can be swapped in later via env.\n- Add thin wrapper frontend/src/lib/analytics.ts: track(event, props) no-op when VITE_UMAMI_WEBSITE_ID / VITE_UMAMI_SCRIPT_URL unset; SPA pageview tracking on TanStack Router navigation.\n- Event catalog in one constants file. Fire: calculator_used (on each calculator Calculate/result render, prop: calculator), lead_magnet_downloaded, signup_completed, pass_purchased (on checkout success page), affiliate_clicked (prop: partner, placement).\n- Update CSP headers (deploy/nginx or Container App config) for the analytics host; update privacy policy processor list (task 309).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Vitest: wrapper no-ops without env; events fire with correct names/props (mock).\n- Staging: events visible in dashboard; no cookies set (check document.cookie / devtools).",
         "status": "pending",
         "dependencies": [],
@@ -4349,7 +4349,7 @@
         "subtasks": [
           {
             "id": 1,
-            "title": "Choose provider + set up account/site (ops)",
+            "title": "Create Umami Cloud account (EU region) + website ID (ops)",
             "description": "",
             "details": "",
             "status": "pending",
