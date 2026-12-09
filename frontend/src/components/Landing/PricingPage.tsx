@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { Check } from "lucide-react"
 
+import { FEATURES } from "@/common/constants/features"
 import { JOURNEY_SUMMARY, LAWS_LABEL } from "@/common/constants/marketing"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -39,7 +40,9 @@ const TIERS = [
       "Hidden Costs Calculator",
       "German property glossary (English)",
       `${LAWS_LABEL} explained in plain English`,
-      "State-by-state tax comparison",
+      ...(FEATURES.advancedCalculators
+        ? ["State-by-state tax comparison"]
+        : []),
       "Free tools at tools.heimpath.com",
     ],
   },

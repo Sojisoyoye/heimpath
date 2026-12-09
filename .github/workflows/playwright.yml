@@ -83,7 +83,7 @@ jobs:
         echo "DATABASE_USE_SSL=false" >> .env
         # Enable hidden-at-launch sections so their e2e tests keep running
         for f in RENTAL_JOURNEY DOCUMENTS CONTRACT_EXPLAINER PROFESSIONALS; do echo "FEATURE_${f}_ENABLED=true" >> .env; done
-        for f in RENTAL_JOURNEY PORTFOLIO PROFESSIONALS CONTRACT_EXPLAINER DOCUMENTS; do echo "VITE_FEATURE_${f}_ENABLED=true" >> .env; done
+        for f in RENTAL_JOURNEY PORTFOLIO PROFESSIONALS CONTRACT_EXPLAINER DOCUMENTS ADVANCED_CALCULATORS; do echo "VITE_FEATURE_${f}_ENABLED=true" >> .env; done
     - uses: oven-sh/setup-bun@v2
     - uses: actions/setup-python@v6
       with:
