@@ -1,19 +1,19 @@
 /**
  * Legal disclaimer copy (RDG / StBerG)
  *
- * German law restricts legal advice (Rechtsdienstleistungsgesetz, RDG) and tax
- * advice (Steuerberatungsgesetz, StBerG) to licensed professionals. Every
- * surface that explains contracts, laws or tax figures must show this copy.
+ * German law reserves legal services (Rechtsdienstleistungen, §2 RDG) and
+ * assistance in tax matters (Hilfeleistung in Steuersachen, §§1–2 StBerG) to
+ * licensed professionals. Every surface that explains contracts, laws, tax or
+ * financing figures must show this copy.
  * Single source of truth — do not inline disclaimer text elsewhere.
+ * Keep `combined` in sync with LEGAL_DISCLAIMER_TEXT in backend/app/core/legal.py.
  */
 
 /******************************************************************************
                               Types
 ******************************************************************************/
 
-export type LegalDisclaimerVariant = "legal" | "tax" | "combined"
-
-export type LegalDisclaimerLocale = "en" | "de"
+export type LegalDisclaimerVariant = "legal" | "tax" | "financial" | "combined"
 
 interface ILegalDisclaimerCopy {
   title: string
@@ -25,39 +25,31 @@ interface ILegalDisclaimerCopy {
 ******************************************************************************/
 
 export const LEGAL_DISCLAIMER_COPY: Record<
-  LegalDisclaimerLocale,
-  Record<LegalDisclaimerVariant, ILegalDisclaimerCopy>
+  LegalDisclaimerVariant,
+  ILegalDisclaimerCopy
 > = {
-  en: {
-    legal: {
-      title: "General information, not legal advice",
-      body: "HeimPath provides general educational information only. It does not constitute legal advice within the meaning of the German Legal Services Act (RDG) and does not replace a Notar or Rechtsanwalt. Always have contracts and legal questions reviewed by a qualified professional.",
-    },
-    tax: {
-      title: "Estimates only, not tax advice",
-      body: "Figures are estimates for general educational purposes only. They do not constitute tax advice within the meaning of the German Tax Advisory Act (StBerG) and do not replace a Steuerberater. Consult a qualified tax advisor for your individual situation.",
-    },
-    combined: {
-      title: "General information, not legal or tax advice",
-      body: "HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates. Consult a qualified professional for your individual situation.",
-    },
+  legal: {
+    title: "General information, not legal advice",
+    body: "HeimPath provides general educational information only. It is not a legal service (Rechtsdienstleistung, §2 RDG) and does not replace a Notar or Rechtsanwalt. Always have contracts and legal questions reviewed by a qualified professional.",
   },
-  de: {
-    legal: {
-      title: "Allgemeine Information, keine Rechtsberatung",
-      body: "HeimPath stellt ausschließlich allgemeine Informationen zu Bildungszwecken bereit. Dies ist keine Rechtsdienstleistung im Sinne des Rechtsdienstleistungsgesetzes (RDG) und ersetzt keinen Notar oder Rechtsanwalt. Lassen Sie Verträge und Rechtsfragen stets von einer qualifizierten Fachperson prüfen.",
-    },
-    tax: {
-      title: "Nur Schätzwerte, keine Steuerberatung",
-      body: "Alle Werte sind unverbindliche Schätzungen zu allgemeinen Informationszwecken. Dies ist keine Steuerberatung im Sinne des Steuerberatungsgesetzes (StBerG) und ersetzt keinen Steuerberater. Wenden Sie sich für Ihre individuelle Situation an eine qualifizierte Fachperson.",
-    },
-    combined: {
-      title: "Allgemeine Information, keine Rechts- oder Steuerberatung",
-      body: "HeimPath stellt ausschließlich allgemeine Informationen zu Bildungszwecken bereit. Dies ist weder Rechtsberatung (RDG) noch Steuerberatung (StBerG) und ersetzt keinen Notar, Rechtsanwalt oder Steuerberater. Alle Werte sind Schätzungen.",
-    },
+  tax: {
+    title: "Estimates only, not tax advice",
+    body: "Figures are estimates for general educational purposes only. They are not assistance in tax matters (Hilfeleistung in Steuersachen, StBerG) and do not replace a Steuerberater. Consult a qualified tax advisor for your individual situation.",
+  },
+  financial: {
+    title: "Estimates only, not financing advice",
+    body: "Figures are estimates for general educational purposes only. They are not investment or financing advice and do not replace a bank or an independent mortgage adviser. Actual terms depend on your lender and individual situation.",
+  },
+  combined: {
+    title: "General information, not legal or tax advice",
+    body: "HeimPath provides general educational information only. It is not a legal service (Rechtsdienstleistung, §2 RDG) or assistance in tax matters (Hilfeleistung in Steuersachen, StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates. Consult a qualified professional for your individual situation.",
   },
 }
 
-/** One-line disclaimer used in generated PDF footers. */
+/** Extra sentence shown alongside AI-generated translations and analyses. */
+export const AI_OUTPUT_NOTICE =
+  "AI-generated translations and analyses may contain errors or omissions. The original German document is legally binding."
+
+/** One-line disclaimer used in generated PDF footers and copied text. */
 export const PDF_DISCLAIMER_TEXT =
-  "General information only, not legal (RDG) or tax (StBerG) advice. Does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates."
+  "General information only, not a legal service (RDG) or tax assistance (StBerG). Does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates."

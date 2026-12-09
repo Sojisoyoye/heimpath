@@ -17,6 +17,7 @@ import {
   Upload,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import { cn } from "@/common/utils"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
@@ -249,7 +250,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
         </div>
       </div>
 
-      <LegalDisclaimer variant="legal" />
+      <LegalDisclaimer variant="legal">{AI_OUTPUT_NOTICE}</LegalDisclaimer>
 
       {/* Summary */}
       {analysis.summary && (

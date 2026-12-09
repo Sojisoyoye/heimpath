@@ -17,6 +17,7 @@ export const Route = createFileRoute("/tools/rent-vs-buy-calculator")({
 function RentVsBuyCalculatorPage() {
   return (
     <ToolsPageLayout
+      disclaimerVariant="financial"
       title="Rent vs. Buy Calculator"
       description="Is it cheaper to buy or rent in Germany? Compare the net long-term cost of both options, including closing costs, mortgage payments, equity growth, and what you could earn by investing your down payment instead."
     >

@@ -6,6 +6,7 @@
 import { BookOpen, ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import {
   Card,
   CardContent,
@@ -119,16 +120,12 @@ function TaxEducationalSection() {
             </div>
           </div>
 
-          {/* Disclaimer */}
-          <div className="rounded-lg bg-amber-50 dark:bg-amber-950/20 p-3 text-xs text-amber-800 dark:text-amber-300">
-            <strong>Disclaimer:</strong> This guide provides general information
-            based on German tax law and DBA treaties. Tax laws change
-            frequently. Individual circumstances, such as multiple income
-            sources, special deductions, or corporate structures, can
-            significantly affect your tax position. Always consult a qualified
-            Steuerberater (tax advisor) with cross-border expertise before
-            making investment decisions.
-          </div>
+          <AssumptionsNote>
+            Based on German tax law and DBA treaties, which change frequently.
+            Individual circumstances, such as multiple income sources, special
+            deductions, or corporate structures, can significantly affect your
+            tax position.
+          </AssumptionsNote>
         </CardContent>
       )}
     </Card>

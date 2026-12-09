@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import {
   Card,
   CardContent,
@@ -137,14 +138,11 @@ function EducationalSection() {
             </ul>
           </div>
 
-          {/* Disclaimer */}
-          <div className="rounded-lg bg-amber-50 dark:bg-amber-950/20 p-3 text-xs text-amber-800 dark:text-amber-300">
-            <strong>Disclaimer:</strong> This calculator provides estimates
-            based on simplified German tax rules. Actual tax obligations depend
+          <AssumptionsNote>
+            Based on simplified German tax rules. Actual tax obligations depend
             on individual circumstances. Church tax, municipal variations, and
-            special deductions are not included. Always consult a qualified
-            German tax advisor before making investment decisions.
-          </div>
+            special deductions are not included.
+          </AssumptionsNote>
         </CardContent>
       )}
     </Card>

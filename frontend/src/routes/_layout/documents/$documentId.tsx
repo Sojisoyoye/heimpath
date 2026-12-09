@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
@@ -184,7 +185,7 @@ function DocumentDetailPage() {
       {/* Translation content (only when completed) */}
       {isCompleted && translation && (
         <>
-          <LegalDisclaimer variant="legal" />
+          <LegalDisclaimer variant="legal">{AI_OUTPUT_NOTICE}</LegalDisclaimer>
           {translation.requiresManualReview && (
             <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />

@@ -5,7 +5,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
 
@@ -180,7 +180,12 @@ class DocumentTranslationResponse(BaseModel):
     requires_manual_review: bool = False
     translation_confidence_score: float | None = None
     partial_translation_coverage: float | None = None
-    disclaimer: str = LEGAL_DISCLAIMER_TEXT
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def disclaimer(self) -> str:
+        """RDG/StBerG disclaimer — fixed server-side, never caller-supplied."""
+        return LEGAL_DISCLAIMER_TEXT
 
 
 class DocumentDetailResponse(BaseModel):

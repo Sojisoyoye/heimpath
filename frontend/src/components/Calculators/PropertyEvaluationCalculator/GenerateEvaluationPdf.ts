@@ -25,6 +25,7 @@ import {
   BRAND_BLUE,
   CONTENT_WIDTH,
   ensureSpace,
+  FOOTER_RESERVED_HEIGHT,
   PAGE_MARGIN,
   TEXT_DARK,
   TEXT_MUTED,
@@ -366,7 +367,11 @@ export function generateEvaluationPdf(
 
       autoTable(doc, {
         startY: y,
-        margin: { left: PAGE_MARGIN, right: PAGE_MARGIN },
+        margin: {
+          left: PAGE_MARGIN,
+          right: PAGE_MARGIN,
+          bottom: FOOTER_RESERVED_HEIGHT,
+        },
         tableWidth: CONTENT_WIDTH,
         head: [
           [

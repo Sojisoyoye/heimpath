@@ -318,7 +318,7 @@ function MarketRentSection(props: Readonly<IProps>) {
         </CardContent>
       </Card>
 
-      {/* Disclaimer */}
+      {/* Data note */}
       <div className="lg:col-span-2">
         <Card
           className={cn(

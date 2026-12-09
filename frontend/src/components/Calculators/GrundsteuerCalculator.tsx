@@ -19,6 +19,7 @@ import {
 } from "recharts"
 import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -27,7 +28,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Disclaimer } from "@/components/ui/disclaimer"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -953,16 +953,14 @@ function GrundsteuerCalculator({ className }: Readonly<IProps>) {
               </div>
             </div>
 
-            {/* Disclaimer */}
-            <Disclaimer>
-              Estimates only. Actual Grundsteuer is determined by the official
+            <AssumptionsNote>
+              Actual Grundsteuer is determined by the official
               Grundsteuerwertbescheid from your Finanzamt and the
               Grundsteuerbescheid from your municipality. Hebesätze may change
               annually. The Bavaria and Baden-Württemberg models use simplified
-              inputs — consult a <em>Steuerberater</em> for your exact
-              liability. For Bavaria: the Äquivalenzbetrag caps area at 100 sqm
+              inputs. For Bavaria: the Äquivalenzbetrag caps area at 100 sqm
               (building) and 500 sqm (land) for the full rate.
-            </Disclaimer>
+            </AssumptionsNote>
           </CardContent>
         </Card>
       )}

@@ -9,15 +9,17 @@ import type { ReactNode } from "react"
 
 import {
   LEGAL_DISCLAIMER_COPY,
-  type LegalDisclaimerLocale,
   type LegalDisclaimerVariant,
 } from "@/common/constants/legalDisclaimer"
 import { cn } from "@/lib/utils"
 
+/******************************************************************************
+                              Types
+******************************************************************************/
+
 interface IProps {
   variant: LegalDisclaimerVariant
   layout?: "compact" | "full"
-  locale?: LegalDisclaimerLocale
   className?: string
   /** Optional view-specific caveats rendered below the standard copy. */
   children?: ReactNode
@@ -29,8 +31,8 @@ interface IProps {
 
 /** Default component. Non-dismissible legal/tax advice disclaimer. */
 function LegalDisclaimer(props: Readonly<IProps>) {
-  const { variant, layout = "full", locale = "en", className, children } = props
-  const copy = LEGAL_DISCLAIMER_COPY[locale][variant]
+  const { variant, layout = "full", className, children } = props
+  const copy = LEGAL_DISCLAIMER_COPY[variant]
   const isCompact = layout === "compact"
 
   return (
@@ -60,7 +62,9 @@ function LegalDisclaimer(props: Readonly<IProps>) {
             <p>{copy.body}</p>
           </>
         )}
-        {children && <div className="text-xs opacity-90">{children}</div>}
+        {children != null && (
+          <div className="text-xs opacity-90">{children}</div>
+        )}
       </div>
     </aside>
   )

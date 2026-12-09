@@ -51,6 +51,7 @@ function ROICalculatorPage() {
 
   return (
     <ToolsPageLayout
+      disclaimerVariant="tax"
       title="German Rental Property ROI Calculator"
       description="Evaluate your rental property investment in Germany. Calculate gross yield, cashflow after tax, investment grade score, AfA depreciation benefit, and view 10-year equity and cashflow projections."
     >

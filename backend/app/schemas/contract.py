@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
 
@@ -56,7 +56,12 @@ class ContractAnalysisResponse(BaseModel):
     clause_count: int
     is_truncated: bool
     created_at: datetime
-    disclaimer: str = LEGAL_DISCLAIMER_TEXT
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def disclaimer(self) -> str:
+        """RDG/StBerG disclaimer — fixed server-side, never caller-supplied."""
+        return LEGAL_DISCLAIMER_TEXT
 
 
 class ContractSharedPreviewResponse(BaseModel):
@@ -79,7 +84,12 @@ class ContractSharedPreviewResponse(BaseModel):
     requires_subscription: bool
     upgrade_cta: str
     created_at: datetime
-    disclaimer: str = LEGAL_DISCLAIMER_TEXT
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def disclaimer(self) -> str:
+        """RDG/StBerG disclaimer — fixed server-side, never caller-supplied."""
+        return LEGAL_DISCLAIMER_TEXT
 
     @classmethod
     def from_full_response(

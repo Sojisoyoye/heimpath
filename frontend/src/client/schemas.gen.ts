@@ -1705,11 +1705,12 @@ export const ContractAnalysisResponseSchema = {
         disclaimer: {
             type: 'string',
             title: 'Disclaimer',
-            default: 'HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. AI-generated translations and analyses may contain errors. Consult a qualified professional before making any decision.'
+            description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'notary_checklist', 'overall_risk_assessment', 'overall_risk_explanation', 'clause_count', 'is_truncated', 'created_at'],
+    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'notary_checklist', 'overall_risk_assessment', 'overall_risk_explanation', 'clause_count', 'is_truncated', 'created_at', 'disclaimer'],
     title: 'ContractAnalysisResponse',
     description: 'Full response for a contract analysis.'
 } as const;
@@ -1789,11 +1790,12 @@ export const ContractSharedPreviewResponseSchema = {
         disclaimer: {
             type: 'string',
             title: 'Disclaimer',
-            default: 'HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. AI-generated translations and analyses may contain errors. Consult a qualified professional before making any decision.'
+            description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'overall_risk_assessment', 'clause_count', 'is_truncated', 'requires_subscription', 'upgrade_cta', 'created_at'],
+    required: ['id', 'filename', 'share_id', 'summary', 'analyzed_clauses', 'overall_risk_assessment', 'clause_count', 'is_truncated', 'requires_subscription', 'upgrade_cta', 'created_at', 'disclaimer'],
     title: 'ContractSharedPreviewResponse',
     description: `Limited response for unauthenticated shared contract previews.
 
@@ -2602,11 +2604,12 @@ export const DocumentTranslationResponseSchema = {
         disclaimer: {
             type: 'string',
             title: 'Disclaimer',
-            default: 'HeimPath provides general educational information only. It does not constitute legal advice (RDG) or tax advice (StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. AI-generated translations and analyses may contain errors. Consult a qualified professional before making any decision.'
+            description: 'RDG/StBerG disclaimer — fixed server-side, never caller-supplied.',
+            readOnly: true
         }
     },
     type: 'object',
-    required: ['id', 'document_id', 'source_language', 'target_language', 'translated_pages', 'clauses_detected', 'risk_warnings'],
+    required: ['id', 'document_id', 'source_language', 'target_language', 'translated_pages', 'clauses_detected', 'risk_warnings', 'disclaimer'],
     title: 'DocumentTranslationResponse',
     description: 'Full translation result for a document.'
 } as const;

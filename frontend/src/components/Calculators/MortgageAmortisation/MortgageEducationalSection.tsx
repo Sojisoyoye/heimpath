@@ -6,6 +6,7 @@
 import { BookOpen, ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import {
   Card,
   CardContent,
@@ -151,15 +152,12 @@ function MortgageEducationalSection() {
             </div>
           </div>
 
-          {/* Disclaimer */}
-          <div className="rounded-lg bg-amber-50 dark:bg-amber-950/20 p-3 text-xs text-amber-800 dark:text-amber-300">
-            <strong>Disclaimer:</strong> This calculator provides estimates
-            based on simplified German mortgage formulas. Actual mortgage offers
+          <AssumptionsNote>
+            Based on simplified German mortgage formulas. Actual mortgage offers
             depend on your credit profile, employment status, property type, and
             current market conditions. Effektivzins, bank fees, and insurance
-            costs are not included. Always compare multiple bank offers and
-            consult a Baufinanzierungsberater (mortgage advisor) before signing.
-          </div>
+            costs are not included. Compare multiple bank offers before signing.
+          </AssumptionsNote>
         </CardContent>
       )}
     </Card>

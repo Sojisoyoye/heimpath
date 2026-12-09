@@ -10,6 +10,7 @@ from sqlmodel import Session
 
 from app import crud
 from app.core.config import settings
+from app.core.legal import LEGAL_DISCLAIMER_TEXT
 from app.models import UserCreate
 from app.services.rate_limit_service import RateLimitInfo
 from tests.utils.utils import random_email, random_lower_string
@@ -292,6 +293,40 @@ def test_get_analysis_not_owned(client: TestClient, db: Session) -> None:
     assert r.status_code == 404
 
 
+def test_get_analysis_includes_legal_disclaimer(
+    client: TestClient, db: Session
+) -> None:
+    """Test that the analysis JSON always carries the RDG/StBerG disclaimer."""
+    headers, _ = _get_auth_headers(client, db)
+
+    with (
+        patch(
+            "app.services.contract_service.analyze_kaufvertrag",
+            new=AsyncMock(return_value=_MOCK_ANALYSIS),
+        ),
+        patch(
+            "app.services.contract_service._extract_pages_from_bytes",
+            return_value=[
+                {"page_number": 1, "original_text": "Test", "translated_text": ""}
+            ],
+        ),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/contracts/analyze",
+            files={"file": ("test.pdf", io.BytesIO(_MINIMAL_PDF), "application/pdf")},
+            headers=headers,
+        )
+
+    assert r.json()["disclaimer"] == LEGAL_DISCLAIMER_TEXT
+
+    r = client.get(
+        f"{settings.API_V1_STR}/contracts/{r.json()['id']}",
+        headers=headers,
+    )
+    assert r.status_code == 200
+    assert r.json()["disclaimer"] == LEGAL_DISCLAIMER_TEXT
+
+
 # ---------------------------------------------------------------------------
 # POST /contracts/{analysis_id}/share + GET /contracts/shared/{share_id}
 # ---------------------------------------------------------------------------
@@ -341,6 +376,7 @@ def test_share_and_retrieve_analysis(client: TestClient, db: Session) -> None:
     assert data["is_truncated"] is True
     assert data["requires_subscription"] is True
     assert data["upgrade_cta"] is not None
+    assert data["disclaimer"] == LEGAL_DISCLAIMER_TEXT
 
 
 def test_get_shared_analysis_not_found(client: TestClient) -> None:

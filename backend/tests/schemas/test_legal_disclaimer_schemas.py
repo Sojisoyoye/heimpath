@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
 from app.schemas.contract import (
@@ -64,3 +65,31 @@ class TestDocumentTranslationResponseIncludesDisclaimer:
 
         assert response.disclaimer == LEGAL_DISCLAIMER_TEXT
         assert "disclaimer" in response.model_dump()
+
+
+class TestDisclaimerCannotBeOverridden:
+    def test_constructor_value_is_ignored(self) -> None:
+        payload = _contract_response().model_dump()
+        payload["disclaimer"] = "tampered"
+
+        response = ContractAnalysisResponse.model_validate(payload)
+
+        assert response.disclaimer == LEGAL_DISCLAIMER_TEXT
+
+
+_FRONTEND_COPY = (
+    Path(__file__).resolve().parents[3]
+    / "frontend/src/common/constants/legalDisclaimer.ts"
+)
+
+
+class TestDisclaimerMatchesFrontendCopy:
+    def test_every_sentence_exists_in_frontend_copy(self) -> None:
+        """Backend text = frontend combined body + AI_OUTPUT_NOTICE."""
+        frontend_source = _FRONTEND_COPY.read_text(encoding="utf-8")
+        sentences = [
+            s.strip() + "." for s in LEGAL_DISCLAIMER_TEXT.split(". ") if s.strip()
+        ]
+
+        for sentence in sentences:
+            assert sentence.rstrip(".") in frontend_source, sentence
