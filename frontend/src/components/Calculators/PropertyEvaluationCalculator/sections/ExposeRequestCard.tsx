@@ -23,6 +23,9 @@ import useAuth from "@/hooks/useAuth"
 
 interface IProps {
   address: string
+  /** Pre-filled from an imported listing */
+  defaultListing?: string
+  defaultAgentName?: string
   className?: string
 }
 
@@ -122,10 +125,10 @@ export function buildEnglishPreview(f: IEmailFields): string {
 
 /** Default component. Exposé / document request email generator. */
 function ExposeRequestCard(props: IProps) {
-  const { address, className } = props
+  const { address, defaultListing, defaultAgentName, className } = props
   const { user } = useAuth()
-  const [listing, setListing] = useState("")
-  const [agentName, setAgentName] = useState("")
+  const [listing, setListing] = useState(defaultListing ?? "")
+  const [agentName, setAgentName] = useState(defaultAgentName ?? "")
   const [agentEmail, setAgentEmail] = useState("")
   const [yourPhone, setYourPhone] = useState("")
   const [copied, setCopied] = useState(false)

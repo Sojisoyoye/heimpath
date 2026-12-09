@@ -34,15 +34,20 @@ import {
   useSavePropertyEvaluation,
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
-import type { PropertyEvaluationSummary } from "@/models/propertyEvaluation"
+import type {
+  ListingExtraction,
+  PropertyEvaluationSummary,
+} from "@/models/propertyEvaluation"
 import { CalculatorService } from "@/services/CalculatorService"
 import { handleError } from "@/utils"
+import { applyListingToState } from "./applyListing"
 import {
   AfaCard,
   AnnualCashflowTable,
   EvaluationSection,
   ExposeRequestCard,
   FinancingSection,
+  ImportListingDialog,
   OperatingCostsSection,
   PropertyInfoSection,
   RedFlagsCard,
@@ -295,6 +300,68 @@ function SavedEvaluations(props: {
   )
 }
 
+interface ImportSummary {
+  filled: string[]
+  estimatedHausgeldSplit: boolean
+  extraction: ListingExtraction
+}
+
+/** What the import filled in, plus listing facts worth checking. */
+function ImportSummaryNote(props: {
+  summary: ImportSummary
+  onDismiss: () => void
+}) {
+  const { summary, onDismiss } = props
+  const { extraction: x } = summary
+  const facts = [
+    x.isLeasehold &&
+      "Erbbaurecht (leasehold land) — check ground rent and remaining term",
+    x.energyClass && `Energy class ${x.energyClass}`,
+    x.yearBuilt && `Built ${x.yearBuilt}`,
+    x.isRented && "Currently rented — ask for the lease",
+    ...x.notes,
+  ].filter(Boolean) as string[]
+
+  return (
+    <div
+      className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950 dark:border-teal-900/60 dark:bg-teal-950/30 dark:text-teal-50"
+      data-testid="import-summary"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="font-medium">
+            {summary.filled.length > 0
+              ? `Filled from the listing: ${summary.filled.join(", ")}. Please check these values.`
+              : "The listing didn't state any numbers we could use."}
+          </p>
+          {summary.estimatedHausgeldSplit && (
+            <p className="text-xs">
+              The listing only gave total Hausgeld, so we assumed 60% is
+              allocable to a tenant. Adjust it once you have the
+              Hausgeldabrechnung.
+            </p>
+          )}
+          {facts.length > 0 && (
+            <ul className="list-disc pl-5 text-xs">
+              {facts.map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0"
+          onClick={onDismiss}
+        >
+          Dismiss
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 /** Slim sticky bar on small screens showing the headline result. */
 function MobileResultBar(props: {
   cashflowAfterTax: number
@@ -369,6 +436,12 @@ function PropertyEvaluationCalculator(
   const [shareUrl, setShareUrl] = useState("")
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [limitReached, setLimitReached] = useState(false)
+  const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
+  const [listingRef, setListingRef] = useState({
+    url: "",
+    agentName: "",
+    key: 0,
+  })
 
   const effectiveState = isOwnerOccupier
     ? {
@@ -483,6 +556,33 @@ function PropertyEvaluationCalculator(
     )
   }
 
+  const handleImported = (
+    extraction: ListingExtraction,
+    listingUrl: string,
+  ) => {
+    const applied = applyListingToState(state, extraction)
+    setState(applied.state)
+    setImportSummary({
+      filled: applied.filled,
+      estimatedHausgeldSplit: applied.estimatedHausgeldSplit,
+      extraction,
+    })
+    setListingRef((prev) => ({
+      url: listingUrl || extraction.listingId || "",
+      agentName: extraction.agentName ?? "",
+      key: prev.key + 1,
+    }))
+    if (applied.filled.length > 0) {
+      showSuccessToast(
+        `Filled ${applied.filled.length} fields from the listing`,
+      )
+    } else {
+      showErrorToast(
+        "We couldn't find numbers in that listing — please fill the form by hand.",
+      )
+    }
+  }
+
   const handleCopyShareUrl = () => {
     navigator.clipboard.writeText(shareUrl).then(
       () => showSuccessToast("Share link copied to clipboard"),
@@ -563,7 +663,8 @@ function PropertyEvaluationCalculator(
             </p>
           </div>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <ImportListingDialog onImported={handleImported} />
           <Button variant="outline" size="sm" onClick={handleReset}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Reset
@@ -579,6 +680,13 @@ function PropertyEvaluationCalculator(
           </Button>
         </div>
       </div>
+
+      {importSummary && (
+        <ImportSummaryNote
+          summary={importSummary}
+          onDismiss={() => setImportSummary(null)}
+        />
+      )}
 
       {/* Main content */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -681,7 +789,12 @@ function PropertyEvaluationCalculator(
             </CardContent>
           </Card>
 
-          <ExposeRequestCard address={state.propertyInfo.address} />
+          <ExposeRequestCard
+            key={listingRef.key}
+            address={state.propertyInfo.address}
+            defaultListing={listingRef.url}
+            defaultAgentName={listingRef.agentName}
+          />
         </div>
       </div>
 

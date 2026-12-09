@@ -1032,6 +1032,20 @@ export const BatchTranslationResponseSchema = {
     }
 } as const;
 
+export const Body_calculators_import_listing_from_pdfSchema = {
+    properties: {
+        file: {
+            type: 'string',
+            contentMediaType: 'application/octet-stream',
+            title: 'File',
+            description: 'Exposé PDF (max 10 MB)'
+        }
+    },
+    type: 'object',
+    required: ['file'],
+    title: 'Body_calculators-import_listing_from_pdf'
+} as const;
+
 export const Body_contracts_analyze_contractSchema = {
     properties: {
         file: {
@@ -5688,6 +5702,251 @@ export const LegalTermWarningSchema = {
         risk_level: 'high',
         translated_term: 'land charge'
     }
+} as const;
+
+export const ListingExtractionSchema = {
+    properties: {
+        address: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Address'
+        },
+        postcode: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Postcode'
+        },
+        city: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'City'
+        },
+        state_code: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 2
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'State Code'
+        },
+        living_space_sqm: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Living Space Sqm'
+        },
+        rooms: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Rooms'
+        },
+        purchase_price_eur: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Purchase Price Eur'
+        },
+        cold_rent_monthly_eur: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Cold Rent Monthly Eur'
+        },
+        hausgeld_monthly_eur: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Hausgeld Monthly Eur'
+        },
+        hausgeld_allocable_eur: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Hausgeld Allocable Eur'
+        },
+        hausgeld_non_allocable_eur: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Hausgeld Non Allocable Eur'
+        },
+        reserves_monthly_eur: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reserves Monthly Eur'
+        },
+        broker_fee_percent: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Broker Fee Percent'
+        },
+        year_built: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Year Built'
+        },
+        energy_class: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 4
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Energy Class'
+        },
+        is_leasehold: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Leasehold'
+        },
+        is_rented: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Rented'
+        },
+        listing_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 40
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Listing Id'
+        },
+        agent_name: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 120
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Agent Name'
+        },
+        notes: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            maxItems: 6,
+            title: 'Notes'
+        }
+    },
+    type: 'object',
+    title: 'ListingExtraction',
+    description: `Facts extracted from a listing. Every field is optional: only values
+stated in the listing are returned.`
+} as const;
+
+export const ListingImportTextRequestSchema = {
+    properties: {
+        text: {
+            type: 'string',
+            maxLength: 60000,
+            minLength: 1,
+            title: 'Text'
+        }
+    },
+    type: 'object',
+    required: ['text'],
+    title: 'ListingImportTextRequest',
+    description: 'Pasted listing text.'
 } as const;
 
 export const LoginRequestSchema = {

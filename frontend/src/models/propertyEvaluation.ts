@@ -140,6 +140,30 @@ export interface EvaluationResults {
   redFlags: RedFlag[]
 }
 
+/** Facts extracted from a pasted listing or exposé PDF (all optional). */
+export interface ListingExtraction {
+  address?: string | null
+  postcode?: string | null
+  city?: string | null
+  stateCode?: string | null
+  livingSpaceSqm?: number | null
+  rooms?: number | null
+  purchasePriceEur?: number | null
+  coldRentMonthlyEur?: number | null
+  hausgeldMonthlyEur?: number | null
+  hausgeldAllocableEur?: number | null
+  hausgeldNonAllocableEur?: number | null
+  reservesMonthlyEur?: number | null
+  brokerFeePercent?: number | null
+  yearBuilt?: number | null
+  energyClass?: string | null
+  isLeasehold?: boolean | null
+  isRented?: boolean | null
+  listingId?: string | null
+  agentName?: string | null
+  notes: string[]
+}
+
 export type RedFlagSeverity = "high" | "warning" | "info"
 
 export interface RedFlag {

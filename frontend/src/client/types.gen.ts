@@ -329,6 +329,13 @@ export type BatchTranslationResponse = {
     total_warnings: number;
 };
 
+export type Body_calculators_import_listing_from_pdf = {
+    /**
+     * Exposé PDF (max 10 MB)
+     */
+    file: string;
+};
+
 export type Body_contracts_analyze_contract = {
     file: string;
 };
@@ -1595,6 +1602,40 @@ export type LegalTermWarning = {
      * Explanation of why this term requires attention
      */
     explanation: string;
+};
+
+/**
+ * Facts extracted from a listing. Every field is optional: only values
+ * stated in the listing are returned.
+ */
+export type ListingExtraction = {
+    address?: (string | null);
+    postcode?: (string | null);
+    city?: (string | null);
+    state_code?: (string | null);
+    living_space_sqm?: (number | null);
+    rooms?: (number | null);
+    purchase_price_eur?: (number | null);
+    cold_rent_monthly_eur?: (number | null);
+    hausgeld_monthly_eur?: (number | null);
+    hausgeld_allocable_eur?: (number | null);
+    hausgeld_non_allocable_eur?: (number | null);
+    reserves_monthly_eur?: (number | null);
+    broker_fee_percent?: (number | null);
+    year_built?: (number | null);
+    energy_class?: (string | null);
+    is_leasehold?: (boolean | null);
+    is_rented?: (boolean | null);
+    listing_id?: (string | null);
+    agent_name?: (string | null);
+    notes?: Array<(string)>;
+};
+
+/**
+ * Pasted listing text.
+ */
+export type ListingImportTextRequest = {
+    text: string;
 };
 
 /**
@@ -3228,6 +3269,18 @@ export type CalculatorsCalculatePropertyEvaluationData = {
 };
 
 export type CalculatorsCalculatePropertyEvaluationResponse = (PropertyEvaluationCalculateResponse);
+
+export type CalculatorsImportListingFromTextData = {
+    requestBody: ListingImportTextRequest;
+};
+
+export type CalculatorsImportListingFromTextResponse = (ListingExtraction);
+
+export type CalculatorsImportListingFromPdfData = {
+    formData: Body_calculators_import_listing_from_pdf;
+};
+
+export type CalculatorsImportListingFromPdfResponse = (ListingExtraction);
 
 export type CalculatorsListPropertyEvaluationsResponse = (PropertyEvaluationListResponse);
 
