@@ -3859,6 +3859,11 @@ export const JourneyDetailResponseSchema = {
             '$ref': '#/components/schemas/JourneyType',
             default: 'buying'
         },
+        journey_version: {
+            type: 'integer',
+            title: 'Journey Version',
+            default: 1
+        },
         title: {
             type: 'string',
             title: 'Title'
@@ -4252,6 +4257,11 @@ export const JourneyResponseSchema = {
         journey_type: {
             '$ref': '#/components/schemas/JourneyType',
             default: 'buying'
+        },
+        journey_version: {
+            type: 'integer',
+            title: 'Journey Version',
+            default: 1
         },
         title: {
             type: 'string',
@@ -9337,9 +9347,28 @@ export const QuestionnaireAnswersSchema = {
             ]
         },
         property_location: {
-            type: 'string',
-            maxLength: 255,
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Property Location'
+        },
+        preferred_area: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Preferred Area'
         },
         financing_type: {
             anyOf: [
@@ -9357,9 +9386,15 @@ export const QuestionnaireAnswersSchema = {
             default: true
         },
         has_german_residency: {
-            type: 'boolean',
-            title: 'Has German Residency',
-            default: false
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Has German Residency'
         },
         budget_euros: {
             anyOf: [
@@ -9411,9 +9446,13 @@ export const QuestionnaireAnswersSchema = {
         }
     },
     type: 'object',
-    required: ['property_location'],
     title: 'QuestionnaireAnswers',
-    description: 'Answers from the onboarding questionnaire.'
+    description: `Answers from the onboarding questionnaire.
+
+The v3 quick start asks only three things: property use, location (state
+and optional city) and an optional budget. Every other field is optional;
+the service fills buying defaults (apartment, mortgage, flexible timeline).
+Residency is no longer asked, so \`\`has_german_residency\`\` accepts null.`
 } as const;
 
 export const ROICalculationCreateSchema = {

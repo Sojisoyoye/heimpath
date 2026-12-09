@@ -99,20 +99,18 @@ def test_create_journey_unauthenticated(client: TestClient) -> None:
     assert r.status_code == 401
 
 
-def test_create_journey_cash_buyer_excludes_mortgage_steps(
+def test_create_journey_cash_buyer_gets_funds_step(
     client: TestClient, db: Session
 ) -> None:
-    """Test that cash buyers don't get mortgage-related steps."""
+    """Cash buyers get "Get your funds ready" instead of the financing step."""
     headers, _ = get_auth_headers(client, db)
 
     journey_data = {
         "title": "Cash Purchase Journey",
         "questionnaire": {
             "property_type": "house",
-            "property_location": "Munich",
+            "property_location": "BY",
             "financing_type": "cash",
-            "is_first_time_buyer": False,
-            "has_german_residency": True,
             "budget_euros": 500000,
         },
     }
@@ -125,26 +123,31 @@ def test_create_journey_cash_buyer_excludes_mortgage_steps(
 
     assert r.status_code == 201
     data = r.json()
-
-    # Check that no mortgage-related steps are included
     step_titles = [step["title"] for step in data["steps"]]
-    assert "Get Mortgage Pre-Approval" not in step_titles
-    assert "Secure Final Loan Commitment" not in step_titles
+    assert "Get your funds ready" in step_titles
+    assert "Get your financing ready" not in step_titles
+    # Houses read "property", not "flat"
+    assert "Find and evaluate a property" in step_titles
+    assert len(step_titles) == 7
 
-    # Cash buyers should get Prepare Proof of Funds
-    assert "Prepare Proof of Funds" in step_titles
 
-
-def test_create_journey_mortgage_buyer_includes_loan_commitment(
+def test_create_journey_mortgage_buyer_gets_financing_step(
     client: TestClient, db: Session
 ) -> None:
-    """Test that mortgage buyers get the loan commitment step but not proof of funds."""
+    """Mortgage buyers get the financing step and the loan-offer task."""
     headers, _ = get_auth_headers(client, db)
     journey = create_journey(client, headers)  # default is mortgage
 
     step_titles = [step["title"] for step in journey["steps"]]
-    assert "Secure Final Loan Commitment" in step_titles
-    assert "Prepare Proof of Funds" not in step_titles
+    assert "Get your financing ready" in step_titles
+    assert "Get your funds ready" not in step_titles
+
+    r = client.get(f"{settings.API_V1_STR}/journeys/{journey['id']}", headers=headers)
+    notary_step = next(
+        s for s in r.json()["steps"] if s["content_key"] == "notary_contract"
+    )
+    task_titles = [t["title"] for t in notary_step["tasks"]]
+    assert "Get the binding loan offer before you sign" in task_titles
 
 
 def test_list_journeys(client: TestClient, db: Session) -> None:
@@ -358,72 +361,179 @@ def test_cannot_access_other_users_journey(client: TestClient, db: Session) -> N
     assert r.status_code == 404
 
 
-def test_journey_with_non_resident_includes_document_prep(
+def test_create_journey_with_three_quick_start_answers(
     client: TestClient, db: Session
 ) -> None:
-    """Test that non-residents get document preparation step."""
+    """The v3 quick start sends only use, location and budget."""
     headers, _ = get_auth_headers(client, db)
-
-    journey_data = {
-        "title": "Non-Resident Journey",
-        "questionnaire": {
-            "property_type": "apartment",
-            "property_location": "Frankfurt",
-            "financing_type": "mortgage",
-            "is_first_time_buyer": True,
-            "has_german_residency": False,
-            "budget_euros": 400000,
-        },
-    }
 
     r = client.post(
         f"{settings.API_V1_STR}/journeys/",
         headers=headers,
-        json=journey_data,
+        json={
+            "questionnaire": {
+                "property_use": "live_in",
+                "property_location": "BE",
+                "preferred_area": "Kreuzberg",
+                "budget_euros": 300000,
+            }
+        },
     )
 
     assert r.status_code == 201
     data = r.json()
+    assert data["journey_version"] == 3
+    assert data["title"] == "My Property Journey"
+    assert data["property_type"] == "apartment"
+    assert data["financing_type"] == "mortgage"
+    assert data["target_purchase_date"] is None
+    assert data["has_german_residency"] is False
+    assert data["property_goals"]["preferred_area"] == "Kreuzberg"
+    assert data["total_steps"] == 7
+    assert [s["title"] for s in data["steps"]] == [
+        "Know your total cost",
+        "Get your financing ready",
+        "Find and evaluate a flat",
+        "Check the paperwork and make an offer",
+        "Review the contract and sign at the notary",
+        "Pay the tax and the purchase price",
+        "Get the keys and register",
+    ]
 
-    # Check that document preparation step is included
-    step_titles = [step["title"] for step in data["steps"]]
-    assert "Prepare Required Documents" in step_titles
-
-    # Fetch full details to check tasks
-    journey_id = data["id"]
-    r = client.get(f"{settings.API_V1_STR}/journeys/{journey_id}", headers=headers)
-    detail = r.json()
-    doc_step = next(
-        s for s in detail["steps"] if s["title"] == "Prepare Required Documents"
-    )
-    task_titles = [t["title"] for t in doc_step["tasks"]]
-    assert "Get apostilled or translated copies of personal documents" in task_titles
+    detail = client.get(
+        f"{settings.API_V1_STR}/journeys/{data['id']}", headers=headers
+    ).json()
+    assert detail["journey_version"] == 3
+    assert detail["journey_type"] == "buying"
+    cost_step = detail["steps"][0]
+    assert cost_step["estimated_costs"]["total_estimated"]
+    assert "Berlin" in cost_step["tasks"][0]["description"]
 
 
-def test_resident_journey_includes_document_prep(
+def test_create_journey_without_optional_answers(
     client: TestClient, db: Session
 ) -> None:
-    """Test that residents also get document preparation step with tailored tasks."""
+    """Location, budget and residency can all be skipped or null."""
     headers, _ = get_auth_headers(client, db)
-    journey = create_journey(client, headers)  # default is resident mortgage
+
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={
+            "questionnaire": {
+                "property_use": "rent_out",
+                "property_location": None,
+                "budget_euros": None,
+                "has_german_residency": None,
+            }
+        },
+    )
+
+    assert r.status_code == 201
+    data = r.json()
+    assert data["journey_version"] == 3
+    assert data["property_location"] is None
+    assert data["budget_euros"] is None
+    assert data["total_steps"] == 7
+
+
+def test_create_journey_rejects_min_budget_above_max(
+    client: TestClient, db: Session
+) -> None:
+    headers, _ = get_auth_headers(client, db)
+
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={"questionnaire": {"budget_euros": 200000, "budget_min_euros": 300000}},
+    )
+
+    assert r.status_code == 422
+
+
+def test_create_journey_rejects_negative_budget(
+    client: TestClient, db: Session
+) -> None:
+    headers, _ = get_auth_headers(client, db)
+
+    r = client.post(
+        f"{settings.API_V1_STR}/journeys/",
+        headers=headers,
+        json={"questionnaire": {"budget_euros": -1}},
+    )
+
+    assert r.status_code == 422
+
+
+def test_v3_required_tasks_complete_step_and_advance_next_step(
+    client: TestClient, db: Session
+) -> None:
+    """Checking the required tasks completes a v3 step; optional ones don't block."""
+    headers, _ = get_auth_headers(client, db)
+    journey = create_journey(client, headers)
     journey_id = journey["id"]
 
-    step_titles = [step["title"] for step in journey["steps"]]
-    assert "Prepare Required Documents" in step_titles
+    detail = client.get(
+        f"{settings.API_V1_STR}/journeys/{journey_id}", headers=headers
+    ).json()
+    step = detail["steps"][0]
+    required = [t for t in step["tasks"] if t["is_required"]]
+    optional = [t for t in step["tasks"] if not t["is_required"]]
+    assert required and optional
 
-    # Fetch full details to check tasks
-    r = client.get(f"{settings.API_V1_STR}/journeys/{journey_id}", headers=headers)
-    detail = r.json()
-    doc_step = next(
-        s for s in detail["steps"] if s["title"] == "Prepare Required Documents"
-    )
-    task_titles = [t["title"] for t in doc_step["tasks"]]
+    for task in required:
+        r = client.patch(
+            f"{settings.API_V1_STR}/journeys/{journey_id}/steps/{step['id']}"
+            f"/tasks/{task['id']}",
+            headers=headers,
+            json={"is_completed": True},
+        )
+        assert r.status_code == 200
 
-    # Resident should have mortgage tasks but NOT non-resident tasks
-    assert "Gather salary statements and employment contract" in task_titles
-    assert (
-        "Get apostilled or translated copies of personal documents" not in task_titles
+    r = client.get(
+        f"{settings.API_V1_STR}/journeys/{journey_id}/next-step", headers=headers
     )
+    next_step = r.json()
+    assert next_step["has_next"] is True
+    assert next_step["step"]["step_number"] == 2
+
+    progress = client.get(
+        f"{settings.API_V1_STR}/journeys/{journey_id}/progress", headers=headers
+    ).json()
+    assert progress["completed_steps"] == 1
+    assert progress["current_step_number"] == 2
+
+
+def test_v2_journey_still_renders(client: TestClient, db: Session) -> None:
+    """Journeys created on v2 keep their steps and report journey_version=2."""
+    from app.schemas.journey import QuestionnaireAnswers
+    from app.services.journey_service import generate_journey
+
+    headers, email = get_auth_headers(client, db)
+    user = crud.get_user_by_email(session=db, email=email)
+    assert user is not None
+    journey = generate_journey(
+        session=db,
+        user_id=user.id,
+        title="Legacy Journey",
+        answers=QuestionnaireAnswers(
+            property_type="apartment",
+            property_location="BE",
+            financing_type="mortgage",
+            has_german_residency=True,
+        ),
+        journey_version=2,
+    )
+
+    r = client.get(f"{settings.API_V1_STR}/journeys/{journey.id}", headers=headers)
+
+    assert r.status_code == 200
+    data = r.json()
+    assert data["journey_version"] == 2
+    titles = [s["title"] for s in data["steps"]]
+    assert "Set Your Goals & Explore the Market" in titles
+    assert "Prepare Required Documents" in titles
+    assert len(titles) > 7
 
 
 def test_update_property_goals_first_save(client: TestClient, db: Session) -> None:
@@ -915,17 +1025,13 @@ def test_preferred_area_case_insensitive_match(client: TestClient, db: Session) 
 def test_create_journey_with_property_use_rent_out(
     client: TestClient, db: Session
 ) -> None:
-    """Test creating a journey with property_use=rent_out includes investor steps."""
+    """property_use=rent_out adds the rent check to the evaluation step."""
     headers, _ = get_auth_headers(client, db)
 
     journey_data = {
         "title": "Investor Journey",
         "questionnaire": {
-            "property_type": "apartment",
-            "property_location": "Berlin",
-            "financing_type": "mortgage",
-            "is_first_time_buyer": True,
-            "has_german_residency": True,
+            "property_location": "BE",
             "budget_euros": 300000,
             "property_use": "rent_out",
         },
@@ -940,13 +1046,16 @@ def test_create_journey_with_property_use_rent_out(
     assert r.status_code == 201
     data = r.json()
     assert data["property_use"] == "rent_out"
+    assert data["total_steps"] == 7
 
-    step_titles = [step["title"] for step in data["steps"]]
-    assert "Understand Landlord Obligations" in step_titles
-    assert "Analyze Rental Yield" in step_titles
-    assert "Plan Property Management" in step_titles
-    assert "Prepare Rental Tax Strategy" in step_titles
-    assert "Set Up Rental Operations" in step_titles
+    detail = client.get(
+        f"{settings.API_V1_STR}/journeys/{data['id']}", headers=headers
+    ).json()
+    evaluate_step = next(
+        s for s in detail["steps"] if s["content_key"] == "find_and_evaluate"
+    )
+    task_titles = [t["title"] for t in evaluate_step["tasks"]]
+    assert "Check the rent you can charge (Mietspiegel)" in task_titles
 
 
 def test_create_journey_with_property_use_live_in_excludes_investor_steps(

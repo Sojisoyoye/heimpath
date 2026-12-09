@@ -19,7 +19,10 @@ from app.models.journey import (
 from app.schemas.journey import QuestionnaireAnswers
 from app.services.journey_service import (
     BUYING_STEP_TEMPLATES_V2,
+    BUYING_STEP_TEMPLATES_V3,
+    CURRENT_BUYING_JOURNEY_VERSION,
     STEP_TEMPLATES,
+    V3_MAX_TASKS_PER_STEP,
     JourneyNotFoundError,
     StepNotFoundError,
     StepTemplate,
@@ -606,8 +609,12 @@ class TestStepTemplates:
 
 def _generate_steps_with_tasks(
     answers: QuestionnaireAnswers,
+    journey_version: int = 2,
 ) -> dict[str, list[JourneyTask]]:
     """Generate journey and return a dict mapping step title -> list of tasks.
+
+    Defaults to v2 templates: most tests in this module cover v2 content, which
+    existing journeys still use. Pass journey_version=3 for the current version.
 
     Since mock sessions don't assign real IDs, we group by add-call order:
     each JourneyStep is followed by its JourneyTask objects until the next step.
@@ -620,6 +627,7 @@ def _generate_steps_with_tasks(
         user_id=uuid.uuid4(),
         title="Test Journey",
         answers=answers,
+        journey_version=journey_version,
     )
 
     result: dict[str, list[JourneyTask]] = {}
@@ -634,8 +642,13 @@ def _generate_steps_with_tasks(
     return result
 
 
-def _generate_steps(answers: QuestionnaireAnswers) -> list[JourneyStep]:
-    """Generate journey steps from answers and return the JourneyStep objects added to the session."""
+def _generate_steps(
+    answers: QuestionnaireAnswers, journey_version: int = 2
+) -> list[JourneyStep]:
+    """Generate journey steps from answers and return the JourneyStep objects added to the session.
+
+    Defaults to v2 templates, like _generate_steps_with_tasks.
+    """
     mock_session = MagicMock()
     mock_session.exec.return_value.first.return_value = None
 
@@ -644,6 +657,7 @@ def _generate_steps(answers: QuestionnaireAnswers) -> list[JourneyStep]:
         user_id=uuid.uuid4(),
         title="Test Journey",
         answers=answers,
+        journey_version=journey_version,
     )
 
     return [
@@ -2297,7 +2311,7 @@ class TestBuyingStepTemplatesV2:
     def test_v2_journey_version_set_to_2(
         self, sample_answers: QuestionnaireAnswers
     ) -> None:
-        """New buying journeys are created with journey_version=2."""
+        """Journeys generated from v2 templates are stored with journey_version=2."""
         mock_session = MagicMock()
         mock_session.exec.return_value.first.return_value = None
 
@@ -2306,6 +2320,7 @@ class TestBuyingStepTemplatesV2:
             user_id=uuid.uuid4(),
             title="Test Journey",
             answers=sample_answers,
+            journey_version=2,
         )
 
         journey_obj = next(
@@ -2314,3 +2329,238 @@ class TestBuyingStepTemplatesV2:
             if isinstance(call.args[0], Journey)
         )
         assert journey_obj.journey_version == 2
+
+
+def _generate_v3(
+    answers: QuestionnaireAnswers,
+) -> tuple[Journey, dict[str, list[JourneyTask]], list[JourneyStep]]:
+    """Generate a journey with the default (current) version on a mock session."""
+    mock_session = MagicMock()
+    mock_session.exec.return_value.first.return_value = None
+
+    generate_journey(
+        session=mock_session,
+        user_id=uuid.uuid4(),
+        title="",
+        answers=answers,
+    )
+
+    added = [call.args[0] for call in mock_session.add.call_args_list]
+    journey = next(obj for obj in added if isinstance(obj, Journey))
+    steps = [obj for obj in added if isinstance(obj, JourneyStep)]
+    tasks: dict[str, list[JourneyTask]] = {}
+    current: str | None = None
+    for obj in added:
+        if isinstance(obj, JourneyStep):
+            current = obj.content_key
+            tasks[current] = []
+        elif isinstance(obj, JourneyTask) and current is not None:
+            tasks[current].append(obj)
+    return journey, tasks, steps
+
+
+def _count_tasks(tasks: dict[str, list[JourneyTask]]) -> tuple[int, int]:
+    """Return (total, required) task counts."""
+    all_tasks = [t for step_tasks in tasks.values() for t in step_tasks]
+    return len(all_tasks), sum(1 for t in all_tasks if t.is_required)
+
+
+class TestBuyingStepTemplatesV3:
+    """Tests for the v3 "journey lite" buying templates."""
+
+    def test_current_version_is_3(self) -> None:
+        assert CURRENT_BUYING_JOURNEY_VERSION == 3
+
+    def test_every_template_has_at_most_three_tasks(self) -> None:
+        for template in BUYING_STEP_TEMPLATES_V3:
+            assert 1 <= len(template.tasks) <= V3_MAX_TASKS_PER_STEP, template.title
+
+    def test_every_template_has_a_required_task_and_one_sentence_why(self) -> None:
+        for template in BUYING_STEP_TEMPLATES_V3:
+            assert any(t["is_required"] for t in template.tasks), template.title
+            assert template.description.endswith(".")
+            assert template.description.count(". ") == 0, template.title
+
+    def test_no_prerequisites_block_navigation(self) -> None:
+        assert all(t.prerequisites is None for t in BUYING_STEP_TEMPLATES_V3)
+
+    def test_quick_start_answers_generate_seven_steps(self) -> None:
+        answers = QuestionnaireAnswers(
+            property_use="live_in", property_location="BE", budget_euros=300_000
+        )
+
+        journey, tasks, steps = _generate_v3(answers)
+
+        assert journey.journey_version == 3
+        assert journey.title == "My Property Journey"
+        assert [s.content_key for s in steps] == [
+            "total_cost",
+            "financing_ready",
+            "find_and_evaluate",
+            "paperwork_and_offer",
+            "notary_contract",
+            "payment_transfer",
+            "keys_registration",
+        ]
+        assert [s.step_number for s in steps] == list(range(1, 8))
+        assert _count_tasks(tasks) == (18, 11)
+
+    def test_no_optional_answers_uses_defaults(self) -> None:
+        answers = QuestionnaireAnswers()
+
+        journey, tasks, steps = _generate_v3(answers)
+
+        assert journey.property_type == PropertyType.APARTMENT
+        assert journey.financing_type == FinancingType.MORTGAGE
+        assert journey.property_location is None
+        assert journey.target_purchase_date is None
+        assert journey.has_german_residency is False
+        assert journey.property_goals["preferred_property_type"] == "apartment"
+        assert len(steps) == 7
+        # No location or budget: no personalised cost description
+        assert tasks["total_cost"][0].description is None
+        assert "total_estimated" not in steps[0].estimated_costs
+
+    def test_cash_house_investor_variant(self) -> None:
+        answers = QuestionnaireAnswers(
+            property_use="rent_out",
+            property_type=PropertyType.HOUSE,
+            financing_type=FinancingType.CASH,
+        )
+
+        _, tasks, steps = _generate_v3(answers)
+
+        keys = [s.content_key for s in steps]
+        assert "funds_ready" in keys
+        assert "financing_ready" not in keys
+        assert len(steps) == 7
+        titles = [s.title for s in steps]
+        assert "Find and evaluate a property" in titles
+        evaluate_titles = [t.title for t in tasks["find_and_evaluate"]]
+        assert "Check the rent you can charge (Mietspiegel)" in evaluate_titles
+        assert "Shortlist properties on ImmoScout24 or Immowelt" in evaluate_titles
+        # No Teilungserklärung for houses, no loan offer for cash buyers
+        assert len(tasks["paperwork_and_offer"]) == 2
+        assert len(tasks["notary_contract"]) == 2
+        assert _count_tasks(tasks) == (16, 10)
+
+    def test_total_cost_personalised_with_state_and_budget(self) -> None:
+        answers = QuestionnaireAnswers(property_location="BE", budget_euros=300_000)
+
+        _, tasks, steps = _generate_v3(answers)
+
+        description = tasks["total_cost"][0].description
+        assert description is not None
+        assert "Berlin" in description
+        assert "300,000 EUR" in description
+        assert steps[0].estimated_costs["grunderwerbsteuer"].startswith("18,000 EUR")
+
+    def test_total_cost_with_state_only_shows_tax_rate(self) -> None:
+        _, tasks, _ = _generate_v3(QuestionnaireAnswers(property_location="BY"))
+
+        assert tasks["total_cost"][0].description == (
+            "Grunderwerbsteuer in Bayern is 3.5%."
+        )
+
+    def test_preferred_area_stored_in_goals(self) -> None:
+        journey, _, _ = _generate_v3(
+            QuestionnaireAnswers(property_location="HH", preferred_area="Altona")
+        )
+
+        assert journey.property_goals["preferred_area"] == "Altona"
+
+    def test_v2_version_still_generates_v2_steps(
+        self, sample_answers: QuestionnaireAnswers
+    ) -> None:
+        steps = _generate_steps(sample_answers, journey_version=2)
+
+        assert len(steps) > 7
+        assert steps[0].content_key == "property_goals_and_market"
+
+    def test_unknown_version_rejected(
+        self, sample_answers: QuestionnaireAnswers
+    ) -> None:
+        with pytest.raises(ValueError):
+            generate_journey(
+                session=MagicMock(),
+                user_id=uuid.uuid4(),
+                title="",
+                answers=sample_answers,
+                journey_version=99,
+            )
+
+    def test_budget_min_above_max_rejected(self) -> None:
+        with pytest.raises(ValueError):
+            QuestionnaireAnswers(budget_euros=100_000, budget_min_euros=200_000)
+
+
+class TestV3StepCompletion:
+    """v3 steps complete once their required tasks are done."""
+
+    @staticmethod
+    def _setup(
+        version: int, tasks: list[MagicMock], step_id: uuid.UUID
+    ) -> tuple[MagicMock, MagicMock, MagicMock]:
+        step = MagicMock(spec=JourneyStep)
+        step.id = step_id
+        step.status = StepStatus.NOT_STARTED
+        step.started_at = None
+        step.step_number = 1
+
+        journey = MagicMock(spec=Journey)
+        journey.journey_version = version
+        journey.current_step_number = 1
+        journey.completed_at = None
+        journey.steps = [step]
+
+        session = MagicMock()
+        session.exec.return_value.all.return_value = tasks
+        return step, journey, session
+
+    @staticmethod
+    def _task(step_id: uuid.UUID, is_completed: bool, is_required: bool) -> MagicMock:
+        task = _make_task(step_id, is_completed=is_completed)
+        task.is_required = is_required
+        return task
+
+    def test_v3_required_done_completes_step(self) -> None:
+        step_id = uuid.uuid4()
+        required = self._task(step_id, is_completed=True, is_required=True)
+        optional = self._task(step_id, is_completed=False, is_required=False)
+        step, journey, session = self._setup(3, [required, optional], step_id)
+
+        _sync_step_status_from_tasks(session, step, required, journey)
+
+        assert step.status == StepStatus.COMPLETED
+        assert journey.completed_at is not None
+
+    def test_v3_optional_only_moves_to_in_progress(self) -> None:
+        step_id = uuid.uuid4()
+        required = self._task(step_id, is_completed=False, is_required=True)
+        optional = self._task(step_id, is_completed=True, is_required=False)
+        step, journey, session = self._setup(3, [required, optional], step_id)
+
+        _sync_step_status_from_tasks(session, step, optional, journey)
+
+        assert step.status == StepStatus.IN_PROGRESS
+
+    def test_v3_unchecking_required_reopens_step(self) -> None:
+        step_id = uuid.uuid4()
+        required = self._task(step_id, is_completed=False, is_required=True)
+        optional = self._task(step_id, is_completed=True, is_required=False)
+        step, journey, session = self._setup(3, [required, optional], step_id)
+        step.status = StepStatus.COMPLETED
+
+        _sync_step_status_from_tasks(session, step, required, journey)
+
+        assert step.status == StepStatus.IN_PROGRESS
+
+    def test_v2_still_needs_every_action_task(self) -> None:
+        step_id = uuid.uuid4()
+        required = self._task(step_id, is_completed=True, is_required=True)
+        optional = self._task(step_id, is_completed=False, is_required=False)
+        step, journey, session = self._setup(2, [required, optional], step_id)
+
+        _sync_step_status_from_tasks(session, step, required, journey)
+
+        assert step.status == StepStatus.IN_PROGRESS
