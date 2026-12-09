@@ -7,8 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from app.core.data_retention import get_document_expiry
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
-from app.services.document_retention_service import get_document_expiry
 
 
 class DocumentTypeEnum(str, Enum):

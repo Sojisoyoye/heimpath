@@ -39,6 +39,7 @@ from app.models import (
 )
 from app.schemas.user import UserDataExport
 from app.services import auth_service
+from app.services.document_retention_service import remove_user_document_files
 from app.utils import generate_new_account_email, send_email
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -211,6 +212,8 @@ async def delete_user_me(
     avatar_path = _avatar_path(current_user.id)
     if avatar_path.exists():
         avatar_path.unlink()
+    # Rows cascade with the user; stored PDFs would otherwise stay on disk.
+    remove_user_document_files(session, current_user.id)
     session.delete(current_user)
     session.commit()
     # Invalidate the refresh token after the account is confirmed deleted so that
@@ -418,5 +421,7 @@ async def delete_user(
     avatar_path = _avatar_path(user.id)
     if avatar_path.exists():
         avatar_path.unlink()
+    # Rows cascade with the user; stored PDFs would otherwise stay on disk.
+    remove_user_document_files(session, user.id)
     session.delete(user)
     session.commit()

@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.services.document_retention_service import PurgeResult
 
 
 class TestSchedulerHealth:
@@ -134,9 +135,9 @@ class TestTriggerJob:
         """Triggering document_retention_purge returns 202 with count."""
         with (
             patch(
-                "app.api.routes.admin.purge_expired_documents",
+                "app.api.routes.admin.run_document_retention",
                 new_callable=AsyncMock,
-                return_value=7,
+                return_value=PurgeResult(deleted=7),
             ),
             patch("app.api.routes.admin.record_job_run"),
         ):

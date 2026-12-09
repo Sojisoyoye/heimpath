@@ -1,38 +1,71 @@
-"""Tests for automatic deletion of expired uploaded documents (GDPR retention)."""
+"""Unit tests for automatic deletion of expired documents (GDPR retention).
 
+These use mocked sessions; ``tests/tasks/test_document_retention_db.py`` covers the same
+flow against Postgres (cascades, batching, cutoff boundaries).
+"""
+
+import os
 import uuid
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from app.core.data_retention import get_document_expiry
+from app.services import document_retention_service as retention
 from app.services.document_retention_service import (
-    get_document_expiry,
+    PurgeResult,
     purge_expired_documents,
+    remove_stored_file,
+    remove_user_document_files,
+    run_document_retention,
+    sweep_orphaned_files,
 )
 
 NOW = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
 
 
-def _make_document(file_path: str) -> MagicMock:
-    document = MagicMock()
-    document.id = uuid.uuid4()
-    document.file_path = file_path
-    return document
+@pytest.fixture
+def upload_dir(tmp_path: Path):
+    """Point settings.UPLOAD_DIR at a temporary directory."""
+    directory = tmp_path / "uploads"
+    directory.mkdir()
+    with patch.object(retention.settings, "UPLOAD_DIR", str(directory)):
+        yield directory
 
 
-def _mock_session(*batches: list[MagicMock]) -> AsyncMock:
-    """Session whose successive SELECTs return the given batches, then nothing."""
-    results = []
-    for batch in [*batches, []]:
-        result = MagicMock()
-        result.scalars.return_value.all.return_value = batch
-        results.append(result)
+def _row(file_path: str) -> SimpleNamespace:
+    return SimpleNamespace(id=uuid.uuid4(), file_path=file_path)
+
+
+def _mock_session(*batches: list[SimpleNamespace]) -> AsyncMock:
+    """Session whose successive SELECTs return the given batches, then nothing.
+
+    DELETE statements are recorded in ``session.deletes``.
+    """
+    pending = [*batches, []]
     session = AsyncMock()
-    session.execute.side_effect = results
-    session.delete = AsyncMock()
+    session.deletes = []
+    session.selects = []
+
+    async def _execute(stmt, *_args, **_kwargs):
+        result = MagicMock()
+        if stmt.is_select:
+            session.selects.append(stmt)
+            result.all.return_value = pending.pop(0) if pending else []
+        else:
+            session.deletes.append(stmt)
+        return result
+
+    session.execute.side_effect = _execute
     return session
+
+
+def _deleted_tables(session: AsyncMock) -> list[str]:
+    return [stmt.table.name for stmt in session.deletes]
 
 
 class TestGetDocumentExpiry:
@@ -41,97 +74,283 @@ class TestGetDocumentExpiry:
 
     def test_defaults_to_configured_retention(self) -> None:
         with patch(
-            "app.services.document_retention_service.settings.DOCUMENT_RETENTION_DAYS",
+            "app.core.data_retention.settings.DOCUMENT_RETENTION_DAYS",
             7,
         ):
             assert get_document_expiry(NOW) == NOW + timedelta(days=7)
 
 
+class TestRemoveStoredFile:
+    def test_removes_file_inside_upload_dir(self, upload_dir: Path) -> None:
+        stored = upload_dir / "doc.pdf"
+        stored.write_bytes(b"%PDF-1.4")
+
+        assert remove_stored_file(str(stored)) is True
+        assert not stored.exists()
+
+    def test_missing_file_counts_as_removed(self, upload_dir: Path) -> None:
+        assert remove_stored_file(str(upload_dir / "gone.pdf")) is True
+
+    def test_refuses_paths_outside_upload_dir(
+        self, upload_dir: Path, tmp_path: Path
+    ) -> None:
+        outside = tmp_path / "outside.pdf"
+        outside.write_bytes(b"%PDF-1.4")
+
+        assert remove_stored_file(str(outside)) is False
+        assert remove_stored_file(str(upload_dir / ".." / "outside.pdf")) is False
+        assert outside.exists()
+
+    def test_empty_path_is_a_no_op(self) -> None:
+        assert remove_stored_file(None) is True
+        assert remove_stored_file("") is True
+
+
 class TestPurgeExpiredDocuments:
     @pytest.mark.asyncio
-    async def test_deletes_file_and_row_for_expired_documents(
-        self, tmp_path: Path
-    ) -> None:
-        stored = tmp_path / "doc.pdf"
+    async def test_deletes_file_row_and_notifications(self, upload_dir: Path) -> None:
+        stored = upload_dir / "doc.pdf"
         stored.write_bytes(b"%PDF-1.4")
-        document = _make_document(str(stored))
-        session = _mock_session([document])
+        row = _row(str(stored))
+        session = _mock_session([row])
 
-        count = await purge_expired_documents(session, retention_days=30, now=NOW)
+        result = await purge_expired_documents(session, retention_days=30, now=NOW)
 
-        assert count == 1
+        assert result.deleted == 1
         assert not stored.exists()
-        session.delete.assert_awaited_once_with(document)
+        assert _deleted_tables(session) == ["notification", "document"]
+        notification_stmt = session.deletes[0].compile()
+        assert f"/documents/{row.id}" in str(notification_stmt.params)
         session.commit.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_missing_file_still_deletes_row(self, tmp_path: Path) -> None:
-        document = _make_document(str(tmp_path / "already-gone.pdf"))
-        session = _mock_session([document])
+    async def test_missing_file_still_deletes_row(self, upload_dir: Path) -> None:
+        session = _mock_session([_row(str(upload_dir / "already-gone.pdf"))])
 
-        count = await purge_expired_documents(session, retention_days=30, now=NOW)
+        result = await purge_expired_documents(session, retention_days=30, now=NOW)
 
-        assert count == 1
-        session.delete.assert_awaited_once_with(document)
+        assert result.deleted == 1
+        assert "document" in _deleted_tables(session)
 
     @pytest.mark.asyncio
-    async def test_keeps_row_when_file_cannot_be_removed(self, tmp_path: Path) -> None:
+    async def test_keeps_row_when_file_cannot_be_removed(
+        self, upload_dir: Path
+    ) -> None:
         """A row is never dropped while its file survives — that would orphan PII."""
-        stored = tmp_path / "locked.pdf"
+        stored = upload_dir / "locked.pdf"
         stored.write_bytes(b"%PDF-1.4")
-        document = _make_document(str(stored))
-        session = _mock_session([document])
+        session = _mock_session([_row(str(stored))])
 
         with patch(
             "app.services.document_retention_service.os.remove",
             side_effect=PermissionError("denied"),
         ):
-            count = await purge_expired_documents(session, retention_days=30, now=NOW)
+            result = await purge_expired_documents(session, retention_days=30, now=NOW)
 
-        assert count == 0
-        session.delete.assert_not_awaited()
+        assert result.deleted == 0
+        assert result.skipped == 1
+        assert session.deletes == []
 
     @pytest.mark.asyncio
     async def test_nothing_expired_is_a_no_op(self) -> None:
         session = _mock_session()
 
-        count = await purge_expired_documents(session, retention_days=30, now=NOW)
+        result = await purge_expired_documents(session, retention_days=30, now=NOW)
 
-        assert count == 0
-        session.delete.assert_not_awaited()
+        assert result == PurgeResult()
+        assert session.deletes == []
         session.commit.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_processes_all_batches(self, tmp_path: Path) -> None:
-        first = [_make_document(str(tmp_path / f"a{i}.pdf")) for i in range(2)]
-        second = [_make_document(str(tmp_path / "b.pdf"))]
+    async def test_processes_all_batches_and_advances_offset_past_kept_rows(
+        self, upload_dir: Path
+    ) -> None:
+        locked = upload_dir / "locked.pdf"
+        locked.write_bytes(b"%PDF-1.4")
+        first = [_row(str(locked)), _row(str(upload_dir / "a.pdf"))]
+        second = [_row(str(upload_dir / "b.pdf"))]
         session = _mock_session(first, second)
+        real_remove = os.remove
 
-        count = await purge_expired_documents(
-            session, retention_days=30, now=NOW, batch_size=2
-        )
+        def _remove(path: str) -> None:
+            if path == str(locked):
+                raise PermissionError("denied")
+            real_remove(path)
 
-        assert count == 3
-        assert session.delete.await_count == 3
+        with patch("app.services.document_retention_service.os.remove", _remove):
+            result = await purge_expired_documents(
+                session, retention_days=30, now=NOW, batch_size=2
+            )
+
+        assert result.deleted == 2
+        assert result.skipped == 1
+        offsets = [stmt._offset for stmt in session.selects]
+        assert offsets == [0, 1, 1]
 
     @pytest.mark.asyncio
-    async def test_selects_by_created_at_before_cutoff(self) -> None:
+    async def test_selects_expired_documents_not_in_processing(self) -> None:
         session = _mock_session()
 
         await purge_expired_documents(session, retention_days=30, now=NOW)
 
-        stmt = session.execute.call_args_list[0][0][0]
-        compiled = stmt.compile()
-        assert "document.created_at <" in str(compiled)
+        compiled = session.selects[0].compile()
+        sql = str(compiled)
+        assert "document.created_at <" in sql
+        assert "document.status !=" in sql
         assert NOW - timedelta(days=30) in compiled.params.values()
+        assert "processing" in compiled.params.values()
 
     @pytest.mark.asyncio
-    async def test_does_not_log_file_paths(self, tmp_path: Path) -> None:
-        document = _make_document(str(tmp_path / "Kaufvertrag_Mustermann.pdf"))
-        session = _mock_session([document])
+    async def test_does_not_log_file_paths(self, upload_dir: Path) -> None:
+        session = _mock_session([_row(str(upload_dir / "Kaufvertrag_Mustermann.pdf"))])
 
-        with patch("app.services.document_retention_service.logger") as mock_logger:
-            await purge_expired_documents(session, retention_days=30, now=NOW)
+        with (
+            patch.object(
+                retention, "_purge_lock", side_effect=lambda _s: _lock(acquired=True)
+            ),
+            patch("app.services.document_retention_service.logger") as mock_logger,
+        ):
+            await run_document_retention(session, retention_days=30, now=NOW)
 
         logged = " ".join(str(c) for c in mock_logger.mock_calls)
         assert "Mustermann" not in logged
+
+
+@asynccontextmanager
+async def _lock(acquired: bool):
+    yield acquired
+
+
+class TestSweepOrphanedFiles:
+    @pytest.mark.asyncio
+    async def test_removes_old_unreferenced_files_only(self, upload_dir: Path) -> None:
+        old_orphan = upload_dir / "orphan.pdf"
+        old_referenced = upload_dir / "referenced.pdf"
+        fresh_orphan = upload_dir / "fresh.pdf"
+        for path in (old_orphan, old_referenced, fresh_orphan):
+            path.write_bytes(b"%PDF-1.4")
+        old = (NOW - timedelta(days=31)).timestamp()
+        os.utime(old_orphan, (old, old))
+        os.utime(old_referenced, (old, old))
+        os.utime(fresh_orphan, (NOW.timestamp(), NOW.timestamp()))
+
+        session = AsyncMock()
+        result = MagicMock()
+        result.scalars.return_value.all.return_value = [str(old_referenced)]
+        session.execute.return_value = result
+
+        removed = await sweep_orphaned_files(session, retention_days=30, now=NOW)
+
+        assert removed == 1
+        assert not old_orphan.exists()
+        assert old_referenced.exists()
+        assert fresh_orphan.exists()
+
+    @pytest.mark.asyncio
+    async def test_ignores_symlinks_and_subdirectories(
+        self, upload_dir: Path, tmp_path: Path
+    ) -> None:
+        target = tmp_path / "outside.pdf"
+        target.write_bytes(b"%PDF-1.4")
+        link = upload_dir / "link.pdf"
+        link.symlink_to(target)
+        (upload_dir / "nested").mkdir()
+        old = (NOW - timedelta(days=31)).timestamp()
+        os.utime(link, (old, old), follow_symlinks=False)
+
+        session = AsyncMock()
+
+        removed = await sweep_orphaned_files(session, retention_days=30, now=NOW)
+
+        assert removed == 0
+        assert target.exists()
+        assert link.is_symlink()
+        session.execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_missing_upload_dir_is_a_no_op(self, tmp_path: Path) -> None:
+        with patch.object(
+            retention.settings, "UPLOAD_DIR", str(tmp_path / "does-not-exist")
+        ):
+            removed = await sweep_orphaned_files(
+                AsyncMock(), retention_days=30, now=NOW
+            )
+
+        assert removed == 0
+
+
+class TestRunDocumentRetention:
+    @pytest.mark.asyncio
+    async def test_skips_when_another_run_holds_the_lock(self) -> None:
+        session = AsyncMock()
+
+        with (
+            patch.object(
+                retention, "_purge_lock", side_effect=lambda _s: _lock(acquired=False)
+            ),
+            patch.object(
+                retention, "purge_expired_documents", new_callable=AsyncMock
+            ) as mock_purge,
+        ):
+            result = await run_document_retention(session)
+
+        assert result.locked is True
+        mock_purge.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_runs_purge_then_orphan_sweep(self) -> None:
+        session = AsyncMock()
+
+        with (
+            patch.object(
+                retention, "_purge_lock", side_effect=lambda _s: _lock(acquired=True)
+            ),
+            patch.object(
+                retention,
+                "purge_expired_documents",
+                new_callable=AsyncMock,
+                return_value=PurgeResult(deleted=3),
+            ),
+            patch.object(
+                retention,
+                "sweep_orphaned_files",
+                new_callable=AsyncMock,
+                return_value=2,
+            ),
+        ):
+            result = await run_document_retention(session)
+
+        assert result.deleted == 3
+        assert result.orphans_removed == 2
+
+
+class TestRemoveUserDocumentFiles:
+    def test_removes_every_stored_file_of_the_user(self, upload_dir: Path) -> None:
+        files = [upload_dir / f"{i}.pdf" for i in range(2)]
+        for path in files:
+            path.write_bytes(b"%PDF-1.4")
+        session = MagicMock()
+        session.execute.return_value.scalars.return_value.all.return_value = [
+            str(path) for path in files
+        ]
+
+        failed = remove_user_document_files(session, uuid.uuid4())
+
+        assert failed == 0
+        assert not any(path.exists() for path in files)
+
+    def test_reports_files_left_for_the_orphan_sweep(self, upload_dir: Path) -> None:
+        stored = upload_dir / "locked.pdf"
+        stored.write_bytes(b"%PDF-1.4")
+        session = MagicMock()
+        session.execute.return_value.scalars.return_value.all.return_value = [
+            str(stored)
+        ]
+
+        with patch(
+            "app.services.document_retention_service.os.remove",
+            side_effect=PermissionError("denied"),
+        ):
+            failed = remove_user_document_files(session, uuid.uuid4())
+
+        assert failed == 1

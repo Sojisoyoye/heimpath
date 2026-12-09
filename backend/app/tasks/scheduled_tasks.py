@@ -14,7 +14,7 @@ from sqlmodel import Session
 
 from app.core.database import AsyncSessionLocal, async_engine
 from app.core.db import engine
-from app.services.document_retention_service import purge_expired_documents
+from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.scheduler_service import record_job_run
@@ -90,15 +90,17 @@ def cleanup_stuck_documents_task() -> int:
 async def _purge_expired_documents_async() -> int:
     """Async core of purge_expired_documents_task."""
     async with AsyncSessionLocal() as session:
-        return await purge_expired_documents(session)
+        result = await run_document_retention(session)
+        return result.deleted
 
 
 @celery_app.task(name="app.tasks.scheduled_tasks.purge_expired_documents")
 def purge_expired_documents_task() -> int:
     """Delete uploaded documents older than the GDPR retention window.
 
-    Scheduled daily at 03:15 UTC via Celery beat. Always records a job-run
-    heartbeat so a silently failing purge shows up in the admin job health.
+    Scheduled daily at 03:15 UTC via Celery beat. The job-run heartbeat is
+    recorded only after a successful run, so a failing purge goes stale in
+    the admin job health (and the exception is reported to Sentry).
 
     Returns:
         Number of documents deleted (0 on error or nothing to do).
@@ -109,10 +111,10 @@ def purge_expired_documents_task() -> int:
         return await _purge_expired_documents_async()
 
     try:
-        return asyncio.run(_run())
+        count = asyncio.run(_run())
     except Exception as exc:
         sentry_sdk.capture_exception(exc)
         logger.exception("Document retention purge failed")
         return 0
-    finally:
-        record_job_run("document_retention_purge")
+    record_job_run("document_retention_purge")
+    return count

@@ -15,7 +15,7 @@ from app.models.feedback import Feedback
 from app.models.journey import Journey
 from app.models.user import User
 from app.schemas.admin import GrowthMetricsResponse, TranslatorUsageResponse
-from app.services.document_retention_service import purge_expired_documents
+from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.quota_service import get_usage_stats
@@ -96,7 +96,7 @@ async def trigger_job(job_name: str) -> dict[str, str]:
                 )
         elif job_name == "document_retention_purge":
             async with AsyncSessionLocal() as session:
-                count = await purge_expired_documents(session)
+                count = (await run_document_retention(session)).deleted
             logger.info("Manual trigger of document_retention_purge: deleted %d", count)
         else:  # stuck_document_cleanup
             async with AsyncSessionLocal() as session:

@@ -131,6 +131,9 @@ class Document(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         back_populates="document",
         uselist=False,
         cascade="all, delete-orphan",
+        # The FK has ON DELETE CASCADE: let the database remove the translation
+        # instead of loading its large JSONB payload just to delete it.
+        passive_deletes=True,
     )
 
 
