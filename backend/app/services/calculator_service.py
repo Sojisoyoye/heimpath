@@ -17,6 +17,7 @@ from app.schemas.calculator import (
     StateComparisonItem,
     StateRate,
 )
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -282,10 +283,7 @@ def get_by_share_id(session: Session, share_id: str) -> HiddenCostCalculation:
     )
     calculation = session.exec(statement).first()
     if not calculation:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared calculation not found",
-        )
+        raise shared_not_found("Shared calculation not found")
     return calculation
 
 

@@ -12,6 +12,7 @@ from sqlmodel import Session, select
 
 from app.models.financing import FinancingAssessment
 from app.schemas.financing import FinancingAssessmentCreate
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Data classes
@@ -502,10 +503,7 @@ def get_by_share_id(session: Session, share_id: str) -> FinancingAssessment:
     )
     assessment = session.exec(statement).first()
     if not assessment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared financing assessment not found",
-        )
+        raise shared_not_found("Shared financing assessment not found")
     return assessment
 
 

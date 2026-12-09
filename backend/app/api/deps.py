@@ -18,6 +18,7 @@ from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.core.db import engine, get_pool_stats
 from app.models import TokenPayload, User
+from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 
 logger = logging.getLogger(__name__)
 
@@ -186,12 +187,6 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
             status_code=403, detail="The user doesn't have enough privileges"
         )
     return current_user
-
-
-PUBLIC_SHARE_HEADERS = {
-    "Cache-Control": "no-store",
-    "X-Robots-Tag": "noindex, nofollow",
-}
 
 
 def public_share_headers(response: Response) -> None:

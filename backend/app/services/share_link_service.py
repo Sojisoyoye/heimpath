@@ -8,11 +8,19 @@ public lookup by share id stops matching.
 import secrets
 from typing import Protocol
 
+from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
 SHARE_ID_BYTES = 8  # secrets.token_urlsafe(8) -> 11 URL-safe characters
 SHARE_ID_ATTEMPTS = 2
+
+# Sent on every public share-link response, errors included: shared views
+# are private links that can be revoked, so nothing may cache or index them.
+PUBLIC_SHARE_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+}
 
 
 class Shareable(Protocol):
@@ -66,3 +74,12 @@ def disable_share(session: Session, record: Shareable) -> None:
     record.share_id = None
     session.add(record)
     session.commit()
+
+
+def shared_not_found(detail: str) -> HTTPException:
+    """404 for an unknown or revoked share id, with the public share headers."""
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=detail,
+        headers=PUBLIC_SHARE_HEADERS,
+    )

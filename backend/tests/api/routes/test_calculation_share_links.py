@@ -13,11 +13,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app import crud
-from app.api.deps import PUBLIC_SHARE_HEADERS
 from app.core.config import settings
 from app.models import UserCreate
 from app.schemas.financing import loan_estimate_band
 from app.schemas.ownership_comparison import advantage_percent
+from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 from tests.utils.utils import random_email, random_lower_string
 
 API = settings.API_V1_STR
@@ -290,7 +290,23 @@ class TestShareLinks:
         assert "noindex" in response.headers["X-Robots-Tag"]
 
     def test_unknown_share_id_is_404(self, client: TestClient, kind: ShareKind) -> None:
-        assert client.get(kind.public_path("doesNotExist")).status_code == 404
+        response = client.get(kind.public_path("doesNotExist"))
+        assert response.status_code == 404
+        for header, value in PUBLIC_SHARE_HEADERS.items():
+            assert response.headers[header] == value
+
+    def test_revoked_link_404_is_not_cached_or_indexed(
+        self, client: TestClient, owner: dict[str, str], kind: ShareKind
+    ) -> None:
+        saved = _save(client, owner, kind)
+        share_id = _share(client, owner, kind, saved["id"])
+        client.delete(kind.share_path(saved["id"]), headers=owner)
+
+        client.cookies.clear()
+        response = client.get(kind.public_path(share_id))
+        assert response.status_code == 404
+        for header, value in PUBLIC_SHARE_HEADERS.items():
+            assert response.headers[header] == value
 
 
 def test_public_financing_view_does_not_echo_inputs(

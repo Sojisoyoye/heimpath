@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 
 from app.models.ownership_comparison import OwnershipComparison
 from app.schemas.ownership_comparison import OwnershipComparisonRequest
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Tax constants
@@ -378,10 +379,7 @@ def get_by_share_id(session: Session, share_id: str) -> OwnershipComparison:
     )
     comparison = session.exec(statement).first()
     if not comparison:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared ownership comparison not found",
-        )
+        raise shared_not_found("Shared ownership comparison not found")
     return comparison
 
 

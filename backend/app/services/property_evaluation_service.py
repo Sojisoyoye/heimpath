@@ -25,6 +25,7 @@ from app.services.property_evaluation_calculator import (
     calculate,
 )
 from app.services.property_red_flags import compute_red_flags
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Calculation
@@ -311,10 +312,7 @@ def get_by_share_id(session: Session, share_id: str) -> PropertyEvaluation:
     )
     evaluation = session.exec(statement).first()
     if not evaluation:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared evaluation not found",
-        )
+        raise shared_not_found("Shared evaluation not found")
     return evaluation
 
 
