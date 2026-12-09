@@ -139,9 +139,12 @@ class TestDocumentUpload:
 
 
 class TestRetryDocumentProcessing:
-    def _make_failed_document(self, processing_attempt: int = 0) -> MagicMock:
+    def _make_failed_document(
+        self, processing_attempt: int = 0, created_at: datetime | None = None
+    ) -> MagicMock:
         doc = MagicMock()
         doc.id = uuid.uuid4()
+        doc.created_at = created_at or datetime.now(timezone.utc)
         doc.status = DocumentStatus.FAILED.value
         doc.error_message = "Some error"
         doc.page_count = 1
@@ -211,6 +214,31 @@ class TestRetryDocumentProcessing:
             )
         assert r.status_code == 429
         assert "retry" in r.json()["detail"].lower()
+
+    def test_retry_endpoint_410_when_past_retention_period(
+        self, client: TestClient, normal_user_token_headers: dict[str, str]
+    ) -> None:
+        """A document due for automatic deletion cannot be re-queued."""
+        doc = self._make_failed_document(
+            created_at=datetime.now(timezone.utc)
+            - timedelta(days=settings.DOCUMENT_RETENTION_DAYS + 1)
+        )
+
+        with (
+            patch(
+                "app.api.routes.documents.document_service.get_document",
+                new_callable=AsyncMock,
+                return_value=doc,
+            ),
+            patch("app.tasks.document_tasks.process_document_task.delay") as delay,
+        ):
+            r = client.post(
+                f"{BASE}/{doc.id}/retry",
+                headers=normal_user_token_headers,
+            )
+        assert r.status_code == 410
+        assert "retention" in r.json()["detail"].lower()
+        delay.assert_not_called()
 
 
 class TestDocumentUploadRateLimit:

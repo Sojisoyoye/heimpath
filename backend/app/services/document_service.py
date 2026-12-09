@@ -39,6 +39,11 @@ from app.services.translation_service import get_translation_service
 
 logger = logging.getLogger(__name__)
 
+# Notification texts deliberately omit the uploaded filename: filenames often
+# contain personal data and notifications outlive the document itself.
+DOCUMENT_TRANSLATED_MESSAGE = "Your document has been translated."
+TRANSLATION_FAILED_MESSAGE = "Your document could not be translated."
+
 _MAX_NOTIFICATION_RETRIES = 3
 
 
@@ -521,7 +526,7 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                         user_id=document.user_id,
                         type=NotificationType.DOCUMENT_TRANSLATED,
                         title="Document Translated",
-                        message=f'Your document "{document.original_filename}" has been translated.',
+                        message=DOCUMENT_TRANSLATED_MESSAGE,
                         action_url=f"/documents/{document_id}",
                     )
             except Exception:
@@ -567,7 +572,7 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                                 user_id=document.user_id,
                                 type=NotificationType.TRANSLATION_FAILED,
                                 title="Translation Failed",
-                                message=f'Translation of "{document.original_filename}" could not be completed.',
+                                message=TRANSLATION_FAILED_MESSAGE,
                                 action_url=f"/documents/{document_id}",
                             )
                     except Exception:
