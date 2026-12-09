@@ -65,9 +65,9 @@ class PassDefinition:
     def live_features(self) -> list[str]:
         """Only what the pass actually unlocks (UWG §5): no free features."""
         features = [
-            "Evaluate any listing in the app: cashflow, red flags, exposé email",
-            "Save every evaluation you make",
-            "AI listing import from pasted text or an exposé PDF",
+            "Full evaluation: multi-year model, all red flags, PDF and exposé email",
+            "Save and share evaluations",
+            "AI listing import",
             "Personalised buying journey and checklists",
         ]
         if settings.FEATURE_CONTRACT_EXPLAINER_ENABLED:
@@ -76,9 +76,9 @@ class PassDefinition:
             features.append("Document translation up to 20 pages")
         months = self.duration_months
         features.append(
-            "Lifetime access, pay once"
+            "Lifetime access, no renewal"
             if months is None
-            else f"{months} months of access, pay once"
+            else f"{months} months of access, no auto-renewal"
         )
         return features
 

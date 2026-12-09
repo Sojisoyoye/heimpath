@@ -131,7 +131,13 @@ PropertyEvaluationCalculateResponse = _pydantic_from_dataclass(
     EvaluationResult,
     "PropertyEvaluationCalculateResponse",
     exclude_fields={"annual_rows"},
-    overrides={"annual_rows": (list[AnnualCashflowRowResponse], [])},
+    overrides={
+        "annual_rows": (list[AnnualCashflowRowResponse], []),
+        # False when the caller has no pass: multi-year fields are zeroed and
+        # only the top red flag is included (task #312).
+        "full_report": (bool, True),
+        "hidden_red_flags": (int, 0),
+    },
 )
 
 

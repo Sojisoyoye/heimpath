@@ -11,6 +11,8 @@ import type { RedFlag } from "../types"
 
 interface IProps {
   flags: RedFlag[]
+  /** Flags left out without the pass (task #312); the top one is shown. */
+  hiddenCount?: number
   className?: string
 }
 
@@ -77,8 +79,9 @@ function RedFlagItem(props: { flag: RedFlag }) {
 
 /** Default component. List of red flags, or an all-clear note. */
 function RedFlagsCard(props: IProps) {
-  const { flags, className } = props
+  const { flags, hiddenCount = 0, className } = props
   const highCount = flags.filter((f) => f.severity === "high").length
+  const isLimited = hiddenCount > 0
 
   return (
     <Card className={className} data-testid="red-flags-card">
@@ -86,7 +89,7 @@ function RedFlagsCard(props: IProps) {
         <CardTitle className="flex items-center gap-2 text-base">
           <AlertTriangle className="h-4 w-4 text-amber-600" />
           Red Flags
-          {flags.length > 0 && (
+          {flags.length > 0 && !isLimited && (
             <span className="text-sm font-normal text-muted-foreground">
               {highCount > 0
                 ? `${highCount} serious, ${flags.length - highCount} to check`
@@ -108,6 +111,15 @@ function RedFlagsCard(props: IProps) {
               <RedFlagItem key={flag.code} flag={flag} />
             ))}
           </ul>
+        )}
+        {isLimited && (
+          <p
+            className="mt-3 text-sm font-medium"
+            data-testid="hidden-red-flags"
+          >
+            {hiddenCount} more red flag{hiddenCount === 1 ? "" : "s"} with the
+            HeimPath Pass
+          </p>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
           Automatic checks based on the numbers you entered and state averages —

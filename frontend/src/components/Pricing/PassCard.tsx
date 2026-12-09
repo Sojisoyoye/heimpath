@@ -9,8 +9,9 @@ import { Check, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import {
-  formatPassDuration,
   formatPassPrice,
+  formatPassTerm,
+  IMMEDIATE_START_CONSENT_TEXT,
   PASS_FALLBACK,
   VAT_NOTE,
 } from "@/common/constants/passes"
@@ -52,12 +53,13 @@ function PassCard(props: IProps) {
   // hydrates cleanly before switching to the signed-in button.
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
-  // BGB §356(5): explicit request for immediate start, never pre-ticked.
+  // BGB §356(4), §357a(2): explicit request for immediate start, never
+  // pre-ticked.
   const [consent, setConsent] = useState(false)
 
   const pass = data?.data[0] ?? PASS_FALLBACK
   const isExtending = Boolean(plan?.pass_code)
-  const duration = formatPassDuration(pass.duration_months)
+  const term = formatPassTerm(pass.duration_months)
   const price = formatPassPrice(pass.price_eur_cents)
   // BGB §312j(3): the button must say that clicking it means paying.
   const buyLabel = pass.lifetime
@@ -73,12 +75,8 @@ function PassCard(props: IProps) {
         <CardTitle className="text-xl">{pass.name}</CardTitle>
         <CardDescription>{pass.tagline}</CardDescription>
         <div className="mt-4">
-          <span className="text-4xl font-bold">
-            {formatPassPrice(pass.price_eur_cents)}
-          </span>
-          <span className="ml-1 text-sm text-muted-foreground">
-            one-time · {duration}
-          </span>
+          <span className="text-4xl font-bold">{price}</span>
+          <span className="ml-1 text-sm text-muted-foreground">{term},</span>
         </div>
         <p className="text-xs text-muted-foreground">{VAT_NOTE}</p>
       </CardHeader>
@@ -106,11 +104,7 @@ function PassCard(props: IProps) {
               data-testid="pass-immediate-start-consent"
             />
             {/* TODO(legal-review): confirm this wording before launch. */}
-            <span>
-              I want the pass to start immediately, before the 14-day withdrawal
-              period ends. I understand that I lose my right of withdrawal once
-              performance has fully begun.
-            </span>
+            <span>{IMMEDIATE_START_CONSENT_TEXT}</span>
           </label>
         )}
         {loggedIn ? (
@@ -140,11 +134,11 @@ function PassCard(props: IProps) {
           </Button>
         )}
         <p className="text-center text-xs text-muted-foreground">
-          One-time payment, no subscription and no automatic renewal.
+          No subscription and no automatic renewal.
           {pass.lifetime
             ? " "
             : " Buying again while your pass is active adds the new period after the current one ends. "}
-          Your right of withdrawal and how it ends are explained in our{" "}
+          Your 14-day right of withdrawal is explained in our{" "}
           <Link to="/terms" className="underline">
             terms
           </Link>

@@ -19,11 +19,11 @@ const PASS_FALLBACK: PassResponse = {
   tier: "premium",
   // Only what the pass unlocks (UWG §5): free tools are listed separately.
   features: [
-    "Evaluate any listing in the app: cashflow, red flags, exposé email",
-    "Save every evaluation you make",
-    "AI listing import from pasted text or an exposé PDF",
+    "Full evaluation: multi-year model, all red flags, PDF and exposé email",
+    "Save and share evaluations",
+    "AI listing import",
     "Personalised buying journey and checklists",
-    "12 months of access, pay once",
+    "12 months of access, no auto-renewal",
   ],
   available: false,
 }
@@ -34,6 +34,14 @@ const PASS_FALLBACK: PassResponse = {
  * (Kleinunternehmerregelung), replace with "No VAT charged under §19 UStG".
  */
 const VAT_NOTE = "incl. VAT where applicable"
+
+/**
+ * Exact wording of the checkout consent box (BGB §356(4), §357a(2)).
+ * Keep in sync with IMMEDIATE_START_CONSENT_TEXT in backend/app/core/passes.py.
+ * TODO(legal-review): confirm before launch.
+ */
+const IMMEDIATE_START_CONSENT_TEXT =
+  "I want my HeimPath Pass to start immediately. If I withdraw within 14 days, I'll pay a pro-rata amount for the time used."
 
 const EUR = new Intl.NumberFormat("en-IE", {
   style: "currency",
@@ -52,6 +60,22 @@ function formatPassDuration(months: number | null | undefined): string {
   return months === 1 ? "1 month of access" : `${months} months of access`
 }
 
+/** "for 12 months" or "for lifetime access". */
+function formatPassTerm(months: number | null | undefined): string {
+  if (!months) return "for lifetime access"
+  return months === 1 ? "for 1 month" : `for ${months} months`
+}
+
+/**
+ * Every price mention (task #312): "€89 for 12 months, incl. VAT where
+ * applicable". Never a bare "paid once".
+ */
+function formatPassOffer(
+  pass: Pick<PassResponse, "price_eur_cents" | "duration_months">,
+): string {
+  return `${formatPassPrice(pass.price_eur_cents)} ${formatPassTerm(pass.duration_months)}, ${VAT_NOTE}`
+}
+
 /** True for active pass holders, legacy subscribers and admins. */
 function hasPaidAccess(user: UserPublic | null | undefined): boolean {
   if (!user) return false
@@ -61,7 +85,10 @@ function hasPaidAccess(user: UserPublic | null | undefined): boolean {
 
 export {
   formatPassDuration,
+  formatPassOffer,
   formatPassPrice,
+  formatPassTerm,
+  IMMEDIATE_START_CONSENT_TEXT,
   hasPaidAccess,
   PASS_FALLBACK,
   VAT_NOTE,

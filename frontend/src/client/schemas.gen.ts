@@ -3178,6 +3178,72 @@ export const FinancingTypeSchema = {
     description: 'Types of financing.'
 } as const;
 
+export const FlaggedPassPurchaseSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        user_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'User Id'
+        },
+        flagged_reason: {
+            type: 'string',
+            title: 'Flagged Reason'
+        },
+        amount_cents: {
+            type: 'integer',
+            title: 'Amount Cents'
+        },
+        currency: {
+            type: 'string',
+            title: 'Currency'
+        },
+        stripe_payment_intent_id: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Stripe Payment Intent Id'
+        },
+        purchased_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Purchased At'
+        },
+        refunded_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Refunded At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'user_id', 'flagged_reason', 'amount_cents', 'currency', 'stripe_payment_intent_id', 'purchased_at', 'refunded_at'],
+    title: 'FlaggedPassPurchase',
+    description: "A pass purchase that needs the founder's attention (e.g. a refund)."
+} as const;
+
 export const ForgotPasswordRequestSchema = {
     properties: {
         email: {
@@ -8867,6 +8933,16 @@ export const PropertyEvaluationCalculateResponseSchema = {
             type: 'array',
             title: 'Annual Rows',
             default: []
+        },
+        full_report: {
+            type: 'boolean',
+            title: 'Full Report',
+            default: true
+        },
+        hidden_red_flags: {
+            type: 'integer',
+            title: 'Hidden Red Flags',
+            default: 0
         }
     },
     type: 'object',

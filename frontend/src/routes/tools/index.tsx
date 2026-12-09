@@ -42,7 +42,7 @@ const TOOLS = [
   {
     title: "ROI Calculator",
     description:
-      "Analyse rental investment returns, get an investment grade, and see 10-year projections with tax impact.",
+      "Free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model.",
     href: "/tools/roi-calculator",
     icon: TrendingUp,
   },

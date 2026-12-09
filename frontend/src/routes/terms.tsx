@@ -5,7 +5,11 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 import { LEGAL_ENTITY } from "@/common/constants/legalEntity"
-import { VAT_NOTE } from "@/common/constants/passes"
+import {
+  formatPassOffer,
+  PASS_FALLBACK,
+  VAT_NOTE,
+} from "@/common/constants/passes"
 import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
@@ -128,14 +132,14 @@ function TermsPage() {
                 withdrawal form before launch. */}
             <LegalSection title="5. The HeimPath Pass and Payments">
               <p>
-                HeimPath sells one product, the HeimPath Pass, for a one-time
-                payment. The pass unlocks the paid features of the app for the
-                period of access shown on the pricing page and at checkout, or
-                for as long as HeimPath operates if it is sold as lifetime
-                access. Payment is taken once through our payment processor
-                (Stripe). The pass does not renew automatically and we do not
-                charge you again unless you buy it again. Prices are shown in
-                EUR, {VAT_NOTE}.
+                HeimPath sells one product, the HeimPath Pass, for a single
+                payment (currently {formatPassOffer(PASS_FALLBACK)}). The pass
+                unlocks the paid features of the app for the period of access
+                shown on the pricing page and at checkout, or for as long as
+                HeimPath operates if it is sold as lifetime access. Payment is
+                taken once through our payment processor (Stripe). The pass does
+                not renew automatically and we do not charge you again unless
+                you buy it again. Prices are shown in EUR, {VAT_NOTE}.
               </p>
               <p>
                 If you buy the pass again while it is active, the new period
@@ -155,21 +159,22 @@ function TermsPage() {
                 {LEGAL_ENTITY.postalCodeCity}, {LEGAL_ENTITY.country}). You may
                 use the model withdrawal form below, but you do not have to.
                 Sending your statement before the 14 days end is enough. We
-                refund the full price to your original payment method within 14
-                days of receiving it and end the pass.
+                refund you to your original payment method within 14 days of
+                receiving it and end the pass.
               </p>
-              {/* TODO(legal-review): §312f(3) BGB wants this confirmation in
-                  the order confirmation on a durable medium (Stripe receipt or
-                  our own email); not sent yet. */}
               <p data-testid="withdrawal-expiry">
-                <strong>Early end of the right of withdrawal.</strong> The pass
+                <strong>Immediate start and pro-rata refund.</strong> The pass
                 is a digital service that starts as soon as payment is
-                confirmed. Before checkout we therefore ask you to tick a box
-                confirming that (1) you want the pass to start immediately,
-                before the withdrawal period ends, and (2) you know that you
-                lose your right of withdrawal once performance has fully begun
-                (&sect;356(5) BGB). We store this confirmation and its time with
-                your order. Without it we cannot start checkout.
+                confirmed, because before checkout you tick a box asking us to
+                start immediately (&sect;356(4) BGB). You keep your 14-day right
+                of withdrawal. If you withdraw after the pass has started, you
+                pay for the days you used: we refund the price minus a pro-rata
+                amount for those days (&sect;357a(2) BGB). For example, with{" "}
+                {formatPassOffer(PASS_FALLBACK)}, withdrawing after 3 days means
+                paying for 3 days of the 12 months. Your right of withdrawal
+                ends early only if the service has been fully performed within
+                the 14 days. We store your request and its time with your order
+                and repeat it in your order confirmation email.
               </p>
               <div
                 className="rounded-md border p-4 text-sm"

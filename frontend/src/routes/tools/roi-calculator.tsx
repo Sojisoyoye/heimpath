@@ -36,7 +36,7 @@ export const Route = createFileRoute("/tools/roi-calculator")({
   head: () => ({
     ...toolsMeta(
       "German Rental Property ROI Calculator - HeimPath",
-      "Analyse rental investment returns in Germany. Calculate gross yield, cap rate, cash-on-cash return, and view 10-year projections with German tax impact.",
+      "Analyse a rental investment in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag.",
       "/tools/roi-calculator",
     ),
   }),
@@ -53,7 +53,7 @@ function ROICalculatorPage() {
     <ToolsPageLayout
       disclaimerVariant="tax"
       title="German Rental Property ROI Calculator"
-      description="Evaluate your rental property investment in Germany. Calculate gross yield, cashflow after tax, investment grade score, AfA depreciation benefit, and view 10-year equity and cashflow projections."
+      description="Evaluate a rental property in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model with tax and equity, all red flags and the PDF."
     >
       <PropertyEvaluationCalculator
         initialPurchasePrice={purchasePrice}

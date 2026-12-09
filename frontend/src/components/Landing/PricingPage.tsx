@@ -4,7 +4,7 @@ import { Check } from "lucide-react"
 import { LAWS_LABEL } from "@/common/constants/marketing"
 import {
   formatPassDuration,
-  formatPassPrice,
+  formatPassOffer,
   PASS_FALLBACK,
 } from "@/common/constants/passes"
 import { PassCard } from "@/components/Pricing"
@@ -26,11 +26,11 @@ const FREE_TOOLS = [
 ] as const
 
 /** FAQ answers depend on whether the pass is timed or lifetime access. */
-function buildFaq(lifetime: boolean, duration: string, price: string) {
+function buildFaq(lifetime: boolean, offer: string) {
   return [
     {
       q: "Is this a subscription?",
-      a: `No. You pay ${price} once and get ${duration}. Nothing renews automatically and we never charge you again unless you buy the pass again.`,
+      a: `No. The pass costs ${offer}. Nothing renews automatically and we never charge you again unless you buy the pass again.`,
     },
     lifetime
       ? {
@@ -39,11 +39,15 @@ function buildFaq(lifetime: boolean, duration: string, price: string) {
         }
       : {
           q: "What happens when my pass ends?",
-          a: "We remind you two weeks before. After it ends, your saved evaluations stay in your account; you need the pass again to open and edit them. Buy again any time and the new period starts when your current one ends, so you lose no days.",
+          a: "We remind you two weeks before. After it ends, your saved evaluations stay in your account and you still see their free results (monthly cashflow, cash needed, yields and the top red flag); the full report, saving and sharing need the pass again. Buy again any time and the new period starts when your current one ends, so you lose no days.",
         },
     {
       q: "Can I withdraw after buying?",
-      a: "The pass starts as soon as you pay. Before checkout you confirm that you want this and that your 14-day right of withdrawal ends once performance has fully begun. Our terms explain the details and include a withdrawal form.",
+      a: "Yes, within 14 days. The pass starts as soon as you pay, because you ask for that at checkout. If you withdraw within the 14 days, we refund the price minus a pro-rata amount for the days you used. Our terms explain the details and include a withdrawal form.",
+    },
+    {
+      q: "I already have a monthly plan. What changes?",
+      a: "Nothing. Monthly plans from before the pass keep working with the same features and price until you cancel them. If you want the pass instead, cancel your plan and buy the pass once it has ended.",
     },
     {
       q: "Do I need to be in Germany to use HeimPath?",
@@ -61,11 +65,8 @@ function PricingPage() {
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
   const duration = formatPassDuration(pass.duration_months)
-  const faq = buildFaq(
-    pass.lifetime,
-    duration,
-    formatPassPrice(pass.price_eur_cents),
-  )
+  const offer = formatPassOffer(pass)
+  const faq = buildFaq(pass.lifetime, offer)
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -77,15 +78,15 @@ function PricingPage() {
           <AnimateIn>
             <div className="mx-auto max-w-3xl px-4 text-center md:px-6">
               <p className="mb-4 text-sm font-medium text-muted-foreground">
-                One-time payment · no subscription
+                {offer} · no subscription
               </p>
               <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-                Pay once. Use it for your whole purchase.
+                One pass for your whole purchase.
               </h1>
               <p className="mt-6 text-lg text-muted-foreground">
-                Evaluate every listing you look at, save the ones you compare,
-                import listings with AI and follow a buying journey made for
-                you. One pass, {duration}.
+                Get the full evaluation for every listing you look at, save and
+                share the ones you compare, import listings with AI and follow a
+                buying journey made for you. One pass, {duration}.
               </p>
             </div>
           </AnimateIn>

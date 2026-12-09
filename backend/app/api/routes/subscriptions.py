@@ -116,8 +116,8 @@ class CreatePassCheckoutRequest(BaseModel):
     """Request to buy the one-time pass."""
 
     pass_code: PassCode = PassCode.BUYER
-    # BGB §356(5): the buyer asks for immediate start and acknowledges losing
-    # the withdrawal right once performance has fully begun. Required.
+    # BGB §356(4), §357a(2): the buyer asks for immediate start and accepts
+    # paying pro rata for the time used if they withdraw. Required.
     immediate_start_consent: bool = False
     success_url: HttpUrl
     cancel_url: HttpUrl
@@ -245,8 +245,9 @@ async def create_pass_checkout_session(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                "Please confirm that the pass starts immediately and that you "
-                "lose your right of withdrawal once performance has fully begun."
+                "Please confirm that you want the pass to start immediately "
+                "and that a withdrawal within 14 days costs a pro-rata amount "
+                "for the time used."
             ),
         )
 

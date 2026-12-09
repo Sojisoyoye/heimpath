@@ -85,7 +85,7 @@ def test_catalog_defaults() -> None:
     assert THE_PASS.price_eur_cents == 8900
     assert THE_PASS.tier == SubscriptionTier.PREMIUM
     assert THE_PASS.duration_months == 12
-    assert "12 months of access, pay once" in THE_PASS.live_features
+    assert "12 months of access, no auto-renewal" in THE_PASS.live_features
 
 
 @pytest.mark.parametrize("value", [0, -3])
@@ -95,7 +95,7 @@ def test_zero_duration_means_lifetime(
     monkeypatch.setattr(settings, "PASS_DURATION_MONTHS", value)
     assert THE_PASS.duration_months is None
     assert THE_PASS.is_lifetime
-    assert "Lifetime access, pay once" in THE_PASS.live_features
+    assert "Lifetime access, no renewal" in THE_PASS.live_features
 
 
 def test_empty_duration_env_means_lifetime(monkeypatch: pytest.MonkeyPatch) -> None:

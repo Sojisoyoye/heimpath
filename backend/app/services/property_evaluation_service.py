@@ -231,6 +231,50 @@ def _auto_complete_evaluation_task(
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# Free vs. pass split (task #312, audit §5 Q2)
+# ---------------------------------------------------------------------------
+
+# Multi-year model outputs: pass only. Monthly cashflow, cash needed and the
+# yields stay free.
+MULTI_YEAR_FIELDS = (
+    "total_operational_cf",
+    "total_financing_cf",
+    "total_net_cf_before_tax",
+    "total_net_cf_after_tax",
+    "total_operating_cf_after_tax",
+    "exit_net_sale_proceeds",
+    "total_equity_invested",
+    "final_equity_kpi",
+)
+
+
+def limit_to_free(result: EvaluationResult) -> int:
+    """Strip pass-only parts in place; return how many red flags were hidden.
+
+    Free: monthly cashflow, cash needed, yields and the top red flag (flags
+    are sorted most severe first).
+    """
+    result.annual_rows = []
+    for name in MULTI_YEAR_FIELDS:
+        setattr(result, name, 0.0)
+    hidden = max(0, len(result.red_flags) - 1)
+    result.red_flags = result.red_flags[:1]
+    return hidden
+
+
+def limit_results_dict_to_free(results: dict) -> dict:
+    """Same split for a stored results dict (returns a copy)."""
+    limited = dict(results)
+    limited["annual_rows"] = []
+    for name in MULTI_YEAR_FIELDS:
+        if name in limited:
+            limited[name] = 0.0
+    flags = limited.get("red_flags") or []
+    limited["red_flags"] = flags[:1]
+    return limited
+
+
 def save_evaluation(
     session: Session,
     user_id: uuid.UUID,

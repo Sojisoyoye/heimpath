@@ -85,9 +85,15 @@ class TestCalculateEndpoint:
         # (3.57 + 1.5 + 0.5 + 5.0) / 100 * 95000 = 10041.50
         assert abs(data["total_closing_costs"] - 10041.50) < 0.1
 
-    def test_annual_rows_count(self, client: TestClient) -> None:
-        """Test that annual_rows has the expected number of rows."""
-        r = client.post(f"{BASE}/calculate", json=_calculate_payload())
+    def test_annual_rows_count(
+        self, client: TestClient, superuser_token_headers: dict[str, str]
+    ) -> None:
+        """Test that annual_rows has the expected number of rows (full report)."""
+        r = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(),
+            headers=superuser_token_headers,
+        )
         data = r.json()
         assert len(data["annual_rows"]) == 11
 
@@ -270,9 +276,12 @@ class TestROIRangeValidation:
 class TestCalculateRedFlags:
     """/calculate returns red flags and the operating/sale split."""
 
-    def test_returns_red_flags_with_state(self, client: TestClient) -> None:
+    def test_returns_red_flags_with_state(
+        self, client: TestClient, superuser_token_headers: dict[str, str]
+    ) -> None:
         r = client.post(
             f"{BASE}/calculate",
+            headers=superuser_token_headers,
             json=_calculate_payload(
                 square_meters=62.0,
                 purchase_price=299_000.0,
@@ -288,6 +297,186 @@ class TestCalculateRedFlags:
             assert {"code", "severity", "title", "detail", "ask"} <= flag.keys()
         assert "total_operating_cf_after_tax" in data
         assert "exit_net_sale_proceeds" in data
+
+
+_FLAGGED = {
+    "square_meters": 62.0,
+    "purchase_price": 299_000.0,
+    "rent_per_m2": 13.5,
+    "state_code": "BE",
+    "reserves_monthly": 0.0,
+    "loan_percent": 110.0,
+}
+
+_MULTI_YEAR = (
+    "total_operational_cf",
+    "total_financing_cf",
+    "total_net_cf_before_tax",
+    "total_net_cf_after_tax",
+    "total_operating_cf_after_tax",
+    "exit_net_sale_proceeds",
+    "total_equity_invested",
+    "final_equity_kpi",
+)
+
+
+class TestCalculateFreeVsPass:
+    """#312 / audit §5 Q2: free part vs. the full report with the pass."""
+
+    def _calc(self, client: TestClient, headers: dict[str, str] | None = None) -> dict:
+        r = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(**_FLAGGED),
+            headers=headers or {},
+        )
+        assert r.status_code == 200
+        return r.json()
+
+    def _assert_free(self, data: dict, full: dict) -> None:
+        assert data["full_report"] is False
+        # Free: monthly cashflow, cash needed, yields, top red flag.
+        for key in (
+            "monthly_cashflow_after_tax",
+            "equity",
+            "total_investment",
+            "gross_rental_yield",
+            "net_cold_rent_annual",
+            "non_allocable_costs_monthly",
+        ):
+            assert data[key] == full[key]
+        assert data["red_flags"] == full["red_flags"][:1]
+        assert data["hidden_red_flags"] == len(full["red_flags"]) - 1
+        # Pass only: multi-year model.
+        assert data["annual_rows"] == []
+        for key in _MULTI_YEAR:
+            assert data[key] == 0
+
+    def test_anonymous_gets_free_subset(
+        self, client: TestClient, superuser_token_headers: dict[str, str]
+    ) -> None:
+        full = self._calc(client, superuser_token_headers)
+        assert full["full_report"] is True
+        assert full["hidden_red_flags"] == 0
+        assert len(full["red_flags"]) >= 2
+        assert len(full["annual_rows"]) == 11
+        self._assert_free(self._calc(client), full)
+
+    def test_free_account_gets_free_subset(
+        self, client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+    ) -> None:
+        full = self._calc(client, superuser_token_headers)
+        self._assert_free(self._calc(client, _new_user_headers(client, db)), full)
+
+    def test_expired_pass_gets_free_subset(
+        self, client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+    ) -> None:
+        full = self._calc(client, superuser_token_headers)
+        headers = _new_user_headers(client, db, pass_code="buyer", pass_days=-1)
+        self._assert_free(self._calc(client, headers), full)
+
+    def test_pass_holder_gets_full_report(
+        self, client: TestClient, db: Session
+    ) -> None:
+        data = self._calc(client, _new_user_headers(client, db, pass_code="buyer"))
+        assert data["full_report"] is True
+        assert len(data["annual_rows"]) == 11
+        assert len(data["red_flags"]) >= 2
+
+    def test_legacy_subscriber_gets_full_report(
+        self, client: TestClient, db: Session
+    ) -> None:
+        headers = _new_user_headers(client, db, tier=SubscriptionTier.PREMIUM)
+        assert self._calc(client, headers)["full_report"] is True
+
+    def test_invalid_token_is_treated_as_anonymous(self, client: TestClient) -> None:
+        data = self._calc(client, {"Authorization": "Bearer not-a-token"})
+        assert data["full_report"] is False
+
+
+class TestSavedEvaluationFreeView:
+    """Saved evaluations: only the free part without a pass; sharing needs one."""
+
+    def test_free_user_cannot_create_a_share_link(
+        self, client: TestClient, db: Session, monkeypatch
+    ) -> None:
+        monkeypatch.setattr(settings, "FREE_SAVED_EVALUATION_LIMIT", 1)
+        headers = _new_user_headers(client, db)
+        r = client.post(BASE, headers=headers, json=_save_body())
+        assert r.status_code == 201
+        saved = r.json()
+        assert saved["share_id"] is None
+        assert saved["results"]["annual_rows"] == []
+        assert len(saved["results"]["red_flags"]) <= 1
+
+        r = client.post(f"{BASE}/{saved['id']}/share", headers=headers)
+        assert r.status_code == 402
+        assert r.json()["detail"]["code"] == "pass_required"
+
+    def test_public_view_has_no_red_flags_or_yearly_rows(
+        self, client: TestClient, db: Session
+    ) -> None:
+        """Even an owner with the pass shares property figures only (#312)."""
+        headers = _new_user_headers(client, db, pass_code="buyer")
+        saved = client.post(BASE, headers=headers, json=_save_body()).json()
+        assert saved["results"]["annual_rows"]
+        assert saved["results"]["red_flags"]
+
+        r = client.post(f"{BASE}/{saved['id']}/share", headers=headers)
+        assert r.status_code == 200
+        share_id = r.json()["share_id"]
+
+        public = client.get(f"{BASE}/share/{share_id}").json()
+        assert public["purchase_price"] == 300_000.0
+        for hidden in (
+            "red_flags",
+            "hidden_red_flags",
+            "annual_rows",
+            "results",
+            "monthly_cashflow_after_tax",
+        ):
+            assert hidden not in public, hidden
+        text = str(public).lower()
+        assert "red_flag" not in text and "annual_rows" not in text
+
+    def test_lapsed_pass_sees_free_part_and_can_revoke_the_link(
+        self, client: TestClient, db: Session
+    ) -> None:
+        email = random_email()
+        password = random_lower_string()
+        user = crud.create_user(
+            session=db, user_create=UserCreate(email=email, password=password)
+        )
+        user.pass_code = "buyer"
+        user.pass_expires_at = datetime.now(timezone.utc) + timedelta(days=30)
+        user.email_verified = True
+        db.add(user)
+        db.commit()
+        headers = {
+            "Authorization": "Bearer "
+            + client.post(
+                f"{settings.API_V1_STR}/login/access-token",
+                data={"username": email, "password": password},
+            ).json()["access_token"]
+        }
+        saved = client.post(BASE, headers=headers, json=_save_body()).json()
+        assert saved["results"]["annual_rows"]
+        share_id = client.post(f"{BASE}/{saved['id']}/share", headers=headers).json()[
+            "share_id"
+        ]
+
+        user.pass_expires_at = datetime.now(timezone.utc) - timedelta(days=1)
+        db.add(user)
+        db.commit()
+
+        r = client.get(f"{BASE}/{saved['id']}", headers=headers)
+        assert r.status_code == 200
+        assert r.json()["results"]["annual_rows"] == []
+        assert r.json()["results"]["final_equity_kpi"] == 0
+        # The owner still sees the link and can take it down.
+        assert r.json()["share_id"] == share_id
+        r = client.delete(f"{BASE}/{saved['id']}/share", headers=headers)
+        assert r.status_code == 204
+        assert client.get(f"{BASE}/share/{share_id}").status_code == 404
 
 
 def _save_body(name: str = "Flat") -> dict:
@@ -313,7 +502,7 @@ class TestSavedEvaluationLimit:
         headers = _new_user_headers(client, db)
         r = client.post(BASE, headers=headers, json=_save_body())
         assert r.status_code == 402
-        assert r.json()["detail"]["code"] == "evaluation_limit_reached"
+        assert r.json()["detail"]["code"] == "pass_required"
         assert r.json()["detail"]["limit"] == 0
         assert "pass" in r.json()["detail"]["message"]
 

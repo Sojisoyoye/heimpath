@@ -998,6 +998,20 @@ export type FinancingAssessmentSummary = {
 export type FinancingType = 'cash' | 'mortgage' | 'mixed';
 
 /**
+ * A pass purchase that needs the founder's attention (e.g. a refund).
+ */
+export type FlaggedPassPurchase = {
+    id: string;
+    user_id: (string | null);
+    flagged_reason: string;
+    amount_cents: number;
+    currency: string;
+    stripe_payment_intent_id: (string | null);
+    purchased_at: string;
+    refunded_at: (string | null);
+};
+
+/**
  * Schema for forgot password request.
  */
 export type ForgotPasswordRequest = {
@@ -2338,6 +2352,8 @@ export type PropertyEvaluationCalculateResponse = {
     final_equity_kpi?: number;
     red_flags?: Array<RedFlag>;
     annual_rows?: Array<AnnualCashflowRowResponse>;
+    full_report?: boolean;
+    hidden_red_flags?: number;
 };
 
 export type PropertyEvaluationCreate = {
@@ -3248,6 +3264,16 @@ export type AdminTriggerJobResponse = ({
 export type AdminTranslatorUsageResponse = (TranslatorUsageResponse);
 
 export type AdminGrowthMetricsResponse = (GrowthMetricsResponse);
+
+export type AdminFlaggedPassPurchasesResponse = (Array<FlaggedPassPurchase>);
+
+export type AdminRecordPassWithdrawalData = {
+    purchaseId: string;
+};
+
+export type AdminRecordPassWithdrawalResponse = ({
+    [key: string]: unknown;
+});
 
 export type ArticlesListArticlesData = {
     category?: (ArticleCategory | null);

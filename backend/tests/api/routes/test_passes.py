@@ -97,7 +97,7 @@ def test_catalog_reports_duration_and_lifetime(
     monkeypatch.setattr(settings, "PASS_DURATION_MONTHS", 0)
     (p,) = client.get(f"{API}/passes").json()["data"]
     assert p["duration_months"] is None and p["lifetime"] is True
-    assert "Lifetime access, pay once" in p["features"]
+    assert "Lifetime access, no renewal" in p["features"]
 
 
 def test_catalog_features_only_list_what_a_pass_unlocks(
@@ -174,7 +174,7 @@ def test_pass_checkout_success(client: TestClient, db: Session) -> None:
 def test_pass_checkout_requires_immediate_start_consent(
     client: TestClient, db: Session
 ) -> None:
-    """BGB §356(5): no checkout without the explicit consent checkbox."""
+    """BGB §356(4): no checkout without the explicit consent checkbox."""
     _, creds = _user(db)
     service = MagicMock()
     service.create_pass_checkout_session = AsyncMock()

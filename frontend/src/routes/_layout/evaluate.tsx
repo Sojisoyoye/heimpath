@@ -5,11 +5,8 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 
-import { hasPaidAccess } from "@/common/constants/passes"
 import { PropertyEvaluationCalculator } from "@/components/Calculators/PropertyEvaluationCalculator"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
-import { PassPaywall } from "@/components/Pricing"
-import useAuth from "@/hooks/useAuth"
 
 /******************************************************************************
                               Route
@@ -30,21 +27,12 @@ export const Route = createFileRoute("/_layout/evaluate")({
                               Components
 ******************************************************************************/
 
-/** Default component. Standalone property evaluation page (pass required). */
+/**
+ * Default component. Standalone property evaluation page. Free for everyone:
+ * without the pass it shows the free result and one unlock panel (#312).
+ */
 function EvaluatePropertyPage() {
   const { price } = Route.useSearch()
-  const { user } = useAuth()
-
-  // Wait for the user so pass holders never see a paywall flash.
-  if (user === undefined) return null
-  if (!hasPaidAccess(user)) {
-    return (
-      <PassPaywall
-        title="Evaluate German listings with a HeimPath pass"
-        description="Paste a listing or enter the numbers to see cashflow, red flags and the questions to ask, then save every property you compare."
-      />
-    )
-  }
 
   return (
     <div className="space-y-4">

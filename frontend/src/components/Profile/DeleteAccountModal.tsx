@@ -43,7 +43,7 @@ const DELETION_CONSEQUENCES = [
   "All calculation history will be erased",
   "Your account cannot be recovered after deletion",
   "Any active subscription will be cancelled and remaining pass time is forfeited",
-  "Deleting your account does not refund the pass. If you still have a right of withdrawal (see our terms), use it before deleting",
+  "Deleting your account does not refund the pass. If you are still within the 14-day withdrawal period (see our terms), withdraw first to get your pro-rata refund",
 ]
 
 /******************************************************************************
