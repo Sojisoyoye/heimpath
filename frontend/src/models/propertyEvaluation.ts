@@ -5,6 +5,8 @@
 
 export interface PropertyInfoInputs {
   address: string
+  /** German state code (e.g. "BE") — drives transfer tax and market checks */
+  stateCode?: string
   squareMeters: number
   purchasePrice: number
   brokerFeePercent: number
@@ -127,8 +129,49 @@ export interface EvaluationResults {
   totalFinancingCf: number
   totalNetCfBeforeTax: number
   totalNetCfAfterTax: number
+  /** totalNetCfAfterTax without the assumed exit sale */
+  totalOperatingCfAfterTax: number
+  /** Assumed sale in the final year: property value minus remaining loan */
+  exitNetSaleProceeds: number
   totalEquityInvested: number
   finalEquityKpi: number
+
+  // Rule-based warnings, most severe first
+  redFlags: RedFlag[]
+}
+
+/** Facts extracted from a pasted listing or exposé PDF (all optional). */
+export interface ListingExtraction {
+  address?: string | null
+  postcode?: string | null
+  city?: string | null
+  stateCode?: string | null
+  livingSpaceSqm?: number | null
+  rooms?: number | null
+  purchasePriceEur?: number | null
+  coldRentMonthlyEur?: number | null
+  hausgeldMonthlyEur?: number | null
+  hausgeldAllocableEur?: number | null
+  hausgeldNonAllocableEur?: number | null
+  reservesMonthlyEur?: number | null
+  brokerFeePercent?: number | null
+  yearBuilt?: number | null
+  energyClass?: string | null
+  isLeasehold?: boolean | null
+  isRented?: boolean | null
+  listingId?: string | null
+  agentName?: string | null
+  notes: string[]
+}
+
+export type RedFlagSeverity = "high" | "warning" | "info"
+
+export interface RedFlag {
+  code: string
+  severity: RedFlagSeverity
+  title: string
+  detail: string
+  ask: string
 }
 
 export interface PropertyEvaluationState {

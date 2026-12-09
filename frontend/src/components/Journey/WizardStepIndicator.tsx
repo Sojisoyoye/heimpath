@@ -27,11 +27,12 @@ interface IProps {
 /** Single step indicator. */
 function StepDot(props: {
   step: WizardStep
+  position: number
   isCurrent: boolean
   isCompleted: boolean
   isLast: boolean
 }) {
-  const { step, isCurrent, isCompleted, isLast } = props
+  const { step, position, isCurrent, isCompleted, isLast } = props
 
   return (
     <div className="flex items-center">
@@ -46,7 +47,7 @@ function StepDot(props: {
                 : "border-muted-foreground/30 bg-background text-muted-foreground",
           )}
         >
-          {isCompleted ? <Check className="h-4 w-4 sm:h-5 sm:w-5" /> : step.id}
+          {isCompleted ? <Check className="h-4 w-4 sm:h-5 sm:w-5" /> : position}
         </div>
         <span
           className={cn(
@@ -78,10 +79,13 @@ function StepDot(props: {
 function WizardStepIndicator(props: IProps) {
   const { steps, currentStep, completedSteps, className } = props
 
-  const isSummary = currentStep > steps.length
+  // Step ids may not start at 1 (e.g. when the journey-type step is skipped),
+  // so display positions rather than ids.
+  const currentIndex = steps.findIndex((s) => s.id === currentStep)
+  const isSummary = currentIndex === -1
   const mobileLabel = isSummary
     ? "Review"
-    : `Step ${currentStep} of ${steps.length}`
+    : `Step ${currentIndex + 1} of ${steps.length}`
 
   return (
     <div className={cn("space-y-1", className)}>
@@ -96,6 +100,7 @@ function WizardStepIndicator(props: IProps) {
           <StepDot
             key={step.id}
             step={step}
+            position={index + 1}
             isCurrent={step.id === currentStep}
             isCompleted={
               completedSteps

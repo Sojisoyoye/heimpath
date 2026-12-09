@@ -5,6 +5,7 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 import { UserCheck } from "lucide-react"
+import { requireFeature } from "@/common/utils/featureGuard"
 import { ProfessionalList } from "@/components/Professionals"
 
 /******************************************************************************
@@ -13,6 +14,7 @@ import { ProfessionalList } from "@/components/Professionals"
 
 export const Route = createFileRoute("/_layout/professionals/")({
   component: ProfessionalsPage,
+  beforeLoad: requireFeature("professionals"),
   head: () => ({
     meta: [{ title: "Professional Directory - HeimPath" }],
   }),

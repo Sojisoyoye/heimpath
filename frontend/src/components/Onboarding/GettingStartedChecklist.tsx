@@ -11,9 +11,11 @@ import {
   CheckCircle2,
   Circle,
   MapIcon,
+  TrendingUp,
   Upload,
 } from "lucide-react"
 
+import { FEATURES } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import {
   Card,
@@ -41,7 +43,22 @@ interface ChecklistItem {
   search?: Record<string, string>
 }
 
+const DOCUMENT_ITEM: ChecklistItem = {
+  id: "document",
+  label: "Upload a document",
+  icon: Upload,
+  to: "/documents",
+}
+
+const EVALUATION_ITEM: ChecklistItem = {
+  id: "evaluation",
+  label: "Evaluate your first property",
+  icon: TrendingUp,
+  to: "/evaluate",
+}
+
 const CHECKLIST_ITEMS: ReadonlyArray<ChecklistItem> = [
+  EVALUATION_ITEM,
   {
     id: "journey",
     label: "Start a property journey",
@@ -55,12 +72,7 @@ const CHECKLIST_ITEMS: ReadonlyArray<ChecklistItem> = [
     to: "/calculators",
     search: { tab: "costs" },
   },
-  {
-    id: "document",
-    label: "Upload a document",
-    icon: Upload,
-    to: "/documents",
-  },
+  ...(FEATURES.documents ? [DOCUMENT_ITEM] : []),
   {
     id: "laws",
     label: "Browse German property laws",
@@ -75,6 +87,7 @@ const CHECKLIST_ITEMS: ReadonlyArray<ChecklistItem> = [
 
 function getCompletedItems(data: DashboardOverview): Set<string> {
   const completed = new Set<string>()
+  if (data.totalPropertyEvaluations > 0) completed.add("evaluation")
   if (data.hasJourney) completed.add("journey")
   if (data.totalCalculations > 0) completed.add("calculator")
   if (data.recentDocuments.length > 0) completed.add("document")
@@ -130,7 +143,9 @@ function ChecklistRow(
 function GettingStartedChecklist(props: Readonly<IProps>) {
   const { data, className } = props
   const completedItems = getCompletedItems(data)
-  const completedCount = completedItems.size
+  const completedCount = CHECKLIST_ITEMS.filter((item) =>
+    completedItems.has(item.id),
+  ).length
   const totalCount = CHECKLIST_ITEMS.length
   const allComplete = completedCount >= totalCount
 

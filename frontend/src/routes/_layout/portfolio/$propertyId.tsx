@@ -4,6 +4,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { requireFeature } from "@/common/utils/featureGuard"
 import { PropertyDetailPage } from "@/components/Portfolio"
 
 /******************************************************************************
@@ -12,6 +13,7 @@ import { PropertyDetailPage } from "@/components/Portfolio"
 
 export const Route = createFileRoute("/_layout/portfolio/$propertyId")({
   component: PropertyDetailRoute,
+  beforeLoad: requireFeature("portfolio"),
   head: () => ({
     meta: [{ title: "Property - HeimPath" }],
   }),

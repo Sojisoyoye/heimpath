@@ -124,8 +124,8 @@ function HowItWorksSection() {
               How It Works
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              {PHASES.length} phases guide you from first research to managing
-              your portfolio — {INVESTOR_PHASES_TEXT} {INVESTOR_PHASES_VERB}{" "}
+              {PHASES.length} phases guide you from first research to owning
+              your property — {INVESTOR_PHASES_TEXT} {INVESTOR_PHASES_VERB}{" "}
               added for investors.
             </p>
           </div>

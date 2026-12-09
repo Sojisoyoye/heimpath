@@ -10,6 +10,7 @@ export type {
   OperatingCostsInputs,
   PropertyEvaluationState,
   PropertyInfoInputs,
+  RedFlag,
   RentInputs,
 } from "@/models/propertyEvaluation"
 

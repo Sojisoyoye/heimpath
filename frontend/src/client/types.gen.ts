@@ -329,6 +329,13 @@ export type BatchTranslationResponse = {
     total_warnings: number;
 };
 
+export type Body_calculators_import_listing_from_pdf = {
+    /**
+     * Exposé PDF (max 10 MB)
+     */
+    file: string;
+};
+
 export type Body_contracts_analyze_contract = {
     file: string;
 };
@@ -611,6 +618,7 @@ export type DashboardOverviewResponse = {
     recent_activity: Array<ActivityItem>;
     documents_translated_this_month: number;
     total_calculations: number;
+    total_property_evaluations?: number;
     total_bookmarks: number;
 };
 
@@ -1210,6 +1218,7 @@ export type JourneyDetailResponse = {
 export type JourneyOverview = {
     id: string;
     title: string;
+    journey_type?: string;
     current_phase: string;
     current_step_number: number;
     progress_percentage: number;
@@ -1601,6 +1610,40 @@ export type LegalTermWarning = {
      * Explanation of why this term requires attention
      */
     explanation: string;
+};
+
+/**
+ * Facts extracted from a listing. Every field is optional: only values
+ * stated in the listing are returned.
+ */
+export type ListingExtraction = {
+    address?: (string | null);
+    postcode?: (string | null);
+    city?: (string | null);
+    state_code?: (string | null);
+    living_space_sqm?: (number | null);
+    rooms?: (number | null);
+    purchase_price_eur?: (number | null);
+    cold_rent_monthly_eur?: (number | null);
+    hausgeld_monthly_eur?: (number | null);
+    hausgeld_allocable_eur?: (number | null);
+    hausgeld_non_allocable_eur?: (number | null);
+    reserves_monthly_eur?: (number | null);
+    broker_fee_percent?: (number | null);
+    year_built?: (number | null);
+    energy_class?: (string | null);
+    is_leasehold?: (boolean | null);
+    is_rented?: (boolean | null);
+    listing_id?: (string | null);
+    agent_name?: (string | null);
+    notes?: Array<(string)>;
+};
+
+/**
+ * Pasted listing text.
+ */
+export type ListingImportTextRequest = {
+    text: string;
 };
 
 /**
@@ -2105,6 +2148,7 @@ export type ProjectionYear = {
  */
 export type PropertyEvaluationCalculateRequest = {
     address?: string;
+    state_code?: (string | null);
     square_meters?: number;
     purchase_price?: number;
     rent_per_m2?: number;
@@ -2174,8 +2218,11 @@ export type PropertyEvaluationCalculateResponse = {
     total_financing_cf?: number;
     total_net_cf_before_tax?: number;
     total_net_cf_after_tax?: number;
+    total_operating_cf_after_tax?: number;
+    exit_net_sale_proceeds?: number;
     total_equity_invested?: number;
     final_equity_kpi?: number;
+    red_flags?: Array<RedFlag>;
     annual_rows?: Array<AnnualCashflowRowResponse>;
 };
 
@@ -2193,6 +2240,8 @@ export type PropertyEvaluationCreate = {
 export type PropertyEvaluationListResponse = {
     data: Array<PropertyEvaluationSummary>;
     count: number;
+    limit?: (number | null);
+    remaining?: (number | null);
 };
 
 export type PropertyEvaluationResponse = {
@@ -2327,6 +2376,16 @@ export type QuestionnaireAnswers = {
  * Recurrence interval for recurring transactions.
  */
 export type RecurrenceInterval = 'monthly' | 'annually';
+
+export type RedFlag = {
+    code: string;
+    severity: 'high' | 'warning' | 'info';
+    title: string;
+    detail: string;
+    ask: string;
+};
+
+export type severity = 'high' | 'warning' | 'info';
 
 /**
  * Schema for token refresh request.
@@ -3218,6 +3277,18 @@ export type CalculatorsCalculatePropertyEvaluationData = {
 };
 
 export type CalculatorsCalculatePropertyEvaluationResponse = (PropertyEvaluationCalculateResponse);
+
+export type CalculatorsImportListingFromTextData = {
+    requestBody: ListingImportTextRequest;
+};
+
+export type CalculatorsImportListingFromTextResponse = (ListingExtraction);
+
+export type CalculatorsImportListingFromPdfData = {
+    formData: Body_calculators_import_listing_from_pdf;
+};
+
+export type CalculatorsImportListingFromPdfResponse = (ListingExtraction);
 
 export type CalculatorsListPropertyEvaluationsResponse = (PropertyEvaluationListResponse);
 

@@ -9,7 +9,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
 from app.api.deps import CurrentUser, get_db
-from app.models.journey import Journey, JourneyStep, JourneyTask, StepStatus
+from app.api.feature_flags import is_feature_enabled
+from app.models.journey import (
+    Journey,
+    JourneyStep,
+    JourneyTask,
+    JourneyType,
+    StepStatus,
+)
 from app.models.notification import NotificationType
 from app.schemas.journey import (
     JourneyCreate,
@@ -141,6 +148,14 @@ async def create_journey(
     - German residency status
     - Budget and timeline
     """
+    if (
+        request.questionnaire.journey_type == JourneyType.RENTAL
+        and not is_feature_enabled("rental_journey")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Rental journeys are not available yet.",
+        )
     journey = svc.generate_journey(
         session=session,
         user_id=current_user.id,

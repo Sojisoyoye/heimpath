@@ -57,7 +57,7 @@ function FinancingSection(props: IProps) {
           Financing
         </CardTitle>
         <p className="text-xs font-normal opacity-80 mt-1">
-          Retrieve from bank offer
+          Use the numbers from your bank offer
         </p>
       </CardHeader>
       <CardContent className="space-y-3 pt-4">

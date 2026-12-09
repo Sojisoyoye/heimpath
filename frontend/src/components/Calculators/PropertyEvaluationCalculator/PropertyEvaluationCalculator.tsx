@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
+import { ApiError } from "@/client"
 import { GERMAN_STATES } from "@/common/constants"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
@@ -33,16 +34,23 @@ import {
   useSavePropertyEvaluation,
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
-import type { PropertyEvaluationSummary } from "@/models/propertyEvaluation"
+import type {
+  ListingExtraction,
+  PropertyEvaluationSummary,
+} from "@/models/propertyEvaluation"
 import { CalculatorService } from "@/services/CalculatorService"
 import { handleError } from "@/utils"
+import { applyListingToState } from "./applyListing"
 import {
   AfaCard,
   AnnualCashflowTable,
   EvaluationSection,
+  ExposeRequestCard,
   FinancingSection,
+  ImportListingDialog,
   OperatingCostsSection,
   PropertyInfoSection,
+  RedFlagsCard,
   RentSection,
 } from "./sections"
 import type {
@@ -90,6 +98,7 @@ function createInitialState(
   return {
     propertyInfo: {
       address: "",
+      stateCode: initialStateCode,
       squareMeters,
       purchasePrice: initialBudget && initialBudget > 0 ? initialBudget : 0,
       brokerFeePercent: EVALUATION_DEFAULTS.BROKER_FEE_PERCENT,
@@ -228,14 +237,16 @@ function SavedEvaluations(props: {
           {evaluations.map((ev) => {
             const isLoading = loadingId === ev.id
             return (
-              <button
+              <div
                 key={ev.id}
-                type="button"
-                className="flex w-full cursor-pointer items-center justify-between rounded-lg border p-3 text-left transition-colors hover:bg-accent"
-                disabled={!!loadingId}
-                onClick={() => onLoad(ev.id)}
+                className="flex w-full items-center justify-between gap-2 rounded-lg border p-3 transition-colors hover:bg-accent"
               >
-                <div className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 cursor-pointer text-left"
+                  disabled={!!loadingId}
+                  onClick={() => onLoad(ev.id)}
+                >
                   <p className="truncate font-medium text-sm">
                     {ev.name || "Unnamed evaluation"}
                   </p>
@@ -252,7 +263,7 @@ function SavedEvaluations(props: {
                     </span>
                     <span>{ev.grossRentalYield.toFixed(1)}% yield</span>
                   </div>
-                </div>
+                </button>
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
                 ) : (
@@ -262,11 +273,9 @@ function SavedEvaluations(props: {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onCopyShare(ev.shareId as string)
-                        }}
+                        onClick={() => onCopyShare(ev.shareId as string)}
                         title="Copy share link"
+                        aria-label="Copy share link"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </Button>
@@ -275,21 +284,124 @@ function SavedEvaluations(props: {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onDelete(ev.id)
-                      }}
+                      onClick={() => onDelete(ev.id)}
+                      aria-label="Delete evaluation"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 )}
-              </button>
+              </div>
             )
           })}
         </div>
       </CardContent>
     </Card>
+  )
+}
+
+interface ImportSummary {
+  filled: string[]
+  estimatedHausgeldSplit: boolean
+  extraction: ListingExtraction
+}
+
+/** What the import filled in, plus listing facts worth checking. */
+function ImportSummaryNote(props: {
+  summary: ImportSummary
+  onDismiss: () => void
+}) {
+  const { summary, onDismiss } = props
+  const { extraction: x } = summary
+  const facts = [
+    x.isLeasehold &&
+      "Erbbaurecht (leasehold land) — check ground rent and remaining term",
+    x.energyClass && `Energy class ${x.energyClass}`,
+    x.yearBuilt && `Built ${x.yearBuilt}`,
+    x.isRented && "Currently rented — ask for the lease",
+    ...x.notes,
+  ].filter(Boolean) as string[]
+
+  return (
+    <div
+      className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950 dark:border-teal-900/60 dark:bg-teal-950/30 dark:text-teal-50"
+      data-testid="import-summary"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="font-medium">
+            {summary.filled.length > 0
+              ? `Filled from the listing: ${summary.filled.join(", ")}. Please check these values.`
+              : "The listing didn't state any numbers we could use."}
+          </p>
+          {summary.estimatedHausgeldSplit && (
+            <p className="text-xs">
+              The listing only gave total Hausgeld, so we assumed 60% is
+              allocable to a tenant. Adjust it once you have the
+              Hausgeldabrechnung.
+            </p>
+          )}
+          {facts.length > 0 && (
+            <ul className="list-disc pl-5 text-xs">
+              {facts.map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="shrink-0"
+          onClick={onDismiss}
+        >
+          Dismiss
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/** Slim sticky bar on small screens showing the headline result. */
+function MobileResultBar(props: {
+  cashflowAfterTax: number
+  redFlagCount: number
+  isOwnerOccupier: boolean
+}) {
+  const { cashflowAfterTax, redFlagCount, isOwnerOccupier } = props
+  const scrollToResults = () =>
+    document
+      .getElementById("evaluation-results")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+
+  return (
+    <button
+      type="button"
+      onClick={scrollToResults}
+      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-left shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden"
+      data-testid="mobile-result-bar"
+    >
+      <span className="text-sm text-muted-foreground">
+        {isOwnerOccupier ? "Monthly cost" : "Cashflow after tax"}
+      </span>
+      <span className="flex items-center gap-3">
+        <span
+          className={cn(
+            "text-base font-semibold tabular-nums",
+            cashflowAfterTax >= 0
+              ? "text-emerald-600 dark:text-emerald-400"
+              : "text-red-600 dark:text-red-400",
+          )}
+        >
+          {formatEur(cashflowAfterTax)}/mo
+        </span>
+        {redFlagCount > 0 && (
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+            {redFlagCount} flag{redFlagCount === 1 ? "" : "s"}
+          </span>
+        )}
+      </span>
+    </button>
   )
 }
 
@@ -323,6 +435,13 @@ function PropertyEvaluationCalculator(
   const [saveName, setSaveName] = useState("")
   const [shareUrl, setShareUrl] = useState("")
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [limitReached, setLimitReached] = useState(false)
+  const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
+  const [listingRef, setListingRef] = useState({
+    url: "",
+    agentName: "",
+    key: 0,
+  })
 
   const effectiveState = isOwnerOccupier
     ? {
@@ -339,6 +458,10 @@ function PropertyEvaluationCalculator(
   const { data: savedEvals } = useUserPropertyEvaluations()
 
   const storageKey = journeyId || "standalone"
+  const saveLimit = savedEvals?.limit ?? null
+  const savesRemaining = savedEvals?.remaining ?? null
+  const isAtSaveLimit =
+    limitReached || (savesRemaining !== null && savesRemaining <= 0)
 
   // Save to localStorage when state changes
   useEffect(() => {
@@ -419,9 +542,45 @@ function PropertyEvaluationCalculator(
             )
           }
         },
-        onError: handleError.bind(showErrorToast),
+        onError: (err) => {
+          if (err instanceof ApiError && err.status === 402) {
+            setLimitReached(true)
+            showErrorToast(
+              "You've used your free saved properties. Upgrade or delete one to save more.",
+            )
+            return
+          }
+          handleError.call(showErrorToast, err as Error)
+        },
       },
     )
+  }
+
+  const handleImported = (
+    extraction: ListingExtraction,
+    listingUrl: string,
+  ) => {
+    const applied = applyListingToState(state, extraction)
+    setState(applied.state)
+    setImportSummary({
+      filled: applied.filled,
+      estimatedHausgeldSplit: applied.estimatedHausgeldSplit,
+      extraction,
+    })
+    setListingRef((prev) => ({
+      url: listingUrl || extraction.listingId || "",
+      agentName: extraction.agentName ?? "",
+      key: prev.key + 1,
+    }))
+    if (applied.filled.length > 0) {
+      showSuccessToast(
+        `Filled ${applied.filled.length} fields from the listing`,
+      )
+    } else {
+      showErrorToast(
+        "We couldn't find numbers in that listing — please fill the form by hand.",
+      )
+    }
   }
 
   const handleCopyShareUrl = () => {
@@ -441,7 +600,10 @@ function PropertyEvaluationCalculator(
 
   const handleDelete = (id: string) => {
     deleteEvaluation.mutate(id, {
-      onSuccess: () => showSuccessToast("Evaluation deleted"),
+      onSuccess: () => {
+        setLimitReached(false)
+        showSuccessToast("Evaluation deleted")
+      },
     })
   }
 
@@ -475,7 +637,7 @@ function PropertyEvaluationCalculator(
     state.propertyInfo.purchasePrice * (1 + totalIncidentalCostsPercent / 100)
 
   return (
-    <div className={cn("space-y-6", className)}>
+    <div className={cn("space-y-6 pb-16 lg:pb-0", className)}>
       {/* Header */}
       <div className="space-y-3 sm:space-y-0 sm:flex sm:items-start sm:gap-4">
         <div className="flex items-start gap-3 sm:flex-1 min-w-0">
@@ -501,7 +663,8 @@ function PropertyEvaluationCalculator(
             </p>
           </div>
         </div>
-        <div className="flex gap-2 shrink-0">
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <ImportListingDialog onImported={handleImported} />
           <Button variant="outline" size="sm" onClick={handleReset}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Reset
@@ -518,6 +681,13 @@ function PropertyEvaluationCalculator(
         </div>
       </div>
 
+      {importSummary && (
+        <ImportSummaryNote
+          summary={importSummary}
+          onDismiss={() => setImportSummary(null)}
+        />
+      )}
+
       {/* Main content */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Input sections */}
@@ -531,7 +701,7 @@ function PropertyEvaluationCalculator(
               values={state.rent}
               squareMeters={state.propertyInfo.squareMeters}
               totalAllocableCosts={totalAllocableCosts}
-              stateCode={initialState}
+              stateCode={state.propertyInfo.stateCode ?? initialState}
               onChange={updateRent}
             />
           )}
@@ -549,12 +719,17 @@ function PropertyEvaluationCalculator(
         </div>
 
         {/* Results section - sticky on desktop */}
-        <div className="lg:sticky lg:top-6 lg:self-start space-y-6">
+        <div
+          id="evaluation-results"
+          className="lg:sticky lg:top-6 lg:self-start space-y-6 scroll-mt-4"
+        >
           <EvaluationSection
             results={results}
             isOwnerOccupier={isOwnerOccupier}
             isLoading={isLoading}
           />
+
+          {results && <RedFlagsCard flags={results.redFlags ?? []} />}
 
           {/* Save Section */}
           <Card>
@@ -566,12 +741,33 @@ function PropertyEvaluationCalculator(
               />
               <Button
                 onClick={handleSave}
-                disabled={saveEvaluation.isPending || !results}
+                disabled={saveEvaluation.isPending || !results || isAtSaveLimit}
                 className="w-full gap-2"
               >
                 <Save className="h-4 w-4" />
                 {saveEvaluation.isPending ? "Saving..." : "Save Evaluation"}
               </Button>
+              {saveLimit !== null && !isAtSaveLimit && (
+                <p
+                  className="text-center text-xs text-muted-foreground"
+                  data-testid="save-allowance"
+                >
+                  {savesRemaining} of {saveLimit} free saved properties left
+                </p>
+              )}
+              {isAtSaveLimit && (
+                <div
+                  className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+                  data-testid="save-limit-reached"
+                >
+                  You've saved {saveLimit ?? 3} properties, the free limit. You
+                  can still evaluate as many as you like.{" "}
+                  <Link to="/pricing" className="font-medium underline">
+                    Upgrade to save more
+                  </Link>{" "}
+                  or delete one below.
+                </div>
+              )}
               {shareUrl && (
                 <div className="rounded-lg border p-3 space-y-2">
                   <p className="text-sm font-medium flex items-center gap-2">
@@ -592,6 +788,13 @@ function PropertyEvaluationCalculator(
               )}
             </CardContent>
           </Card>
+
+          <ExposeRequestCard
+            key={listingRef.key}
+            address={state.propertyInfo.address}
+            defaultListing={listingRef.url}
+            defaultAgentName={listingRef.agentName}
+          />
         </div>
       </div>
 
@@ -608,6 +811,15 @@ function PropertyEvaluationCalculator(
           depreciationRatePercent={state.rent.depreciationRatePercent}
           marginalTaxRatePercent={state.rent.marginalTaxRatePercent}
           annualRows={results.annualRows}
+        />
+      )}
+
+      {/* Mobile: keep the headline result in view while editing inputs */}
+      {results && (
+        <MobileResultBar
+          cashflowAfterTax={results.monthlyCashflowAfterTax}
+          redFlagCount={(results.redFlags ?? []).length}
+          isOwnerOccupier={isOwnerOccupier}
         />
       )}
 

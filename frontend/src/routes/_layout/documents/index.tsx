@@ -5,7 +5,7 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 import { FileText } from "lucide-react"
-
+import { requireFeature } from "@/common/utils/featureGuard"
 import { DocumentList, DocumentUploadForm } from "@/components/Documents"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card"
 
 export const Route = createFileRoute("/_layout/documents/")({
   component: DocumentsPage,
+  beforeLoad: requireFeature("documents"),
   head: () => ({
     meta: [{ title: "Documents - HeimPath" }],
   }),

@@ -28,6 +28,7 @@ import { Route as LayoutBankAccountGuideRouteImport } from './routes/_layout/ban
 import { Route as LayoutCalculatorsRouteImport } from './routes/_layout/calculators'
 import { Route as LayoutContractExplainerRouteImport } from './routes/_layout/contract-explainer'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
+import { Route as LayoutEvaluateRouteImport } from './routes/_layout/evaluate'
 import { Route as LayoutMortgageGuideRouteImport } from './routes/_layout/mortgage-guide'
 import { Route as LayoutNotificationsRouteImport } from './routes/_layout/notifications'
 import { Route as LayoutSearchRouteImport } from './routes/_layout/search'
@@ -149,6 +150,11 @@ const LayoutContractExplainerRoute = LayoutContractExplainerRouteImport.update({
 const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutEvaluateRoute = LayoutEvaluateRouteImport.update({
+  id: '/evaluate',
+  path: '/evaluate',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutMortgageGuideRoute = LayoutMortgageGuideRouteImport.update({
@@ -323,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/calculators': typeof LayoutCalculatorsRoute
   '/contract-explainer': typeof LayoutContractExplainerRoute
   '/dashboard': typeof LayoutDashboardRoute
+  '/evaluate': typeof LayoutEvaluateRoute
   '/mortgage-guide': typeof LayoutMortgageGuideRoute
   '/notifications': typeof LayoutNotificationsRoute
   '/search': typeof LayoutSearchRoute
@@ -370,6 +377,7 @@ export interface FileRoutesByTo {
   '/calculators': typeof LayoutCalculatorsRoute
   '/contract-explainer': typeof LayoutContractExplainerRoute
   '/dashboard': typeof LayoutDashboardRoute
+  '/evaluate': typeof LayoutEvaluateRoute
   '/mortgage-guide': typeof LayoutMortgageGuideRoute
   '/notifications': typeof LayoutNotificationsRoute
   '/search': typeof LayoutSearchRoute
@@ -420,6 +428,7 @@ export interface FileRoutesById {
   '/_layout/calculators': typeof LayoutCalculatorsRoute
   '/_layout/contract-explainer': typeof LayoutContractExplainerRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
+  '/_layout/evaluate': typeof LayoutEvaluateRoute
   '/_layout/mortgage-guide': typeof LayoutMortgageGuideRoute
   '/_layout/notifications': typeof LayoutNotificationsRoute
   '/_layout/search': typeof LayoutSearchRoute
@@ -470,6 +479,7 @@ export interface FileRouteTypes {
     | '/calculators'
     | '/contract-explainer'
     | '/dashboard'
+    | '/evaluate'
     | '/mortgage-guide'
     | '/notifications'
     | '/search'
@@ -517,6 +527,7 @@ export interface FileRouteTypes {
     | '/calculators'
     | '/contract-explainer'
     | '/dashboard'
+    | '/evaluate'
     | '/mortgage-guide'
     | '/notifications'
     | '/search'
@@ -566,6 +577,7 @@ export interface FileRouteTypes {
     | '/_layout/calculators'
     | '/_layout/contract-explainer'
     | '/_layout/dashboard'
+    | '/_layout/evaluate'
     | '/_layout/mortgage-guide'
     | '/_layout/notifications'
     | '/_layout/search'
@@ -748,6 +760,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof LayoutDashboardRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/evaluate': {
+      id: '/_layout/evaluate'
+      path: '/evaluate'
+      fullPath: '/evaluate'
+      preLoaderRoute: typeof LayoutEvaluateRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/mortgage-guide': {
@@ -979,6 +998,7 @@ interface LayoutRouteChildren {
   LayoutCalculatorsRoute: typeof LayoutCalculatorsRoute
   LayoutContractExplainerRoute: typeof LayoutContractExplainerRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
+  LayoutEvaluateRoute: typeof LayoutEvaluateRoute
   LayoutMortgageGuideRoute: typeof LayoutMortgageGuideRoute
   LayoutNotificationsRoute: typeof LayoutNotificationsRoute
   LayoutSearchRoute: typeof LayoutSearchRoute
@@ -1002,6 +1022,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutCalculatorsRoute: LayoutCalculatorsRoute,
   LayoutContractExplainerRoute: LayoutContractExplainerRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
+  LayoutEvaluateRoute: LayoutEvaluateRoute,
   LayoutMortgageGuideRoute: LayoutMortgageGuideRoute,
   LayoutNotificationsRoute: LayoutNotificationsRoute,
   LayoutSearchRoute: LayoutSearchRoute,

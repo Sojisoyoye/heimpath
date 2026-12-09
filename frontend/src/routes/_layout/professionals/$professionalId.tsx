@@ -4,7 +4,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
-
+import { requireFeature } from "@/common/utils/featureGuard"
 import { ProfessionalDetail } from "@/components/Professionals"
 import { useProfessional } from "@/hooks/queries"
 
@@ -14,6 +14,7 @@ import { useProfessional } from "@/hooks/queries"
 
 export const Route = createFileRoute("/_layout/professionals/$professionalId")({
   component: ProfessionalDetailPage,
+  beforeLoad: requireFeature("professionals"),
   head: () => ({
     meta: [{ title: "Professional - HeimPath" }],
   }),

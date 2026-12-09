@@ -30,6 +30,7 @@ import type {
 } from "@/models/ownershipComparison"
 import type {
   EvaluationResults,
+  ListingExtraction,
   PropertyEvaluationInput,
   PropertyEvaluationRecord,
   PropertyEvaluationState,
@@ -324,6 +325,28 @@ class CalculatorServiceClass {
     return transformKeys<EvaluationResults>(response)
   }
 
+  /** Extract evaluation inputs from pasted listing text (not stored). */
+  async importListingFromText(text: string): Promise<ListingExtraction> {
+    const response = await request<Record<string, unknown>>(OpenAPI, {
+      method: "POST",
+      url: PATHS.CALCULATORS.PROPERTY_EVALUATIONS_IMPORT_TEXT,
+      body: { text },
+      mediaType: "application/json",
+    })
+    return transformKeys<ListingExtraction>(response)
+  }
+
+  /** Extract evaluation inputs from an exposé PDF (not stored). */
+  async importListingFromPdf(file: File): Promise<ListingExtraction> {
+    const response = await request<Record<string, unknown>>(OpenAPI, {
+      method: "POST",
+      url: PATHS.CALCULATORS.PROPERTY_EVALUATIONS_IMPORT_PDF,
+      formData: { file },
+      mediaType: "multipart/form-data",
+    })
+    return transformKeys<ListingExtraction>(response)
+  }
+
   /** Flatten nested PropertyEvaluationState to flat API request body.
    * Field mapping must stay in sync with PropertyEvaluationCalculateRequest schema. */
   private _flattenInputsForApi(
@@ -332,6 +355,7 @@ class CalculatorServiceClass {
     const { propertyInfo, rent, operatingCosts, financing } = state
     return {
       address: propertyInfo.address,
+      state_code: propertyInfo.stateCode || null,
       square_meters: propertyInfo.squareMeters,
       purchase_price: propertyInfo.purchasePrice,
       rent_per_m2: rent.rentPerSqm,
@@ -399,6 +423,9 @@ class CalculatorServiceClass {
   async getUserPropertyEvaluations(): Promise<{
     data: PropertyEvaluationSummary[]
     count: number
+    /** Saved-evaluation allowance; null = unlimited (paid plan) */
+    limit: number | null
+    remaining: number | null
   }> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
@@ -407,6 +434,8 @@ class CalculatorServiceClass {
     return transformKeys<{
       data: PropertyEvaluationSummary[]
       count: number
+      limit: number | null
+      remaining: number | null
     }>(response)
   }
 

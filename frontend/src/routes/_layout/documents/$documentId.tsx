@@ -14,6 +14,7 @@ import {
 import { useCallback, useState } from "react"
 import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
+import { requireFeature } from "@/common/utils/featureGuard"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
@@ -39,6 +40,7 @@ import type { DocumentType } from "@/models/document"
 
 export const Route = createFileRoute("/_layout/documents/$documentId")({
   component: DocumentDetailPageWithBoundary,
+  beforeLoad: requireFeature("documents"),
   head: () => ({
     meta: [{ title: "Document Details - HeimPath" }],
   }),

@@ -20,6 +20,7 @@ interface IProps {
   daysToTarget: number | null
   targetPurchaseDate: string | null
   journeyId: string
+  isRental?: boolean
 }
 
 /******************************************************************************
@@ -39,6 +40,14 @@ const MILESTONES: { maxDays: number; message: string }[] = [
   { maxDays: 60, message: "Schedule your notary appointment soon" },
   { maxDays: 90, message: "Start finalising your mortgage offer" },
   { maxDays: 180, message: "Good pace — keep progressing on your steps" },
+]
+
+const RENTAL_MILESTONES: { maxDays: number; message: string }[] = [
+  { maxDays: 0, message: "Moving day — good luck!" },
+  { maxDays: 14, message: "Book movers and register your address (Anmeldung)" },
+  { maxDays: 30, message: "Review the lease and plan the handover" },
+  { maxDays: 60, message: "Apply quickly — have your documents ready" },
+  { maxDays: 180, message: "Good pace — set up search alerts on the portals" },
 ]
 
 /******************************************************************************
@@ -73,13 +82,14 @@ function SetDateCta(props: Readonly<{ journeyId: string }>) {
 
 /** Default component. Countdown card for the dashboard. */
 function DaysToTargetCard(props: Readonly<IProps>) {
-  const { daysToTarget, targetPurchaseDate, journeyId } = props
+  const { daysToTarget, targetPurchaseDate, journeyId, isRental } = props
 
   if (daysToTarget == null || targetPurchaseDate == null) {
     return <SetDateCta journeyId={journeyId} />
   }
 
-  const milestone = MILESTONES.find((m) => daysToTarget <= m.maxDays)
+  const milestones = isRental ? RENTAL_MILESTONES : MILESTONES
+  const milestone = milestones.find((m) => daysToTarget <= m.maxDays)
   const dateLabel = DATE_FMT.format(new Date(targetPurchaseDate))
 
   const urgencyColor =

@@ -72,6 +72,7 @@ class PropertyEvaluationCalculateRequest(BaseModel):
 
     # Property details
     address: str = ""
+    state_code: str | None = Field(default=None, max_length=2)
     square_meters: float = Field(default=0.0, le=SQUARE_METERS_MAX)
     purchase_price: float = Field(default=0.0, le=PROPERTY_PRICE_MAX_EUR)
     rent_per_m2: float = 0.0
@@ -176,3 +177,6 @@ class PropertyEvaluationSummary(BaseModel):
 class PropertyEvaluationListResponse(BaseModel):
     data: list[PropertyEvaluationSummary]
     count: int
+    # Saved-evaluation allowance: None = unlimited (paid plan)
+    limit: int | None = None
+    remaining: int | None = None

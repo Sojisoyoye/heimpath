@@ -167,111 +167,117 @@ function AnnualCashflowTable(props: Readonly<IProps>) {
         </button>
 
         {tableOpen && (
-          <div className="overflow-x-auto rounded-md border">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/50">
-                  <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
-                    Year
-                  </th>
-                  <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
-                    Cold Rent
-                  </th>
-                  <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
-                    Interest
-                  </th>
-                  <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
-                    Repayment
-                  </th>
-                  <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
-                    Net CF Post-Tax
-                  </th>
-                  <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
-                    Property Value
-                  </th>
-                  <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
-                    Equity Buildup
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, i) => {
-                  const isExit = i === exitIndex
-                  return (
-                    <tr
-                      key={row.year}
-                      className={cn(
-                        "border-b",
-                        isExit &&
-                          "bg-blue-50 font-semibold dark:bg-blue-950/30",
-                        !isExit && i % 2 === 1 && "bg-muted/30",
-                      )}
-                    >
-                      <td className="px-3 py-1.5 whitespace-nowrap">
-                        {row.year}
-                        {isExit && (
-                          <span className="ml-1 text-xs text-blue-600 dark:text-blue-400">
-                            (exit)
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                        {EUR_FORMATTER.format(row.coldRent)}
-                      </td>
-                      <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                        {EUR_FORMATTER.format(row.interest)}
-                      </td>
-                      <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                        {EUR_FORMATTER.format(row.repayment)}
-                      </td>
-                      <td
+          <>
+            <div className="overflow-x-auto rounded-md border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b bg-muted/50">
+                    <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                      Year
+                    </th>
+                    <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                      Cold Rent
+                    </th>
+                    <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                      Interest
+                    </th>
+                    <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                      Repayment
+                    </th>
+                    <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                      Net CF Post-Tax
+                    </th>
+                    <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                      Property Value
+                    </th>
+                    <th className="px-3 py-2 text-right font-medium whitespace-nowrap">
+                      Equity Buildup
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, i) => {
+                    const isExit = i === exitIndex
+                    return (
+                      <tr
+                        key={row.year}
                         className={cn(
-                          "px-3 py-1.5 text-right whitespace-nowrap",
-                          row.netCfAfterTax >= 0
-                            ? "text-green-600"
-                            : "text-red-600",
+                          "border-b",
+                          isExit &&
+                            "bg-blue-50 font-semibold dark:bg-blue-950/30",
+                          !isExit && i % 2 === 1 && "bg-muted/30",
                         )}
                       >
-                        {EUR_FORMATTER.format(row.netCfAfterTax)}
-                      </td>
-                      <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                        {EUR_FORMATTER.format(row.propertyValue)}
-                      </td>
-                      <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                        {EUR_FORMATTER.format(row.equityBuildupAccumulated)}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-              <tfoot>
-                <tr className="border-t-2 bg-muted/50 font-semibold">
-                  <td className="px-3 py-2 whitespace-nowrap">Total</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    {EUR_FORMATTER.format(totalColdRent)}
-                  </td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    {EUR_FORMATTER.format(totalInterest)}
-                  </td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
-                    {EUR_FORMATTER.format(totalRepayment)}
-                  </td>
-                  <td
-                    className={cn(
-                      "px-3 py-2 text-right whitespace-nowrap",
-                      totalNetCfAfterTax >= 0
-                        ? "text-green-600"
-                        : "text-red-600",
-                    )}
-                  >
-                    {EUR_FORMATTER.format(totalNetCfAfterTax)}
-                  </td>
-                  <td className="px-3 py-2" />
-                  <td className="px-3 py-2" />
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                        <td className="px-3 py-1.5 whitespace-nowrap">
+                          {row.year}
+                          {isExit && (
+                            <span className="ml-1 text-xs text-blue-600 dark:text-blue-400">
+                              (exit)
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-1.5 text-right whitespace-nowrap">
+                          {EUR_FORMATTER.format(row.coldRent)}
+                        </td>
+                        <td className="px-3 py-1.5 text-right whitespace-nowrap">
+                          {EUR_FORMATTER.format(row.interest)}
+                        </td>
+                        <td className="px-3 py-1.5 text-right whitespace-nowrap">
+                          {EUR_FORMATTER.format(row.repayment)}
+                        </td>
+                        <td
+                          className={cn(
+                            "px-3 py-1.5 text-right whitespace-nowrap",
+                            row.netCfAfterTax >= 0
+                              ? "text-green-600"
+                              : "text-red-600",
+                          )}
+                        >
+                          {EUR_FORMATTER.format(row.netCfAfterTax)}
+                        </td>
+                        <td className="px-3 py-1.5 text-right whitespace-nowrap">
+                          {EUR_FORMATTER.format(row.propertyValue)}
+                        </td>
+                        <td className="px-3 py-1.5 text-right whitespace-nowrap">
+                          {EUR_FORMATTER.format(row.equityBuildupAccumulated)}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t-2 bg-muted/50 font-semibold">
+                    <td className="px-3 py-2 whitespace-nowrap">Total</td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">
+                      {EUR_FORMATTER.format(totalColdRent)}
+                    </td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">
+                      {EUR_FORMATTER.format(totalInterest)}
+                    </td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">
+                      {EUR_FORMATTER.format(totalRepayment)}
+                    </td>
+                    <td
+                      className={cn(
+                        "px-3 py-2 text-right whitespace-nowrap",
+                        totalNetCfAfterTax >= 0
+                          ? "text-green-600"
+                          : "text-red-600",
+                      )}
+                    >
+                      {EUR_FORMATTER.format(totalNetCfAfterTax)}
+                    </td>
+                    <td className="px-3 py-2" />
+                    <td className="px-3 py-2" />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p className="px-3 pt-2 text-xs text-muted-foreground">
+              The final year includes an assumed sale: projected property value
+              minus the remaining loan, before selling costs and taxes.
+            </p>
+          </>
         )}
       </CardContent>
     </Card>

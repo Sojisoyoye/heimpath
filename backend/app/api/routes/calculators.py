@@ -7,7 +7,7 @@ including saving, sharing, and comparing scenarios.
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 
 from app.api.deps import CurrentUser, SessionDep
 from app.models.notification import NotificationType
@@ -19,6 +19,7 @@ from app.schemas.calculator import (
     StateComparisonResponse,
     StateRatesResponse,
 )
+from app.schemas.listing_import import ListingExtraction, ListingImportTextRequest
 from app.schemas.mietpreisbremse import RentCeilingCheckResponse
 from app.schemas.ownership_comparison import (
     OwnershipComparisonListResponse,
@@ -46,12 +47,16 @@ from app.schemas.roi import (
 )
 from app.services import (
     calculator_service,
+    listing_import_service,
     mietpreisbremse_service,
     notification_service,
     ownership_comparison_service,
     property_evaluation_service,
+    rate_limit_service,
     roi_service,
 )
+from app.services.document_service import validate_pdf_bytes
+from app.services.entitlements import saved_evaluation_limit
 
 router = APIRouter(prefix="/calculators", tags=["calculators"])
 
@@ -370,6 +375,92 @@ async def calculate_property_evaluation(
     )
 
 
+MAX_EXPOSE_PDF_BYTES = 10 * 1024 * 1024
+
+
+def _enforce_listing_import_rate_limit(user_id: str) -> None:
+    """Consume one listing-import slot; 429 when the hourly cap is reached."""
+    info = rate_limit_service.record_listing_import(user_id)
+    if info.is_locked:
+        retry_after = rate_limit_service.retry_after_seconds(
+            info, rate_limit_service.LISTING_IMPORT_HOURLY_LOCKOUT
+        )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                "Import limit reached. You can import up to "
+                f"{rate_limit_service.LISTING_IMPORT_HOURLY_MAX} listings per hour."
+            ),
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+async def _run_listing_import(coro) -> ListingExtraction:  # noqa: ANN001
+    """Map service errors to HTTP responses."""
+    try:
+        return await coro
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+    except listing_import_service.ListingImportUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        ) from exc
+
+
+@router.post(
+    "/property-evaluations/import/text",
+    response_model=ListingExtraction,
+)
+async def import_listing_from_text(
+    request: ListingImportTextRequest,
+    current_user: CurrentUser,
+) -> ListingExtraction:
+    """
+    Extract evaluation inputs from pasted listing text.
+
+    The user pastes the listing themselves; HeimPath does not fetch portal
+    pages. Text is processed in memory and not stored. Requires authentication.
+    """
+    _enforce_listing_import_rate_limit(str(current_user.id))
+    return await _run_listing_import(
+        listing_import_service.extract_listing(request.text)
+    )
+
+
+@router.post(
+    "/property-evaluations/import/pdf",
+    response_model=ListingExtraction,
+)
+async def import_listing_from_pdf(
+    current_user: CurrentUser,
+    file: UploadFile = File(..., description="Exposé PDF (max 10 MB)"),
+) -> ListingExtraction:
+    """
+    Extract evaluation inputs from an uploaded exposé PDF.
+
+    The file is read in memory and discarded; it is not stored.
+    Requires authentication.
+    """
+    content = await file.read(MAX_EXPOSE_PDF_BYTES + 1)
+    if len(content) > MAX_EXPOSE_PDF_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="The PDF is larger than 10 MB.",
+        )
+    try:
+        validate_pdf_bytes(content)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+    _enforce_listing_import_rate_limit(str(current_user.id))
+    return await _run_listing_import(
+        listing_import_service.extract_listing_from_pdf(content)
+    )
+
+
 @router.post(
     "/property-evaluations",
     response_model=PropertyEvaluationResponse,
@@ -383,8 +474,28 @@ async def save_property_evaluation(
     """
     Calculate and save a property evaluation.
 
-    Requires authentication.
+    Requires authentication. Free accounts can keep a limited number of
+    saved evaluations (FREE_SAVED_EVALUATION_LIMIT); paid plans are unlimited.
+    Returns 402 with ``code="evaluation_limit_reached"`` when the limit is hit.
     """
+    limit = saved_evaluation_limit(current_user)
+    if limit is not None:
+        saved = property_evaluation_service.count_user_evaluations(
+            session, current_user.id
+        )
+        if saved >= limit:
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail={
+                    "code": "evaluation_limit_reached",
+                    "limit": limit,
+                    "message": (
+                        f"Free accounts can save up to {limit} properties. "
+                        "Upgrade to save more, or delete one you no longer need."
+                    ),
+                },
+            )
+
     evaluation = property_evaluation_service.save_evaluation(
         session=session,
         user_id=current_user.id,
@@ -397,7 +508,7 @@ async def save_property_evaluation(
         type=NotificationType.CALCULATION_SAVED,
         title="Property Evaluation Saved",
         message="Your property evaluation has been saved.",
-        action_url="/calculators?tab=property-evaluation",
+        action_url="/evaluate",
     )
 
     return PropertyEvaluationResponse.model_validate(evaluation)
@@ -421,7 +532,11 @@ async def list_property_evaluations(
         current_user.id,
     )
     summaries = [PropertyEvaluationSummary.model_validate(ev) for ev in evaluations]
-    return PropertyEvaluationListResponse(data=summaries, count=len(summaries))
+    limit = saved_evaluation_limit(current_user)
+    remaining = None if limit is None else max(0, limit - len(summaries))
+    return PropertyEvaluationListResponse(
+        data=summaries, count=len(summaries), limit=limit, remaining=remaining
+    )
 
 
 @router.get(

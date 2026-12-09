@@ -12,6 +12,7 @@ import {
   Landmark,
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
+import { requireFeature } from "@/common/utils/featureGuard"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const Route = createFileRoute("/_layout/bank-account-guide")({
   component: BankAccountGuidePage,
+  beforeLoad: requireFeature("bankAccountGuide"),
   head: () => ({
     ...seoMeta({
       title:

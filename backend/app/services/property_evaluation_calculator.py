@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from app.services.property_red_flags import RedFlag
+
 # ---------------------------------------------------------------------------
 # Input dataclass
 # ---------------------------------------------------------------------------
@@ -174,8 +176,14 @@ class EvaluationResult:
     total_financing_cf: float = 0.0
     total_net_cf_before_tax: float = 0.0
     total_net_cf_after_tax: float = 0.0
+    # total_net_cf_after_tax split: operating cashflow vs. assumed exit sale
+    total_operating_cf_after_tax: float = 0.0
+    exit_net_sale_proceeds: float = 0.0
     total_equity_invested: float = 0.0
     final_equity_kpi: float = 0.0
+
+    # Rule-based warnings, filled in by property_red_flags
+    red_flags: list[RedFlag] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -409,6 +417,7 @@ def calc_annual_model(inp: EvaluationInputs, res: EvaluationResult) -> None:
     sum_financing_cf = 0.0
     sum_net_cf_pretax = 0.0
     sum_net_cf_after_tax = 0.0
+    exit_sale_proceeds = 0.0
 
     rows: list[AnnualCashflowRow] = []
 
@@ -480,6 +489,7 @@ def calc_annual_model(inp: EvaluationInputs, res: EvaluationResult) -> None:
                 loan_schedule[n - 2]["balance_end"] if n >= 2 else res.loan_amount
             )
             net_sale_proceeds = row.property_value - loan_at_exit
+            exit_sale_proceeds = net_sale_proceeds
             row.net_cf_after_tax = (
                 row.net_cf_pretax + row.tax_effect_marginal + net_sale_proceeds
             )
@@ -506,6 +516,8 @@ def calc_annual_model(inp: EvaluationInputs, res: EvaluationResult) -> None:
     res.total_financing_cf = sum_financing_cf
     res.total_net_cf_before_tax = sum_net_cf_pretax
     res.total_net_cf_after_tax = sum_net_cf_after_tax
+    res.exit_net_sale_proceeds = exit_sale_proceeds
+    res.total_operating_cf_after_tax = sum_net_cf_after_tax - exit_sale_proceeds
 
     # 4.14 Final equity KPI
     if rows:

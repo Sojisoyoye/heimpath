@@ -15,6 +15,7 @@ export type ActivityType =
 export interface JourneyOverview {
   id: string
   title: string
+  journeyType: string
   currentPhase: string
   currentStepNumber: number
   progressPercentage: number
@@ -73,5 +74,6 @@ export interface DashboardOverview {
   recentActivity: ActivityItem[]
   documentsTranslatedThisMonth: number
   totalCalculations: number
+  totalPropertyEvaluations: number
   totalBookmarks: number
 }

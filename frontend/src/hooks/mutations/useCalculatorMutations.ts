@@ -147,6 +147,7 @@ export function useSavePropertyEvaluation() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.calculators.propertyEvaluationList(),
       })
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all })
       queryClient.invalidateQueries({
         queryKey: queryKeys.calculators.all,
       })

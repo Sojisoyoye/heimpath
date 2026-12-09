@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { FEATURES } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { useUploadDocument } from "@/hooks/mutations"
@@ -210,7 +211,7 @@ function StepUploadZone(props: {
 }
 
 /** Default component. Upload zone + document list for a journey step. */
-function StepDocumentReview(props: IProps) {
+function StepDocumentUploader(props: IProps) {
   const { stepId } = props
   const { data: documents = [] } = useStepDocuments(stepId)
   const uploadMutation = useUploadDocument()
@@ -262,6 +263,27 @@ function StepDocumentReview(props: IProps) {
       )}
     </div>
   )
+}
+
+/** Shown while document translation is switched off for the MVP. */
+function DocumentReviewComingSoon() {
+  return (
+    <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+      <p className="font-medium text-foreground">
+        Contract translation is coming soon
+      </p>
+      <p className="mt-1">
+        Until then, ask the Notar for the draft contract at least 14 days before
+        signing and have it reviewed by a lawyer or a sworn translator.
+      </p>
+    </div>
+  )
+}
+
+/** Default component. Upload and track documents for a journey step. */
+function StepDocumentReview(props: IProps) {
+  if (!FEATURES.documents) return <DocumentReviewComingSoon />
+  return <StepDocumentUploader {...props} />
 }
 
 /******************************************************************************

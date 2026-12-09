@@ -18,7 +18,8 @@ import {
 } from "lucide-react"
 
 import { JOURNEY_PHASES, PHASE_COLORS } from "@/common/constants"
-import { cn } from "@/common/utils"
+import { FEATURES } from "@/common/constants/features"
+import { cn, formatEur } from "@/common/utils"
 import BudgetGaugeCard from "@/components/Dashboard/BudgetGaugeCard"
 import DaysToTargetCard from "@/components/Dashboard/DaysToTargetCard"
 import JourneyRingChart from "@/components/Dashboard/JourneyRingChart"
@@ -36,6 +37,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
 import type {
   BookmarkedLawSummary,
   DashboardOverview,
@@ -85,7 +87,7 @@ function DashboardHeader(props: { userName: string }) {
         Welcome back, {props.userName}
       </h1>
       <p className="text-muted-foreground">
-        Here&apos;s an overview of your property journey progress.
+        Evaluate properties you find and track your buying journey.
       </p>
     </div>
   )
@@ -105,7 +107,7 @@ function JourneyOverviewCard(props: { journey: JourneyOverview }) {
               Step {journey.currentStepNumber} of {journey.totalSteps}
               {journey.estimatedDaysRemaining != null && (
                 <span className="ml-2">
-                  &middot; ~{journey.estimatedDaysRemaining} days remaining
+                  &middot; typically ~{journey.estimatedDaysRemaining} days left
                 </span>
               )}
             </CardDescription>
@@ -171,38 +173,93 @@ function EmptyJourneyCard() {
   )
 }
 
-/** Full CTA card for property evaluation calculator. */
-function PropertyEvaluationCta() {
+/** Max saved properties listed on the dashboard. */
+const MAX_PROPERTIES_SHOWN = 5
+
+/** Saved property evaluations — the MVP's home base. */
+function MyPropertiesCard() {
+  const { data, isLoading } = useUserPropertyEvaluations()
+  const evaluations = data?.data ?? []
+
   return (
-    <Card className="border-dashed">
-      <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-        <TrendingUp className="mb-4 h-12 w-12 text-muted-foreground" />
-        <h3 className="text-lg font-semibold">Evaluate a Property</h3>
-        <p className="mb-6 max-w-sm text-sm text-muted-foreground">
-          Found a property? Estimate your monthly costs, cashflow, and return on
-          investment instantly.
-        </p>
-        <Button asChild>
-          <Link to="/calculators" search={{ tab: "property-evaluation" }}>
-            <ArrowRight className="mr-2 h-4 w-4" />
-            Evaluate Now
-          </Link>
-        </Button>
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-teal-600" />
+              My Properties
+            </CardTitle>
+            <CardDescription>
+              Found a flat? Check its cashflow, costs and red flags before you
+              commit.
+            </CardDescription>
+          </div>
+          {evaluations.length > 0 && (
+            <Button size="sm" asChild className="shrink-0">
+              <Link to="/evaluate">
+                <Plus className="mr-1 h-4 w-4" />
+                Add property
+              </Link>
+            </Button>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        ) : evaluations.length === 0 ? (
+          <div className="flex flex-col items-center rounded-lg border border-dashed py-8 text-center">
+            <p className="mb-4 max-w-sm text-sm text-muted-foreground">
+              Paste in the numbers from a listing and see your monthly cashflow,
+              total cash needed and rental yield in seconds.
+            </p>
+            <Button asChild>
+              <Link to="/evaluate">
+                <Plus className="mr-2 h-4 w-4" />
+                Evaluate your first property
+              </Link>
+            </Button>
+          </div>
+        ) : (
+          <ul className="divide-y" data-testid="my-properties-list">
+            {evaluations.slice(0, MAX_PROPERTIES_SHOWN).map((ev) => (
+              <li key={ev.id}>
+                <Link
+                  to="/evaluate"
+                  className="flex items-center justify-between gap-3 rounded-md px-1 py-2.5 hover:bg-muted"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {ev.name || `Property · ${formatEur(ev.purchasePrice)}`}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatEur(ev.purchasePrice)} &middot;{" "}
+                      {ev.grossRentalYield.toFixed(1)}% gross yield &middot;{" "}
+                      {formatRelativeTime(ev.createdAt)}
+                    </p>
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "shrink-0 tabular-nums",
+                      ev.isPositiveCashflow
+                        ? "border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-400"
+                        : "border-red-300 text-red-700 dark:border-red-900 dark:text-red-400",
+                    )}
+                  >
+                    {formatEur(ev.cashflowAfterTax)}/mo
+                  </Badge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </CardContent>
     </Card>
-  )
-}
-
-/** Compact chip variant shown after the user leaves the Research phase. */
-function PropertyEvaluationChip() {
-  return (
-    <Button variant="outline" className="w-full justify-start gap-2" asChild>
-      <Link to="/calculators" search={{ tab: "property-evaluation" }}>
-        <TrendingUp className="h-4 w-4 text-teal-600" />
-        Evaluate a Property
-        <ArrowRight className="ml-auto h-4 w-4" />
-      </Link>
-    </Button>
   )
 }
 
@@ -233,39 +290,44 @@ function PortfolioCta() {
 
 /** Quick action buttons grid. */
 function QuickActions(props: { journeyId?: string }) {
-  const actions = [
+  const allActions = [
+    {
+      label: "Evaluate Property",
+      icon: TrendingUp,
+      to: "/evaluate" as const,
+      color: "text-teal-600",
+      enabled: true,
+    },
     {
       label: "Upload Document",
       icon: Upload,
       to: "/documents" as const,
       color: "text-purple-600",
+      enabled: FEATURES.documents,
     },
     {
       label: "Calculate Costs",
       icon: Calculator,
       to: "/calculators" as const,
       color: "text-orange-600",
-    },
-    {
-      label: "Evaluate Property",
-      icon: TrendingUp,
-      to: "/calculators" as const,
-      search: { tab: "property-evaluation" } as const,
-      color: "text-teal-600",
+      enabled: true,
     },
     {
       label: "Browse Laws",
       icon: BookOpen,
       to: "/laws" as const,
       color: "text-indigo-600",
+      enabled: true,
     },
     {
       label: "View Portfolio",
       icon: Building2,
       to: "/portfolio" as const,
       color: "text-teal-600",
+      enabled: FEATURES.portfolio,
     },
   ]
+  const actions = allActions.filter((action) => action.enabled)
 
   return (
     <Card>
@@ -280,10 +342,7 @@ function QuickActions(props: { journeyId?: string }) {
             className="justify-start gap-3"
             asChild
           >
-            <Link
-              to={action.to}
-              {...("search" in action ? { search: action.search } : {})}
-            >
+            <Link to={action.to}>
               <action.icon className={cn("h-4 w-4", action.color)} />
               {action.label}
             </Link>
@@ -325,55 +384,62 @@ function SavedItemsSection(props: {
   } = props
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div
+      className={cn(
+        "grid gap-4",
+        FEATURES.documents ? "md:grid-cols-3" : "md:grid-cols-2",
+      )}
+    >
       {/* Recent Documents */}
-      <Card className="min-h-[180px] transition-shadow hover:shadow-md">
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-purple-600" />
-              <CardTitle className="text-base">Documents</CardTitle>
-              {docsThisMonth > 0 && (
-                <Badge variant="secondary" className="text-xs">
-                  {docsThisMonth}
-                </Badge>
-              )}
+      {FEATURES.documents && (
+        <Card className="min-h-[180px] transition-shadow hover:shadow-md">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-purple-600" />
+                <CardTitle className="text-base">Documents</CardTitle>
+                {docsThisMonth > 0 && (
+                  <Badge variant="secondary" className="text-xs">
+                    {docsThisMonth}
+                  </Badge>
+                )}
+              </div>
+              <Button variant="link" size="sm" className="h-auto p-0" asChild>
+                <Link to="/documents">View all</Link>
+              </Button>
             </div>
-            <Button variant="link" size="sm" className="h-auto p-0" asChild>
-              <Link to="/documents">View all</Link>
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {documents.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No documents uploaded yet.
-            </p>
-          ) : (
-            <ul className="space-y-1">
-              {documents.map((doc) => (
-                <li key={doc.id}>
-                  <Link
-                    to="/documents/$documentId"
-                    params={{ documentId: doc.id }}
-                    className="flex items-center gap-2 rounded-md px-1 py-1 text-sm hover:bg-muted"
-                  >
-                    <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                    <div className="min-w-0 flex-1">
-                      <span className="block truncate">
-                        {doc.originalFilename}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {formatRelativeTime(doc.createdAt)}
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+          </CardHeader>
+          <CardContent>
+            {documents.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No documents uploaded yet.
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {documents.map((doc) => (
+                  <li key={doc.id}>
+                    <Link
+                      to="/documents/$documentId"
+                      params={{ documentId: doc.id }}
+                      className="flex items-center gap-2 rounded-md px-1 py-1 text-sm hover:bg-muted"
+                    >
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <div className="min-w-0 flex-1">
+                        <span className="block truncate">
+                          {doc.originalFilename}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatRelativeTime(doc.createdAt)}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Recent Calculations */}
       <Card className="min-h-[180px] transition-shadow hover:shadow-md">
@@ -516,8 +582,7 @@ function DashboardPage(props: Readonly<IProps>) {
   }
 
   const isNewUser = getCompletedItems(data).size < NEW_USER_THRESHOLD
-  const isPastResearch =
-    data.hasJourney && data.journey?.currentPhase !== "research"
+  const isRentalJourney = data.journey?.journeyType === "rental"
 
   return (
     <div className="space-y-6">
@@ -529,18 +594,28 @@ function DashboardPage(props: Readonly<IProps>) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left column: 2/3 width */}
         <div className="min-w-0 space-y-6 lg:col-span-2">
+          <MyPropertiesCard />
+
           {data.hasJourney && data.journey ? (
             <>
               <JourneyOverviewCard journey={data.journey} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <BudgetGaugeCard
-                  budgetEuros={data.journey.budgetEuros}
-                  estimatedTotalCost={data.journey.estimatedTotalCost}
-                />
+              <div
+                className={cn(
+                  "grid gap-4",
+                  !isRentalJourney && "sm:grid-cols-2",
+                )}
+              >
+                {!isRentalJourney && (
+                  <BudgetGaugeCard
+                    budgetEuros={data.journey.budgetEuros}
+                    estimatedTotalCost={data.journey.estimatedTotalCost}
+                  />
+                )}
                 <DaysToTargetCard
                   daysToTarget={data.journey.daysToTarget}
                   targetPurchaseDate={data.journey.targetPurchaseDate}
                   journeyId={data.journey.id}
+                  isRental={isRentalJourney}
                 />
               </div>
             </>
@@ -548,13 +623,7 @@ function DashboardPage(props: Readonly<IProps>) {
             <EmptyJourneyCard />
           )}
 
-          {isPastResearch ? (
-            <PropertyEvaluationChip />
-          ) : (
-            <PropertyEvaluationCta />
-          )}
-
-          {data.hasJourney && <PortfolioCta />}
+          {data.hasJourney && FEATURES.portfolio && <PortfolioCta />}
 
           <SavedItemsSection
             documents={data.recentDocuments}
