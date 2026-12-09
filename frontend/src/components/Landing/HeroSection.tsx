@@ -76,7 +76,7 @@ function HeroSection() {
               <Link to="/signup">Start My Journey</Link>
             </Button>
             <span className="text-xs text-white/70">
-              Free · No credit card · Takes 2 minutes
+              Free calculators · HeimPath Pass €89, paid once
             </span>
           </div>
           <Button

@@ -4,7 +4,8 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
-
+import { LEGAL_ENTITY } from "@/common/constants/legalEntity"
+import { VAT_NOTE } from "@/common/constants/passes"
 import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
@@ -123,23 +124,81 @@ function TermsPage() {
               </ul>
             </LegalSection>
 
-            <LegalSection title="5. Subscriptions and Payments">
+            {/* TODO(legal-review): have a lawyer review this section and the
+                withdrawal form before launch. */}
+            <LegalSection title="5. The HeimPath Pass and Payments">
               <p>
-                HeimPath offers free and paid subscription tiers. Paid
-                subscriptions are billed through our payment processor (Stripe).
-                By subscribing to a paid plan, you authorize us to charge the
-                payment method on file.
+                HeimPath sells one product, the HeimPath Pass, for a one-time
+                payment. The pass unlocks the paid features of the app for the
+                period of access shown on the pricing page and at checkout, or
+                for as long as HeimPath operates if it is sold as lifetime
+                access. Payment is taken once through our payment processor
+                (Stripe). The pass does not renew automatically and we do not
+                charge you again unless you buy it again. Prices are shown in
+                EUR, {VAT_NOTE}.
               </p>
               <p>
-                Subscription fees are billed in advance on a monthly or annual
-                basis. You may cancel your subscription at any time through your
-                account settings. Cancellation takes effect at the end of the
-                current billing period.
+                If you buy the pass again while it is active, the new period
+                starts when the current one ends. When a pass ends, your account
+                and saved data remain available under our data-retention rules,
+                but paid features are locked until you buy the pass again.
               </p>
               <p>
-                We reserve the right to change subscription pricing with 30 days
-                advance notice. Existing subscribers will be notified before any
-                price change takes effect.
+                <strong>Right of withdrawal.</strong> As a consumer you may
+                withdraw from the purchase within 14 days of buying the pass,
+                without giving a reason. To withdraw, send a clear statement
+                (for example by email to{" "}
+                <a href={`mailto:${LEGAL_ENTITY.email}`} className="underline">
+                  {LEGAL_ENTITY.email}
+                </a>{" "}
+                or by post to {LEGAL_ENTITY.legalName}, {LEGAL_ENTITY.street},{" "}
+                {LEGAL_ENTITY.postalCodeCity}, {LEGAL_ENTITY.country}). You may
+                use the model withdrawal form below, but you do not have to.
+                Sending your statement before the 14 days end is enough. We
+                refund the full price to your original payment method within 14
+                days of receiving it and end the pass.
+              </p>
+              <div
+                className="rounded-md border p-4 text-sm"
+                data-testid="withdrawal-form"
+              >
+                <p className="font-semibold">
+                  Model withdrawal form (Muster-Widerrufsformular)
+                </p>
+                <p className="mt-2">
+                  (Complete and return this form only if you wish to withdraw
+                  from the contract.)
+                </p>
+                <p className="mt-2">
+                  To {LEGAL_ENTITY.legalName}, {LEGAL_ENTITY.street},{" "}
+                  {LEGAL_ENTITY.postalCodeCity}, {LEGAL_ENTITY.country},{" "}
+                  {LEGAL_ENTITY.email}:
+                </p>
+                <p className="mt-2">
+                  I/We (*) hereby give notice that I/we (*) withdraw from my/our
+                  (*) contract for the purchase of the following service: the
+                  HeimPath Pass.
+                </p>
+                <ul className="mt-2 list-none space-y-1">
+                  <li>Ordered on (*)/received on (*):</li>
+                  <li>Name of consumer(s):</li>
+                  <li>Address of consumer(s):</li>
+                  <li>
+                    Signature of consumer(s) (only if this form is notified on
+                    paper):
+                  </li>
+                  <li>Date:</li>
+                </ul>
+                <p className="mt-2 text-muted-foreground">
+                  (*) Delete as appropriate.
+                </p>
+              </div>
+              <p>
+                Members who started a monthly subscription before the pass was
+                introduced keep it on its existing terms and can cancel it at
+                any time in their account settings; cancellation takes effect at
+                the end of the current billing period. A pass can be bought once
+                that subscription has ended.
               </p>
             </LegalSection>
 

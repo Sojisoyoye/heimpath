@@ -32,17 +32,17 @@ const TIER_CONFIG: Record<
   { label: string; icon: typeof Crown; color: string }
 > = {
   free: {
-    label: "Free",
+    label: "No pass",
     icon: Zap,
     color: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-400",
   },
   premium: {
-    label: "Premium",
+    label: "HeimPath Pass",
     icon: Crown,
     color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-400",
   },
   enterprise: {
-    label: "Enterprise",
+    label: "Full access",
     icon: Building2,
     color:
       "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-400",

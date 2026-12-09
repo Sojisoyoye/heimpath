@@ -126,8 +126,8 @@ function PrivacyPage() {
                   credit card numbers
                 </li>
                 <li>
-                  We receive transaction confirmations, subscription status, and
-                  billing email from Stripe
+                  We receive transaction confirmations, pass and subscription
+                  status, and billing email from Stripe
                 </li>
               </ul>
             </LegalSection>
@@ -388,7 +388,9 @@ function PrivacyPage() {
                     Billing records:
                   </span>{" "}
                   Retained for 10 years as required by German tax law (AO
-                  &sect;147).
+                  &sect;147). Pass purchase records (date, amount and Stripe
+                  payment references) are kept for this period after account
+                  deletion, detached from your account.
                 </li>
                 <li>
                   <span className="font-medium text-foreground">

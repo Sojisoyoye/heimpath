@@ -1,18 +1,14 @@
 import { Link } from "@tanstack/react-router"
 import { Check } from "lucide-react"
 
-import { FEATURES } from "@/common/constants/features"
-import { JOURNEY_SUMMARY, LAWS_LABEL } from "@/common/constants/marketing"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { LAWS_LABEL } from "@/common/constants/marketing"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  formatPassDuration,
+  formatPassPrice,
+  PASS_FALLBACK,
+} from "@/common/constants/passes"
+import { PassCard } from "@/components/Pricing"
+import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { AnimateIn } from "./AnimateIn"
 import { LandingFooter } from "./LandingFooter"
 import { LandingHeader } from "./LandingHeader"
@@ -21,209 +17,114 @@ import { LandingHeader } from "./LandingHeader"
                               Constants
 ******************************************************************************/
 
-const TIERS = [
-  {
-    id: "explorer",
-    name: "Explorer",
-    price: "Free",
-    priceDetail: "always free",
-    headline: "Do the rent-vs-buy math",
-    description:
-      "Free tools to understand the German property market before you commit.",
-    cta: "Get Started Free",
-    ctaTo: "/signup" as const,
-    highlight: false,
-    features: [
-      "Property evaluation with red flags — save up to 3 properties",
-      "Exposé request email in German",
-      "Rent vs. Buy Wealth Calculator",
-      "Hidden Costs Calculator",
-      "German property glossary (English)",
-      `${LAWS_LABEL} explained in plain English`,
-      ...(FEATURES.advancedCalculators
-        ? ["State-by-state tax comparison"]
-        : []),
-      "Free tools at tools.heimpath.com",
-    ],
-  },
-  {
-    id: "buyer",
-    name: "Buyer",
-    price: "€19",
-    priceDetail: "/ month · billed monthly",
-    yearlyPrice: "€149",
-    yearlyDetail: "/ year · save 35%",
-    headline: "Your full path to ownership",
-    description:
-      "Everything you need to go from first search to signed Kaufvertrag.",
-    cta: "Get Started Free",
-    ctaTo: "/signup" as const,
-    highlight: true,
-    badge: "Most Popular",
-    features: [
-      "Everything in Explorer",
-      "Unlimited saved property evaluations",
-      `Guided buying journey (${JOURNEY_SUMMARY})`,
-      "Mortgage eligibility calculator",
-      "Viewing checklist & property notes",
-      "Articles & market updates",
-      "Email support within 24 h",
-    ],
-  },
-  {
-    id: "investor",
-    name: "Investor",
-    price: "€39",
-    priceDetail: "/ month · billed monthly",
-    yearlyPrice: "€299",
-    yearlyDetail: "/ year · save 36%",
-    headline: "Build and track your portfolio",
-    description:
-      "Multi-property management and ROI tracking for serious portfolio builders.",
-    cta: "Get Started Free",
-    ctaTo: "/signup" as const,
-    highlight: false,
-    features: [
-      "Everything in Buyer",
-      "Unlimited property journeys",
-      "Portfolio dashboard (coming soon)",
-      "ROI & AfA depreciation calculators",
-      "Multi-property performance trends",
-      "Priority support (response within 4 h)",
-      "Early access to new features",
-    ],
-  },
+/** Free, no account needed: the try-before-you-buy layer (#322 a). */
+const FREE_TOOLS = [
+  "Rent vs. Buy, mortgage, property cost and ROI calculators",
+  "German property glossary in English",
+  `${LAWS_LABEL} explained in plain English`,
+  "Articles and buying guides",
 ] as const
 
-const BETA_NOTE =
-  "Beta pricing — locked for life for early members. Rates increase when we exit beta."
+/** FAQ answers depend on whether the pass is timed or lifetime access. */
+function buildFaq(lifetime: boolean, duration: string, price: string) {
+  return [
+    {
+      q: "Is this a subscription?",
+      a: `No. You pay ${price} once and get ${duration}. Nothing renews automatically and we never charge you again unless you buy the pass again.`,
+    },
+    lifetime
+      ? {
+          q: "What does lifetime access mean?",
+          a: "You keep access to everything the pass unlocks for as long as HeimPath runs. There is nothing to renew.",
+        }
+      : {
+          q: "What happens when my pass ends?",
+          a: "We remind you two weeks before. After it ends, your saved evaluations stay in your account; you need the pass again to open and edit them. Buy again any time and the new period starts when your current one ends, so you lose no days.",
+        },
+    {
+      q: "Can I get a refund?",
+      a: "Yes. You can withdraw within 14 days of purchase and we refund the full price. Write to us from the email address on your account; our terms include a withdrawal form.",
+    },
+    {
+      q: "Do I need to be in Germany to use HeimPath?",
+      a: "No. Most users start researching from abroad. The free calculators need no account at all.",
+    },
+  ]
+}
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-interface ITierCardProps {
-  tier: (typeof TIERS)[number]
-}
-
-function TierCard({ tier }: ITierCardProps) {
-  return (
-    <Card
-      className={`relative flex flex-col ${
-        tier.highlight
-          ? "border-blue-600 shadow-lg ring-1 ring-blue-600"
-          : "border"
-      }`}
-    >
-      {tier.highlight && (
-        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-          <Badge className="bg-blue-600 text-white px-3 py-0.5 text-xs font-semibold shadow">
-            {"badge" in tier ? tier.badge : ""}
-          </Badge>
-        </div>
-      )}
-
-      <CardHeader className="pb-4 pt-6">
-        <CardTitle className="text-xl">{tier.name}</CardTitle>
-        <CardDescription>{tier.description}</CardDescription>
-
-        <div className="mt-4">
-          <span className="text-4xl font-bold">{tier.price}</span>
-          <span className="ml-1 text-sm text-muted-foreground">
-            {tier.priceDetail}
-          </span>
-          {"yearlyPrice" in tier && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              or{" "}
-              <span className="font-medium text-foreground">
-                {tier.yearlyPrice}
-              </span>{" "}
-              {tier.yearlyDetail}
-            </p>
-          )}
-        </div>
-      </CardHeader>
-
-      <CardContent className="flex-1">
-        <p className="mb-4 text-sm font-semibold">{tier.headline}</p>
-        <ul className="space-y-2.5">
-          {tier.features.map((f) => (
-            <li key={f} className="flex items-start gap-2 text-sm">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              <span>{f}</span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-
-      <CardFooter className="pt-4">
-        <Button
-          size="lg"
-          className="w-full"
-          variant={tier.highlight ? "default" : "outline"}
-          asChild
-        >
-          <Link to={tier.ctaTo}>{tier.cta}</Link>
-        </Button>
-      </CardFooter>
-    </Card>
-  )
-}
-
-/** Default component. Full pricing page with 3-tier table. */
+/** Default component. Pricing page: the one-time HeimPath Pass (#312). */
 function PricingPage() {
+  const { data } = usePasses()
+  const pass = data?.data[0] ?? PASS_FALLBACK
+  const duration = formatPassDuration(pass.duration_months)
+  const faq = buildFaq(
+    pass.lifetime,
+    duration,
+    formatPassPrice(pass.price_eur_cents),
+  )
+
   return (
     <div className="flex min-h-svh flex-col">
       <LandingHeader />
 
       <main className="flex-1">
         {/* Header */}
-        <section className="bg-gradient-to-br from-blue-50 to-purple-50 py-20 dark:from-blue-950/30 dark:to-purple-950/30 md:py-28">
+        <section className="py-20 md:py-28">
           <AnimateIn>
             <div className="mx-auto max-w-3xl px-4 text-center md:px-6">
-              <Badge variant="secondary" className="mb-4">
-                Beta pricing — locked for early members
-              </Badge>
+              <p className="mb-4 text-sm font-medium text-muted-foreground">
+                One-time payment · no subscription
+              </p>
               <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
-                The cheapest owner is the{" "}
-                <span className="text-blue-600">expat who did the math</span>
+                Pay once. Use it for your whole purchase.
               </h1>
               <p className="mt-6 text-lg text-muted-foreground">
-                HeimPath costs less per month than one hour with a German
-                notary. Unlock the English-language tools, guided journey, and
-                legal clarity to buy with confidence.
+                Evaluate every listing you look at, save the ones you compare
+                and import listings with AI. One pass, {duration}.
               </p>
             </div>
           </AnimateIn>
         </section>
 
-        {/* Pricing tiers */}
-        <section className="py-16 md:py-24">
+        {/* Passes */}
+        <section className="pb-16 md:pb-24">
           <div className="mx-auto max-w-6xl px-4 md:px-6">
             <AnimateIn>
-              <div className="mb-8 text-center text-sm text-muted-foreground">
-                {BETA_NOTE}
-              </div>
+              <PassCard signupRedirect="/pricing" />
             </AnimateIn>
+          </div>
+        </section>
 
-            <div className="grid gap-8 md:grid-cols-3">
-              {TIERS.map((tier, i) => (
-                <AnimateIn key={tier.id} delayMs={i * 100}>
-                  <TierCard tier={tier} />
-                </AnimateIn>
-              ))}
-            </div>
-
+        {/* Free layer */}
+        <section className="border-t py-16">
+          <div className="mx-auto max-w-3xl px-4 md:px-6">
             <AnimateIn>
-              <p className="mt-8 text-center text-xs text-muted-foreground">
-                Sign up free — no credit card required. Upgrade when you're
-                ready. Cancel anytime.
+              <h2 className="text-2xl font-bold">Free, no account needed</h2>
+              <ul className="mt-6 space-y-2.5">
+                {FREE_TOOLS.map((tool) => (
+                  <li key={tool} className="flex items-start gap-2 text-sm">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{tool}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-sm">
+                <Link to="/tools" className="font-medium underline">
+                  Open the free calculators
+                </Link>
               </p>
             </AnimateIn>
           </div>
         </section>
 
-        {/* FAQ row */}
+        {/* FAQ */}
         <section className="border-t bg-muted/30 py-16">
           <div className="mx-auto max-w-3xl px-4 md:px-6">
             <AnimateIn>
@@ -233,45 +134,12 @@ function PricingPage() {
             </AnimateIn>
             <AnimateIn>
               <dl className="space-y-6 text-sm">
-                <div>
-                  <dt className="font-semibold">
-                    Do I need to be in Germany to use HeimPath?
-                  </dt>
-                  <dd className="mt-1 text-muted-foreground">
-                    No. Most users start researching from abroad. The Explorer
-                    plan is free and gives you all the tools to do the
-                    rent-vs-buy maths before you relocate.
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">
-                    Can I switch plans at any time?
-                  </dt>
-                  <dd className="mt-1 text-muted-foreground">
-                    Yes. Upgrade or downgrade at any time — changes take effect
-                    immediately and are prorated.
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">
-                    What happens to my data if I cancel?
-                  </dt>
-                  <dd className="mt-1 text-muted-foreground">
-                    Your journeys, documents, and calculations are retained for
-                    30 days after cancellation. You can export everything before
-                    that window closes.
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">
-                    Is beta pricing really locked in forever?
-                  </dt>
-                  <dd className="mt-1 text-muted-foreground">
-                    Yes. Early members who sign up during the beta period keep
-                    their rate as long as their subscription stays active — even
-                    as we raise prices for new users.
-                  </dd>
-                </div>
+                {faq.map(({ q, a }) => (
+                  <div key={q}>
+                    <dt className="font-semibold">{q}</dt>
+                    <dd className="mt-1 text-muted-foreground">{a}</dd>
+                  </div>
+                ))}
               </dl>
             </AnimateIn>
           </div>

@@ -48,9 +48,10 @@ function UsageLimitInfo() {
             &mdash;{" "}
             <Link
               to="/settings"
+              search={{ tab: "plan" }}
               className="text-blue-600 hover:underline dark:text-blue-400"
             >
-              Upgrade for more
+              Get the HeimPath Pass for more
             </Link>
           </span>
         )}

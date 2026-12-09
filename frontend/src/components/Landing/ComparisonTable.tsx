@@ -74,7 +74,7 @@ const ROWS = [
     feature: "Cost",
     diy: "Your time (weeks)",
     broker: "€10k–€25k commission",
-    heimpath: "Free during beta",
+    heimpath: "€89, paid once",
   },
 ] as const
 

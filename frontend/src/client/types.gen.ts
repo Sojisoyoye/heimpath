@@ -618,6 +618,15 @@ export type CreateCheckoutRequest = {
 };
 
 /**
+ * Request to buy the one-time pass.
+ */
+export type CreatePassCheckoutRequest = {
+    pass_code?: PassCode;
+    success_url: string;
+    cancel_url: string;
+};
+
+/**
  * Aggregated dashboard data for the authenticated user.
  */
 export type DashboardOverviewResponse = {
@@ -1927,6 +1936,34 @@ export type OwnershipComparisonSummary = {
     created_at: string;
 };
 
+/**
+ * The passes on sale (currently the single HeimPath Pass).
+ */
+export type PassCatalogResponse = {
+    data: Array<PassResponse>;
+};
+
+/**
+ * Identifier of the pass (kept as an enum so the API schema is explicit).
+ */
+export type PassCode = 'buyer';
+
+/**
+ * One purchasable pass, as shown on the pricing page.
+ */
+export type PassResponse = {
+    code: PassCode;
+    name: string;
+    tagline: string;
+    price_eur_cents: number;
+    currency?: string;
+    duration_months: (number | null);
+    lifetime: boolean;
+    tier: SubscriptionTier;
+    features: Array<(string)>;
+    available: boolean;
+};
+
 export type PasswordRecoveryRequest = {
     email: string;
 };
@@ -2903,12 +2940,17 @@ export type StateVariationResponse = {
 export type StepStatus = 'not_started' | 'in_progress' | 'completed' | 'skipped';
 
 /**
- * Current subscription status.
+ * Current plan status: effective tier plus pass and legacy subscription.
  */
 export type SubscriptionResponse = {
     tier: SubscriptionTier;
     stripe_customer_id?: (string | null);
     status?: (string | null);
+    pass_code?: (PassCode | null);
+    pass_name?: (string | null);
+    pass_expires_at?: (string | null);
+    pass_lifetime?: boolean;
+    has_legacy_subscription?: boolean;
 };
 
 /**
@@ -3093,6 +3135,8 @@ export type UserDataExport = {
     onboarding_persona?: (string | null);
     avatar_url?: (string | null);
     subscription_tier: string;
+    pass_code?: (string | null);
+    pass_expires_at?: (string | null);
     created_at: string;
     updated_at?: (string | null);
 };
@@ -3109,6 +3153,8 @@ export type UserPublic = {
     onboarding_persona?: (string | null);
     avatar_url?: (string | null);
     subscription_tier?: SubscriptionTier;
+    pass_code?: (string | null);
+    pass_expires_at?: (string | null);
     created_at?: (string | null);
 };
 
@@ -4123,7 +4169,15 @@ export type SearchSearchData = {
 
 export type SearchSearchResponse = (GlobalSearchResponse);
 
+export type SubscriptionsListPassesResponse = (PassCatalogResponse);
+
 export type SubscriptionsGetCurrentSubscriptionResponse = (SubscriptionResponse);
+
+export type SubscriptionsCreatePassCheckoutSessionData = {
+    requestBody: CreatePassCheckoutRequest;
+};
+
+export type SubscriptionsCreatePassCheckoutSessionResponse = (CheckoutResponse);
 
 export type SubscriptionsCreateCheckoutSessionData = {
     requestBody: CreateCheckoutRequest;

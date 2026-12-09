@@ -476,9 +476,7 @@ function PropertyEvaluationCalculator(
         onError: (err) => {
           if (err instanceof ApiError && err.status === 402) {
             setLimitReached(true)
-            showErrorToast(
-              "You've used your free saved properties. Upgrade or delete one to save more.",
-            )
+            showErrorToast("Saving properties needs a HeimPath pass.")
             return
           }
           handleError.call(showErrorToast, err as Error)
@@ -676,12 +674,30 @@ function PropertyEvaluationCalculator(
                   className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
                   data-testid="save-limit-reached"
                 >
-                  You've saved {saveLimit ?? 3} properties, the free limit. You
-                  can still evaluate as many as you like.{" "}
-                  <Link to="/pricing" className="font-medium underline">
-                    Upgrade to save more
-                  </Link>{" "}
-                  or delete one below.
+                  {saveLimit ? (
+                    <>
+                      You've saved {saveLimit} properties, the free limit.{" "}
+                      <Link
+                        to="/settings"
+                        search={{ tab: "plan" }}
+                        className="font-medium underline"
+                      >
+                        Get the HeimPath Pass to save more
+                      </Link>{" "}
+                      or delete one below.
+                    </>
+                  ) : (
+                    <>
+                      Saving properties needs the HeimPath Pass.{" "}
+                      <Link
+                        to="/settings"
+                        search={{ tab: "plan" }}
+                        className="font-medium underline"
+                      >
+                        See the pass
+                      </Link>
+                    </>
+                  )}
                 </div>
               )}
               {saved && saved.inputs === state && (

@@ -2076,6 +2076,33 @@ export const CreateCheckoutRequestSchema = {
     description: 'Request to create a checkout session.'
 } as const;
 
+export const CreatePassCheckoutRequestSchema = {
+    properties: {
+        pass_code: {
+            '$ref': '#/components/schemas/PassCode',
+            default: 'buyer'
+        },
+        success_url: {
+            type: 'string',
+            maxLength: 2083,
+            minLength: 1,
+            format: 'uri',
+            title: 'Success Url'
+        },
+        cancel_url: {
+            type: 'string',
+            maxLength: 2083,
+            minLength: 1,
+            format: 'uri',
+            title: 'Cancel Url'
+        }
+    },
+    type: 'object',
+    required: ['success_url', 'cancel_url'],
+    title: 'CreatePassCheckoutRequest',
+    description: 'Request to buy the one-time pass.'
+} as const;
+
 export const DashboardOverviewResponseSchema = {
     properties: {
         journey: {
@@ -6875,6 +6902,87 @@ export const OwnershipComparisonSummarySchema = {
     description: 'Summary for list views.'
 } as const;
 
+export const PassCatalogResponseSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/PassResponse'
+            },
+            type: 'array',
+            title: 'Data'
+        }
+    },
+    type: 'object',
+    required: ['data'],
+    title: 'PassCatalogResponse',
+    description: 'The passes on sale (currently the single HeimPath Pass).'
+} as const;
+
+export const PassCodeSchema = {
+    type: 'string',
+    enum: ['buyer'],
+    title: 'PassCode',
+    description: 'Identifier of the pass (kept as an enum so the API schema is explicit).'
+} as const;
+
+export const PassResponseSchema = {
+    properties: {
+        code: {
+            '$ref': '#/components/schemas/PassCode'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        tagline: {
+            type: 'string',
+            title: 'Tagline'
+        },
+        price_eur_cents: {
+            type: 'integer',
+            title: 'Price Eur Cents'
+        },
+        currency: {
+            type: 'string',
+            title: 'Currency',
+            default: 'eur'
+        },
+        duration_months: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Duration Months'
+        },
+        lifetime: {
+            type: 'boolean',
+            title: 'Lifetime'
+        },
+        tier: {
+            '$ref': '#/components/schemas/SubscriptionTier'
+        },
+        features: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Features'
+        },
+        available: {
+            type: 'boolean',
+            title: 'Available'
+        }
+    },
+    type: 'object',
+    required: ['code', 'name', 'tagline', 'price_eur_cents', 'duration_months', 'lifetime', 'tier', 'features', 'available'],
+    title: 'PassResponse',
+    description: 'One purchasable pass, as shown on the pricing page.'
+} as const;
+
 export const PasswordRecoveryRequestSchema = {
     properties: {
         email: {
@@ -11045,12 +11153,55 @@ export const SubscriptionResponseSchema = {
                 }
             ],
             title: 'Status'
+        },
+        pass_code: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/PassCode'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        pass_name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Name'
+        },
+        pass_expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Expires At'
+        },
+        pass_lifetime: {
+            type: 'boolean',
+            title: 'Pass Lifetime',
+            default: false
+        },
+        has_legacy_subscription: {
+            type: 'boolean',
+            title: 'Has Legacy Subscription',
+            default: false
         }
     },
     type: 'object',
     required: ['tier'],
     title: 'SubscriptionResponse',
-    description: 'Current subscription status.'
+    description: 'Current plan status: effective tier plus pass and legacy subscription.'
 } as const;
 
 export const SubscriptionTierSchema = {
@@ -11517,6 +11668,29 @@ export const UserDataExportSchema = {
             type: 'string',
             title: 'Subscription Tier'
         },
+        pass_code: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Code'
+        },
+        pass_expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Expires At'
+        },
         created_at: {
             type: 'string',
             format: 'date-time',
@@ -11626,6 +11800,29 @@ export const UserPublicSchema = {
         subscription_tier: {
             '$ref': '#/components/schemas/SubscriptionTier',
             default: 'free'
+        },
+        pass_code: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Code'
+        },
+        pass_expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Expires At'
         },
         created_at: {
             anyOf: [
