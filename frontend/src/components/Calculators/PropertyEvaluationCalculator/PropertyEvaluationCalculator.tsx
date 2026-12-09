@@ -462,7 +462,8 @@ function PropertyEvaluationCalculator(
   // (reset, loading a saved evaluation, a listing import) go through
   // setStateUntracked so they never count.
   const isEvaluatePage = useRouterState({
-    select: (s) => s.location.pathname === "/evaluate",
+    select: (s) =>
+      s.location.pathname.replace(/\/+$/, "").toLowerCase() === "/evaluate",
   })
   const setStartedBaseline = useTrackOnFirstChange(
     state,

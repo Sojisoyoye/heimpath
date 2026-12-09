@@ -11,8 +11,19 @@ set -e
 # origins separated by spaces, so they can't inject other CSP directives.
 export UMAMI_SCRIPT_ORIGIN="${UMAMI_SCRIPT_ORIGIN:-}"
 export UMAMI_CONNECT_ORIGINS="${UMAMI_CONNECT_ORIGINS:-}"
+NL='
+'
+CR=$(printf '\r')
 for value in "$UMAMI_SCRIPT_ORIGIN" "$UMAMI_CONNECT_ORIGINS"; do
-  if [ -n "$value" ] && ! printf '%s' "$value" | grep -Eq '^(https://[A-Za-z0-9.:-]+( |$))*$'; then
+  # Reject CR/LF first: grep checks line by line, so a newline could smuggle
+  # extra CSP tokens past the pattern below.
+  case "$value" in
+    *"$NL"*|*"$CR"*)
+      echo "ERROR: UMAMI_*_ORIGIN(S) must be on a single line" >&2
+      exit 1
+      ;;
+  esac
+  if [ -n "$value" ] && ! printf '%s' "$value" | grep -Eq '^https://[A-Za-z0-9.:-]+( https://[A-Za-z0-9.:-]+)*$'; then
     echo "ERROR: UMAMI_*_ORIGIN(S) must be space-separated https origins" >&2
     exit 1
   fi
