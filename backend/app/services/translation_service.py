@@ -737,6 +737,6 @@ def get_translation_service() -> TranslationService | None:
     global _translation_service
     if _translation_service is None and settings.translator_enabled:
         _translation_service = TranslationService(
-            api_key=settings.ANTHROPIC_API_KEY or "",
+            api_key=settings.LLM_API_KEY or "",
         )
     return _translation_service

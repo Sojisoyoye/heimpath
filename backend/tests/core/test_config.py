@@ -92,3 +92,43 @@ def test_database_use_ssl_default_is_true() -> None:
     s = Settings(**_base_settings_kwargs(), _env_file=None)
     assert s.DATABASE_USE_SSL is True
     assert "sslmode=require" in s.SQLALCHEMY_DATABASE_URI
+
+
+# ── LLM provider settings ──────────────────────────────────────────────────
+
+
+def test_llm_api_key_read_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """LLM_API_KEY enables AI features under its provider-neutral name."""
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("LLM_API_KEY", "llm-key")
+    settings = Settings(_env_file=None, **_base_settings_kwargs())  # type: ignore[call-arg]
+    assert settings.LLM_API_KEY == "llm-key"
+    assert settings.llm_enabled is True
+    assert settings.translator_enabled is True
+
+
+def test_legacy_anthropic_env_names_still_work(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Deployments that still set ANTHROPIC_* keep working after the rename."""
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "legacy-key")
+    monkeypatch.setenv("ANTHROPIC_MODEL", "legacy-model")
+    settings = Settings(_env_file=None, **_base_settings_kwargs())  # type: ignore[call-arg]
+    assert settings.LLM_API_KEY == "legacy-key"
+    assert settings.LLM_MODEL == "legacy-model"
+
+
+def test_llm_api_key_takes_precedence_over_legacy_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("LLM_API_KEY", "new-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "legacy-key")
+    settings = Settings(_env_file=None, **_base_settings_kwargs())  # type: ignore[call-arg]
+    assert settings.LLM_API_KEY == "new-key"
+
+
+def test_llm_disabled_without_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    settings = Settings(_env_file=None, **_base_settings_kwargs())  # type: ignore[call-arg]
+    assert settings.llm_enabled is False
