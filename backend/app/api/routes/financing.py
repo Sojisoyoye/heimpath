@@ -34,11 +34,11 @@ async def get_shared_assessment(
     """
     Get a shared financing assessment by share_id.
 
-    No authentication required. Returns the score, estimates and checklist
-    only — never the applicant's inputs. 404 once the owner stops sharing.
+    No authentication required. Returns the overall score, likelihood and a
+    coarse max-loan band only. 404 once the owner stops sharing.
     """
     assessment = financing_service.get_by_share_id(session, share_id)
-    return FinancingAssessmentPublicResponse.model_validate(assessment)
+    return FinancingAssessmentPublicResponse.from_model(assessment)
 
 
 @router.post(

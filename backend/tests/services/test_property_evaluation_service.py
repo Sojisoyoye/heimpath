@@ -156,22 +156,20 @@ class TestSaveEvaluation:
         assert mock_session.refresh.called
         assert result.purchase_price == 300000.0
         assert result.square_meters == 60.0
-        assert result.share_id is not None
         assert result.user_id == user_id
 
-    def test_generates_share_id(
+    def test_saved_evaluation_is_private(
         self,
         sample_create: PropertyEvaluationCreate,
     ) -> None:
-        """Test that a share_id is generated."""
+        """Saving creates no share link: sharing is opt-in."""
         mock_session = MagicMock()
         result = property_evaluation_service.save_evaluation(
             session=mock_session,
             user_id=uuid.uuid4(),
             data=sample_create,
         )
-        assert result.share_id is not None
-        assert len(result.share_id) > 0
+        assert result.share_id is None
 
     def test_auto_completes_task_when_step_provided(
         self,

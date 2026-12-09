@@ -5,7 +5,6 @@ and auto-completion of journey tasks.
 """
 
 import dataclasses
-import secrets
 import uuid
 from datetime import datetime, timezone
 
@@ -236,7 +235,9 @@ def save_evaluation(
     user_id: uuid.UUID,
     data: PropertyEvaluationCreate,
 ) -> PropertyEvaluation:
-    """Compute results, persist evaluation, and auto-complete journey task.
+    """Compute results, persist the evaluation and auto-complete its journey task.
+
+    The evaluation is private: it has no share link until the owner creates one.
 
     Args:
         session: Sync database session.
@@ -263,7 +264,6 @@ def save_evaluation(
         user_id=user_id,
         journey_step_id=data.journey_step_id,
         name=data.name,
-        share_id=secrets.token_urlsafe(8),
         purchase_price=purchase_price,
         square_meters=square_meters,
         state_code=state_code,

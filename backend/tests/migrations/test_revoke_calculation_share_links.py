@@ -1,4 +1,4 @@
-"""Migration c4a1e5d2b7f3: clear auto-created calculation share links."""
+"""Migration c4a1e5d2b7f3: clear auto-created calculation and evaluation share links."""
 
 from collections.abc import Generator
 
@@ -10,10 +10,12 @@ from sqlmodel import Session
 from app.schemas.calculator import HiddenCostCalculationCreate
 from app.schemas.financing import FinancingAssessmentCreate
 from app.schemas.ownership_comparison import OwnershipComparisonRequest
+from app.schemas.property_evaluation import PropertyEvaluationCreate
 from app.services import (
     calculator_service,
     financing_service,
     ownership_comparison_service,
+    property_evaluation_service,
     share_link_service,
 )
 from tests.utils.user import create_random_user
@@ -68,6 +70,18 @@ def _shared_records(db: Session) -> list[object]:
                 total_property_value=250_000,
             ),
         ),
+        property_evaluation_service.save_evaluation(
+            db,
+            user.id,
+            PropertyEvaluationCreate(
+                inputs={
+                    "property_info": {"square_meters": 60.0, "purchase_price": 300_000},
+                    "rent": {"rent_per_sqm": 12.0},
+                    "operating_costs": {},
+                    "financing": {"loan_percent": 80.0},
+                }
+            ),
+        ),
     ]
     for record in records:
         share_link_service.enable_share(db, record)  # type: ignore[arg-type]
@@ -91,10 +105,10 @@ def test_upgrade_clears_share_ids_and_downgrade_is_a_noop(
     assert all(_share_ids(db, records))
 
     command.upgrade(alembic_cfg, REVISION)
-    assert _share_ids(db, records) == [None, None, None]
+    assert _share_ids(db, records) == [None] * len(records)
 
     # Downgrading again keeps the links revoked; upgrading again is safe
     command.downgrade(alembic_cfg, PREVIOUS)
-    assert _share_ids(db, records) == [None, None, None]
+    assert _share_ids(db, records) == [None] * len(records)
     command.upgrade(alembic_cfg, "head")
-    assert _share_ids(db, records) == [None, None, None]
+    assert _share_ids(db, records) == [None] * len(records)

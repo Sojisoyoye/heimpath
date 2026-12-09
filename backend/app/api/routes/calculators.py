@@ -35,6 +35,7 @@ from app.schemas.property_evaluation import (
     PropertyEvaluationCalculateResponse,
     PropertyEvaluationCreate,
     PropertyEvaluationListResponse,
+    PropertyEvaluationPublicResponse,
     PropertyEvaluationResponse,
     PropertyEvaluationSummary,
 )
@@ -356,19 +357,20 @@ async def delete_roi_calculation(
 
 @router.get(
     "/property-evaluations/share/{share_id}",
-    response_model=PropertyEvaluationResponse,
+    response_model=PropertyEvaluationPublicResponse,
 )
 async def get_shared_property_evaluation(
     share_id: str,
     session: SessionDep,
-) -> PropertyEvaluationResponse:
+) -> PropertyEvaluationPublicResponse:
     """
-    Get a shared property evaluation by share_id.
+    Get the public view of a shared property evaluation by share_id.
 
-    No authentication required.
+    No authentication required. Property-level figures only (no address, tax
+    or after-tax results). 404 once the owner stops sharing.
     """
     evaluation = property_evaluation_service.get_by_share_id(session, share_id)
-    return PropertyEvaluationResponse.model_validate(evaluation)
+    return PropertyEvaluationPublicResponse.from_model(evaluation)
 
 
 @router.get(
@@ -599,6 +601,45 @@ async def get_property_evaluation(
         current_user.id,
     )
     return PropertyEvaluationResponse.model_validate(evaluation)
+
+
+@router.post("/property-evaluations/{eval_id}/share", response_model=ShareLinkResponse)
+async def share_property_evaluation(
+    eval_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> ShareLinkResponse:
+    """
+    Create a public share link for a saved property evaluation (idempotent).
+
+    Requires authentication and ownership.
+    """
+    evaluation = property_evaluation_service.get_evaluation(
+        session, eval_id, current_user.id
+    )
+    return ShareLinkResponse(
+        share_id=share_link_service.enable_share(session, evaluation)
+    )
+
+
+@router.delete(
+    "/property-evaluations/{eval_id}/share",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def unshare_property_evaluation(
+    eval_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> None:
+    """
+    Revoke the share link of a saved property evaluation.
+
+    Requires authentication and ownership.
+    """
+    evaluation = property_evaluation_service.get_evaluation(
+        session, eval_id, current_user.id
+    )
+    share_link_service.disable_share(session, evaluation)
 
 
 @router.delete(

@@ -1,4 +1,4 @@
-"""Opt-in share links for hidden cost, financing and ownership calculations.
+"""Opt-in share links for saved calculations and property evaluations.
 
 Saving is private. The owner creates a link with POST .../{id}/share and
 revokes it with DELETE .../{id}/share. The public GET .../share/{share_id}
@@ -15,6 +15,7 @@ from sqlmodel import Session
 from app import crud
 from app.core.config import settings
 from app.models import UserCreate
+from app.schemas.financing import loan_estimate_band
 from tests.utils.utils import random_email, random_lower_string
 
 API = settings.API_V1_STR
@@ -77,8 +78,13 @@ KINDS = [
             "available_down_payment",
             "strengths",
             "improvements",
+            "max_loan_estimate",
+            "employment_score",
+            "schufa_score",
+            "residency_score",
+            "document_checklist",
         ),
-        public_keys=("total_score", "likelihood_label", "document_checklist"),
+        public_keys=("total_score", "likelihood_label", "max_loan_band"),
     ),
     ShareKind(
         name="ownership",
@@ -100,6 +106,37 @@ KINDS = [
             "results",
         ),
         public_keys=("recommendation", "private", "gmbh", "breakeven_year"),
+    ),
+    ShareKind(
+        name="evaluation",
+        collection=f"{API}/calculators/property-evaluations",
+        payload={
+            "name": "Shared flat",
+            "inputs": {
+                "property_info": {
+                    "address": "Sonnenallee 100, 12045 Berlin",
+                    "square_meters": 60.0,
+                    "purchase_price": 300_000.0,
+                },
+                "rent": {
+                    "rent_per_sqm": 12.0,
+                    "personal_taxable_income": 87_654.0,
+                    "marginal_tax_rate_percent": 42.0,
+                },
+                "operating_costs": {},
+                "financing": {"loan_percent": 80.0},
+            },
+        },
+        private_keys=(
+            "inputs",
+            "results",
+            "journey_step_id",
+            "state_code",
+            "cashflow_after_tax",
+            "return_on_equity",
+            "is_positive_cashflow",
+        ),
+        public_keys=("purchase_price", "gross_rental_yield", "monthly_cashflow_pretax"),
     ),
 ]
 
@@ -247,3 +284,94 @@ def test_public_financing_view_does_not_echo_inputs(
     text = client.get(kind.public_path(share_id)).text
     for needle in ("4321", "543.0", "SCHUFA credit rating", "non_eu", "Improve"):
         assert needle not in text, needle
+
+
+def test_public_financing_view_has_exactly_the_minimal_keys(
+    client: TestClient, owner: dict[str, str]
+) -> None:
+    """Only the overall result and a coarse loan band are public."""
+    kind = KINDS[1]
+    saved = _save(client, owner, kind)
+    share_id = _share(client, owner, kind, saved["id"])
+
+    body = client.get(kind.public_path(share_id)).json()
+    assert set(body) == {
+        "name",
+        "total_score",
+        "likelihood_label",
+        "max_loan_band",
+        "created_at",
+    }
+    assert body["max_loan_band"] == loan_estimate_band(saved["max_loan_estimate"])
+    assert str(int(saved["max_loan_estimate"])) not in str(body)
+
+
+@pytest.mark.parametrize(
+    ("estimate", "band"),
+    [
+        (0, "€0–€50k"),
+        (-1_000, "€0–€50k"),
+        (49_999.99, "€0–€50k"),
+        (50_000, "€50k–€100k"),
+        (212_345, "€200k–€250k"),
+        (1_234_567, "€1,200k–€1,250k"),
+    ],
+)
+def test_loan_estimate_band(estimate: float, band: str) -> None:
+    assert loan_estimate_band(estimate) == band
+
+
+def test_public_evaluation_view_has_exactly_the_property_figures(
+    client: TestClient, owner: dict[str, str]
+) -> None:
+    """No address, tax inputs, after-tax figures or yearly table."""
+    kind = KINDS[3]
+    saved = _save(client, owner, kind)
+    share_id = _share(client, owner, kind, saved["id"])
+
+    response = client.get(kind.public_path(share_id))
+    body = response.json()
+    assert set(body) == {
+        "name",
+        "created_at",
+        "square_meters",
+        "purchase_price",
+        "price_per_m2",
+        "total_closing_costs",
+        "total_investment",
+        "total_cold_rent_monthly",
+        "warm_rent_monthly",
+        "total_hausgeld_monthly",
+        "non_allocable_costs_monthly",
+        "loan_percent",
+        "interest_rate_percent",
+        "monthly_debt_service",
+        "gross_rental_yield",
+        "factor_cold_rent_vs_price",
+        "monthly_cashflow_pretax",
+    }
+    assert body["purchase_price"] == 300_000.0
+    assert body["loan_percent"] == 80.0
+    assert body["monthly_cashflow_pretax"] == pytest.approx(
+        saved["results"]["monthly_cashflow_pretax"]
+    )
+    for needle in ("Sonnenallee", "12045", "87654", "after_tax", "annual_rows"):
+        assert needle not in response.text, needle
+
+
+def test_sharing_does_not_count_against_the_free_evaluation_limit(
+    client: TestClient, owner: dict[str, str]
+) -> None:
+    """Free accounts keep their saved-evaluation allowance when sharing."""
+    kind = KINDS[3]
+    collection = kind.collection
+    before = client.get(collection, headers=owner).json()
+    saved = _save(client, owner, kind)
+    _share(client, owner, kind, saved["id"])
+    client.delete(kind.share_path(saved["id"]), headers=owner)
+    _share(client, owner, kind, saved["id"])
+
+    after = client.get(collection, headers=owner).json()
+    assert after["count"] == before["count"] + 1
+    assert after["limit"] == before["limit"] == 3
+    assert after["remaining"] == before["remaining"] - 1

@@ -1,10 +1,10 @@
-"""Revoke share links of hidden cost, financing and ownership calculations
+"""Revoke share links of saved calculations and property evaluations
 
-Saving one of these calculations used to create a share_id automatically, so
-every saved calculation had a public lookup key its owner never asked for.
-Sharing is now opt-in (POST .../{id}/share). Existing links never worked in
-the app (they led to the login page), so nobody relies on them; clear them
-so no calculation stays public without consent.
+Saving a hidden cost calculation, financing assessment, ownership comparison
+or property evaluation used to create a share_id automatically, so every saved
+record had a public lookup key its owner never asked for. Sharing is now
+opt-in (POST .../{id}/share). Clear the existing ids so nothing stays public
+without consent; owners can create a new link at any time.
 
 Revision ID: c4a1e5d2b7f3
 Revises: s8e9f0a1b2c3
@@ -22,7 +22,12 @@ branch_labels = None
 depends_on = None
 
 # Fixed list (not built from user input) — safe to interpolate.
-TABLES = ("hidden_cost_calculation", "financing_assessment", "ownership_comparison")
+TABLES = (
+    "hidden_cost_calculation",
+    "financing_assessment",
+    "ownership_comparison",
+    "property_evaluation",
+)
 
 
 def upgrade() -> None:

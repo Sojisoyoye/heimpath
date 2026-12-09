@@ -2,9 +2,12 @@
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:
+    from app.models.financing import FinancingAssessment
 
 
 class FinancingAssessmentCreate(BaseModel):
@@ -78,35 +81,57 @@ class FinancingAssessmentResponse(BaseModel):
     created_at: datetime
 
 
+LOAN_BAND_STEP_EUR = 50_000
+
+
+def _format_thousands(amount: int) -> str:
+    return "€0" if amount == 0 else f"€{amount // 1000:,}k"
+
+
+def loan_estimate_band(max_loan_estimate: float) -> str:
+    """Coarse €50k band for a loan estimate, e.g. 212_000 -> "€200k–€250k".
+
+    Shared links show this band instead of the exact estimate, which is a
+    fixed multiple of the applicant's income after debts.
+    """
+    lower = int(max(max_loan_estimate, 0) // LOAN_BAND_STEP_EUR) * LOAN_BAND_STEP_EUR
+    upper = lower + LOAN_BAND_STEP_EUR
+    return f"{_format_thousands(lower)}–{_format_thousands(upper)}"
+
+
 class FinancingAssessmentPublicResponse(BaseModel):
     """Public view of a shared financing assessment.
 
-    Leaves out the applicant's inputs (income, debt, SCHUFA rating, residency,
-    employment) and the strengths / improvements advice, whose wording names
-    those inputs (e.g. "Good SCHUFA credit rating"). No ``id`` or ``share_id``.
+    Only the overall result: name, total score, likelihood label, a coarse
+    max-loan band and the creation date. The exact loan estimate (a multiple
+    of income after debts), the per-factor scores (which reveal the SCHUFA
+    and residency bands), the document checklist (employment type and
+    residency), the applicant's inputs and the advice are never returned.
+    No ``id`` or ``share_id``.
     """
 
-    model_config = ConfigDict(from_attributes=True)
-
     name: str | None = None
-    # Score breakdown
-    employment_score: float
-    income_ratio_score: float
-    down_payment_score: float
-    schufa_score: float
-    residency_score: float
-    years_bonus_score: float
-    # Results
     total_score: float
     likelihood_label: str
-    # Estimates
-    max_loan_estimate: float
-    recommended_down_payment_percent: float
-    expected_rate_min: float
-    expected_rate_max: float
-    ltv_ratio: float
-    document_checklist: list[str]
+    max_loan_band: str
     created_at: datetime
+
+    @classmethod
+    def from_model(
+        cls, assessment: "FinancingAssessment"
+    ) -> "FinancingAssessmentPublicResponse":
+        """Build the public view from a stored assessment."""
+        return cls.model_validate(
+            {
+                "name": assessment.name,
+                "total_score": assessment.total_score,
+                "likelihood_label": assessment.likelihood_label,
+                "max_loan_band": loan_estimate_band(
+                    float(assessment.max_loan_estimate)
+                ),
+                "created_at": assessment.created_at,
+            }
+        )
 
 
 class FinancingAssessmentSummary(BaseModel):
