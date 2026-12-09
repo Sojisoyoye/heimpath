@@ -2,8 +2,12 @@
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:
+    from app.models.ownership_comparison import OwnershipComparison
 
 
 class OwnershipComparisonRequest(BaseModel):
@@ -92,6 +96,66 @@ class OwnershipComparisonSavedResponse(BaseModel):
     # Full results as JSON
     results: dict
     created_at: datetime
+
+
+def advantage_percent(private_wealth: float, gmbh_wealth: float) -> float | None:
+    """Lead of the better structure over the other, in percent (1 decimal).
+
+    None when the other structure's total wealth is not positive, where a
+    percentage would be meaningless.
+    """
+    better, other = max(private_wealth, gmbh_wealth), min(private_wealth, gmbh_wealth)
+    if other <= 0:
+        return None
+    return round((better - other) / other * 100, 1)
+
+
+def recommended_structure(gmbh_advantage: float) -> str:
+    """Structure the comparison favours: gmbh, private or similar."""
+    if gmbh_advantage > 0:
+        return "gmbh"
+    if gmbh_advantage < 0:
+        return "private"
+    return "similar"
+
+
+class OwnershipComparisonPublicResponse(BaseModel):
+    """Public view of a shared ownership comparison: relative results only.
+
+    No euro amounts and no assumptions. With the appreciation and holding
+    period public, the exit proceeds and capital gains tax would give away
+    the portfolio value, the personal tax rate and the trade-tax multiplier,
+    and the rental income would approximate the rent. No ``id`` or
+    ``share_id``.
+    """
+
+    name: str | None = None
+    recommended_structure: Literal["gmbh", "private", "similar"]
+    advantage_percent: float | None
+    breakeven_year: int | None
+    recommendation: str
+    created_at: datetime
+
+    @classmethod
+    def from_model(
+        cls, comparison: "OwnershipComparison"
+    ) -> "OwnershipComparisonPublicResponse":
+        """Build the public view from a saved OwnershipComparison row."""
+        return cls.model_validate(
+            {
+                "name": comparison.name,
+                "recommended_structure": recommended_structure(
+                    float(comparison.gmbh_advantage_at_exit)
+                ),
+                "advantage_percent": advantage_percent(
+                    float(comparison.private_total_wealth),
+                    float(comparison.gmbh_total_wealth),
+                ),
+                "breakeven_year": comparison.breakeven_year,
+                "recommendation": comparison.recommendation,
+                "created_at": comparison.created_at,
+            }
+        )
 
 
 class OwnershipComparisonSummary(BaseModel):

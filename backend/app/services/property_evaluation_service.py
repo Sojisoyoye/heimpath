@@ -5,7 +5,6 @@ and auto-completion of journey tasks.
 """
 
 import dataclasses
-import secrets
 import uuid
 from datetime import datetime, timezone
 
@@ -26,6 +25,7 @@ from app.services.property_evaluation_calculator import (
     calculate,
 )
 from app.services.property_red_flags import compute_red_flags
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Calculation
@@ -236,7 +236,9 @@ def save_evaluation(
     user_id: uuid.UUID,
     data: PropertyEvaluationCreate,
 ) -> PropertyEvaluation:
-    """Compute results, persist evaluation, and auto-complete journey task.
+    """Compute results, persist the evaluation and auto-complete its journey task.
+
+    The evaluation is private: it has no share link until the owner creates one.
 
     Args:
         session: Sync database session.
@@ -263,7 +265,6 @@ def save_evaluation(
         user_id=user_id,
         journey_step_id=data.journey_step_id,
         name=data.name,
-        share_id=secrets.token_urlsafe(8),
         purchase_price=purchase_price,
         square_meters=square_meters,
         state_code=state_code,
@@ -311,10 +312,7 @@ def get_by_share_id(session: Session, share_id: str) -> PropertyEvaluation:
     )
     evaluation = session.exec(statement).first()
     if not evaluation:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared evaluation not found",
-        )
+        raise shared_not_found("Shared evaluation not found")
     return evaluation
 
 

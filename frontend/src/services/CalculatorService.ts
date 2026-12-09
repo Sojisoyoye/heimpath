@@ -5,12 +5,15 @@
 
 import { OpenAPI } from "@/client"
 import { request } from "@/client/core/request"
+import type { CalculationShareKind } from "@/common/utils/shareLinks"
 import type {
   FinancingAssessment,
   FinancingAssessmentInput,
+  FinancingAssessmentPublic,
   FinancingAssessmentSummary,
   HiddenCostCalculation,
   HiddenCostCalculationInput,
+  HiddenCostCalculationPublic,
   HiddenCostCalculationSummary,
   RentCeilingCheckInput,
   RentCeilingCheckResult,
@@ -24,6 +27,7 @@ import type {
 import type { AreaSummary, ComparisonResponse } from "@/models/marketComparison"
 import type {
   OwnershipComparisonInput,
+  OwnershipComparisonPublic,
   OwnershipComparisonResult,
   OwnershipComparisonSaved,
   OwnershipComparisonSummary,
@@ -32,6 +36,7 @@ import type {
   EvaluationResults,
   ListingExtraction,
   PropertyEvaluationInput,
+  PropertyEvaluationPublic,
   PropertyEvaluationRecord,
   PropertyEvaluationState,
   PropertyEvaluationSummary,
@@ -84,12 +89,12 @@ class CalculatorServiceClass {
   /**
    * Get a shared calculation by share_id (no auth required)
    */
-  async getByShareId(shareId: string): Promise<HiddenCostCalculation> {
+  async getByShareId(shareId: string): Promise<HiddenCostCalculationPublic> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
       url: PATHS.CALCULATORS.HIDDEN_COSTS_SHARE(shareId),
     })
-    return transformKeys<HiddenCostCalculation>(response)
+    return transformKeys<HiddenCostCalculationPublic>(response)
   }
 
   /**
@@ -190,17 +195,6 @@ class CalculatorServiceClass {
   }
 
   /**
-   * Get a shared ROI calculation by share_id (no auth required)
-   */
-  async getROIByShareId(shareId: string): Promise<ROICalculation> {
-    const response = await request<Record<string, unknown>>(OpenAPI, {
-      method: "GET",
-      url: `${PATHS.CALCULATORS.ROI}/share/${shareId}`,
-    })
-    return transformKeys<ROICalculation>(response)
-  }
-
-  /**
    * Get all saved ROI calculations for the current user
    */
   async getUserROICalculations(): Promise<{
@@ -273,12 +267,14 @@ class CalculatorServiceClass {
   /**
    * Get a shared financing assessment by share_id (no auth required)
    */
-  async getFinancingByShareId(shareId: string): Promise<FinancingAssessment> {
+  async getFinancingByShareId(
+    shareId: string,
+  ): Promise<FinancingAssessmentPublic> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
       url: PATHS.FINANCING.ELIGIBILITY_SHARE(shareId),
     })
-    return transformKeys<FinancingAssessment>(response)
+    return transformKeys<FinancingAssessmentPublic>(response)
   }
 
   /**
@@ -411,12 +407,12 @@ class CalculatorServiceClass {
   /** Get a shared property evaluation by share_id (no auth required) */
   async getPropertyEvaluationByShareId(
     shareId: string,
-  ): Promise<PropertyEvaluationRecord> {
+  ): Promise<PropertyEvaluationPublic> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
       url: PATHS.CALCULATORS.PROPERTY_EVALUATIONS_SHARE(shareId),
     })
-    return transformKeys<PropertyEvaluationRecord>(response)
+    return transformKeys<PropertyEvaluationPublic>(response)
   }
 
   /** Get all saved property evaluations for the current user */
@@ -531,12 +527,32 @@ class CalculatorServiceClass {
   /** Get a shared ownership comparison by share_id (no auth required) */
   async getOwnershipComparisonByShareId(
     shareId: string,
-  ): Promise<OwnershipComparisonSaved> {
+  ): Promise<OwnershipComparisonPublic> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
       url: PATHS.CALCULATORS.OWNERSHIP_COMPARISON_SHARE(shareId),
     })
-    return transformKeys<OwnershipComparisonSaved>(response)
+    return transformKeys<OwnershipComparisonPublic>(response)
+  }
+
+  /** Create (or return the existing) share link of a saved calculation. */
+  async createShareLink(
+    kind: CalculationShareKind,
+    id: string,
+  ): Promise<string> {
+    const response = await request<{ share_id: string }>(OpenAPI, {
+      method: "POST",
+      url: PATHS.SHARE_LINKS[kind](id),
+    })
+    return response.share_id
+  }
+
+  /** Revoke the share link of a saved calculation. */
+  async revokeShareLink(kind: CalculationShareKind, id: string): Promise<void> {
+    await request(OpenAPI, {
+      method: "DELETE",
+      url: PATHS.SHARE_LINKS[kind](id),
+    })
   }
 
   /** Get all saved ownership comparisons for the current user */

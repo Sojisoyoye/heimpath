@@ -4,6 +4,7 @@ import dataclasses
 import typing
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
@@ -12,6 +13,9 @@ from app.services.property_evaluation_calculator import (
     AnnualCashflowRow,
     EvaluationResult,
 )
+
+if TYPE_CHECKING:
+    from app.models.property_evaluation import PropertyEvaluation
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -172,6 +176,73 @@ class PropertyEvaluationSummary(BaseModel):
     gross_rental_yield: float
     is_positive_cashflow: bool
     created_at: datetime
+
+
+class PropertyEvaluationPublicResponse(BaseModel):
+    """Public view of a shared property evaluation.
+
+    Property-level figures only: size, price, closing costs, rent, running
+    costs, financing terms, yield and cashflow before tax. Leaves out the
+    address, the owner's taxable income and tax rate, every after-tax figure
+    and the year-by-year table (which carries the owner's adjusted taxable
+    income). No ``id`` or ``share_id``.
+    """
+
+    name: str | None = None
+    created_at: datetime
+    # Purchase
+    square_meters: float
+    purchase_price: float
+    price_per_m2: float
+    total_closing_costs: float
+    total_investment: float
+    # Rent and running costs (monthly)
+    total_cold_rent_monthly: float
+    warm_rent_monthly: float
+    total_hausgeld_monthly: float
+    non_allocable_costs_monthly: float
+    # Financing terms
+    loan_percent: float
+    interest_rate_percent: float
+    monthly_debt_service: float
+    # Returns (before tax)
+    gross_rental_yield: float
+    factor_cold_rent_vs_price: float
+    monthly_cashflow_pretax: float
+
+    @classmethod
+    def from_model(
+        cls, evaluation: "PropertyEvaluation"
+    ) -> "PropertyEvaluationPublicResponse":
+        """Build the public view from a stored evaluation."""
+        results: dict[str, Any] = getattr(evaluation, "results", None) or {}
+        inputs: dict[str, Any] = getattr(evaluation, "inputs", None) or {}
+        financing: dict[str, Any] = inputs.get("financing") or {}
+        result_keys = (
+            "price_per_m2",
+            "total_closing_costs",
+            "total_investment",
+            "total_cold_rent_monthly",
+            "warm_rent_monthly",
+            "total_hausgeld_monthly",
+            "non_allocable_costs_monthly",
+            "monthly_debt_service",
+            "gross_rental_yield",
+            "factor_cold_rent_vs_price",
+            "monthly_cashflow_pretax",
+        )
+        return cls.model_validate(
+            {
+                "name": evaluation.name,
+                "created_at": evaluation.created_at,
+                "square_meters": evaluation.square_meters,
+                "purchase_price": evaluation.purchase_price,
+                # Same defaults as property_evaluation_service._inputs_from_dict
+                "loan_percent": financing.get("loan_percent", 100.0),
+                "interest_rate_percent": financing.get("interest_rate_percent", 4.0),
+                **{key: results.get(key, 0.0) for key in result_keys},
+            }
+        )
 
 
 class PropertyEvaluationListResponse(BaseModel):

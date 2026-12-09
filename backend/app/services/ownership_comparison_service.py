@@ -4,7 +4,6 @@ Calculates year-by-year tax impact for both ownership structures,
 computes capital gains tax at exit, and determines breakeven point.
 """
 
-import secrets
 import uuid
 
 from fastapi import HTTPException, status
@@ -12,6 +11,7 @@ from sqlmodel import Session, select
 
 from app.models.ownership_comparison import OwnershipComparison
 from app.schemas.ownership_comparison import OwnershipComparisonRequest
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Tax constants
@@ -291,7 +291,7 @@ def save_comparison(
     user_id: uuid.UUID,
     inputs: OwnershipComparisonRequest,
 ) -> OwnershipComparison:
-    """Calculate, generate share_id, and persist.
+    """Calculate and persist (private: no share link).
 
     Args:
         session: Sync database session.
@@ -306,7 +306,6 @@ def save_comparison(
     comparison = OwnershipComparison(
         user_id=user_id,
         name=inputs.name,
-        share_id=secrets.token_urlsafe(8),
         # Frozen inputs
         num_properties=inputs.num_properties,
         annual_rental_income=inputs.annual_rental_income,
@@ -380,10 +379,7 @@ def get_by_share_id(session: Session, share_id: str) -> OwnershipComparison:
     )
     comparison = session.exec(statement).first()
     if not comparison:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared ownership comparison not found",
-        )
+        raise shared_not_found("Shared ownership comparison not found")
     return comparison
 
 

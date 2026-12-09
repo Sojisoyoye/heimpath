@@ -198,6 +198,31 @@ export interface PropertyEvaluationRecord {
   createdAt: string
 }
 
+/**
+ * Public view of a shared evaluation: property-level figures only (no ids,
+ * address, tax inputs, after-tax figures or yearly table).
+ */
+export interface PropertyEvaluationPublic {
+  name?: string | null
+  createdAt: string
+  squareMeters: number
+  purchasePrice: number
+  pricePerM2: number
+  totalClosingCosts: number
+  totalInvestment: number
+  totalColdRentMonthly: number
+  warmRentMonthly: number
+  totalHausgeldMonthly: number
+  nonAllocableCostsMonthly: number
+  loanPercent: number
+  interestRatePercent: number
+  monthlyDebtService: number
+  /** Fraction, e.g. 0.048 */
+  grossRentalYield: number
+  factorColdRentVsPrice: number
+  monthlyCashflowPretax: number
+}
+
 export interface PropertyEvaluationSummary {
   id: string
   name?: string

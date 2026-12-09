@@ -399,7 +399,45 @@ function PrivacyPage() {
               </ul>
             </LegalSection>
 
-            <LegalSection title="7. Your Rights (GDPR)">
+            <LegalSection title="7. Calculation Share Links">
+              <p>
+                Saved calculations (hidden costs, mortgage eligibility, GmbH vs.
+                private comparisons and property evaluations) are private. A
+                share link exists only if you create one with the &ldquo;Create
+                share link&rdquo; button; saving never creates one.
+              </p>
+              <ul className="list-disc space-y-1 pl-6">
+                <li>
+                  Anyone with the link can open a read-only page without an
+                  account. It shows the calculation&rsquo;s name and results,
+                  never your name, email or other account details. For mortgage
+                  eligibility it shows only the overall score, the likelihood
+                  and the maximum loan estimate as a &euro;50k range, not your
+                  income, debts, SCHUFA rating, residency, employment, score
+                  breakdown or document checklist. For ownership comparisons it
+                  shows only relative results (the recommendation, the advantage
+                  in percent and the breakeven year), no euro amounts and none
+                  of your inputs. For property evaluations it shows the
+                  property&rsquo;s figures before tax, not the address, your
+                  income, your tax rate or any after-tax result. The text next
+                  to the button lists what each link shows.
+                </li>
+                <li>
+                  You can stop sharing at any time with &ldquo;Stop
+                  sharing&rdquo;. The old link stops working immediately.
+                </li>
+                <li>
+                  Deleting the calculation (or your account) also removes its
+                  share link.
+                </li>
+                <li>
+                  Shared pages are marked so that search engines do not index
+                  them.
+                </li>
+              </ul>
+            </LegalSection>
+
+            <LegalSection title="8. Your Rights (GDPR)">
               <p>
                 Under the General Data Protection Regulation, you have the
                 following rights:
@@ -461,7 +499,7 @@ function PrivacyPage() {
               </p>
             </LegalSection>
 
-            <LegalSection title="8. Right to Lodge a Complaint">
+            <LegalSection title="9. Right to Lodge a Complaint">
               <p>
                 You have the right to lodge a complaint with a data protection
                 supervisory authority. In Germany, you can contact:
@@ -482,7 +520,7 @@ function PrivacyPage() {
               </p>
             </LegalSection>
 
-            <LegalSection title="9. Changes to This Policy">
+            <LegalSection title="10. Changes to This Policy">
               <p>
                 We may update this Privacy Policy from time to time. We will
                 notify registered users of material changes via email at least
@@ -492,7 +530,7 @@ function PrivacyPage() {
               </p>
             </LegalSection>
 
-            <LegalSection title="10. Contact">
+            <LegalSection title="11. Contact">
               <p>
                 For privacy-related inquiries, please contact us at{" "}
                 <a

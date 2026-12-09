@@ -4,9 +4,16 @@
  */
 
 import { useQuery } from "@tanstack/react-query"
+import { ApiError } from "@/client"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { queryKeys } from "@/query/queryKeys"
 import { CalculatorService } from "@/services/CalculatorService"
+
+/** Retry share lookups on network/server errors, never on a 404 (revoked). */
+function retryUnlessNotFound(failureCount: number, error: Error): boolean {
+  if (error instanceof ApiError && error.status === 404) return false
+  return failureCount < 2
+}
 
 /**
  * Get all German state transfer tax rates
@@ -38,6 +45,7 @@ export function useHiddenCostByShareId(shareId: string) {
     queryKey: queryKeys.calculators.hiddenCostsShare(shareId),
     queryFn: () => CalculatorService.getByShareId(shareId),
     enabled: !!shareId,
+    retry: retryUnlessNotFound,
   })
 }
 
@@ -101,17 +109,6 @@ export function useROICalculation(id: string) {
 }
 
 /**
- * Get a shared ROI calculation by share_id
- */
-export function useROIByShareId(shareId: string) {
-  return useQuery({
-    queryKey: queryKeys.calculators.roiShare(shareId),
-    queryFn: () => CalculatorService.getROIByShareId(shareId),
-    enabled: !!shareId,
-  })
-}
-
-/**
  * Get all saved ROI calculations for current user
  */
 export function useUserROICalculations() {
@@ -145,6 +142,7 @@ export function useFinancingByShareId(shareId: string) {
     queryKey: queryKeys.financing.eligibilityShare(shareId),
     queryFn: () => CalculatorService.getFinancingByShareId(shareId),
     enabled: !!shareId,
+    retry: retryUnlessNotFound,
   })
 }
 
@@ -177,6 +175,7 @@ export function usePropertyEvaluationByShareId(shareId: string) {
     queryKey: queryKeys.calculators.propertyEvaluationShare(shareId),
     queryFn: () => CalculatorService.getPropertyEvaluationByShareId(shareId),
     enabled: !!shareId,
+    retry: retryUnlessNotFound,
   })
 }
 
@@ -216,6 +215,7 @@ export function useOwnershipComparisonByShareId(shareId: string) {
     queryKey: queryKeys.calculators.ownershipComparisonShare(shareId),
     queryFn: () => CalculatorService.getOwnershipComparisonByShareId(shareId),
     enabled: !!shareId,
+    retry: retryUnlessNotFound,
   })
 }
 

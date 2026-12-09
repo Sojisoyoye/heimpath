@@ -54,6 +54,12 @@ export interface HiddenCostCalculation {
   createdAt: string
 }
 
+/** Public view of a shared calculation (no ids). */
+export type HiddenCostCalculationPublic = Omit<
+  HiddenCostCalculation,
+  "id" | "shareId"
+>
+
 export interface HiddenCostCalculationSummary {
   id: string
   name?: string
@@ -110,7 +116,6 @@ export interface ProjectionYear {
 export interface ROICalculation {
   id: string
   name?: string
-  shareId?: string
   // Inputs
   purchasePrice: number
   downPayment: number
@@ -139,7 +144,6 @@ export interface ROICalculation {
 export interface ROICalculationSummary {
   id: string
   name?: string
-  shareId?: string
   purchasePrice: number
   investmentGrade: number
   investmentGradeLabel: string
@@ -237,6 +241,20 @@ export interface FinancingAssessment {
   strengths: string[]
   improvements: string[]
   documentChecklist: string[]
+  createdAt: string
+}
+
+/**
+ * Public view of a shared assessment: the overall result and a coarse
+ * max-loan band only (no ids, inputs, factor scores, exact estimate or
+ * checklist).
+ */
+export interface FinancingAssessmentPublic {
+  name?: string | null
+  totalScore: number
+  likelihoodLabel: string
+  /** e.g. "€200k–€250k" (computed server-side in €50k steps) */
+  maxLoanBand: string
   createdAt: string
 }
 

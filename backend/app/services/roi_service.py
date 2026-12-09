@@ -4,7 +4,6 @@ Handles ROI calculations, investment grading, 10-year projections,
 and CRUD operations for saved ROI calculations.
 """
 
-import secrets
 import uuid
 from dataclasses import dataclass
 
@@ -276,7 +275,7 @@ def save_calculation(
     user_id: uuid.UUID,
     inputs: ROICalculationCreate,
 ) -> ROICalculation:
-    """Calculate, generate share_id, and persist.
+    """Calculate and persist a private ROI calculation (no share link).
 
     Args:
         session: Sync database session.
@@ -294,7 +293,6 @@ def save_calculation(
     calculation = ROICalculation(
         user_id=user_id,
         name=inputs.name,
-        share_id=secrets.token_urlsafe(8),
         # Inputs
         purchase_price=inputs.purchase_price,
         down_payment=inputs.down_payment,
@@ -347,29 +345,6 @@ def get_calculation(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="ROI calculation not found",
-        )
-    return calculation
-
-
-def get_by_share_id(session: Session, share_id: str) -> ROICalculation:
-    """Get a calculation by share_id (no auth required).
-
-    Args:
-        session: Sync database session.
-        share_id: Short URL-safe share identifier.
-
-    Returns:
-        ROICalculation model.
-
-    Raises:
-        HTTPException: If not found.
-    """
-    statement = select(ROICalculation).where(ROICalculation.share_id == share_id)
-    calculation = session.exec(statement).first()
-    if not calculation:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared ROI calculation not found",
         )
     return calculation
 

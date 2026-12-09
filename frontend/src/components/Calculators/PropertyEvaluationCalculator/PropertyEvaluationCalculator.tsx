@@ -4,16 +4,7 @@
  */
 
 import { Link, useRouterState } from "@tanstack/react-router"
-import {
-  ArrowLeft,
-  Download,
-  ExternalLink,
-  Loader2,
-  RefreshCw,
-  Save,
-  Share2,
-  Trash2,
-} from "lucide-react"
+import { ArrowLeft, Download, RefreshCw, Save } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { ApiError } from "@/client"
 import { GERMAN_STATES } from "@/common/constants"
@@ -24,13 +15,7 @@ import {
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useCustomToast } from "@/hooks"
 import {
@@ -40,13 +25,12 @@ import {
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
 import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import { track } from "@/lib/analytics"
-import type {
-  ListingExtraction,
-  PropertyEvaluationSummary,
-} from "@/models/propertyEvaluation"
+import type { ListingExtraction } from "@/models/propertyEvaluation"
 import { CalculatorService } from "@/services/CalculatorService"
 import { handleError } from "@/utils"
+import { ShareLinkControl } from "../common/ShareLink"
 import { applyListingToState } from "./applyListing"
+import { SavedEvaluations } from "./SavedEvaluations"
 import {
   AfaCard,
   AnnualCashflowTable,
@@ -220,92 +204,6 @@ function saveToStorage(
                               Components
 ******************************************************************************/
 
-/** Saved evaluations list. */
-function SavedEvaluations(props: {
-  evaluations: PropertyEvaluationSummary[]
-  onDelete: (id: string) => void
-  onLoad: (id: string) => void
-  onCopyShare: (shareId: string) => void
-  loadingId: string | null
-}) {
-  const { evaluations, onDelete, onLoad, onCopyShare, loadingId } = props
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Saved Evaluations</CardTitle>
-        <CardDescription>
-          Click an evaluation to load it into the calculator
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
-          {evaluations.map((ev) => {
-            const isLoading = loadingId === ev.id
-            return (
-              <div
-                key={ev.id}
-                className="flex w-full items-center justify-between gap-2 rounded-lg border p-3 transition-colors hover:bg-accent"
-              >
-                <button
-                  type="button"
-                  className="min-w-0 flex-1 cursor-pointer text-left"
-                  disabled={!!loadingId}
-                  onClick={() => onLoad(ev.id)}
-                >
-                  <p className="truncate font-medium text-sm">
-                    {ev.name || "Unnamed evaluation"}
-                  </p>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span>{formatEur(ev.purchasePrice)}</span>
-                    <span
-                      className={
-                        ev.isPositiveCashflow
-                          ? "text-green-600"
-                          : "text-red-600"
-                      }
-                    >
-                      {formatEur(ev.cashflowAfterTax)}/mo
-                    </span>
-                    <span>{ev.grossRentalYield.toFixed(1)}% yield</span>
-                  </div>
-                </button>
-                {isLoading ? (
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
-                ) : (
-                  <div className="flex shrink-0">
-                    {ev.shareId && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground"
-                        onClick={() => onCopyShare(ev.shareId as string)}
-                        title="Copy share link"
-                        aria-label="Copy share link"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => onDelete(ev.id)}
-                      aria-label="Delete evaluation"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
 interface ImportSummary {
   filled: string[]
   estimatedHausgeldSplit: boolean
@@ -439,7 +337,12 @@ function PropertyEvaluationCalculator(
     ),
   )
   const [saveName, setSaveName] = useState("")
-  const [shareUrl, setShareUrl] = useState("")
+  // Last save; its share control shows while the inputs are unchanged
+  const [saved, setSaved] = useState<{
+    id: string
+    shareId: string | null
+    inputs: PropertyEvaluationState
+  } | null>(null)
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [limitReached, setLimitReached] = useState(false)
   const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
@@ -555,23 +458,20 @@ function PropertyEvaluationCalculator(
 
   const handleSave = () => {
     if (!results) return
-    setShareUrl("")
+    setSaved(null)
+    const inputs = state
     saveEvaluation.mutate(
       {
         name: saveName || undefined,
         journeyStepId: journeyStepId || undefined,
-        inputs: state,
+        inputs,
       },
       {
-        onSuccess: (saved) => {
+        onSuccess: (record) => {
           setSaveName("")
+          setSaved({ id: record.id, shareId: record.shareId ?? null, inputs })
           showSuccessToast("Property evaluation saved")
           track(ANALYTICS_EVENTS.evaluationSaved)
-          if (saved.shareId) {
-            setShareUrl(
-              `${window.location.origin}/shared/evaluation/${saved.shareId}`,
-            )
-          }
         },
         onError: (err) => {
           if (err instanceof ApiError && err.status === 402) {
@@ -612,21 +512,6 @@ function PropertyEvaluationCalculator(
         "We couldn't find numbers in that listing — please fill the form by hand.",
       )
     }
-  }
-
-  const handleCopyShareUrl = () => {
-    navigator.clipboard.writeText(shareUrl).then(
-      () => showSuccessToast("Share link copied to clipboard"),
-      () => showErrorToast("Failed to copy link"),
-    )
-  }
-
-  const handleCopyShareId = (shareId: string) => {
-    const url = `${window.location.origin}/shared/evaluation/${shareId}`
-    navigator.clipboard.writeText(url).then(
-      () => showSuccessToast("Share link copied to clipboard"),
-      () => showErrorToast("Failed to copy link"),
-    )
   }
 
   const handleDelete = (id: string) => {
@@ -799,23 +684,12 @@ function PropertyEvaluationCalculator(
                   or delete one below.
                 </div>
               )}
-              {shareUrl && (
-                <div className="rounded-lg border p-3 space-y-2">
-                  <p className="text-sm font-medium flex items-center gap-2">
-                    <Share2 className="h-4 w-4" />
-                    Share Link
-                  </p>
-                  <div className="flex gap-2">
-                    <Input value={shareUrl} readOnly className="text-xs" />
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleCopyShareUrl}
-                    >
-                      Copy
-                    </Button>
-                  </div>
-                </div>
+              {saved && saved.inputs === state && (
+                <ShareLinkControl
+                  kind="evaluation"
+                  recordId={saved.id}
+                  shareId={saved.shareId}
+                />
               )}
             </CardContent>
           </Card>
@@ -860,7 +734,6 @@ function PropertyEvaluationCalculator(
           evaluations={savedEvals.data}
           onDelete={handleDelete}
           onLoad={handleLoad}
-          onCopyShare={handleCopyShareId}
           loadingId={loadingId}
         />
       )}

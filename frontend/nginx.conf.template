@@ -1,3 +1,13 @@
+# Shared pages (calculations, documents, contract analyses) are private
+# links: keep them out of search indexes. Keyed on $request_uri because
+# try_files rewrites $uri to /index.html. An empty value sends no header.
+map $request_uri $x_robots_tag {
+  ~^/shared/ "noindex, nofollow";
+  ~^/documents/shared/ "noindex, nofollow";
+  ~^/contract-explainer/shared/ "noindex, nofollow";
+  default "";
+}
+
 server {
   listen 80;
 
@@ -7,6 +17,7 @@ server {
   add_header Referrer-Policy "strict-origin-when-cross-origin" always;
   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
   add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" always;
+  add_header X-Robots-Tag $x_robots_tag always;
   # Analytics hosts (task #313) come from the container env at startup, see
   # docker-entrypoint.sh: UMAMI_SCRIPT_ORIGIN (origin of VITE_UMAMI_SCRIPT_URL)
   # and UMAMI_CONNECT_ORIGINS (space-separated collector origins). Both

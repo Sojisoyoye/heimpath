@@ -73,6 +73,22 @@ export interface OwnershipComparisonSaved {
   createdAt: string
 }
 
+/** Headline figures of one scenario in a shared comparison. */
+/**
+ * Public view of a shared comparison: relative results only. No ids, euro
+ * amounts or assumptions (with those public, the portfolio value, tax rate
+ * and rent could be worked out).
+ */
+export interface OwnershipComparisonPublic {
+  name: string | null
+  recommendedStructure: "gmbh" | "private" | "similar"
+  /** Lead of the better structure in percent; null when not meaningful. */
+  advantagePercent: number | null
+  breakevenYear: number | null
+  recommendation: string
+  createdAt: string
+}
+
 export interface OwnershipComparisonSummary {
   id: string
   name: string | null

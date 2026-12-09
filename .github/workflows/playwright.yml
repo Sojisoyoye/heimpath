@@ -112,7 +112,7 @@ jobs:
       env:
         # Unique blob name per job so merge-multiple can't overwrite a shard
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.suite }}-${{ matrix.shardIndex }}.zip
-      run: docker compose run --rm -e PLAYWRIGHT_BLOB_OUTPUT_NAME playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} ${{ matrix.suite == 'launch-defaults' && 'tests/calculators.spec.ts' || '' }}
+      run: docker compose run --rm -e PLAYWRIGHT_BLOB_OUTPUT_NAME playwright bunx playwright test --fail-on-flaky-tests --trace=retain-on-failure --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} ${{ matrix.suite == 'launch-defaults' && 'tests/calculators.spec.ts tests/shared-calculations.spec.ts' || '' }}
     - run: docker compose down -v --remove-orphans
     - name: Upload blob report to GitHub Actions Artifacts
       if: ${{ !cancelled() }}

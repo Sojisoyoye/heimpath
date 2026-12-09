@@ -4,7 +4,6 @@ Handles scoring, likelihood assessment, loan estimates,
 advisory generation, and CRUD operations for saved assessments.
 """
 
-import secrets
 import uuid
 from dataclasses import dataclass
 
@@ -13,6 +12,7 @@ from sqlmodel import Session, select
 
 from app.models.financing import FinancingAssessment
 from app.schemas.financing import FinancingAssessmentCreate
+from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
 # Data classes
@@ -408,7 +408,7 @@ def save_assessment(
     user_id: uuid.UUID,
     inputs: FinancingAssessmentCreate,
 ) -> FinancingAssessment:
-    """Assess, generate share_id, and persist.
+    """Assess and persist (private: no share link).
 
     Args:
         session: Sync database session.
@@ -423,7 +423,6 @@ def save_assessment(
     assessment = FinancingAssessment(
         user_id=user_id,
         name=inputs.name,
-        share_id=secrets.token_urlsafe(8),
         # Inputs
         employment_status=inputs.employment_status,
         employment_years=inputs.employment_years,
@@ -504,10 +503,7 @@ def get_by_share_id(session: Session, share_id: str) -> FinancingAssessment:
     )
     assessment = session.exec(statement).first()
     if not assessment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Shared financing assessment not found",
-        )
+        raise shared_not_found("Shared financing assessment not found")
     return assessment
 
 

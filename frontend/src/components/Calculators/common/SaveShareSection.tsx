@@ -1,9 +1,11 @@
-import { Save, Share2 } from "lucide-react"
+import { Save } from "lucide-react"
 
+import type { CalculationShareKind } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { SaveSignUpCta } from "../../Tools/ToolsCta"
+import { ShareLinkControl } from "./ShareLink"
 
 /******************************************************************************
                               Types
@@ -14,23 +16,25 @@ interface IProps {
   onSaveNameChange: (value: string) => void
   onSave: () => void
   isSaving: boolean
-  shareUrl: string
-  onCopyShareUrl: () => void
+  /** Share link kind of the calculation. */
+  shareKind: CalculationShareKind
+  /** The calculation just saved; enables opt-in sharing. */
+  savedRecord?: { id: string; shareId?: string | null } | null
 }
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Save/share controls when authenticated, or sign-up CTA when not. */
+/** Save controls plus opt-in sharing when authenticated, else sign-up CTA. */
 function SaveShareSection(props: Readonly<IProps>) {
   const {
     saveName,
     onSaveNameChange,
     onSave,
     isSaving,
-    shareUrl,
-    onCopyShareUrl,
+    shareKind,
+    savedRecord,
   } = props
 
   if (!isLoggedIn()) {
@@ -41,6 +45,7 @@ function SaveShareSection(props: Readonly<IProps>) {
     <>
       <div className="space-y-2">
         <Input
+          aria-label="Calculation name"
           placeholder="Name this calculation (optional)"
           value={saveName}
           onChange={(e) => onSaveNameChange(e.target.value)}
@@ -50,19 +55,13 @@ function SaveShareSection(props: Readonly<IProps>) {
           {isSaving ? "Saving..." : "Save Calculation"}
         </Button>
       </div>
-      {shareUrl && (
-        <div className="rounded-lg border p-3 space-y-2">
-          <p className="text-sm font-medium flex items-center gap-2">
-            <Share2 className="h-4 w-4" />
-            Share Link
-          </p>
-          <div className="flex gap-2">
-            <Input value={shareUrl} readOnly className="text-xs" />
-            <Button variant="outline" size="sm" onClick={onCopyShareUrl}>
-              Copy
-            </Button>
-          </div>
-        </div>
+      {savedRecord && (
+        <ShareLinkControl
+          key={savedRecord.id}
+          kind={shareKind}
+          recordId={savedRecord.id}
+          shareId={savedRecord.shareId}
+        />
       )}
     </>
   )

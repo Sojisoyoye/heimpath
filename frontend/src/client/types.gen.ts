@@ -919,6 +919,24 @@ export type FinancingAssessmentListResponse = {
 };
 
 /**
+ * Public view of a shared financing assessment.
+ *
+ * Only the overall result: name, total score, likelihood label, a coarse
+ * max-loan band and the creation date. The exact loan estimate (a multiple
+ * of income after debts), the per-factor scores (which reveal the SCHUFA
+ * and residency bands), the document checklist (employment type and
+ * residency), the applicant's inputs and the advice are never returned.
+ * No ``id`` or ``share_id``.
+ */
+export type FinancingAssessmentPublicResponse = {
+    name?: (string | null);
+    total_score: number;
+    likelihood_label: string;
+    max_loan_band: string;
+    created_at: string;
+};
+
+/**
  * Full response for a saved financing assessment.
  */
 export type FinancingAssessmentResponse = {
@@ -1141,6 +1159,31 @@ export type renovation_level = 'none' | 'light' | 'medium' | 'full';
 export type HiddenCostCalculationListResponse = {
     data: Array<HiddenCostCalculationSummary>;
     count: number;
+};
+
+/**
+ * Public view of a shared calculation.
+ *
+ * No ``id`` or ``share_id``: a share link reveals only the calculation.
+ */
+export type HiddenCostCalculationPublicResponse = {
+    name?: (string | null);
+    property_price: number;
+    state_code: string;
+    property_type: string;
+    include_agent: boolean;
+    renovation_level: string;
+    include_moving: boolean;
+    transfer_tax: number;
+    notary_fee: number;
+    land_registry_fee: number;
+    agent_commission: number;
+    renovation_estimate: number;
+    moving_costs: number;
+    total_additional_costs: number;
+    total_cost_of_ownership: number;
+    additional_cost_percentage: number;
+    created_at: string;
 };
 
 /**
@@ -1790,6 +1833,26 @@ export type OwnershipComparisonListResponse = {
 };
 
 /**
+ * Public view of a shared ownership comparison: relative results only.
+ *
+ * No euro amounts and no assumptions. With the appreciation and holding
+ * period public, the exit proceeds and capital gains tax would give away
+ * the portfolio value, the personal tax rate and the trade-tax multiplier,
+ * and the rental income would approximate the rent. No ``id`` or
+ * ``share_id``.
+ */
+export type OwnershipComparisonPublicResponse = {
+    name?: (string | null);
+    recommended_structure: 'gmbh' | 'private' | 'similar';
+    advantage_percent: (number | null);
+    breakeven_year: (number | null);
+    recommendation: string;
+    created_at: string;
+};
+
+export type recommended_structure = 'gmbh' | 'private' | 'similar';
+
+/**
  * Request to calculate or save a GmbH vs. private ownership comparison.
  */
 export type OwnershipComparisonRequest = {
@@ -2257,6 +2320,35 @@ export type PropertyEvaluationListResponse = {
     remaining?: (number | null);
 };
 
+/**
+ * Public view of a shared property evaluation.
+ *
+ * Property-level figures only: size, price, closing costs, rent, running
+ * costs, financing terms, yield and cashflow before tax. Leaves out the
+ * address, the owner's taxable income and tax rate, every after-tax figure
+ * and the year-by-year table (which carries the owner's adjusted taxable
+ * income). No ``id`` or ``share_id``.
+ */
+export type PropertyEvaluationPublicResponse = {
+    name?: (string | null);
+    created_at: string;
+    square_meters: number;
+    purchase_price: number;
+    price_per_m2: number;
+    total_closing_costs: number;
+    total_investment: number;
+    total_cold_rent_monthly: number;
+    warm_rent_monthly: number;
+    total_hausgeld_monthly: number;
+    non_allocable_costs_monthly: number;
+    loan_percent: number;
+    interest_rate_percent: number;
+    monthly_debt_service: number;
+    gross_rental_yield: number;
+    factor_cold_rent_vs_price: number;
+    monthly_cashflow_pretax: number;
+};
+
 export type PropertyEvaluationResponse = {
     id: string;
     name?: (string | null);
@@ -2599,7 +2691,6 @@ export type ROICalculationListResponse = {
 export type ROICalculationResponse = {
     id: string;
     name?: (string | null);
-    share_id?: (string | null);
     purchase_price: number;
     down_payment: number;
     monthly_rent: number;
@@ -2628,7 +2719,6 @@ export type ROICalculationResponse = {
 export type ROICalculationSummary = {
     id: string;
     name?: (string | null);
-    share_id?: (string | null);
     purchase_price: number;
     investment_grade: number;
     investment_grade_label: string;
@@ -2746,6 +2836,13 @@ export type result_type = 'law' | 'article';
  * Types of services a professional can provide.
  */
 export type ServiceType = 'buying' | 'selling' | 'rental' | 'tax' | 'legal';
+
+/**
+ * Share id of a saved calculation; the public URL is built client-side.
+ */
+export type ShareLinkResponse = {
+    share_id: string;
+};
 
 /**
  * Cost breakdown for a single state in comparison view.
@@ -3225,7 +3322,7 @@ export type CalculatorsGetSharedCalculationData = {
     shareId: string;
 };
 
-export type CalculatorsGetSharedCalculationResponse = (HiddenCostCalculationResponse);
+export type CalculatorsGetSharedCalculationResponse = (HiddenCostCalculationPublicResponse);
 
 export type CalculatorsListCalculationsResponse = (HiddenCostCalculationListResponse);
 
@@ -3247,17 +3344,23 @@ export type CalculatorsDeleteCalculationData = {
 
 export type CalculatorsDeleteCalculationResponse = (void);
 
+export type CalculatorsShareCalculationData = {
+    calcId: string;
+};
+
+export type CalculatorsShareCalculationResponse = (ShareLinkResponse);
+
+export type CalculatorsUnshareCalculationData = {
+    calcId: string;
+};
+
+export type CalculatorsUnshareCalculationResponse = (void);
+
 export type CalculatorsCompareRoiScenariosData = {
     requestBody: ROICompareRequest;
 };
 
 export type CalculatorsCompareRoiScenariosResponse = (ROICompareResponse);
-
-export type CalculatorsGetSharedRoiCalculationData = {
-    shareId: string;
-};
-
-export type CalculatorsGetSharedRoiCalculationResponse = (ROICalculationResponse);
 
 export type CalculatorsListRoiCalculationsResponse = (ROICalculationListResponse);
 
@@ -3283,7 +3386,7 @@ export type CalculatorsGetSharedPropertyEvaluationData = {
     shareId: string;
 };
 
-export type CalculatorsGetSharedPropertyEvaluationResponse = (PropertyEvaluationResponse);
+export type CalculatorsGetSharedPropertyEvaluationResponse = (PropertyEvaluationPublicResponse);
 
 export type CalculatorsListStepPropertyEvaluationsData = {
     stepId: string;
@@ -3329,6 +3432,18 @@ export type CalculatorsDeletePropertyEvaluationData = {
 
 export type CalculatorsDeletePropertyEvaluationResponse = (void);
 
+export type CalculatorsSharePropertyEvaluationData = {
+    evalId: string;
+};
+
+export type CalculatorsSharePropertyEvaluationResponse = (ShareLinkResponse);
+
+export type CalculatorsUnsharePropertyEvaluationData = {
+    evalId: string;
+};
+
+export type CalculatorsUnsharePropertyEvaluationResponse = (void);
+
 export type CalculatorsCalculateOwnershipComparisonData = {
     requestBody: OwnershipComparisonRequest;
 };
@@ -3339,7 +3454,7 @@ export type CalculatorsGetSharedOwnershipComparisonData = {
     shareId: string;
 };
 
-export type CalculatorsGetSharedOwnershipComparisonResponse = (OwnershipComparisonSavedResponse);
+export type CalculatorsGetSharedOwnershipComparisonResponse = (OwnershipComparisonPublicResponse);
 
 export type CalculatorsListOwnershipComparisonsResponse = (OwnershipComparisonListResponse);
 
@@ -3360,6 +3475,18 @@ export type CalculatorsDeleteOwnershipComparisonData = {
 };
 
 export type CalculatorsDeleteOwnershipComparisonResponse = (void);
+
+export type CalculatorsShareOwnershipComparisonData = {
+    calcId: string;
+};
+
+export type CalculatorsShareOwnershipComparisonResponse = (ShareLinkResponse);
+
+export type CalculatorsUnshareOwnershipComparisonData = {
+    calcId: string;
+};
+
+export type CalculatorsUnshareOwnershipComparisonResponse = (void);
 
 export type CalculatorsCheckRentCeilingData = {
     /**
@@ -3508,7 +3635,7 @@ export type FinancingGetSharedAssessmentData = {
     shareId: string;
 };
 
-export type FinancingGetSharedAssessmentResponse = (FinancingAssessmentResponse);
+export type FinancingGetSharedAssessmentResponse = (FinancingAssessmentPublicResponse);
 
 export type FinancingListAssessmentsResponse = (FinancingAssessmentListResponse);
 
@@ -3529,6 +3656,18 @@ export type FinancingDeleteAssessmentData = {
 };
 
 export type FinancingDeleteAssessmentResponse = (void);
+
+export type FinancingShareAssessmentData = {
+    assessmentId: string;
+};
+
+export type FinancingShareAssessmentResponse = (ShareLinkResponse);
+
+export type FinancingUnshareAssessmentData = {
+    assessmentId: string;
+};
+
+export type FinancingUnshareAssessmentResponse = (void);
 
 export type GlossaryListTermsData = {
     category?: (GlossaryCategory | null);

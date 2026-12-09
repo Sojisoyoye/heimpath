@@ -2900,6 +2900,50 @@ export const FinancingAssessmentListResponseSchema = {
     description: 'List of saved financing assessments.'
 } as const;
 
+export const FinancingAssessmentPublicResponseSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        total_score: {
+            type: 'number',
+            title: 'Total Score'
+        },
+        likelihood_label: {
+            type: 'string',
+            title: 'Likelihood Label'
+        },
+        max_loan_band: {
+            type: 'string',
+            title: 'Max Loan Band'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['total_score', 'likelihood_label', 'max_loan_band', 'created_at'],
+    title: 'FinancingAssessmentPublicResponse',
+    description: `Public view of a shared financing assessment.
+
+Only the overall result: name, total score, likelihood label, a coarse
+max-loan band and the creation date. The exact loan estimate (a multiple
+of income after debts), the per-factor scores (which reveal the SCHUFA
+and residency bands), the document checklist (employment type and
+residency), the applicant's inputs and the advice are never returned.
+No \`\`id\`\` or \`\`share_id\`\`.`
+} as const;
+
 export const FinancingAssessmentResponseSchema = {
     properties: {
         id: {
@@ -3670,6 +3714,93 @@ export const HiddenCostCalculationListResponseSchema = {
     required: ['data', 'count'],
     title: 'HiddenCostCalculationListResponse',
     description: 'Paginated list of saved calculations.'
+} as const;
+
+export const HiddenCostCalculationPublicResponseSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        property_price: {
+            type: 'number',
+            title: 'Property Price'
+        },
+        state_code: {
+            type: 'string',
+            title: 'State Code'
+        },
+        property_type: {
+            type: 'string',
+            title: 'Property Type'
+        },
+        include_agent: {
+            type: 'boolean',
+            title: 'Include Agent'
+        },
+        renovation_level: {
+            type: 'string',
+            title: 'Renovation Level'
+        },
+        include_moving: {
+            type: 'boolean',
+            title: 'Include Moving'
+        },
+        transfer_tax: {
+            type: 'number',
+            title: 'Transfer Tax'
+        },
+        notary_fee: {
+            type: 'number',
+            title: 'Notary Fee'
+        },
+        land_registry_fee: {
+            type: 'number',
+            title: 'Land Registry Fee'
+        },
+        agent_commission: {
+            type: 'number',
+            title: 'Agent Commission'
+        },
+        renovation_estimate: {
+            type: 'number',
+            title: 'Renovation Estimate'
+        },
+        moving_costs: {
+            type: 'number',
+            title: 'Moving Costs'
+        },
+        total_additional_costs: {
+            type: 'number',
+            title: 'Total Additional Costs'
+        },
+        total_cost_of_ownership: {
+            type: 'number',
+            title: 'Total Cost Of Ownership'
+        },
+        additional_cost_percentage: {
+            type: 'number',
+            title: 'Additional Cost Percentage'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['property_price', 'state_code', 'property_type', 'include_agent', 'renovation_level', 'include_moving', 'transfer_tax', 'notary_fee', 'land_registry_fee', 'agent_commission', 'renovation_estimate', 'moving_costs', 'total_additional_costs', 'total_cost_of_ownership', 'additional_cost_percentage', 'created_at'],
+    title: 'HiddenCostCalculationPublicResponse',
+    description: `Public view of a shared calculation.
+
+No \`\`id\`\` or \`\`share_id\`\`: a share link reveals only the calculation.`
 } as const;
 
 export const HiddenCostCalculationResponseSchema = {
@@ -6371,6 +6502,68 @@ export const OwnershipComparisonListResponseSchema = {
     description: 'List of saved ownership comparisons.'
 } as const;
 
+export const OwnershipComparisonPublicResponseSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        recommended_structure: {
+            type: 'string',
+            enum: ['gmbh', 'private', 'similar'],
+            title: 'Recommended Structure'
+        },
+        advantage_percent: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Advantage Percent'
+        },
+        breakeven_year: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Breakeven Year'
+        },
+        recommendation: {
+            type: 'string',
+            title: 'Recommendation'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['recommended_structure', 'advantage_percent', 'breakeven_year', 'recommendation', 'created_at'],
+    title: 'OwnershipComparisonPublicResponse',
+    description: `Public view of a shared ownership comparison: relative results only.
+
+No euro amounts and no assumptions. With the appreciation and holding
+period public, the exit proceeds and capital gains tax would give away
+the portfolio value, the personal tax rate and the trade-tax multiplier,
+and the rental income would approximate the rent. No \`\`id\`\` or
+\`\`share_id\`\`.`
+} as const;
+
 export const OwnershipComparisonRequestSchema = {
     properties: {
         name: {
@@ -8646,6 +8839,97 @@ export const PropertyEvaluationListResponseSchema = {
     title: 'PropertyEvaluationListResponse'
 } as const;
 
+export const PropertyEvaluationPublicResponseSchema = {
+    properties: {
+        name: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Name'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        square_meters: {
+            type: 'number',
+            title: 'Square Meters'
+        },
+        purchase_price: {
+            type: 'number',
+            title: 'Purchase Price'
+        },
+        price_per_m2: {
+            type: 'number',
+            title: 'Price Per M2'
+        },
+        total_closing_costs: {
+            type: 'number',
+            title: 'Total Closing Costs'
+        },
+        total_investment: {
+            type: 'number',
+            title: 'Total Investment'
+        },
+        total_cold_rent_monthly: {
+            type: 'number',
+            title: 'Total Cold Rent Monthly'
+        },
+        warm_rent_monthly: {
+            type: 'number',
+            title: 'Warm Rent Monthly'
+        },
+        total_hausgeld_monthly: {
+            type: 'number',
+            title: 'Total Hausgeld Monthly'
+        },
+        non_allocable_costs_monthly: {
+            type: 'number',
+            title: 'Non Allocable Costs Monthly'
+        },
+        loan_percent: {
+            type: 'number',
+            title: 'Loan Percent'
+        },
+        interest_rate_percent: {
+            type: 'number',
+            title: 'Interest Rate Percent'
+        },
+        monthly_debt_service: {
+            type: 'number',
+            title: 'Monthly Debt Service'
+        },
+        gross_rental_yield: {
+            type: 'number',
+            title: 'Gross Rental Yield'
+        },
+        factor_cold_rent_vs_price: {
+            type: 'number',
+            title: 'Factor Cold Rent Vs Price'
+        },
+        monthly_cashflow_pretax: {
+            type: 'number',
+            title: 'Monthly Cashflow Pretax'
+        }
+    },
+    type: 'object',
+    required: ['created_at', 'square_meters', 'purchase_price', 'price_per_m2', 'total_closing_costs', 'total_investment', 'total_cold_rent_monthly', 'warm_rent_monthly', 'total_hausgeld_monthly', 'non_allocable_costs_monthly', 'loan_percent', 'interest_rate_percent', 'monthly_debt_service', 'gross_rental_yield', 'factor_cold_rent_vs_price', 'monthly_cashflow_pretax'],
+    title: 'PropertyEvaluationPublicResponse',
+    description: `Public view of a shared property evaluation.
+
+Property-level figures only: size, price, closing costs, rent, running
+costs, financing terms, yield and cashflow before tax. Leaves out the
+address, the owner's taxable income and tax rate, every after-tax figure
+and the year-by-year table (which carries the owner's adjusted taxable
+income). No \`\`id\`\` or \`\`share_id\`\`.`
+} as const;
+
 export const PropertyEvaluationResponseSchema = {
     properties: {
         id: {
@@ -9572,17 +9856,6 @@ export const ROICalculationResponseSchema = {
             ],
             title: 'Name'
         },
-        share_id: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Share Id'
-        },
         purchase_price: {
             type: 'number',
             title: 'Purchase Price'
@@ -9691,17 +9964,6 @@ export const ROICalculationSummarySchema = {
                 }
             ],
             title: 'Name'
-        },
-        share_id: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Share Id'
         },
         purchase_price: {
             type: 'number',
@@ -10576,6 +10838,19 @@ export const ServiceTypeSchema = {
     enum: ['buying', 'selling', 'rental', 'tax', 'legal'],
     title: 'ServiceType',
     description: 'Types of services a professional can provide.'
+} as const;
+
+export const ShareLinkResponseSchema = {
+    properties: {
+        share_id: {
+            type: 'string',
+            title: 'Share Id'
+        }
+    },
+    type: 'object',
+    required: ['share_id'],
+    title: 'ShareLinkResponse',
+    description: 'Share id of a saved calculation; the public URL is built client-side.'
 } as const;
 
 export const StateComparisonItemSchema = {
