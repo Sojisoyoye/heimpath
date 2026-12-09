@@ -62,6 +62,11 @@ services:
         condition: service_healthy
       prestart-staging:
         condition: service_completed_successfully
+    volumes:
+      # Shared with celery-worker-staging (separate from production data) so the scheduled GDPR purge can delete the
+      # same files the API stores (UPLOAD_DIR=./uploads/documents resolves to
+      # /app/backend/uploads/documents; avatars live in /app/backend/uploads).
+      - staging-uploads:/app/backend/uploads
     networks:
       - heimpath-staging
       - modish_modish
@@ -88,6 +93,11 @@ services:
         condition: service_healthy
       prestart-staging:
         condition: service_completed_successfully
+    volumes:
+      # Shared with celery-worker-staging (separate from production data) so the scheduled GDPR purge can delete the
+      # same files the API stores (UPLOAD_DIR=./uploads/documents resolves to
+      # /app/backend/uploads/documents; avatars live in /app/backend/uploads).
+      - staging-uploads:/app/backend/uploads
     networks:
       - heimpath-staging
 
@@ -118,6 +128,7 @@ services:
 
 volumes:
   staging-redis-data:
+  staging-uploads:
 
 networks:
   heimpath-staging:
