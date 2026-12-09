@@ -23,7 +23,7 @@ import {
   Zap,
 } from "lucide-react"
 import type { ElementType } from "react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { FEATURES } from "@/common/constants/features"
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
 import {
@@ -251,11 +251,24 @@ const ITEM_MAP: Record<string, ICalculatorItem> = Object.fromEntries(
 
 interface ICalculatorGridProps {
   onSelect: (tab: string) => void
+  /** Card to focus on mount (keyboard users returning from a calculator). */
+  focusTab?: string
 }
 
 /** Grouped card grid — landing view when no calculator is selected */
-function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
+function CalculatorGrid({
+  onSelect,
+  focusTab,
+}: Readonly<ICalculatorGridProps>) {
   const [activeFilter, setActiveFilter] = useState<string | null>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!focusTab) return
+    gridRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-calculator-tab="${focusTab}"]`)
+      ?.focus()
+  }, [focusTab])
 
   const visibleCategories =
     activeFilter == null
@@ -263,7 +276,7 @@ function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
       : CATEGORIES.filter((c) => c.id === activeFilter)
 
   return (
-    <div className="space-y-6">
+    <div ref={gridRef} className="space-y-6">
       {/* Category filter pills */}
       {SHOW_CATEGORY_FILTER && (
         <div className="flex flex-wrap gap-2">
@@ -312,7 +325,7 @@ function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
                 return (
                   <Card
                     key={item.tab}
-                    className="relative border transition-shadow focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:border-primary/40 hover:shadow-md"
+                    className="relative border transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 hover:border-primary/40 hover:shadow-md"
                   >
                     <CardContent className="flex items-start gap-3 p-4">
                       <div className="mt-0.5 shrink-0 rounded-md bg-primary/10 p-2">
@@ -327,6 +340,7 @@ function CalculatorGrid({ onSelect }: Readonly<ICalculatorGridProps>) {
                             {/* Stretched button: the whole card is clickable */}
                             <button
                               type="button"
+                              data-calculator-tab={item.tab}
                               onClick={() => onSelect(item.tab)}
                               aria-describedby={`calculator-desc-${item.tab}`}
                               className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
@@ -362,6 +376,8 @@ interface IActiveCalculatorProps {
   tab: string
   purchasePrice?: number
   onBack: () => void
+  /** Move focus to the back button on mount (opened from the grid). */
+  autoFocusBack?: boolean
 }
 
 /** Renders the selected calculator with a back-to-grid breadcrumb */
@@ -369,8 +385,14 @@ function ActiveCalculator({
   tab,
   purchasePrice,
   onBack,
+  autoFocusBack = false,
 }: Readonly<IActiveCalculatorProps>) {
   const item = ITEM_MAP[tab]
+  const backRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (autoFocusBack) backRef.current?.focus()
+  }, [autoFocusBack])
 
   const calculator = (() => {
     switch (tab) {
@@ -422,12 +444,13 @@ function ActiveCalculator({
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button
+          ref={backRef}
           variant="ghost"
           size="sm"
           onClick={onBack}
           className="-ml-1 gap-1.5"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           All Calculators
         </Button>
         {item && (
@@ -457,8 +480,24 @@ function CalculatorsPage() {
 
   // Resolve legacy aliases so old deep-links still open the right calculator
   const resolvedTab = tab ? (TAB_ALIASES[tab] ?? tab) : undefined
+  const isKnownTab =
+    resolvedTab !== undefined && ITEM_MAP[resolvedTab] !== undefined
+  // Last calculator opened from the grid, for focus management
+  const [lastOpened, setLastOpened] = useState<string>()
+
+  // Drop a hidden or unknown ?tab= so reloads and shared links stay clean
+  useEffect(() => {
+    if (tab && !isKnownTab) {
+      navigate({
+        to: "/calculators",
+        search: (prev) => ({ ...prev, tab: undefined }),
+        replace: true,
+      })
+    }
+  }, [tab, isKnownTab, navigate])
 
   const handleSelect = (value: string) => {
+    setLastOpened(value)
     navigate({
       to: "/calculators",
       search: (prev) => ({ ...prev, tab: value }),
@@ -484,14 +523,15 @@ function CalculatorsPage() {
         </p>
       </div>
 
-      {resolvedTab !== undefined && ITEM_MAP[resolvedTab] !== undefined ? (
+      {isKnownTab ? (
         <ActiveCalculator
           tab={resolvedTab}
           purchasePrice={purchasePrice}
           onBack={handleBack}
+          autoFocusBack={lastOpened === resolvedTab}
         />
       ) : (
-        <CalculatorGrid onSelect={handleSelect} />
+        <CalculatorGrid onSelect={handleSelect} focusTab={lastOpened} />
       )}
     </div>
   )
