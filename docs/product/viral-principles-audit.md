@@ -374,13 +374,17 @@ Each step is one PR unless marked. "AC" = acceptance criteria. Follow
 | 11 | **Emails** | 2, 3, 7 | Verify, reset, notification and digest: one idea, teal button, CTA per §3.4, footer with one-liner + Imprint link + address. Digest becomes "Your properties this week". Delete the legacy `reset_password` template if unused. | Rendered email snapshots. The unsubscribe link is still present in notification and digest. |
 | 12 | **QA + measurement** | 9 | Playwright suite: one primary CTA per route, "Pricing" in the header on all public pages (mobile too), no banned words in rendered copy, OG tags per route, disclaimers present on the RDG/StBerG list (§1.3), no flagged-off feature names rendered. Before/after funnel via #313. | Suite green in CI. Funnel dashboard shows landing → demo → checkout. |
 
-## 5. Open questions for the founder
+## 5. Founder decisions on the open questions (2026-12-09)
 
-1. **P32, price vs competitors:** EUR 89 was chosen. Do we have verified competitor prices to claim "priced above" (or not mention price at all)? The spec range was EUR 99–149.
-2. **Free result split on the public evaluation tool:** what's free (proposal: monthly cashflow, cash needed, yield, top red flag) and what needs the pass (multi-year model, all red flags, PDF, save, share, exposé email)?
-3. **Landing primary CTA:** demo first ("Check a flat for free", proposed) or buy first ("Buy now – EUR 89")?
-4. **Journeys and the viewing checklist in the MVP:** keep them in the sidebar as pass features, or hide them behind a flag to sharpen "do one thing" (P11)?
-5. **Rent vs. Buy public tool:** keep it as an SEO page although it's not one of the 5 MVP calculators?
-6. **Mortgage and bank-account guides:** OK to move them to the public layout (they are prerendered for SEO but redirect anonymous visitors to login)?
-7. **Signup "Residency Status" field:** drop it to shorten the path to payment?
-8. ~~Task #312 text still describes Good/Better/Best~~ — resolved: updated to the single EUR 89 / 12-month pass.
+All proposals accepted:
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | P32, price vs competitors | No price comparison with competitors anywhere. EUR 89 is stated on its own. |
+| 2 | Free vs paid on the public evaluation tool | **Free:** monthly cashflow, cash needed, gross/net yield, top red flag. **Pass:** multi-year model, all red flags, PDF export, save, share, exposé email. |
+| 3 | Landing primary CTA | Demo first: "Check a flat for free". |
+| 4 | Journeys and viewing checklist | Kept in the MVP as pass features (gated behind the pass), secondary in navigation. |
+| 5 | Mortgage and bank-account guides | Move to the public layout (readable logged out, indexable). |
+| 6 | Signup "Residency Status" field | Dropped from signup; asked later in onboarding/profile if needed. |
+| 7 | Rent vs. Buy public tool | Kept as an SEO page (public tools stay free). |
+| 8 | Task #312 text | Resolved: single EUR 89 / 12-month pass. |
