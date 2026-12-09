@@ -17,6 +17,10 @@ import {
 import { useCallback, useEffect, useState } from "react"
 import { ApiError } from "@/client"
 import { GERMAN_STATES } from "@/common/constants"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -34,6 +38,8 @@ import {
   useSavePropertyEvaluation,
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
+import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
+import { track } from "@/lib/analytics"
 import type {
   ListingExtraction,
   PropertyEvaluationSummary,
@@ -451,6 +457,10 @@ function PropertyEvaluationCalculator(
     : state
 
   const { results, isLoading } = usePropertyEvaluation(effectiveState)
+  useTrackOnFirstChange(state, true, ANALYTICS_EVENTS.evaluationStarted)
+  useTrackOnFirstChange(state, !!results, ANALYTICS_EVENTS.calculatorUsed, {
+    calculator: ANALYTICS_CALCULATORS.propertyEvaluation,
+  })
 
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const saveEvaluation = useSavePropertyEvaluation()
@@ -536,6 +546,7 @@ function PropertyEvaluationCalculator(
         onSuccess: (saved) => {
           setSaveName("")
           showSuccessToast("Property evaluation saved")
+          track(ANALYTICS_EVENTS.evaluationSaved)
           if (saved.shareId) {
             setShareUrl(
               `${window.location.origin}/shared/evaluation/${saved.shareId}`,

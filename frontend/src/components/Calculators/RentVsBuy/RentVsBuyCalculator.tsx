@@ -1,6 +1,10 @@
 import { Copy, Home, TrendingDown, TrendingUp } from "lucide-react"
 import { useState } from "react"
 import { GERMAN_STATES } from "@/common/constants"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { formatEur, parsePosFloat } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import useCustomToast from "@/hooks/useCustomToast"
+import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 
 /******************************************************************************
                               Constants
@@ -509,6 +514,9 @@ function RentVsBuyCalculator() {
   const [form, setForm] = useState<IFormState>(INITIAL_FORM)
 
   const result = computeResult(form)
+  useTrackOnFirstChange(form, !!result, ANALYTICS_EVENTS.calculatorUsed, {
+    calculator: ANALYTICS_CALCULATORS.rentVsBuy,
+  })
 
   function handleChange(patch: Partial<IFormState>) {
     setForm((prev) => ({ ...prev, ...patch }))

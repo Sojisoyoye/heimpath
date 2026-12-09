@@ -11,6 +11,10 @@ import {
   TrendingUp,
 } from "lucide-react"
 import { useState } from "react"
+import {
+  ANALYTICS_CALCULATORS,
+  ANALYTICS_EVENTS,
+} from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -33,6 +37,7 @@ import {
 } from "@/components/ui/select"
 import { useCheckRentCeiling } from "@/hooks/mutations/useCalculatorMutations"
 import useCustomToast from "@/hooks/useCustomToast"
+import { track } from "@/lib/analytics"
 import type { RentCeilingCity, RentCeilingStatus } from "@/models/calculator"
 import { FormRow } from "../common/FormRow"
 import { MetricCard } from "../common/MetricCard"
@@ -134,6 +139,10 @@ function RentCeilingSection(props: Readonly<IProps>) {
         ...(buildingYear ? { buildingYear: Number(buildingYear) } : {}),
       },
       {
+        onSuccess: () =>
+          track(ANALYTICS_EVENTS.calculatorUsed, {
+            calculator: ANALYTICS_CALCULATORS.rentCeiling,
+          }),
         onError: () =>
           showErrorToast("Check failed — verify the postcode and city"),
       },
