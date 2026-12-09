@@ -155,7 +155,10 @@ def _parse_risk_response(text: str, expected_count: int) -> list[dict] | None:
     try:
         data = json.loads(cleaned)
     except json.JSONDecodeError:
-        logger.warning("Failed to parse clause risk JSON: %s", text[:200])
+        # Never log the model output: it quotes the user's contract (PII).
+        logger.warning(
+            "Failed to parse clause risk JSON (response length %d)", len(text)
+        )
         return None
 
     if not isinstance(data, list):
