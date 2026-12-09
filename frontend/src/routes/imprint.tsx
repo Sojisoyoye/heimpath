@@ -1,15 +1,16 @@
 /**
  * Imprint (Impressum) Page
- * Legally required in Germany under TMG §5
+ * Legally required in Germany under §5 DDG (Digitale-Dienste-Gesetz)
  * Public legal page — accessible without authentication
  *
- * TODO: Replace all bracketed placeholder fields (e.g., [Company legal name])
- * with real company information before production launch. TMG §5 requires
- * complete company details for any commercial German website.
+ * Company details are rendered from LEGAL_ENTITY
+ * (@/common/constants/legalEntity). Replace its placeholders with real
+ * company information before production launch.
  */
 
 import { createFileRoute } from "@tanstack/react-router"
 
+import { LEGAL_ENTITY } from "@/common/constants/legalEntity"
 import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/imprint")({
     ...seoMeta({
       title: "Imprint - HeimPath",
       description:
-        "Impressum (Imprint) for HeimPath pursuant to §5 TMG. Company information, contact details, and legal notices.",
+        "Impressum (Imprint) for HeimPath pursuant to §5 DDG. Company information, contact details, and legal notices.",
       path: "/imprint",
     }),
   }),
@@ -31,11 +32,82 @@ export const Route = createFileRoute("/imprint")({
                               Constants
 ******************************************************************************/
 
-const LAST_UPDATED = "April 20, 2026"
+const LAST_UPDATED = "December 9, 2026"
+
+const LINK_CLASS = "text-foreground underline underline-offset-4"
 
 /******************************************************************************
                               Components
 ******************************************************************************/
+
+/** Company name, address, contact, and representation details. */
+function CompanyDetails() {
+  const entity = LEGAL_ENTITY
+  return (
+    <>
+      <LegalSection title="Company Information">
+        <p>
+          {entity.brandName}
+          <br />
+          {entity.legalName}
+          <br />
+          {entity.street}
+          <br />
+          {entity.postalCodeCity}, {entity.country}
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Contact">
+        <p>
+          Email:{" "}
+          <a href={`mailto:${entity.email}`} className={LINK_CLASS}>
+            {entity.email}
+          </a>
+          {entity.phone && (
+            <>
+              <br />
+              Phone: {entity.phone}
+            </>
+          )}
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Represented by">
+        <p>{entity.representative}</p>
+      </LegalSection>
+
+      {entity.registerNumber && (
+        <LegalSection title="Register Entry">
+          <p>
+            Registration court: {entity.registerCourt}
+            <br />
+            Registration number: {entity.registerNumber}
+          </p>
+        </LegalSection>
+      )}
+
+      {entity.vatId && (
+        <LegalSection title="VAT Identification Number">
+          <p>
+            VAT ID pursuant to &sect;27a Umsatzsteuergesetz:
+            <br />
+            {entity.vatId}
+          </p>
+        </LegalSection>
+      )}
+
+      <LegalSection title="Responsible for Content">
+        <p>
+          Responsible for content pursuant to &sect;18 Abs. 2 MStV:
+          <br />
+          {entity.editorialResponsibleName}
+          <br />
+          {entity.editorialResponsibleAddress}
+        </p>
+      </LegalSection>
+    </>
+  )
+}
 
 /** Default component. Imprint (Impressum) page. */
 function ImprintPage() {
@@ -48,95 +120,28 @@ function ImprintPage() {
             Imprint (Impressum)
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Information pursuant to &sect;5 TMG (Telemediengesetz)
+            Information pursuant to &sect;5 DDG (Digitale-Dienste-Gesetz)
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Last updated: {LAST_UPDATED}
           </p>
 
           <div className="mt-8 space-y-8">
-            <LegalSection title="Company Information">
-              <p>
-                HeimPath
-                <br />
-                [Company legal name to be added]
-                <br />
-                [Street address]
-                <br />
-                [Postal code, City], Germany
-              </p>
-            </LegalSection>
+            <CompanyDetails />
 
-            <LegalSection title="Contact">
-              <p>
-                Email:{" "}
-                <a
-                  href="mailto:contact@heimpath.com"
-                  className="text-foreground underline underline-offset-4"
-                >
-                  contact@heimpath.com
-                </a>
-                <br />
-                Phone: [Phone number to be added]
-              </p>
-            </LegalSection>
-
-            <LegalSection title="Represented by">
-              <p>[Managing director / founder name to be added]</p>
-            </LegalSection>
-
-            <LegalSection title="Register Entry">
-              <p>
-                [Trade register entry to be added upon registration]
-                <br />
-                Registration court: [Amtsgericht]
-                <br />
-                Registration number: [HRB number]
-              </p>
-            </LegalSection>
-
-            <LegalSection title="VAT Identification Number">
-              <p>
-                VAT ID pursuant to &sect;27a Umsatzsteuergesetz:
-                <br />
-                [VAT ID to be added, e.g., DE XXXXXXXXX]
-              </p>
-            </LegalSection>
-
-            <LegalSection title="Responsible for Content">
-              <p>
-                Responsible for content pursuant to &sect;18 Abs. 2 MStV:
-                <br />
-                [Name]
-                <br />
-                [Address]
-              </p>
-            </LegalSection>
-
-            <LegalSection title="Dispute Resolution">
-              <p>
-                The European Commission provides a platform for online dispute
-                resolution (ODR):{" "}
-                <a
-                  href="https://ec.europa.eu/consumers/odr/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-foreground underline underline-offset-4"
-                >
-                  https://ec.europa.eu/consumers/odr/
-                </a>
-              </p>
+            <LegalSection title="Consumer Dispute Resolution">
               <p>
                 We are neither obligated nor willing to participate in dispute
-                resolution proceedings before a consumer arbitration board.
+                resolution proceedings before a consumer arbitration board
+                (&sect;36 VSBG).
               </p>
             </LegalSection>
 
             <LegalSection title="Liability for Content">
               <p>
                 As a service provider, we are responsible for our own content on
-                these pages under general law pursuant to &sect;7(1) TMG.
-                However, under &sect;&sect;8 to 10 TMG, we are not obligated to
+                these pages under general law pursuant to &sect;7 Abs. 1 DDG.
+                However, under &sect;&sect;8 to 10 DDG, we are not obligated to
                 monitor transmitted or stored third-party information or to
                 investigate circumstances that indicate illegal activity.
               </p>
