@@ -1,0 +1,258 @@
+/**
+ * Quick-plan buying journey (v3) E2E test
+ *
+ * The founder goal: set up a plan in under a minute and get through it in
+ * 3-5 minutes. Setup takes two interactions (choose a goal, create), the
+ * plan shows seven steps, and each step is one focused card.
+ */
+
+import { expect, type Page, test } from "@playwright/test"
+
+/**
+ * Opens the buying quick start. With the rental journey flag on, the page
+ * first asks buy vs rent; choosing "Buy Property" leads to the same form.
+ */
+async function openQuickStart(page: Page) {
+  await page.goto("/journeys/new")
+  const heading = page.getByRole("heading", {
+    name: /^(Create your buying plan|Start your journey)$/,
+  })
+  await expect(heading).toBeVisible({ timeout: 10_000 })
+  if ((await heading.textContent())?.trim() === "Start your journey") {
+    await page.getByRole("button", { name: /Buy Property/ }).click()
+    await page.getByRole("button", { name: "Next" }).click()
+  }
+  await expect(
+    page.getByRole("button", { name: "Create my plan" }),
+  ).toBeVisible()
+}
+
+async function createPlan(page: Page) {
+  await openQuickStart(page)
+
+  // Interaction 1: the only required question
+  await page.getByText("Buy to live in").click()
+  // Interaction 2: create the plan
+  await page.getByRole("button", { name: "Create my plan" }).click()
+
+  await page.waitForURL(/\/journeys\/[0-9a-f-]{36}/)
+  await expect(
+    page.getByRole("heading", { name: "My Property Journey", level: 1 }),
+  ).toBeVisible()
+}
+
+test.describe("quick-plan buying journey", () => {
+  test("creates a plan with two interactions and shows 7 steps", async ({
+    page,
+  }) => {
+    await createPlan(page)
+
+    const plan = page.getByRole("navigation", { name: "Your plan" })
+    await expect(plan.getByTestId("plan-step-item")).toHaveCount(7)
+    await expect(plan).toContainText("Know your total cost")
+    await expect(plan).toContainText("Get the keys and register")
+
+    await expect(page.getByTestId("plan-progress")).toContainText("Step 1 of 7")
+    const card = page.getByTestId("plan-step-card")
+    await expect(
+      card.getByRole("heading", { name: "Know your total cost" }),
+    ).toBeVisible()
+    await expect(card).toContainText(/sec read/)
+    await expect(
+      card.getByRole("link", { name: "Calculate my total cost" }),
+    ).toBeVisible()
+    await expect(page.getByTestId("legal-disclaimer")).toBeVisible()
+  })
+
+  test("completing a task and Next step move through the plan", async ({
+    page,
+  }) => {
+    await createPlan(page)
+
+    const card = page.getByTestId("plan-step-card")
+    await card.getByText("Calculate your total buying cost").click()
+    await expect(page.getByTestId("plan-progress")).toContainText("1 of 7 done")
+
+    await card.getByRole("button", { name: "Next step" }).click()
+    await expect(page.getByTestId("plan-progress")).toContainText("Step 2 of 7")
+    await expect(
+      page
+        .getByTestId("plan-step-card")
+        .getByRole("heading", { name: "Get your financing ready" }),
+    ).toBeVisible()
+
+    await page
+      .getByTestId("plan-step-card")
+      .getByRole("button", { name: "Back", exact: true })
+      .click()
+    await expect(page.getByTestId("plan-progress")).toContainText("Step 1 of 7")
+  })
+
+  test("Learn more is collapsed until opened", async ({ page }) => {
+    await createPlan(page)
+
+    const toggle = page.getByRole("button", { name: "Learn more" })
+    await expect(toggle).toHaveAttribute("aria-expanded", "false")
+    // The region exists (aria-controls target) but stays hidden
+    const region = page.getByTestId("plan-learn-more")
+    await expect(region).toBeHidden()
+    await expect(toggle).toHaveAttribute(
+      "aria-controls",
+      (await region.getAttribute("id")) ?? "",
+    )
+
+    await toggle.click()
+
+    await expect(toggle).toHaveAttribute("aria-expanded", "true")
+    await expect(region).toBeVisible()
+    await expect(region).toContainText("Grunderwerbsteuer")
+    // Learn more is reading only: the card keeps a single CTA
+    await expect(region.getByRole("link")).toHaveCount(0)
+  })
+
+  test("Learn more has no in-app CTAs on any step", async ({ page }) => {
+    await createPlan(page)
+    const items = page
+      .getByRole("navigation", { name: "Your plan" })
+      .getByTestId("plan-step-item")
+    const count = await items.count()
+
+    for (let i = 0; i < count; i++) {
+      await items.nth(i).click()
+      const card = page.getByTestId("plan-step-card")
+      await card.getByRole("button", { name: "Learn more" }).click()
+      const region = card.getByTestId("plan-learn-more")
+      await expect(region).toBeVisible()
+      await expect(region.getByRole("button")).toHaveCount(0)
+      // Only external reference links (e.g. step 3 search portals) are allowed
+      const hrefs = await region
+        .getByRole("link")
+        .evaluateAll((links) => links.map((l) => l.getAttribute("href") ?? ""))
+      for (const href of hrefs) {
+        expect(href, `step ${i + 1} link ${href}`).toMatch(/^https?:\/\//)
+      }
+    }
+  })
+
+  test("budget keeps the caret when typing mid-number", async ({ page }) => {
+    await openQuickStart(page)
+    const budget = page.locator("#quick-start-budget")
+    await budget.fill("350000")
+    await expect(budget).toHaveValue("350.000")
+
+    // Put the caret after "35" and type two digits
+    await budget.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 2))
+    await page.keyboard.type("12")
+
+    await expect(budget).toHaveValue("35.120.000")
+    // Caret sits right after the typed "12" (after "35.12")
+    expect(
+      await budget.evaluate((el: HTMLInputElement) => el.selectionStart),
+    ).toBe(5)
+  })
+
+  test("state and budget personalise the total-cost step", async ({ page }) => {
+    await openQuickStart(page)
+    await page.getByText("Buy to live in").click()
+
+    await page.locator("#quick-start-state").click()
+    await page.getByRole("option", { name: "Sachsen", exact: true }).click()
+    await page.locator("#quick-start-city").fill("Leipzig")
+    const budget = page.locator("#quick-start-budget")
+    await budget.fill("250000")
+    await expect(budget).toHaveValue("250.000")
+    await page.getByText("Cash", { exact: true }).click()
+
+    await page.getByRole("button", { name: "Create my plan" }).click()
+    await page.waitForURL(/\/journeys\/[0-9a-f-]{36}/)
+
+    await expect(page.getByText(/Leipzig, Sachsen/)).toBeVisible()
+    const card = page.getByTestId("plan-step-card")
+    await expect(card).toContainText(/About .+ on top of .*250.* in Sachsen/)
+    await expect(
+      card.getByRole("link", { name: "Calculate my total cost" }),
+    ).toHaveAttribute(
+      "href",
+      /purchasePrice=250000.*state=SN|state=SN.*purchasePrice=250000/,
+    )
+
+    // Cash buyers get the proof-of-funds step instead of financing
+    await card.getByRole("button", { name: "Next step" }).click()
+    await expect(
+      page
+        .getByTestId("plan-step-card")
+        .getByRole("heading", { name: "Get your funds ready" }),
+    ).toBeVisible()
+  })
+
+  test("step 3 CTA opens the journey's property evaluation", async ({
+    page,
+  }) => {
+    await createPlan(page)
+    const plan = page.getByRole("navigation", { name: "Your plan" })
+    await plan.getByTestId("plan-step-item").nth(2).click()
+
+    await expect(
+      page.getByTestId("plan-step-card").getByRole("link", {
+        name: /^Evaluate a flat/,
+      }),
+    ).toHaveAttribute("href", /\/journeys\/[0-9a-f-]{36}\/property-evaluation$/)
+  })
+
+  test("Next step moves focus to the new step's title", async ({ page }) => {
+    await createPlan(page)
+
+    await page
+      .getByTestId("plan-step-card")
+      .getByRole("button", { name: "Next step" })
+      .click()
+
+    const title = page
+      .getByTestId("plan-step-card")
+      .getByRole("heading", { level: 2 })
+    await expect(title).toHaveText("Get your financing ready")
+    await expect(title).toBeFocused()
+  })
+
+  test("purpose radios can be chosen with the keyboard", async ({ page }) => {
+    await openQuickStart(page)
+    const submit = page.getByRole("button", { name: "Create my plan" })
+    await expect(submit).toBeDisabled()
+    await expect(page.getByText("Choose live in or rent out")).toBeVisible()
+
+    const liveIn = page.getByRole("radio", { name: "Buy to live in" })
+    await liveIn.focus()
+    await page.keyboard.press("Space")
+    await expect(liveIn).toBeChecked()
+
+    await page.keyboard.press("ArrowRight")
+    await expect(
+      page.getByRole("radio", { name: "Buy to rent out" }),
+    ).toBeChecked()
+    await expect(submit).toBeEnabled()
+  })
+})
+
+test.describe("quick-plan buying journey on mobile", () => {
+  test.use({ viewport: { width: 393, height: 852 } })
+
+  test("the step card comes before the step list", async ({ page }) => {
+    await createPlan(page)
+
+    const card = page.getByTestId("plan-step-card")
+    const list = page.getByRole("navigation", { name: "Your plan" })
+    const cardBox = await card.boundingBox()
+    const listBox = await list.boundingBox()
+    expect(cardBox).not.toBeNull()
+    expect(listBox).not.toBeNull()
+    // Card starts on the first screen and sits above the list
+    expect(cardBox?.y ?? Infinity).toBeLessThan(852)
+    expect(cardBox?.y ?? Infinity).toBeLessThan(listBox?.y ?? 0)
+
+    // Picking a step from the list scrolls back to the card
+    await list.getByTestId("plan-step-item").nth(4).click()
+    const title = card.getByRole("heading", { level: 2 })
+    await expect(title).toBeFocused()
+    await expect(title).toBeInViewport()
+  })
+})

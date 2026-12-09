@@ -11,6 +11,8 @@ interface IProps {
   task: JourneyTask
   onToggle: (taskId: string, isCompleted: boolean) => void
   disabled?: boolean
+  /** Mark tasks that do not block the step as "Optional". */
+  showOptionalLabel?: boolean
   className?: string
 }
 
@@ -20,7 +22,13 @@ interface IProps {
 
 /** Default component. Task item with checkbox. */
 function TaskCheckbox(props: IProps) {
-  const { task, onToggle, disabled = false, className } = props
+  const {
+    task,
+    onToggle,
+    disabled = false,
+    showOptionalLabel = false,
+    className,
+  } = props
 
   const handleChange = (checked: boolean) => {
     onToggle(task.id, checked)
@@ -51,6 +59,11 @@ function TaskCheckbox(props: IProps) {
         )}
       >
         {task.title}
+        {showOptionalLabel && !task.is_required && (
+          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+            Optional
+          </span>
+        )}
         {task.description && (
           <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
             {task.description}

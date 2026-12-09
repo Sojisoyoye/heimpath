@@ -280,6 +280,10 @@ class JourneyTask(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     resource_url = Column(String(500), nullable=True)
     resource_type = Column(String(50), nullable=True)  # 'document', 'link', 'video'
 
+    # Stable identifier for tasks other features complete automatically
+    # (e.g. "run_evaluation" when an evaluation is saved for the step).
+    task_key = Column(String(50), nullable=True)
+
     # Task category — drives UI rendering in the frontend step card
     task_category = Column(
         _task_category_enum,

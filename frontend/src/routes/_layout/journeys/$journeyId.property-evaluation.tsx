@@ -24,6 +24,17 @@ export const Route = createFileRoute(
 })
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+/** Steps whose evaluation task is completed when an evaluation is saved (v1, v2, v3). */
+const EVALUATION_CONTENT_KEYS = new Set([
+  "property_evaluation",
+  "find_and_evaluate_property",
+  "find_and_evaluate",
+])
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
@@ -60,7 +71,7 @@ function PropertyEvaluationPage() {
   }
 
   const evaluationStep = journey?.steps.find(
-    (s) => s.content_key === "property_evaluation",
+    (s) => !!s.content_key && EVALUATION_CONTENT_KEYS.has(s.content_key),
   )
 
   return (

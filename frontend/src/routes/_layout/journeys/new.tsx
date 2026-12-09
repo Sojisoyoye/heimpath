@@ -1,10 +1,11 @@
 /**
  * New Journey Page
- * Multi-step wizard for creating a personalized property buying journey
+ * Quick start for a buying plan (rental wizard when that flag is on)
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
+import { FEATURES } from "@/common/constants/features"
 import { JourneyWizard } from "@/components/Journey"
 import { Button } from "@/components/ui/button"
 
@@ -34,14 +35,19 @@ function NewJourneyPage() {
           asChild
           className="absolute left-0 top-0"
         >
-          <Link to="/journeys">
+          <Link to="/journeys" aria-label="Back to my journeys">
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold">Start Your Property Journey</h1>
+        <h1 className="text-2xl font-bold">
+          {FEATURES.rentalJourney
+            ? "Start your journey"
+            : "Create your buying plan"}
+        </h1>
         <p className="text-muted-foreground">
-          Answer a few questions to get your personalised path from renter to
-          property owner
+          {FEATURES.rentalJourney
+            ? "Choose buying or renting. Your step-by-step plan appears next."
+            : "Answer up to 3 questions. Your step-by-step plan appears next."}
         </p>
       </div>
 

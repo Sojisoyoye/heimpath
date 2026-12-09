@@ -13,11 +13,10 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
-from app.models.journey import JourneyPhase
 from app.seed_glossary import TERMS, _slugify
 from app.seed_laws import LAWS
 from app.services.journey_service import (
-    BUYING_STEP_TEMPLATES_V2,
+    BUYING_STEP_TEMPLATES_V3,
     _matches_conditions,
 )
 
@@ -45,7 +44,10 @@ def _load_module(path: Path) -> ModuleType:
 
 
 def _journey_scenarios() -> list[tuple[str, set[str], int]]:
-    """Return (property_use, phases, step_count) for every questionnaire combo."""
+    """Return (property_use, phases, step_count) for every questionnaire combo.
+
+    New buying journeys use the v3 templates, so the marketed ranges describe v3.
+    """
     results = []
     for financing, use, residency in itertools.product(
         FINANCING_TYPES, PROPERTY_USES, RESIDENCY_OPTIONS
@@ -57,7 +59,7 @@ def _journey_scenarios() -> list[tuple[str, set[str], int]]:
         )
         steps = [
             t
-            for t in BUYING_STEP_TEMPLATES_V2
+            for t in BUYING_STEP_TEMPLATES_V3
             if _matches_conditions(t.conditions, answers)
         ]
         phases = {getattr(t.phase, "value", t.phase) for t in steps}
@@ -94,13 +96,15 @@ def test_journey_ranges_match_buying_templates() -> None:
     assert max(step_counts) == journey["maxSteps"]
 
 
-def test_journey_phase_keys_match_backend_enum_order() -> None:
+def test_journey_phase_keys_match_template_order() -> None:
     marketed = [p["key"] for p in _load_marketing()["journey"]["phases"]]
-    buying_phases = [
-        phase.value for phase in JourneyPhase if not phase.value.startswith("rental_")
-    ] + [JourneyPhase.RENTAL_SETUP.value]
+    template_phases = list(
+        dict.fromkeys(
+            getattr(t.phase, "value", t.phase) for t in BUYING_STEP_TEMPLATES_V3
+        )
+    )
 
-    assert marketed == buying_phases
+    assert marketed == template_phases
     assert len(marketed) == _load_marketing()["journey"]["maxPhases"]
 
 

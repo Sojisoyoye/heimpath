@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 // ---------------------------------------------------------------------------
-// TEST 1 — Journey phase tabs and step cards
+// TEST 1 — Journey phase tabs and step cards (or the v3 quick plan)
 // ---------------------------------------------------------------------------
 
 test.describe("TEST 1: journey phase tabs and step cards", () => {
@@ -35,6 +35,20 @@ test.describe("TEST 1: journey phase tabs and step cards", () => {
         test.skip()
         return
       }
+    }
+
+    // Quick-plan (v3) journeys have no phase tabs: one step list + one card
+    const planItems = page.getByTestId("plan-step-item")
+    const isQuickPlan = await planItems
+      .first()
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false)
+    if (isQuickPlan) {
+      await expect(planItems).toHaveCount(7)
+      await planItems.nth(1).click()
+      await expect(page.getByTestId("plan-step-card")).toBeVisible()
+      return
     }
 
     await page
