@@ -100,16 +100,20 @@ def ownership_card(comparison: OwnershipComparisonPublicResponse) -> OgCard:
         "private": "Private ownership comes out ahead at exit",
         "similar": "GmbH and private ownership end up about even",
     }
-    breakeven = (
-        f"Year {comparison.breakeven_year}"
-        if comparison.breakeven_year is not None
-        else "Not within the holding period"
+    figures: tuple[tuple[str, str], ...] = (
+        ("Advantage in total wealth", advantage_text),
     )
+    # The break-even year compares rental cash flow only, before exit tax;
+    # next to a private win it would read as a reason to pick the GmbH.
+    if comparison.recommended_structure == "gmbh":
+        breakeven = (
+            f"Year {comparison.breakeven_year}"
+            if comparison.breakeven_year is not None
+            else "Not within the holding period"
+        )
+        figures += (("GmbH cash flow breaks even (before exit tax)", breakeven),)
     return OgCard(
         kicker="GmbH vs. private ownership",
         headline=headlines[comparison.recommended_structure],
-        figures=(
-            ("Advantage in total wealth", advantage_text),
-            ("GmbH breaks even", breakeven),
-        ),
+        figures=figures,
     )

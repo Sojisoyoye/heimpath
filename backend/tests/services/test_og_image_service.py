@@ -133,8 +133,27 @@ class TestCardsLeaveOutTheName:
         assert "Hauptstr" not in repr(card)
         assert dict(card.figures) == {
             "Advantage in total wealth": "12.3 %",
-            "GmbH breaks even": "Year 7",
+            "GmbH cash flow breaks even (before exit tax)": "Year 7",
         }
+
+    @pytest.mark.parametrize("structure", ["private", "similar"])
+    def test_ownership_hides_break_even_unless_gmbh_is_ahead(
+        self, structure: str
+    ) -> None:
+        """A cash flow break-even year next to a private win would mislead."""
+        card = og_image_service.ownership_card(
+            OwnershipComparisonPublicResponse.model_validate(
+                {
+                    "name": "Portfolio",
+                    "recommended_structure": structure,
+                    "advantage_percent": 4.2,
+                    "breakeven_year": 7,
+                    "recommendation": "Private ownership is more tax-efficient.",
+                    "created_at": datetime(2026, 12, 1, tzinfo=timezone.utc),
+                }
+            )
+        )
+        assert dict(card.figures) == {"Advantage in total wealth": "4.2 %"}
 
 
 class TestRender:

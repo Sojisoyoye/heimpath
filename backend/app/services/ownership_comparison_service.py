@@ -183,20 +183,26 @@ def _calculate_gmbh_exit_tax(
 def _calculate_distribution_tax(
     proceeds_after_corporate_tax: float,
     original_investment: float,
+    retained_profits: float = 0.0,
 ) -> float:
-    """Tax on paying the GmbH's exit proceeds out to the shareholder.
+    """Tax on paying everything the GmbH holds at exit out to the shareholder.
 
+    At exit the GmbH pays out the sale proceeds after corporate tax plus the
+    rental profits it kept over the years (negative if it ran at a loss).
     The original investment comes back tax-free (steuerliches
     Einlagekonto); the rest is taxed at Abgeltungsteuer + Soli (26.375%).
 
     Args:
         proceeds_after_corporate_tax: Exit value minus corporate tax.
         original_investment: Capital originally put into the GmbH.
+        retained_profits: Cumulative rental profit after corporate tax.
 
     Returns:
         Distribution tax amount.
     """
-    distribution_gain = proceeds_after_corporate_tax - original_investment
+    distribution_gain = (
+        proceeds_after_corporate_tax + retained_profits - original_investment
+    )
     if distribution_gain <= 0:
         return 0.0
     return distribution_gain * DISTRIBUTION_TAX_RATE
@@ -314,8 +320,8 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
     private_net_exit = exit_value - private_cg_tax
     private_total_wealth = round(private_cumulative, 2) + private_net_exit
 
-    # GmbH exit — corporate-level tax on the gain, then distribute to the
-    # shareholder
+    # GmbH exit — corporate-level tax on the gain, then pay the proceeds and
+    # the rental profits the GmbH kept out to the shareholder
     gmbh_cg_tax = round(
         _calculate_gmbh_exit_tax(
             capital_gains,
@@ -327,7 +333,9 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
     )
     gmbh_distribution_tax = round(
         _calculate_distribution_tax(
-            exit_value - gmbh_cg_tax, inputs.total_property_value
+            exit_value - gmbh_cg_tax,
+            inputs.total_property_value,
+            retained_profits=round(gmbh_cumulative, 2),
         ),
         2,
     )

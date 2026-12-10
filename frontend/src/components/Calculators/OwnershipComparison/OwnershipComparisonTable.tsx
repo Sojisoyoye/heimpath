@@ -57,7 +57,7 @@ function gmbhExitNote(results: OwnershipComparisonResult): string {
     results.exitStructure === "share_deal"
       ? "Share deal via a holding GmbH: 5% of the gain is taxed (§8b KStG)."
       : `Asset deal: the GmbH pays 15.825% corporate tax on the gain, ${tradeTax}.`
-  return `${gainTax} Distribution tax is the 26.375% withholding tax on paying the proceeds above your investment out to you.`
+  return `${gainTax} Distribution tax is the 26.375% withholding tax on paying the sale proceeds and the rental profits the GmbH kept out to you, above your investment.`
 }
 
 /** A deduction as "−€1,234"; zero stays "€0". */

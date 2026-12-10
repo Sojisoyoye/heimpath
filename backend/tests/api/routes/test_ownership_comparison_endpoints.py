@@ -163,11 +163,17 @@ class TestCalculateEndpoint:
         assert r.status_code == 422
 
     def test_high_income_favors_gmbh(self, client: TestClient) -> None:
+        """High rent, top tax rate, holding structure: the GmbH comes out ahead.
+
+        Kept profits are taxed when paid out at exit, so with an asset deal
+        after 15 years (private sale tax-free) the two end up about even.
+        """
         r = client.post(
             f"{BASE}/calculate",
             json=_calculate_payload(
                 personal_marginal_tax_rate=45,
                 annual_rental_income=200_000,
+                exit_structure="share_deal",
             ),
         )
         data = r.json()

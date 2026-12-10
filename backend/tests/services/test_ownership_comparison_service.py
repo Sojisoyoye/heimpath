@@ -414,14 +414,36 @@ class TestExitBreakdown:
         result = calculate_comparison(audit_inputs)
         assert result["private"]["distribution_tax"] == 0.0
 
-    def test_gmbh_distribution_tax_on_gain_after_corporate_tax(
+    def test_gmbh_distribution_tax_covers_gain_and_retained_profits(
         self, audit_inputs: OwnershipComparisonRequest
     ) -> None:
-        """26.375% on what is paid out above the original investment."""
+        """26.375% on everything paid out above the original investment.
+
+        The rental profits the GmbH kept are paid out at exit too, so they
+        are taxed alongside the gain after corporate tax.
+        """
         gmbh = calculate_comparison(audit_inputs)["gmbh"]
         gain_after_corp = gmbh["capital_gains"] - gmbh["capital_gains_tax"]
+        retained = gmbh["total_net_rental_income"]
+        assert retained > 0
         assert gmbh["distribution_tax"] == pytest.approx(
-            gain_after_corp * DISTRIBUTION_TAX_RATE, abs=0.01
+            (gain_after_corp + retained) * DISTRIBUTION_TAX_RATE, abs=0.02
+        )
+
+    def test_gmbh_rental_losses_reduce_distribution_tax(
+        self, audit_inputs: OwnershipComparisonRequest
+    ) -> None:
+        """Cash the GmbH lost on rent is not paid out, so it is not taxed."""
+        inputs = audit_inputs.model_copy(update={"annual_accounting_cost": 200_000.0})
+        gmbh = calculate_comparison(inputs)["gmbh"]
+        assert gmbh["total_net_rental_income"] < 0
+        payout_gain = (
+            gmbh["capital_gains"]
+            - gmbh["capital_gains_tax"]
+            + gmbh["total_net_rental_income"]
+        )
+        assert gmbh["distribution_tax"] == pytest.approx(
+            max(0.0, payout_gain) * DISTRIBUTION_TAX_RATE, abs=0.02
         )
 
     def test_audit_scenario_asset_deal_figures(
@@ -434,7 +456,8 @@ class TestExitBreakdown:
             557_967.42 * 0.15825, abs=0.01
         )
         assert gmbh["distribution_tax"] == pytest.approx(
-            557_967.42 * (1 - 0.15825) * 0.26375, abs=0.01
+            (557_967.42 * (1 - 0.15825) + gmbh["total_net_rental_income"]) * 0.26375,
+            abs=0.02,
         )
 
     def test_response_echoes_exit_assumptions(
