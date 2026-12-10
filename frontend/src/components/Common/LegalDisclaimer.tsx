@@ -42,23 +42,29 @@ function LegalDisclaimer(props: Readonly<IProps>) {
       data-testid="legal-disclaimer"
       data-variant={variant}
       className={cn(
-        "flex gap-3 rounded-md border border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800/40 dark:bg-amber-950/20 dark:text-amber-200",
+        "flex gap-3 rounded-md border border-border bg-muted text-muted-foreground",
         isCompact ? "px-3 py-2 text-xs" : "px-4 py-3 text-sm",
         className,
       )}
     >
       <Info
         aria-hidden="true"
-        className={cn("mt-0.5 shrink-0", isCompact ? "h-3.5 w-3.5" : "h-4 w-4")}
+        className={cn(
+          "mt-0.5 shrink-0 text-muted-foreground",
+          isCompact ? "h-3.5 w-3.5" : "h-4 w-4",
+        )}
       />
       <div className="space-y-1">
         {isCompact ? (
           <p>
-            <strong className="font-semibold">{copy.title}.</strong> {copy.body}
+            <strong className="font-semibold text-foreground">
+              {copy.title}.
+            </strong>{" "}
+            {copy.body}
           </p>
         ) : (
           <>
-            <p className="font-semibold">{copy.title}</p>
+            <p className="font-semibold text-foreground">{copy.title}</p>
             <p>{copy.body}</p>
           </>
         )}
