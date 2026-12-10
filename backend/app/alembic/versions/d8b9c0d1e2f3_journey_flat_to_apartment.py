@@ -1,7 +1,7 @@
 """Say apartment instead of flat in saved buying plan steps
 
-Revision ID: c7a8b9c0d1e2
-Revises: b6f7a8b9c0d1
+Revision ID: d8b9c0d1e2f3
+Revises: c7a8b9c0d1e2
 Create Date: 2026-12-10
 
 Step and task titles are copied onto each plan when it is created, so plans
@@ -12,8 +12,8 @@ template strings, so user-edited text is left alone.
 import sqlalchemy as sa
 from alembic import op
 
-revision = "c7a8b9c0d1e2"
-down_revision = "b6f7a8b9c0d1"
+revision = "d8b9c0d1e2f3"
+down_revision = "c7a8b9c0d1e2"
 branch_labels = None
 depends_on = None
 
