@@ -52,7 +52,7 @@ function buildFaq(lifetime: boolean, offer: string) {
     },
     {
       q: "Do I need to be in Germany to use HeimPath?",
-      a: "No. Most users start researching from abroad. The free calculators need no account at all.",
+      a: "No. You can research and evaluate listings from abroad. The free calculators need no account at all.",
     },
   ]
 }

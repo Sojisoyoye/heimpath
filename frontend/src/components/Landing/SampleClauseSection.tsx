@@ -100,8 +100,8 @@ function SampleClauseSection() {
               See It in Action
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              A typical clause from a German purchase contract, translated and
-              explained the way HeimPath explains yours.
+              A typical clause from a German purchase contract, translated into
+              plain English.
             </p>
           </div>
         </AnimateIn>

@@ -2,7 +2,11 @@ import { Link } from "@tanstack/react-router"
 import { Check, Handshake, User, X } from "lucide-react"
 import { Fragment } from "react"
 import { FEATURES } from "@/common/constants/features"
-import { JOURNEY_SUMMARY, LAW_COUNT } from "@/common/constants/marketing"
+import {
+  JOURNEY_SUMMARY,
+  LAW_COUNT,
+  STATES_LABEL,
+} from "@/common/constants/marketing"
 import { Logo } from "@/components/Common/Logo"
 import { Button } from "@/components/ui/button"
 import { AnimateIn } from "./AnimateIn"
@@ -11,19 +15,9 @@ import { AnimateIn } from "./AnimateIn"
                               Constants
 ******************************************************************************/
 
+// Objective, like-for-like features only (UWG §6). Every number comes from
+// marketing.json, which names its source.
 const ROWS = [
-  {
-    feature: "Language",
-    diy: "German only",
-    broker: "German only",
-    heimpath: "English throughout",
-  },
-  {
-    feature: "True cost breakdown",
-    diy: false,
-    broker: "Partial",
-    heimpath: "All 14 cost types",
-  },
   {
     // Side-by-side comparison is an advanced calculator; the MVP Hidden
     // Costs calculator still covers every state's transfer tax rate.
@@ -32,7 +26,7 @@ const ROWS = [
       : "Transfer tax for every state",
     diy: false,
     broker: false,
-    heimpath: "All 16 German states",
+    heimpath: STATES_LABEL,
   },
   {
     feature: "Legal explanations",
@@ -53,7 +47,8 @@ const ROWS = [
     heimpath: JOURNEY_SUMMARY,
   },
   {
-    feature: "AfA depreciation calculator",
+    // AfA is part of every evaluation's multi-year model.
+    feature: "AfA depreciation in every evaluation",
     diy: false,
     broker: false,
     heimpath: true,
@@ -62,12 +57,6 @@ const ROWS = [
     feature: "Available 24/7",
     diy: true,
     broker: false,
-    heimpath: true,
-  },
-  {
-    feature: "Works for your interests",
-    diy: true,
-    broker: "Works for seller",
     heimpath: true,
   },
 ] as const
@@ -120,11 +109,11 @@ function ComparisonTable() {
         <AnimateIn>
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              Why Expats Choose HeimPath
+              How HeimPath Compares
             </h2>
             <p className="mt-4 text-muted-foreground">
-              A good broker is invaluable — but they work for the seller.
-              HeimPath works for you.
+              What you get when you check a German property yourself, with a
+              broker, or with HeimPath.
             </p>
           </div>
         </AnimateIn>

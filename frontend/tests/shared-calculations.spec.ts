@@ -156,7 +156,7 @@ test.describe("creating, opening and revoking a share link", () => {
         "tax",
       )
       await expect(
-        visitor.getByRole("link", { name: "Create a free account" }),
+        visitor.getByRole("link", { name: "Create an account" }),
       ).toBeVisible()
       await expect(
         visitor.getByRole("button", { name: "Save Calculation" }),

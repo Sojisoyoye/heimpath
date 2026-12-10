@@ -31,7 +31,7 @@ function CtaSection() {
             <p className="mt-4 max-w-md text-muted-foreground">
               {loggedIn
                 ? "Pick up where you left off and take the next step toward owning property in Germany."
-                : "Join thousands of international buyers who navigate German real estate with confidence using HeimPath."}
+                : "See the monthly cost, the cash you need and the red flags of a German flat before you make an offer."}
             </p>
             <div className="mt-8 flex flex-col items-start gap-4">
               {loggedIn ? (

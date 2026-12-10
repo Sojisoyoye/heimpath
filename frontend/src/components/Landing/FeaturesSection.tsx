@@ -30,7 +30,7 @@ const FEATURES = [
   {
     icon: Calculator,
     title: "Full Cost Calculators",
-    description: "Every hidden cost of buying property in Germany.",
+    description: "Transfer tax, notary, land registry and agent fees.",
     color:
       "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400",
   },

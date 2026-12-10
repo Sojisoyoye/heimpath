@@ -67,8 +67,8 @@ function HeroSection() {
         </h1>
 
         <p className="mt-8 max-w-xl animate-in fade-in slide-in-from-bottom-3 fill-mode-backwards text-lg text-white/80 delay-200 duration-500 motion-reduce:animate-none">
-          Plain-English guidance, calculators, and contract explanations for
-          foreigners buying property in Germany — start in 2 minutes.
+          Plain-English guidance and calculators for foreigners buying property
+          in Germany.
         </p>
 
         <div className="mt-10 flex animate-in fade-in slide-in-from-bottom-3 fill-mode-backwards flex-col items-center gap-4 delay-300 duration-500 motion-reduce:animate-none sm:flex-row sm:items-start">
