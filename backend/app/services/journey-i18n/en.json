@@ -1,0 +1,82 @@
+{
+  "steps": {
+    "total_cost": {
+      "title": "Know your total cost",
+      "description": "Taxes and fees add about 6–12% to the price, and banks usually expect you to pay them from your own savings.",
+      "tasks": {
+        "calculate_total_cost": "Calculate your total buying cost",
+        "set_aside_savings": "Set aside savings for the buying costs"
+      }
+    },
+    "financing_ready": {
+      "title": "Get your financing ready",
+      "description": "Agents and sellers often ask for a bank's written confirmation before they accept your offer.",
+      "tasks": {
+        "check_borrowing": "Check how much you can borrow",
+        "gather_documents": "Gather payslips, bank statements and your SCHUFA report",
+        "get_financing_confirmation": "Get a written financing confirmation (Finanzierungsbestätigung)"
+      }
+    },
+    "funds_ready": {
+      "title": "Get your funds ready",
+      "description": "Anti-money-laundering rules require the notary to check where your money comes from.",
+      "tasks": {
+        "get_proof_of_funds": "Get a proof-of-funds letter from your bank",
+        "plan_funds_transfer": "Plan the transfer to a German bank account"
+      }
+    },
+    "find_and_evaluate": {
+      "title": "Find and evaluate an apartment",
+      "description": "An evaluation shows the monthly cost, the cash you need and possible red flags before you pay for surveys or lawyers.",
+      "tasks": {
+        "shortlist_listings": "Shortlist apartments on ImmoScout24 or Immowelt",
+        "run_evaluation": "Evaluate your favourite apartment",
+        "check_mietspiegel": "Check the rent you can charge (Mietspiegel)"
+      }
+    },
+    "paperwork_and_offer": {
+      "title": "Check the paperwork and make an offer",
+      "description": "These documents show debts, rights of way and upcoming building costs that the listing may leave out.",
+      "tasks": {
+        "read_grundbuch_energieausweis": "Read the Grundbuchauszug and the Energieausweis",
+        "read_teilungserklaerung": "Read the Teilungserklärung and the last owners' meeting minutes",
+        "send_offer": "Send a written offer (Kaufangebot)"
+      }
+    },
+    "notary_contract": {
+      "title": "Review the contract and sign at the notary",
+      "description": "The notary often sends the draft about two weeks ahead; ask for enough time to review it.",
+      "tasks": {
+        "read_draft_contract": "Read the draft Kaufvertrag and send your questions to the notary",
+        "get_binding_loan_offer": "Get the binding loan offer before you sign",
+        "sign_contract": "Sign the Kaufvertrag at the notary"
+      }
+    },
+    "payment_transfer": {
+      "title": "Pay the tax and the purchase price",
+      "description": "Pay the purchase price only after the notary's payment request (Fälligkeitsmitteilung); paying earlier puts your money at risk.",
+      "tasks": {
+        "pay_transfer_tax": "Pay the Grunderwerbsteuer when the tax office's bill arrives",
+        "pay_purchase_price": "Pay the purchase price after the notary's payment request"
+      }
+    },
+    "keys_registration": {
+      "title": "Get the keys and register",
+      "description": "You own the apartment once the Grundbuch shows your name; from the handover, insurance and running costs are yours.",
+      "tasks": {
+        "collect_keys": "Collect the keys and sign the handover protocol (Übergabeprotokoll)",
+        "check_grundbuch_entry": "Check that the Grundbuch shows you as the owner",
+        "arrange_insurance_grundsteuer": "Arrange insurance and set up Grundsteuer payments"
+      }
+    }
+  },
+  "notes": {
+    "total_cost_with_budget": "About {total} on top of {budget} in {state}, incl. agent commission if any.",
+    "transfer_tax_rate": "Grunderwerbsteuer in {state} is {rate}%."
+  },
+  "property_wording": [
+    ["an apartment", "a property"],
+    ["apartments", "properties"],
+    ["apartment", "property"]
+  ]
+}

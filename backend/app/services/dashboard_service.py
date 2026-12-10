@@ -28,29 +28,31 @@ from app.schemas.dashboard import (
 )
 from app.services import journey_service
 
-# (user_id_str, limit) -> (monotonic_timestamp, cached_items)
-_timeline_cache: dict[tuple[str, int], tuple[float, list]] = {}
+# (user_id_str, limit, language) -> (monotonic_timestamp, cached_items)
+_timeline_cache: dict[tuple[str, int, str], tuple[float, list]] = {}
 _TIMELINE_CACHE_TTL = 30  # seconds
 
 
 def get_dashboard_overview(
     session: Session,
     user_id: uuid.UUID,
+    language: str = "en",
 ) -> DashboardOverviewResponse:
     """Build the full dashboard overview for a user.
 
     Args:
         session: Database session.
         user_id: Authenticated user's UUID.
+        language: Language for buying-plan step titles.
 
     Returns:
         DashboardOverviewResponse with aggregated data.
     """
-    journey_overview = get_journey_overview(session, user_id)
+    journey_overview = get_journey_overview(session, user_id, language)
     recent_docs = _get_recent_documents(session, user_id, limit=3)
     recent_calcs = _get_recent_calculations(session, user_id, limit=2)
     bookmarks = _get_recent_bookmarks(session, user_id, limit=3)
-    activity = build_activity_timeline(session, user_id, limit=10)
+    activity = build_activity_timeline(session, user_id, limit=10, language=language)
     docs_this_month = _count_documents_this_month(session, user_id)
     total_calcs = _count_total_calculations(session, user_id)
     total_bookmarks = _count_total_bookmarks(session, user_id)
@@ -73,6 +75,7 @@ def get_dashboard_overview(
 def get_journey_overview(
     session: Session,
     user_id: uuid.UUID,
+    language: str = "en",
 ) -> JourneyOverview | None:
     """Get the most recent active journey with progress info."""
     journeys = journey_service.get_user_journeys(session, user_id, active_only=True)
@@ -98,7 +101,9 @@ def get_journey_overview(
         estimated_days_remaining=progress["estimated_days_remaining"],
         total_estimated_days=progress["total_estimated_days"],
         started_at=journey.started_at,
-        next_step_title=next_step.title if next_step else None,
+        next_step_title=journey_service.localize_step(next_step, journey, language)[0]
+        if next_step
+        else None,
         next_step_id=next_step.id if next_step else None,
         # Only phases this journey actually has (rental vs buying)
         phases={k: v for k, v in progress["phases"].items() if v["total"] > 0},
@@ -271,11 +276,12 @@ def build_activity_timeline(
     session: Session,
     user_id: uuid.UUID,
     limit: int = 10,
+    language: str = "en",
 ) -> list[ActivityItem]:
     """Merge recent activity from all tables into a unified timeline."""
     from app.models.journey import Journey, JourneyStep, StepStatus
 
-    cache_key = (str(user_id), limit)
+    cache_key = (str(user_id), limit, language)
     now_mono = time.monotonic()
     cached = _timeline_cache.get(cache_key)
     if cached is not None and now_mono - cached[0] < _TIMELINE_CACHE_TTL:
@@ -313,12 +319,12 @@ def build_activity_timeline(
         .order_by(JourneyStep.completed_at.desc())
         .limit(limit)
     )
-    for step, _journey in session.exec(cs_stmt).all():
+    for step, journey in session.exec(cs_stmt).all():
         items.append(
             ActivityItem(
                 activity_type=ActivityType.STEP_COMPLETED,
                 title="Completed step",
-                description=step.title,
+                description=journey_service.localize_step(step, journey, language)[0],
                 entity_id=step.id,
                 timestamp=step.completed_at,
             )

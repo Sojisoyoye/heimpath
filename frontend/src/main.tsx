@@ -61,10 +61,12 @@ const router = createRouter({
   scrollRestoration: true,
 })
 
-// Switching language moves pages with a German version to their /de URL.
+// Switching language moves pages with a German version to their /de URL, and
+// refetches data the API answers in the request language (plan steps).
 i18next.on("languageChanged", () => {
   const href = localizedHref()
   if (href) router.history.replace(href)
+  void queryClient.invalidateQueries()
 })
 
 // Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set.

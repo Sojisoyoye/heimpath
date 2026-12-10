@@ -2657,8 +2657,21 @@ class TestV3Copy:
     def test_evaluation_task_has_stable_key(self) -> None:
         _, tasks, _ = _generate_v3(QuestionnaireAnswers())
 
-        keyed = [t for t in tasks["find_and_evaluate"] if t.task_key]
-        assert [t.task_key for t in keyed] == ["run_evaluation"]
+        evaluate = next(
+            t
+            for t in tasks["find_and_evaluate"]
+            if t.title == "Evaluate your favourite apartment"
+        )
+        assert evaluate.task_key == "run_evaluation"
+
+    def test_every_v3_task_has_a_unique_key(self) -> None:
+        _, tasks, _ = _generate_v3(
+            QuestionnaireAnswers(property_use="rent_out", budget_euros=300_000)
+        )
+
+        keys = [t.task_key for step_tasks in tasks.values() for t in step_tasks]
+        assert all(keys)
+        assert len(keys) == len(set(keys))
 
     def test_payment_step_names_the_payment_request(self) -> None:
         template = next(

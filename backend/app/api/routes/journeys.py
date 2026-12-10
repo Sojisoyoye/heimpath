@@ -8,7 +8,12 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
-from app.api.deps import CurrentUser, get_db, require_pass_for_changes
+from app.api.deps import (
+    CurrentUser,
+    RequestLanguage,
+    get_db,
+    require_pass_for_changes,
+)
 from app.api.feature_flags import is_feature_enabled
 from app.models.journey import (
     Journey,
@@ -53,23 +58,29 @@ router = APIRouter(
 )
 
 
-def _build_step_summary(step: JourneyStep) -> JourneyStepSummary:
+def _build_step_summary(
+    step: JourneyStep, journey: Journey, language: str
+) -> JourneyStepSummary:
+    title, _ = svc.localize_step(step, journey, language)
     return JourneyStepSummary(
         id=step.id,
         step_number=step.step_number,
         phase=step.phase,
-        title=step.title,
+        title=title,
         status=step.status,
         estimated_duration_days=step.estimated_duration_days,
     )
 
 
-def _build_task_response(task: JourneyTask) -> JourneyTaskResponse:
+def _build_task_response(
+    task: JourneyTask, step: JourneyStep, journey: Journey, language: str
+) -> JourneyTaskResponse:
+    title, description = svc.localize_task(task, step, journey, language)
     return JourneyTaskResponse(
         id=task.id,
         order=task.order,
-        title=task.title,
-        description=task.description,
+        title=title,
+        description=description,
         is_required=task.is_required,
         is_completed=task.is_completed,
         completed_at=task.completed_at,
@@ -78,14 +89,18 @@ def _build_task_response(task: JourneyTask) -> JourneyTaskResponse:
     )
 
 
-def _build_step_response(step: JourneyStep) -> JourneyStepResponse:
-    tasks = [_build_task_response(t) for t in step.tasks]
+def _build_step_response(
+    step: JourneyStep, journey: Journey, language: str
+) -> JourneyStepResponse:
+    """A step with its tasks, in ``language`` where the plan template allows."""
+    tasks = [_build_task_response(t, step, journey, language) for t in step.tasks]
+    title, description = svc.localize_step(step, journey, language)
     return JourneyStepResponse(
         id=step.id,
         step_number=step.step_number,
         phase=step.phase,
-        title=step.title,
-        description=step.description,
+        title=title,
+        description=description,
         estimated_duration_days=step.estimated_duration_days,
         status=step.status,
         started_at=step.started_at,
@@ -97,8 +112,8 @@ def _build_step_response(step: JourneyStep) -> JourneyStepResponse:
     )
 
 
-def _build_journey_response(journey: Journey) -> JourneyResponse:
-    steps = [_build_step_summary(s) for s in journey.steps]
+def _build_journey_response(journey: Journey, language: str) -> JourneyResponse:
+    steps = [_build_step_summary(s, journey, language) for s in journey.steps]
     total = len(journey.steps)
     completed = sum(1 for s in journey.steps if s.status == StepStatus.COMPLETED)
     pct = round((completed / total) * 100, 1) if total > 0 else 0
@@ -142,6 +157,7 @@ def _build_journey_response(journey: Journey) -> JourneyResponse:
 async def create_journey(
     request: JourneyCreate,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> JourneyResponse:
     """
@@ -168,12 +184,13 @@ async def create_journey(
         title=request.title,
         answers=request.questionnaire,
     )
-    return _build_journey_response(journey)
+    return _build_journey_response(journey, language)
 
 
 @router.get("/", response_model=JourneysListResponse)
 async def list_journeys(
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
     active_only: bool = True,
 ) -> JourneysListResponse:
@@ -185,7 +202,7 @@ async def list_journeys(
         user_id=current_user.id,
         active_only=active_only,
     )
-    journey_responses = [_build_journey_response(j) for j in journeys]
+    journey_responses = [_build_journey_response(j, language) for j in journeys]
     return JourneysListResponse(data=journey_responses, count=len(journey_responses))
 
 
@@ -193,6 +210,7 @@ async def list_journeys(
 async def get_journey(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> JourneyDetailResponse:
     """
@@ -210,7 +228,7 @@ async def get_journey(
             detail="Journey not found",
         )
 
-    steps = [_build_step_response(s) for s in journey.steps]
+    steps = [_build_step_response(s, journey, language) for s in journey.steps]
 
     return JourneyDetailResponse(
         id=journey.id,
@@ -246,6 +264,7 @@ async def update_journey(
     journey_id: uuid.UUID,
     request: JourneyUpdate,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> JourneyResponse:
     """
@@ -271,7 +290,7 @@ async def update_journey(
     session.commit()
     session.refresh(journey)
 
-    return _build_journey_response(journey)
+    return _build_journey_response(journey, language)
 
 
 @router.get("/{journey_id}/progress", response_model=JourneyProgressResponse)
@@ -303,6 +322,7 @@ async def get_journey_progress(
 async def get_next_step(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> NextStepResponse:
     """
@@ -329,7 +349,9 @@ async def get_next_step(
             message="Congratulations! You have completed your property journey.",
         )
 
-    return NextStepResponse(has_next=True, step=_build_step_response(next_step))
+    return NextStepResponse(
+        has_next=True, step=_build_step_response(next_step, journey, language)
+    )
 
 
 @router.patch(
@@ -341,6 +363,7 @@ async def update_step_status(
     step_id: uuid.UUID,
     request: JourneyStepUpdate,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> JourneyStepResponse:
     """
@@ -390,7 +413,7 @@ async def update_step_status(
             action_url=f"/journeys/{journey_id}",
         )
 
-    return _build_step_response(step)
+    return _build_step_response(step, journey, language)
 
 
 @router.patch(
@@ -403,6 +426,7 @@ async def update_task_status(
     task_id: uuid.UUID,
     request: JourneyTaskUpdate,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> JourneyTaskResponse:
     """
@@ -438,7 +462,7 @@ async def update_task_status(
             detail="Task not found",
         )
 
-    return _build_task_response(task)
+    return _build_task_response(task, step, journey, language)
 
 
 @router.delete("/{journey_id}", status_code=status.HTTP_204_NO_CONTENT)
