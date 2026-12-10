@@ -72,4 +72,26 @@ test.describe("language switcher", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
     await expect.poll(() => savedLanguage(page)).toBe("en")
   })
+
+  test("the app shell is in German after switching", async ({ page }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    await createUser({ email, password })
+    await logInUser(page, email, password)
+
+    await openUserMenu(page)
+    await page.getByTestId("language-button").click()
+    await page.getByTestId("language-de").click()
+    await expect(page.locator("html")).toHaveAttribute("lang", "de")
+
+    const topBar = page.getByTestId("app-top-bar")
+    await expect(
+      topBar.getByRole("link", { name: "Immobilien", exact: true }),
+    ).toBeVisible()
+    await expect(
+      topBar.getByRole("link", { name: "Kaufplan", exact: true }),
+    ).toBeVisible()
+    await openUserMenu(page)
+    await expect(page.getByRole("menuitem", { name: "Abmelden" })).toBeVisible()
+  })
 })

@@ -6,6 +6,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
 import { visibleMoreLinks } from "@/components/AppShell/navigation"
 import { LanguageSubmenu } from "@/components/Common/LanguageSubmenu"
@@ -34,12 +35,15 @@ import { getInitials } from "@/utils"
                               Constants
 ******************************************************************************/
 
-const THEMES: ReadonlyArray<{ value: Theme; label: string; testId?: string }> =
-  [
-    { value: "light", label: "Light", testId: "light-mode" },
-    { value: "dark", label: "Dark", testId: "dark-mode" },
-    { value: "system", label: "System" },
-  ]
+const THEMES: ReadonlyArray<{
+  value: Theme
+  label: "light" | "dark" | "system"
+  testId?: string
+}> = [
+  { value: "light", label: "light", testId: "light-mode" },
+  { value: "dark", label: "dark", testId: "dark-mode" },
+  { value: "system", label: "system" },
+]
 
 /******************************************************************************
                               Components
@@ -47,12 +51,13 @@ const THEMES: ReadonlyArray<{ value: Theme; label: string; testId?: string }> =
 
 /** Appearance submenu: light, dark or system. */
 function AppearanceSubmenu() {
+  const { t } = useTranslation("shell")
   const { theme, setTheme } = useTheme()
 
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger data-testid="theme-button">
-        Appearance
+        {t("menu.appearance")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuRadioGroup
@@ -65,7 +70,7 @@ function AppearanceSubmenu() {
               value={option.value}
               data-testid={option.testId}
             >
-              {option.label}
+              {t(`menu.${option.label}`)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
@@ -77,6 +82,7 @@ function AppearanceSubmenu() {
 /** Default component. Avatar button with the account menu. Callers render it
  * only for authenticated users. */
 function NavUserMenu() {
+  const { t } = useTranslation("shell")
   const { user, logout } = useAuth()
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
   // The feedback item unmounts with the menu: return focus to the avatar.
@@ -90,7 +96,7 @@ function NavUserMenu() {
         <DropdownMenuTrigger
           ref={triggerRef}
           className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          aria-label="Account menu"
+          aria-label={t("menu.label")}
           data-testid="user-menu"
         >
           <Avatar className="size-7 border border-border">
@@ -121,15 +127,15 @@ function NavUserMenu() {
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem asChild>
-              <Link to="/settings">Settings</Link>
+              <Link to="/settings">{t("menu.settings")}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to="/settings" search={{ tab: "plan" }}>
-                Pass &amp; billing
+                {t("menu.billing")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/notifications">Notifications</Link>
+              <Link to="/notifications">{t("menu.notifications")}</Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           {moreLinks.length > 0 && (
@@ -138,7 +144,7 @@ function NavUserMenu() {
               <DropdownMenuGroup>
                 {moreLinks.map((link) => (
                   <DropdownMenuItem key={link.path} asChild>
-                    <Link to={link.path}>{link.title}</Link>
+                    <Link to={link.path}>{t(`more.${link.key}`)}</Link>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
@@ -151,15 +157,17 @@ function NavUserMenu() {
             data-testid="send-feedback"
             onSelect={() => setIsFeedbackOpen(true)}
           >
-            Send feedback
+            {t("menu.feedback")}
           </DropdownMenuItem>
           {user?.is_superuser && (
             <DropdownMenuItem asChild>
-              <Link to="/admin">Admin</Link>
+              <Link to="/admin">{t("menu.admin")}</Link>
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => logout()}>Log out</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => logout()}>
+            {t("menu.logout")}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <FeedbackDialog

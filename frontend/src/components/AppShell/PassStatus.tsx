@@ -4,6 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import type { UserPublic } from "@/client"
 import { hasPaidAccess } from "@/common/constants/passes"
@@ -21,6 +22,7 @@ interface IProps {
 /** Default component. A quiet link to get the pass, or nothing. */
 function PassStatus(props: Readonly<IProps>) {
   const { user, className } = props
+  const { t } = useTranslation("shell")
   if (!user || user.pass_code || hasPaidAccess(user)) return null
 
   return (
@@ -33,7 +35,7 @@ function PassStatus(props: Readonly<IProps>) {
       )}
       data-testid="get-pass-link"
     >
-      Get the pass
+      {t("getPass")}
     </Link>
   )
 }

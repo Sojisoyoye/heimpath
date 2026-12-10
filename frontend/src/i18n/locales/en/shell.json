@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "properties": {
+      "title": "Properties",
+      "short": "Properties"
+    },
+    "plan": {
+      "title": "Buying plan",
+      "short": "Plan"
+    },
+    "calculators": {
+      "title": "Calculators",
+      "short": "Calculators"
+    },
+    "learn": {
+      "title": "Learn",
+      "short": "Learn"
+    }
+  },
+  "more": {
+    "viewingChecklist": "Viewing checklist",
+    "portfolio": "Portfolio",
+    "documents": "Documents",
+    "contractExplainer": "Contract explainer",
+    "professionals": "Professionals"
+  },
+  "homeLink": "HeimPath, your properties",
+  "mainNav": "Main",
+  "getPass": "Get the pass",
+  "menu": {
+    "label": "Account menu",
+    "settings": "Settings",
+    "billing": "Pass & billing",
+    "notifications": "Notifications",
+    "appearance": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "feedback": "Send feedback",
+    "admin": "Admin",
+    "logout": "Log out"
+  },
+  "footer": {
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "feedback": "Feedback"
+  },
+  "verifyBanner": {
+    "text": "Your email address is not verified. Check your inbox or <resend>resend the verification email</resend>.",
+    "sending": "Sending…",
+    "sent": "Verification email sent. Check your inbox.",
+    "dismiss": "Dismiss"
+  }
+}

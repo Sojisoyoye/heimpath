@@ -4,6 +4,7 @@
  */
 
 import { Link, useRouterState } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { activeDestination, ariaCurrentFor, DESTINATIONS } from "./navigation"
@@ -16,12 +17,13 @@ import { activeDestination, ariaCurrentFor, DESTINATIONS } from "./navigation"
  * the safe-area inset (1 border + 6 + 4 + 22 icon + 3 + 16 label + 4 + 6);
  * keep --app-tab-bar-height in AppShell/index.tsx in step when it changes. */
 function BottomTabBar() {
+  const { t } = useTranslation("shell")
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const active = activeDestination(pathname)
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("mainNav")}
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
       data-testid="bottom-tab-bar"
     >
@@ -40,7 +42,7 @@ function BottomTabBar() {
                 )}
               >
                 <Icon className="size-[22px]" strokeWidth={1.6} aria-hidden />
-                {dest.shortTitle}
+                {t(`nav.${dest.key}.short`)}
               </Link>
             </li>
           )
