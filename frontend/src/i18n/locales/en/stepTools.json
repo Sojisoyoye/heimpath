@@ -1,0 +1,225 @@
+{
+  "body": {
+    "tasks": "Tasks",
+    "tasksCount": "{{completed}} of {{total}}",
+    "resources": "Resources",
+    "estimatedDuration_one": "Estimated duration: {{count}} day",
+    "estimatedDuration_other": "Estimated duration: {{count}} days"
+  },
+  "documents": {
+    "status": {
+      "uploaded": "uploaded",
+      "processing": "processing",
+      "completed": "completed",
+      "failed": "failed"
+    },
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "viewTranslation": "View Translation",
+    "uploading": "Uploading...",
+    "uploadTitle": "Upload a German PDF for translation",
+    "uploadHint": "PDF up to {{size}} MB",
+    "onlyPdf": "Only PDF files are accepted",
+    "tooLarge": "File exceeds maximum size of {{size}} MB",
+    "uploadFailed": "Upload failed. Please try again.",
+    "comingSoonTitle": "Get the contract reviewed",
+    "comingSoonBody": "Until then, ask the Notar for the draft contract at least 14 days before signing and have it reviewed by a lawyer or a sworn translator."
+  },
+  "goals": {
+    "title": "Define Your Property Goals",
+    "useQuestion": "What do you plan to do with this property?",
+    "use": {
+      "live_in": "Live in (Selbstnutzer)",
+      "rent_out": "Rent out (Kapitalanlage)"
+    },
+    "preferredArea": "Preferred Area",
+    "optional": "(optional)",
+    "areaPlaceholder": "e.g. Munich, Kreuzberg...",
+    "suggestions": "Suggestions:",
+    "propertyType": "Property Type",
+    "selectType": "Select type",
+    "minRooms": "Min. Rooms",
+    "minBathrooms": "Min. Bathrooms",
+    "any": "Any",
+    "floor": "Floor",
+    "anyFloor": "Any floor",
+    "elevator": "Elevator",
+    "rooms": {
+      "1": "1 Room",
+      "2": "2 Rooms",
+      "3": "3 Rooms",
+      "4": "4 Rooms",
+      "5": "5+ Rooms"
+    },
+    "bathrooms": {
+      "1": "1 Bathroom",
+      "2": "2 Bathrooms",
+      "3": "3+ Bathrooms"
+    },
+    "floors": {
+      "ground": "Ground Floor (Erdgeschoss)",
+      "middle": "Middle Floors (1-3)",
+      "top": "Top Floor (Dachgeschoss)",
+      "any": "Any Floor"
+    },
+    "featuresTitle": "Must-Have Features",
+    "features": {
+      "balcony": "Balcony / Terrace",
+      "garden": "Garden",
+      "parking": "Parking / Garage",
+      "storage": "Storage Room (Keller)",
+      "modern_kitchen": "Modern Kitchen",
+      "energy_efficient": "Energy Efficient",
+      "new_building": "New Building (Neubau)",
+      "renovated": "Recently Renovated",
+      "quiet_location": "Quiet Location",
+      "good_transport": "Good Public Transport",
+      "wheelchair_accessible": "Wheelchair Accessible",
+      "pets_allowed": "Pets Allowed"
+    },
+    "notes": "Additional Notes",
+    "notesPlaceholder": "Any specific requirements or preferences...",
+    "saving": "Saving...",
+    "update": "Update Goals",
+    "saveContinue": "Save & Continue",
+    "saved": "Your property goals have been saved. You can update them anytime."
+  },
+  "market": {
+    "title": "Market Insights",
+    "titleWithState": "Market Insights: {{state}}",
+    "generating": "Generating personalised insights…",
+    "noGoalsTitle": "Complete Step 1 first",
+    "noGoalsBody": "Define your property goals to get personalized market insights.",
+    "selectLocation": "Select a property location to see market insights.",
+    "basedOnGoals": "Based on your property goals",
+    "basedOnGoalsIncomplete": "Based on your property goals (complete Step 1 for personalized data)",
+    "trend": {
+      "rising": "Prices Rising",
+      "stable": "Prices Stable",
+      "falling": "Prices Falling"
+    },
+    "trendBadge": {
+      "rising": "Rising",
+      "stable": "Stable",
+      "falling": "Falling"
+    },
+    "trendIn": "Current market trend in {{state}}",
+    "avgPrice": "Average Price per m²",
+    "forType": {
+      "apartment": "For apartments",
+      "house": "For houses",
+      "multi_family": "For multi-family houses",
+      "commercial": "For commercial properties",
+      "land": "For land",
+      "other": "For properties"
+    },
+    "priceRange": "Price Range",
+    "range": "{{min}} - {{max}}",
+    "perSqm": "Per m²",
+    "agentFee": "Agent Fee (Makler)",
+    "agentFeeSub": "Buyer's share after Bestellerprinzip",
+    "transferTax": "Transfer Tax",
+    "transferTaxSub": "Grunderwerbsteuer",
+    "budgetTitle": "Based on Your Budget",
+    "yourBudget": "Your Budget",
+    "estimatedSize": "Estimated Property Size",
+    "sizeValue": "{{size}} m²",
+    "additionalCosts": "Total Additional Costs (~{{percent}})",
+    "requirements": "Your Property Requirements",
+    "roomsBadge": "{{count}}+ Rooms",
+    "bathroomsBadge": "{{count}}+ Bathrooms",
+    "floorBadge": {
+      "ground": "Ground Floor",
+      "middle": "Middle Floor",
+      "top": "Top Floor",
+      "any": "Any Floor"
+    },
+    "elevatorRequired": "Elevator Required",
+    "featureBadge": {
+      "balcony": "Balcony",
+      "garden": "Garden",
+      "parking": "Parking",
+      "storage": "Storage",
+      "modern_kitchen": "Modern Kitchen",
+      "energy_efficient": "Energy Efficient",
+      "new_building": "New Building",
+      "renovated": "Renovated",
+      "quiet_location": "Quiet Location",
+      "good_transport": "Good Transport",
+      "wheelchair_accessible": "Wheelchair Accessible",
+      "pets_allowed": "Pets Allowed"
+    },
+    "popularAreas": "Popular Areas in {{state}}",
+    "tipsTitle": "Tips for {{state}}",
+    "tips": {
+      "agentSplit": "Agent fees are typically split 50/50 between buyer and seller",
+      "budgetExtra": "Budget an additional 10-15% for transaction costs (notary, taxes, etc.)",
+      "rising": "Market is competitive - be prepared to move quickly",
+      "stable": "Take your time to find the right property"
+    }
+  },
+  "evaluations": {
+    "fallbackName": "Property Evaluation",
+    "perMonth": "{{amount}}/mo",
+    "yield": "{{rate}} yield",
+    "openCalculator": "Open Evaluation Calculator",
+    "calculator": "Property Evaluation Calculator"
+  },
+  "coverLetter": {
+    "title": "Cover Letter Generator (Anschreiben)",
+    "description": "Fill in your details and generate a personalised cover letter to impress landlords.",
+    "profession": "Profession",
+    "professionPlaceholder": "e.g. Software Engineer",
+    "income": "Net Monthly Income (EUR)",
+    "incomePlaceholder": "e.g. 3500",
+    "moveIn": "Requested Move-in Date",
+    "moveInPlaceholder": "e.g. 01.09.2025",
+    "household": "Household Size",
+    "householdPlaceholder": "e.g. 2",
+    "generate": "Generate Letter",
+    "placeholder": "Click Generate to create your personalised Anschreiben",
+    "copied": "Copied!",
+    "copy": "Copy to Clipboard"
+  },
+  "rentalContract": {
+    "uploadTitle": "Upload your Mietvertrag (Rental Contract)",
+    "uploadDescription": "Upload your German rental contract to translate it and detect potentially unfavourable clauses.",
+    "translate": "Translate Contract",
+    "processing": "Processing…",
+    "openExplainer": "Open Explainer",
+    "redFlagsTitle": "Common Red Flags to Watch For",
+    "redFlagsDescription": "German rental contracts often contain clauses that tenants should scrutinise carefully before signing.",
+    "labels": {
+      "cosmetic": "Schönheitsreparaturen (Cosmetic Repairs)",
+      "stepped": "Staffelmiete (Stepped Rent Increases)",
+      "unusualNotice": "Unusual Kündigungsfrist (Notice Periods)",
+      "utility": "Nebenkostenabrechnung (Utility Billing)",
+      "rent": "Rent & Payment Terms",
+      "escalation": "Rent Escalation Clauses",
+      "notice": "Notice Period (Kündigungsfrist)"
+    },
+    "redFlags": {
+      "cosmetic": "Rigid renovation schedules requiring repainting every 3-5 years are frequently invalid under German law (BGH rulings). Any clause with fixed intervals should be flagged.",
+      "stepped": "Pre-agreed rent increases at fixed dates. Ensure the steps are clearly specified and that increases do not exceed what is permitted under Mietpreisbremse regulations in your city.",
+      "notice": "Standard tenant notice is 3 months. Any clause extending this to 6+ months, or imposing a minimum tenancy (Mindestmietdauer) without clear justification, is worth questioning.",
+      "utility": "Operating costs must be individually itemised. Flat-rate Nebenkosten without annual reconciliation or clauses excluding refunds of overpaid advance payments are red flags."
+    },
+    "clausesTitle": "Key Mietvertrag Clauses",
+    "clausesDescription": "German lease agreements contain important clauses that affect your rights and obligations. Review each section carefully before signing.",
+    "clauses": {
+      "rent": "Verify the Kaltmiete (base rent), Nebenkosten (utilities advance), total Warmmiete, payment due date, and landlord's bank details. Rent is typically due on the 3rd business day of each month.",
+      "cosmetic": "Clauses requiring you to repaint or repair at set intervals are often invalid under German law (BGH rulings). Rigid renovation schedules are unenforceable — negotiate removal if present.",
+      "escalation": "Staffelmiete (step rent) has pre-agreed increases. Indexmiete ties rent to inflation. Standard leases allow increases only up to the Mietspiegel. Know which type your lease uses.",
+      "notice": "Standard tenant notice period is 3 months. Landlord notice periods increase with tenancy length (3-9 months). Minimum lease terms (Mindestmietdauer) should be checked carefully."
+    },
+    "tip": "If anything is unclear, consider consulting a Mieterverein (tenant association) before signing. Membership costs €50–100/year and includes legal advice on lease matters.",
+    "findLawyer": "Find a Lawyer"
+  },
+  "guidance": {
+    "tip": "Tip: "
+  },
+  "partner": {
+    "tip": "Partner tip:",
+    "visit": "Visit {{name}} (opens in new tab)"
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "body": {
+    "tasks": "Aufgaben",
+    "tasksCount": "{{completed}} von {{total}}",
+    "resources": "Hilfreiche Links",
+    "estimatedDuration_one": "Geschätzte Dauer: {{count}} Tag",
+    "estimatedDuration_other": "Geschätzte Dauer: {{count}} Tage"
+  },
+  "documents": {
+    "status": {
+      "uploaded": "hochgeladen",
+      "processing": "wird verarbeitet",
+      "completed": "fertig",
+      "failed": "fehlgeschlagen"
+    },
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
+    "viewTranslation": "Übersetzung ansehen",
+    "uploading": "Wird hochgeladen …",
+    "uploadTitle": "Deutsches PDF zur Übersetzung hochladen",
+    "uploadHint": "PDF bis {{size}} MB",
+    "onlyPdf": "Nur PDF-Dateien sind erlaubt",
+    "tooLarge": "Die Datei ist größer als {{size}} MB",
+    "uploadFailed": "Das Hochladen ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "comingSoonTitle": "Lassen Sie den Vertrag prüfen",
+    "comingSoonBody": "Bis dahin gilt: Fordern Sie den Vertragsentwurf mindestens 14 Tage vor der Unterschrift beim Notar an und lassen Sie ihn von einem Anwalt oder einem vereidigten Übersetzer prüfen."
+  },
+  "goals": {
+    "title": "Ihre Ziele für die Immobilie",
+    "useQuestion": "Was haben Sie mit der Immobilie vor?",
+    "use": {
+      "live_in": "Selbst nutzen",
+      "rent_out": "Als Kapitalanlage vermieten"
+    },
+    "preferredArea": "Bevorzugte Gegend",
+    "optional": "(optional)",
+    "areaPlaceholder": "z. B. München, Kreuzberg …",
+    "suggestions": "Vorschläge:",
+    "propertyType": "Immobilienart",
+    "selectType": "Art wählen",
+    "minRooms": "Min. Zimmer",
+    "minBathrooms": "Min. Badezimmer",
+    "any": "Beliebig",
+    "floor": "Etage",
+    "anyFloor": "Beliebige Etage",
+    "elevator": "Aufzug",
+    "rooms": {
+      "1": "1 Zimmer",
+      "2": "2 Zimmer",
+      "3": "3 Zimmer",
+      "4": "4 Zimmer",
+      "5": "5+ Zimmer"
+    },
+    "bathrooms": {
+      "1": "1 Badezimmer",
+      "2": "2 Badezimmer",
+      "3": "3+ Badezimmer"
+    },
+    "floors": {
+      "ground": "Erdgeschoss",
+      "middle": "Mittlere Etagen (1–3)",
+      "top": "Dachgeschoss",
+      "any": "Beliebige Etage"
+    },
+    "featuresTitle": "Unverzichtbare Ausstattung",
+    "features": {
+      "balcony": "Balkon / Terrasse",
+      "garden": "Garten",
+      "parking": "Stellplatz / Garage",
+      "storage": "Keller",
+      "modern_kitchen": "Moderne Küche",
+      "energy_efficient": "Energieeffizient",
+      "new_building": "Neubau",
+      "renovated": "Kürzlich renoviert",
+      "quiet_location": "Ruhige Lage",
+      "good_transport": "Gute ÖPNV-Anbindung",
+      "wheelchair_accessible": "Rollstuhlgerecht",
+      "pets_allowed": "Haustiere erlaubt"
+    },
+    "notes": "Weitere Hinweise",
+    "notesPlaceholder": "Besondere Anforderungen oder Wünsche …",
+    "saving": "Wird gespeichert …",
+    "update": "Ziele aktualisieren",
+    "saveContinue": "Speichern und weiter",
+    "saved": "Ihre Ziele für die Immobilie sind gespeichert. Sie können sie jederzeit ändern."
+  },
+  "market": {
+    "title": "Marktüberblick",
+    "titleWithState": "Marktüberblick: {{state}}",
+    "generating": "Ihr persönlicher Marktüberblick wird erstellt …",
+    "noGoalsTitle": "Schließen Sie zuerst Schritt 1 ab",
+    "noGoalsBody": "Legen Sie Ihre Ziele für die Immobilie fest, um einen persönlichen Marktüberblick zu erhalten.",
+    "selectLocation": "Wählen Sie ein Bundesland für die Immobilie, um den Marktüberblick zu sehen.",
+    "basedOnGoals": "Auf Basis Ihrer Ziele für die Immobilie",
+    "basedOnGoalsIncomplete": "Auf Basis Ihrer Ziele für die Immobilie (schließen Sie Schritt 1 ab, um persönliche Daten zu sehen)",
+    "trend": {
+      "rising": "Preise steigen",
+      "stable": "Preise stabil",
+      "falling": "Preise fallen"
+    },
+    "trendBadge": {
+      "rising": "Steigend",
+      "stable": "Stabil",
+      "falling": "Fallend"
+    },
+    "trendIn": "Aktueller Markttrend in {{state}}",
+    "avgPrice": "Durchschnittspreis pro m²",
+    "forType": {
+      "apartment": "Für Eigentumswohnungen",
+      "house": "Für Einfamilienhäuser",
+      "multi_family": "Für Mehrfamilienhäuser",
+      "commercial": "Für Gewerbeimmobilien",
+      "land": "Für Grundstücke",
+      "other": "Für Immobilien"
+    },
+    "priceRange": "Preisspanne",
+    "range": "{{min}} – {{max}}",
+    "perSqm": "Pro m²",
+    "agentFee": "Maklerprovision",
+    "agentFeeSub": "Käuferanteil bei geteilter Provision",
+    "transferTax": "Grunderwerbsteuer",
+    "transferTaxSub": "Auf den Kaufpreis",
+    "budgetTitle": "Auf Basis Ihres Budgets",
+    "yourBudget": "Ihr Budget",
+    "estimatedSize": "Geschätzte Wohnfläche",
+    "sizeValue": "{{size}} m²",
+    "additionalCosts": "Kaufnebenkosten gesamt (~{{percent}})",
+    "requirements": "Ihre Anforderungen an die Immobilie",
+    "roomsBadge": "Ab {{count}} Zimmer",
+    "bathroomsBadge": "Ab {{count}} Badezimmer",
+    "floorBadge": {
+      "ground": "Erdgeschoss",
+      "middle": "Mittlere Etage",
+      "top": "Dachgeschoss",
+      "any": "Beliebige Etage"
+    },
+    "elevatorRequired": "Aufzug erforderlich",
+    "featureBadge": {
+      "balcony": "Balkon",
+      "garden": "Garten",
+      "parking": "Stellplatz",
+      "storage": "Keller",
+      "modern_kitchen": "Moderne Küche",
+      "energy_efficient": "Energieeffizient",
+      "new_building": "Neubau",
+      "renovated": "Renoviert",
+      "quiet_location": "Ruhige Lage",
+      "good_transport": "Gute ÖPNV-Anbindung",
+      "wheelchair_accessible": "Rollstuhlgerecht",
+      "pets_allowed": "Haustiere erlaubt"
+    },
+    "popularAreas": "Beliebte Gegenden in {{state}}",
+    "tipsTitle": "Tipps für {{state}}",
+    "tips": {
+      "agentSplit": "Die Maklerprovision teilen sich Käufer und Verkäufer in der Regel je zur Hälfte",
+      "budgetExtra": "Planen Sie zusätzlich 10–15 % für Kaufnebenkosten ein (Notar, Steuern usw.)",
+      "rising": "Der Markt ist umkämpft – seien Sie bereit, schnell zu entscheiden",
+      "stable": "Nehmen Sie sich Zeit, die passende Immobilie zu finden"
+    }
+  },
+  "evaluations": {
+    "fallbackName": "Immobilienbewertung",
+    "perMonth": "{{amount}}/Monat",
+    "yield": "{{rate}} Rendite",
+    "openCalculator": "Bewertungsrechner öffnen",
+    "calculator": "Rechner für Immobilienbewertungen"
+  },
+  "coverLetter": {
+    "title": "Anschreiben für Vermieter",
+    "description": "Geben Sie Ihre Angaben ein und erstellen Sie ein persönliches Anschreiben, das Vermieter überzeugt.",
+    "profession": "Beruf",
+    "professionPlaceholder": "z. B. Softwareentwickler",
+    "income": "Monatliches Nettoeinkommen (EUR)",
+    "incomePlaceholder": "z. B. 3500",
+    "moveIn": "Gewünschtes Einzugsdatum",
+    "moveInPlaceholder": "z. B. 01.09.2025",
+    "household": "Haushaltsgröße",
+    "householdPlaceholder": "z. B. 2",
+    "generate": "Anschreiben erstellen",
+    "placeholder": "Klicken Sie auf „Anschreiben erstellen“, um Ihr persönliches Anschreiben zu erzeugen",
+    "copied": "Kopiert!",
+    "copy": "In die Zwischenablage kopieren"
+  },
+  "rentalContract": {
+    "uploadTitle": "Mietvertrag hochladen",
+    "uploadDescription": "Laden Sie Ihren Mietvertrag hoch, um ihn übersetzen zu lassen und möglicherweise nachteilige Klauseln zu erkennen.",
+    "translate": "Vertrag übersetzen",
+    "processing": "Wird verarbeitet …",
+    "openExplainer": "Vertragserklärer öffnen",
+    "redFlagsTitle": "Typische Warnsignale",
+    "redFlagsDescription": "Deutsche Mietverträge enthalten oft Klauseln, die Mieter vor der Unterschrift genau prüfen sollten.",
+    "labels": {
+      "cosmetic": "Schönheitsreparaturen",
+      "stepped": "Staffelmiete",
+      "unusualNotice": "Ungewöhnliche Kündigungsfrist",
+      "utility": "Nebenkostenabrechnung",
+      "rent": "Miete und Zahlungsbedingungen",
+      "escalation": "Klauseln zur Mieterhöhung",
+      "notice": "Kündigungsfrist"
+    },
+    "redFlags": {
+      "cosmetic": "Starre Renovierungsfristen, die alle 3–5 Jahre einen neuen Anstrich verlangen, sind nach deutschem Recht häufig unwirksam (BGH-Rechtsprechung). Jede Klausel mit festen Fristen ist ein Warnsignal.",
+      "stepped": "Mieterhöhungen zu festen Terminen, die vorab vereinbart sind. Achten Sie darauf, dass die Stufen klar festgelegt sind und die Erhöhungen nicht über das hinausgehen, was die Mietpreisbremse in Ihrer Stadt erlaubt.",
+      "notice": "Die übliche Kündigungsfrist für Mieter beträgt 3 Monate. Klauseln, die sie auf 6 Monate oder mehr verlängern oder ohne klare Begründung eine Mindestmietdauer vorschreiben, sollten Sie hinterfragen.",
+      "utility": "Betriebskosten müssen einzeln aufgeschlüsselt sein. Pauschale Nebenkosten ohne jährliche Abrechnung oder Klauseln, die die Erstattung zu viel gezahlter Vorauszahlungen ausschließen, sind Warnsignale."
+    },
+    "clausesTitle": "Wichtige Klauseln im Mietvertrag",
+    "clausesDescription": "Deutsche Mietverträge enthalten wichtige Klauseln, die Ihre Rechte und Pflichten betreffen. Prüfen Sie jeden Abschnitt sorgfältig, bevor Sie unterschreiben.",
+    "clauses": {
+      "rent": "Prüfen Sie Kaltmiete, Nebenkostenvorauszahlung, die gesamte Warmmiete, den Fälligkeitstermin und die Bankverbindung des Vermieters. Die Miete ist in der Regel bis zum 3. Werktag eines Monats fällig.",
+      "cosmetic": "Klauseln, nach denen Sie in festen Abständen streichen oder reparieren müssen, sind nach deutschem Recht oft unwirksam (BGH-Rechtsprechung). Starre Renovierungsfristen sind nicht durchsetzbar – verhandeln Sie über die Streichung, falls sie enthalten sind.",
+      "escalation": "Bei einer Staffelmiete sind die Erhöhungen vorab festgelegt. Eine Indexmiete koppelt die Miete an die Inflation. Bei üblichen Mietverträgen sind Erhöhungen nur bis zum Mietspiegel zulässig. Klären Sie, welche Variante Ihr Vertrag vorsieht.",
+      "notice": "Die übliche Kündigungsfrist für Mieter beträgt 3 Monate. Für Vermieter verlängert sie sich mit der Mietdauer (3–9 Monate). Eine Mindestmietdauer sollten Sie genau prüfen."
+    },
+    "tip": "Wenn etwas unklar ist, wenden Sie sich vor der Unterschrift an einen Mieterverein. Die Mitgliedschaft kostet 50–100 € pro Jahr und umfasst Rechtsberatung zu Mietfragen.",
+    "findLawyer": "Anwalt finden"
+  },
+  "guidance": {
+    "tip": "Tipp: "
+  },
+  "partner": {
+    "tip": "Partnertipp:",
+    "visit": "{{name}} besuchen (öffnet in neuem Tab)"
+  }
+}
