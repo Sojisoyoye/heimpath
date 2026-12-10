@@ -38,6 +38,9 @@ export const FEATURES = {
   // Affiliate partner cards in calculator results (task #314). Each partner
   // also has to be listed in VITE_PARTNERS_ENABLED.
   partnerCtas: isEnabled(import.meta.env.VITE_FEATURE_PARTNER_CTAS),
+  // Language switcher for the German version (task #323). Off until the v1
+  // German translations ship, so nobody sees German formats in English copy.
+  germanLanguage: isEnabled(import.meta.env.VITE_FEATURE_GERMAN_ENABLED),
 } as const
 
 export type FeatureKey = keyof typeof FEATURES

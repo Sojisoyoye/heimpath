@@ -2,7 +2,8 @@
   "language": {
     "label": "Sprache",
     "en": "English",
-    "de": "Deutsch"
+    "de": "Deutsch",
+    "description": "Die Sprache für HeimPath und für E-Mails von HeimPath."
   },
   "notSet": "Nicht angegeben",
   "notSpecified": "Keine Angabe"

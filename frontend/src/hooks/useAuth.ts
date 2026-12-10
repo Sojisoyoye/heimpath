@@ -11,6 +11,7 @@ import {
 } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { safeRedirectPath } from "@/common/utils/safeRedirect"
+import { getLocale } from "@/i18n/locales"
 import { track } from "@/lib/analytics"
 import { queryClient } from "@/query/client"
 import { handleError } from "@/utils"
@@ -46,8 +47,11 @@ const useAuth = (redirectTo?: string) => {
   // verification email. SignUp renders a "check your email" confirmation
   // when isSuccess is true; onSuccess only records the analytics event.
   const signUpMutation = useMutation({
+    // Saves the language the visitor signed up in (task #323).
     mutationFn: (data: RegisterRequest) =>
-      AuthService.register({ requestBody: data }),
+      AuthService.register({
+        requestBody: { ...data, preferred_language: getLocale() },
+      }),
     onSuccess: () => track(ANALYTICS_EVENTS.signupCompleted),
     onError: handleError.bind(showErrorToast),
   })

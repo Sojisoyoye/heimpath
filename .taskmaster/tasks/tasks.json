@@ -4861,8 +4861,8 @@
             "id": 3,
             "title": "Language switcher UI and persistence",
             "description": "EN | DE toggle in LandingHeader, the app shell user menu and Settings > Profile. Persist to the cookie, and to the profile when logged in.",
-            "details": "Radix DropdownMenu/Select showing English / Deutsch. Placed in LandingHeader + LandingMobileMenu, the app shell user menu (Sidebar/User.tsx today), and Settings. On change: i18n.changeLanguage, set html lang, write cookie, PATCH /users/me when logged in, invalidate localised TanStack queries (glossary, laws, articles, journeys, notifications, evaluation red flags). Analytics event language_changed. On login the profile value wins over the cookie. Behind a features.ts flag.",
-            "status": "pending",
+            "details": "Avatar menu Language submenu, Settings > Profile Language card, signup saves the current language, account language applied after login (useAccountLanguage). Behind VITE_FEATURE_GERMAN_ENABLED until v1 translations ship. Remaining: the logged-out footer link pair (English · Deutsch), which needs the /de routes (subtask 10).",
+            "status": "in-progress",
             "dependencies": [
               2,
               4
@@ -4874,7 +4874,7 @@
             "title": "Backend preferred_language + API error codes",
             "description": "user.preferred_language column (migration), on UserPublic and updatable via /users/me. User-facing API errors return stable codes the frontend translates.",
             "details": "User.preferred_language String(5) en|de default en, Alembic migration (run scripts/check_migration_safety.py), on UserPublic and UserUpdateMe. get_locale dependency (preferred_language > Accept-Language with q-values > en). Axios interceptor sends Accept-Language. Errors: return {code, message} with stable codes for user-facing errors (about 114 detail strings in api/routes); frontend errors namespace maps codes. Regenerate the client.",
-            "status": "pending",
+            "status": "in-progress",
             "dependencies": [],
             "parentTaskId": 323
           },
