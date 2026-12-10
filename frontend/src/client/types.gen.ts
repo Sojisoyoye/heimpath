@@ -2499,14 +2499,28 @@ export type PropertyEvaluationResponse = {
     created_at: string;
 };
 
+/**
+ * One row of the "Your properties" table.
+ *
+ * Red-flag counts follow the free/pass split: without a pass they cover the
+ * top flag only, and ``red_flags_hidden`` says how many more the pass shows
+ * (the same count /calculate returns as ``hidden_red_flags``).
+ */
 export type PropertyEvaluationSummary = {
     id: string;
     name?: (string | null);
     share_id?: (string | null);
+    address?: (string | null);
     purchase_price: number;
+    square_meters?: number;
+    state_code?: (string | null);
     cashflow_after_tax: number;
     gross_rental_yield: number;
     is_positive_cashflow: boolean;
+    cash_needed?: (number | null);
+    red_flags_high?: (number | null);
+    red_flags_total?: (number | null);
+    red_flags_hidden?: (number | null);
     created_at: string;
 };
 

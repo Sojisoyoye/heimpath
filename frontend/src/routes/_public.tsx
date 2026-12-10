@@ -7,8 +7,8 @@
  *
  * - Anonymous visitors get the marketing shell (LandingHeader + plain
  *   container + LandingFooter), matching the `/tools` pages.
- * - Logged-in users get the normal app shell with the sidebar, so reading a
- *   law or article doesn't drop them out of the app.
+ * - Logged-in users get the normal app shell (top bar and tab bar), so
+ *   reading a law or article doesn't drop them out of the app.
  *
  * The choice is made from the login cookie on first render. The app mounts
  * with createRoot (prerendered HTML is replaced, not hydrated), so this does
@@ -18,7 +18,7 @@
 
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 
-import { AppShell } from "@/components/Common/AppShell"
+import { AppShell } from "@/components/AppShell"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
 import { LandingHeader } from "@/components/Landing/LandingHeader"
 import { isLoggedIn } from "@/hooks/useAuth"

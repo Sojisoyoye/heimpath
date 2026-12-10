@@ -282,6 +282,11 @@ same four destinations.
 | Account menu | Settings, Pass & billing, Notifications (a dot when unread), Appearance, Send feedback, Imprint, Log out | Same as a sheet |
 | Removed from the header | Search (moves into Learn), Activity history (deleted: no user job), floating Feedback button (moves into the account menu and footer), notification badge counts | |
 
+- **Built (phase 4):** the shell went further than the table in two places. The Cmd+K / Ctrl+K
+  shortcut that opened global search is gone with the header search; search is reached from
+  Learn. The unread indicator is gone too: Notifications in the account menu has no dot, so no
+  part of the shell shows an unread count or marker.
+
 Why not keep the sidebar?
 
 - With four destinations, a 256px sidebar costs width and reads as an admin template.
@@ -324,6 +329,14 @@ to remove.
   - the activity history.
 - **Data:** `ev.cashflowAfterTax`, `purchasePrice` and `grossRentalYield` already exist on the
   list. Cash needed (`equity`) and the red-flag count need adding to the list response.
+- **Built (phase 5):** the list response carries `cash_needed`, `red_flags_high`,
+  `red_flags_total` and `red_flags_hidden`, read from the stored results (rows saved before red
+  flags were stored are recomputed from their inputs on read and the missing keys saved; a row
+  that can't be computed shows "–" rather than failing the list). **Without a pass** the counts cover the
+  top red flag only, the same free part the result shows, and the To check column adds "N more
+  with the pass" from `red_flags_hidden` (the count `/calculate` already returns as
+  `hidden_red_flags`). The severities of the hidden flags are never sent. Rows open
+  `/evaluate?evaluation=<id>`.
 
 #### Evaluate (mockups: `evaluation-result.html`, recommended; `evaluation-result-dense.html`, alternative)
 

@@ -1,6 +1,7 @@
 import {
   AdminService,
   AuthService,
+  CalculatorsService,
   JourneysService,
   OpenAPI,
   UsersService,
@@ -116,4 +117,86 @@ export async function createPassCodes(count = 1): Promise<string[]> {
   } finally {
     OpenAPI.TOKEN = previousToken
   }
+}
+
+export interface ISeedEvaluation {
+  name: string
+  purchasePrice: number
+  squareMeters: number
+  stateCode: string
+  rentPerSqm: number
+}
+
+const evaluationInputs = (ev: ISeedEvaluation) => ({
+  property_info: {
+    address: "",
+    state_code: ev.stateCode,
+    square_meters: ev.squareMeters,
+    purchase_price: ev.purchasePrice,
+    broker_fee_percent: 3.57,
+    notary_fee_percent: 1.5,
+    land_registry_fee_percent: 0.5,
+    transfer_tax_percent: 5.5,
+  },
+  rent: {
+    rent_per_sqm: ev.rentPerSqm,
+    personal_taxable_income: 70000,
+    marginal_tax_rate_percent: 42,
+  },
+  operating_costs: {
+    hausgeld_allocable: 180,
+    property_tax_monthly: 15,
+    hausgeld_non_allocable: 90,
+    reserves_portion: 40,
+  },
+  financing: {
+    loan_percent: 100,
+    interest_rate_percent: 3.8,
+    repayment_rate_percent: 2,
+  },
+})
+
+/**
+ * A user with saved property evaluations. Saving needs paid access, which
+ * comes from a temporary superuser flag; with `paid: false` the flag is
+ * removed afterwards, as after a pass ends.
+ */
+export const createUserWithEvaluations = async ({
+  email,
+  password,
+  evaluations,
+  paid,
+}: {
+  email: string
+  password: string
+  evaluations: ISeedEvaluation[]
+  paid: boolean
+}) => {
+  const user = await asUser(firstSuperuser, firstSuperuserPassword, () =>
+    UsersService.createUser({
+      requestBody: {
+        email,
+        password,
+        email_verified: true,
+        is_superuser: true,
+        full_name: "Ada Buyer",
+      },
+    }),
+  )
+  await asUser(email, password, async () => {
+    for (const ev of evaluations) {
+      await CalculatorsService.savePropertyEvaluation({
+        requestBody: { name: ev.name, inputs: evaluationInputs(ev) },
+      })
+    }
+  })
+  if (!paid) {
+    await asUser(firstSuperuser, firstSuperuserPassword, () =>
+      UsersService.updateUser({
+        userId: user.id,
+        requestBody: { is_superuser: false },
+      }),
+    )
+  }
+  return user
 }

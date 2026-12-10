@@ -9610,9 +9610,36 @@ export const PropertyEvaluationSummarySchema = {
             ],
             title: 'Share Id'
         },
+        address: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Address'
+        },
         purchase_price: {
             type: 'number',
             title: 'Purchase Price'
+        },
+        square_meters: {
+            type: 'number',
+            title: 'Square Meters',
+            default: 0
+        },
+        state_code: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'State Code'
         },
         cashflow_after_tax: {
             type: 'number',
@@ -9626,6 +9653,50 @@ export const PropertyEvaluationSummarySchema = {
             type: 'boolean',
             title: 'Is Positive Cashflow'
         },
+        cash_needed: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Cash Needed'
+        },
+        red_flags_high: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Red Flags High'
+        },
+        red_flags_total: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Red Flags Total'
+        },
+        red_flags_hidden: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Red Flags Hidden'
+        },
         created_at: {
             type: 'string',
             format: 'date-time',
@@ -9634,7 +9705,12 @@ export const PropertyEvaluationSummarySchema = {
     },
     type: 'object',
     required: ['id', 'purchase_price', 'cashflow_after_tax', 'gross_rental_yield', 'is_positive_cashflow', 'created_at'],
-    title: 'PropertyEvaluationSummary'
+    title: 'PropertyEvaluationSummary',
+    description: `One row of the "Your properties" table.
+
+Red-flag counts follow the free/pass split: without a pass they cover the
+top flag only, and \`\`red_flags_hidden\`\` says how many more the pass shows
+(the same count /calculate returns as \`\`hidden_red_flags\`\`).`
 } as const;
 
 export const PropertyGoalsSchema = {

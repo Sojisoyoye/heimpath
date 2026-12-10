@@ -25,8 +25,12 @@ export const Route = createRootRouteWithContext<IRouterContext>()({
       <ErrorBoundary>
         <Outlet />
       </ErrorBoundary>
-      <TanStackRouterDevtools position="bottom-right" />
-      <ReactQueryDevtools initialIsOpen={false} />
+      {/* Dev-only tools; kept off small screens so their floating buttons
+          don't cover the mobile tab bar. */}
+      <div className="hidden md:block">
+        <TanStackRouterDevtools position="bottom-right" />
+        <ReactQueryDevtools initialIsOpen={false} />
+      </div>
     </>
   ),
   notFoundComponent: () => <NotFound />,
