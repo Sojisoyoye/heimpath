@@ -2,7 +2,7 @@
  * Plan Step Card
  * The open step in the plan: why it matters, up to three tasks, one primary
  * CTA, a collapsed "Learn more" guide and quiet Back / Next step buttons.
- * On the last step of a finished plan, "Go to dashboard" takes Next's place.
+ * On the last step of a finished plan, "Done" takes Next's place.
  */
 
 import { Link } from "@tanstack/react-router"
@@ -198,10 +198,7 @@ function PlanStepCard(props: Readonly<IProps>) {
               data-testid="plan-finish"
               {...(showCta ? {} : { "data-primary-cta": true })}
             >
-              <Link to="/dashboard">
-                Go to dashboard
-                <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
-              </Link>
+              <Link to="/journeys">Done</Link>
             </Button>
           )}
         </div>

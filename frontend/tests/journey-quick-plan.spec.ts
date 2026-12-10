@@ -272,7 +272,7 @@ test.describe("quick-plan buying journey on mobile", () => {
 })
 
 test.describe("finishing the buying plan", () => {
-  test("the last step offers Go to dashboard once every step is done", async ({
+  test("the last step offers Done once every step is done", async ({
     page,
   }) => {
     await createPlan(page)
@@ -302,8 +302,11 @@ test.describe("finishing the buying plan", () => {
 
     await expect(page.getByTestId("plan-complete")).toBeVisible()
     const finish = page.getByTestId("plan-finish")
-    await expect(finish).toHaveText(/Go to dashboard/)
+    await expect(finish).toHaveText("Done")
     await finish.click()
-    await page.waitForURL(/\/dashboard/)
+    await page.waitForURL(/\/journeys$/)
+    await expect(
+      page.getByRole("heading", { name: "Your plans", level: 1 }),
+    ).toBeVisible()
   })
 })

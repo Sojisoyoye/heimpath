@@ -1,5 +1,5 @@
 /**
- * Buying plans list (/journeys): one hairline row per plan with its facts,
+ * Your plans list (/journeys): one hairline row per plan with its facts,
  * "Step 1 of 7" over a thin bar and the next step. One primary action per
  * screen; delete lives in a quiet row menu.
  */
@@ -45,7 +45,7 @@ test.describe("buying plans list", () => {
 
     await page.goto("/journeys")
     await expect(
-      page.getByRole("heading", { name: "Buying plans", level: 1 }),
+      page.getByRole("heading", { name: "Your plans", level: 1 }),
     ).toBeVisible()
     await expect(page.locator("main [data-primary-cta]")).toHaveCount(1)
     await expect(

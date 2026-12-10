@@ -25,7 +25,7 @@ import useCustomToast from "@/hooks/useCustomToast"
 export const Route = createFileRoute("/_layout/journeys/")({
   component: GatedJourneysPage,
   head: () => ({
-    meta: [{ title: "Buying plans - HeimPath" }],
+    meta: [{ title: "Your plans - HeimPath" }],
   }),
 })
 
@@ -76,7 +76,7 @@ function JourneysPage(props: Readonly<{ readOnly?: boolean }>) {
     <div className="mx-auto max-w-[1040px]">
       <div className="mb-5 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
         <div>
-          <h1 className={H1}>Buying plans</h1>
+          <h1 className={H1}>Your plans</h1>
           <p className="mt-1.5 text-muted-foreground">
             Each plan shows the next step of your purchase.
           </p>
