@@ -1,0 +1,80 @@
+name: Server disk cleanup
+
+# Frees disk space on the VPS that runs the staging and production backends.
+# Every deploy pulls a new backend image (~1 GB) and nothing removed the old
+# ones, so the disk filled up and a staging deploy failed with "No space left
+# on device" (10 Dec 2026).
+#
+# The server is shared with other projects, so this only removes:
+#   - HeimPath backend images that no container uses, except the tags the
+#     deploys roll back to (.last-deployed-tag, .last-prod-deployed-tag) and
+#     the staging-latest / latest tags;
+#   - dangling (untagged) images and build cache, which no container uses.
+# It never stops a container or removes a volume. It runs weekly at a quiet
+# hour; avoid starting it by hand while a deploy is running, since an image a
+# deploy has just pulled is not in use until its containers start.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays 04:17 UTC
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-disk-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove unused HeimPath images via SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          IMAGE_REPO: ghcr.io/${{ github.repository }}/backend
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: IMAGE_REPO
+          script: |
+            set -eu
+            cd /opt/heimpath
+            IMAGE_REPO=$(echo "${IMAGE_REPO}" | tr '[:upper:]' '[:lower:]')
+
+            echo "── Before"
+            df -h / | tail -1
+            docker system df
+
+            keep="staging-latest latest"
+            for f in .last-deployed-tag .last-prod-deployed-tag; do
+              [ -f "$f" ] && keep="$keep $(cat "$f")"
+            done
+            echo "Keeping tags: $keep"
+
+            # Image IDs any container (running or stopped) is based on.
+            in_use=$(docker ps -aq | xargs -r docker inspect --format '{{.Image}}' | sort -u)
+
+            removed=0
+            for ref in $(docker images "${IMAGE_REPO}" --format '{{.Repository}}:{{.Tag}}' | grep -v ':<none>$'); do
+              tag="${ref##*:}"
+              case " $keep " in *" $tag "*) continue ;; esac
+              id=$(docker image inspect --format '{{.Id}}' "$ref")
+              if echo "$in_use" | grep -qx "$id"; then
+                echo "In use, kept: $ref"
+                continue
+              fi
+              docker rmi "$ref" >/dev/null && removed=$((removed + 1)) \
+                || echo "Could not remove $ref"
+            done
+            echo "Removed ${removed} old backend image tags"
+
+            docker image prune -f
+            docker builder prune -f
+
+            echo "── After"
+            df -h / | tail -1
+            docker system df
