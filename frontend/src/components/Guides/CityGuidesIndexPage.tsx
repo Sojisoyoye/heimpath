@@ -50,7 +50,12 @@ function CityGuidesIndexPage() {
               params={{ city: guide.slug }}
               headingLevel="h2"
               icon={MapPin}
-              description={`${formatEuro(guide.pricePerSqm.min)}–${formatEuro(guide.pricePerSqm.max)} per m²${state ? ` · ${formatRate(state.rate)} transfer tax` : ""}`}
+              description={[
+                `${formatEuro(guide.pricePerSqm.min)}–${formatEuro(guide.pricePerSqm.max)} per m²`,
+                state && `${formatRate(state.rate)} transfer tax`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             />
           )
         })}
