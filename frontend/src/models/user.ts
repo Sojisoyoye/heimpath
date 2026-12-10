@@ -13,8 +13,6 @@ export interface UserPublic {
   isActive: boolean
   isSuperuser: boolean
   emailVerified: boolean
-  onboardingCompleted: boolean
-  onboardingPersona: string | null
   avatarUrl?: string | null
   subscriptionTier: SubscriptionTier
   createdAt: string

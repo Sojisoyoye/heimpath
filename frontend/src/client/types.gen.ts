@@ -3350,8 +3350,6 @@ export type UserPublic = {
     citizenship?: (string | null);
     id: string;
     email_verified?: boolean;
-    onboarding_completed?: boolean;
-    onboarding_persona?: (string | null);
     preferred_language?: string;
     avatar_url?: (string | null);
     subscription_tier?: SubscriptionTier;
@@ -3384,8 +3382,6 @@ export type UserUpdateMe = {
     full_name?: (string | null);
     email?: (string | null);
     citizenship?: (string | null);
-    onboarding_completed?: (boolean | null);
-    onboarding_persona?: (string | null);
     preferred_language?: ('en' | 'de' | null);
 };
 

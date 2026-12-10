@@ -12665,22 +12665,6 @@ export const UserPublicSchema = {
             title: 'Email Verified',
             default: false
         },
-        onboarding_completed: {
-            type: 'boolean',
-            title: 'Onboarding Completed',
-            default: false
-        },
-        onboarding_persona: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Onboarding Persona'
-        },
         preferred_language: {
             type: 'string',
             title: 'Preferred Language',
@@ -12879,29 +12863,6 @@ export const UserUpdateMeSchema = {
                 }
             ],
             title: 'Citizenship'
-        },
-        onboarding_completed: {
-            anyOf: [
-                {
-                    type: 'boolean'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Onboarding Completed'
-        },
-        onboarding_persona: {
-            anyOf: [
-                {
-                    type: 'string',
-                    maxLength: 50
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Onboarding Persona'
         },
         preferred_language: {
             anyOf: [

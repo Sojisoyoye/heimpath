@@ -309,8 +309,8 @@ def test_update_user_me_language(
     assert r.json()["preferred_language"] == "en"
 
 
-def test_user_onboarding_defaults(client: TestClient, db: Session) -> None:
-    """New users should have onboarding_completed=False by default."""
+def test_user_public_has_no_onboarding_fields(client: TestClient, db: Session) -> None:
+    """The retired onboarding flow's flags are not part of the API (audit P1-15)."""
     username = random_email()
     password = random_lower_string()
     user_in = UserCreate(email=username, password=password)
@@ -322,38 +322,21 @@ def test_user_onboarding_defaults(client: TestClient, db: Session) -> None:
 
     r = client.get(f"{settings.API_V1_STR}/users/me", headers=headers)
     assert r.status_code == 200
-    assert r.json()["onboarding_completed"] is False
-    assert r.json()["onboarding_persona"] is None
+    assert "onboarding_completed" not in r.json()
+    assert "onboarding_persona" not in r.json()
 
-
-def test_update_onboarding_status(client: TestClient, db: Session) -> None:
-    """Users can update their onboarding status via PATCH /me."""
-    username = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
-    crud.create_user(session=db, user_create=user_in)
-
-    login_data = {"username": username, "password": password}
-    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
-    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
-
-    data = {"onboarding_completed": True, "onboarding_persona": "explorer"}
+    # Sending the old fields is ignored rather than stored.
     r = client.patch(
         f"{settings.API_V1_STR}/users/me",
         headers=headers,
-        json=data,
+        json={"onboarding_completed": True, "onboarding_persona": "explorer"},
     )
     assert r.status_code == 200
-    updated_user = r.json()
-    assert updated_user["onboarding_completed"] is True
-    assert updated_user["onboarding_persona"] == "explorer"
-
-    # Verify persisted in DB
-    user_query = select(User).where(User.email == username)
-    user_db = db.exec(user_query).first()
+    assert "onboarding_completed" not in r.json()
+    user_db = db.exec(select(User).where(User.email == username)).first()
     assert user_db
-    assert user_db.onboarding_completed is True
-    assert user_db.onboarding_persona == "explorer"
+    db.refresh(user_db)
+    assert user_db.onboarding_persona is None
 
 
 def test_update_password_me(

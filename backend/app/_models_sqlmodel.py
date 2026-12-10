@@ -56,8 +56,6 @@ class UserUpdateMe(SQLModel):
     full_name: str | None = Field(default=None, max_length=255)
     email: EmailStr | None = Field(default=None, max_length=255)
     citizenship: str | None = Field(default=None, max_length=50)
-    onboarding_completed: bool | None = None
-    onboarding_persona: str | None = Field(default=None, max_length=50)
     preferred_language: PreferredLanguage | None = None
 
 
@@ -71,6 +69,8 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     email_verified: bool = Field(default=False)
+    # Retired onboarding flow (audit P1-15): no longer read or sent by the API.
+    # The columns stay until a later migration drops them.
     onboarding_completed: bool = Field(default=False)
     onboarding_persona: str | None = Field(default=None, max_length=50)
     # Language for the app, emails and checkout (task #323).
@@ -117,8 +117,6 @@ class User(UserBase, table=True):
 class UserPublic(UserBase):
     id: uuid.UUID
     email_verified: bool = False
-    onboarding_completed: bool = False
-    onboarding_persona: str | None = None
     preferred_language: str = "en"
     avatar_url: str | None = None
     subscription_tier: SubscriptionTier = SubscriptionTier.FREE
