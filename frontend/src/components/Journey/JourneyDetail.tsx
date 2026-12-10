@@ -156,7 +156,7 @@ function JourneyOverview(props: {
               </div>
               {daysToTarget != null &&
                 progress.estimated_days_remaining > daysToTarget && (
-                  <p className="text-xs text-amber-700 dark:text-amber-400">
+                  <p className="text-xs text-muted-foreground">
                     Longer than the {daysToTarget} days to your target date.
                     Financing and the notary appointment take time, so plan a
                     buffer.
@@ -213,22 +213,21 @@ function JourneyDetailSkeleton() {
 function ManagePortfolioCta(props: Readonly<{ propertyId: string }>) {
   const { propertyId } = props
   return (
-    <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
+    <Card>
       <CardContent className="flex flex-col items-center gap-4 py-5 text-center sm:flex-row sm:text-left">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/50">
-          <Building2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-        </div>
+        <Building2
+          className="h-5 w-5 shrink-0 text-primary"
+          aria-hidden="true"
+        />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-blue-900 dark:text-blue-100">
-            This property is in your portfolio
-          </h3>
-          <p className="mt-0.5 text-sm text-blue-700 dark:text-blue-300">
+          <h3 className="font-semibold">This property is in your portfolio</h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">
             Track performance, rental income, and running costs.
           </p>
         </div>
         <Button asChild className="shrink-0 gap-2">
           <Link to="/portfolio/$propertyId" params={{ propertyId }}>
-            Manage Portfolio
+            Manage portfolio
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>
