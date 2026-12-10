@@ -122,7 +122,7 @@ test.describe("top bar (desktop)", () => {
     }
   })
 
-  test("shows the pass end date for pass holders", async ({ page }) => {
+  test("pass holders see no pass status in the top bar", async ({ page }) => {
     await page.route("**/api/v1/users/me", async (route) => {
       const response = await route.fetch()
       const user = await response.json()
@@ -138,9 +138,8 @@ test.describe("top bar (desktop)", () => {
       })
     })
     await page.goto("/dashboard")
-    await expect(page.getByTestId("pass-status")).toHaveText(
-      "Pass active until 9 Dec 2027",
-    )
+    await expect(page.getByTestId("user-menu")).toBeVisible()
+    await expect(page.getByText(/Pass active until/)).toHaveCount(0)
     await expect(page.getByTestId("get-pass-link")).toHaveCount(0)
   })
 
