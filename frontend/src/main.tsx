@@ -3,10 +3,18 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { createRouter, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
+import { FEATURES } from "./common/constants/features"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
-import { initI18n, localeFromPath, readDeviceLocale } from "./i18n"
+import {
+  getLocale,
+  i18next,
+  initI18n,
+  localeFromPath,
+  readDeviceLocale,
+} from "./i18n"
 import { LocaleRoot } from "./i18n/LocaleRoot"
+import { localeRewrite, publicPath } from "./i18n/routing"
 import { initAnalytics } from "./lib/analytics"
 import { resolveRouteTemplate } from "./lib/routeTemplate"
 import { queryClient } from "./query/client"
@@ -28,13 +36,35 @@ initializeApiClient()
 // Language (task #323): a /de URL, else the language picked on this device,
 // else English. The browser language is not used until the German
 // translations ship, so nobody gets German number formats in English copy.
-initI18n(localeFromPath(window.location.pathname) ?? readDeviceLocale() ?? "en")
+initI18n(
+  (FEATURES.germanLanguage && localeFromPath(window.location.pathname)) ||
+    readDeviceLocale() ||
+    "en",
+)
+
+/** The address bar's URL in the current language ("/" <-> "/de"). */
+function localizedHref(): string | undefined {
+  const { pathname, search, hash } = window.location
+  const next = publicPath(pathname, getLocale())
+  return next === pathname ? undefined : next + search + hash
+}
+
+// A German device opening "/" lands on "/de" (and the reverse).
+const startHref = localizedHref()
+if (startHref) window.history.replaceState(window.history.state, "", startHref)
 
 const router = createRouter({
   routeTree,
+  rewrite: localeRewrite,
   context: { queryClient },
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
+})
+
+// Switching language moves pages with a German version to their /de URL.
+i18next.on("languageChanged", () => {
+  const href = localizedHref()
+  if (href) router.history.replace(href)
 })
 
 // Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set.

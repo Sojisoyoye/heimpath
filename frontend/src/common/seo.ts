@@ -4,6 +4,8 @@
  */
 
 import ogImages from "@/common/constants/ogImages.json"
+import { getLocale, localizedPath, SUPPORTED_LOCALES } from "@/i18n/locales"
+import { hasLocalizedVersion } from "@/i18n/routing"
 
 /******************************************************************************
                               Constants
@@ -18,6 +20,7 @@ const DEFAULT_DESCRIPTION =
 const OG_IMAGE_WIDTH = "1200"
 const OG_IMAGE_HEIGHT = "630"
 const OG_IMAGE_TYPE = "image/png"
+const OG_LOCALE = { en: "en_US", de: "de_DE" } as const
 
 /******************************************************************************
                               Types
@@ -28,7 +31,7 @@ type MetaTag =
   | { name: string; content: string }
   | { property: string; content: string }
 
-type LinkTag = { rel: string; href: string }
+type LinkTag = { rel: string; href: string; hrefLang?: string }
 
 /** Key of a generated static share image, e.g. "tools" or "guide-berlin". */
 type OgImageKey = keyof typeof ogImages
@@ -88,7 +91,12 @@ function seoMeta(options: SeoOptions): SeoHead {
     ? (options.ogImageAlt ?? staticImage.alt)
     : staticImage.alt
 
-  const canonicalUrl = path ? `${SITE_URL}${path}` : undefined
+  // Pages with a German version point at the URL of the current language
+  // and list both languages for search engines.
+  const localized = path !== undefined && hasLocalizedVersion(path)
+  const canonicalUrl = path
+    ? `${SITE_URL}${localized ? localizedPath(path, getLocale()) : path}`
+    : undefined
 
   const meta: MetaTag[] = [
     { title },
@@ -104,7 +112,7 @@ function seoMeta(options: SeoOptions): SeoHead {
     { property: "og:image:height", content: OG_IMAGE_HEIGHT },
     { property: "og:image:type", content: OG_IMAGE_TYPE },
     { property: "og:image:alt", content: ogImageAlt },
-    { property: "og:locale", content: "en_US" },
+    { property: "og:locale", content: OG_LOCALE[getLocale()] },
 
     // Twitter Card
     { name: "twitter:card", content: "summary_large_image" },
@@ -121,6 +129,20 @@ function seoMeta(options: SeoOptions): SeoHead {
   const links: LinkTag[] = canonicalUrl
     ? [{ rel: "canonical", href: canonicalUrl }]
     : []
+  if (localized) {
+    for (const locale of SUPPORTED_LOCALES) {
+      links.push({
+        rel: "alternate",
+        hrefLang: locale,
+        href: `${SITE_URL}${localizedPath(path, locale)}`,
+      })
+    }
+    links.push({
+      rel: "alternate",
+      hrefLang: "x-default",
+      href: `${SITE_URL}${localizedPath(path, "en")}`,
+    })
+  }
 
   return { meta, links }
 }

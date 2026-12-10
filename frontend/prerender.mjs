@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { loadEnv } from "vite"
 
 // Suppress React's "act" warning in Node environment
 process.env.IS_REACT_ACT_ENVIRONMENT = "false"
@@ -85,6 +86,19 @@ const ROUTES = [
   "/pricing",
 ]
 
+// German versions (task #323), only when the build has the German flag on:
+// the pages in localizedPages.json again under /de.
+const env = { ...loadEnv("production", scriptDir, "VITE_"), ...process.env }
+const GERMAN_ROUTES =
+  env.VITE_FEATURE_GERMAN_ENABLED === "true"
+    ? JSON.parse(
+        readFileSync(
+          resolve(scriptDir, "src/common/constants/localizedPages.json"),
+          "utf-8",
+        ),
+      ).map((path) => (path === "/" ? "/de" : `/de${path}`))
+    : []
+
 const META_KEY = /<meta\s[^>]*?\b(property|name)="([^"]+)"[^>]*>/g
 
 /** Remove template <meta> tags whose property/name the route sets too. */
@@ -138,7 +152,7 @@ if (CONTENT_ROUTES.length > 0 && contentRoutes.length === 0) {
 }
 let skipped = CONTENT_ROUTES.length - contentRoutes.length
 
-for (const url of [...ROUTES, ...contentRoutes]) {
+for (const url of [...ROUTES, ...GERMAN_ROUTES, ...contentRoutes]) {
   const isContent = CONTENT_ROUTES.includes(url)
   try {
     const { html: appHtml, hasData } = await renderPage(url, {
@@ -175,6 +189,9 @@ for (const url of [...ROUTES, ...contentRoutes]) {
     // Use replacer functions to prevent $ sequences in content (e.g. $$, $&)
     // from being misinterpreted as String.replace capture-group specials.
     let html = template.replace("<!--app-html-->", () => bodyHtml)
+    if (GERMAN_ROUTES.includes(url)) {
+      html = html.replace('<html lang="en">', '<html lang="de">')
+    }
 
     if (headTags) {
       // Replace the fallback <title> with the SSR-rendered route-specific title
@@ -214,5 +231,5 @@ for (const url of [...ROUTES, ...contentRoutes]) {
 }
 
 console.log(
-  `\nSSG complete — ${ROUTES.length} static and ${CONTENT_ROUTES.length} content routes attempted, ${skipped} content routes skipped.`,
+  `\nSSG complete — ${ROUTES.length + GERMAN_ROUTES.length} static and ${CONTENT_ROUTES.length} content routes attempted, ${skipped} content routes skipped.`,
 )
