@@ -37,6 +37,7 @@ _JOB_INTERVALS: dict[str, int] = {
     "stuck_document_cleanup": 5 * 60,  # every 5 minutes
     "document_retention_purge": 24 * 3600,  # daily
     "pass_expiries": 3600,  # hourly (#312)
+    "lead_drip": 900,  # every 15 minutes (#316)
 }
 
 

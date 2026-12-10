@@ -10,12 +10,17 @@ The text is the frontend `combined` disclaimer body followed by the
 Keep both files identical when changing the wording.
 """
 
-LEGAL_DISCLAIMER_TEXT = (
+# The frontend `combined` disclaimer body. Also printed in marketing emails.
+COMBINED_DISCLAIMER_TEXT = (
     "HeimPath provides general educational information only. It is not a legal "
     "service (Rechtsdienstleistung, §2 RDG) or assistance in tax matters "
     "(Hilfeleistung in Steuersachen, StBerG) and does not replace a Notar, "
     "Rechtsanwalt or Steuerberater. Figures are estimates. Consult a qualified "
-    "professional for your individual situation. AI-generated translations and "
+    "professional for your individual situation."
+)
+
+LEGAL_DISCLAIMER_TEXT = (
+    f"{COMBINED_DISCLAIMER_TEXT} AI-generated translations and "
     "analyses may contain errors or omissions. The original German document is "
     "legally binding."
 )

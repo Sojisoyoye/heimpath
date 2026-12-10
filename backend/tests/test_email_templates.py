@@ -17,7 +17,7 @@ from jinja2 import StrictUndefined
 
 from app.core.config import settings
 from app.models.notification import NotificationType
-from app.services import digest_service, notification_service
+from app.services import digest_service, lead_drip_service, notification_service
 from app.services.pass_confirmation import build_confirmation_email
 from app.utils import (
     EMAIL_FOOTER_ONE_LINER,
@@ -175,6 +175,25 @@ CASES: list[tuple[str, Callable[[], str], str | None, bool]] = [
     ),
     ("weekly_digest", _digest_html, "Evaluate your next flat", True),
     ("pass_payment_failed", _payment_failed_html, "Try the payment again", False),
+    *[
+        (
+            f"lead_drip_{step + 1}",
+            lambda step=step: lead_drip_service.build_email(uuid.uuid4(), step)[
+                0
+            ].html_content,
+            label,
+            True,
+        )
+        for step, label in enumerate(
+            [
+                "Calculate your purchase costs",
+                "Check what you could borrow",
+                "Read the full notary guide",
+                "Check a listing for red flags",
+                "See what the pass includes",
+            ]
+        )
+    ],
 ]
 
 

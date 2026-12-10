@@ -8,7 +8,7 @@ from sqlmodel import Session, select
 
 from app import crud
 from app.core.config import settings
-from app.models import Lead, UserCreate
+from app.models import DripEnrollment, Lead, UserCreate
 from app.services import lead_service
 from tests.utils.utils import random_email, random_lower_string
 
@@ -110,6 +110,14 @@ def test_confirm_sends_checklist_once(
     again = client.post(f"{API}/confirm", json={"token": token})
     assert again.status_code == 200
     assert len([m for m in sent if m["subject"].startswith("Your ")]) == 1
+
+    # Confirming enrolls the lead in the drip sequence (#316), once.
+    enrollments = db.exec(
+        select(DripEnrollment).where(DripEnrollment.lead_id == lead.id)
+    ).all()
+    assert len(enrollments) == 1
+    assert enrollments[0].step == 0
+    assert enrollments[0].next_send_at is not None
 
 
 @pytest.mark.usefixtures("sent")
