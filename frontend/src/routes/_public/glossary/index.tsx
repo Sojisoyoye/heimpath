@@ -5,12 +5,14 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 import { Languages, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { GlossaryList, GlossarySearch } from "@/components/Glossary"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -21,9 +23,8 @@ export const Route = createFileRoute("/_public/glossary/")({
   validateSearch: validateSearchTabQuery,
   head: () =>
     seoMeta({
-      title: "German Real Estate Glossary - HeimPath",
-      description:
-        "Key German real estate terms every foreign property buyer should know — translated and explained in plain English.",
+      title: i18next.t("learn:glossary.metaTitle"),
+      description: i18next.t("learn:glossary.metaDescription"),
       path: "/glossary",
       image: "glossary",
     }),
@@ -35,19 +36,20 @@ export const Route = createFileRoute("/_public/glossary/")({
 
 /** Default component. Glossary listing page. */
 function GlossaryPage() {
+  const { t } = useTranslation("learn")
   const { tab, q } = Route.useSearch()
   const { activeTab, handleTabChange, handleQueryChange } =
     useTabQueryNavigation("/glossary", { tab, q })
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <LearnBreadcrumb items={[{ label: "Glossary" }]} />
+      <LearnBreadcrumb items={[{ label: t("breadcrumb.glossary") }]} />
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">
-          German Real Estate Glossary
+          {t("glossary.title")}
         </h1>
         <p className="text-lg text-muted-foreground">
-          Key German terms every property buyer should know
+          {t("glossary.subtitle")}
         </p>
       </header>
 
@@ -56,11 +58,11 @@ function GlossaryPage() {
         <TabsList>
           <TabsTrigger value="browse" className="gap-2">
             <Languages className="h-4 w-4" />
-            Browse
+            {t("common.browse")}
           </TabsTrigger>
           <TabsTrigger value="search" className="gap-2">
             <Search className="h-4 w-4" />
-            Search
+            {t("common.search")}
           </TabsTrigger>
         </TabsList>
 

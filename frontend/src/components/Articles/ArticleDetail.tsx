@@ -16,9 +16,11 @@ import {
   Twitter,
 } from "lucide-react"
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { cn } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import { LeadGenBanner } from "@/components/Auth"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -28,8 +30,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRateArticle } from "@/hooks/mutations"
 import useRequireAuth from "@/hooks/useRequireAuth"
+import { getNumberLocale } from "@/i18n"
 import type { ArticleDetail as ArticleDetailType } from "@/models/article"
-import { ArticleCard, CATEGORY_LABELS, DIFFICULTY_LABELS } from "./ArticleCard"
+import { ArticleCard, MIN_VIEWS_SHOWN } from "./ArticleCard"
 
 interface IProps {
   article: ArticleDetailType
@@ -70,6 +73,7 @@ function ArticleDetailSkeleton() {
 /** Table of contents sidebar. */
 function TableOfContents(props: { items: TocItem[] }) {
   const { items } = props
+  const { t } = useTranslation("learn")
 
   if (items.length === 0) return null
 
@@ -77,7 +81,7 @@ function TableOfContents(props: { items: TocItem[] }) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold">
-          Table of contents
+          {t("articles.detail.toc")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
@@ -104,6 +108,7 @@ function TableOfContents(props: { items: TocItem[] }) {
 /** Key takeaways list. */
 function KeyTakeaways(props: { takeaways: string[] }) {
   const { takeaways } = props
+  const { t } = useTranslation("learn")
 
   if (takeaways.length === 0) return null
 
@@ -111,7 +116,7 @@ function KeyTakeaways(props: { takeaways: string[] }) {
     <section className="space-y-3">
       <h2 className="flex items-center gap-2 text-2xl font-semibold">
         <Lightbulb className="h-5 w-5 text-primary" aria-hidden />
-        Key takeaways
+        {t("articles.detail.keyTakeaways")}
       </h2>
       <ul className="space-y-2">
         {takeaways.map((takeaway) => (
@@ -135,11 +140,12 @@ function RatingWidget(props: {
   userRating: boolean | null
 }) {
   const { slug, helpfulCount, notHelpfulCount, userRating } = props
+  const { t } = useTranslation("learn")
   const rateArticle = useRateArticle()
   const { requireAuth } = useRequireAuth()
 
   const handleRate = (isHelpful: boolean) => {
-    if (!requireAuth("Log in to rate this article.")) return
+    if (!requireAuth(t("articles.detail.rateLogin"))) return
 
     rateArticle.mutate({ slug, isHelpful })
   }
@@ -148,7 +154,7 @@ function RatingWidget(props: {
     <Card>
       <CardContent className="py-4">
         <p className="text-sm font-medium text-center mb-3">
-          Was this article helpful?
+          {t("articles.detail.helpful")}
         </p>
         <div className="flex items-center justify-center gap-4">
           <Button
@@ -159,7 +165,7 @@ function RatingWidget(props: {
             className="gap-2"
           >
             <ThumbsUp className="h-4 w-4" />
-            Yes ({helpfulCount})
+            {t("articles.detail.yes", { n: helpfulCount })}
           </Button>
           <Button
             variant={userRating === false ? "default" : "outline"}
@@ -169,7 +175,7 @@ function RatingWidget(props: {
             className="gap-2"
           >
             <ThumbsDown className="h-4 w-4" />
-            No ({notHelpfulCount})
+            {t("articles.detail.no", { n: notHelpfulCount })}
           </Button>
         </div>
       </CardContent>
@@ -180,6 +186,7 @@ function RatingWidget(props: {
 /** Social share buttons. */
 function ShareButtons(props: { title: string; slug: string }) {
   const { title, slug } = props
+  const { t } = useTranslation("learn")
   const [copied, setCopied] = useState(false)
 
   const articleUrl =
@@ -198,7 +205,9 @@ function ShareButtons(props: { title: string; slug: string }) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-muted-foreground">Share:</span>
+      <span className="text-sm text-muted-foreground">
+        {t("articles.detail.share")}
+      </span>
       <Button variant="outline" size="icon" className="h-8 w-8" asChild>
         <a href={twitterUrl} target="_blank" rel="noopener noreferrer">
           <Twitter className="h-4 w-4" />
@@ -228,6 +237,7 @@ function ShareButtons(props: { title: string; slug: string }) {
 /** Default component. Full article detail view. */
 function ArticleDetail(props: IProps) {
   const { article, isLoading, className } = props
+  const { t } = useTranslation("learn")
 
   // Parse headings from markdown content for TOC
   const tocItems = useMemo<TocItem[]>(() => {
@@ -252,16 +262,13 @@ function ArticleDetail(props: IProps) {
     return <ArticleDetailSkeleton />
   }
 
-  const formattedDate = new Date(article.createdAt).toLocaleDateString(
-    "en-US",
-    { year: "numeric", month: "long", day: "numeric" },
-  )
+  const formattedDate = formatDate(article.createdAt)
 
   return (
     <article className={cn("mx-auto max-w-4xl space-y-8", className)}>
       <LearnBreadcrumb
         items={[
-          { label: "Articles", to: "/articles" },
+          { label: t("breadcrumb.articles"), to: "/articles" },
           { label: article.title },
         ]}
       />
@@ -272,20 +279,26 @@ function ArticleDetail(props: IProps) {
           <p className="text-lg text-muted-foreground">{article.excerpt}</p>
         )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-          <Badge variant="outline">{CATEGORY_LABELS[article.category]}</Badge>
           <Badge variant="outline">
-            {DIFFICULTY_LABELS[article.difficultyLevel]}
+            {t(`articles.categories.${article.category}`)}
           </Badge>
-          <span>By {article.authorName}</span>
+          <Badge variant="outline">
+            {t(`articles.difficulty.${article.difficultyLevel}`)}
+          </Badge>
+          <span>
+            {t("articles.detail.byAuthor", { author: article.authorName })}
+          </span>
           <span>{formattedDate}</span>
           <span className="flex items-center gap-1">
             <Clock className="h-4 w-4" aria-hidden />
-            {article.readingTimeMinutes} min read
+            {t("articles.minRead", { minutes: article.readingTimeMinutes })}
           </span>
-          {article.viewCount > 10 && (
+          {article.viewCount > MIN_VIEWS_SHOWN && (
             <span className="flex items-center gap-1">
               <Eye className="h-4 w-4" aria-hidden />
-              {article.viewCount.toLocaleString()} views
+              {t("articles.views", {
+                views: article.viewCount.toLocaleString(getNumberLocale()),
+              })}
             </span>
           )}
         </div>
@@ -293,7 +306,7 @@ function ArticleDetail(props: IProps) {
       </header>
 
       {/* Lead-gen CTA for anonymous visitors */}
-      <LeadGenBanner message="Create an account to rate articles, bookmark content, and customize your feed." />
+      <LeadGenBanner message={t("articles.detail.leadGen")} />
 
       {/* Key takeaways */}
       <KeyTakeaways takeaways={article.keyTakeaways} />
@@ -363,7 +376,7 @@ function ArticleDetail(props: IProps) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold">
-                  Related laws
+                  {t("articles.detail.relatedLaws")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0 space-y-2">
@@ -374,7 +387,7 @@ function ArticleDetail(props: IProps) {
                     params={{ lawId }}
                     className="block text-sm text-primary hover:underline"
                   >
-                    View law →
+                    {t("articles.detail.viewLaw")}
                   </Link>
                 ))}
               </CardContent>
@@ -394,7 +407,9 @@ function ArticleDetail(props: IProps) {
       {/* Related articles */}
       {article.relatedArticles.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-2xl font-semibold">Related articles</h2>
+          <h2 className="text-2xl font-semibold">
+            {t("articles.detail.relatedArticles")}
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {article.relatedArticles.map((related) => (
               <ArticleCard key={related.id} article={related} />

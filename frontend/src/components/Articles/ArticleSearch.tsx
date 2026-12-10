@@ -3,6 +3,8 @@
  * Search interface for content library articles
  */
 
+import { useTranslation } from "react-i18next"
+
 import { ContentSearch } from "@/components/Common/ContentSearch"
 import { useArticleSearch } from "@/hooks/queries"
 import { ArticleCard } from "./ArticleCard"
@@ -19,10 +21,12 @@ interface IProps {
 
 /** Default component. Article search with results grid. */
 function ArticleSearch(props: Readonly<IProps>) {
+  const { t } = useTranslation("learn")
+
   return (
     <ContentSearch
       {...props}
-      placeholder="Search articles..."
+      placeholder={t("articles.searchPlaceholder")}
       entityLabel="article"
       useSearchHook={useArticleSearch}
       getCount={(data) => data.count}

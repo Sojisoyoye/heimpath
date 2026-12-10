@@ -4,6 +4,7 @@
  */
 
 import { Bookmark, Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -36,15 +37,18 @@ function BookmarkButton(props: IProps) {
     className,
   } = props
 
+  const { t } = useTranslation("learn")
   const { toggle, isPending } = useToggleBookmark()
-  const label = isBookmarked ? "Remove bookmark" : "Add bookmark"
+  const label = isBookmarked
+    ? t("laws.bookmark.remove")
+    : t("laws.bookmark.add")
   const { requireAuth } = useRequireAuth()
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
 
-    if (!requireAuth("Log in to save laws for quick reference.")) return
+    if (!requireAuth(t("laws.bookmark.loginPrompt"))) return
 
     toggle(lawId, isBookmarked)
   }
@@ -69,7 +73,11 @@ function BookmarkButton(props: IProps) {
         <Bookmark className={cn("h-4 w-4", isBookmarked && "fill-current")} />
       )}
       {showLabel && (
-        <span className="ml-2">{isBookmarked ? "Bookmarked" : "Bookmark"}</span>
+        <span className="ml-2">
+          {isBookmarked
+            ? t("laws.bookmark.bookmarked")
+            : t("laws.bookmark.bookmark")}
+        </span>
       )}
     </Button>
   )

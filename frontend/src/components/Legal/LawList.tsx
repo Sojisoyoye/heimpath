@@ -5,6 +5,7 @@
 
 import { Loader2, Scale } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -49,15 +50,16 @@ function LawListSkeleton(props: { count?: number }) {
 /** Empty state when no laws found. */
 function EmptyState(props: { category?: LawCategoryType }) {
   const { category } = props
+  const { t } = useTranslation("learn")
 
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <Scale className="h-5 w-5 text-primary" />
-      <h3 className="mt-4 text-lg font-semibold">No laws found</h3>
+      <h3 className="mt-4 text-lg font-semibold">
+        {t("laws.list.emptyTitle")}
+      </h3>
       <p className="mt-2 text-sm text-muted-foreground max-w-sm">
-        {category
-          ? `No laws found in this category. Try selecting a different category.`
-          : `No laws available. Check back later for updates.`}
+        {category ? t("laws.list.emptyCategory") : t("laws.list.emptyAll")}
       </p>
     </div>
   )
@@ -71,6 +73,7 @@ function LawList(props: IProps) {
     pageSize = 12,
     className,
   } = props
+  const { t } = useTranslation("learn")
 
   const [filter, setFilter] = useState<LawFilter>({
     category: initialCategory,
@@ -101,9 +104,7 @@ function LawList(props: IProps) {
 
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
-          <p className="text-sm text-destructive">
-            Failed to load laws. Please try again.
-          </p>
+          <p className="text-sm text-destructive">{t("laws.list.error")}</p>
         </div>
       )}
 
@@ -118,7 +119,10 @@ function LawList(props: IProps) {
           <>
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Showing {data.data.length} of {data.total} laws
+                {t("laws.list.showing", {
+                  shown: data.data.length,
+                  total: data.total,
+                })}
                 {isFetching && (
                   <Loader2 className="ml-2 inline h-4 w-4 animate-spin" />
                 )}
@@ -143,10 +147,13 @@ function LawList(props: IProps) {
                   onClick={() => handlePageChange(filter.page! - 1)}
                   disabled={filter.page === 1 || isFetching}
                 >
-                  Previous
+                  {t("common.previous")}
                 </Button>
                 <span className="text-sm text-muted-foreground">
-                  Page {filter.page} of {totalPages}
+                  {t("common.pageOf", {
+                    page: filter.page,
+                    total: totalPages,
+                  })}
                 </span>
                 <Button
                   variant="outline"
@@ -154,7 +161,7 @@ function LawList(props: IProps) {
                   onClick={() => handlePageChange(filter.page! + 1)}
                   disabled={filter.page === totalPages || isFetching}
                 >
-                  Next
+                  {t("common.next")}
                 </Button>
               </div>
             )}

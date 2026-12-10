@@ -3,6 +3,8 @@
  * Search interface for German property laws
  */
 
+import { useTranslation } from "react-i18next"
+
 import { ContentSearch } from "@/components/Common/ContentSearch"
 import { useLawSearch } from "@/hooks/queries"
 import { LawCard } from "./LawCard"
@@ -19,10 +21,12 @@ interface IProps {
 
 /** Default component. Law search with results grid. */
 function LawSearch(props: Readonly<IProps>) {
+  const { t } = useTranslation("learn")
+
   return (
     <ContentSearch
       {...props}
-      placeholder="Search German property laws..."
+      placeholder={t("laws.searchPlaceholder")}
       entityLabel="law"
       useSearchHook={useLawSearch}
       getCount={(data) => data.total}

@@ -1,4 +1,5 @@
 import { MapPin } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { CITY_GUIDES } from "@/common/constants/cityGuides"
 import { TRANSFER_TAX_STATES } from "@/common/constants/grunderwerbsteuer"
@@ -17,6 +18,8 @@ import {
 
 /** Public overview of all city buying guides. */
 function CityGuidesIndexPage() {
+  const { t } = useTranslation("learn")
+
   return (
     <div
       className="mx-auto max-w-4xl space-y-8"
@@ -26,16 +29,13 @@ function CityGuidesIndexPage() {
         data={buildBreadcrumbJsonLd([{ name: "City guides", path: "/guides" }])}
       />
 
-      <LearnBreadcrumb items={[{ label: "City guides" }]} />
+      <LearnBreadcrumb items={[{ label: t("breadcrumb.guides") }]} />
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">
-          City guides: buying property in Germany's biggest cities
+          {t("guides.title")}
         </h1>
-        <p className="text-lg text-muted-foreground">
-          Typical prices, transfer tax, rent rules and neighbourhoods for
-          Germany's biggest cities, in plain English.
-        </p>
+        <p className="text-lg text-muted-foreground">{t("guides.subtitle")}</p>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -52,8 +52,12 @@ function CityGuidesIndexPage() {
               headingLevel="h2"
               icon={MapPin}
               description={[
-                `${formatEuro(guide.pricePerSqm.min)}–${formatEuro(guide.pricePerSqm.max)} per m²`,
-                state && `${formatRate(state.rate)} transfer tax`,
+                t("guides.pricePerSqm", {
+                  min: formatEuro(guide.pricePerSqm.min),
+                  max: formatEuro(guide.pricePerSqm.max),
+                }),
+                state &&
+                  t("guides.transferTax", { rate: formatRate(state.rate) }),
               ]
                 .filter(Boolean)
                 .join(" · ")}

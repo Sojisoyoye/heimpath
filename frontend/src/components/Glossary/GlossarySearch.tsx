@@ -3,6 +3,8 @@
  * Search interface for German real estate terms
  */
 
+import { useTranslation } from "react-i18next"
+
 import { ContentSearch } from "@/components/Common/ContentSearch"
 import { useGlossarySearch } from "@/hooks/queries"
 import { GlossaryCard } from "./GlossaryCard"
@@ -19,10 +21,12 @@ interface IProps {
 
 /** Default component. Glossary search with results grid. */
 function GlossarySearch(props: Readonly<IProps>) {
+  const { t } = useTranslation("learn")
+
   return (
     <ContentSearch
       {...props}
-      placeholder="Search German terms, e.g. Grunderwerbsteuer..."
+      placeholder={t("glossary.searchPlaceholder")}
       entityLabel="term"
       useSearchHook={useGlossarySearch}
       getCount={(data) => data.total}

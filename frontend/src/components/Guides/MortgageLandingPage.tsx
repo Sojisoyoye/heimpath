@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { Calculator, Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import {
   type IMortgageLandingPage,
@@ -175,6 +176,8 @@ function MortgageLandingPage(props: Readonly<IProps>) {
 
 /** Index of the mortgage landing pages. */
 function MortgageLandingIndex() {
+  const { t } = useTranslation("learn")
+
   return (
     <div className="mx-auto max-w-4xl space-y-8" data-testid="mortgages-index">
       <JsonLd
@@ -182,13 +185,13 @@ function MortgageLandingIndex() {
           { name: "Mortgages", path: "/mortgages" },
         ])}
       />
-      <LearnBreadcrumb items={[{ label: "Mortgages" }]} />
+      <LearnBreadcrumb items={[{ label: t("breadcrumb.mortgages") }]} />
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">
-          German mortgages for expats
+          {t("mortgages.title")}
         </h1>
         <p className="text-lg text-muted-foreground">
-          Plain-English answers to common financing questions from expats.
+          {t("mortgages.subtitle")}
         </p>
       </header>
       <ul className="border-t">

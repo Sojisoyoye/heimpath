@@ -5,16 +5,17 @@
 
 import { Search, X } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useSearchQuery } from "@/hooks/useSearchQuery"
-import { SearchResultsList } from "./SearchResultsList"
+import { type SearchEntity, SearchResultsList } from "./SearchResultsList"
 
 interface IProps<TData> {
   placeholder: string
-  entityLabel: string
+  entityLabel: SearchEntity
   useSearchHook: (query: string) => {
     data: TData | undefined
     isLoading: boolean
@@ -43,6 +44,7 @@ function ContentSearch<TData>(props: Readonly<IProps<TData>>) {
     initialQuery,
     className,
   } = props
+  const { t } = useTranslation("learn")
 
   const { query, setQuery, debouncedQuery, handleClear } = useSearchQuery(
     initialQuery,
@@ -78,7 +80,7 @@ function ContentSearch<TData>(props: Readonly<IProps<TData>>) {
 
       {query.length > 0 && query.length < 2 && (
         <p className="text-sm text-muted-foreground">
-          Type at least 2 characters to search
+          {t("common.searchUi.minChars")}
         </p>
       )}
 

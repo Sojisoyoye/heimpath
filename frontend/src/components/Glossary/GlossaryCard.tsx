@@ -3,26 +3,15 @@
  * Displays a glossary term summary as a nav card
  */
 
+import { useTranslation } from "react-i18next"
+
 import { NavCard } from "@/components/Common/NavCard"
-import type { GlossaryCategory, GlossaryTermSummary } from "@/models/glossary"
+import type { GlossaryTermSummary } from "@/models/glossary"
 
 interface IProps {
   term: GlossaryTermSummary
   showCategory?: boolean
   className?: string
-}
-
-/******************************************************************************
-                              Constants
-******************************************************************************/
-
-const CATEGORY_LABELS: Record<GlossaryCategory, string> = {
-  buying_process: "Buying process",
-  costs_taxes: "Costs and taxes",
-  financing: "Financing",
-  legal: "Legal",
-  rental: "Rental",
-  property_types: "Property types",
 }
 
 /******************************************************************************
@@ -32,6 +21,7 @@ const CATEGORY_LABELS: Record<GlossaryCategory, string> = {
 /** Default component. Glossary term summary card. */
 function GlossaryCard(props: Readonly<IProps>) {
   const { term, showCategory = true, className } = props
+  const { t } = useTranslation("learn")
 
   return (
     <NavCard
@@ -41,7 +31,9 @@ function GlossaryCard(props: Readonly<IProps>) {
       meta={term.termEn}
       description={term.definitionShort}
       tags={
-        showCategory ? [{ label: CATEGORY_LABELS[term.category] }] : undefined
+        showCategory
+          ? [{ label: t(`glossary.categories.${term.category}`) }]
+          : undefined
       }
       className={className}
     />
@@ -52,4 +44,4 @@ function GlossaryCard(props: Readonly<IProps>) {
                               Export
 ******************************************************************************/
 
-export { CATEGORY_LABELS, GlossaryCard }
+export { GlossaryCard }
