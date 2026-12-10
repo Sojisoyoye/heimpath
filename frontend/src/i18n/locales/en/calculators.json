@@ -344,8 +344,10 @@
     }
   },
   "eligibility": {
+    "situationSection": "Your situation",
+    "situationDescription": "Both sections below use these answers.",
     "lenderSection": "Lender access",
-    "lenderDescription": "Answer three questions to see which kinds of lender are likely to finance you, and on what terms.",
+    "lenderDescription": "Which kinds of lender are likely to finance you, and on what terms.",
     "assessmentSection": "Your financial assessment",
     "assessmentDescription": "Enter your finances for a score out of 100, a loan estimate and the documents to gather.",
     "quick": {
@@ -356,7 +358,7 @@
       "employmentPlaceholder": "Select employment type…",
       "propertyUseLabel": "Intended property use",
       "propertyUsePlaceholder": "Select property use…",
-      "empty": "Answer the three questions to see which lenders fit your situation.",
+      "empty": "Answer the three questions above to see which lenders fit your situation.",
       "nationality": {
         "eu_eea": "EU / EEA citizen",
         "non_eu_permanent": "Non-EU with permanent residence (Niederlassungserlaubnis, 3+ years)",
@@ -510,7 +512,8 @@
       "saveButton": "Save assessment",
       "savedToast": "Financing assessment saved",
       "deletedToast": "Financing assessment deleted",
-      "empty": "Fill in your details to see your score and loan estimate."
+      "empty": "Fill in your details to see your score and loan estimate.",
+      "ltvCapped": "Capped at the {{ltv}} loan-to-value that lenders offer for your situation (see Lender access)"
     },
     "likelihood": {
       "high": "High",

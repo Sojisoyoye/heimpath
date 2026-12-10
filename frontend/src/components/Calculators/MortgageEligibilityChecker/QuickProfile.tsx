@@ -6,7 +6,6 @@
 
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ANALYTICS_CALCULATORS,
@@ -22,8 +21,6 @@ import {
   CalculatorNote,
   CalculatorSubheading,
 } from "../common/CalculatorLayout"
-import { FormRow } from "../common/FormRow"
-import { OptionSelect } from "../common/OptionSelect"
 import { ELIGIBILITY_PROFILES } from "../MortgageEligibilityGuide/eligibilityData"
 import type {
   EmploymentType,
@@ -31,31 +28,11 @@ import type {
   NationalityGroup,
   PropertyUse,
 } from "../MortgageEligibilityGuide/types"
-
-// ***************************************************************************
-//                              Constants
-// ***************************************************************************
-
-/*
- * Option values in display order; labels are in calculators.json
- * (eligibility.quick). The profile texts (summary, notes, requirements,
- * lenders) come from the eligibility guide's data and stay in English.
- */
-const NATIONALITY_GROUPS: readonly NationalityGroup[] = [
-  "eu_eea",
-  "non_eu_permanent",
-  "non_eu_limited",
-  "non_resident",
-]
-
-const EMPLOYMENT_TYPES: readonly EmploymentType[] = [
-  "employed",
-  "self_employed",
-  "freelance",
-  "non_german_income",
-]
-
-const PROPERTY_USES: readonly PropertyUse[] = ["primary", "rental"]
+import {
+  type ISharedProfile,
+  toEmploymentType,
+  toNationalityGroup,
+} from "./sharedProfile"
 
 // ***************************************************************************
 //                              Components
@@ -241,18 +218,17 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
 //                              Main Component
 // ***************************************************************************
 
-function QuickProfile() {
-  const { t } = useTranslation("calculators")
-  const [nationalityGroup, setNationalityGroup] = useState<
-    NationalityGroup | ""
-  >("")
-  const [employmentType, setEmploymentType] = useState<EmploymentType | "">("")
-  const [propertyUse, setPropertyUse] = useState<PropertyUse | "">("")
+interface IQuickProfileProps {
+  profile: ISharedProfile
+}
 
-  const isComplete =
-    nationalityGroup !== "" && employmentType !== "" && propertyUse !== ""
+function QuickProfile(props: Readonly<IQuickProfileProps>) {
+  const { residency, employment, propertyUse } = props.profile
+  const { t } = useTranslation("calculators")
+
+  const isComplete = residency !== "" && employment !== "" && propertyUse !== ""
   useTrackOnFirstChange(
-    `${nationalityGroup}|${employmentType}|${propertyUse}`,
+    `${residency}|${employment}|${propertyUse}`,
     isComplete,
     ANALYTICS_EVENTS.calculatorUsed,
     { calculator: ANALYTICS_CALCULATORS.mortgageEligibility },
@@ -263,55 +239,11 @@ function QuickProfile() {
       <p className="text-sm text-muted-foreground">
         {t("eligibility.quick.intro")}
       </p>
-      <div className="space-y-4">
-        <FormRow
-          htmlFor="qp-nationality"
-          label={t("eligibility.quick.nationalityLabel")}
-        >
-          <OptionSelect
-            id="qp-nationality"
-            value={nationalityGroup}
-            onChange={setNationalityGroup}
-            options={NATIONALITY_GROUPS}
-            getLabel={(v) => t(`eligibility.quick.nationality.${v}`)}
-            placeholder={t("eligibility.quick.nationalityPlaceholder")}
-          />
-        </FormRow>
-
-        <FormRow
-          htmlFor="qp-employment"
-          label={t("eligibility.quick.employmentLabel")}
-        >
-          <OptionSelect
-            id="qp-employment"
-            value={employmentType}
-            onChange={setEmploymentType}
-            options={EMPLOYMENT_TYPES}
-            getLabel={(v) => t(`eligibility.quick.employment.${v}`)}
-            placeholder={t("eligibility.quick.employmentPlaceholder")}
-          />
-        </FormRow>
-
-        <FormRow
-          htmlFor="qp-property-use"
-          label={t("eligibility.quick.propertyUseLabel")}
-        >
-          <OptionSelect
-            id="qp-property-use"
-            value={propertyUse}
-            onChange={setPropertyUse}
-            options={PROPERTY_USES}
-            getLabel={(v) => t(`eligibility.quick.propertyUse.${v}`)}
-            placeholder={t("eligibility.quick.propertyUsePlaceholder")}
-          />
-        </FormRow>
-      </div>
-
       {isComplete ? (
         <EligibilityResults
-          nationalityGroup={nationalityGroup as NationalityGroup}
-          employmentType={employmentType as EmploymentType}
-          propertyUse={propertyUse as PropertyUse}
+          nationalityGroup={toNationalityGroup(residency)}
+          employmentType={toEmploymentType(residency, employment)}
+          propertyUse={propertyUse}
         />
       ) : (
         <CalculatorEmptyState>

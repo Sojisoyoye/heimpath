@@ -344,8 +344,10 @@
     }
   },
   "eligibility": {
+    "situationSection": "Ihre Situation",
+    "situationDescription": "Beide Abschnitte unten verwenden diese Angaben.",
     "lenderSection": "Zugang zu Banken",
-    "lenderDescription": "Beantworten Sie drei Fragen und sehen Sie, welche Banken Sie wahrscheinlich finanzieren und zu welchen Bedingungen.",
+    "lenderDescription": "Welche Banken Sie wahrscheinlich finanzieren und zu welchen Bedingungen.",
     "assessmentSection": "Ihre finanzielle Einschätzung",
     "assessmentDescription": "Geben Sie Ihre Finanzen ein und erhalten Sie einen Punktwert von 100, eine Darlehensschätzung und die nötigen Unterlagen.",
     "quick": {
@@ -356,7 +358,7 @@
       "employmentPlaceholder": "Beschäftigungsart wählen …",
       "propertyUseLabel": "Geplante Nutzung",
       "propertyUsePlaceholder": "Nutzung wählen …",
-      "empty": "Beantworten Sie die drei Fragen, um zu sehen, welche Banken zu Ihrer Situation passen.",
+      "empty": "Beantworten Sie die drei Fragen oben, um zu sehen, welche Banken zu Ihrer Situation passen.",
       "nationality": {
         "eu_eea": "EU-/EWR-Bürger",
         "non_eu_permanent": "Nicht-EU mit Niederlassungserlaubnis (3+ Jahre)",
@@ -510,7 +512,8 @@
       "saveButton": "Einschätzung speichern",
       "savedToast": "Finanzierungseinschätzung gespeichert",
       "deletedToast": "Finanzierungseinschätzung gelöscht",
-      "empty": "Geben Sie Ihre Daten ein, um Ihren Punktwert und Ihre Darlehensschätzung zu sehen."
+      "empty": "Geben Sie Ihre Daten ein, um Ihren Punktwert und Ihre Darlehensschätzung zu sehen.",
+      "ltvCapped": "Begrenzt auf die {{ltv}} Beleihung, die Banken in Ihrer Situation anbieten (siehe Zugang zu Banken)"
     },
     "likelihood": {
       "high": "Hoch",
