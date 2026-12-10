@@ -41,38 +41,82 @@ class TestIsDigestEnabled:
 
 
 class TestBuildDigestData:
-    @patch("app.services.digest_service._get_journey_summary")
-    @patch("app.services.digest_service._get_recent_activity")
+    @patch("app.services.digest_service._get_recent_properties")
     @patch("app.services.digest_service._count_since")
-    def test_has_activity_true_when_there_is_activity(
-        self, mock_count, mock_activity, mock_journey, mock_session, user_id
+    def test_has_activity_true_when_a_property_was_saved(
+        self, mock_count, mock_properties, mock_session, user_id
     ) -> None:
-        mock_journey.return_value = None
-        mock_activity.return_value = [
-            {"title": "Uploaded document", "description": "contract.pdf"}
-        ]
         mock_count.return_value = 1
+        mock_properties.return_value = [{"name": "Flat", "summary": "€1"}]
 
         since = datetime.now(timezone.utc) - timedelta(days=7)
         data = digest_service._build_digest_data(mock_session, user_id, since=since)
 
         assert data["has_activity"] is True
-        assert len(data["recent_activity"]) == 1
+        assert data["properties"] == [{"name": "Flat", "summary": "€1"}]
+        assert data["stats"] == {
+            "properties_evaluated": 1,
+            "cost_calculations_saved": 2,
+        }
 
-    @patch("app.services.digest_service._get_journey_summary")
-    @patch("app.services.digest_service._get_recent_activity")
+    @patch("app.services.digest_service._get_recent_properties")
     @patch("app.services.digest_service._count_since")
     def test_has_activity_false_when_no_activity(
-        self, mock_count, mock_activity, mock_journey, mock_session, user_id
+        self, mock_count, mock_properties, mock_session, user_id
     ) -> None:
-        mock_journey.return_value = None
-        mock_activity.return_value = []
         mock_count.return_value = 0
 
         since = datetime.now(timezone.utc) - timedelta(days=7)
         data = digest_service._build_digest_data(mock_session, user_id, since=since)
 
         assert data["has_activity"] is False
+        mock_properties.assert_not_called()
+
+    @patch("app.services.digest_service._get_recent_properties")
+    @patch("app.services.digest_service._count_since")
+    def test_does_not_count_hidden_features(
+        self, mock_count, mock_properties, mock_session, user_id
+    ) -> None:
+        mock_count.return_value = 0
+
+        since = datetime.now(timezone.utc) - timedelta(days=7)
+        data = digest_service._build_digest_data(mock_session, user_id, since=since)
+
+        counted = {call.args[1].__name__ for call in mock_count.call_args_list}
+        assert counted == {
+            "PropertyEvaluation",
+            "HiddenCostCalculation",
+            "FinancingAssessment",
+        }
+        assert "documents_translated" not in data["stats"]
+
+
+class TestPropertyLine:
+    def test_formats_price_size_and_negative_cashflow(self) -> None:
+        evaluation = MagicMock(
+            purchase_price=350000.0,
+            square_meters=75.5,
+            cashflow_after_tax=-120.4,
+        )
+        evaluation.name = "Altbau in Leipzig"
+
+        line = digest_service._property_line(evaluation)
+
+        assert line == {
+            "name": "Altbau in Leipzig",
+            "summary": "€350,000 · 75.5 m² · −€120/month after tax",
+        }
+
+    def test_unnamed_property(self) -> None:
+        evaluation = MagicMock(
+            purchase_price=200000.0, square_meters=50.0, cashflow_after_tax=80.0
+        )
+        evaluation.name = None
+
+        line = digest_service._property_line(evaluation)
+
+        assert line["name"] == "Unnamed property"
+        assert line["summary"].endswith("€80/month after tax")
 
 
 class TestSendWeeklyDigest:
@@ -90,12 +134,10 @@ class TestSendWeeklyDigest:
         mock_session.exec.return_value = iter([user])
         mock_enabled.return_value = True
         mock_build.return_value = {
-            "journey_summary": None,
-            "recent_activity": [],
+            "properties": [],
             "stats": {
-                "documents_translated": 0,
-                "calculations_saved": 0,
-                "bookmarks_added": 0,
+                "properties_evaluated": 0,
+                "cost_calculations_saved": 0,
             },
             "has_activity": False,
         }
@@ -120,12 +162,10 @@ class TestSendWeeklyDigest:
         mock_session.exec.return_value = iter([user])
         mock_enabled.return_value = True
         mock_build.return_value = {
-            "journey_summary": None,
-            "recent_activity": [{"title": "Step", "description": "Research"}],
+            "properties": [],
             "stats": {
-                "documents_translated": 2,
-                "calculations_saved": 1,
-                "bookmarks_added": 0,
+                "properties_evaluated": 2,
+                "cost_calculations_saved": 1,
             },
             "has_activity": True,
         }
@@ -193,12 +233,10 @@ class TestSendWeeklyDigest:
         mock_session.exec.return_value = iter([user1, user2])
         mock_enabled.return_value = True
         mock_build.return_value = {
-            "journey_summary": None,
-            "recent_activity": [{"title": "X", "description": "Y"}],
+            "properties": [],
             "stats": {
-                "documents_translated": 1,
-                "calculations_saved": 0,
-                "bookmarks_added": 0,
+                "properties_evaluated": 1,
+                "cost_calculations_saved": 0,
             },
             "has_activity": True,
         }
@@ -225,16 +263,10 @@ class TestSendDigestEmail:
         user.full_name = "Test User"
 
         digest_data = {
-            "journey_summary": {
-                "title": "My Journey",
-                "progress_percentage": 50,
-                "next_step": "Next",
-            },
-            "recent_activity": [{"title": "Step", "description": "Done"}],
+            "properties": [],
             "stats": {
-                "documents_translated": 2,
-                "calculations_saved": 1,
-                "bookmarks_added": 0,
+                "properties_evaluated": 2,
+                "cost_calculations_saved": 1,
             },
         }
 
@@ -264,12 +296,10 @@ class TestSendDigestEmail:
         user.full_name = None
 
         digest_data = {
-            "journey_summary": None,
-            "recent_activity": [],
+            "properties": [],
             "stats": {
-                "documents_translated": 0,
-                "calculations_saved": 0,
-                "bookmarks_added": 0,
+                "properties_evaluated": 0,
+                "cost_calculations_saved": 0,
             },
         }
 
@@ -277,32 +307,6 @@ class TestSendDigestEmail:
 
         render_ctx = mock_render.call_args[1]["context"]
         assert render_ctx["user_name"] == "noname@example.com"
-
-
-class TestGetJourneySummary:
-    @patch("app.services.digest_service.dashboard_service")
-    def test_returns_summary_when_journey_exists(self, mock_dashboard) -> None:
-        overview = MagicMock()
-        overview.title = "My Journey"
-        overview.progress_percentage = 75
-        overview.next_step_title = "Sign contract"
-        mock_dashboard.get_journey_overview.return_value = overview
-
-        result = digest_service._get_journey_summary(MagicMock(), uuid.uuid4())
-
-        assert result == {
-            "title": "My Journey",
-            "progress_percentage": 75,
-            "next_step": "Sign contract",
-        }
-
-    @patch("app.services.digest_service.dashboard_service")
-    def test_returns_none_when_no_journey(self, mock_dashboard) -> None:
-        mock_dashboard.get_journey_overview.return_value = None
-
-        result = digest_service._get_journey_summary(MagicMock(), uuid.uuid4())
-
-        assert result is None
 
 
 class _MockColumn:
