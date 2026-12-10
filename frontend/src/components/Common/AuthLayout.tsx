@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { STATE_COUNT } from "@/common/constants/marketing"
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
@@ -15,22 +16,7 @@ interface IProps {
 ******************************************************************************/
 
 // The three outcome lines, in the copy deck's order (copy deck §3).
-const OUTCOMES = [
-  {
-    title: "Monthly cost and cashflow",
-    description:
-      "What the property costs you each month, after rent, loan and running costs.",
-  },
-  {
-    title: "Every purchase cost by state",
-    description: `Transfer tax, notary, land registry and agent fees for all ${STATE_COUNT} states, before you sign.`,
-  },
-  {
-    title: "Red flags before you sign",
-    description:
-      "The risks in the numbers and the listing, and the documents to ask the agent for.",
-  },
-] as const
+const OUTCOME_KEYS = ["monthlyCost", "purchaseCosts", "redFlags"] as const
 
 /** Text link style shared by the auth pages. */
 const AUTH_LINK_CLASS =
@@ -42,24 +28,29 @@ const AUTH_LINK_CLASS =
 
 /** Desktop side panel: the one-liner and what you get, in plain ink. */
 function OutcomePanel() {
+  const { t } = useTranslation("auth")
   return (
     <aside className="hidden flex-col border-r bg-muted/60 px-12 py-10 lg:flex xl:px-16">
       <Logo variant="full" />
       <div className="my-auto max-w-md py-12">
         <p className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance">
-          Know if a German property is worth buying.
+          {t("layout.tagline")}
         </p>
         <ol className="mt-8">
-          {OUTCOMES.map((outcome, i) => (
+          {OUTCOME_KEYS.map((key, i) => (
             <li
-              key={outcome.title}
+              key={key}
               className="grid grid-cols-[24px_1fr] gap-x-3 border-t py-4 last:border-b"
             >
               <span className="tabular-nums text-sm text-ink-3">{i + 1}</span>
               <div>
-                <p className="font-medium">{outcome.title}</p>
+                <p className="font-medium">
+                  {t(`layout.outcomes.${key}.title`)}
+                </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {outcome.description}
+                  {t(`layout.outcomes.${key}.description`, {
+                    states: STATE_COUNT,
+                  })}
                 </p>
               </div>
             </li>
@@ -67,7 +58,7 @@ function OutcomePanel() {
         </ol>
       </div>
       <p className="text-sm text-ink-3">
-        Free calculators · HeimPath Pass {formatPassOffer(PASS_FALLBACK)}
+        {t("layout.offer", { offer: formatPassOffer(PASS_FALLBACK) })}
       </p>
     </aside>
   )
@@ -128,4 +119,30 @@ function AuthLayout(props: IProps) {
                               Export
 ******************************************************************************/
 
-export { AuthLayout, AuthSwitchLine }
+/** Centered title and subtitle above an auth form. */
+function AuthFormHeader(props: Readonly<{ title: string; subtitle: string }>) {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <h1 className="text-2xl font-bold">{props.title}</h1>
+      <p className="text-sm text-muted-foreground">{props.subtitle}</p>
+    </div>
+  )
+}
+
+/** "Remember your password? Log in" under the password forms. */
+function RememberPasswordLine() {
+  const { t } = useTranslation("auth")
+  return (
+    <div className="text-center text-sm text-muted-foreground">
+      {t("common.rememberPassword")}{" "}
+      <Link
+        to="/login"
+        className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+      >
+        {t("common.logIn")}
+      </Link>
+    </div>
+  )
+}
+
+export { AuthFormHeader, AuthLayout, AuthSwitchLine, RememberPasswordLine }

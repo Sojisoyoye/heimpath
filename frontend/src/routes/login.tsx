@@ -9,6 +9,7 @@ import {
 import { Mail } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { Trans, useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import type {
@@ -35,18 +36,19 @@ import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import { isLoggedIn } from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
+import { i18next } from "@/i18n"
 import { queryClient } from "@/query/client"
 import { handleError } from "@/utils"
 
 const formSchema = z.object({
   username: z
     .string()
-    .min(1, { message: "Email is required" })
-    .email({ message: "Please enter a valid email address" }),
+    .min(1, { error: () => i18next.t("auth:validation.emailRequired") })
+    .email({ error: () => i18next.t("auth:validation.emailInvalid") }),
   password: z
     .string()
-    .min(1, { message: "Password is required" })
-    .min(8, { message: "Password must be at least 8 characters" }),
+    .min(1, { error: () => i18next.t("auth:validation.passwordRequired") })
+    .min(8, { error: () => i18next.t("auth:validation.passwordMinLength") }),
 }) satisfies z.ZodType<AccessToken>
 
 type FormData = z.infer<typeof formSchema>
@@ -63,15 +65,15 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     ...seoMeta({
-      title: "Log in - HeimPath",
-      description:
-        "Log in to your HeimPath account to continue your German property buying journey.",
+      title: i18next.t("auth:login.metaTitle"),
+      description: i18next.t("auth:login.metaDescription"),
       path: "/login",
     }),
   }),
 })
 
 function Login() {
+  const { t } = useTranslation("auth")
   const { redirect: redirectTo } = Route.useSearch()
   const navigate = useNavigate()
   const { showErrorToast, showSuccessToast } = useCustomToast()
@@ -115,10 +117,8 @@ function Login() {
   const resendMutation = useMutation({
     mutationFn: (email: string) =>
       AuthService.resendVerification({ requestBody: { email } }),
-    onSuccess: () =>
-      showSuccessToast("Verification email sent. Check your inbox."),
-    onError: () =>
-      showErrorToast("Failed to send verification email. Please try again."),
+    onSuccess: () => showSuccessToast(t("login.unverified.resent")),
+    onError: () => showErrorToast(t("login.unverified.resendFailed")),
   })
 
   const onSubmit = (data: FormData) => {
@@ -137,19 +137,22 @@ function Login() {
               aria-hidden="true"
             />
             <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-              Verify your email
+              {t("login.unverified.title")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              We sent a verification link to{" "}
-              <span className="font-medium text-foreground">
-                {unverifiedEmail}
-              </span>
-              . Click the link in the email to activate your account.
+              <Trans
+                t={t}
+                i18nKey="login.unverified.body"
+                values={{ email: unverifiedEmail }}
+                components={{
+                  email: <span className="font-medium text-foreground" />,
+                }}
+              />
             </p>
           </div>
 
           <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
-            Can&apos;t find the email? Check your spam or junk folder.
+            {t("login.unverified.spamHint")}
           </p>
 
           <LoadingButton
@@ -158,7 +161,7 @@ function Login() {
             loading={resendMutation.isPending}
             onClick={() => resendMutation.mutate(unverifiedEmail)}
           >
-            Resend verification email
+            {t("login.unverified.resend")}
           </LoadingButton>
 
           <button
@@ -166,7 +169,7 @@ function Login() {
             className="rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             onClick={() => setUnverifiedEmail(null)}
           >
-            ← Back to log in
+            {t("login.unverified.back")}
           </button>
         </div>
       </AuthLayout>
@@ -182,10 +185,10 @@ function Login() {
         >
           <div className="flex flex-col gap-2">
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-              Log in
+              {t("login.title")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Use the email and password you signed up with.
+              {t("login.subtitle")}
             </p>
           </div>
 
@@ -195,11 +198,11 @@ function Login() {
               name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t("common.email")}</FormLabel>
                   <FormControl>
                     <Input
                       data-testid="email-input"
-                      placeholder="you@example.com"
+                      placeholder={t("common.emailPlaceholder")}
                       type="email"
                       autoComplete="email"
                       {...field}
@@ -216,18 +219,18 @@ function Login() {
               render={({ field }) => (
                 <FormItem>
                   <div className="flex items-center">
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t("common.password")}</FormLabel>
                     <RouterLink
                       to="/recover-password"
                       className="ml-auto rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
-                      Forgot password?
+                      {t("login.forgotPassword")}
                     </RouterLink>
                   </div>
                   <FormControl>
                     <PasswordInput
                       data-testid="password-input"
-                      placeholder="Enter your password"
+                      placeholder={t("login.passwordPlaceholder")}
                       autoComplete="current-password"
                       {...field}
                     />
@@ -242,13 +245,13 @@ function Login() {
               className="mt-2 h-10 w-full"
               loading={loginMutation.isPending}
             >
-              Log in
+              {t("login.submit")}
             </LoadingButton>
           </div>
 
           <AuthSwitchLine
-            question="New to HeimPath?"
-            linkText="Create an account"
+            question={t("login.newHere")}
+            linkText={t("login.createAccount")}
             to="/signup"
           />
         </form>
