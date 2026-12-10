@@ -38,8 +38,10 @@ function isTheme(value: string | null): value is Theme {
 
 /**
  * Read the stored theme. On first load under `storageKey`, an explicit "dark"
- * saved under the legacy key is kept; anything else (no value, "light" or
- * "system") falls back to `defaultTheme`. The result is saved under the new key.
+ * or "system" saved under the legacy key is carried over; anything else falls
+ * back to `defaultTheme` and is not written. The legacy key is then removed.
+ * Storage errors (blocked or full storage) fall back to `defaultTheme`.
+ * public/theme-init.js mirrors this to set the class before first paint.
  */
 function readStoredTheme(
   storageKey: string,
@@ -47,15 +49,31 @@ function readStoredTheme(
   legacyStorageKey?: string,
 ): Theme {
   if (typeof globalThis.window === "undefined") return defaultTheme
-  const stored = localStorage.getItem(storageKey)
-  if (isTheme(stored)) return stored
-  if (!legacyStorageKey) return defaultTheme
+  try {
+    const stored = localStorage.getItem(storageKey)
+    if (isTheme(stored)) return stored
+    if (!legacyStorageKey) return defaultTheme
 
-  const migrated =
-    localStorage.getItem(legacyStorageKey) === "dark" ? "dark" : defaultTheme
-  localStorage.setItem(storageKey, migrated)
-  localStorage.removeItem(legacyStorageKey)
-  return migrated
+    const legacy = localStorage.getItem(legacyStorageKey)
+    localStorage.removeItem(legacyStorageKey)
+    if (legacy === "dark" || legacy === "system") {
+      localStorage.setItem(storageKey, legacy)
+      return legacy
+    }
+  } catch {
+    // Storage unavailable: use the default.
+  }
+  return defaultTheme
+}
+
+/** Save the theme; a storage error only loses persistence. */
+function writeStoredTheme(storageKey: string, theme: Theme) {
+  if (typeof globalThis.window === "undefined") return
+  try {
+    localStorage.setItem(storageKey, theme)
+  } catch {
+    // Storage unavailable: the choice lasts for this page only.
+  }
 }
 
 export function ThemeProvider({
@@ -130,8 +148,7 @@ export function ThemeProvider({
     theme,
     resolvedTheme,
     setTheme: (theme: Theme) => {
-      if (typeof globalThis.window !== "undefined")
-        localStorage.setItem(storageKey, theme)
+      writeStoredTheme(storageKey, theme)
       setTheme(theme)
     },
   }

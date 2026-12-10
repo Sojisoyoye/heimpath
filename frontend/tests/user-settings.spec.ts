@@ -261,14 +261,37 @@ test.describe("default theme", () => {
     await expect(page.locator("html")).toHaveClass(/light/)
   })
 
-  test("is light for a stored system choice from before", async ({ page }) => {
+  test("is light for a stored light choice from before, without saving it", async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
+      if (sessionStorage.getItem("seeded")) return
+      sessionStorage.setItem("seeded", "1")
+      localStorage.removeItem("heimpath-theme")
+      localStorage.setItem("vite-ui-theme", "light")
+    })
+    await page.goto("/settings")
+    await expect(page.locator("html")).toHaveClass(/light/)
+    const stored = await page.evaluate(() => [
+      localStorage.getItem("heimpath-theme"),
+      localStorage.getItem("vite-ui-theme"),
+    ])
+    expect(stored).toEqual([null, null])
+  })
+
+  test("carries over a stored system choice from before", async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("seeded")) return
+      sessionStorage.setItem("seeded", "1")
       localStorage.removeItem("heimpath-theme")
       localStorage.setItem("vite-ui-theme", "system")
     })
     await page.emulateMedia({ colorScheme: "dark" })
     await page.goto("/settings")
-    await expect(page.locator("html")).toHaveClass(/light/)
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    expect(
+      await page.evaluate(() => localStorage.getItem("heimpath-theme")),
+    ).toBe("system")
   })
 
   test("keeps an explicit dark choice from before", async ({ page }) => {
@@ -280,6 +303,9 @@ test.describe("default theme", () => {
       localStorage.setItem("vite-ui-theme", "dark")
     })
     await page.goto("/settings")
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    // theme-init.js applies the saved dark theme before the app loads
+    await page.reload({ waitUntil: "commit" })
     await expect(page.locator("html")).toHaveClass(/dark/)
     await page.reload()
     await expect(page.locator("html")).toHaveClass(/dark/)

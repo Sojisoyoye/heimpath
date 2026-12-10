@@ -143,6 +143,7 @@
 /* Dark stays an opt-in under Appearance: the same mapping, desaturated. The teal and red
    are lighter so they read on the dark page; the primary carries ink-coloured text. */
 .dark {
+  color-scheme: dark;
   --background: oklch(0.17 0.004 286);
   --foreground: oklch(0.96 0.003 286);
   --card: oklch(0.17 0.004 286);
