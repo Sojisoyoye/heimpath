@@ -173,6 +173,14 @@
       "currentRent": "aktuelle Miete",
       "hausgeld": "Hausgeld",
       "reserves": "Instandhaltungsrücklage"
+    },
+    "locked": {
+      "badge": "Pass",
+      "title": "Formular aus einem Inserat ausfüllen",
+      "description": "Mit dem HeimPath Pass fügen Sie den Inseratstext von ImmoScout24, Immowelt oder einem anderen Portal ein oder laden das Exposé-PDF des Maklers hoch, und wir tragen Kaufpreis, Wohnfläche, Miete und Hausgeld für Sie ein. Sie können die Zahlen jederzeit auch selbst eingeben.",
+      "getPass": "HeimPath Pass ansehen",
+      "havePass": "Sie haben den Pass bereits?",
+      "logIn": "Anmelden"
     }
   },
   "paywall": {

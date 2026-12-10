@@ -173,6 +173,14 @@
       "currentRent": "current rent",
       "hausgeld": "Hausgeld",
       "reserves": "reserves"
+    },
+    "locked": {
+      "badge": "Pass",
+      "title": "Fill in the form from a listing",
+      "description": "With the HeimPath Pass, paste the listing text from ImmoScout24, Immowelt or another portal, or upload the agent's exposé PDF, and we fill in the price, size, rent and Hausgeld for you. You can always type the numbers in yourself.",
+      "getPass": "See the HeimPath Pass",
+      "havePass": "Already have the Pass?",
+      "logIn": "Log in"
     }
   },
   "paywall": {
