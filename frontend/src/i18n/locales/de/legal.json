@@ -1,0 +1,402 @@
+{
+  "lastUpdated": "Stand: {{date}}",
+  "privacy": {
+    "meta": {
+      "title": "Datenschutzerklärung – HeimPath",
+      "description": "Datenschutzerklärung von HeimPath: wie wir Ihre personenbezogenen Daten im Einklang mit der DSGVO erheben, verwenden und schützen."
+    },
+    "title": "Datenschutzerklärung",
+    "controller": {
+      "title": "1. Verantwortlicher",
+      "blocks": [
+        "Verantwortlicher für die Verarbeitung Ihrer personenbezogenen Daten ist:",
+        "HeimPath<br/>E-Mail: <mail>privacy@heimpath.com</mail>",
+        "Nähere Angaben zu unserem Unternehmen finden Sie in unserem <imprint>Impressum</imprint>."
+      ]
+    },
+    "collected": {
+      "title": "2. Welche Daten wir erheben",
+      "blocks": [
+        "Wir erheben und verarbeiten die folgenden Kategorien von Daten:",
+        { "lead": "Kontodaten" },
+        {
+          "list": [
+            "E-Mail-Adresse, Name und Passwort (gehasht), wenn Sie ein Konto erstellen",
+            "Von Ihnen angegebene Profilinformationen (z. B. Staatsangehörigkeit, Präferenzen zu Immobilien)"
+          ]
+        },
+        { "lead": "Nutzungsdaten" },
+        {
+          "list": [
+            "Besuchte Seiten, genutzte Funktionen, Fortschritt in Ihrem Kaufplan und Eingaben in Rechnern",
+            "Geräteinformationen (Browsertyp, Betriebssystem, Bildschirmauflösung)",
+            "IP-Adresse und ungefährer Standort (Land/Region)"
+          ]
+        },
+        { "lead": "Hochgeladene Dokumente" },
+        {
+          "list": [
+            "Dokumente, die Sie zur Übersetzung hochladen (z. B. Kaufverträge, Mietverträge)",
+            "Diese können personenbezogene Daten von Ihnen und von Dritten enthalten (z. B. Namen, Anschriften, Ausweis- und Bankdaten von Käufer und Verkäufer) – bitte schwärzen Sie sensible Angaben vor dem Hochladen, wenn Sie dies wünschen",
+            "Dokumente und ihre Übersetzungen werden etwa {{days}} Tage nach dem Hochladen automatisch gelöscht (siehe Abschnitt 6)"
+          ]
+        },
+        { "lead": "Zahlungsdaten" },
+        {
+          "list": [
+            "Die Zahlungsabwicklung erfolgt über Stripe. Wir speichern Ihre Kreditkartennummern nicht",
+            "Wir erhalten von Stripe Transaktionsbestätigungen, den Status von Pass und Abonnement sowie die E-Mail-Adresse für die Rechnungsstellung"
+          ]
+        }
+      ]
+    },
+    "basis": {
+      "title": "3. Rechtsgrundlagen der Verarbeitung",
+      "blocks": [
+        "Wir verarbeiten Ihre Daten auf den folgenden Rechtsgrundlagen (Art. 6 DSGVO):",
+        {
+          "list": [
+            "<label>Vertragserfüllung (Art. 6 Abs. 1 lit. b):</label> Verarbeitung, die zur Erbringung unserer Leistungen erforderlich ist (Kontoverwaltung, Verfolgung Ihres Kaufplans, Berechnungen, Dokumentübersetzung)",
+            "<label>Berechtigtes Interesse (Art. 6 Abs. 1 lit. f):</label> Analyse und Fehlerüberwachung zur Verbesserung unserer Leistungen, Betrugsprävention und Sicherheit",
+            "<label>Einwilligung (Art. 6 Abs. 1 lit. a):</label> Marketingkommunikation (Sie können Ihre Einwilligung jederzeit widerrufen)",
+            "<label>Rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c):</label> Aufbewahrung von Abrechnungsunterlagen nach den Vorgaben des deutschen Steuerrechts"
+          ]
+        }
+      ]
+    },
+    "processors": {
+      "title": "4. Dienste von Drittanbietern",
+      "intro": "Wir setzen die folgenden externen Auftragsverarbeiter ein. Soweit erforderlich, schließen wir mit ihnen Verträge zur Auftragsverarbeitung (AVV) nach Art. 28 DSGVO ab:",
+      "columns": ["Dienst", "Zweck", "Übermittelte Daten"],
+      "rows": [
+        [
+          "Hetzner Online GmbH",
+          "Backend-Hosting (VPS)",
+          "Sämtliche Plattformdaten, hochgeladene Dokumente"
+        ],
+        [
+          "Vercel Inc.",
+          "Frontend-Hosting",
+          "Zugriffsprotokolle (IP-Adresse, User-Agent, Metadaten der Anfrage)"
+        ],
+        [
+          "Anthropic PBC",
+          "KI-gestützte Übersetzung und Analyse hochgeladener Dokumente (Claude API)",
+          "Aus hochgeladenen Dokumenten extrahierter Text"
+        ],
+        [
+          "Stripe",
+          "Zahlungsabwicklung",
+          "E-Mail-Adresse, gewählter Tarif, Zahlungsdaten"
+        ],
+        ["Resend", "Transaktions-E-Mails", "E-Mail-Adresse, Name"],
+        [
+          "Sentry",
+          "Fehlerüberwachung",
+          "Fehlerprotokolle, Geräteinformationen, IP-Adresse"
+        ]
+      ],
+      "turnstileRow": [
+        "Cloudflare (Turnstile)",
+        "Bot-Prüfung im Registrierungsformular",
+        "IP-Adresse, Browser- und Gerätedaten"
+      ],
+      "analyticsRow": [
+        "Umami Software, Inc.",
+        "Cookielose Webanalyse (Umami Cloud, EU-Region)",
+        "Seitentyp, Hostname, verweisende Domain, Browser- und Gerätedaten, IP-Adresse (nur vorübergehend verwendet, nicht gespeichert; siehe Abschnitt 5)"
+      ],
+      "anthropic": "Aus hochgeladenen Dokumenten extrahierter Text wird über die kommerzielle API von Anthropic an Anthropic übermittelt, und zwar ausschließlich, um die von Ihnen angeforderte Übersetzung und Analyse zu erstellen.",
+      "hosting": "Unser Backend und Ihre hochgeladenen Dokumente werden von Hetzner in der EU gehostet. Einige Auftragsverarbeiter (Anthropic, Vercel, Stripe, Sentry und Resend) haben ihren Sitz in den Vereinigten Staaten.",
+      "hostingTurnstile": "Auch Cloudflare, das die Bot-Prüfung bei der Registrierung durchführt, hat seinen Sitz in den Vereinigten Staaten.",
+      "hostingAnalytics": "Auch die Umami Software, Inc. hat ihren Sitz in den Vereinigten Staaten; unsere Analysedaten werden jedoch in deren EU-Region gehostet.",
+      "transfers": "Übermittlungen an diese Anbieter stützen sich auf den Angemessenheitsbeschluss zum EU-US-Datenschutzrahmen (EU–US Data Privacy Framework), sofern der Anbieter zertifiziert ist, und andernfalls auf von der Europäischen Kommission genehmigte Standardvertragsklauseln (Art. 45 und 46 DSGVO)."
+    },
+    "cookies": {
+      "title": "5. Cookies und Tracking",
+      "essential": "Wir verwenden technisch notwendige Cookies, die für den Betrieb der Plattform erforderlich sind (z. B. Authentifizierungstoken, Sitzungsverwaltung). Hierfür ist nach der ePrivacy-Richtlinie keine Einwilligung erforderlich.",
+      "analytics": [
+        "Wir verwenden Umami, einen cookielosen Webanalysedienst der Umami Software, Inc., um zu verstehen, wie unsere Website genutzt wird. Unsere Analysedaten werden in der EU-Region von Umami gehostet. Umami setzt keine Cookies und speichert keine Kennungen auf Ihrem Endgerät. Wir gehen daher davon aus, dass nach § 25 TDDDG (vormals TTDSG) keine Einwilligung erforderlich ist. Umami erstellt kein Profil von Ihnen und verfolgt Sie nicht über andere Websites hinweg.",
+        "Bei jedem Seitenaufruf erhält Umami die Seitenadresse und den Seitentitel, die beide bereits in Ihrem Browser durch einen allgemeinen Seitentyp ersetzt werden (zum Beispiel „/journeys/$journeyId“), sodass IDs, Links zum Teilen, Token und Query-Strings niemals übermittelt werden. Außerdem erhält Umami den Hostnamen unserer Website, die Domain der verweisenden Website sowie Angaben zu Ihrem Browser, Betriebssystem, Gerätetyp, Ihrer Bildschirmgröße und Sprache. Ihre IP-Adresse wird zusammen mit dem User-Agent Ihres Browsers und einem regelmäßig wechselnden Salt verwendet, um einen anonymen Besucher-Hash zu berechnen und Ihren ungefähren Standort (Land, Region und Stadt) abzuleiten. Die IP-Adresse selbst wird nicht gespeichert.",
+        "Wir zählen außerdem einige anonyme Aktionen, etwa die Nutzung eines Rechners oder den Abschluss der Registrierung, ohne personenbezogene Daten wie Ihren Namen, Ihre E-Mail-Adresse oder Ihre Konto-ID. Sendet Ihr Browser ein Do-Not-Track- oder Global-Privacy-Control-Signal, wird das Analyseskript gar nicht erst geladen. Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung unserer Website (Art. 6 Abs. 1 lit. f DSGVO)."
+      ],
+      "noTrackers": "Wir verwenden keine Werbetracker und keine Analyse-Cookies von Drittanbietern. Sollte sich dies ändern, holen wir zuvor Ihre Einwilligung ein und aktualisieren diese Datenschutzerklärung."
+    },
+    "retention": {
+      "title": "6. Speicherdauer",
+      "blocks": [
+        {
+          "list": [
+            "<label>Kontodaten:</label> Werden gespeichert, solange Ihr Konto aktiv ist. Sie werden innerhalb von 30 Tagen nach Löschung des Kontos gelöscht.",
+            "<label>Hochgeladene Dokumente:</label> Die Datei, der extrahierte Text und die Übersetzung werden innerhalb von 24 Stunden nach Ablauf der Aufbewahrungsfrist von {{days}} Tagen automatisch gelöscht. Sie können ein Dokument jederzeit früher löschen; mit der Löschung Ihres Kontos werden zudem alle Dokumente und die zugehörigen gespeicherten Dateien entfernt.",
+            "<label>Vertragsanalysen:</label> Das hochgeladene PDF bzw. der eingefügte Text wird nach der Analyse nicht aufbewahrt, und der ursprüngliche Dateiname wird nicht gespeichert. Die erstellte Analyse (einschließlich zitierter Auszüge aus Klauseln) wird innerhalb von 24 Stunden nach Ablauf der Aufbewahrungsfrist von {{days}} Tagen automatisch gelöscht. Sie können eine Analyse jederzeit früher löschen; dadurch wird auch ein von Ihnen dafür erstellter Link zum Teilen deaktiviert.",
+            "<label>Abrechnungsunterlagen:</label> Werden nach den Vorgaben des deutschen Steuerrechts (§ 147 AO) 10 Jahre aufbewahrt. Belege über den Kauf eines Passes (Datum, Betrag und Stripe-Zahlungsreferenzen) werden für diesen Zeitraum auch nach Löschung des Kontos aufbewahrt, getrennt von Ihrem Konto.",
+            "<label>Fehlerprotokolle:</label> Werden 90 Tage gespeichert und anschließend automatisch gelöscht."
+          ]
+        }
+      ]
+    },
+    "shareLinks": {
+      "title": "7. Links zum Teilen von Berechnungen",
+      "blocks": [
+        "Gespeicherte Berechnungen (versteckte Kosten, Finanzierbarkeit, Vergleiche zwischen GmbH und Privatbesitz sowie Immobilienbewertungen) sind privat. Ein Link zum Teilen entsteht nur, wenn Sie ihn über die Schaltfläche „Link zum Teilen erstellen“ erzeugen; durch das Speichern wird nie ein solcher Link erstellt.",
+        {
+          "list": [
+            "Jede Person, die über den Link verfügt, kann ohne Konto eine schreibgeschützte Seite öffnen. Diese zeigt den Namen und die Ergebnisse der Berechnung, niemals Ihren Namen, Ihre E-Mail-Adresse oder andere Kontodaten. Bei der Finanzierbarkeit zeigt sie nur den Gesamtpunktwert, die Wahrscheinlichkeit und die Schätzung des maximalen Darlehensbetrags als Spanne von 50.000 €, nicht jedoch Ihr Einkommen, Ihre Schulden, Ihren SCHUFA-Score, Ihren Aufenthaltsstatus, Ihre Beschäftigung, die Aufschlüsselung des Punktwerts oder die Dokumenten-Checkliste. Bei Vergleichen der Eigentumsform zeigt sie nur relative Ergebnisse (die Empfehlung, den Vorteil in Prozent und das Jahr, ab dem sich die Struktur rechnet), keine Euro-Beträge und keine Ihrer Eingaben. Bei Immobilienbewertungen zeigt sie die Kennzahlen der Immobilie vor Steuern, nicht jedoch die Adresse, Ihr Einkommen, Ihren Steuersatz oder Ergebnisse nach Steuern. Der Text neben der Schaltfläche führt auf, was der jeweilige Link zeigt.",
+            "Sie können das Teilen jederzeit mit „Teilen beenden“ beenden. Der bisherige Link funktioniert dann sofort nicht mehr.",
+            "Wenn Sie die Berechnung (oder Ihr Konto) löschen, wird auch der zugehörige Link zum Teilen entfernt.",
+            "Geteilte Seiten sind so gekennzeichnet, dass Suchmaschinen sie nicht indexieren."
+          ]
+        }
+      ]
+    },
+    "emails": {
+      "title": "8. Checkliste und Tipps per E-Mail",
+      "blocks": [
+        "Wenn Sie unsere Checkliste für den Immobilienkauf anfordern, speichern wir Ihre E-Mail-Adresse, die Seite, auf der Sie sich angemeldet haben, etwaige Kampagnenparameter in dem von Ihnen aufgerufenen Link (utm_source, utm_medium, utm_campaign), den Wortlaut der von Ihnen erteilten Einwilligung sowie die Zeitpunkte Ihrer Einwilligung und Ihrer Bestätigung.",
+        {
+          "list": [
+            "Zweck: Zusendung der Checkliste und gelegentlicher E-Mails mit Tipps zum Immobilienkauf in Deutschland. Nach Ihrer Bestätigung senden wir Ihnen über etwa drei Wochen fünf E-Mails mit Tipps (Kaufnebenkosten, Finanzierung, der Notartermin, versteckte Kosten einer Wohnung und was der HeimPath Pass umfasst). Die Serie endet, wenn Sie sich abmelden oder sobald Ihr Konto über einen HeimPath Pass verfügt.",
+            "Links in diesen E-Mails enthalten Kampagnenparameter (utm_source, utm_medium, utm_campaign, utm_content), damit wir sehen können, welche E-Mails Besucher auf unsere Website führen.",
+            "Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), bestätigt über den Link in unserer Bestätigungs-E-Mail (Double-Opt-in). Bis zu Ihrer Bestätigung senden wir Ihnen nichts weiter.",
+            "Jede E-Mail enthält einen Link, mit dem Sie sich mit einem Klick abmelden können. Nach Ihrer Abmeldung speichern wir nur Ihre Adresse, den Nachweis Ihrer Einwilligung und das Datum der Abmeldung, um die Einwilligung nachweisen zu können und Ihnen nicht versehentlich erneut zu schreiben.",
+            "Wenn Sie später mit derselben Adresse ein HeimPath-Konto erstellen, verknüpfen wir beides, damit wir wissen, dass Sie die Checkliste bereits erhalten haben.",
+            "Die E-Mails werden über Resend, unseren E-Mail-Dienstleister, versendet (Abschnitt 4). Sie können jederzeit die Löschung Ihrer Daten verlangen (Abschnitt 9)."
+          ]
+        }
+      ]
+    },
+    "rights": {
+      "title": "9. Ihre Rechte als betroffene Person (DSGVO)",
+      "blocks": [
+        "Nach der Datenschutz-Grundverordnung stehen Ihnen die folgenden Rechte zu:",
+        {
+          "list": [
+            "<label>Recht auf Auskunft (Art. 15):</label> Sie können eine Kopie aller personenbezogenen Daten verlangen, die wir über Sie gespeichert haben",
+            "<label>Recht auf Berichtigung (Art. 16):</label> Sie können unrichtige personenbezogene Daten berichtigen lassen",
+            "<label>Recht auf Löschung (Art. 17):</label> Sie können die Löschung Ihrer personenbezogenen Daten verlangen („Recht auf Vergessenwerden“)",
+            "<label>Recht auf Einschränkung der Verarbeitung (Art. 18):</label> Sie können einschränken, wie wir Ihre Daten verwenden",
+            "<label>Recht auf Datenübertragbarkeit (Art. 20):</label> Sie können Ihre Daten in einem maschinenlesbaren Format erhalten",
+            "<label>Widerspruchsrecht (Art. 21):</label> Sie können einer Verarbeitung, die auf berechtigtem Interesse beruht, widersprechen",
+            "<label>Recht auf Widerruf der Einwilligung (Art. 7 Abs. 3):</label> Sie können Ihre Einwilligung in Marketingkommunikation jederzeit widerrufen"
+          ]
+        },
+        "Um eines dieser Rechte auszuüben, wenden Sie sich an <mail>privacy@heimpath.com</mail>. Wir antworten innerhalb von 30 Tagen."
+      ]
+    },
+    "complaint": {
+      "title": "10. Beschwerderecht bei einer Aufsichtsbehörde",
+      "blocks": [
+        "Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. In Deutschland können Sie sich wenden an:",
+        "Berliner Beauftragte für Datenschutz und Informationsfreiheit<br/>Friedrichstr. 219, 10969 Berlin<br/><site>www.datenschutz-berlin.de</site>"
+      ]
+    },
+    "changes": {
+      "title": "11. Änderungen dieser Datenschutzerklärung",
+      "blocks": [
+        "Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Über wesentliche Änderungen informieren wir registrierte Nutzer mindestens 14 Tage vor deren Inkrafttreten per E-Mail. Das Datum „Stand“ oben auf dieser Seite gibt die letzte Überarbeitung an."
+      ]
+    },
+    "contact": {
+      "title": "12. Kontakt",
+      "blocks": [
+        "Bei Fragen zum Datenschutz wenden Sie sich bitte an <mail>privacy@heimpath.com</mail>."
+      ]
+    }
+  },
+  "imprint": {
+    "meta": {
+      "title": "Impressum – HeimPath",
+      "description": "Impressum von HeimPath gemäß § 5 DDG: Angaben zum Unternehmen, Kontaktdaten und rechtliche Hinweise."
+    },
+    "title": "Impressum",
+    "subtitle": "Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)",
+    "company": {
+      "title": "Angaben zum Unternehmen",
+      "germany": "Deutschland"
+    },
+    "contact": {
+      "title": "Kontakt",
+      "email": "E-Mail:",
+      "phone": "Telefon:"
+    },
+    "representative": "Vertreten durch",
+    "register": {
+      "title": "Registereintrag",
+      "court": "Registergericht:",
+      "number": "Registernummer:"
+    },
+    "vat": {
+      "title": "Umsatzsteuer-Identifikationsnummer",
+      "label": "Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz:"
+    },
+    "editorial": {
+      "title": "Verantwortlich für den Inhalt",
+      "label": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:"
+    },
+    "disputes": {
+      "title": "Verbraucherstreitbeilegung",
+      "blocks": [
+        "Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG)."
+      ]
+    },
+    "liabilityContent": {
+      "title": "Haftung für Inhalte",
+      "blocks": [
+        "Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach Art. 8 der Verordnung (EU) 2022/2065 (Gesetz über digitale Dienste) sind wir nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen; für fremde Informationen gelten die Haftungsbefreiungen der Art. 4 bis 6 des Gesetzes über digitale Dienste.",
+        "Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Sobald wir von entsprechenden Rechtsverletzungen Kenntnis erlangen, werden wir diese Inhalte umgehend entfernen."
+      ]
+    },
+    "liabilityLinks": {
+      "title": "Haftung für Links",
+      "blocks": [
+        "Unsere Website enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte keine Haftung übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich.",
+        "Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße überprüft. Rechtswidrige Inhalte waren zum Zeitpunkt der Verlinkung nicht erkennbar. Eine permanente inhaltliche Kontrolle der verlinkten Seiten ist ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht zumutbar. Sobald wir von Rechtsverletzungen Kenntnis erlangen, werden wir derartige Links umgehend entfernen."
+      ]
+    },
+    "copyright": {
+      "title": "Urheberrecht",
+      "blocks": [
+        "Die durch den Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung solcher Inhalte außerhalb der Grenzen des Urheberrechts bedürfen der vorherigen schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers."
+      ]
+    }
+  },
+  "terms": {
+    "meta": {
+      "title": "Allgemeine Geschäftsbedingungen – HeimPath",
+      "description": "Allgemeine Geschäftsbedingungen von HeimPath, dem Wegweiser durch den deutschen Immobilienmarkt für ausländische Investoren und Zuwanderer."
+    },
+    "title": "Allgemeine Geschäftsbedingungen",
+    "example": {
+      "pass": "dem Pass zu {{price}} {{term}}",
+      "period_one": "des {{count}} Monats",
+      "period_other": "der {{count}} Monate",
+      "periodLifetime": "des Zugangszeitraums"
+    },
+    "sections": [
+      {
+        "title": "1. Leistungsumfang",
+        "blocks": [
+          "HeimPath („wir“, „uns“, „unser“) betreibt eine Online-Plattform, die ausländischen Investoren und Zuwanderern hilft, sich auf dem deutschen Immobilienmarkt zurechtzufinden. Zu unseren Leistungen gehören geführte Kaufpläne für Immobilien, Finanzrechner, eine juristische Wissensdatenbank, Werkzeuge zur Dokumentübersetzung und ein Glossar deutscher Immobilienbegriffe.",
+          "Mit der Erstellung eines Kontos oder der Nutzung unserer Leistungen erklären Sie sich mit diesen Allgemeinen Geschäftsbedingungen einverstanden. Wenn Sie nicht einverstanden sind, nutzen Sie HeimPath bitte nicht."
+        ]
+      },
+      {
+        "title": "2. Wichtige Hinweise",
+        "blocks": [
+          {
+            "lead": "HeimPath ist eine Informations- und Bildungsplattform. Wir sind weder eine Anwaltskanzlei noch eine Steuerberatung, Finanzberatung oder ein zugelassener Immobilienmakler."
+          },
+          "Die über unsere Plattform bereitgestellten Inhalte – einschließlich rechtlicher Zusammenfassungen, Finanzberechnungen, Kostenschätzungen und Dokumentübersetzungen – dienen ausschließlich der allgemeinen Information und stellen keine Rechts-, Steuer-, Finanz- oder sonstige fachliche Beratung dar.",
+          "Unsere Rechner liefern Schätzungen auf Grundlage öffentlich verfügbarer Sätze und Ihrer eigenen Angaben. Die tatsächlichen Kosten können abweichen. Ziehen Sie vor Entscheidungen über einen Immobilienkauf stets einen qualifizierten Notar, Steuerberater oder Rechtsberater hinzu."
+        ]
+      },
+      {
+        "title": "3. Nutzerkonten",
+        "blocks": [
+          "Bei der Erstellung eines Kontos müssen Sie zutreffende und vollständige Angaben machen. Sie sind dafür verantwortlich, Ihre Zugangsdaten vertraulich zu behandeln, und für alle Aktivitäten unter Ihrem Konto verantwortlich.",
+          "Sie müssen mindestens 18 Jahre alt sein, um ein Konto zu erstellen. Wir behalten uns das Recht vor, Konten, die gegen diese Bedingungen verstoßen, zu sperren oder zu kündigen."
+        ]
+      },
+      {
+        "title": "4. Zulässige Nutzung",
+        "blocks": [
+          "Sie verpflichten sich, es zu unterlassen,",
+          {
+            "list": [
+              "die Plattform zu rechtswidrigen Zwecken oder unter Verstoß gegen geltendes Recht zu nutzen",
+              "Dokumente hochzuladen, zu deren Weitergabe Sie nicht berechtigt sind",
+              "zu versuchen, sich unbefugt Zugang zu Konten oder Daten anderer Nutzer zu verschaffen",
+              "unsere Plattform zurückzuentwickeln (Reverse Engineering), zu dekompilieren oder zu versuchen, ihren Quellcode zu extrahieren",
+              "automatisierte Werkzeuge einzusetzen, um Daten von der Plattform auszulesen oder zu sammeln"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "5. Der HeimPath Pass und Zahlungen",
+        "blocks": [
+          "HeimPath verkauft ein einziges Produkt, den HeimPath Pass, gegen eine einmalige Zahlung (derzeit {{offer}}). Der Pass schaltet die kostenpflichtigen Funktionen der App für den Zugangszeitraum frei, der auf der Preisseite und beim Bezahlvorgang angegeben ist. Die Zahlung wird einmalig über unseren Zahlungsdienstleister (Stripe) eingezogen. Der Pass verlängert sich nicht automatisch, und wir belasten Sie nicht erneut, es sei denn, Sie kaufen ihn erneut. Die Preise werden in EUR angegeben ({{vatNote}}).",
+          "Kaufen Sie den Pass erneut, während er noch aktiv ist, beginnt der neue Zeitraum mit dem Ende des laufenden. Endet ein Pass, bleiben Ihr Konto und Ihre gespeicherten Daten nach Maßgabe unserer Regeln zur Datenspeicherung verfügbar; die kostenpflichtigen Funktionen sind jedoch gesperrt, bis Sie den Pass erneut kaufen.",
+          "<b>Widerrufsrecht.</b> Als Verbraucher können Sie den Kauf innerhalb von 14 Tagen nach dem Kauf des Passes ohne Angabe von Gründen widerrufen. Um zu widerrufen, senden Sie uns eine eindeutige Erklärung (zum Beispiel per E-Mail an <sellerMail>{{sellerEmail}}</sellerMail> oder per Post an {{sellerName}}, {{sellerAddress}}). Sie können dafür das unten stehende Muster-Widerrufsformular verwenden, müssen es aber nicht. Es genügt, wenn Sie Ihre Erklärung vor Ablauf der 14 Tage absenden. Wir erstatten Ihnen den Betrag innerhalb von 14 Tagen nach Eingang Ihrer Erklärung über das ursprünglich verwendete Zahlungsmittel und beenden den Pass.",
+          {
+            "testId": "withdrawal-expiry",
+            "text": "<b>Sofortiger Beginn und anteilige Erstattung.</b> Der Pass ist eine digitale Dienstleistung, die beginnt, sobald die Zahlung bestätigt ist, weil Sie vor dem Bezahlvorgang ein Kästchen ankreuzen, mit dem Sie verlangen, dass wir sofort mit der Leistung beginnen (§ 356 Abs. 4 BGB). Ihr 14-tägiges Widerrufsrecht bleibt bestehen. Widerrufen Sie, nachdem der Pass begonnen hat, zahlen Sie für die genutzten Tage: Wir erstatten den Preis abzüglich eines anteiligen Betrags für diese Tage (§ 357a Abs. 2 BGB). Beispiel: Bei {{examplePass}} bedeutet ein Widerruf nach 3 Tagen, dass Sie 3 Tage {{examplePeriod}} bezahlen. Ihr Widerrufsrecht erlischt nur dann vorzeitig, wenn die Dienstleistung innerhalb der 14 Tage vollständig erbracht wurde. Wir speichern Ihr Verlangen und dessen Zeitpunkt zu Ihrer Bestellung und wiederholen es in Ihrer Bestellbestätigung per E-Mail."
+          },
+          {
+            "form": {
+              "testId": "withdrawal-form",
+              "title": "Muster-Widerrufsformular",
+              "paragraphs": [
+                "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
+                "An {{sellerName}}, {{sellerAddress}}, {{sellerEmail}}:",
+                "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung: den HeimPath Pass."
+              ],
+              "fields": [
+                "Bestellt am (*)/erhalten am (*):",
+                "Name des/der Verbraucher(s):",
+                "Anschrift des/der Verbraucher(s):",
+                "Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier):",
+                "Datum:"
+              ],
+              "note": "(*) Unzutreffendes streichen."
+            }
+          },
+          "Mitglieder, die vor Einführung des Passes ein Monatsabonnement abgeschlossen haben, behalten es zu den bisherigen Bedingungen und können es jederzeit in ihren Kontoeinstellungen kündigen; die Kündigung wird zum Ende des laufenden Abrechnungszeitraums wirksam. Ein Pass kann gekauft werden, sobald dieses Abonnement beendet ist."
+        ]
+      },
+      {
+        "title": "6. Dokumentübersetzung",
+        "blocks": [
+          "Unsere Funktion zur Dokumentübersetzung nutzt automatisierte Übersetzungstechnologie. Übersetzungen werden in der vorliegenden Form bereitgestellt und können Ungenauigkeiten enthalten, insbesondere bei juristischer und finanzieller Fachterminologie.",
+          "Übersetzte Dokumente sollten von einer qualifizierten Fachperson geprüft werden, bevor Sie sich bei rechtlichen oder finanziellen Entscheidungen darauf verlassen. Wir kennzeichnen Begriffe, die möglicherweise eine fachkundige Prüfung erfordern; diese Kennzeichnung ist jedoch nicht abschließend.",
+          "Von Ihnen hochgeladene Dokumente werden gemäß unserer Datenschutzerklärung verarbeitet. Wir beanspruchen kein Eigentum an Ihren hochgeladenen Dokumenten."
+        ]
+      },
+      {
+        "title": "7. Geistiges Eigentum",
+        "blocks": [
+          "Alle Inhalte auf HeimPath – einschließlich Texten, Grafiken, Logos und Software – stehen im Eigentum von HeimPath oder seinen Lizenzgebern und sind durch die geltenden Gesetze zum Schutz des geistigen Eigentums geschützt.",
+          "Sie bleiben Eigentümer aller von Ihnen hochgeladenen Dokumente. Durch die Nutzung unserer Übersetzungs- und Analysefunktionen räumen Sie uns ein beschränktes Recht ein, Ihre Dokumente ausschließlich zum Zweck der Erbringung der angeforderten Leistungen zu verarbeiten."
+        ]
+      },
+      {
+        "title": "8. Haftungsbeschränkung",
+        "blocks": [
+          "Wir haften unbeschränkt für Schäden, die vorsätzlich oder grob fahrlässig verursacht wurden, für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit sowie nach dem Produkthaftungsgesetz.",
+          "Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine wesentliche Vertragspflicht verletzen (Kardinalpflicht: eine Pflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung Sie regelmäßig vertrauen dürfen), und in diesem Fall nur für den vorhersehbaren, vertragstypischen Schaden. Im Übrigen haften wir für leichte Fahrlässigkeit nicht.",
+          "Diese Beschränkungen gelten auch für unsere Mitarbeiter, Vertreter und Erfüllungsgehilfen. Eine zwingende gesetzliche Haftung bleibt unberührt.",
+          "Wir übernehmen keine Gewähr für die Richtigkeit, Vollständigkeit oder Aktualität der über die Plattform bereitgestellten Informationen, einschließlich, aber nicht beschränkt auf Steuersätze, rechtliche Zusammenfassungen, Kostenberechnungen und Marktdaten."
+        ]
+      },
+      {
+        "title": "9. Kündigung",
+        "blocks": [
+          "Sie können Ihr Konto jederzeit in Ihren Kontoeinstellungen löschen. Wir können Ihr Konto sperren oder kündigen, wenn Sie gegen diese Bedingungen verstoßen.",
+          "Mit der Beendigung erlischt Ihr Recht zur Nutzung der Plattform mit sofortiger Wirkung. Wir können bestimmte Daten aufbewahren, soweit dies gesetzlich vorgeschrieben ist oder berechtigten geschäftlichen Zwecken dient, wie in unserer Datenschutzerklärung beschrieben."
+        ]
+      },
+      {
+        "title": "10. Änderungen dieser Bedingungen",
+        "blocks": [
+          "Wir können diese Allgemeinen Geschäftsbedingungen von Zeit zu Zeit aktualisieren. Über wesentliche Änderungen informieren wir registrierte Nutzer mindestens 14 Tage vor deren Inkrafttreten per E-Mail oder durch eine Benachrichtigung in der App.",
+          "Die weitere Nutzung der Plattform nach Inkrafttreten der Änderungen gilt als Zustimmung zu den aktualisierten Bedingungen."
+        ]
+      },
+      {
+        "title": "11. Anwendbares Recht und Gerichtsstand",
+        "blocks": [
+          "Diese Bedingungen unterliegen dem Recht der Bundesrepublik Deutschland. Sind Sie Verbraucher, wird Ihnen durch diese Rechtswahl nicht der Schutz der zwingenden Verbraucherschutzvorschriften des Staates entzogen, in dem Sie Ihren gewöhnlichen Aufenthalt haben.",
+          "Sind Sie Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist ausschließlicher Gerichtsstand für alle Streitigkeiten aus diesen Bedingungen Berlin, Deutschland. Verbraucher können an den gesetzlich zuständigen Gerichten klagen und verklagt werden.",
+          "Verbraucherstreitbeilegung: Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG)."
+        ]
+      },
+      {
+        "title": "12. Kontakt",
+        "blocks": [
+          "Bei Fragen zu diesen Allgemeinen Geschäftsbedingungen wenden Sie sich bitte an <mail>legal@heimpath.com</mail>."
+        ]
+      }
+    ]
+  }
+}

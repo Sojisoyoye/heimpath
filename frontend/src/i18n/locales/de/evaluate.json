@@ -183,7 +183,7 @@
     "savePdfShare": "Speichern, PDF und Link zum Teilen",
     "exposeEmail": "Exposé-Anfrage per E-Mail auf Deutsch",
     "unlock": "Vollständigen Bericht freischalten – {{price}}",
-    "oneTime": "Einmalzahlung: {{offer}}. Kein Abo.",
+    "oneTime": "Einmalzahlung: {{offer}} – kein Abo.",
     "saveLimit": "Sie haben {{limit}} Immobilien gespeichert, das kostenlose Limit. <link>Mit dem HeimPath Pass mehr speichern</link> oder eine Ihrer Immobilien löschen.",
     "saveNeedsPass": "Zum Speichern von Immobilien brauchen Sie den HeimPath Pass. <link>Pass ansehen</link>",
     "allowance": "Noch {{remaining}} von {{limit}} kostenlosen Speicherplätzen frei"

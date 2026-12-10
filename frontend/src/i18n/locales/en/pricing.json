@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "Pricing — HeimPath | English Guide for Buying Property in Germany",
+    "description": "Estimate the full cost of buying property in Germany as a foreigner — Grunderwerbsteuer, notary, mortgage. In English."
+  },
+  "offer": {
+    "full": "{{price}} {{term}}, {{vat}}",
+    "term_one": "for {{count}} month",
+    "term_other": "for {{count}} months",
+    "termLifetime": "for lifetime access",
+    "duration_one": "{{count}} month of access",
+    "duration_other": "{{count}} months of access",
+    "durationLifetime": "lifetime access"
+  },
+  "hero": {
+    "eyebrow": "{{offer}} · no subscription",
+    "title": "One pass for your whole purchase.",
+    "text": "Get the full evaluation for every listing you look at, save and share the ones you compare, import listings with AI and follow a buying journey made for you. One pass, {{duration}}."
+  },
+  "free": {
+    "heading": "Free, no account needed",
+    "tools": [
+      "Rent vs. Buy, mortgage, property cost and ROI calculators",
+      "German property glossary in English",
+      "{{laws}} explained in plain English",
+      "Articles and buying guides"
+    ],
+    "link": "Open the free calculators"
+  },
+  "faq": {
+    "heading": "Common questions",
+    "subscription": {
+      "q": "Is this a subscription?",
+      "a": "No. The pass costs {{offer}}. Nothing renews automatically and we never charge you again unless you buy the pass again."
+    },
+    "lifetime": {
+      "q": "What does lifetime access mean?",
+      "a": "You keep access to all features the pass unlocks, with nothing to renew."
+    },
+    "ends": {
+      "q": "What happens when my pass ends?",
+      "a": "We remind you two weeks before. After it ends, your saved evaluations stay in your account and you still see their free results (monthly cashflow, cash needed, yields and the top red flag); the full report, saving and sharing need the pass again. Buy again any time and the new period starts when your current one ends, so you lose no days."
+    },
+    "withdraw": {
+      "q": "Can I withdraw after buying?",
+      "a": "Yes, within 14 days. The pass starts as soon as you pay, because you ask for that at checkout. If you withdraw within the 14 days, we refund the price minus a pro-rata amount for the days you used. Our terms explain the details and include a withdrawal form."
+    },
+    "monthly": {
+      "q": "I already have a monthly plan. What changes?",
+      "a": "Nothing. Monthly plans from before the pass keep working with the same features and price until you cancel them. If you want the pass instead, cancel your plan and buy the pass once it has ended."
+    },
+    "abroad": {
+      "q": "Do I need to be in Germany to use HeimPath?",
+      "a": "No. You can research and evaluate listings from abroad. The free calculators need no account at all."
+    }
+  },
+  "card": {
+    "tagline": "Full evaluations and a buying plan for your whole purchase.",
+    "features": {
+      "evaluation": "Full evaluation: multi-year model, all red flags, PDF and exposé email",
+      "save": "Save and share evaluations",
+      "import": "AI listing import",
+      "plan": "Personalised buying journey and checklists",
+      "contract": "Full contract explainer: every clause",
+      "documents": "Document translation up to 20 pages",
+      "access_one": "{{count}} month of access, no auto-renewal",
+      "access_other": "{{count}} months of access, no auto-renewal",
+      "accessLifetime": "Lifetime access, no renewal"
+    },
+    "buy_one": "Buy now – {{price}} for {{count}} months",
+    "buy_other": "Buy now – {{price}} for {{count}} months",
+    "buyMore_one": "Buy now – {{price}} for {{count}} more months",
+    "buyMore_other": "Buy now – {{price}} for {{count}} more months",
+    "buyLifetime": "Buy now – {{price}}, lifetime access",
+    "opening": "Opening checkout…",
+    "availableSoon": "Available soon",
+    "createAccount": "Create account to buy",
+    "noRenewal": "No subscription and no automatic renewal.",
+    "extends": "Buying again while your pass is active adds the new period after the current one ends.",
+    "withdrawal": "Your 14-day right of withdrawal is explained in our <terms>terms</terms>."
+  }
+}

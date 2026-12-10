@@ -7,15 +7,20 @@
 import { Link } from "@tanstack/react-router"
 import { Check, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 
 import {
   formatPassPrice,
-  formatPassTerm,
   IMMEDIATE_START_CONSENT_TEXT,
   PASS_FALLBACK,
-  VAT_NOTE,
 } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
+import {
+  passFeature,
+  passTagline,
+  passTerm,
+  passVatNote,
+} from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -46,6 +51,7 @@ interface IProps {
 /** Default component. The pass with price, features and the buy button. */
 function PassCard(props: IProps) {
   const { signupRedirect = "/pricing", className } = props
+  const { t } = useTranslation("pricing")
   const { data } = usePasses()
   const checkout = useStartPassCheckout()
   const { data: plan } = useCurrentPlan()
@@ -59,12 +65,13 @@ function PassCard(props: IProps) {
 
   const pass = data?.data[0] ?? PASS_FALLBACK
   const isExtending = Boolean(plan?.pass_code)
-  const term = formatPassTerm(pass.duration_months)
+  const term = passTerm(pass.duration_months)
   const price = formatPassPrice(pass.price_eur_cents)
   // BGB §312j(3): the button must say that clicking it means paying.
+  const buyKey = isExtending ? "card.buyMore" : "card.buy"
   const buyLabel = pass.lifetime
-    ? `Buy now – ${price}, lifetime access`
-    : `Buy now – ${price} for ${pass.duration_months}${isExtending ? " more" : ""} months`
+    ? t("card.buyLifetime", { price })
+    : t(buyKey, { price, count: pass.duration_months ?? 0 })
 
   return (
     <Card
@@ -73,13 +80,13 @@ function PassCard(props: IProps) {
     >
       <CardHeader className="pb-4 pt-6">
         <CardTitle className="text-xl">{pass.name}</CardTitle>
-        <CardDescription>{pass.tagline}</CardDescription>
+        <CardDescription>{passTagline(pass.tagline)}</CardDescription>
         <div className="mt-4">
           <span className="text-4xl font-bold">{price}</span>
           <span className="ml-1 text-sm text-muted-foreground">{term},</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          {pass.vat_note ?? VAT_NOTE}
+          {passVatNote(pass.vat_note ?? undefined)}
         </p>
       </CardHeader>
       <CardContent className="flex-1">
@@ -87,7 +94,7 @@ function PassCard(props: IProps) {
           {pass.features.map((feature) => (
             <li key={feature} className="flex items-start gap-2 text-sm">
               <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{feature}</span>
+              <span>{passFeature(feature)}</span>
             </li>
           ))}
         </ul>
@@ -105,7 +112,9 @@ function PassCard(props: IProps) {
               className="mt-0.5"
               data-testid="pass-immediate-start-consent"
             />
-            {/* TODO(legal-review): confirm this wording before launch. */}
+            {/* TODO(legal-review): confirm this wording before launch. Kept
+                in English in every language: the backend records and emails
+                exactly this text as the consent given. */}
             <span>{IMMEDIATE_START_CONSENT_TEXT}</span>
           </label>
         )}
@@ -120,10 +129,10 @@ function PassCard(props: IProps) {
             {checkout.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Opening checkout…
+                {t("card.opening")}
               </>
             ) : !pass.available ? (
-              "Available soon"
+              t("card.availableSoon")
             ) : (
               buyLabel
             )}
@@ -136,25 +145,23 @@ function PassCard(props: IProps) {
             disabled
             data-testid={`buy-pass-${pass.code}`}
           >
-            Available soon
+            {t("card.availableSoon")}
           </Button>
         ) : (
           <Button size="lg" className="w-full" asChild>
             <Link to="/signup" search={{ redirect: signupRedirect }}>
-              Create account to buy
+              {t("card.createAccount")}
             </Link>
           </Button>
         )}
         <p className="text-center text-xs text-muted-foreground">
-          No subscription and no automatic renewal.
-          {pass.lifetime
-            ? " "
-            : " Buying again while your pass is active adds the new period after the current one ends. "}
-          Your 14-day right of withdrawal is explained in our{" "}
-          <Link to="/terms" className="underline">
-            terms
-          </Link>
-          .
+          {t("card.noRenewal")}
+          {pass.lifetime ? " " : ` ${t("card.extends")} `}
+          <Trans
+            t={t}
+            i18nKey="card.withdrawal"
+            components={{ terms: <Link to="/terms" className="underline" /> }}
+          />
         </p>
       </CardFooter>
     </Card>

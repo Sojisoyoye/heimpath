@@ -5,24 +5,29 @@
  *
  * Company details are rendered from LEGAL_ENTITY
  * (@/common/constants/legalEntity). Replace its placeholders with real
- * company information before production launch.
+ * company information before production launch. The labels and the other
+ * sections live in the `legal` translation namespace (imprint.*).
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { LEGAL_ENTITY } from "@/common/constants/legalEntity"
 import { seoMeta } from "@/common/seo"
+import {
+  type ILegalSectionCopy,
+  LegalPage,
+  LegalSections,
+} from "@/components/Common/LegalContent"
 import { LegalSection } from "@/components/Common/LegalSection"
-import { LandingFooter } from "@/components/Landing/LandingFooter"
-import { LandingHeader } from "@/components/Landing/LandingHeader"
+import { i18next } from "@/i18n"
 
 export const Route = createFileRoute("/imprint")({
   component: ImprintPage,
   head: () => ({
     ...seoMeta({
-      title: "Imprint - HeimPath",
-      description:
-        "Impressum (Imprint) for HeimPath pursuant to §5 DDG. Company information, contact details, and legal notices.",
+      title: i18next.t("legal:imprint.meta.title"),
+      description: i18next.t("legal:imprint.meta.description"),
       path: "/imprint",
     }),
   }),
@@ -32,9 +37,17 @@ export const Route = createFileRoute("/imprint")({
                               Constants
 ******************************************************************************/
 
-const LAST_UPDATED = "December 9, 2026"
+const LAST_UPDATED = "2026-12-09T12:00:00Z"
 
 const LINK_CLASS = "text-foreground underline underline-offset-4"
+
+/** The imprint's text-only sections, in order. */
+const IMPRINT_SECTIONS = [
+  "disputes",
+  "liabilityContent",
+  "liabilityLinks",
+  "copyright",
+] as const
 
 /******************************************************************************
                               Components
@@ -42,10 +55,13 @@ const LINK_CLASS = "text-foreground underline underline-offset-4"
 
 /** Company name, address, contact, and representation details. */
 function CompanyDetails() {
+  const { t } = useTranslation("legal")
   const entity = LEGAL_ENTITY
+  const country =
+    entity.country === "Germany" ? t("imprint.company.germany") : entity.country
   return (
     <>
-      <LegalSection title="Company Information">
+      <LegalSection title={t("imprint.company.title")}>
         <p>
           {entity.brandName}
           <br />
@@ -53,48 +69,48 @@ function CompanyDetails() {
           <br />
           {entity.street}
           <br />
-          {entity.postalCodeCity}, {entity.country}
+          {entity.postalCodeCity}, {country}
         </p>
       </LegalSection>
 
-      <LegalSection title="Contact">
+      <LegalSection title={t("imprint.contact.title")}>
         <p>
-          Email:{" "}
+          {t("imprint.contact.email")}{" "}
           <a href={`mailto:${entity.email}`} className={LINK_CLASS}>
             {entity.email}
           </a>
           <br />
-          Phone: {entity.phone}
+          {t("imprint.contact.phone")} {entity.phone}
         </p>
       </LegalSection>
 
-      <LegalSection title="Represented by">
+      <LegalSection title={t("imprint.representative")}>
         <p>{entity.representative}</p>
       </LegalSection>
 
       {entity.registerNumber && (
-        <LegalSection title="Register Entry">
+        <LegalSection title={t("imprint.register.title")}>
           <p>
-            Registration court: {entity.registerCourt}
+            {t("imprint.register.court")} {entity.registerCourt}
             <br />
-            Registration number: {entity.registerNumber}
+            {t("imprint.register.number")} {entity.registerNumber}
           </p>
         </LegalSection>
       )}
 
       {entity.vatId && (
-        <LegalSection title="VAT Identification Number">
+        <LegalSection title={t("imprint.vat.title")}>
           <p>
-            VAT ID pursuant to &sect;27a Umsatzsteuergesetz:
+            {t("imprint.vat.label")}
             <br />
             {entity.vatId}
           </p>
         </LegalSection>
       )}
 
-      <LegalSection title="Responsible for Content">
+      <LegalSection title={t("imprint.editorial.title")}>
         <p>
-          Responsible for content pursuant to &sect;18 Abs. 2 MStV:
+          {t("imprint.editorial.label")}
           <br />
           {entity.editorialResponsibleName}
           <br />
@@ -107,85 +123,25 @@ function CompanyDetails() {
 
 /** Default component. Imprint (Impressum) page. */
 function ImprintPage() {
+  const { t } = useTranslation("legal")
+  const sections = IMPRINT_SECTIONS.map(
+    (key) =>
+      t(`imprint.${key}`, {
+        returnObjects: true,
+      }) as unknown as ILegalSectionCopy,
+  )
+
   return (
-    <div className="flex min-h-svh flex-col">
-      <LandingHeader />
-      <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 py-12 md:px-6">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Imprint (Impressum)
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Information pursuant to &sect;5 DDG (Digitale-Dienste-Gesetz)
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Last updated: {LAST_UPDATED}
-          </p>
-
-          <div className="mt-8 space-y-8">
-            <CompanyDetails />
-
-            <LegalSection title="Consumer Dispute Resolution">
-              <p>
-                We are neither obligated nor willing to participate in dispute
-                resolution proceedings before a consumer arbitration board
-                (&sect;36 VSBG).
-              </p>
-            </LegalSection>
-
-            {/* TODO(legal-review): confirm with counsel — the hosting
-                privileges and the no-general-monitoring rule moved from
-                §§7–10 TMG into the DSA (Regulation (EU) 2022/2065). */}
-            <LegalSection title="Liability for Content">
-              <p>
-                As a service provider, we are responsible for our own content on
-                these pages in accordance with general laws. Pursuant to Art. 8
-                of Regulation (EU) 2022/2065 (Digital Services Act), we are not
-                obligated to monitor transmitted or stored third-party
-                information or to investigate circumstances that indicate
-                illegal activity; the liability exemptions of Art. 4 to 6 of the
-                Digital Services Act apply to third-party information.
-              </p>
-              <p>
-                Obligations to remove or block the use of information under
-                general law remain unaffected. However, liability in this regard
-                is only possible from the point in time at which we become aware
-                of a specific infringement. Upon becoming aware of such
-                violations, we will remove the content immediately.
-              </p>
-            </LegalSection>
-
-            <LegalSection title="Liability for Links">
-              <p>
-                Our website contains links to external third-party websites over
-                whose content we have no influence. We therefore cannot accept
-                any liability for this third-party content. The respective
-                provider or operator of the linked pages is always responsible
-                for the content of the linked pages.
-              </p>
-              <p>
-                The linked pages were checked for possible legal violations at
-                the time of linking. Illegal content was not recognizable at the
-                time of linking. Permanent monitoring of the content of the
-                linked pages is not reasonable without concrete evidence of an
-                infringement. Upon becoming aware of legal violations, we will
-                remove such links immediately.
-              </p>
-            </LegalSection>
-
-            <LegalSection title="Copyright">
-              <p>
-                The content and works on these pages created by the site
-                operator are subject to German copyright law. Duplication,
-                processing, distribution, and any form of commercialization of
-                such material beyond the scope of copyright law require the
-                prior written consent of the respective author or creator.
-              </p>
-            </LegalSection>
-          </div>
-        </div>
-      </main>
-      <LandingFooter />
-    </div>
+    <LegalPage
+      title={t("imprint.title")}
+      subtitle={t("imprint.subtitle")}
+      lastUpdated={LAST_UPDATED}
+    >
+      <CompanyDetails />
+      {/* TODO(legal-review): confirm with counsel — the hosting
+          privileges and the no-general-monitoring rule moved from
+          §§7–10 TMG into the DSA (Regulation (EU) 2022/2065). */}
+      <LegalSections sections={sections} />
+    </LegalPage>
   )
 }
