@@ -1,10 +1,10 @@
 <mj-section background-color="#ffffff" padding="0 20px 30px">
   <mj-column>
     <mj-divider />
-    <mj-text mj-class="small" padding-bottom="4px">{{ footer_brand }}: {{ footer_one_liner }}</mj-text>
-    <mj-text mj-class="small" padding-top="0" padding-bottom="4px">{{ legal_name }}, {{ legal_address }} &middot; <a href="{{ imprint_url }}" style="color:#555555;text-decoration:underline;">Imprint</a></mj-text>
+    <mj-text mj-class="small" padding-bottom="4px">{{ footer_brand }}: {{ ft.one_liner }}</mj-text>
+    <mj-text mj-class="small" padding-top="0" padding-bottom="4px">{{ legal_name }}, {{ legal_address }} &middot; <a href="{{ imprint_url }}" style="color:#555555;text-decoration:underline;">{{ ft.imprint }}</a></mj-text>
     <mj-raw>{% if unsubscribe_url %}</mj-raw>
-    <mj-text mj-class="small" padding-top="0"><a href="{{ unsubscribe_url }}" style="color:#555555;text-decoration:underline;">{{ unsubscribe_text | default("Unsubscribe from these emails") }}</a></mj-text>
+    <mj-text mj-class="small" padding-top="0"><a href="{{ unsubscribe_url }}" style="color:#555555;text-decoration:underline;">{{ unsubscribe_text | default(ft.unsubscribe) }}</a></mj-text>
     <mj-raw>{% endif %}</mj-raw>
   </mj-column>
 </mj-section>

@@ -19,7 +19,12 @@ test("Checklist signup needs consent and confirms by email", async ({
   await expect(submit).toBeDisabled()
 
   await offer.getByRole("checkbox").check()
+  const signup = page.waitForRequest(
+    (req) => req.method() === "POST" && req.url().includes("/api/v1/leads/"),
+  )
   await submit.click()
+  // The emails go out in the page's language (#323).
+  expect((await signup).postDataJSON()).toMatchObject({ language: "en" })
   await expect(page.getByTestId("lead-magnet-success")).toContainText(
     "Check your inbox",
   )

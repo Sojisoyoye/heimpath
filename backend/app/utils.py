@@ -12,6 +12,7 @@ from jwt.exceptions import InvalidTokenError
 
 from app.core import security
 from app.core.config import settings
+from app.email_i18n import email_copy, fill, plural
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -30,21 +31,22 @@ _jinja_env = Environment(
 
 
 # Shareable one-liner shown in every email footer (audit §1, principle 30).
-EMAIL_FOOTER_ONE_LINER = "Know if a German flat is worth buying."
+EMAIL_FOOTER_ONE_LINER: str = email_copy("footer", "en")["one_liner"]
 
 
-def email_footer_context() -> dict[str, str | None]:
+def email_footer_context(language: str | None = None) -> dict[str, Any]:
     """Values for the shared email footer: one-liner, legal address, Imprint.
 
     The address comes from the LEGAL_ENTITY_* settings via seller_details(),
     the same source as the /terms page and the pass order confirmation.
+    The footer's words (``ft``) are in ``language``.
     """
     from app.core.passes import seller_details
 
     seller = seller_details()
     return {
         "footer_brand": settings.PROJECT_NAME,
-        "footer_one_liner": EMAIL_FOOTER_ONE_LINER,
+        "ft": fill(email_copy("footer", language)),
         "legal_name": seller["name"],
         "legal_address": seller["address"],
         "imprint_url": f"{settings.FRONTEND_HOST.rstrip('/')}/imprint",
@@ -53,10 +55,16 @@ def email_footer_context() -> dict[str, str | None]:
     }
 
 
-def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
-    """Render a compiled email template; the footer values are filled in."""
+def render_email_template(
+    *, template_name: str, context: dict[str, Any], language: str | None = None
+) -> str:
+    """Render a compiled email template; the footer values are filled in.
+
+    ``context["t"]`` holds the email's own words (see app.email_i18n);
+    ``language`` picks the footer's.
+    """
     template = _jinja_env.get_template(template_name)
-    return template.render({**email_footer_context(), **context})
+    return template.render({**email_footer_context(language), **context})
 
 
 def render_email_template_string(source: str, context: dict[str, Any]) -> str:
@@ -195,49 +203,64 @@ def generate_test_email(email_to: str) -> EmailData:
     return EmailData(html_content=html_content, subject=subject)
 
 
-def generate_reset_password_email(email_to: str, email: str, token: str) -> EmailData:
-    subject = f"Choose a new {settings.PROJECT_NAME} password"
-    link = f"{settings.FRONTEND_HOST}/reset-password?token={token}"
+def _with_expiry(strings: dict[str, Any], valid_hours: int) -> dict[str, Any]:
+    """The strings plus ``expires``: 'The link expires in {valid_hours} hours.'"""
+    key = "expires_hours_one" if valid_hours == 1 else "expires_hours_other"
+    return {**strings, "expires": strings[key]}
+
+
+def generate_reset_password_email(
+    email_to: str, email: str, token: str, language: str | None = None
+) -> EmailData:
+    strings = email_copy("reset_password", language)
+    values = {"project_name": settings.PROJECT_NAME, "username": email}
+    valid_hours = settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS
     html_content = render_email_template(
         template_name="reset_password.html",
         context={
-            "project_name": settings.PROJECT_NAME,
-            "username": email,
+            "t": fill(
+                _with_expiry(strings, valid_hours), **values, valid_hours=valid_hours
+            ),
             "email": email_to,
-            "valid_hours": settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS,
-            "link": link,
+            "link": f"{settings.FRONTEND_HOST}/reset-password?token={token}",
         },
+        language=language,
     )
-    return EmailData(html_content=html_content, subject=subject)
+    return EmailData(
+        html_content=html_content, subject=strings["subject"].format(**values)
+    )
 
 
-def _duration_text(hours: int) -> str:
-    """'7 days' for whole days, else '5 hours'."""
+def _duration_text(hours: int, strings: dict[str, Any]) -> str:
+    """'7 days' for whole days, else '5 hours' (in the strings' language)."""
     if hours >= 24 and hours % 24 == 0:
-        days = hours // 24
-        return f"{days} day{'s' if days != 1 else ''}"
-    return f"{hours} hour{'s' if hours != 1 else ''}"
+        return plural(strings, "days", hours // 24)
+    return plural(strings, "hours", hours)
 
 
-def generate_new_account_email(email_to: str, username: str, token: str) -> EmailData:
+def generate_new_account_email(
+    email_to: str, username: str, token: str, language: str | None = None
+) -> EmailData:
     """Email for an admin-created account: a set-password link, no password.
 
     The token comes from password_reset_service, so the link opens the normal
     /reset-password page.
     """
-    project_name = settings.PROJECT_NAME
-    subject = f"Your {project_name} account is ready: set your password"
+    strings = email_copy("new_account", language)
+    values = {"project_name": settings.PROJECT_NAME, "username": username}
+    valid_for = _duration_text(settings.EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS, strings)
     html_content = render_email_template(
         template_name="new_account.html",
         context={
-            "project_name": project_name,
-            "username": username,
+            "t": fill(strings, **values, valid_for=valid_for),
             "email": email_to,
-            "valid_for": _duration_text(settings.EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS),
             "link": f"{settings.FRONTEND_HOST.rstrip('/')}/reset-password?token={token}",
         },
+        language=language,
     )
-    return EmailData(html_content=html_content, subject=subject)
+    return EmailData(
+        html_content=html_content, subject=strings["subject"].format(**values)
+    )
 
 
 def generate_unsubscribe_token(user_id: uuid.UUID, notification_type: str) -> str:
@@ -301,6 +324,7 @@ def generate_email_verification_email(
     email_to: str,
     token: str,
     valid_hours: int = 24,
+    language: str | None = None,
 ) -> EmailData:
     """Generate email verification email content.
 
@@ -308,21 +332,23 @@ def generate_email_verification_email(
         email_to: Recipient email address.
         token: Verification token.
         valid_hours: Hours until token expires.
+        language: The recipient's language; English if unknown.
 
     Returns:
         EmailData with subject and HTML content.
     """
-    link = f"{settings.FRONTEND_HOST}/verify-email?token={token}"
+    strings = email_copy("verify_email", language)
     html_content = render_email_template(
         template_name="verify_email.html",
         context={
-            "project_name": settings.PROJECT_NAME,
-            "email": email_to,
-            "valid_hours": valid_hours,
-            "link": link,
+            "t": fill(
+                _with_expiry(strings, valid_hours),
+                email=email_to,
+                project_name=settings.PROJECT_NAME,
+                valid_hours=valid_hours,
+            ),
+            "link": f"{settings.FRONTEND_HOST}/verify-email?token={token}",
         },
+        language=language,
     )
-    return EmailData(
-        html_content=html_content,
-        subject="Confirm your email to start checking flats",
-    )
+    return EmailData(html_content=html_content, subject=strings["subject"])

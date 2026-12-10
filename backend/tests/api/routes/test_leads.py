@@ -1,6 +1,6 @@
 """Checklist lead magnet with double opt-in (task #315)."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,10 +9,19 @@ from sqlmodel import Session, select
 from app import crud
 from app.core.config import settings
 from app.models import DripEnrollment, Lead, UserCreate
-from app.services import lead_service
+from app.services import lead_service, rate_limit_service
 from tests.utils.utils import random_email, random_lower_string
 
 API = f"{settings.API_V1_STR}/leads"
+
+
+@pytest.fixture(autouse=True)
+def no_ip_rate_limit() -> None:
+    """Every test signs up from the test client's IP; don't let the hourly
+    per-IP limit (10 signups) fail the later tests."""
+    unlocked = MagicMock(is_locked=False)
+    with patch.object(rate_limit_service, "record_lead_ip", return_value=unlocked):
+        yield
 
 
 @pytest.fixture
@@ -202,3 +211,63 @@ def test_new_account_is_linked_to_its_lead(client: TestClient, db: Session) -> N
     lead = _lead(db, email)
     assert lead is not None
     assert lead.user_id == user.id
+
+
+# ---------------------------------------------------------------------------
+# Language (task #323)
+# ---------------------------------------------------------------------------
+
+
+def test_signup_stores_the_language_and_emails_in_it(
+    client: TestClient, db: Session, sent: list[dict]
+) -> None:
+    email = random_email()
+    r = _signup(client, email, language="de")
+
+    assert r.status_code == 202
+    lead = _lead(db, email)
+    assert lead is not None
+    assert lead.language == "de"
+    assert sent[0]["subject"] == "Jetzt bestätigen und Checkliste erhalten"
+
+    client.post(f"{API}/confirm", json={"token": lead_service.confirm_token(lead.id)})
+    assert sent[-1]["subject"].startswith("Ihre Expat-Checkliste 2026")
+    assert "HeimPath-Tipps abbestellen" in sent[-1]["html"]
+
+
+def test_signup_without_language_is_english(
+    client: TestClient, db: Session, sent: list[dict]
+) -> None:
+    email = random_email()
+    _signup(client, email)
+    lead = _lead(db, email)
+    assert lead is not None
+    assert lead.language == "en"
+    assert sent[0]["subject"] == "Confirm to get your checklist"
+
+
+@pytest.mark.usefixtures("sent")
+def test_signup_rejects_an_unsupported_language(
+    client: TestClient, db: Session
+) -> None:
+    email = random_email()
+    assert _signup(client, email, language="fr").status_code == 422
+    assert _lead(db, email) is None
+
+
+def test_signing_up_again_updates_the_language(
+    client: TestClient, db: Session, sent: list[dict]
+) -> None:
+    email = random_email()
+    _signup(client, email)
+    lead = _lead(db, email)
+    assert lead is not None
+    client.post(f"{API}/confirm", json={"token": lead_service.confirm_token(lead.id)})
+    sent.clear()
+
+    _signup(client, email, language="de")
+
+    assert _lead(db, email).language == "de"  # type: ignore[union-attr]
+    assert [m["subject"] for m in sent] == [
+        "Ihre Expat-Checkliste 2026 für den Immobilienkauf in Deutschland"
+    ]

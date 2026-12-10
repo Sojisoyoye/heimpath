@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
 
+from app._models_sqlmodel import PreferredLanguage
 from app.api.deps import SessionDep
 from app.services import lead_service, rate_limit_service
 
@@ -16,6 +17,8 @@ class LeadRequest(BaseModel):
     utm_source: str | None = Field(default=None, max_length=100)
     utm_medium: str | None = Field(default=None, max_length=100)
     utm_campaign: str | None = Field(default=None, max_length=100)
+    # Language of the page the form is on; the emails are sent in it.
+    language: PreferredLanguage | None = None
     # Honeypot: hidden in the form, so only bots fill it in.
     website: str | None = Field(default=None, max_length=200)
 
@@ -94,7 +97,11 @@ def request_checklist(
         if value
     }
     lead_service.request_checklist(
-        session, email=email, source=body.source, utm=utm or None
+        session,
+        email=email,
+        source=body.source,
+        utm=utm or None,
+        language=body.language,
     )
     return _ACCEPTED
 

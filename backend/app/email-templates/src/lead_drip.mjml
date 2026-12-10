@@ -6,7 +6,7 @@
   <mj-body background-color="#ffffff">
     <mj-section background-color="#ffffff" padding="30px 20px 10px">
       <mj-column>
-        <mj-text font-size="13px" color="#555555" padding-bottom="0">HeimPath tips {{ step_number }} of {{ step_total }}</mj-text>
+        <mj-text font-size="13px" color="#555555" padding-bottom="0">{{ t.series }}</mj-text>
         <mj-text mj-class="heading">{{ heading }}</mj-text>
         <mj-raw>{% for paragraph in intro %}</mj-raw>
         <mj-text>{{ paragraph }}</mj-text>
@@ -25,7 +25,7 @@
         <mj-raw>{% endfor %}</mj-raw>
         <mj-button href="{{ cta_url }}">{{ cta_label }}</mj-button>
         <mj-raw>{% if links %}</mj-raw>
-        <mj-text padding-bottom="0">Read more:</mj-text>
+        <mj-text padding-bottom="0">{{ t.read_more }}</mj-text>
         <mj-raw>{% for link in links %}</mj-raw>
         <mj-text padding-top="4px" padding-bottom="0"><a href="{{ link.url }}" style="color:#000000;">{{ link.label }}</a></mj-text>
         <mj-raw>{% endfor %}</mj-raw>

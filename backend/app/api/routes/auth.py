@@ -158,6 +158,7 @@ async def register(
                 email_to=user.email,
                 token=token_data.token,
                 valid_hours=EMAIL_VERIFICATION_TOKEN_EXPIRY_HOURS,
+                language=user.preferred_language,
             )
             await asyncio.to_thread(
                 send_email,
@@ -576,6 +577,7 @@ async def resend_verification(
                 email_to=user.email,
                 token=token_data.token,
                 valid_hours=EMAIL_VERIFICATION_TOKEN_EXPIRY_HOURS,
+                language=user.preferred_language,
             )
             await asyncio.to_thread(
                 send_email,
@@ -654,6 +656,7 @@ async def forgot_password(
                 email_to=user.email,
                 email=user.email,
                 token=token_data.token,
+                language=user.preferred_language,
             )
             await asyncio.to_thread(
                 send_email,

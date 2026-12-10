@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from app.models import User
 
 from app.core.config import settings
+from app.email_i18n import email_copy, fill, format_eur, plural, resolve_language
 from app.models.calculator import HiddenCostCalculation
 from app.models.financing import FinancingAssessment
 from app.models.notification import NotificationPreference, NotificationType
@@ -50,7 +51,9 @@ def send_weekly_digest(session: Session) -> int:
 
     sent_count = 0
     for user in _digest_candidates(session, since=since):
-        digest_data = _build_digest_data(session, user.id, since=since)
+        digest_data = _build_digest_data(
+            session, user.id, since=since, language=user.preferred_language
+        )
         if not digest_data["has_activity"]:
             continue
 
@@ -96,6 +99,7 @@ def _build_digest_data(
     user_id: uuid.UUID,
     *,
     since: datetime,
+    language: str | None = None,
 ) -> dict:
     """Aggregate this week's property activity for a user.
 
@@ -109,7 +113,7 @@ def _build_digest_data(
         session, HiddenCostCalculation, user_id, since
     ) + _count_since(session, FinancingAssessment, user_id, since)
     properties = (
-        _get_recent_properties(session, user_id, since=since)
+        _get_recent_properties(session, user_id, since=since, language=language)
         if properties_count
         else []
     )
@@ -129,6 +133,7 @@ def _get_recent_properties(
     user_id: uuid.UUID,
     *,
     since: datetime,
+    language: str | None = None,
 ) -> list[dict[str, str]]:
     """Name and one-line summary of the latest properties saved this week."""
     stmt = (
@@ -140,20 +145,27 @@ def _get_recent_properties(
         .order_by(PropertyEvaluation.created_at.desc())
         .limit(MAX_LISTED_PROPERTIES)
     )
-    return [_property_line(evaluation) for evaluation in session.exec(stmt).all()]
+    return [
+        _property_line(evaluation, language) for evaluation in session.exec(stmt).all()
+    ]
 
 
-def _property_line(evaluation: PropertyEvaluation) -> dict[str, str]:
+def _property_line(
+    evaluation: PropertyEvaluation, language: str | None = None
+) -> dict[str, str]:
     """{"name": ..., "summary": "€350,000 · 75 m² · −€120/month after tax"}."""
+    strings = email_copy("weekly_digest", language)
     # Round first so -0.4 shows as "€0", not "−€0".
     cashflow = round(float(evaluation.cashflow_after_tax or 0))
-    sign = "−" if cashflow < 0 else ""
-    summary = (
-        f"€{float(evaluation.purchase_price):,.0f} · "
-        f"{float(evaluation.square_meters):g} m² · "
-        f"{sign}€{abs(cashflow):,.0f}/month after tax"
+    size = f"{float(evaluation.square_meters):g}"
+    if resolve_language(language) == "de":
+        size = size.replace(".", ",")
+    summary = strings["property_summary"].format(
+        price=format_eur(float(evaluation.purchase_price), language, decimals=0),
+        size=size,
+        cashflow=format_eur(cashflow, language, decimals=0),
     )
-    return {"name": evaluation.name or "Unnamed property", "summary": summary}
+    return {"name": evaluation.name or strings["unnamed_property"], "summary": summary}
 
 
 def _count_since(
@@ -174,6 +186,11 @@ def _send_digest_email(user: User, digest_data: dict) -> None:
     user_id = user.id
     user_email = user.email
     user_name = user.full_name or user_email
+    language = user.preferred_language
+    strings = email_copy("weekly_digest", language)
+    stats = digest_data["stats"]
+    properties = digest_data["properties"]
+    more_count = stats["properties_evaluated"] - len(properties)
 
     unsubscribe_url, one_click_url = unsubscribe_links(
         user_id, NotificationType.WEEKLY_DIGEST.value
@@ -183,18 +200,28 @@ def _send_digest_email(user: User, digest_data: dict) -> None:
     html_content = render_email_template(
         template_name="weekly_digest.html",
         context={
+            "t": fill(
+                strings,
+                user_name=user_name,
+                properties=plural(strings, "properties", stats["properties_evaluated"]),
+                calculations=plural(
+                    strings, "calculations", stats["cost_calculations_saved"]
+                ),
+                more_count=more_count,
+            ),
             "project_name": settings.PROJECT_NAME,
             "user_name": user_name,
-            "properties": digest_data["properties"],
-            "stats": digest_data["stats"],
+            "properties": properties,
+            "more_count": more_count,
             "unsubscribe_url": unsubscribe_url,
             "evaluate_url": evaluate_url,
         },
+        language=language,
     )
 
     send_email(
         email_to=user_email,
-        subject="Your properties this week",
+        subject=strings["subject"],
         html_content=html_content,
         unsubscribe_url=one_click_url,
     )

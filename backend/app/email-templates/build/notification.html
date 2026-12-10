@@ -147,16 +147,16 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-right:25px;padding-bottom:4px;padding-left:25px;word-break:break-word;">
-                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;">{{ footer_brand }}: {{ footer_one_liner }}</div>
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;">{{ footer_brand }}: {{ ft.one_liner }}</div>
                       </td>
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:0;padding-right:25px;padding-bottom:4px;padding-left:25px;word-break:break-word;">
-                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;">{{ legal_name }}, {{ legal_address }} &middot; <a href="{{ imprint_url }}" style="color:#555555;text-decoration:underline;">Imprint</a></div>
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;">{{ legal_name }}, {{ legal_address }} &middot; <a href="{{ imprint_url }}" style="color:#555555;text-decoration:underline;">{{ ft.imprint }}</a></div>
                       </td>
                     </tr> {% if unsubscribe_url %} <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:0;padding-right:25px;padding-left:25px;word-break:break-word;">
-                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;"><a href="{{ unsubscribe_url }}" style="color:#555555;text-decoration:underline;">{{ unsubscribe_text | default("Unsubscribe from these emails") }}</a></div>
+                        <div style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#555555;"><a href="{{ unsubscribe_url }}" style="color:#555555;text-decoration:underline;">{{ unsubscribe_text | default(ft.unsubscribe) }}</a></div>
                       </td>
                     </tr> {% endif %}
                   </tbody>

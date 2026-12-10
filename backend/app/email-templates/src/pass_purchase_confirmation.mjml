@@ -1,6 +1,6 @@
 <mjml>
   <mj-head>
-    <mj-title>Your order confirmation</mj-title>
+    <mj-title>{{ t.page_title }}</mj-title>
     <mj-include path="./partials/head.mjml" />
     <mj-attributes>
       <mj-text font-size="15px" />
@@ -9,44 +9,47 @@
   <mj-body background-color="#ffffff">
     <mj-section background-color="#ffffff" padding="30px 20px 10px">
       <mj-column width="100%">
-        <mj-text font-size="20px" font-weight="bold">Your order confirmation: {{ product }}</mj-text>
-        <mj-text>Thank you for your purchase. This email confirms your order. Please keep it for your records.</mj-text>
+        <mj-text font-size="20px" font-weight="bold">{{ t.heading }}</mj-text>
+        <mj-text>{{ t.thanks }}</mj-text>
         <mj-table font-family="Arial, Helvetica, sans-serif" font-size="15px" color="#000000" padding-left="25px" padding-right="25px">
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Order date</td><td>{{ order_date }}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Payment completed</td><td>{{ contract_date }}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Product</td><td>{{ product }} (one-time payment, no subscription, no automatic renewal)</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Price</td><td>{{ price }}, {{ vat_note }}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Access period</td><td>{{ access_period }}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Access starts</td><td>{{ start_date }}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Access ends</td><td>{{ end_date }}</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">Seller</td><td>{{ seller_name }}, {{ seller_address }}, {{ seller_email }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_order_date }}</td><td>{{ order_date }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_payment_completed }}</td><td>{{ contract_date }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_product }}</td><td>{{ t.product_terms }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_price }}</td><td>{{ price }}, {{ vat_note }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_access_period }}</td><td>{{ access_period }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_access_starts }}</td><td>{{ start_date }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_access_ends }}</td><td>{{ end_date }}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;font-weight:bold;">{{ t.label_seller }}</td><td>{{ seller_name }}, {{ seller_address }}, {{ seller_email }}</td></tr>
         </mj-table>
-        <mj-text font-size="17px" font-weight="bold">What your pass includes</mj-text>
+        <mj-text font-size="17px" font-weight="bold">{{ t.includes_heading }}</mj-text>
         <mj-text><ul style="margin:0;padding-left:20px;">{% for feature in features %}<li>{{ feature }}</li>{% endfor %}</ul></mj-text>
         <mj-divider />
-        <mj-text font-size="17px" font-weight="bold">Your request for an immediate start</mj-text>
+        <mj-text font-size="17px" font-weight="bold">{{ t.consent_heading }}</mj-text>
         <mj-text>{{ consent_intro }}</mj-text>
         <mj-text font-style="italic">"{{ consent_text }}"</mj-text>
+        <mj-raw>{% if t.consent_translation %}</mj-raw>
+        <mj-text>{{ t.consent_translation }}</mj-text>
+        <mj-raw>{% endif %}</mj-raw>
         <mj-divider />
-        <mj-text font-size="17px" font-weight="bold">Right of withdrawal</mj-text>
-        <mj-text>You have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period expires 14 days after the day the contract was concluded, which is the day your payment was completed ({{ contract_date }}).</mj-text>
-        <mj-text>To exercise the right of withdrawal, you must inform us ({{ seller_name }}, {{ seller_address }}, email: {{ seller_email }}) of your decision to withdraw from this contract by an unequivocal statement (for example a letter sent by post or an email). You may use the model withdrawal form below, but it is not obligatory. To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.</mj-text>
-        <mj-text font-weight="bold">Effects of withdrawal</mj-text>
-        <mj-text>If you withdraw from this contract, we shall reimburse all payments received from you without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw. We will use the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.</mj-text>
-        <mj-text>If you requested that the service begin during the withdrawal period, you shall pay us an amount which is in proportion to what has been provided until you have informed us of your withdrawal, in comparison with the full coverage of the contract. In practice we refund the full price minus the days of access you have used.</mj-text>
-        <mj-text>Your right of withdrawal ends early only if we have fully performed the service at your express request.</mj-text>
+        <mj-text font-size="17px" font-weight="bold">{{ t.withdrawal_heading }}</mj-text>
+        <mj-text>{{ t.withdrawal_period }}</mj-text>
+        <mj-text>{{ t.withdrawal_how }}</mj-text>
+        <mj-text font-weight="bold">{{ t.effects_heading }}</mj-text>
+        <mj-text>{{ t.effects_refund }}</mj-text>
+        <mj-text>{{ t.effects_pro_rata }}</mj-text>
+        <mj-text>{{ t.effects_early_end }}</mj-text>
         <mj-divider />
-        <mj-text font-size="17px" font-weight="bold">Model withdrawal form</mj-text>
-        <mj-text>(Complete and return this form only if you wish to withdraw from the contract.)</mj-text>
-        <mj-text>To {{ seller_name }}, {{ seller_address }}, {{ seller_email }}:</mj-text>
-        <mj-text>I/We (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the provision of the following service: {{ product }}.</mj-text>
-        <mj-text>Ordered on (*)/received on (*):<br />Name of consumer(s):<br />Address of consumer(s):<br />Signature of consumer(s) (only if this form is notified on paper):<br />Date:</mj-text>
-        <mj-text font-size="13px" color="#555555">(*) Delete as appropriate.</mj-text>
+        <mj-text font-size="17px" font-weight="bold">{{ t.form_heading }}</mj-text>
+        <mj-text>{{ t.form_intro }}</mj-text>
+        <mj-text>{{ t.form_to }}</mj-text>
+        <mj-text>{{ t.form_notice }}</mj-text>
+        <mj-text>{{ t.form_ordered }}<br />{{ t.form_name }}<br />{{ t.form_address }}<br />{{ t.form_signature }}<br />{{ t.form_date }}</mj-text>
+        <mj-text font-size="13px" color="#555555">{{ t.form_footnote }}</mj-text>
         <mj-divider />
-        <mj-text font-size="17px" font-weight="bold">Terms of service (as of your order)</mj-text>
+        <mj-text font-size="17px" font-weight="bold">{{ t.terms_heading }}</mj-text>
         <mj-text font-size="13px" color="#555555">{{ terms_html | safe }}</mj-text>
         <mj-divider />
-        <mj-text font-size="13px" color="#555555">Our terms of service online: <a href="{{ terms_url }}" style="color:#555555;">{{ terms_url }}</a>. Questions? Reply to this email or write to {{ seller_email }}.</mj-text>
+        <mj-text font-size="13px" color="#555555">{{ t.terms_online }} <a href="{{ terms_url }}" style="color:#555555;">{{ terms_url }}</a>. {{ t.questions }}</mj-text>
       </mj-column>
     </mj-section>
     <mj-include path="./partials/footer.mjml" />

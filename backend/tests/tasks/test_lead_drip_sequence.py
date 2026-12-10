@@ -35,11 +35,18 @@ def outbox() -> list[dict]:
         yield calls
 
 
-def _lead(db: Session, *, confirmed: bool = True, user: User | None = None) -> Lead:
+def _lead(
+    db: Session,
+    *,
+    confirmed: bool = True,
+    user: User | None = None,
+    language: str = "en",
+) -> Lead:
     lead = Lead(
         id=uuid.uuid4(),
         email=random_email(),
         source="test",
+        language=language,
         consent_text=lead_service.CONSENT_TEXT,
         consent_at=NOW,
         confirmed_at=NOW if confirmed else None,
@@ -179,6 +186,17 @@ def test_sequence_sends_five_emails_on_schedule(
     assert enrollment.step == 5
     assert enrollment.completed_at is not None
     assert enrollment.next_send_at is None
+
+
+def test_sequence_is_sent_in_the_lead_language(db: Session, outbox: list[dict]) -> None:
+    lead = _lead(db, language="de")
+    drip.enroll(db, lead, now=NOW)
+
+    _run_until(db, NOW + timedelta(days=1, minutes=1))
+
+    assert _to(outbox, lead) == ["Kaufnebenkosten: was zum Kaufpreis noch dazukommt"]
+    html = next(call["html"] for call in outbox if call["to"] == lead.email)
+    assert "HeimPath-Tipps 1 von 5" in html
 
 
 @pytest.mark.usefixtures("outbox")

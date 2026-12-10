@@ -26,12 +26,13 @@ from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.config import settings
+from app.email_i18n import email_copy, fill, resolve_language
 from app.models import Lead
 from app.utils import EmailData, render_email_template, send_email
 
 logger = logging.getLogger(__name__)
 
-CHECKLIST_TITLE = "2026 Expat Checklist for Buying Property in Germany"
+CHECKLIST_TITLE: str = email_copy("lead_checklist", "en")["checklist_title"]
 CHECKLIST_FILE = "heimpath-expat-buying-checklist-2026.pdf"
 CONFIRM_VALID_DAYS = 7
 UNSUBSCRIBE_VALID_DAYS = 730
@@ -120,32 +121,41 @@ def build_confirm_email(lead: Lead) -> EmailData:
         f"{settings.FRONTEND_HOST.rstrip('/')}/checklist/confirm"
         f"?token={confirm_token(lead.id)}"
     )
+    strings = email_copy("lead_confirm", lead.language)
     html = render_email_template(
         template_name="lead_confirm.html",
         context={
-            "checklist_title": CHECKLIST_TITLE,
-            "email": lead.email,
+            "t": fill(
+                strings,
+                checklist_title=strings["checklist_title"],
+                email=lead.email,
+                valid_days=CONFIRM_VALID_DAYS,
+            ),
             "link": link,
-            "valid_days": CONFIRM_VALID_DAYS,
         },
+        language=lead.language,
     )
-    return EmailData(html_content=html, subject="Confirm to get your checklist")
+    return EmailData(html_content=html, subject=strings["subject"])
 
 
 def build_checklist_email(lead: Lead) -> tuple[EmailData, str]:
     """The download email and its one-click unsubscribe URL."""
     page, one_click = unsubscribe_links(lead.id)
+    strings = email_copy("lead_checklist", lead.language)
+    title = strings["checklist_title"]
     html = render_email_template(
         template_name="lead_checklist.html",
         context={
-            "checklist_title": CHECKLIST_TITLE,
+            "t": fill(strings, checklist_title=title),
             "download_url": download_url(),
             "evaluate_url": f"{settings.FRONTEND_HOST.rstrip('/')}/evaluate",
             "unsubscribe_url": page,
-            "unsubscribe_text": "Unsubscribe from HeimPath tips",
+            "unsubscribe_text": strings["lead_unsubscribe"],
         },
+        language=lead.language,
     )
-    return EmailData(html_content=html, subject=f"Your {CHECKLIST_TITLE}"), one_click
+    subject = strings["subject"].format(checklist_title=title)
+    return EmailData(html_content=html, subject=subject), one_click
 
 
 def _send(email_to: str, data: EmailData, unsubscribe_url: str | None = None) -> None:
@@ -174,18 +184,25 @@ def request_checklist(
     email: str,
     source: str,
     utm: dict[str, Any] | None = None,
+    language: str | None = None,
 ) -> Lead:
     """Store or refresh the lead and send the right email. Commits.
 
     - New, unconfirmed or previously unsubscribed: (re)record consent and
       send a confirmation link. An unsubscribed lead must confirm again.
     - Already confirmed and subscribed: send the checklist again.
+
+    ``language`` (the form page's) is stored when given, so the emails,
+    the drip sequence included, go out in the latest language used.
     """
     email = normalise_email(email)
     now = _utcnow()
     lead = session.execute(select(Lead).where(Lead.email == email)).scalar_one_or_none()
 
     if lead is not None and lead.confirmed_at and not lead.unsubscribed_at:
+        if language is not None and lead.language != resolve_language(language):
+            lead.language = resolve_language(language)
+            session.commit()
         data, one_click = build_checklist_email(lead)
         _send(lead.email, data, one_click)
         return lead
@@ -193,6 +210,8 @@ def request_checklist(
     if lead is None:
         lead = Lead(id=uuid.uuid4(), email=email)
         session.add(lead)
+    if language is not None or lead.language is None:
+        lead.language = resolve_language(language)
     lead.source = source[:50]
     lead.consent_text = CONSENT_TEXT
     lead.consent_at = now
