@@ -8,11 +8,13 @@
  */
 
 import type { Locale } from "./locales"
+import deAuth from "./locales/de/auth.json"
 import deCommon from "./locales/de/common.json"
 import deErrors from "./locales/de/errors.json"
 import deNotifications from "./locales/de/notifications.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
+import enAuth from "./locales/en/auth.json"
 import enCommon from "./locales/en/common.json"
 import enErrors from "./locales/en/errors.json"
 import enNotifications from "./locales/en/notifications.json"
@@ -23,6 +25,7 @@ export const DEFAULT_NS = "common"
 
 export const resources = {
   en: {
+    auth: enAuth,
     common: enCommon,
     errors: enErrors,
     notifications: enNotifications,
@@ -30,6 +33,7 @@ export const resources = {
     shell: enShell,
   },
   de: {
+    auth: deAuth,
     common: deCommon,
     errors: deErrors,
     notifications: deNotifications,

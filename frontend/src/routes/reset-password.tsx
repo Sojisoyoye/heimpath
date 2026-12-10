@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router"
 import { CheckCircle } from "lucide-react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AuthService } from "@/client"
@@ -24,6 +25,7 @@ import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import { isLoggedIn } from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
+import { i18next } from "@/i18n"
 import { handleError } from "@/utils"
 
 /******************************************************************************
@@ -38,16 +40,18 @@ const formSchema = z
   .object({
     new_password: z
       .string()
-      .min(1, { message: "Password is required" })
-      .min(8, { message: "Password must be at least 8 characters" })
-      .regex(/[A-Z]/, { message: "Must contain at least one uppercase letter" })
-      .regex(/[0-9]/, { message: "Must contain at least one number" }),
+      .min(1, { error: () => i18next.t("auth:validation.passwordRequired") })
+      .min(8, { error: () => i18next.t("auth:validation.passwordMinLength") })
+      .regex(/[A-Z]/, {
+        error: () => i18next.t("auth:validation.uppercase"),
+      })
+      .regex(/[0-9]/, { error: () => i18next.t("auth:validation.number") }),
     confirm_password: z
       .string()
-      .min(1, { message: "Please confirm your password" }),
+      .min(1, { error: () => i18next.t("auth:validation.confirmRequired") }),
   })
   .refine((data) => data.new_password === data.confirm_password, {
-    message: "Passwords don't match",
+    error: () => i18next.t("auth:validation.mismatch"),
     path: ["confirm_password"],
   })
 
@@ -69,7 +73,7 @@ export const Route = createFileRoute("/reset-password")({
     }
   },
   head: () => ({
-    meta: [{ title: "Reset Password - HeimPath" }],
+    meta: [{ title: i18next.t("auth:resetPassword.metaTitle") }],
   }),
 })
 
@@ -79,21 +83,23 @@ export const Route = createFileRoute("/reset-password")({
 
 /** Success message after password is reset. */
 function SuccessMessage() {
+  const { t } = useTranslation("auth")
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <CheckCircle className="h-5 w-5 text-primary" />
       <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Password reset successful</h2>
+        <h2 className="text-xl font-semibold">
+          {t("resetPassword.success.title")}
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Your password has been updated. You can now sign in with your new
-          password.
+          {t("resetPassword.success.body")}
         </p>
       </div>
       <RouterLink
         to="/login"
         className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        Log in to your account
+        {t("resetPassword.success.logIn")}
       </RouterLink>
     </div>
   )
@@ -102,6 +108,7 @@ function SuccessMessage() {
 /** Default component. Reset password page. */
 function ResetPassword() {
   const { token } = Route.useSearch()
+  const { t } = useTranslation("auth")
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
   const form = useForm<FormData>({
@@ -118,7 +125,7 @@ function ResetPassword() {
     mutationFn: (data: { new_password: string; token: string }) =>
       AuthService.resetPassword({ requestBody: data }),
     onSuccess: () => {
-      showSuccessToast("Password updated successfully")
+      showSuccessToast(t("resetPassword.updated"))
     },
     onError: handleError.bind(showErrorToast),
   })
@@ -143,9 +150,9 @@ function ResetPassword() {
           className="flex flex-col gap-6"
         >
           <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Set new password</h1>
+            <h1 className="text-2xl font-bold">{t("resetPassword.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Create a strong password for your account
+              {t("resetPassword.subtitle")}
             </p>
           </div>
 
@@ -155,17 +162,19 @@ function ResetPassword() {
               name="new_password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Password</FormLabel>
+                  <FormLabel>{t("resetPassword.fields.newPassword")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       data-testid="new-password-input"
-                      placeholder="Enter your new password"
+                      placeholder={t(
+                        "resetPassword.fields.newPasswordPlaceholder",
+                      )}
                       autoComplete="new-password"
                       {...field}
                     />
                   </FormControl>
                   <FormDescription className="text-xs">
-                    Min 8 characters with uppercase and number
+                    {t("common.passwordHint")}
                   </FormDescription>
                   <FormMessage className="text-xs" />
                 </FormItem>
@@ -177,11 +186,15 @@ function ResetPassword() {
               name="confirm_password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel>
+                    {t("resetPassword.fields.confirmPassword")}
+                  </FormLabel>
                   <FormControl>
                     <PasswordInput
                       data-testid="confirm-password-input"
-                      placeholder="Confirm your new password"
+                      placeholder={t(
+                        "resetPassword.fields.confirmPasswordPlaceholder",
+                      )}
                       autoComplete="new-password"
                       {...field}
                     />
@@ -196,17 +209,17 @@ function ResetPassword() {
               className="w-full"
               loading={mutation.isPending}
             >
-              Reset Password
+              {t("resetPassword.submit")}
             </LoadingButton>
           </div>
 
           <div className="text-center text-sm text-muted-foreground">
-            Remember your password?{" "}
+            {t("common.rememberPassword")}{" "}
             <RouterLink
               to="/login"
               className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
             >
-              Log in
+              {t("common.logIn")}
             </RouterLink>
           </div>
         </form>

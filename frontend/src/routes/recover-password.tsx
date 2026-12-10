@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router"
 import { Mail } from "lucide-react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AuthService } from "@/client"
@@ -24,13 +25,14 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { isLoggedIn } from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
+import { i18next } from "@/i18n"
 import { handleError } from "@/utils"
 
 const formSchema = z.object({
   email: z
     .string()
-    .min(1, { message: "Email is required" })
-    .email({ message: "Please enter a valid email address" }),
+    .min(1, { error: () => i18next.t("auth:validation.emailRequired") })
+    .email({ error: () => i18next.t("auth:validation.emailInvalid") }),
 })
 
 type FormData = z.infer<typeof formSchema>
@@ -43,38 +45,38 @@ export const Route = createFileRoute("/recover-password")({
     }
   },
   head: () => ({
-    meta: [{ title: "Forgot Password - HeimPath" }],
+    meta: [{ title: i18next.t("auth:recoverPassword.metaTitle") }],
   }),
 })
 
 function SuccessMessage() {
+  const { t } = useTranslation("auth")
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <Mail className="h-5 w-5 text-primary" />
       <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Check your email</h2>
+        <h2 className="text-xl font-semibold">{t("common.checkEmail")}</h2>
         <p className="text-sm text-muted-foreground">
-          We've sent a password reset link to your email address. Please check
-          your inbox and follow the instructions.
+          {t("recoverPassword.success.body")}
         </p>
       </div>
       <Alert className="mt-4 text-left">
         <AlertDescription className="text-xs">
-          Didn't receive the email? Check your spam folder or try again with a
-          different email.
+          {t("recoverPassword.success.spamHint")}
         </AlertDescription>
       </Alert>
       <RouterLink
         to="/login"
         className="mt-2 text-sm font-medium text-primary hover:underline"
       >
-        Back to sign in
+        {t("common.backToSignIn")}
       </RouterLink>
     </div>
   )
 }
 
 function RecoverPassword() {
+  const { t } = useTranslation("auth")
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -90,7 +92,7 @@ function RecoverPassword() {
   const mutation = useMutation({
     mutationFn: recoverPassword,
     onSuccess: () => {
-      showSuccessToast("Password recovery email sent")
+      showSuccessToast(t("recoverPassword.sent"))
     },
     onError: handleError.bind(showErrorToast),
   })
@@ -116,9 +118,9 @@ function RecoverPassword() {
           className="flex flex-col gap-6"
         >
           <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Forgot your password?</h1>
+            <h1 className="text-2xl font-bold">{t("recoverPassword.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              No worries, we'll send you reset instructions
+              {t("recoverPassword.subtitle")}
             </p>
           </div>
 
@@ -128,11 +130,11 @@ function RecoverPassword() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t("common.email")}</FormLabel>
                   <FormControl>
                     <Input
                       data-testid="email-input"
-                      placeholder="you@example.com"
+                      placeholder={t("common.emailPlaceholder")}
                       type="email"
                       autoComplete="email"
                       {...field}
@@ -148,17 +150,17 @@ function RecoverPassword() {
               className="w-full"
               loading={mutation.isPending}
             >
-              Send Reset Link
+              {t("recoverPassword.submit")}
             </LoadingButton>
           </div>
 
           <div className="text-center text-sm text-muted-foreground">
-            Remember your password?{" "}
+            {t("common.rememberPassword")}{" "}
             <RouterLink
               to="/login"
               className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
             >
-              Log in
+              {t("common.logIn")}
             </RouterLink>
           </div>
         </form>
