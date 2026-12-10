@@ -21,6 +21,27 @@ test("All tabs are visible", async ({ page }) => {
   }
 })
 
+test("the user menu switches tabs while on Settings", async ({ page }) => {
+  await page.goto("/settings?tab=security")
+  const tab = (name: string) => page.getByRole("tab", { name })
+  await expect(tab("Security")).toHaveAttribute("aria-selected", "true")
+
+  await openUserMenu(page)
+  await page.getByRole("menuitem", { name: "Pass & billing" }).click()
+  await expect(page).toHaveURL(/tab=plan/)
+  await expect(tab("Plan")).toHaveAttribute("aria-selected", "true")
+
+  await openUserMenu(page)
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click()
+  await expect(tab("Profile")).toHaveAttribute("aria-selected", "true")
+
+  // Clicking a tab updates the URL, so back and reload keep the tab.
+  await tab("Notifications").click()
+  await expect(page).toHaveURL(/tab=notifications/)
+  await page.reload()
+  await expect(tab("Notifications")).toHaveAttribute("aria-selected", "true")
+})
+
 test.describe("Edit user profile", () => {
   test.use({ storageState: { cookies: [], origins: [] } })
   let email: string

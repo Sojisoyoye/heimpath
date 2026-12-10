@@ -255,6 +255,17 @@ function SecurityTab() {
 function SettingsPage() {
   const { user: currentUser } = useAuth()
   const { tab, checkout } = Route.useSearch()
+  const navigate = useNavigate()
+  // The tab follows the URL, so links to ?tab=plan work from Settings too.
+  const activeTab: SettingsTab = tab ?? (checkout ? "plan" : "profile")
+  const selectTab = (value: string) => {
+    if (!TABS.includes(value as SettingsTab)) return
+    navigate({
+      to: "/settings",
+      search: { tab: value as SettingsTab },
+      replace: true,
+    })
+  }
 
   if (!currentUser) {
     return null
@@ -269,7 +280,7 @@ function SettingsPage() {
         </p>
       </div>
 
-      <Tabs defaultValue={tab ?? (checkout ? "plan" : "profile")}>
+      <Tabs value={activeTab} onValueChange={selectTab}>
         <TabsList className="grid w-full grid-cols-4 max-w-lg">
           <TabsTrigger value="profile" className="gap-2">
             <User className="h-4 w-4" />
