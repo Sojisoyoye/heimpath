@@ -5,6 +5,7 @@ from app.api.routes import (
     admin,
     articles,
     auth,
+    beta_admin,
     calculators,
     contracts,
     dashboard,
@@ -22,6 +23,7 @@ from app.api.routes import (
     professionals,
     search,
     subscriptions,
+    testimonials,
     translations,
     users,
     utils,
@@ -30,6 +32,7 @@ from app.api.routes import (
 
 api_router = APIRouter()
 api_router.include_router(admin.router)
+api_router.include_router(beta_admin.router)
 api_router.include_router(auth.router)
 api_router.include_router(login.router)
 api_router.include_router(users.router)
@@ -59,3 +62,4 @@ api_router.include_router(glossary.router)
 api_router.include_router(feedback.router)
 api_router.include_router(viewings.router)
 api_router.include_router(og.router)
+api_router.include_router(testimonials.router)

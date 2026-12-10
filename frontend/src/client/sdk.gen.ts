@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { AdminSchedulerHealthResponse, AdminTriggerJobData, AdminTriggerJobResponse, AdminTranslatorUsageResponse, AdminGrowthMetricsResponse, AdminFlaggedPassPurchasesResponse, AdminFindPassPurchasesData, AdminFindPassPurchasesResponse, AdminRecordPassWithdrawalData, AdminRecordPassWithdrawalResponse, ArticlesListArticlesData, ArticlesListArticlesResponse, ArticlesCreateArticleData, ArticlesCreateArticleResponse, ArticlesSearchArticlesData, ArticlesSearchArticlesResponse, ArticlesGetCategoriesResponse, ArticlesGetArticleData, ArticlesGetArticleResponse, ArticlesRateArticleData, ArticlesRateArticleResponse, ArticlesUpdateArticleData, ArticlesUpdateArticleResponse, ArticlesDeleteArticleData, ArticlesDeleteArticleResponse, AuthRegisterData, AuthRegisterResponse, AuthLoginData, AuthLoginResponse, AuthRefreshTokenData, AuthRefreshTokenResponse, AuthLogoutData, AuthLogoutResponse, AuthVerifyEmailData, AuthVerifyEmailResponse, AuthResendVerificationData, AuthResendVerificationResponse, AuthForgotPasswordData, AuthForgotPasswordResponse, AuthResetPasswordData, AuthResetPasswordResponse, CalculatorsGetStateRatesResponse, CalculatorsCompareStatesData, CalculatorsCompareStatesResponse, CalculatorsGetSharedCalculationData, CalculatorsGetSharedCalculationResponse, CalculatorsListCalculationsResponse, CalculatorsSaveCalculationData, CalculatorsSaveCalculationResponse, CalculatorsGetCalculationData, CalculatorsGetCalculationResponse, CalculatorsDeleteCalculationData, CalculatorsDeleteCalculationResponse, CalculatorsShareCalculationData, CalculatorsShareCalculationResponse, CalculatorsUnshareCalculationData, CalculatorsUnshareCalculationResponse, CalculatorsCompareRoiScenariosData, CalculatorsCompareRoiScenariosResponse, CalculatorsListRoiCalculationsResponse, CalculatorsSaveRoiCalculationData, CalculatorsSaveRoiCalculationResponse, CalculatorsGetRoiCalculationData, CalculatorsGetRoiCalculationResponse, CalculatorsDeleteRoiCalculationData, CalculatorsDeleteRoiCalculationResponse, CalculatorsGetSharedPropertyEvaluationData, CalculatorsGetSharedPropertyEvaluationResponse, CalculatorsListStepPropertyEvaluationsData, CalculatorsListStepPropertyEvaluationsResponse, CalculatorsCalculatePropertyEvaluationData, CalculatorsCalculatePropertyEvaluationResponse, CalculatorsImportListingFromTextData, CalculatorsImportListingFromTextResponse, CalculatorsImportListingFromPdfData, CalculatorsImportListingFromPdfResponse, CalculatorsListPropertyEvaluationsResponse, CalculatorsSavePropertyEvaluationData, CalculatorsSavePropertyEvaluationResponse, CalculatorsGetPropertyEvaluationData, CalculatorsGetPropertyEvaluationResponse, CalculatorsDeletePropertyEvaluationData, CalculatorsDeletePropertyEvaluationResponse, CalculatorsSharePropertyEvaluationData, CalculatorsSharePropertyEvaluationResponse, CalculatorsUnsharePropertyEvaluationData, CalculatorsUnsharePropertyEvaluationResponse, CalculatorsCalculateOwnershipComparisonData, CalculatorsCalculateOwnershipComparisonResponse, CalculatorsGetSharedOwnershipComparisonData, CalculatorsGetSharedOwnershipComparisonResponse, CalculatorsListOwnershipComparisonsResponse, CalculatorsSaveOwnershipComparisonData, CalculatorsSaveOwnershipComparisonResponse, CalculatorsGetOwnershipComparisonData, CalculatorsGetOwnershipComparisonResponse, CalculatorsDeleteOwnershipComparisonData, CalculatorsDeleteOwnershipComparisonResponse, CalculatorsShareOwnershipComparisonData, CalculatorsShareOwnershipComparisonResponse, CalculatorsUnshareOwnershipComparisonData, CalculatorsUnshareOwnershipComparisonResponse, CalculatorsCheckRentCeilingData, CalculatorsCheckRentCeilingResponse, ContractsGetSharedAnalysisData, ContractsGetSharedAnalysisResponse, ContractsAnalyzeContractData, ContractsAnalyzeContractResponse, ContractsAnalyzeContractTextData, ContractsAnalyzeContractTextResponse, ContractsListContractAnalysesData, ContractsListContractAnalysesResponse, ContractsGetContractAnalysisData, ContractsGetContractAnalysisResponse, ContractsDeleteContractAnalysisData, ContractsDeleteContractAnalysisResponse, ContractsShareContractAnalysisData, ContractsShareContractAnalysisResponse, DashboardGetDashboardOverviewResponse, DocumentsUploadDocumentData, DocumentsUploadDocumentResponse, DocumentsGetUsageResponse, DocumentsGetSharedDocumentData, DocumentsGetSharedDocumentResponse, DocumentsGetDocumentsByStepData, DocumentsGetDocumentsByStepResponse, DocumentsListDocumentsData, DocumentsListDocumentsResponse, DocumentsGetDocumentData, DocumentsGetDocumentResponse, DocumentsDeleteDocumentData, DocumentsDeleteDocumentResponse, DocumentsShareDocumentData, DocumentsShareDocumentResponse, DocumentsGetDocumentTranslationData, DocumentsGetDocumentTranslationResponse, DocumentsGetDocumentStatusData, DocumentsGetDocumentStatusResponse, DocumentsRetryDocumentProcessingData, DocumentsRetryDocumentProcessingResponse, FeedbackSubmitFeedbackData, FeedbackSubmitFeedbackResponse, FinancingGetSharedAssessmentData, FinancingGetSharedAssessmentResponse, FinancingListAssessmentsResponse, FinancingSaveAssessmentData, FinancingSaveAssessmentResponse, FinancingGetAssessmentData, FinancingGetAssessmentResponse, FinancingDeleteAssessmentData, FinancingDeleteAssessmentResponse, FinancingShareAssessmentData, FinancingShareAssessmentResponse, FinancingUnshareAssessmentData, FinancingUnshareAssessmentResponse, GlossaryListTermsData, GlossaryListTermsResponse, GlossaryCreateGlossaryTermData, GlossaryCreateGlossaryTermResponse, GlossarySearchGlossaryData, GlossarySearchGlossaryResponse, GlossaryListCategoriesResponse, GlossaryGetTermData, GlossaryGetTermResponse, GlossaryUpdateGlossaryTermData, GlossaryUpdateGlossaryTermResponse, GlossaryDeleteGlossaryTermData, GlossaryDeleteGlossaryTermResponse, JourneysCreateJourneyData, JourneysCreateJourneyResponse, JourneysListJourneysData, JourneysListJourneysResponse, JourneysGetJourneyData, JourneysGetJourneyResponse, JourneysUpdateJourneyData, JourneysUpdateJourneyResponse, JourneysDeleteJourneyData, JourneysDeleteJourneyResponse, JourneysGetJourneyProgressData, JourneysGetJourneyProgressResponse, JourneysGetNextStepData, JourneysGetNextStepResponse, JourneysUpdateStepStatusData, JourneysUpdateStepStatusResponse, JourneysUpdateTaskStatusData, JourneysUpdateTaskStatusResponse, JourneysGetPropertyGoalsData, JourneysGetPropertyGoalsResponse, JourneysUpdatePropertyGoalsData, JourneysUpdatePropertyGoalsResponse, LawsListLawsData, LawsListLawsResponse, LawsCreateLawData, LawsCreateLawResponse, LawsSearchLawsData, LawsSearchLawsResponse, LawsGetCategoriesResponse, LawsGetLawsForJourneyStepData, LawsGetLawsForJourneyStepResponse, LawsGetBookmarksResponse, LawsGetLawData, LawsGetLawResponse, LawsUpdateLawData, LawsUpdateLawResponse, LawsDeleteLawData, LawsDeleteLawResponse, LawsCreateBookmarkData, LawsCreateBookmarkResponse, LawsDeleteBookmarkData, LawsDeleteBookmarkResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, MarketGetRentEstimateData, MarketGetRentEstimateResponse, MarketListAreasResponse, MarketCompareAreasData, MarketCompareAreasResponse, NotificationsListNotificationsData, NotificationsListNotificationsResponse, NotificationsMarkAllNotificationsReadResponse, NotificationsGetNotificationPreferencesResponse, NotificationsUpdateNotificationPreferencesData, NotificationsUpdateNotificationPreferencesResponse, NotificationsMarkNotificationReadData, NotificationsMarkNotificationReadResponse, NotificationsDeleteNotificationData, NotificationsDeleteNotificationResponse, NotificationsUnsubscribeData, NotificationsUnsubscribeResponse, NotificationsUnsubscribeOneClickData, NotificationsUnsubscribeOneClickResponse, PortfolioListPropertiesResponse, PortfolioCreatePropertyData, PortfolioCreatePropertyResponse, PortfolioCreatePropertyFromJourneyData, PortfolioCreatePropertyFromJourneyResponse, PortfolioGetPropertyData, PortfolioGetPropertyResponse, PortfolioUpdatePropertyData, PortfolioUpdatePropertyResponse, PortfolioDeletePropertyData, PortfolioDeletePropertyResponse, PortfolioCreateTransactionData, PortfolioCreateTransactionResponse, PortfolioListTransactionsData, PortfolioListTransactionsResponse, PortfolioDeleteTransactionData, PortfolioDeleteTransactionResponse, PortfolioGetCostSummaryData, PortfolioGetCostSummaryResponse, PortfolioGetTaxSummaryData, PortfolioGetTaxSummaryResponse, PortfolioGetPortfolioPerformanceResponse, PortfolioGetPortfolioSummaryResponse, PortfolioTriggerRecurringGenerationResponse, ProfessionalsGetFilterOptionsResponse, ProfessionalsListProfessionalsData, ProfessionalsListProfessionalsResponse, ProfessionalsCreateProfessionalData, ProfessionalsCreateProfessionalResponse, ProfessionalsGetSavedProfessionalsResponse, ProfessionalsGetProfessionalData, ProfessionalsGetProfessionalResponse, ProfessionalsUpdateProfessionalData, ProfessionalsUpdateProfessionalResponse, ProfessionalsDeleteProfessionalData, ProfessionalsDeleteProfessionalResponse, ProfessionalsCreateReviewData, ProfessionalsCreateReviewResponse, ProfessionalsCreateInquiryData, ProfessionalsCreateInquiryResponse, ProfessionalsSaveProfessionalData, ProfessionalsSaveProfessionalResponse, ProfessionalsUnsaveProfessionalData, ProfessionalsUnsaveProfessionalResponse, ProfessionalsTrackProfessionalClickData, ProfessionalsTrackProfessionalClickResponse, ProfessionalsToggleVerifyProfessionalData, ProfessionalsToggleVerifyProfessionalResponse, SearchSearchData, SearchSearchResponse, SubscriptionsListPassesResponse, SubscriptionsGetCurrentSubscriptionResponse, SubscriptionsCreatePassCheckoutSessionData, SubscriptionsCreatePassCheckoutSessionResponse, SubscriptionsCreateCheckoutSessionData, SubscriptionsCreateCheckoutSessionResponse, SubscriptionsCreatePortalSessionData, SubscriptionsCreatePortalSessionResponse, SubscriptionsHandleWebhookData, SubscriptionsHandleWebhookResponse, SubscriptionsCancelSubscriptionResponse, TranslationsTranslateTextData, TranslationsTranslateTextResponse, TranslationsDetectLanguageData, TranslationsDetectLanguageResponse, TranslationsBatchTranslateData, TranslationsBatchTranslateResponse, TranslationsGetSupportedLanguagesResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersExportUserDataResponse, UsersUploadAvatarData, UsersUploadAvatarResponse, UsersDeleteAvatarResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, UtilsRedisHealthCheckResponse, UtilsCircuitBreakerHealthCheckResponse, UtilsDbPoolStatsResponse, ViewingsListViewingsResponse, ViewingsCreateViewingData, ViewingsCreateViewingResponse, ViewingsGetViewingData, ViewingsGetViewingResponse, ViewingsUpdateViewingData, ViewingsUpdateViewingResponse, ViewingsDeleteViewingData, ViewingsDeleteViewingResponse } from './types.gen';
+import type { AdminSchedulerHealthResponse, AdminTriggerJobData, AdminTriggerJobResponse, AdminTranslatorUsageResponse, AdminGrowthMetricsResponse, AdminFlaggedPassPurchasesResponse, AdminFindPassPurchasesData, AdminFindPassPurchasesResponse, AdminRecordPassWithdrawalData, AdminRecordPassWithdrawalResponse, AdminCreatePassCodesData, AdminCreatePassCodesResponse, AdminListPassCodesData, AdminListPassCodesResponse, AdminRevokePassCodeData, AdminRevokePassCodeResponse, AdminListAllTestimonialsData, AdminListAllTestimonialsResponse, AdminSetTestimonialApprovalData, AdminSetTestimonialApprovalResponse, AdminDeleteTestimonialData, AdminDeleteTestimonialResponse, ArticlesListArticlesData, ArticlesListArticlesResponse, ArticlesCreateArticleData, ArticlesCreateArticleResponse, ArticlesSearchArticlesData, ArticlesSearchArticlesResponse, ArticlesGetCategoriesResponse, ArticlesGetArticleData, ArticlesGetArticleResponse, ArticlesRateArticleData, ArticlesRateArticleResponse, ArticlesUpdateArticleData, ArticlesUpdateArticleResponse, ArticlesDeleteArticleData, ArticlesDeleteArticleResponse, AuthRegisterData, AuthRegisterResponse, AuthLoginData, AuthLoginResponse, AuthRefreshTokenData, AuthRefreshTokenResponse, AuthLogoutData, AuthLogoutResponse, AuthVerifyEmailData, AuthVerifyEmailResponse, AuthResendVerificationData, AuthResendVerificationResponse, AuthForgotPasswordData, AuthForgotPasswordResponse, AuthResetPasswordData, AuthResetPasswordResponse, CalculatorsGetStateRatesResponse, CalculatorsCompareStatesData, CalculatorsCompareStatesResponse, CalculatorsGetSharedCalculationData, CalculatorsGetSharedCalculationResponse, CalculatorsListCalculationsResponse, CalculatorsSaveCalculationData, CalculatorsSaveCalculationResponse, CalculatorsGetCalculationData, CalculatorsGetCalculationResponse, CalculatorsDeleteCalculationData, CalculatorsDeleteCalculationResponse, CalculatorsShareCalculationData, CalculatorsShareCalculationResponse, CalculatorsUnshareCalculationData, CalculatorsUnshareCalculationResponse, CalculatorsCompareRoiScenariosData, CalculatorsCompareRoiScenariosResponse, CalculatorsListRoiCalculationsResponse, CalculatorsSaveRoiCalculationData, CalculatorsSaveRoiCalculationResponse, CalculatorsGetRoiCalculationData, CalculatorsGetRoiCalculationResponse, CalculatorsDeleteRoiCalculationData, CalculatorsDeleteRoiCalculationResponse, CalculatorsGetSharedPropertyEvaluationData, CalculatorsGetSharedPropertyEvaluationResponse, CalculatorsListStepPropertyEvaluationsData, CalculatorsListStepPropertyEvaluationsResponse, CalculatorsCalculatePropertyEvaluationData, CalculatorsCalculatePropertyEvaluationResponse, CalculatorsImportListingFromTextData, CalculatorsImportListingFromTextResponse, CalculatorsImportListingFromPdfData, CalculatorsImportListingFromPdfResponse, CalculatorsListPropertyEvaluationsResponse, CalculatorsSavePropertyEvaluationData, CalculatorsSavePropertyEvaluationResponse, CalculatorsGetPropertyEvaluationData, CalculatorsGetPropertyEvaluationResponse, CalculatorsDeletePropertyEvaluationData, CalculatorsDeletePropertyEvaluationResponse, CalculatorsSharePropertyEvaluationData, CalculatorsSharePropertyEvaluationResponse, CalculatorsUnsharePropertyEvaluationData, CalculatorsUnsharePropertyEvaluationResponse, CalculatorsCalculateOwnershipComparisonData, CalculatorsCalculateOwnershipComparisonResponse, CalculatorsGetSharedOwnershipComparisonData, CalculatorsGetSharedOwnershipComparisonResponse, CalculatorsListOwnershipComparisonsResponse, CalculatorsSaveOwnershipComparisonData, CalculatorsSaveOwnershipComparisonResponse, CalculatorsGetOwnershipComparisonData, CalculatorsGetOwnershipComparisonResponse, CalculatorsDeleteOwnershipComparisonData, CalculatorsDeleteOwnershipComparisonResponse, CalculatorsShareOwnershipComparisonData, CalculatorsShareOwnershipComparisonResponse, CalculatorsUnshareOwnershipComparisonData, CalculatorsUnshareOwnershipComparisonResponse, CalculatorsCheckRentCeilingData, CalculatorsCheckRentCeilingResponse, ContractsGetSharedAnalysisData, ContractsGetSharedAnalysisResponse, ContractsAnalyzeContractData, ContractsAnalyzeContractResponse, ContractsAnalyzeContractTextData, ContractsAnalyzeContractTextResponse, ContractsListContractAnalysesData, ContractsListContractAnalysesResponse, ContractsGetContractAnalysisData, ContractsGetContractAnalysisResponse, ContractsDeleteContractAnalysisData, ContractsDeleteContractAnalysisResponse, ContractsShareContractAnalysisData, ContractsShareContractAnalysisResponse, DashboardGetDashboardOverviewResponse, DocumentsUploadDocumentData, DocumentsUploadDocumentResponse, DocumentsGetUsageResponse, DocumentsGetSharedDocumentData, DocumentsGetSharedDocumentResponse, DocumentsGetDocumentsByStepData, DocumentsGetDocumentsByStepResponse, DocumentsListDocumentsData, DocumentsListDocumentsResponse, DocumentsGetDocumentData, DocumentsGetDocumentResponse, DocumentsDeleteDocumentData, DocumentsDeleteDocumentResponse, DocumentsShareDocumentData, DocumentsShareDocumentResponse, DocumentsGetDocumentTranslationData, DocumentsGetDocumentTranslationResponse, DocumentsGetDocumentStatusData, DocumentsGetDocumentStatusResponse, DocumentsRetryDocumentProcessingData, DocumentsRetryDocumentProcessingResponse, FeedbackSubmitFeedbackData, FeedbackSubmitFeedbackResponse, FinancingGetSharedAssessmentData, FinancingGetSharedAssessmentResponse, FinancingListAssessmentsResponse, FinancingSaveAssessmentData, FinancingSaveAssessmentResponse, FinancingGetAssessmentData, FinancingGetAssessmentResponse, FinancingDeleteAssessmentData, FinancingDeleteAssessmentResponse, FinancingShareAssessmentData, FinancingShareAssessmentResponse, FinancingUnshareAssessmentData, FinancingUnshareAssessmentResponse, GlossaryListTermsData, GlossaryListTermsResponse, GlossaryCreateGlossaryTermData, GlossaryCreateGlossaryTermResponse, GlossarySearchGlossaryData, GlossarySearchGlossaryResponse, GlossaryListCategoriesResponse, GlossaryGetTermData, GlossaryGetTermResponse, GlossaryUpdateGlossaryTermData, GlossaryUpdateGlossaryTermResponse, GlossaryDeleteGlossaryTermData, GlossaryDeleteGlossaryTermResponse, JourneysCreateJourneyData, JourneysCreateJourneyResponse, JourneysListJourneysData, JourneysListJourneysResponse, JourneysGetJourneyData, JourneysGetJourneyResponse, JourneysUpdateJourneyData, JourneysUpdateJourneyResponse, JourneysDeleteJourneyData, JourneysDeleteJourneyResponse, JourneysGetJourneyProgressData, JourneysGetJourneyProgressResponse, JourneysGetNextStepData, JourneysGetNextStepResponse, JourneysUpdateStepStatusData, JourneysUpdateStepStatusResponse, JourneysUpdateTaskStatusData, JourneysUpdateTaskStatusResponse, JourneysGetPropertyGoalsData, JourneysGetPropertyGoalsResponse, JourneysUpdatePropertyGoalsData, JourneysUpdatePropertyGoalsResponse, LawsListLawsData, LawsListLawsResponse, LawsCreateLawData, LawsCreateLawResponse, LawsSearchLawsData, LawsSearchLawsResponse, LawsGetCategoriesResponse, LawsGetLawsForJourneyStepData, LawsGetLawsForJourneyStepResponse, LawsGetBookmarksResponse, LawsGetLawData, LawsGetLawResponse, LawsUpdateLawData, LawsUpdateLawResponse, LawsDeleteLawData, LawsDeleteLawResponse, LawsCreateBookmarkData, LawsCreateBookmarkResponse, LawsDeleteBookmarkData, LawsDeleteBookmarkResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, MarketGetRentEstimateData, MarketGetRentEstimateResponse, MarketListAreasResponse, MarketCompareAreasData, MarketCompareAreasResponse, NotificationsListNotificationsData, NotificationsListNotificationsResponse, NotificationsMarkAllNotificationsReadResponse, NotificationsGetNotificationPreferencesResponse, NotificationsUpdateNotificationPreferencesData, NotificationsUpdateNotificationPreferencesResponse, NotificationsMarkNotificationReadData, NotificationsMarkNotificationReadResponse, NotificationsDeleteNotificationData, NotificationsDeleteNotificationResponse, NotificationsUnsubscribeData, NotificationsUnsubscribeResponse, NotificationsUnsubscribeOneClickData, NotificationsUnsubscribeOneClickResponse, PortfolioListPropertiesResponse, PortfolioCreatePropertyData, PortfolioCreatePropertyResponse, PortfolioCreatePropertyFromJourneyData, PortfolioCreatePropertyFromJourneyResponse, PortfolioGetPropertyData, PortfolioGetPropertyResponse, PortfolioUpdatePropertyData, PortfolioUpdatePropertyResponse, PortfolioDeletePropertyData, PortfolioDeletePropertyResponse, PortfolioCreateTransactionData, PortfolioCreateTransactionResponse, PortfolioListTransactionsData, PortfolioListTransactionsResponse, PortfolioDeleteTransactionData, PortfolioDeleteTransactionResponse, PortfolioGetCostSummaryData, PortfolioGetCostSummaryResponse, PortfolioGetTaxSummaryData, PortfolioGetTaxSummaryResponse, PortfolioGetPortfolioPerformanceResponse, PortfolioGetPortfolioSummaryResponse, PortfolioTriggerRecurringGenerationResponse, ProfessionalsGetFilterOptionsResponse, ProfessionalsListProfessionalsData, ProfessionalsListProfessionalsResponse, ProfessionalsCreateProfessionalData, ProfessionalsCreateProfessionalResponse, ProfessionalsGetSavedProfessionalsResponse, ProfessionalsGetProfessionalData, ProfessionalsGetProfessionalResponse, ProfessionalsUpdateProfessionalData, ProfessionalsUpdateProfessionalResponse, ProfessionalsDeleteProfessionalData, ProfessionalsDeleteProfessionalResponse, ProfessionalsCreateReviewData, ProfessionalsCreateReviewResponse, ProfessionalsCreateInquiryData, ProfessionalsCreateInquiryResponse, ProfessionalsSaveProfessionalData, ProfessionalsSaveProfessionalResponse, ProfessionalsUnsaveProfessionalData, ProfessionalsUnsaveProfessionalResponse, ProfessionalsTrackProfessionalClickData, ProfessionalsTrackProfessionalClickResponse, ProfessionalsToggleVerifyProfessionalData, ProfessionalsToggleVerifyProfessionalResponse, SearchSearchData, SearchSearchResponse, SubscriptionsListPassesResponse, SubscriptionsGetCurrentSubscriptionResponse, SubscriptionsCreatePassCheckoutSessionData, SubscriptionsCreatePassCheckoutSessionResponse, SubscriptionsRedeemPassCodeData, SubscriptionsRedeemPassCodeResponse, SubscriptionsCreateCheckoutSessionData, SubscriptionsCreateCheckoutSessionResponse, SubscriptionsCreatePortalSessionData, SubscriptionsCreatePortalSessionResponse, SubscriptionsHandleWebhookData, SubscriptionsHandleWebhookResponse, SubscriptionsCancelSubscriptionResponse, TestimonialsListTestimonialsResponse, TestimonialsSubmitTestimonialData, TestimonialsSubmitTestimonialResponse, TranslationsTranslateTextData, TranslationsTranslateTextResponse, TranslationsDetectLanguageData, TranslationsDetectLanguageResponse, TranslationsBatchTranslateData, TranslationsBatchTranslateResponse, TranslationsGetSupportedLanguagesResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersExportUserDataResponse, UsersUploadAvatarData, UsersUploadAvatarResponse, UsersDeleteAvatarResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse, UtilsRedisHealthCheckResponse, UtilsCircuitBreakerHealthCheckResponse, UtilsDbPoolStatsResponse, ViewingsListViewingsResponse, ViewingsCreateViewingData, ViewingsCreateViewingResponse, ViewingsGetViewingData, ViewingsGetViewingResponse, ViewingsUpdateViewingData, ViewingsUpdateViewingResponse, ViewingsDeleteViewingData, ViewingsDeleteViewingResponse } from './types.gen';
 
 export class AdminService {
     /**
@@ -132,6 +132,136 @@ export class AdminService {
             url: '/api/v1/admin/pass-purchases/{purchase_id}/withdraw',
             path: {
                 purchase_id: data.purchaseId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create Pass Codes
+     * Create single-use codes, each granting a free pass. Superuser-only.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns PassCodeRow Successful Response
+     * @throws ApiError
+     */
+    public static createPassCodes(data: AdminCreatePassCodesData): CancelablePromise<AdminCreatePassCodesResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/admin/pass-codes',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * List Pass Codes
+     * All codes, newest first. Superuser-only.
+     * @param data The data for the request.
+     * @param data.state
+     * @param data.source
+     * @returns PassCodeRow Successful Response
+     * @throws ApiError
+     */
+    public static listPassCodes(data: AdminListPassCodesData = {}): CancelablePromise<AdminListPassCodesResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/admin/pass-codes',
+            query: {
+                state: data.state,
+                source: data.source
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Revoke Pass Code
+     * Delete an unused code. Redeemed codes are kept as records.
+     * @param data The data for the request.
+     * @param data.codeId
+     * @returns void Successful Response
+     * @throws ApiError
+     */
+    public static revokePassCode(data: AdminRevokePassCodeData): CancelablePromise<AdminRevokePassCodeResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/admin/pass-codes/{code_id}',
+            path: {
+                code_id: data.codeId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * List All Testimonials
+     * Submitted testimonials, newest first. Superuser-only.
+     * @param data The data for the request.
+     * @param data.state
+     * @returns TestimonialAdminRow Successful Response
+     * @throws ApiError
+     */
+    public static listAllTestimonials(data: AdminListAllTestimonialsData = {}): CancelablePromise<AdminListAllTestimonialsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/admin/testimonials',
+            query: {
+                state: data.state
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Set Testimonial Approval
+     * Approve (publish) or unpublish a testimonial.
+     * @param data The data for the request.
+     * @param data.testimonialId
+     * @param data.requestBody
+     * @returns TestimonialAdminRow Successful Response
+     * @throws ApiError
+     */
+    public static setTestimonialApproval(data: AdminSetTestimonialApprovalData): CancelablePromise<AdminSetTestimonialApprovalResponse> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/v1/admin/testimonials/{testimonial_id}',
+            path: {
+                testimonial_id: data.testimonialId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Testimonial
+     * Delete a testimonial, e.g. when the user withdraws consent.
+     * @param data The data for the request.
+     * @param data.testimonialId
+     * @returns void Successful Response
+     * @throws ApiError
+     */
+    public static deleteTestimonial(data: AdminDeleteTestimonialData): CancelablePromise<AdminDeleteTestimonialResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/admin/testimonials/{testimonial_id}',
+            path: {
+                testimonial_id: data.testimonialId
             },
             errors: {
                 422: 'Validation Error'
@@ -3494,6 +3624,30 @@ export class SubscriptionsService {
     }
     
     /**
+     * Redeem Pass Code
+     * Redeem an admin-issued code for a free pass (task #320).
+     *
+     * The free months stack with any paid pass. Errors carry a stable ``code``:
+     * ``code_invalid`` (400), ``already_redeemed`` (409), ``lifetime_pass`` (409),
+     * and 429 when too many attempts were made.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns RedeemCodeResponse Successful Response
+     * @throws ApiError
+     */
+    public static redeemPassCode(data: SubscriptionsRedeemPassCodeData): CancelablePromise<SubscriptionsRedeemPassCodeResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/subscriptions/passes/redeem',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
      * @deprecated
      * Create Checkout Session
      * Retired: recurring subscriptions are no longer sold (task #312).
@@ -3589,6 +3743,41 @@ export class SubscriptionsService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/subscriptions/cancel'
+        });
+    }
+}
+
+export class TestimonialsService {
+    /**
+     * List Testimonials
+     * Approved testimonials, newest first. Public.
+     * @returns TestimonialListResponse Successful Response
+     * @throws ApiError
+     */
+    public static listTestimonials(): CancelablePromise<TestimonialsListTestimonialsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/testimonials/'
+        });
+    }
+    
+    /**
+     * Submit Testimonial
+     * Submit a testimonial. It stays private until an admin approves it.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns TestimonialSubmitResponse Successful Response
+     * @throws ApiError
+     */
+    public static submitTestimonial(data: TestimonialsSubmitTestimonialData): CancelablePromise<TestimonialsSubmitTestimonialResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/testimonials/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
         });
     }
 }

@@ -7018,6 +7018,147 @@ export const PassCodeSchema = {
     description: 'Identifier of the pass (kept as an enum so the API schema is explicit).'
 } as const;
 
+export const PassCodeCreateSchema = {
+    properties: {
+        count: {
+            type: 'integer',
+            maximum: 200,
+            minimum: 1,
+            title: 'Count',
+            default: 1
+        },
+        duration_months: {
+            type: 'integer',
+            maximum: 24,
+            minimum: 1,
+            title: 'Duration Months',
+            default: 6
+        },
+        source: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Source'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 255
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        },
+        expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Expires At'
+        }
+    },
+    type: 'object',
+    title: 'PassCodeCreate'
+} as const;
+
+export const PassCodeRowSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        duration_months: {
+            type: 'integer',
+            title: 'Duration Months'
+        },
+        source: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Source'
+        },
+        note: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Note'
+        },
+        expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Expires At'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        redeemed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Redeemed At'
+        },
+        redeemed_by_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Redeemed By Id'
+        }
+    },
+    type: 'object',
+    required: ['id', 'code', 'duration_months', 'source', 'note', 'expires_at', 'created_at', 'redeemed_at', 'redeemed_by_id'],
+    title: 'PassCodeRow'
+} as const;
+
 export const PassPurchaseRowSchema = {
     properties: {
         id: {
@@ -10441,6 +10582,44 @@ export const RedFlagSchema = {
     title: 'RedFlag'
 } as const;
 
+export const RedeemCodeRequestSchema = {
+    properties: {
+        code: {
+            type: 'string',
+            title: 'Code'
+        }
+    },
+    type: 'object',
+    required: ['code'],
+    title: 'RedeemCodeRequest',
+    description: 'A pass redeem code as the user typed it.'
+} as const;
+
+export const RedeemCodeResponseSchema = {
+    properties: {
+        duration_months: {
+            type: 'integer',
+            title: 'Duration Months'
+        },
+        pass_expires_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Pass Expires At'
+        }
+    },
+    type: 'object',
+    required: ['duration_months', 'pass_expires_at'],
+    title: 'RedeemCodeResponse',
+    description: 'Result of a successful redemption.'
+} as const;
+
 export const RefreshTokenRequestSchema = {
     properties: {
         refresh_token: {
@@ -11467,6 +11646,231 @@ export const TaskCategorySchema = {
     enum: ['action', 'resource', 'warning'],
     title: 'TaskCategory',
     description: 'Category of a journey task.'
+} as const;
+
+export const TestimonialAdminRowSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        user_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'User Id'
+        },
+        quote: {
+            type: 'string',
+            title: 'Quote'
+        },
+        display_name: {
+            type: 'string',
+            title: 'Display Name'
+        },
+        city: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'City'
+        },
+        country: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Country'
+        },
+        consent_text: {
+            type: 'string',
+            title: 'Consent Text'
+        },
+        consent_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Consent At'
+        },
+        is_approved: {
+            type: 'boolean',
+            title: 'Is Approved'
+        },
+        approved_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Approved At'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['id', 'user_id', 'quote', 'display_name', 'city', 'country', 'consent_text', 'consent_at', 'is_approved', 'approved_at', 'created_at'],
+    title: 'TestimonialAdminRow'
+} as const;
+
+export const TestimonialApprovalSchema = {
+    properties: {
+        is_approved: {
+            type: 'boolean',
+            title: 'Is Approved'
+        }
+    },
+    type: 'object',
+    required: ['is_approved'],
+    title: 'TestimonialApproval'
+} as const;
+
+export const TestimonialListResponseSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/TestimonialPublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        consent_text: {
+            type: 'string',
+            title: 'Consent Text'
+        }
+    },
+    type: 'object',
+    required: ['data', 'consent_text'],
+    title: 'TestimonialListResponse'
+} as const;
+
+export const TestimonialPublicSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        quote: {
+            type: 'string',
+            title: 'Quote'
+        },
+        display_name: {
+            type: 'string',
+            title: 'Display Name'
+        },
+        city: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'City'
+        },
+        country: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Country'
+        }
+    },
+    type: 'object',
+    required: ['id', 'quote', 'display_name', 'city', 'country'],
+    title: 'TestimonialPublic',
+    description: 'An approved testimonial as shown on the site.'
+} as const;
+
+export const TestimonialSubmitSchema = {
+    properties: {
+        quote: {
+            type: 'string',
+            maxLength: 600,
+            minLength: 20,
+            title: 'Quote'
+        },
+        display_name: {
+            type: 'string',
+            maxLength: 80,
+            minLength: 2,
+            title: 'Display Name'
+        },
+        city: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 80
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'City'
+        },
+        country: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 80
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Country'
+        },
+        consent: {
+            type: 'boolean',
+            title: 'Consent'
+        }
+    },
+    type: 'object',
+    required: ['quote', 'display_name', 'consent'],
+    title: 'TestimonialSubmit'
+} as const;
+
+export const TestimonialSubmitResponseSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        is_approved: {
+            type: 'boolean',
+            title: 'Is Approved'
+        }
+    },
+    type: 'object',
+    required: ['id', 'is_approved'],
+    title: 'TestimonialSubmitResponse'
 } as const;
 
 export const TokenSchema = {

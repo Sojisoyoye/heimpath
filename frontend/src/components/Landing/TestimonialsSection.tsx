@@ -1,14 +1,25 @@
+import { Link } from "@tanstack/react-router"
 import { Quote } from "lucide-react"
-import { CONTACT_EMAIL } from "@/common/constants"
+
 import { type ITestimonial, testimonials } from "@/data/testimonials"
+import { usePublicTestimonials } from "@/hooks/queries/useBetaProgramQueries"
 import { AnimateIn } from "./AnimateIn"
 
 /******************************************************************************
                               Types
 ******************************************************************************/
 
+/** What a card shows, from the static list or an approved submission. */
+interface IDisplayTestimonial {
+  key: string
+  quote: string
+  name: string
+  details: string
+  aside?: string
+}
+
 interface ITestimonialCardProps {
-  testimonial: ITestimonial
+  testimonial: IDisplayTestimonial
 }
 
 /******************************************************************************
@@ -21,9 +32,19 @@ const MAX_DISPLAYED = 3
                               Components
 ******************************************************************************/
 
+function fromStatic(t: ITestimonial): IDisplayTestimonial {
+  return {
+    key: `${t.name}-${t.month}`,
+    quote: t.quote,
+    name: `${t.country} ${t.name}`,
+    details: `${t.city} · ${t.feature}`,
+    aside: t.month,
+  }
+}
+
 /** Single verified testimonial card. */
 function TestimonialCard(props: Readonly<ITestimonialCardProps>) {
-  const { quote, name, country, city, feature, month } = props.testimonial
+  const { quote, name, details, aside } = props.testimonial
 
   return (
     <div className="flex flex-col rounded-xl border bg-card p-6 shadow-sm">
@@ -33,25 +54,36 @@ function TestimonialCard(props: Readonly<ITestimonialCardProps>) {
       </p>
       <div className="mt-5 flex items-center justify-between border-t pt-4">
         <div>
-          <p className="text-sm font-medium">
-            {country} {name}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {city} · {feature}
-          </p>
+          <p className="text-sm font-medium">{name}</p>
+          {details && (
+            <p className="text-xs text-muted-foreground">{details}</p>
+          )}
         </div>
-        <p className="text-xs text-muted-foreground">{month}</p>
+        {aside && <p className="text-xs text-muted-foreground">{aside}</p>}
       </div>
     </div>
   )
 }
 
-/** Testimonials grid — renders only verified, consented user quotes. */
+/**
+ * Testimonials grid: renders only verified, consented user quotes, from
+ * approved in-app submissions (#320) and the static list.
+ */
 function TestimonialsSection() {
-  if (testimonials.length === 0) return null
+  const { data } = usePublicTestimonials()
+  const all: IDisplayTestimonial[] = [
+    ...(data?.data ?? []).map((t) => ({
+      key: t.id,
+      quote: t.quote,
+      name: t.display_name,
+      details: [t.city, t.country].filter(Boolean).join(", "),
+    })),
+    ...testimonials.map(fromStatic),
+  ]
+  if (all.length === 0) return null
 
-  const display = testimonials.slice(0, MAX_DISPLAYED)
-  const plural = testimonials.length > 1 ? "s" : ""
+  const display = all.slice(0, MAX_DISPLAYED)
+  const plural = all.length > 1 ? "s" : ""
 
   return (
     <section className="py-20 md:py-28" id="testimonials">
@@ -62,14 +94,14 @@ function TestimonialsSection() {
               What Expats Say About HeimPath
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              {testimonials.length} verified user{plural} sharing real outcomes.
+              {all.length} verified user{plural} sharing real outcomes.
             </p>
           </div>
         </AnimateIn>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {display.map((t, i) => (
-            <AnimateIn key={`${t.name}-${t.month}`} delayMs={i * 80}>
+            <AnimateIn key={t.key} delayMs={i * 80}>
               <TestimonialCard testimonial={t} />
             </AnimateIn>
           ))}
@@ -78,12 +110,13 @@ function TestimonialsSection() {
         <AnimateIn>
           <p className="mt-10 text-center text-sm">
             Used HeimPath?{" "}
-            <a
-              href={`mailto:${CONTACT_EMAIL}?subject=HeimPath%20Testimonial`}
+            <Link
+              to="/settings"
+              search={{ tab: "plan" }}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
               Share your story →
-            </a>
+            </Link>
           </p>
         </AnimateIn>
       </div>

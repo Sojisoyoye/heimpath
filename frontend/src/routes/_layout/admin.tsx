@@ -5,10 +5,12 @@ import { Suspense } from "react"
 import { type UserPublic, UsersService } from "@/client"
 import AddUser from "@/components/Admin/AddUser"
 import ArticlesAdmin from "@/components/Admin/ArticlesAdmin"
+import BetaCodesAdmin from "@/components/Admin/BetaCodesAdmin"
 import { columns, type UserTableData } from "@/components/Admin/columns"
 import GlossaryAdmin from "@/components/Admin/GlossaryAdmin"
 import LawsAdmin from "@/components/Admin/LawsAdmin"
 import ProfessionalsAdmin from "@/components/Admin/ProfessionalsAdmin"
+import TestimonialsAdmin from "@/components/Admin/TestimonialsAdmin"
 import { DataTable } from "@/components/Common/DataTable"
 import PendingUsers from "@/components/Pending/PendingUsers"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -90,6 +92,8 @@ function Admin() {
             <TabsTrigger value="glossary">Glossary</TabsTrigger>
             <TabsTrigger value="articles">Articles</TabsTrigger>
             <TabsTrigger value="professionals">Professionals</TabsTrigger>
+            <TabsTrigger value="beta-codes">Beta codes</TabsTrigger>
+            <TabsTrigger value="testimonials">Testimonials</TabsTrigger>
           </TabsList>
         </div>
 
@@ -121,6 +125,16 @@ function Admin() {
             Professionals Directory
           </h2>
           <ProfessionalsAdmin />
+        </TabsContent>
+
+        <TabsContent value="beta-codes" className="mt-6">
+          <h2 className="mb-4 text-lg font-semibold">Beta pass codes</h2>
+          <BetaCodesAdmin />
+        </TabsContent>
+
+        <TabsContent value="testimonials" className="mt-6">
+          <h2 className="mb-4 text-lg font-semibold">Testimonials</h2>
+          <TestimonialsAdmin />
         </TabsContent>
       </Tabs>
     </div>

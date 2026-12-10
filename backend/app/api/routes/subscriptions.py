@@ -32,7 +32,7 @@ from app.core.passes import (
     vat_note,
 )
 from app.models import PassPurchase, ProcessedWebhookEvent, SubscriptionTier, User
-from app.services import pass_service
+from app.services import pass_code_service, pass_service, rate_limit_service
 from app.services.pass_price_check import pass_price_ok
 from app.services.payment_service import (
     CustomerNotFoundError,
@@ -324,6 +324,73 @@ async def create_pass_checkout_session(
         session.add(current_user)
         session.commit()
     return CheckoutResponse(session_id=result.session_id, url=result.url)
+
+
+class RedeemCodeRequest(BaseModel):
+    """A pass redeem code as the user typed it."""
+
+    code: str
+
+
+class RedeemCodeResponse(BaseModel):
+    """Result of a successful redemption."""
+
+    duration_months: int
+    pass_expires_at: datetime | None
+
+
+@router.post("/passes/redeem", response_model=RedeemCodeResponse)
+def redeem_pass_code(
+    request: RedeemCodeRequest,
+    current_user: CurrentUser,
+    session: SessionDep,
+) -> RedeemCodeResponse:
+    """
+    Redeem an admin-issued code for a free pass (task #320).
+
+    The free months stack with any paid pass. Errors carry a stable ``code``:
+    ``code_invalid`` (400), ``already_redeemed`` (409), ``lifetime_pass`` (409),
+    and 429 when too many attempts were made.
+    """
+    info = rate_limit_service.record_pass_code_attempt(str(current_user.id))
+    if info.is_locked:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "code": "too_many_attempts",
+                "message": "Too many attempts. Please try again in an hour.",
+            },
+            headers={
+                "Retry-After": str(
+                    rate_limit_service.retry_after_seconds(
+                        info, rate_limit_service.PASS_CODE_REDEEM_LOCKOUT
+                    )
+                )
+            },
+        )
+    if not request.code.strip() or len(request.code) > 64:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"code": "code_invalid", "message": "This code is not valid."},
+        )
+    try:
+        result = pass_code_service.redeem_code(
+            session, user_id=current_user.id, raw_code=request.code
+        )
+    except pass_code_service.RedeemError as exc:
+        status_code = (
+            status.HTTP_400_BAD_REQUEST
+            if exc.code == "code_invalid"
+            else status.HTTP_409_CONFLICT
+        )
+        raise HTTPException(
+            status_code=status_code,
+            detail={"code": exc.code, "message": exc.message},
+        ) from exc
+    return RedeemCodeResponse(
+        duration_months=result.duration_months,
+        pass_expires_at=result.pass_expires_at,
+    )
 
 
 @router.post("/checkout", response_model=CheckoutResponse, deprecated=True)

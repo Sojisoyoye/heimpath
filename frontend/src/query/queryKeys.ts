@@ -240,6 +240,19 @@ export const queryKeys = {
       [...queryKeys.contracts.all, "shared", shareId] as const,
   },
 
+  // Testimonials and beta pass codes (#320)
+  testimonials: {
+    all: ["testimonials"] as const,
+    public: () => [...queryKeys.testimonials.all, "public"] as const,
+    admin: (state: string) =>
+      [...queryKeys.testimonials.all, "admin", state] as const,
+  },
+  passCodes: {
+    all: ["passCodes"] as const,
+    list: (state: string) =>
+      [...queryKeys.passCodes.all, "list", state] as const,
+  },
+
   // Property Viewing queries
   viewings: {
     all: ["viewings"] as const,
