@@ -8,6 +8,7 @@
 import { Link } from "@tanstack/react-router"
 import { FileUp, Loader2 } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 
 import { ApiError } from "@/client"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { ListingExtraction } from "@/models/propertyEvaluation"
 import { refreshEntitlementsOnPaymentRequired } from "@/query/client"
 import { CalculatorService } from "@/services/CalculatorService"
+import type { EvaluateT } from "../result/translate"
 
 interface IProps {
   onImported: (extraction: ListingExtraction, listingUrl: string) => void
@@ -35,18 +37,19 @@ interface IProps {
 const MAX_PDF_MB = 10
 
 /** Turn an API error into a short message for the dialog. */
-function errorMessage(err: unknown): string {
+function errorMessage(err: unknown, t: EvaluateT): string {
   if (err instanceof ApiError) {
     const detail = (err.body as { detail?: unknown } | undefined)?.detail
     if (typeof detail === "string") return detail
-    if (err.status === 429) return "Too many imports. Please try again later."
+    if (err.status === 429) return t("import.tooMany")
   }
-  return "We couldn't read this listing. You can still fill in the form by hand."
+  return t("import.failed")
 }
 
 /** Default component. Paste-or-upload listing import. */
 function ImportListingDialog(props: IProps) {
   const { onImported } = props
+  const { t } = useTranslation("evaluate")
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<"text" | "pdf">("text")
   const [listingUrl, setListingUrl] = useState("")
@@ -64,7 +67,7 @@ function ImportListingDialog(props: IProps) {
     setError(null)
     setNeedsPass(false)
     if (tab === "pdf" && file && file.size > MAX_PDF_MB * 1024 * 1024) {
-      setError(`The PDF is larger than ${MAX_PDF_MB} MB.`)
+      setError(t("import.pdfTooLarge", { mb: MAX_PDF_MB }))
       return
     }
     setIsLoading(true)
@@ -83,7 +86,7 @@ function ImportListingDialog(props: IProps) {
         setNeedsPass(true)
         return
       }
-      setError(errorMessage(err))
+      setError(errorMessage(err, t))
     } finally {
       setIsLoading(false)
     }
@@ -97,48 +100,41 @@ function ImportListingDialog(props: IProps) {
           variant="outline"
           data-testid="import-listing-button"
         >
-          Fill in from a listing
+          {t("import.button")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Import a listing</DialogTitle>
-          <DialogDescription>
-            Copy the listing page (Ctrl+A, Ctrl+C) from ImmoScout24, Immowelt or
-            another portal and paste it below, or upload the agent's exposé PDF.
-            We fill in what the listing states. Please check the values
-            afterwards. Nothing is stored.
-          </DialogDescription>
+          <DialogTitle>{t("import.title")}</DialogTitle>
+          <DialogDescription>{t("import.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <Label htmlFor="importListingUrl">Listing link (optional)</Label>
+          <Label htmlFor="importListingUrl">{t("import.urlLabel")}</Label>
           <Input
             id="importListingUrl"
             placeholder="https://www.immobilienscout24.de/expose/123456789"
             value={listingUrl}
             onChange={(e) => setListingUrl(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">
-            Kept for your exposé request email. We don't open the link.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("import.urlHint")}</p>
         </div>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as "text" | "pdf")}>
           <TabsList className="w-full">
             <TabsTrigger value="text" className="flex-1">
-              Paste listing text
+              {t("import.tabText")}
             </TabsTrigger>
             <TabsTrigger value="pdf" className="flex-1">
-              Upload exposé PDF
+              {t("import.tabPdf")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="text">
             <Textarea
               id="importListingText"
-              aria-label="Listing text"
+              aria-label={t("import.textLabel")}
               rows={8}
-              placeholder="Paste the full listing text here…"
+              placeholder={t("import.textPlaceholder")}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
@@ -149,7 +145,7 @@ function ImportListingDialog(props: IProps) {
               className="flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground hover:bg-muted/50"
             >
               <FileUp className="h-6 w-6" />
-              {file ? file.name : `Choose a PDF (max ${MAX_PDF_MB} MB)`}
+              {file ? file.name : t("import.choosePdf", { mb: MAX_PDF_MB })}
               <input
                 id="importListingPdf"
                 type="file"
@@ -172,15 +168,19 @@ function ImportListingDialog(props: IProps) {
             role="alert"
             data-testid="import-needs-pass"
           >
-            AI listing import is part of the HeimPath Pass, and your account has
-            no active pass.{" "}
-            <Link
-              to="/settings"
-              search={{ tab: "plan" }}
-              className="font-medium underline"
-            >
-              Get the HeimPath Pass
-            </Link>
+            <Trans
+              t={t}
+              i18nKey="import.needsPass"
+              components={{
+                link: (
+                  <Link
+                    to="/settings"
+                    search={{ tab: "plan" }}
+                    className="font-medium underline"
+                  />
+                ),
+              }}
+            />
           </p>
         )}
 
@@ -193,7 +193,7 @@ function ImportListingDialog(props: IProps) {
             data-testid="import-listing-submit"
           >
             {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {isLoading ? "Reading listing…" : "Fill in the form"}
+            {isLoading ? t("import.reading") : t("import.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

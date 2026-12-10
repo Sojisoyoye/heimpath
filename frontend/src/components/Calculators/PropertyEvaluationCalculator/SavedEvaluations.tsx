@@ -4,8 +4,10 @@
  */
 
 import { Loader2, Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn, formatMoney } from "@/common/utils"
+import { formatNumber } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import type { PropertyEvaluationSummary } from "@/models/propertyEvaluation"
 import { ShareLinkControl } from "../common/ShareLink"
@@ -28,18 +30,19 @@ interface IProps {
 /** Default component. Saved evaluations list. */
 function SavedEvaluations(props: Readonly<IProps>) {
   const { evaluations, onDelete, onLoad, loadingId } = props
+  const { t } = useTranslation(["evaluate", "calculators"])
 
   return (
     <section className="mt-14 border-t pt-6">
       <h2 className="text-lg font-semibold tracking-tight">
-        Your saved properties
+        {t("evaluate:result.saved.heading")}
       </h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        Open one to see its result again.
+        {t("evaluate:result.saved.description")}
       </p>
       <ul className="mt-4 border-t">
         {evaluations.map((ev) => {
-          const label = ev.name || "Unnamed evaluation"
+          const label = ev.name || t("evaluate:result.saved.unnamed")
           return (
             <li key={ev.id} className="space-y-3 border-b py-3">
               <div className="flex w-full items-center justify-between gap-2">
@@ -58,9 +61,17 @@ function SavedEvaluations(props: Readonly<IProps>) {
                           "text-destructive",
                       )}
                     >
-                      {formatMoney(ev.cashflowAfterTax, { signed: true })}/mo
+                      {t("evaluate:result.saved.perMonth", {
+                        amount: formatMoney(ev.cashflowAfterTax, {
+                          signed: true,
+                        }),
+                      })}
                     </span>
-                    <span>{ev.grossRentalYield.toFixed(1)}% yield</span>
+                    <span>
+                      {t("evaluate:result.saved.yield", {
+                        value: formatNumber(ev.grossRentalYield, 1),
+                      })}
+                    </span>
                   </p>
                 </button>
                 {loadingId === ev.id ? (
@@ -71,7 +82,7 @@ function SavedEvaluations(props: Readonly<IProps>) {
                     size="icon"
                     className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
                     onClick={() => onDelete(ev.id)}
-                    aria-label={`Delete ${label}`}
+                    aria-label={t("calculators:common.deleteItem", { label })}
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </Button>

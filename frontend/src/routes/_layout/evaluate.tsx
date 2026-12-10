@@ -6,6 +6,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { PropertyEvaluationCalculator } from "@/components/Calculators/PropertyEvaluationCalculator"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/_layout/evaluate")({
     }
   },
   head: () => ({
-    meta: [{ title: "Evaluate a Property - HeimPath" }],
+    meta: [{ title: i18next.t("evaluate:page.title") }],
   }),
 })
 

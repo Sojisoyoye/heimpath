@@ -6,6 +6,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 
@@ -24,6 +25,7 @@ interface IProps {
 /** Default component. A short message and one way forward. */
 function SavedEvaluationError(props: IProps) {
   const { kind, onRetry, headingLevel = 1 } = props
+  const { t } = useTranslation("evaluate")
   const Heading = headingLevel === 1 ? "h1" : "h2"
 
   return (
@@ -32,12 +34,12 @@ function SavedEvaluationError(props: IProps) {
       data-testid="saved-evaluation-error"
     >
       <Heading className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-        We can't open this property
+        {t("result.savedError.heading")}
       </Heading>
       <p className="mt-2 text-muted-foreground">
         {kind === "missing"
-          ? "It may have been deleted, or it was saved from another account."
-          : "Something went wrong while loading it. Please try again."}
+          ? t("result.savedError.missing")
+          : t("result.savedError.failed")}
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         {kind === "failed" && (
@@ -47,7 +49,7 @@ function SavedEvaluationError(props: IProps) {
             onClick={onRetry}
             data-primary-cta=""
           >
-            Try again
+            {t("result.calcError.retry")}
           </Button>
         )}
         <Button
@@ -58,11 +60,11 @@ function SavedEvaluationError(props: IProps) {
           data-primary-cta={kind === "missing" ? "" : undefined}
         >
           <Link to="/evaluate" search={{}}>
-            Check a new flat
+            {t("result.savedError.checkNew")}
           </Link>
         </Button>
         <Button size="lg" variant="outline" className="px-4" asChild>
-          <Link to="/dashboard">Your properties</Link>
+          <Link to="/dashboard">{t("result.yourProperties")}</Link>
         </Button>
       </div>
     </div>

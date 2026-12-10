@@ -4,7 +4,8 @@
  * tax saving chart
  */
 
-import { useMemo, useState } from "react"
+import { type ReactNode, useMemo, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import {
   Bar,
   BarChart,
@@ -14,7 +15,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { EUR_FORMATTER_0 as EUR_FORMATTER } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0 as EUR_FORMATTER,
+  formatRate,
+} from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { AnnualCashflowRow } from "../types"
@@ -52,6 +56,20 @@ function formatYAxisTick(v: number): string {
                               Components
 ******************************************************************************/
 
+/** One key metric in the 2×2 grid. */
+function Metric(
+  props: Readonly<{ label: string; value: number; note?: ReactNode }>,
+) {
+  const { label, value, note } = props
+  return (
+    <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-semibold">{EUR_FORMATTER.format(value)}</p>
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    </div>
+  )
+}
+
 /** Default component. Collapsible AfA depreciation breakdown card. */
 function AfaCard(props: Readonly<IProps>) {
   const {
@@ -61,6 +79,7 @@ function AfaCard(props: Readonly<IProps>) {
     marginalTaxRatePercent,
     annualRows,
   } = props
+  const { t } = useTranslation("evaluate")
 
   const [isOpen, setIsOpen] = useState(false)
   const [completionYear, setCompletionYear] = useState("")
@@ -77,10 +96,10 @@ function AfaCard(props: Readonly<IProps>) {
   const chartData = useMemo(
     () =>
       annualRows.map((r) => ({
-        name: `Yr ${r.year}`,
+        name: t("result.afa.chartYear", { year: r.year }),
         taxSaving: Math.round(r.actualTaxSaving),
       })),
-    [annualRows],
+    [annualRows, t],
   )
 
   const totalTaxSaving = annualRows.reduce((s, r) => s + r.actualTaxSaving, 0)
@@ -97,7 +116,7 @@ function AfaCard(props: Readonly<IProps>) {
         onClick={handleToggle}
         aria-expanded={isOpen}
       >
-        Depreciation (AfA)
+        {t("result.afa.heading")}
         <span aria-hidden="true" className="text-xl font-normal text-ink-3">
           {isOpen ? "\u2212" : "+"}
         </span>
@@ -111,32 +130,38 @@ function AfaCard(props: Readonly<IProps>) {
               htmlFor="afa-completion-year"
               className="text-xs text-muted-foreground"
             >
-              Completion year / Baujahr (optional — suggests standard AfA rate)
+              {t("result.afa.completionYear")}
             </Label>
             <Input
               id="afa-completion-year"
               type="number"
               min="1800"
               max="2030"
-              placeholder="e.g. 1990"
+              placeholder={t("result.afa.completionYearPlaceholder")}
               value={completionYear}
               onChange={(e) => setCompletionYear(e.target.value)}
               className="h-8 text-sm"
             />
             {suggestedRate !== null && (
               <p className="text-xs text-muted-foreground">
-                Standard rate for {completionYear}:{" "}
-                <span className="font-medium">{suggestedRate}%</span>
+                <Trans
+                  t={t}
+                  i18nKey="result.afa.standardRate"
+                  values={{
+                    year: completionYear,
+                    rate: formatRate(suggestedRate),
+                  }}
+                  components={{ strong: <span className="font-medium" /> }}
+                />
                 {suggestedRate !== depreciationRatePercent && (
                   <span className="ml-1">
-                    (you have set {depreciationRatePercent}% in Rent section)
+                    {t("result.afa.youHaveSet", {
+                      rate: formatRate(depreciationRatePercent),
+                    })}
                   </span>
                 )}
                 {Number(completionYear) >= 2023 && (
-                  <span className="ml-1">
-                    — 3% applies to new-builds completed from 1 Jan 2023 (§7
-                    Abs. 4 EStG, JStG 2022)
-                  </span>
+                  <span className="ml-1">{t("result.afa.newBuild")}</span>
                 )}
               </p>
             )}
@@ -144,48 +169,40 @@ function AfaCard(props: Readonly<IProps>) {
 
           {/* Key metrics */}
           <div className="tabular-nums grid grid-cols-2 border-y text-sm">
-            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
-              <p className="text-xs text-muted-foreground">Building value</p>
-              <p className="font-semibold">
-                {EUR_FORMATTER.format(buildingValue)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {buildingSharePercent}% of purchase price
-              </p>
-            </div>
-            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
-              <p className="text-xs text-muted-foreground">AfA per year</p>
-              <p className="font-semibold">{EUR_FORMATTER.format(annualAfa)}</p>
-              <p className="text-xs text-muted-foreground">
-                {depreciationRatePercent}% × building value
-              </p>
-            </div>
-            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
-              <p className="text-xs text-muted-foreground">
-                Tax saving per year
-              </p>
-              <p className="font-semibold">
-                {EUR_FORMATTER.format(afaTaxSaving)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                at {marginalTaxRatePercent}% marginal rate
-              </p>
-            </div>
-            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
-              <p className="text-xs text-muted-foreground">
-                Tax saving, {annualRows.length} years
-              </p>
-              <p className="font-semibold">
-                {EUR_FORMATTER.format(totalTaxSaving)}
-              </p>
-            </div>
+            <Metric
+              label={t("result.afa.buildingValue")}
+              value={buildingValue}
+              note={t("result.afa.ofPurchasePrice", {
+                percent: formatRate(buildingSharePercent),
+              })}
+            />
+            <Metric
+              label={t("result.afa.perYear")}
+              value={annualAfa}
+              note={t("result.afa.timesBuildingValue", {
+                rate: formatRate(depreciationRatePercent),
+              })}
+            />
+            <Metric
+              label={t("result.afa.taxSavingPerYear")}
+              value={afaTaxSaving}
+              note={t("result.afa.atMarginalRate", {
+                rate: formatRate(marginalTaxRatePercent),
+              })}
+            />
+            <Metric
+              label={t("result.afa.taxSavingYears", {
+                years: annualRows.length,
+              })}
+              value={totalTaxSaving}
+            />
           </div>
 
           {/* Bar chart — annual tax saving */}
           {chartData.length > 0 && (
             <div>
               <p className="mb-2 text-xs font-medium text-muted-foreground">
-                Annual Tax Saving (EUR)
+                {t("result.afa.chartTitle")}
               </p>
               <ResponsiveContainer width="100%" height={160}>
                 <BarChart
@@ -200,15 +217,12 @@ function AfaCard(props: Readonly<IProps>) {
                     width={40}
                   />
                   <Tooltip
-                    formatter={(value, name) => {
-                      const labels: Record<string, string> = {
-                        taxSaving: "Tax Saving",
-                      }
-                      return [
-                        EUR_FORMATTER.format(Number(value)),
-                        labels[String(name)] ?? String(name),
-                      ]
-                    }}
+                    formatter={(value, name) => [
+                      EUR_FORMATTER.format(Number(value)),
+                      name === "taxSaving"
+                        ? t("result.afa.chartSeries")
+                        : String(name),
+                    ]}
                     labelFormatter={String}
                   />
                   <Bar

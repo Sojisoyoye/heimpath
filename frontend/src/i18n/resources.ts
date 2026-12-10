@@ -13,6 +13,7 @@ import deCalculators from "./locales/de/calculators.json"
 import deCommon from "./locales/de/common.json"
 import deDashboard from "./locales/de/dashboard.json"
 import deErrors from "./locales/de/errors.json"
+import deEvaluate from "./locales/de/evaluate.json"
 import deLearn from "./locales/de/learn.json"
 import deNotifications from "./locales/de/notifications.json"
 import dePlan from "./locales/de/plan.json"
@@ -23,6 +24,7 @@ import enCalculators from "./locales/en/calculators.json"
 import enCommon from "./locales/en/common.json"
 import enDashboard from "./locales/en/dashboard.json"
 import enErrors from "./locales/en/errors.json"
+import enEvaluate from "./locales/en/evaluate.json"
 import enLearn from "./locales/en/learn.json"
 import enNotifications from "./locales/en/notifications.json"
 import enPlan from "./locales/en/plan.json"
@@ -38,6 +40,7 @@ export const resources = {
     common: enCommon,
     dashboard: enDashboard,
     errors: enErrors,
+    evaluate: enEvaluate,
     learn: enLearn,
     notifications: enNotifications,
     plan: enPlan,
@@ -50,6 +53,7 @@ export const resources = {
     common: deCommon,
     dashboard: deDashboard,
     errors: deErrors,
+    evaluate: deEvaluate,
     learn: deLearn,
     notifications: deNotifications,
     plan: dePlan,

@@ -4,7 +4,10 @@
  * year-by-year table, then the depreciation detail. Pass only (task #312).
  */
 
+import { useTranslation } from "react-i18next"
+
 import { cn, formatMoney } from "@/common/utils"
+import { formatRate } from "@/common/utils/formatters"
 import { AfaCard, AnnualCashflowTable } from "../sections"
 import type { EvaluationResults, PropertyEvaluationState } from "../types"
 
@@ -45,6 +48,7 @@ function Figure(props: IFigure) {
 /** Default component. The multi-year model, collapsed by default. */
 function MultiYearDisclosure(props: IProps) {
   const { results, inputs } = props
+  const { t } = useTranslation("evaluate")
   const years = results.annualRows.length
   const { rent } = inputs
 
@@ -54,7 +58,7 @@ function MultiYearDisclosure(props: IProps) {
       data-testid="multi-year-disclosure"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between py-[18px] text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
-        Over {years} years
+        {t("result.multiYear.summary", { years })}
         <span aria-hidden="true" className="text-[22px] font-normal text-ink-3">
           <span className="group-open:hidden">+</span>
           <span className="hidden group-open:inline">{"−"}</span>
@@ -62,26 +66,31 @@ function MultiYearDisclosure(props: IProps) {
       </summary>
       <div className="space-y-6 pb-6" data-testid="multi-year-body">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Figure label="You put in" value={results.totalEquityInvested} />
           <Figure
-            label={`Cashflow after tax, ${years} years`}
-            value={results.totalOperatingCfAfterTax}
-            note="without selling"
+            label={t("result.multiYear.putIn")}
+            value={results.totalEquityInvested}
           />
           <Figure
-            label={`Left after selling in year ${years}`}
+            label={t("result.multiYear.cashflowYears", { years })}
+            value={results.totalOperatingCfAfterTax}
+            note={t("result.multiYear.withoutSelling")}
+          />
+          <Figure
+            label={t("result.multiYear.leftAfterSale", { years })}
             value={results.exitNetSaleProceeds}
-            note="projected value minus the loan, before selling costs and tax"
+            note={t("result.multiYear.leftAfterSaleNote")}
           />
         </div>
         <dl className="tabular-nums border-t text-sm">
           <div className="flex justify-between gap-4 border-b py-2">
-            <dt className="text-muted-foreground">Total including the sale</dt>
+            <dt className="text-muted-foreground">
+              {t("result.multiYear.totalWithSale")}
+            </dt>
             <dd>{formatMoney(results.totalNetCfAfterTax)}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b py-2">
             <dt className="text-muted-foreground">
-              Equity gain (equity built minus what you put in)
+              {t("result.multiYear.equityGain")}
             </dt>
             <dd
               className={cn(
@@ -96,10 +105,14 @@ function MultiYearDisclosure(props: IProps) {
         <AnnualCashflowTable rows={results.annualRows} />
 
         <p className="text-[13px] text-ink-3">
-          Uses your forecast assumptions: rent rises {rent.rentIncreasePercent}%
-          a year, value rises {rent.valueIncreasePercent}% a year,{" "}
-          {Math.round(results.personalMarginalTaxRate * 100)}% tax rate, sale in
-          year {years}. Change them under "Tax &amp; forecast assumptions".
+          {t("result.multiYear.assumptions", {
+            rentRise: formatRate(rent.rentIncreasePercent),
+            valueRise: formatRate(rent.valueIncreasePercent),
+            taxRate: formatRate(
+              Math.round(results.personalMarginalTaxRate * 100),
+            ),
+            years,
+          })}
         </p>
 
         <AfaCard

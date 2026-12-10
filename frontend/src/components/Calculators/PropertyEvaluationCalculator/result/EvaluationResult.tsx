@@ -6,7 +6,10 @@
  * disclaimer. Without the pass the pass-only parts become one unlock section.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { formatMoney, wholeEuros } from "@/common/utils"
+import { formatNumber } from "@/common/utils/formatters"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { EvaluationResults, PropertyEvaluationState } from "../types"
@@ -26,6 +29,7 @@ import {
 import { ResultHeader } from "./ResultHeader"
 import { StickyResultBar } from "./StickyResultBar"
 import { ThingsToAsk } from "./ThingsToAsk"
+import type { EvaluateT } from "./translate"
 import { UnlockReport } from "./UnlockReport"
 import { buildVerdict, formatMonthlyShort } from "./verdict"
 
@@ -55,13 +59,18 @@ interface IProps {
 ******************************************************************************/
 
 /** "Leipzig-Gohlis · 62 m² · €189,000 · to rent out" */
-function metaLine(inputs: PropertyEvaluationState, isOwnerOccupier: boolean) {
+function metaLine(
+  inputs: PropertyEvaluationState,
+  isOwnerOccupier: boolean,
+  t: EvaluateT,
+) {
   const { address, squareMeters, purchasePrice } = inputs.propertyInfo
   return [
     address.trim(),
-    squareMeters > 0 && `${squareMeters} m²`,
+    squareMeters > 0 &&
+      t("result.squareMeters", { value: formatNumber(squareMeters) }),
     purchasePrice > 0 && formatMoney(purchasePrice),
-    isOwnerOccupier ? "to live in" : "to rent out",
+    isOwnerOccupier ? t("result.toLiveIn") : t("result.toRentOut"),
   ]
     .filter(Boolean)
     .join(" · ")
@@ -73,8 +82,9 @@ function metaLine(inputs: PropertyEvaluationState, isOwnerOccupier: boolean) {
 
 /** Placeholder in the shape of the result while the first answer loads. */
 function ResultSkeleton() {
+  const { t } = useTranslation("evaluate")
   return (
-    <output aria-label="Calculating" className="block space-y-4">
+    <output aria-label={t("result.calculating")} className="block space-y-4">
       <Skeleton className="h-4 w-64" />
       <Skeleton className="h-12 w-full max-w-lg" />
       <Skeleton className="h-5 w-full max-w-md" />
@@ -103,6 +113,7 @@ function EvaluationResult(props: IProps) {
     share,
     listing,
   } = props
+  const { t } = useTranslation("evaluate")
 
   if (!results) {
     return error ? (
@@ -123,20 +134,24 @@ function EvaluationResult(props: IProps) {
     results,
     inputs.financing.interestRatePercent,
     isOwnerOccupier,
+    t,
   )
-  const verdict = buildVerdict({
-    purpose: isOwnerOccupier ? "live_in" : "rent_out",
-    monthlyAfterTax: ledger.total,
-    monthlyBeforeTax: ledger.beforeTax,
-    monthlyOwnerCost: ledger.ownerCost,
-    monthlyRepayment: ledger.repayment,
-  })
+  const verdict = buildVerdict(
+    {
+      purpose: isOwnerOccupier ? "live_in" : "rent_out",
+      monthlyAfterTax: ledger.total,
+      monthlyBeforeTax: ledger.beforeTax,
+      monthlyOwnerCost: ledger.ownerCost,
+      monthlyRepayment: ledger.repayment,
+    },
+    t,
+  )
   const headline = ledger.total
   const hiddenFlags = fullReport ? 0 : (results.hiddenRedFlags ?? 0)
   const breakdownTitle =
     wholeEuros(headline) === 0
-      ? "How it adds up"
-      : `How the ${formatMoney(Math.abs(headline))} adds up`
+      ? t("result.breakdownTitleZero")
+      : t("result.breakdownTitle", { amount: formatMoney(Math.abs(headline)) })
   const saveWorks = canSaveNow(save)
   const hasMultiYear =
     fullReport && !isOwnerOccupier && results.annualRows.length > 0
@@ -150,7 +165,7 @@ function EvaluationResult(props: IProps) {
     >
       <ResultHeader
         verdict={verdict}
-        meta={metaLine(inputs, isOwnerOccupier)}
+        meta={metaLine(inputs, isOwnerOccupier, t)}
         savedName={savedName}
         headingLevel={headingLevel}
         headingRef={headingRef}
@@ -197,10 +212,14 @@ function EvaluationResult(props: IProps) {
       <LegalDisclaimer variant="tax" className="mt-12" />
 
       <StickyResultBar
-        value={formatMonthlyShort(headline)}
-        caption={isOwnerOccupier ? "to own" : "after tax"}
+        value={formatMonthlyShort(headline, t)}
+        caption={
+          isOwnerOccupier
+            ? t("result.captionOwner")
+            : t("result.captionInvestor")
+        }
         isLoss={!isOwnerOccupier && wholeEuros(headline) < 0}
-        saveLabel={saveLabel(save)}
+        saveLabel={saveLabel(save, t)}
         onSave={saveWorks ? onSave : scrollToUnlock}
         saveDisabled={save.isPending || save.isSaved}
         isPrimary={fullReport && !save.isSaved}

@@ -6,10 +6,12 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { Trans, useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { ShareLinkControl } from "../../common/ShareLink"
+import type { EvaluateT } from "./translate"
 
 export interface ISaveState {
   /** The pass, or a free allowance with saves left. */
@@ -48,9 +50,19 @@ export function scrollToUnlock() {
                               Components
 ******************************************************************************/
 
+/** Link to the plan settings, inside the save allowance text. */
+const PLAN_LINK = (
+  <Link
+    to="/settings"
+    search={{ tab: "plan" }}
+    className="font-medium text-foreground underline"
+  />
+)
+
 /** The free save allowance, or the limit once it's used up. */
 function SaveAllowance(props: { save: ISaveState }) {
   const { save } = props
+  const { t } = useTranslation("evaluate")
   if (save.isAtLimit) {
     return (
       <p
@@ -58,28 +70,18 @@ function SaveAllowance(props: { save: ISaveState }) {
         data-testid="save-limit-reached"
       >
         {save.limit ? (
-          <>
-            You've saved {save.limit} properties, the free limit.{" "}
-            <Link
-              to="/settings"
-              search={{ tab: "plan" }}
-              className="font-medium text-foreground underline"
-            >
-              Get the HeimPath Pass to save more
-            </Link>{" "}
-            or delete one from your properties.
-          </>
+          <Trans
+            t={t}
+            i18nKey="paywall.saveLimit"
+            values={{ limit: save.limit }}
+            components={{ link: PLAN_LINK }}
+          />
         ) : (
-          <>
-            Saving properties needs the HeimPath Pass.{" "}
-            <Link
-              to="/settings"
-              search={{ tab: "plan" }}
-              className="font-medium text-foreground underline"
-            >
-              See the pass
-            </Link>
-          </>
+          <Trans
+            t={t}
+            i18nKey="paywall.saveNeedsPass"
+            components={{ link: PLAN_LINK }}
+          />
         )}
       </p>
     )
@@ -90,7 +92,10 @@ function SaveAllowance(props: { save: ISaveState }) {
         className="mt-3 text-sm text-muted-foreground"
         data-testid="save-allowance"
       >
-        {save.remaining} of {save.limit} free saved properties left
+        {t("paywall.allowance", {
+          remaining: save.remaining,
+          limit: save.limit,
+        })}
       </p>
     )
   }
@@ -106,17 +111,18 @@ export function canSaveNow(save: ISaveState): boolean {
  * Label for the save button. Without the pass or a free save left the button
  * opens the unlock offer, and says so.
  */
-export function saveLabel(save: ISaveState): string {
-  if (save.isPending) return "Saving..."
-  if (save.isSaved) return "Saved"
-  if (!canSaveNow(save)) return "Unlock saving"
-  return "Save this property"
+export function saveLabel(save: ISaveState, t: EvaluateT): string {
+  if (save.isPending) return t("actions.saving")
+  if (save.isSaved) return t("actions.saved")
+  if (!canSaveNow(save)) return t("actions.unlockSaving")
+  return t("actions.save")
 }
 
 /** Default component. The action row under the verdict. */
 function ResultActions(props: IProps) {
   const { fullReport, save, onSave, onEdit, onDownloadPdf, onShare, share } =
     props
+  const { t } = useTranslation("evaluate")
   const saveWorks = canSaveNow(save)
 
   return (
@@ -136,10 +142,10 @@ function ResultActions(props: IProps) {
           data-primary-cta={fullReport && !save.isSaved ? "" : undefined}
           data-testid="save-evaluation"
         >
-          {saveLabel(save)}
+          {saveLabel(save, t)}
         </Button>
         <Button size="lg" variant="outline" className="px-4" onClick={onEdit}>
-          Change the numbers
+          {t("actions.edit")}
         </Button>
         {fullReport && (
           <>
@@ -149,7 +155,7 @@ function ResultActions(props: IProps) {
               className="px-2.5 text-muted-foreground"
               onClick={onDownloadPdf}
             >
-              Download PDF
+              {t("actions.downloadPdf")}
             </Button>
             <Button
               size="lg"
@@ -159,7 +165,7 @@ function ResultActions(props: IProps) {
               disabled={save.isPending}
               aria-expanded={share !== null}
             >
-              Share link
+              {t("actions.share")}
             </Button>
           </>
         )}

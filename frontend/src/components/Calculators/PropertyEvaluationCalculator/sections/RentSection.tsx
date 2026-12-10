@@ -6,10 +6,14 @@
 import { Link, useRouterState } from "@tanstack/react-router"
 import { ChevronDown, Info } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { MARKET_DATA_BY_STATE } from "@/common/constants/propertyGoals"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_2 as CURRENCY_FORMATTER } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_2 as CURRENCY_FORMATTER,
+  formatRate,
+} from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { FormRow } from "../../common/FormRow"
@@ -37,6 +41,7 @@ interface IProps {
  */
 function MarketRentLink(props: Readonly<{ currentHref: string }>) {
   const { currentHref } = props
+  const { t } = useTranslation("evaluate")
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
   const className =
@@ -50,7 +55,7 @@ function MarketRentLink(props: Readonly<{ currentHref: string }>) {
         search={{ tab: "rent-analyser", from: currentHref }}
         className={className}
       >
-        Estimate market rent →
+        {t("form.rent.marketRent")}
       </Link>
     )
   }
@@ -61,7 +66,7 @@ function MarketRentLink(props: Readonly<{ currentHref: string }>) {
       search={{ redirect: analyserPath }}
       className={className}
     >
-      Estimate market rent (free account) →
+      {t("form.rent.marketRentSignup")}
     </Link>
   )
 }
@@ -69,6 +74,7 @@ function MarketRentLink(props: Readonly<{ currentHref: string }>) {
 /** Default component. Rent, Taxes, Forecast section. */
 function RentSection(props: IProps) {
   const currentHref = useRouterState({ select: (st) => st.location.href })
+  const { t } = useTranslation("evaluate")
   const [showAssumptions, setShowAssumptions] = useState(false)
   const {
     values,
@@ -94,32 +100,32 @@ function RentSection(props: IProps) {
 
   return (
     <InputSection
-      title="Rent"
-      description="From the exposé or the rental contract"
+      title={t("form.rent.title")}
+      description={t("form.rent.description")}
       className={className}
     >
       <FormRow
         htmlFor="rentPerSqm"
-        label="Cold rent per m² (€)"
-        tooltip="Monthly cold rent (Kaltmiete) per square meter, excluding utilities and operating costs"
+        label={t("form.rent.rentPerSqm")}
+        tooltip={t("form.rent.rentPerSqmTooltip")}
       >
         <Input
           id="rentPerSqm"
           type="number"
           step="0.5"
           min="0"
-          placeholder="e.g., 12"
+          placeholder={t("form.rent.rentPerSqmPlaceholder")}
           value={values.rentPerSqm || ""}
           onChange={(e) => handleNumberChange("rentPerSqm", e.target.value)}
         />
       </FormRow>
-      <FormRow htmlFor="parkingRent" label="Parking rent (€/month)">
+      <FormRow htmlFor="parkingRent" label={t("form.rent.parkingRent")}>
         <Input
           id="parkingRent"
           type="number"
           step="10"
           min="0"
-          placeholder="e.g., 50"
+          placeholder={t("form.rent.parkingRentPlaceholder")}
           value={values.parkingRent || ""}
           onChange={(e) => handleNumberChange("parkingRent", e.target.value)}
         />
@@ -127,10 +133,12 @@ function RentSection(props: IProps) {
       {marketData && stateName && (
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
           <Info className="h-3 w-3 shrink-0" />
-          Average in {stateName}:{" "}
-          {CURRENCY_FORMATTER.format(marketData.avgRentPerSqm)}/m² (range:{" "}
-          {CURRENCY_FORMATTER.format(marketData.rentRange.min)} –{" "}
-          {CURRENCY_FORMATTER.format(marketData.rentRange.max)})
+          {t("form.rent.average", {
+            state: stateName,
+            average: CURRENCY_FORMATTER.format(marketData.avgRentPerSqm),
+            min: CURRENCY_FORMATTER.format(marketData.rentRange.min),
+            max: CURRENCY_FORMATTER.format(marketData.rentRange.max),
+          })}
         </p>
       )}
       <p className="text-xs">
@@ -142,25 +150,25 @@ function RentSection(props: IProps) {
         <SummaryRows
           rows={[
             {
-              label: "Cold rent for the flat",
+              label: t("form.rent.coldRentFlat"),
               value: CURRENCY_FORMATTER.format(
                 values.rentPerSqm * squareMeters,
               ),
             },
             {
-              label: "+ Parking",
+              label: t("form.rent.parking"),
               value: CURRENCY_FORMATTER.format(values.parkingRent),
             },
             {
-              label: "= Total cold rent",
+              label: t("form.rent.totalColdRent"),
               value: CURRENCY_FORMATTER.format(coldRentMonthly),
             },
             {
-              label: "+ Costs the tenant pays",
+              label: t("form.rent.tenantCosts"),
               value: CURRENCY_FORMATTER.format(totalAllocableCosts),
             },
             {
-              label: "= Warm rent",
+              label: t("form.rent.warmRent"),
               value: CURRENCY_FORMATTER.format(warmRentMonthly),
               strong: true,
             },
@@ -176,11 +184,13 @@ function RentSection(props: IProps) {
         aria-controls="rent-assumptions"
       >
         <span>
-          Tax &amp; forecast assumptions
+          {t("form.rent.assumptionsToggle")}
           <span className="block text-xs font-normal">
-            {values.marginalTaxRatePercent}% tax rate ·{" "}
-            {values.rentIncreasePercent}% rent rise · {values.analysisYears}{" "}
-            years
+            {t("form.rent.assumptionsSummary", {
+              taxRate: formatRate(values.marginalTaxRatePercent),
+              rentRise: formatRate(values.rentIncreasePercent),
+              years: values.analysisYears,
+            })}
           </span>
         </span>
         <ChevronDown
@@ -197,11 +207,13 @@ function RentSection(props: IProps) {
       >
         {/* Taxes subsection */}
         <div className="space-y-3 border-t pt-4">
-          <p className="text-sm font-medium text-muted-foreground">Taxes</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            {t("form.rent.taxes")}
+          </p>
           <FormRow
             htmlFor="depreciationRate"
-            label="Depreciation Rate (%)"
-            tooltip="AfA (Absetzung für Abnutzung) — tax-deductible building wear. 2.5% pre-1925, 2% 1925–2022, 3% new-builds completed from 1 Jan 2023 (§7 Abs. 4 EStG, JStG 2022)"
+            label={t("form.rent.depreciationRate")}
+            tooltip={t("form.rent.depreciationRateTooltip")}
           >
             <Input
               id="depreciationRate"
@@ -217,8 +229,8 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="buildingShare"
-            label="Building Share (%)"
-            tooltip="Percentage of purchase price attributable to the building (not land). Used for depreciation calculation"
+            label={t("form.rent.buildingShare")}
+            tooltip={t("form.rent.buildingShareTooltip")}
           >
             <Input
               id="buildingShare"
@@ -234,8 +246,8 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="marginalTaxRate"
-            label="Marginal Tax Rate (%)"
-            tooltip="Your personal income tax rate in Germany (Einkommensteuer). Standard brackets range from 14% to 45%"
+            label={t("form.rent.marginalTaxRate")}
+            tooltip={t("form.rent.marginalTaxRateTooltip")}
           >
             <Input
               id="marginalTaxRate"
@@ -243,7 +255,7 @@ function RentSection(props: IProps) {
               step="1"
               min="0"
               max="50"
-              placeholder="e.g., 42"
+              placeholder={t("form.rent.marginalTaxRatePlaceholder")}
               value={values.marginalTaxRatePercent || ""}
               onChange={(e) =>
                 handleNumberChange("marginalTaxRatePercent", e.target.value)
@@ -255,19 +267,19 @@ function RentSection(props: IProps) {
         {/* Tax Context subsection */}
         <div className="space-y-3 border-t pt-4">
           <p className="text-sm font-medium text-muted-foreground">
-            Tax Context
+            {t("form.rent.taxContext")}
           </p>
           <FormRow
             htmlFor="personalTaxableIncome"
-            label="Taxable Income (EUR/yr)"
-            tooltip="Your annual taxable income from employment or other sources. Used for progressive tax calculation (§32a EStG)"
+            label={t("form.rent.taxableIncome")}
+            tooltip={t("form.rent.taxableIncomeTooltip")}
           >
             <Input
               id="personalTaxableIncome"
               type="number"
               step="1000"
               min="0"
-              placeholder="e.g., 60000"
+              placeholder={t("form.rent.taxableIncomePlaceholder")}
               value={values.personalTaxableIncome || ""}
               onChange={(e) =>
                 handleNumberChange("personalTaxableIncome", e.target.value)
@@ -279,12 +291,12 @@ function RentSection(props: IProps) {
         {/* Renovation subsection */}
         <div className="space-y-3 border-t pt-4">
           <p className="text-sm font-medium text-muted-foreground">
-            Renovation
+            {t("form.rent.renovation")}
           </p>
           <FormRow
             htmlFor="renovationYear"
-            label="Renovation Year"
-            tooltip="Year number (1-10) when renovation occurs. Set to 0 for no renovation"
+            label={t("form.rent.renovationYear")}
+            tooltip={t("form.rent.renovationYearTooltip")}
           >
             <Input
               id="renovationYear"
@@ -292,7 +304,7 @@ function RentSection(props: IProps) {
               step="1"
               min="0"
               max="20"
-              placeholder="0 = none"
+              placeholder={t("form.rent.renovationYearPlaceholder")}
               value={values.renovationYear || ""}
               onChange={(e) =>
                 handleNumberChange("renovationYear", e.target.value)
@@ -301,15 +313,15 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="renovationCost"
-            label="Renovation Cost (EUR)"
-            tooltip="Total renovation cost, tax-deductible in the renovation year"
+            label={t("form.rent.renovationCost")}
+            tooltip={t("form.rent.renovationCostTooltip")}
           >
             <Input
               id="renovationCost"
               type="number"
               step="1000"
               min="0"
-              placeholder="e.g., 15000"
+              placeholder={t("form.rent.renovationCostPlaceholder")}
               value={values.renovationCost || ""}
               onChange={(e) =>
                 handleNumberChange("renovationCost", e.target.value)
@@ -321,12 +333,12 @@ function RentSection(props: IProps) {
         {/* Analysis Period subsection */}
         <div className="space-y-3 border-t pt-4">
           <p className="text-sm font-medium text-muted-foreground">
-            Analysis Period
+            {t("form.rent.analysisPeriod")}
           </p>
           <FormRow
             htmlFor="startYear"
-            label="Start Year"
-            tooltip="First year of the investment analysis"
+            label={t("form.rent.startYear")}
+            tooltip={t("form.rent.startYearTooltip")}
           >
             <Input
               id="startYear"
@@ -340,8 +352,8 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="analysisYears"
-            label="Analysis Years"
-            tooltip="Number of years to project (last year is the exit/sale year)"
+            label={t("form.rent.analysisYears")}
+            tooltip={t("form.rent.analysisYearsTooltip")}
           >
             <Input
               id="analysisYears"
@@ -359,11 +371,13 @@ function RentSection(props: IProps) {
 
         {/* Forecast subsection */}
         <div className="space-y-3 border-t pt-4">
-          <p className="text-sm font-medium text-muted-foreground">Forecast</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            {t("form.rent.forecast")}
+          </p>
           <FormRow
             htmlFor="costIncrease"
-            label="Cost Increase p.a. (%)"
-            tooltip="Expected annual increase in operating costs, typically tracking inflation"
+            label={t("form.rent.costIncrease")}
+            tooltip={t("form.rent.costIncreaseTooltip")}
           >
             <Input
               id="costIncrease"
@@ -379,8 +393,8 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="rentIncrease"
-            label="Rent Increase p.a. (%)"
-            tooltip="Expected annual rent increase. Subject to Mietpreisbremse (rent cap) in regulated areas"
+            label={t("form.rent.rentIncrease")}
+            tooltip={t("form.rent.rentIncreaseTooltip")}
           >
             <Input
               id="rentIncrease"
@@ -396,8 +410,8 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="valueIncrease"
-            label="Value Increase p.a. (%)"
-            tooltip="Expected annual property value appreciation rate"
+            label={t("form.rent.valueIncrease")}
+            tooltip={t("form.rent.valueIncreaseTooltip")}
           >
             <Input
               id="valueIncrease"
@@ -413,8 +427,8 @@ function RentSection(props: IProps) {
           </FormRow>
           <FormRow
             htmlFor="equityInterest"
-            label="Equity Interest p.a. (%)"
-            tooltip="Opportunity cost — what your equity could earn if invested elsewhere (e.g., stock market returns)"
+            label={t("form.rent.equityInterest")}
+            tooltip={t("form.rent.equityInterestTooltip")}
           >
             <Input
               id="equityInterest"

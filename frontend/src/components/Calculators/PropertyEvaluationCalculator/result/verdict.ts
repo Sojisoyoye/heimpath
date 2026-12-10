@@ -2,13 +2,16 @@
  * Verdict sentence for the evaluation result (in-app UX redesign §4.6).
  *
  * Pure functions only: no React, no `@/` imports, so the Playwright unit spec
- * (tests/evaluation-verdict.spec.ts) can import this file directly.
+ * (tests/evaluation-verdict.spec.ts) can import this file directly. Text
+ * comes from the evaluate namespace through the caller's `t` (English
+ * without one).
  */
 
 import {
   formatMoney,
   wholeEuros as roundWholeEuros,
 } from "../../../../common/utils/formatters"
+import { type EvaluateT, englishT } from "./translate"
 
 /******************************************************************************
                               Types
@@ -80,17 +83,17 @@ function build(
 }
 
 /** Owner-occupier: what owning costs each month, before any tax effect. */
-function ownerVerdict(input: IVerdictInput): IVerdict {
+function ownerVerdict(input: IVerdictInput, t: EvaluateT): IVerdict {
   const cost = Math.max(0, input.monthlyOwnerCost)
   const repayment = Math.max(0, input.monthlyRepayment)
   const support =
     roundWholeEuros(repayment) > 0
-      ? `That's the Hausgeld plus the loan interest and repayment. ${wholeEuros(repayment)} of it is repayment, which goes into your equity.`
-      : "That's the Hausgeld plus the loan interest and repayment."
+      ? t("verdict.ownerSupportRepayment", { amount: wholeEuros(repayment) })
+      : t("verdict.ownerSupport")
   return build(
-    "Owning this flat costs ",
+    t("verdict.ownerLead"),
     wholeEuros(cost),
-    " a month.",
+    t("verdict.tail"),
     "neutral",
     support,
   )
@@ -100,31 +103,35 @@ function ownerVerdict(input: IVerdictInput): IVerdict {
  * Build the verdict: a sentence that restates the user's own after-tax
  * monthly number. Amounts that round to €0 read as "pays for itself".
  */
-export function buildVerdict(input: IVerdictInput): IVerdict {
-  if (input.purpose === "live_in") return ownerVerdict(input)
+export function buildVerdict(
+  input: IVerdictInput,
+  t: EvaluateT = englishT,
+): IVerdict {
+  if (input.purpose === "live_in") return ownerVerdict(input, t)
 
   const after = roundWholeEuros(input.monthlyAfterTax)
   const before = roundWholeEuros(input.monthlyBeforeTax)
 
   if (after === 0) {
     return build(
-      "This flat roughly pays for itself.",
+      t("verdict.breakEven"),
       "",
       "",
       "neutral",
-      "After tax, the rent just covers the loan and the running costs.",
+      t("verdict.breakEvenSupport"),
     )
   }
 
+  const yearlyAmount = yearly(input.monthlyAfterTax)
   if (after < 0) {
     const support =
       before > 0
-        ? `Before tax the rent covers the loan and the running costs, but the tax on the rental profit leaves you short. You'd top up about ${yearly(input.monthlyAfterTax)} a year from your own pocket.`
-        : `After tax, the rent doesn't cover the loan and the running costs. You'd top up about ${yearly(input.monthlyAfterTax)} a year from your own pocket.`
+        ? t("verdict.lossSupportTax", { yearly: yearlyAmount })
+        : t("verdict.lossSupport", { yearly: yearlyAmount })
     return build(
-      "This flat costs you ",
+      t("verdict.lossLead"),
       wholeEuros(after),
-      " a month.",
+      t("verdict.tail"),
       "loss",
       support,
     )
@@ -132,20 +139,28 @@ export function buildVerdict(input: IVerdictInput): IVerdict {
 
   const support =
     before < 0
-      ? `Before tax you'd top up ${wholeEuros(before)} a month, but the tax you save turns it positive: about ${yearly(input.monthlyAfterTax)} a year left over.`
-      : `After tax, the rent covers the loan and the running costs, with about ${yearly(input.monthlyAfterTax)} a year left over.`
+      ? t("verdict.gainSupportTax", {
+          amount: wholeEuros(before),
+          yearly: yearlyAmount,
+        })
+      : t("verdict.gainSupport", { yearly: yearlyAmount })
   return build(
-    "This flat pays you ",
+    t("verdict.gainLead"),
     wholeEuros(after),
-    " a month.",
+    t("verdict.tail"),
     "gain",
     support,
   )
 }
 
 /** Short result for the mobile bar: "−€89/mo" or "+€2/mo". */
-export function formatMonthlyShort(value: number): string {
-  return `${formatMoney(value, { signed: true })}/mo`
+export function formatMonthlyShort(
+  value: number,
+  t: EvaluateT = englishT,
+): string {
+  return t("verdict.monthlyShort", {
+    amount: formatMoney(value, { signed: true }),
+  })
 }
 
 /** Percent with one decimal, English style: "3.7%". */
@@ -171,14 +186,15 @@ export function netYield(results: {
 export function cashNeededNote(
   loanPercent: number,
   includeAcquisitionCosts: boolean,
+  t: EvaluateT = englishT,
 ): string {
   const deposit = Math.max(0, Math.round(100 - loanPercent))
   if (includeAcquisitionCosts) {
     return deposit > 0
-      ? `${deposit}% of price and buying costs`
-      : "The loan covers price and buying costs"
+      ? t("verdict.cashDepositWithCosts", { deposit })
+      : t("verdict.cashLoanCoversAll")
   }
   return deposit > 0
-    ? `${deposit}% deposit + buying costs`
-    : "Buying costs only"
+    ? t("verdict.cashDeposit", { deposit })
+    : t("verdict.cashCostsOnly")
 }

@@ -4,6 +4,7 @@
  */
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { useCustomToast } from "@/hooks"
 import type { ListingExtraction } from "@/models/propertyEvaluation"
@@ -16,6 +17,7 @@ function useListingImport(
   state: PropertyEvaluationState,
   setStateUntracked: (next: PropertyEvaluationState) => void,
 ) {
+  const { t } = useTranslation("evaluate")
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
   const [listing, setListing] = useState({ url: "", agentName: "", key: 0 })
@@ -38,12 +40,10 @@ function useListingImport(
     }))
     if (applied.filled.length > 0) {
       showSuccessToast(
-        `Filled ${applied.filled.length} fields from the listing`,
+        t("import.filledToast", { count: applied.filled.length }),
       )
     } else {
-      showErrorToast(
-        "We couldn't find numbers in that listing — please fill the form by hand.",
-      )
+      showErrorToast(t("import.nothingToast"))
     }
   }
 
