@@ -9,6 +9,7 @@ import secrets
 import tempfile
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -48,7 +49,7 @@ class ContractTextNotFoundError(ContractAnalysisFailedError):
     """No text could be read from the contract, so it was not sent for analysis."""
 
 
-async def _run_analysis(pages: list[dict]) -> dict:
+async def _run_analysis(pages: list[dict[str, Any]]) -> dict[str, Any]:
     """Run the AI analysis and insist on at least one clause.
 
     Raises a ContractAnalysisFailedError subclass instead of returning an
@@ -71,7 +72,7 @@ async def _run_analysis(pages: list[dict]) -> dict:
 
 def _populate_record_from_analysis(
     record: ContractAnalysis,
-    analysis_data: dict,
+    analysis_data: dict[str, Any],
 ) -> None:
     """Hydrate a ContractAnalysis record from the AI analysis dict in-place."""
     record.summary = analysis_data.get("summary")
@@ -85,7 +86,7 @@ def _populate_record_from_analysis(
     )
 
 
-def _extract_pages_from_bytes(file_bytes: bytes) -> list[dict]:
+def _extract_pages_from_bytes(file_bytes: bytes) -> list[dict[str, Any]]:
     """Extract text from PDF bytes using pdfplumber (blocking — run in thread)."""
     import pdfplumber
 

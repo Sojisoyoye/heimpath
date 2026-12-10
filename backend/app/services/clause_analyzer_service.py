@@ -11,7 +11,7 @@ import asyncio
 import json
 import logging
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import pybreaker
 
@@ -64,7 +64,7 @@ def _get_anthropic_client() -> anthropic.Anthropic | None:
     return _client
 
 
-def _build_contract_text(pages: list[dict]) -> str:
+def _build_contract_text(pages: list[dict[str, Any]]) -> str:
     """Join page texts with page markers for the AI to reference."""
     parts = []
     for page in pages:
@@ -93,7 +93,7 @@ def _call_claude(client: anthropic.Anthropic, contract_text: str) -> str:
     return message.content[0].text
 
 
-def _parse_analysis_response(text: str) -> dict | None:
+def _parse_analysis_response(text: str) -> dict[str, Any] | None:
     """Parse Claude's JSON response, handling optional markdown code blocks."""
     # Strip markdown code fences if present
     cleaned = re.sub(r"^```(?:json)?\s*\n?", "", text.strip())
@@ -123,7 +123,7 @@ def _parse_analysis_response(text: str) -> dict | None:
 
     # Add AI attribution flag
     data["is_ai_generated"] = True
-    return data
+    return cast(dict[str, Any], data)
 
 
 class ClauseAnalysisError(Exception):
@@ -145,7 +145,7 @@ class ClauseAnalysisNoTextError(ClauseAnalysisError):
     """There is no contract text to analyse; the provider was not called."""
 
 
-async def request_kaufvertrag_analysis(pages: list[dict]) -> dict:
+async def request_kaufvertrag_analysis(pages: list[dict[str, Any]]) -> dict[str, Any]:
     """Analyze a Kaufvertrag using Claude AI, raising on failure.
 
     Args:
@@ -186,7 +186,9 @@ async def request_kaufvertrag_analysis(pages: list[dict]) -> dict:
     return data
 
 
-async def analyze_kaufvertrag(pages: list[dict], document_type: str) -> dict | None:
+async def analyze_kaufvertrag(
+    pages: list[dict[str, Any]], document_type: str
+) -> dict[str, Any] | None:
     """Analyze a Kaufvertrag using Claude AI.
 
     Args:

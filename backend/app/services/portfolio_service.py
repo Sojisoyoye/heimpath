@@ -9,6 +9,7 @@ from __future__ import annotations
 import uuid
 from collections import defaultdict
 from datetime import date
+from typing import cast
 
 from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException, status
@@ -411,7 +412,8 @@ def generate_recurring_transactions(
 
 def _trailing_window_start(today: date) -> date:
     """Exclusive lower bound of the trailing 12-month window ending ``today``."""
-    return today - relativedelta(months=12)
+    window_start: date = today - relativedelta(months=12)
+    return window_start
 
 
 def _months_covered(first_payment: date, today: date) -> int:
@@ -421,7 +423,7 @@ def _months_covered(first_payment: date, today: date) -> int:
     whether "today" is the 9th or the 11th of a later month.
     """
     delta = relativedelta(today, first_payment)
-    months = delta.years * 12 + delta.months + round(delta.days / 30)
+    months = int(delta.years * 12 + delta.months + round(delta.days / 30))
     return max(1, min(12, months))
 
 
@@ -443,10 +445,10 @@ def _annualised_rent(
     Example: 3 x 1,350 over 3 months -> 4,050 / 3 x 12 = 16,200 per year.
     """
     if rent_payments:
-        total = sum(t.amount for t in rent_payments)
-        first = min(t.date for t in rent_payments)
+        total = float(sum(cast(float, t.amount) for t in rent_payments))
+        first = min(cast(date, t.date) for t in rent_payments)
         return total / _months_covered(first, today) * 12
-    return (prop.monthly_rent_target or 0.0) * 12
+    return float(cast("float | None", prop.monthly_rent_target) or 0.0) * 12
 
 
 def calculate_portfolio_summary(
@@ -519,9 +521,10 @@ def calculate_portfolio_summary(
             t.type == TransactionType.RENT_INCOME.value
             and window_start < t.date <= today
         ):
-            rent_by_property[t.property_id].append(t)
+            rent_by_property[cast(uuid.UUID, t.property_id)].append(t)
     annual_rent = sum(
-        _annualised_rent(p, rent_by_property.get(p.id, []), today) for p in properties
+        _annualised_rent(p, rent_by_property.get(cast(uuid.UUID, p.id), []), today)
+        for p in properties
     )
     average_gross_yield = (
         (annual_rent / total_purchase_value) * 100 if total_purchase_value > 0 else 0.0
