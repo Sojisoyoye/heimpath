@@ -1,5 +1,3 @@
-import { Save } from "lucide-react"
-
 import type { CalculationShareKind } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -43,16 +41,16 @@ function SaveShareSection(props: Readonly<IProps>) {
 
   return (
     <>
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           aria-label="Calculation name"
           placeholder="Name this calculation (optional)"
           value={saveName}
           onChange={(e) => onSaveNameChange(e.target.value)}
+          className="sm:flex-1"
         />
-        <Button onClick={onSave} disabled={isSaving} className="w-full gap-2">
-          <Save className="h-4 w-4" />
-          {isSaving ? "Saving..." : "Save Calculation"}
+        <Button variant="outline" onClick={onSave} disabled={isSaving}>
+          {isSaving ? "Saving…" : "Save calculation"}
         </Button>
       </div>
       {savedRecord && (

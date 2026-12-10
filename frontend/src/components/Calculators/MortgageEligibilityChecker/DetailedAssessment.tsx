@@ -4,29 +4,15 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import {
-  ArrowRight,
-  Download,
-  Euro,
-  Landmark,
-  Lightbulb,
-  RefreshCw,
-  Save,
-} from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { useMemo, useState } from "react"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
-import { cn } from "@/common/utils"
+import { cn, formatEur } from "@/common/utils"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -35,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
 import {
   useDeleteFinancingAssessment,
   useSaveFinancingAssessment,
@@ -50,16 +35,21 @@ import type {
   SchufaRating,
 } from "@/models/calculator"
 import { handleError } from "@/utils"
+import {
+  CalculatorEmptyState,
+  CalculatorSubheading,
+  KeyNumberStrip,
+  ResultRows,
+} from "../common/CalculatorLayout"
 import { FormRow } from "../common/FormRow"
 import { ShareLinkControl } from "../common/ShareLink"
 import {
   DocumentChecklist,
   type IAssessmentScores,
-  LikelihoodBadge,
-  LoanEstimates,
   ScoreBreakdown,
   StrengthsAndImprovements,
 } from "./AssessmentResult"
+import { AdvisoryList } from "./AssessmentResult/AdvisoryList"
 import {
   EMPLOYMENT_OPTIONS,
   RESIDENCY_OPTIONS,
@@ -158,13 +148,6 @@ const BANK_COMPATIBILITY: Record<FinancingResidencyStatus, BankEntry[]> = {
   ],
 }
 
-const BANK_STATUS_STYLES: Record<BankStatus, string> = {
-  yes: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  limited:
-    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-  unlikely: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-}
-
 const BANK_STATUS_LABELS: Record<BankStatus, string> = {
   yes: "Likely",
   limited: "Case-by-case",
@@ -212,6 +195,11 @@ const FINANCING_TIPS: Record<FinancingResidencyStatus, string[]> = {
 function parseNumber(value: string): number {
   const cleaned = value.replace(/[^\d.]/g, "")
   return Number.parseFloat(cleaned) || 0
+}
+
+/** "4000" -> "4,000" for display; the state keeps plain digits. */
+function formatAmount(value: string): string {
+  return value ? Number.parseInt(value, 10).toLocaleString("en-GB") : ""
 }
 
 function scoreEmployment(status: EmploymentStatus): number {
@@ -499,48 +487,17 @@ function BankCompatibilityTable(props: {
 
   return (
     <div className="space-y-2">
-      <h4 className="flex items-center gap-2 text-sm font-medium">
-        <Landmark className="h-4 w-4" />
-        Bank Compatibility
-      </h4>
-      <div className="space-y-1.5">
+      <CalculatorSubheading>Bank compatibility</CalculatorSubheading>
+      <ul className="border-t text-sm">
         {banks.map((entry) => (
-          <div
+          <li
             key={entry.bank}
-            className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
+            className="flex items-center justify-between gap-3 border-b py-2.5"
           >
             <span>{entry.bank}</span>
-            <span
-              className={cn(
-                "rounded-full px-2 py-0.5 text-xs font-medium",
-                BANK_STATUS_STYLES[entry.status],
-              )}
-            >
+            <Badge variant={entry.status === "yes" ? "default" : "outline"}>
               {BANK_STATUS_LABELS[entry.status]}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function FinancingTipsCard(props: {
-  residencyStatus: FinancingResidencyStatus
-}) {
-  const tips = FINANCING_TIPS[props.residencyStatus]
-
-  return (
-    <div className="space-y-2">
-      <h4 className="flex items-center gap-2 text-sm font-medium">
-        <Lightbulb className="h-4 w-4 text-amber-500" />
-        Financing Tips for Your Situation
-      </h4>
-      <ul className="space-y-1">
-        {tips.map((tip) => (
-          <li key={tip} className="flex items-start gap-2 text-sm">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <span>{tip}</span>
+            </Badge>
           </li>
         ))}
       </ul>
@@ -654,323 +611,261 @@ function DetailedAssessment() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Input Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Landmark className="h-5 w-5" />
-              Your Financial Details
-            </CardTitle>
-            <CardDescription>
-              Assess your mortgage likelihood as a foreign buyer in Germany
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
+      <div className="space-y-4">
+        <FormRow htmlFor="da-employmentStatus" label="Employment status">
+          <Select
+            value={inputs.employmentStatus}
+            onValueChange={(v) =>
+              setInputs((prev) => ({
+                ...prev,
+                employmentStatus: v as EmploymentStatus,
+              }))
+            }
+          >
+            <SelectTrigger id="da-employmentStatus" className="w-full">
+              <SelectValue placeholder="Select status" />
+            </SelectTrigger>
+            <SelectContent>
+              {EMPLOYMENT_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
+        <FormRow
+          htmlFor="da-employmentYears"
+          label="Years at current job"
+          hint="e.g. 3"
+        >
+          <Input
+            id="da-employmentYears"
+            type="number"
+            min="0"
+            max="50"
+            value={inputs.employmentYears}
+            onChange={(e) =>
+              setInputs((prev) => ({
+                ...prev,
+                employmentYears: e.target.value,
+              }))
+            }
+          />
+        </FormRow>
+        <FormRow
+          htmlFor="da-monthlyNetIncome"
+          label="Monthly net income (€)"
+          hint="e.g. 4,000"
+        >
+          <Input
+            id="da-monthlyNetIncome"
+            type="text"
+            inputMode="numeric"
+            value={formatAmount(inputs.monthlyNetIncome)}
+            onChange={(e) => handlePriceInput("monthlyNetIncome", e)}
+          />
+        </FormRow>
+        <FormRow
+          htmlFor="da-monthlyDebt"
+          label="Monthly debt payments (€)"
+          hint="Loans, leasing, credit cards; 0 if none"
+        >
+          <Input
+            id="da-monthlyDebt"
+            type="text"
+            inputMode="numeric"
+            value={formatAmount(inputs.monthlyDebt)}
+            onChange={(e) => handlePriceInput("monthlyDebt", e)}
+          />
+        </FormRow>
+        <FormRow
+          htmlFor="da-availableDownPayment"
+          label="Available down payment (€)"
+          hint="e.g. 60,000"
+        >
+          <Input
+            id="da-availableDownPayment"
+            type="text"
+            inputMode="numeric"
+            value={formatAmount(inputs.availableDownPayment)}
+            onChange={(e) => handlePriceInput("availableDownPayment", e)}
+          />
+        </FormRow>
+        <FormRow htmlFor="da-schufaRating" label="SCHUFA rating">
+          <Select
+            value={inputs.schufaRating}
+            onValueChange={(v) =>
+              setInputs((prev) => ({
+                ...prev,
+                schufaRating: v as SchufaRating,
+              }))
+            }
+          >
+            <SelectTrigger id="da-schufaRating" className="w-full">
+              <SelectValue placeholder="Select rating" />
+            </SelectTrigger>
+            <SelectContent>
+              {SCHUFA_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
+        <FormRow htmlFor="da-residencyStatus" label="Residency status">
+          <Select
+            value={inputs.residencyStatus}
+            onValueChange={(v) =>
+              setInputs((prev) => ({
+                ...prev,
+                residencyStatus: v as FinancingResidencyStatus,
+              }))
+            }
+          >
+            <SelectTrigger id="da-residencyStatus" className="w-full">
+              <SelectValue placeholder="Select status" />
+            </SelectTrigger>
+            <SelectContent>
+              {RESIDENCY_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
+        <div>
+          <Button
+            variant="ghost"
+            className="text-muted-foreground"
+            onClick={handleReset}
+          >
+            Start again
+          </Button>
+        </div>
+      </div>
+
+      <div
+        // The key number strip brings its own hairline
+        className={cn("space-y-8", !results && "border-t pt-6")}
+        aria-live="polite"
+        data-testid="assessment-result"
+      >
+        {results ? (
+          <>
             <div className="space-y-4">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                Employment
-              </h4>
-              <FormRow label="Employment Status">
-                <Select
-                  value={inputs.employmentStatus}
-                  onValueChange={(v) =>
-                    setInputs((prev) => ({
-                      ...prev,
-                      employmentStatus: v as EmploymentStatus,
-                    }))
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EMPLOYMENT_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormRow>
-              <FormRow
-                htmlFor="da-employmentYears"
-                label="Years at Current Job"
+              <KeyNumberStrip
+                data-testid="assessment-key-numbers"
+                numbers={[
+                  {
+                    label: "Your score",
+                    value: `${results.totalScore.toFixed(1)}/100`,
+                    note: `${results.likelihoodLabel} likelihood`,
+                    isLoss: results.totalScore < 20,
+                  },
+                  {
+                    label: "Max loan",
+                    value: formatEur(results.maxLoanEstimate),
+                    note: "About 100× your spare income",
+                  },
+                  {
+                    label: "Expected rate",
+                    value: `${results.expectedRateMin}–${results.expectedRateMax}%`,
+                    note: "Per year",
+                  },
+                  {
+                    label: "Down payment",
+                    value: `${results.recommendedDownPaymentPercent}%`,
+                    note: "Recommended",
+                  },
+                ]}
+              />
+            </div>
+
+            <ScoreBreakdown scores={results} />
+
+            <ResultRows
+              rows={[
+                {
+                  label: "Loan-to-value ratio",
+                  hint: "Max loan against loan plus down payment",
+                  value: `${(results.ltvRatio * 100).toFixed(1)}%`,
+                },
+              ]}
+            />
+
+            {inputs.residencyStatus && (
+              <BankCompatibilityTable
+                residencyStatus={inputs.residencyStatus}
+              />
+            )}
+
+            {inputs.residencyStatus && (
+              <AdvisoryList
+                title="Financing tips for your situation"
+                items={FINANCING_TIPS[inputs.residencyStatus]}
+              />
+            )}
+
+            <StrengthsAndImprovements
+              strengths={results.strengths}
+              improvements={results.improvements}
+            />
+
+            <DocumentChecklist items={results.documentChecklist} />
+
+            <p className="text-sm">
+              Ready to see your payment schedule?{" "}
+              <Link
+                to="/calculators"
+                search={{ tab: "mortgage" }}
+                className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:text-primary"
               >
-                <Input
-                  id="da-employmentYears"
-                  type="number"
-                  min="0"
-                  max="50"
-                  placeholder="e.g. 3"
-                  value={inputs.employmentYears}
-                  onChange={(e) =>
-                    setInputs((prev) => ({
-                      ...prev,
-                      employmentYears: e.target.value,
-                    }))
-                  }
-                />
-              </FormRow>
-            </div>
+                See your estimated payments
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Link>
+            </p>
 
-            <div className="space-y-4">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                Income & Debt
-              </h4>
-              <FormRow htmlFor="da-monthlyNetIncome" label="Monthly Net Income">
-                <div className="relative">
-                  <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="da-monthlyNetIncome"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="4,000"
-                    value={
-                      inputs.monthlyNetIncome
-                        ? Number.parseInt(
-                            inputs.monthlyNetIncome,
-                            10,
-                          ).toLocaleString("de-DE")
-                        : ""
-                    }
-                    onChange={(e) => handlePriceInput("monthlyNetIncome", e)}
-                    className="pl-9"
-                  />
-                </div>
-              </FormRow>
-              <FormRow htmlFor="da-monthlyDebt" label="Monthly Debt Payments">
-                <div className="relative">
-                  <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="da-monthlyDebt"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="500"
-                    value={
-                      inputs.monthlyDebt
-                        ? Number.parseInt(
-                            inputs.monthlyDebt,
-                            10,
-                          ).toLocaleString("de-DE")
-                        : ""
-                    }
-                    onChange={(e) => handlePriceInput("monthlyDebt", e)}
-                    className="pl-9"
-                  />
-                </div>
-              </FormRow>
-            </div>
-
-            <div className="space-y-4">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                Down Payment
-              </h4>
-              <FormRow
-                htmlFor="da-availableDownPayment"
-                label="Available Down Payment"
-              >
-                <div className="relative">
-                  <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="da-availableDownPayment"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="60,000"
-                    value={
-                      inputs.availableDownPayment
-                        ? Number.parseInt(
-                            inputs.availableDownPayment,
-                            10,
-                          ).toLocaleString("de-DE")
-                        : ""
-                    }
-                    onChange={(e) =>
-                      handlePriceInput("availableDownPayment", e)
-                    }
-                    className="pl-9"
-                  />
-                </div>
-              </FormRow>
-            </div>
-
-            <div className="space-y-4">
-              <h4 className="text-sm font-medium text-muted-foreground">
-                Credit & Residency
-              </h4>
-              <FormRow label="SCHUFA Rating">
-                <Select
-                  value={inputs.schufaRating}
-                  onValueChange={(v) =>
-                    setInputs((prev) => ({
-                      ...prev,
-                      schufaRating: v as SchufaRating,
-                    }))
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select rating" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SCHUFA_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormRow>
-              <FormRow label="Residency Status">
-                <Select
-                  value={inputs.residencyStatus}
-                  onValueChange={(v) =>
-                    setInputs((prev) => ({
-                      ...prev,
-                      residencyStatus: v as FinancingResidencyStatus,
-                    }))
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {RESIDENCY_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormRow>
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={handleReset} className="gap-2">
-                <RefreshCw className="h-4 w-4" />
-                Reset
+            <div className="space-y-4 border-t pt-6">
+              <Button onClick={handleExport} variant="outline">
+                Export results
               </Button>
-            </div>
-          </CardContent>
-        </Card>
 
-        {/* Results Section */}
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <CardTitle>Assessment Results</CardTitle>
-                <CardDescription>
-                  Mortgage likelihood and recommendations
-                </CardDescription>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  aria-label="Assessment name"
+                  placeholder="Name this assessment (optional)"
+                  value={saveName}
+                  onChange={(e) => setSaveName(e.target.value)}
+                  className="sm:flex-1"
+                />
+                <Button
+                  variant="outline"
+                  onClick={handleSave}
+                  disabled={saveAssessment.isPending}
+                >
+                  {saveAssessment.isPending ? "Saving…" : "Save assessment"}
+                </Button>
               </div>
-              {results && (
-                <LikelihoodBadge
-                  score={results.totalScore}
-                  label={results.likelihoodLabel}
+
+              {/* Only while the inputs still match what was saved */}
+              {saved && saved.inputs === inputs && (
+                <ShareLinkControl
+                  key={saved.id}
+                  kind="financing"
+                  recordId={saved.id}
+                  shareId={saved.shareId}
                 />
               )}
             </div>
-          </CardHeader>
-          <CardContent>
-            {results ? (
-              <div className="space-y-6">
-                <ScoreBreakdown scores={results} />
-
-                <Separator />
-
-                <LoanEstimates estimates={results} />
-
-                {inputs.residencyStatus && (
-                  <>
-                    <Separator />
-                    <BankCompatibilityTable
-                      residencyStatus={inputs.residencyStatus}
-                    />
-                  </>
-                )}
-
-                {inputs.residencyStatus && (
-                  <>
-                    <Separator />
-                    <FinancingTipsCard
-                      residencyStatus={inputs.residencyStatus}
-                    />
-                  </>
-                )}
-
-                <Separator />
-
-                <StrengthsAndImprovements
-                  strengths={results.strengths}
-                  improvements={results.improvements}
-                />
-
-                <Separator />
-
-                <DocumentChecklist items={results.documentChecklist} />
-
-                <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-800 dark:bg-blue-950/20">
-                  <p className="mb-2 text-sm font-medium text-blue-800 dark:text-blue-300">
-                    Ready to see your payment schedule?
-                  </p>
-                  <Link
-                    to="/calculators"
-                    search={{ tab: "mortgage" }}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-                  >
-                    See your estimated payments
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-
-                <Separator />
-
-                <Button
-                  onClick={handleExport}
-                  variant="outline"
-                  className="w-full gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Export Results
-                </Button>
-
-                <div className="space-y-2">
-                  <Input
-                    aria-label="Assessment name"
-                    placeholder="Name this assessment (optional)"
-                    value={saveName}
-                    onChange={(e) => setSaveName(e.target.value)}
-                  />
-                  <Button
-                    onClick={handleSave}
-                    disabled={saveAssessment.isPending}
-                    className="w-full gap-2"
-                  >
-                    <Save className="h-4 w-4" />
-                    {saveAssessment.isPending ? "Saving..." : "Save Assessment"}
-                  </Button>
-                </div>
-
-                {/* Only while the inputs still match what was saved */}
-                {saved && saved.inputs === inputs && (
-                  <ShareLinkControl
-                    key={saved.id}
-                    kind="financing"
-                    recordId={saved.id}
-                    shareId={saved.shareId}
-                  />
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Landmark className="mb-4 h-12 w-12 text-muted-foreground" />
-                <p className="text-muted-foreground">
-                  Fill in your details to see your financing assessment
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          </>
+        ) : (
+          <CalculatorEmptyState>
+            Fill in your details to see your score and loan estimate.
+          </CalculatorEmptyState>
+        )}
       </div>
 
       {savedAssessments && savedAssessments.data.length > 0 && (

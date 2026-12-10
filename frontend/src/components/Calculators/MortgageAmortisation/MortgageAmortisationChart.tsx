@@ -1,6 +1,7 @@
 /**
  * Mortgage Amortisation Chart
- * Stacked area chart showing principal vs interest over time
+ * Stacked area chart: repayment (teal, the user's own series) and interest
+ * (grey) over time
  */
 
 import { useMemo } from "react"
@@ -14,7 +15,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import type { MortgageResult } from "@/models/mortgageAmortisation"
 
@@ -59,64 +59,72 @@ function MortgageAmortisationChart(props: Readonly<IProps>) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
+      <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />{" "}
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-primary" />{" "}
+          Repayment
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-chart-2" />{" "}
           Interest
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-500" />{" "}
-          Principal
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 border-2 border-dashed border-muted-foreground rounded-full" />{" "}
-          Zinsbindung ends
+          <span className="inline-block h-0 w-4 border-t-2 border-dashed border-muted-foreground" />{" "}
+          Fixed rate ends
         </span>
       </div>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart
           data={chartData}
-          margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+          margin={{ top: 24, right: 8, left: 0, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
-          <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} tickFormatter={formatYAxisTick} />
+          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <XAxis
+            dataKey="name"
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+            stroke="var(--border)"
+          />
+          <YAxis
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+            stroke="var(--border)"
+            tickFormatter={formatYAxisTick}
+          />
           <Tooltip
             formatter={(value, name) => {
-              const label = name === "interest" ? "Interest" : "Principal"
+              const label = name === "interest" ? "Interest" : "Repayment"
               return [CURRENCY.format(Number(value)), label]
             }}
             labelFormatter={String}
           />
           <ReferenceLine
             x={`Yr ${fixedRatePeriod}`}
-            stroke={Colors.Text.Muted}
+            stroke="var(--muted-foreground)"
             strokeDasharray="6 4"
             label={{
-              value: "Zinsbindung ends",
+              value: "Fixed rate ends",
               position: "top",
               fontSize: 11,
-              fill: Colors.Text.Muted,
+              fill: "var(--muted-foreground)",
             }}
-          />
-          <Area
-            type="monotone"
-            dataKey="interest"
-            name="interest"
-            stackId="1"
-            stroke={Colors.Chart.Amber}
-            fill={Colors.Chart.Amber}
-            fillOpacity={0.4}
-            strokeWidth={2}
           />
           <Area
             type="monotone"
             dataKey="principal"
             name="principal"
             stackId="1"
-            stroke={Colors.Chart.Blue}
-            fill={Colors.Chart.Blue}
-            fillOpacity={0.4}
+            stroke="var(--chart-4)"
+            fill="var(--chart-4)"
+            fillOpacity={0.25}
+            strokeWidth={2}
+          />
+          <Area
+            type="monotone"
+            dataKey="interest"
+            name="interest"
+            stackId="1"
+            stroke="var(--chart-2)"
+            fill="var(--chart-2)"
+            fillOpacity={0.25}
             strokeWidth={2}
           />
         </AreaChart>

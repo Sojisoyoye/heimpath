@@ -37,13 +37,12 @@ function ToolsCta() {
 /** Inline sign-up CTA shown inside calculator results when not logged in. */
 function SaveSignUpCta() {
   return (
-    <div className="rounded-lg border border-dashed p-4 text-center space-y-2">
-      <p className="text-sm font-medium">Save & share your calculations</p>
-      <p className="text-xs text-muted-foreground">
-        Create an account to save results and get shareable links.
+    <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm text-muted-foreground">
+        Create a free account to save this result and share it with a link.
       </p>
-      <Button asChild size="sm">
-        <Link to="/signup">Sign Up</Link>
+      <Button asChild variant="outline" size="sm" className="shrink-0">
+        <Link to="/signup">Sign up to save</Link>
       </Button>
     </div>
   )

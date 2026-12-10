@@ -1,4 +1,3 @@
-import { Copy, Home, TrendingDown, TrendingUp } from "lucide-react"
 import { useState } from "react"
 import { GERMAN_STATES } from "@/common/constants"
 import {
@@ -8,9 +7,7 @@ import {
 import { formatEur, parsePosFloat } from "@/common/utils"
 import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import {
   Select,
   SelectContent,
@@ -20,6 +17,13 @@ import {
 } from "@/components/ui/select"
 import useCustomToast from "@/hooks/useCustomToast"
 import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
+import {
+  CalculatorEmptyState,
+  CalculatorSection,
+  KeyNumberStrip,
+  ResultRows,
+} from "../common/CalculatorLayout"
+import { FormRow } from "../common/FormRow"
 
 /******************************************************************************
                               Constants
@@ -246,137 +250,126 @@ interface IFormProps {
   onChange: (patch: Partial<IFormState>) => void
 }
 
+/** A number input in a form row, with an optional unit after it. */
+function NumberRow(
+  props: Readonly<{
+    id: string
+    label: string
+    value: string
+    onChange: (value: string) => void
+    hint?: string
+    min?: number
+    max?: number
+  }>,
+) {
+  const { id, label, value, onChange, hint, min, max } = props
+  return (
+    <FormRow htmlFor={id} label={label} hint={hint}>
+      <Input
+        id={id}
+        type="number"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </FormRow>
+  )
+}
+
 function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-price">Property price (€)</Label>
-          <Input
-            id="rvb-price"
-            type="number"
-            min={0}
-            placeholder="e.g. 450000"
-            value={form.propertyPrice}
-            onChange={(e) => onChange({ propertyPrice: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-rent">Equivalent monthly rent (€)</Label>
-          <Input
-            id="rvb-rent"
-            type="number"
-            min={0}
-            placeholder="e.g. 1800"
-            value={form.monthlyRent}
-            onChange={(e) => onChange({ monthlyRent: e.target.value })}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="rvb-state">Federal state (Bundesland)</Label>
-        <Select
-          value={form.state}
-          onValueChange={(v) => onChange({ state: v })}
-        >
-          <SelectTrigger id="rvb-state">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {GERMAN_STATES.map((s) => (
-              <SelectItem key={s.code} value={s.code}>
-                {s.name} — {s.transferTaxRate}% Grunderwerbsteuer
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-down">Down payment (%)</Label>
-          <Input
-            id="rvb-down"
-            type="number"
-            min={0}
-            max={100}
-            placeholder="20"
-            value={form.downPaymentPct}
-            onChange={(e) => onChange({ downPaymentPct: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-rate">Mortgage rate (%)</Label>
-          <Input
-            id="rvb-rate"
-            type="number"
-            min={0}
-            placeholder="3.8"
-            value={form.mortgageRatePct}
-            onChange={(e) => onChange({ mortgageRatePct: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-term">Loan term (years)</Label>
-          <Input
-            id="rvb-term"
-            type="number"
-            min={1}
-            placeholder="25"
-            value={form.loanTermYears}
-            onChange={(e) => onChange({ loanTermYears: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-hold">Holding period (years)</Label>
-          <Input
-            id="rvb-hold"
-            type="number"
-            min={1}
-            placeholder="10"
-            value={form.holdingYears}
-            onChange={(e) => onChange({ holdingYears: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-appre">Property appreciation (%/yr)</Label>
-          <Input
-            id="rvb-appre"
-            type="number"
-            placeholder="2.0"
-            value={form.appreciationPct}
-            onChange={(e) => onChange({ appreciationPct: e.target.value })}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="rvb-alt">Alt. investment return (%/yr)</Label>
-          <Input
-            id="rvb-alt"
-            type="number"
-            placeholder="5.0"
-            value={form.altReturnPct}
-            onChange={(e) => onChange({ altReturnPct: e.target.value })}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="rvb-hausgeld">
-          Monthly Hausgeld / running costs (€)
-        </Label>
-        <Input
-          id="rvb-hausgeld"
-          type="number"
+    <div className="space-y-10">
+      <CalculatorSection title="The flat and the rent" flush>
+        <NumberRow
+          id="rvb-price"
+          label="Property price (€)"
+          hint="e.g. 450,000"
           min={0}
-          placeholder="200"
-          value={form.hausgeldMonthly}
-          onChange={(e) => onChange({ hausgeldMonthly: e.target.value })}
+          value={form.propertyPrice}
+          onChange={(v) => onChange({ propertyPrice: v })}
         />
-        <p className="text-xs text-muted-foreground">
-          Service charge for apartments (Hausgeld). Enter 0 for a house.
-        </p>
-      </div>
+        <NumberRow
+          id="rvb-rent"
+          label="Rent for a similar flat (€/month)"
+          hint="e.g. 1,800"
+          min={0}
+          value={form.monthlyRent}
+          onChange={(v) => onChange({ monthlyRent: v })}
+        />
+        <FormRow htmlFor="rvb-state" label="German state">
+          <Select
+            value={form.state}
+            onValueChange={(v) => onChange({ state: v })}
+          >
+            <SelectTrigger id="rvb-state" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {GERMAN_STATES.map((st) => (
+                <SelectItem key={st.code} value={st.code}>
+                  {st.name} — {st.transferTaxRate}% Grunderwerbsteuer
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
+      </CalculatorSection>
+
+      <CalculatorSection
+        title="Loan and assumptions"
+        description="Typical values are filled in; change them to match your offer."
+      >
+        <NumberRow
+          id="rvb-down"
+          label="Down payment (%)"
+          min={0}
+          max={100}
+          value={form.downPaymentPct}
+          onChange={(v) => onChange({ downPaymentPct: v })}
+        />
+        <NumberRow
+          id="rvb-rate"
+          label="Mortgage rate (%)"
+          min={0}
+          value={form.mortgageRatePct}
+          onChange={(v) => onChange({ mortgageRatePct: v })}
+        />
+        <NumberRow
+          id="rvb-term"
+          label="Loan term (years)"
+          min={1}
+          value={form.loanTermYears}
+          onChange={(v) => onChange({ loanTermYears: v })}
+        />
+        <NumberRow
+          id="rvb-hold"
+          label="Years you stay"
+          min={1}
+          value={form.holdingYears}
+          onChange={(v) => onChange({ holdingYears: v })}
+        />
+        <NumberRow
+          id="rvb-appre"
+          label="Value growth (% a year)"
+          value={form.appreciationPct}
+          onChange={(v) => onChange({ appreciationPct: v })}
+        />
+        <NumberRow
+          id="rvb-alt"
+          label="Return on savings (% a year)"
+          value={form.altReturnPct}
+          onChange={(v) => onChange({ altReturnPct: v })}
+        />
+        <NumberRow
+          id="rvb-hausgeld"
+          label="Hausgeld and running costs (€/month)"
+          hint="Service charge for flats (Hausgeld). Enter 0 for a house."
+          min={0}
+          value={form.hausgeldMonthly}
+          onChange={(v) => onChange({ hausgeldMonthly: v })}
+        />
+      </CalculatorSection>
     </div>
   )
 }
@@ -388,13 +381,6 @@ interface IResultProps {
 function RentVsBuyResult({ result }: Readonly<IResultProps>) {
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
-  const verdictBg = result.buyingWins
-    ? "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-900"
-    : "bg-blue-50 border-blue-200 dark:bg-blue-950/30 dark:border-blue-900"
-  const verdictTextColor = result.buyingWins
-    ? "text-green-700"
-    : "text-blue-700"
-  const VerdictIcon = result.buyingWins ? TrendingUp : TrendingDown
   const verdictLabel = result.buyingWins
     ? `Buying saves you ${formatEur(result.savingsAtHorizon)} over ${result.holdingYears} years`
     : `Renting saves you ${formatEur(result.savingsAtHorizon)} over ${result.holdingYears} years`
@@ -420,76 +406,55 @@ function RentVsBuyResult({ result }: Readonly<IResultProps>) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className={`rounded-lg border p-4 ${verdictBg}`}>
-        <div
-          className={`flex items-center gap-2 font-semibold ${verdictTextColor}`}
-        >
-          <VerdictIcon className="h-5 w-5 shrink-0" />
+    <div className="space-y-6" data-testid="rent-vs-buy-result">
+      <div>
+        <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] tabular-nums sm:text-2xl">
           {verdictLabel}
-        </div>
-        <p className="mt-1 pl-7 text-xs text-muted-foreground">
-          Based on net cost after selling / accounting for investment growth
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Based on net cost after selling and what your savings could earn
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Monthly: buying
-          </p>
-          <p className="mt-1 text-lg font-bold">
-            {formatEur(result.monthlyBuyingCost)}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            mortgage + Hausgeld + maintenance
-          </p>
-        </div>
-        <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Monthly: renting
-          </p>
-          <p className="mt-1 text-lg font-bold">
-            {formatEur(result.monthlyRentCost)}
-          </p>
-        </div>
-        <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Net cost of buying
-          </p>
-          <p className="mt-1 text-lg font-bold">
-            {formatEur(result.netCostBuying)}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            total outflows minus equity at exit
-          </p>
-        </div>
-        <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Net cost of renting
-          </p>
-          <p className="mt-1 text-lg font-bold">
-            {formatEur(result.netCostRenting)}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            rent paid minus investment gains
-          </p>
-        </div>
-      </div>
+      <KeyNumberStrip
+        numbers={[
+          {
+            label: "Monthly: buying",
+            value: formatEur(result.monthlyBuyingCost),
+            note: "Loan, Hausgeld, upkeep",
+          },
+          {
+            label: "Monthly: renting",
+            value: formatEur(result.monthlyRentCost),
+            note: "Cold rent",
+          },
+          {
+            label: "Net cost of buying",
+            value: formatEur(result.netCostBuying),
+            note: "Paid out minus equity",
+          },
+          {
+            label: "Net cost of renting",
+            value: formatEur(result.netCostRenting),
+            note: "Rent minus savings growth",
+          },
+        ]}
+      />
 
-      <div className="rounded-lg border p-4">
-        <p className="text-sm font-medium">Break-even point</p>
-        <p className="mt-1 text-2xl font-bold">
-          {result.breakEvenYear
-            ? `Year ${result.breakEvenYear}`
-            : `>${NO_BREAK_EVEN_HORIZON} years`}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {result.breakEvenYear
-            ? "Buying becomes the cheaper option from this year onward"
-            : `Buying does not break even within ${NO_BREAK_EVEN_HORIZON} years under these assumptions`}
-        </p>
-      </div>
+      <ResultRows
+        rows={[
+          {
+            label: "Break-even point",
+            hint: result.breakEvenYear
+              ? "Buying is cheaper from this year onward"
+              : `Buying does not break even within ${NO_BREAK_EVEN_HORIZON} years under these assumptions`,
+            value: result.breakEvenYear
+              ? `Year ${result.breakEvenYear}`
+              : `>${NO_BREAK_EVEN_HORIZON} years`,
+            strong: true,
+          },
+        ]}
+      />
 
       <p className="text-xs text-muted-foreground">
         Net costs include all outflows less asset value at exit. A 1% annual
@@ -499,8 +464,7 @@ function RentVsBuyResult({ result }: Readonly<IResultProps>) {
         return. This is not financial advice.
       </p>
 
-      <Button variant="outline" size="sm" onClick={handleCopy}>
-        <Copy className="mr-1.5 h-4 w-4" />
+      <Button variant="outline" onClick={handleCopy}>
         Copy analysis
       </Button>
 
@@ -526,30 +490,20 @@ function RentVsBuyCalculator() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Home className="h-5 w-5" />
-          Rent vs. Buy Calculator
-        </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Compare the true long-term cost of buying versus renting in Germany,
-          accounting for closing costs, equity, and investment opportunity cost.
-        </p>
-      </CardHeader>
-      <CardContent>
-        <div className="grid gap-8 lg:grid-cols-2">
-          <RentVsBuyForm form={form} onChange={handleChange} />
+    <div className="space-y-10">
+      <RentVsBuyForm form={form} onChange={handleChange} />
+      <CalculatorSection title="Buying or renting">
+        <div aria-live="polite">
           {result ? (
             <RentVsBuyResult result={result} />
           ) : (
-            <div className="flex items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-              Enter a property price and monthly rent to see the comparison.
-            </div>
+            <CalculatorEmptyState>
+              Enter a property price and a monthly rent to see the comparison.
+            </CalculatorEmptyState>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </CalculatorSection>
+    </div>
   )
 }
 

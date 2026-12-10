@@ -1,6 +1,10 @@
 import type { ReactNode } from "react"
 
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
+import {
+  CalculatorLayout,
+  type CalculatorWidth,
+} from "@/components/Calculators/common/CalculatorLayout"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 
 /******************************************************************************
@@ -18,13 +22,18 @@ interface IProps {
   disclaimerVariant?: LegalDisclaimerVariant
   /** Hide the h1 and description (e.g. once a result has its own h1). */
   showHeader?: boolean
+  /** Column width, as in the in-app calculators. */
+  width?: CalculatorWidth
 }
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Page layout for individual tool pages with an h1 heading and description. */
+/**
+ * Page layout for individual tool pages: the same centred calculator column
+ * as the in-app calculators, with an h1 and one line of description.
+ */
 function ToolsPageLayout(props: Readonly<IProps>) {
   const {
     title,
@@ -32,19 +41,20 @@ function ToolsPageLayout(props: Readonly<IProps>) {
     children,
     disclaimerVariant,
     showHeader = true,
+    width,
   } = props
 
   return (
-    <div className="space-y-6">
-      {showHeader && (
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-          <p className="text-muted-foreground">{description}</p>
-        </div>
-      )}
+    <CalculatorLayout
+      title={showHeader ? title : undefined}
+      description={description}
+      width={width}
+      footer={
+        disclaimerVariant && <LegalDisclaimer variant={disclaimerVariant} />
+      }
+    >
       {children}
-      {disclaimerVariant && <LegalDisclaimer variant={disclaimerVariant} />}
-    </div>
+    </CalculatorLayout>
   )
 }
 

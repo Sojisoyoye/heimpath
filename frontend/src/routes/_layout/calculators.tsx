@@ -5,10 +5,8 @@
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import {
-  ArrowLeft,
   ArrowUpDown,
   Building2,
-  Calculator,
   CalendarClock,
   ClipboardList,
   Euro,
@@ -26,6 +24,7 @@ import { useEffect, useRef, useState } from "react"
 import { GERMAN_STATES } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
+import { safeRedirectPath } from "@/common/utils/safeRedirect"
 import {
   AfaCalculator,
   CityComparison,
@@ -42,10 +41,14 @@ import {
   StateComparison,
   TenantTrapCalculator,
 } from "@/components/Calculators"
+import { CalculatorBreadcrumb } from "@/components/Calculators/common/CalculatorBreadcrumb"
+import {
+  CalculatorLayout,
+  type CalculatorWidth,
+} from "@/components/Calculators/common/CalculatorLayout"
 import { FilterPill } from "@/components/Common/FilterPill"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { NavCard } from "@/components/Common/NavCard"
-import { Button } from "@/components/ui/button"
 
 /******************************************************************************
                               Route
@@ -57,8 +60,15 @@ export const Route = createFileRoute("/_layout/calculators")({
   component: CalculatorsPage,
   validateSearch: (
     search: Record<string, unknown>,
-  ): { tab?: string; purchasePrice?: number; state?: string } => ({
+  ): {
+    tab?: string
+    purchasePrice?: number
+    state?: string
+    from?: string
+  } => ({
     tab: (search.tab as string) || undefined,
+    // Page that opened the calculator (e.g. the evaluation), for "Back".
+    from: safeRedirectPath(search.from),
     state:
       typeof search.state === "string" && STATE_CODES.has(search.state)
         ? search.state
@@ -83,6 +93,8 @@ interface ICalculatorItem {
   tab: string
   label: string
   description: string
+  /** One sentence under the calculator's title, in the customer's words. */
+  intro?: string
   icon: LucideIcon
   /** RDG/StBerG disclaimer flavour shown below this calculator's results. */
   disclaimerVariant: LegalDisclaimerVariant
@@ -106,6 +118,8 @@ const ALL_CATEGORIES: ICategory[] = [
         disclaimerVariant: "tax",
         label: "Hidden costs",
         description: "Calculate purchase fees, taxes and notary costs",
+        intro:
+          "See what you pay on top of the price: transfer tax, notary, land registry and agent.",
         icon: Euro,
       },
       {
@@ -153,6 +167,8 @@ const ALL_CATEGORIES: ICategory[] = [
         label: "Mortgage eligibility checker",
         description:
           "Lender access overview and numeric eligibility score for foreign buyers",
+        intro:
+          "See which lenders finance a buyer in your situation, and roughly how much they lend.",
         icon: ShieldCheck,
       },
       {
@@ -160,6 +176,8 @@ const ALL_CATEGORIES: ICategory[] = [
         disclaimerVariant: "financial",
         label: "Mortgage amortisation",
         description: "Monthly repayment schedule and interest breakdown",
+        intro:
+          "See your monthly payment, how the loan shrinks and what is left when the fixed rate ends.",
         icon: CalendarClock,
       },
       {
@@ -168,6 +186,8 @@ const ALL_CATEGORIES: ICategory[] = [
         label: "Rent analyser",
         description:
           "Market rent estimate (Mietspiegel) and Mietpreisbremse compliance check in one tool",
+        intro:
+          "See the usual rent for a flat and whether a rent is above the legal cap.",
         icon: MapPin,
       },
     ],
@@ -340,24 +360,29 @@ interface IActiveCalculatorProps {
   purchasePrice?: number
   /** Two-letter state code to prefill the costs calculator. */
   state?: string
-  onBack: () => void
-  /** Move focus to the back button on mount (opened from the grid). */
+  /** Page that opened this calculator; the breadcrumb leads back to it. */
+  from?: string
+  /** Move focus to the breadcrumb on mount (opened from the grid). */
   autoFocusBack?: boolean
 }
 
 /** Tabs that open the property evaluation. */
 const EVALUATION_TABS = new Set(["roi", "property-evaluation"])
 
-/** Renders the selected calculator with a back-to-grid breadcrumb */
+/** Renders the selected calculator in the shared calculator layout */
 function ActiveCalculator({
   tab,
   purchasePrice,
   state,
-  onBack,
+  from,
   autoFocusBack = false,
 }: Readonly<IActiveCalculatorProps>) {
   const item = ITEM_MAP[tab]
-  const backRef = useRef<HTMLButtonElement>(null)
+  const backRef = useRef<HTMLAnchorElement>(null)
+  // The evaluation's result is wider than its inputs.
+  const [evaluationStep, setEvaluationStep] = useState<"inputs" | "result">(
+    "inputs",
+  )
 
   useEffect(() => {
     if (autoFocusBack) backRef.current?.focus()
@@ -383,7 +408,7 @@ function ActiveCalculator({
         return (
           <PropertyEvaluationCalculator
             initialPurchasePrice={purchasePrice}
-            headingLevel={2}
+            onStepChange={setEvaluationStep}
           />
         )
       case "ownership":
@@ -420,29 +445,38 @@ function ActiveCalculator({
 
   if (!calculator) return null
 
+  const isEvaluation = EVALUATION_TABS.has(tab)
+  // The flag-only calculators keep their wide two-column layouts.
+  let width: CalculatorWidth = "default"
+  if (item?.advanced) width = "full"
+  else if (isEvaluation && evaluationStep === "result") width = "wide"
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Button
-          ref={backRef}
-          variant="ghost"
-          size="sm"
-          onClick={onBack}
-          className="-ml-1 gap-1.5"
-        >
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-          All Calculators
-        </Button>
-        {item && (
-          <span className="text-sm text-muted-foreground">/ {item.label}</span>
-        )}
-      </div>
+    <CalculatorLayout
+      breadcrumb={
+        item && (
+          <CalculatorBreadcrumb
+            current={item.label}
+            rootRef={backRef}
+            back={from ? { label: "Your property", href: from } : undefined}
+          />
+        )
+      }
+      // The evaluation has its own title ("Check a flat", then the verdict).
+      title={isEvaluation ? undefined : item?.label}
+      description={
+        isEvaluation ? undefined : (item?.intro ?? item?.description)
+      }
+      width={width}
+      footer={
+        // The evaluation renders its own disclaimer above its mobile bar.
+        !isEvaluation && (
+          <LegalDisclaimer variant={item?.disclaimerVariant ?? "combined"} />
+        )
+      }
+    >
       {calculator}
-      {/* The evaluation renders its own disclaimer above its mobile bar. */}
-      {!EVALUATION_TABS.has(tab) && (
-        <LegalDisclaimer variant={item?.disclaimerVariant ?? "combined"} />
-      )}
-    </div>
+    </CalculatorLayout>
   )
 }
 
@@ -458,7 +492,7 @@ const TAB_ALIASES: Record<string, string> = {
 
 /** Default component. Calculators page with grouped card grid navigation. */
 function CalculatorsPage() {
-  const { tab, purchasePrice, state } = Route.useSearch()
+  const { tab, purchasePrice, state, from } = Route.useSearch()
   const navigate = useNavigate()
 
   // Resolve legacy aliases so old deep-links still open the right calculator
@@ -483,40 +517,38 @@ function CalculatorsPage() {
     setLastOpened(value)
     navigate({
       to: "/calculators",
-      search: (prev) => ({ ...prev, tab: value }),
+      search: (prev) => ({ ...prev, tab: value, from: undefined }),
     })
   }
 
-  const handleBack = () => {
-    navigate({
-      to: "/calculators",
-      search: (prev) => ({ ...prev, tab: undefined }),
-    })
-  }
-
-  return (
-    <div className="min-w-0 space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Calculator className="h-6 w-6" />
-          Financial Calculators
-        </h1>
-        <p className="text-muted-foreground">
-          Plan your property investment with our financial tools
-        </p>
-      </div>
-
-      {isKnownTab ? (
+  if (isKnownTab) {
+    return (
+      <div className="min-w-0">
         <ActiveCalculator
+          // Each calculator starts fresh, with its own layout width.
+          key={resolvedTab}
           tab={resolvedTab}
           purchasePrice={purchasePrice}
           state={state}
-          onBack={handleBack}
+          from={from}
           autoFocusBack={lastOpened === resolvedTab}
         />
-      ) : (
-        <CalculatorGrid onSelect={handleSelect} focusTab={lastOpened} />
-      )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-w-0 space-y-8">
+      <header>
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
+          Calculators
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          Work out what a flat costs to buy, what you can borrow and what rent
+          it can earn.
+        </p>
+      </header>
+      <CalculatorGrid onSelect={handleSelect} focusTab={lastOpened} />
     </div>
   )
 }

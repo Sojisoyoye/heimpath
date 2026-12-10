@@ -5,9 +5,8 @@
  * Shared postcode, size, and building-year state pre-populates Section 2.
  */
 
-import { MapPin, Scale } from "lucide-react"
 import { useState } from "react"
-import { Separator } from "@/components/ui/separator"
+import { CalculatorSection } from "../common/CalculatorLayout"
 import { MarketRentSection } from "./MarketRentSection"
 import { RentCeilingSection } from "./RentCeilingSection"
 
@@ -21,19 +20,12 @@ function RentAnalyser() {
   const [buildingYear, setBuildingYear] = useState("")
 
   return (
-    <div className="space-y-8">
-      {/* Section 1 */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <MapPin className="h-5 w-5 text-primary" />
-            1. Market Rent Estimate (Mietspiegel)
-          </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Estimate market rents for any German postcode. City-level data for 9
-            major cities; state averages for all other postcodes.
-          </p>
-        </div>
+    <div className="space-y-12">
+      <CalculatorSection
+        flush
+        title="Market rent (Mietspiegel)"
+        description="The usual rent for any German postcode. City data for 9 major cities; state averages everywhere else."
+      >
         <MarketRentSection
           postcode={postcode}
           onPostcodeChange={setPostcode}
@@ -42,22 +34,12 @@ function RentAnalyser() {
           buildingYear={buildingYear}
           onBuildingYearChange={setBuildingYear}
         />
-      </section>
+      </CalculatorSection>
 
-      <Separator />
-
-      {/* Section 2 */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Scale className="h-5 w-5 text-primary" />
-            2. Rent Ceiling Check (Mietpreisbremse)
-          </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Check whether a rent exceeds the legal cap under §556d BGB. Postcode
-            and size are pre-filled from Section 1.
-          </p>
-        </div>
+      <CalculatorSection
+        title="Rent cap check (Mietpreisbremse)"
+        description="Check whether a rent is above the legal cap under §556d BGB. Postcode and size carry over from above."
+      >
         <RentCeilingSection
           postcode={postcode}
           onPostcodeChange={setPostcode}
@@ -66,7 +48,7 @@ function RentAnalyser() {
           buildingYear={buildingYear}
           onBuildingYearChange={setBuildingYear}
         />
-      </section>
+      </CalculatorSection>
     </div>
   )
 }

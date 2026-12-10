@@ -11,6 +11,7 @@ import {
 } from "@/common/constants/grunderwerbsteuer"
 import { buildBreadcrumbJsonLd } from "@/common/structuredData"
 import { HiddenCostsCalculator } from "@/components/Calculators"
+import { CalculatorHeadingLevel } from "@/components/Calculators/common/CalculatorLayout"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
@@ -21,7 +22,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Table,
   TableBody,
@@ -100,13 +100,13 @@ function OtherStates(props: Readonly<IProps>) {
   const others = TRANSFER_TAX_STATES.filter((s) => s.code !== props.state.code)
 
   return (
-    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-2 sm:grid-cols-2">
       {others.map((s) => (
         <li key={s.slug}>
           <Link
             to="/tools/grunderwerbsteuer/$state"
             params={{ state: s.slug }}
-            className="text-primary hover:underline"
+            className="underline underline-offset-4 hover:text-primary"
           >
             {s.nameEn}: {formatRate(s.rate)}
           </Link>
@@ -124,7 +124,10 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
   const path = `${INDEX_PATH}/${state.slug}`
 
   return (
-    <article className="space-y-8" data-testid="state-transfer-tax-page">
+    <article
+      className="mx-auto w-full max-w-[640px] space-y-10"
+      data-testid="state-transfer-tax-page"
+    >
       <JsonLd data={buildFaqJsonLd(faqs)} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
@@ -134,8 +137,8 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
         ])}
       />
 
-      <Breadcrumb>
-        <BreadcrumbList>
+      <Breadcrumb aria-label="Breadcrumb">
+        <BreadcrumbList className="text-[13px]">
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link to="/tools">Tools</Link>
@@ -155,7 +158,7 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
       </Breadcrumb>
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
           Grunderwerbsteuer in {state.nameEn}: {formatRate(state.rate)}
         </h1>
         <p className="text-lg text-muted-foreground">
@@ -171,30 +174,30 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
         {highlight && <p className="text-muted-foreground">{highlight}</p>}
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">
-            What you pay in {state.nameEn}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ExampleTable state={state} />
-        </CardContent>
-      </Card>
-
-      <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">
-          Calculate your total buying costs
+      <section className="space-y-3 border-t pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">
+          What you pay in {state.nameEn}
         </h2>
-        <p className="text-muted-foreground">
-          The calculator is set to {state.nameEn}. Enter your price to see
-          transfer tax, notary, land registry and agent fees together.
-        </p>
-        <HiddenCostsCalculator initialValues={{ state: state.code }} />
+        <ExampleTable state={state} />
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">
+      <section className="space-y-6 border-t pt-6">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">
+            Calculate your total buying costs
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            The calculator is set to {state.nameEn}. Enter your price to see
+            transfer tax, notary, land registry and agent fees together.
+          </p>
+        </div>
+        <CalculatorHeadingLevel level={3}>
+          <HiddenCostsCalculator initialValues={{ state: state.code }} />
+        </CalculatorHeadingLevel>
+      </section>
+
+      <section className="space-y-3 border-t pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">
           Other buying costs in {state.nameEn}
         </h2>
         <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
@@ -214,8 +217,10 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
         </ul>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Frequently asked questions</h2>
+      <section className="space-y-4 border-t pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">
+          Frequently asked questions
+        </h2>
         {faqs.map((faq) => (
           <div key={faq.question} className="space-y-1">
             <h3 className="font-semibold">{faq.question}</h3>
@@ -224,8 +229,10 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
         ))}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Rates in other states</h2>
+      <section className="space-y-3 border-t pt-6">
+        <h2 className="text-lg font-semibold tracking-tight">
+          Rates in other states
+        </h2>
         <OtherStates state={state} />
       </section>
 

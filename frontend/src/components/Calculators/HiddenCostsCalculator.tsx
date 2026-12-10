@@ -4,7 +4,6 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import { Calculator, Download, Euro, Loader2, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   COST_DEFAULTS,
@@ -18,13 +17,6 @@ import {
 import { cn, formatEur } from "@/common/utils"
 import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -50,6 +42,11 @@ import { useUserCalculations } from "@/hooks/queries/useCalculatorQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { track } from "@/lib/analytics"
 import type { HiddenCostCalculationInput } from "@/models/calculator"
+import {
+  CalculatorEmptyState,
+  CalculatorSection,
+  KeyNumberStrip,
+} from "./common/CalculatorLayout"
 import { FormRow } from "./common/FormRow"
 import { SaveShareSection } from "./common/SaveShareSection"
 import { generateHiddenCostsPdf } from "./HiddenCosts/GenerateHiddenCostsPdf"
@@ -292,196 +289,180 @@ function HiddenCostsCalculator(props: IProps) {
   const selectedState = GERMAN_STATES.find((s) => s.code === inputs.state)
 
   return (
-    <>
-      <div className={cn("grid gap-6 lg:grid-cols-2", className)}>
-        {/* Input Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calculator className="h-5 w-5" />
-              Hidden Costs Calculator
-            </CardTitle>
-            <CardDescription>
-              Calculate the true cost of buying property in Germany
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Property Price */}
-            <FormRow htmlFor="propertyPrice" label="Property Price">
-              <div className="relative">
-                <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="propertyPrice"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Enter property price"
-                  value={
-                    inputs.propertyPrice
-                      ? parseInt(inputs.propertyPrice, 10).toLocaleString(
-                          "de-DE",
-                        )
-                      : ""
-                  }
-                  onChange={handlePriceChange}
-                  className="pl-9"
-                />
-              </div>
-            </FormRow>
+    <div className={cn("space-y-10", className)}>
+      <CalculatorSection title="The property" flush>
+        <FormRow
+          htmlFor="propertyPrice"
+          label="Property price (€)"
+          hint="The price in the listing or your offer"
+        >
+          <Input
+            id="propertyPrice"
+            type="text"
+            inputMode="numeric"
+            placeholder="e.g. 400,000"
+            value={
+              inputs.propertyPrice
+                ? parseInt(inputs.propertyPrice, 10).toLocaleString("en-GB")
+                : ""
+            }
+            onChange={handlePriceChange}
+          />
+        </FormRow>
 
-            {/* State Selection */}
-            <FormRow label="German State">
-              <Select
-                value={inputs.state}
-                onValueChange={(v) => updateInput("state", v)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select state" />
-                </SelectTrigger>
-                <SelectContent>
-                  {GERMAN_STATES.map((state) => (
-                    <SelectItem key={state.code} value={state.code}>
-                      {state.name} ({state.transferTaxRate}% tax)
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormRow>
+        <FormRow htmlFor="hc-state" label="German state">
+          <Select
+            value={inputs.state}
+            onValueChange={(v) => updateInput("state", v)}
+          >
+            <SelectTrigger id="hc-state" className="w-full">
+              <SelectValue placeholder="Select state" />
+            </SelectTrigger>
+            <SelectContent>
+              {GERMAN_STATES.map((state) => (
+                <SelectItem key={state.code} value={state.code}>
+                  {state.name} ({state.transferTaxRate}% tax)
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
 
-            {/* Property Type */}
-            <FormRow label="Property Type">
-              <Select
-                value={inputs.propertyType}
-                onValueChange={(v) => updateInput("propertyType", v)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROPERTY_TYPES.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormRow>
+        <FormRow htmlFor="hc-propertyType" label="Property type">
+          <Select
+            value={inputs.propertyType}
+            onValueChange={(v) => updateInput("propertyType", v)}
+          >
+            <SelectTrigger id="hc-propertyType" className="w-full">
+              <SelectValue placeholder="Select type" />
+            </SelectTrigger>
+            <SelectContent>
+              {PROPERTY_TYPES.map((type) => (
+                <SelectItem key={type.value} value={type.value}>
+                  {type.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
 
-            {/* Renovation Level */}
-            <FormRow label="Expected Renovation">
-              <Select
-                value={inputs.renovationLevel}
-                onValueChange={(v) =>
-                  updateInput(
-                    "renovationLevel",
-                    v as CalculatorInputs["renovationLevel"],
-                  )
-                }
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">None (move-in ready)</SelectItem>
-                  <SelectItem value="light">Light (~3%)</SelectItem>
-                  <SelectItem value="medium">Medium (~8%)</SelectItem>
-                  <SelectItem value="full">Full renovation (~15%)</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormRow>
+        <FormRow htmlFor="hc-renovation" label="Expected renovation">
+          <Select
+            value={inputs.renovationLevel}
+            onValueChange={(v) =>
+              updateInput(
+                "renovationLevel",
+                v as CalculatorInputs["renovationLevel"],
+              )
+            }
+          >
+            <SelectTrigger id="hc-renovation" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">None (move-in ready)</SelectItem>
+              <SelectItem value="light">Light (~3%)</SelectItem>
+              <SelectItem value="medium">Medium (~8%)</SelectItem>
+              <SelectItem value="full">Full renovation (~15%)</SelectItem>
+            </SelectContent>
+          </Select>
+        </FormRow>
 
-            {/* Agent Commission Toggle */}
-            <FormRow
-              htmlFor="includeAgent"
-              label="Include Agent Commission"
-              tooltip={`~${COST_DEFAULTS.AGENT_COMMISSION_PERCENT}% buyer's share`}
-            >
-              <Switch
-                id="includeAgent"
-                checked={inputs.includeAgent}
-                onCheckedChange={(v) => updateInput("includeAgent", v)}
+        <FormRow
+          htmlFor="includeAgent"
+          label="Include agent commission"
+          tooltip={`~${COST_DEFAULTS.AGENT_COMMISSION_PERCENT}% buyer's share`}
+        >
+          <Switch
+            id="includeAgent"
+            checked={inputs.includeAgent}
+            onCheckedChange={(v) => updateInput("includeAgent", v)}
+          />
+        </FormRow>
+
+        <FormRow
+          htmlFor="includeMoving"
+          label="Include moving costs"
+          tooltip={`~${formatEur(MOVING_COST_ESTIMATE)} estimate`}
+        >
+          <Switch
+            id="includeMoving"
+            checked={inputs.includeMoving}
+            onCheckedChange={(v) => updateInput("includeMoving", v)}
+          />
+        </FormRow>
+
+        <div className="flex flex-wrap items-center gap-2 pt-2">
+          <Button
+            size="lg"
+            className="px-5"
+            onClick={handleCalculate}
+            disabled={!canCalculate || isCalculating}
+            data-primary-cta=""
+          >
+            {isCalculating ? "Calculating…" : "Show my total cost"}
+          </Button>
+          <Button
+            variant="ghost"
+            className="text-muted-foreground"
+            onClick={handleReset}
+          >
+            Start again
+          </Button>
+        </div>
+      </CalculatorSection>
+
+      <CalculatorSection
+        title="Your total cost"
+        description={
+          selectedState ? `For a property in ${selectedState.name}` : undefined
+        }
+        data-testid="hidden-costs-result"
+      >
+        <div aria-live="polite" className="space-y-6">
+          {isCalculating && (
+            <CalculatorEmptyState>Calculating your costs…</CalculatorEmptyState>
+          )}
+          {!isCalculating && !hasCalculated && (
+            <CalculatorEmptyState>
+              Enter the price and choose “Show my total cost” to see every fee.
+            </CalculatorEmptyState>
+          )}
+          {!isCalculating && hasCalculated && !costs && (
+            <CalculatorEmptyState>
+              Enter a property price above zero to see the costs.
+            </CalculatorEmptyState>
+          )}
+          {!isCalculating && hasCalculated && costs && (
+            <>
+              <KeyNumberStrip
+                data-testid="hidden-costs-key-numbers"
+                numbers={[
+                  {
+                    label: "On top of the price",
+                    value: formatEur(costs.totalAdditionalCosts),
+                    note: `${costs.additionalCostPercentage.toFixed(1)}% of the price`,
+                  },
+                  {
+                    label: "Total you pay",
+                    value: formatEur(costs.totalCostOfOwnership),
+                    note: "Price and all costs",
+                  },
+                  {
+                    label: "Transfer tax",
+                    value: formatEur(costs.transferTax),
+                    note: `${selectedState?.transferTaxRate ?? 5}% in ${selectedState?.name ?? "your state"}`,
+                  },
+                ]}
               />
-            </FormRow>
-
-            {/* Moving Costs Toggle */}
-            <FormRow
-              htmlFor="includeMoving"
-              label="Include Moving Costs"
-              tooltip={`~${formatEur(MOVING_COST_ESTIMATE)} estimate`}
-            >
-              <Switch
-                id="includeMoving"
-                checked={inputs.includeMoving}
-                onCheckedChange={(v) => updateInput("includeMoving", v)}
+              <HiddenCostsBreakdown
+                costs={costs}
+                transferTaxRate={selectedState?.transferTaxRate}
               />
-            </FormRow>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={handleCalculate}
-                disabled={!canCalculate || isCalculating}
-                className="flex-1 gap-2"
-              >
-                {isCalculating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Calculating...
-                  </>
-                ) : (
-                  <>
-                    <Calculator className="h-4 w-4" />
-                    Show my total cost
-                  </>
-                )}
-              </Button>
-              <Button variant="outline" onClick={handleReset} className="gap-2">
-                <RefreshCw className="h-4 w-4" />
-                Reset
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Results Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Cost Breakdown</CardTitle>
-            <CardDescription>
-              {selectedState
-                ? `Costs for property in ${selectedState.name}`
-                : "Select a state to see costs"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isCalculating ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Loader2 className="mb-4 h-12 w-12 animate-spin text-muted-foreground" />
-                <p className="text-muted-foreground">
-                  Calculating your costs...
-                </p>
-              </div>
-            ) : !hasCalculated ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Calculator className="mb-4 h-12 w-12 text-muted-foreground" />
-                <p className="text-muted-foreground">
-                  Fill in your property details and click Calculate
-                </p>
-              </div>
-            ) : costs ? (
               <div className="space-y-4">
-                <HiddenCostsBreakdown
-                  costs={costs}
-                  transferTaxRate={selectedState?.transferTaxRate}
-                />
-
-                <Button
-                  onClick={handleExport}
-                  variant="outline"
-                  className="w-full gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Export Results
+                <Button onClick={handleExport} variant="outline">
+                  Export results
                 </Button>
-
                 <SaveShareSection
                   saveName={saveName}
                   onSaveNameChange={setSaveName}
@@ -494,17 +475,10 @@ function HiddenCostsCalculator(props: IProps) {
                 <PartnerCta category="inspection" calculator="hidden_costs" />
                 <PartnerCta category="tax" calculator="hidden_costs" />
               </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Calculator className="mb-4 h-12 w-12 text-muted-foreground" />
-                <p className="text-muted-foreground">
-                  Enter a valid property price to see the cost breakdown
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            </>
+          )}
+        </div>
+      </CalculatorSection>
 
       {/* Saved Calculations */}
       {authenticated && savedCalcs && savedCalcs.data.length > 0 && (
@@ -533,13 +507,13 @@ function HiddenCostsCalculator(props: IProps) {
             </Button>
             <Button asChild>
               <Link to="/signup" search={{ redirect: getRedirectPath() }}>
-                Sign Up
+                Sign up
               </Link>
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   )
 }
 

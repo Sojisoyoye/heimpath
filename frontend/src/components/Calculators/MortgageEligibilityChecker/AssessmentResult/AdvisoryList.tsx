@@ -1,11 +1,12 @@
 /**
  * Advisory List
- * Headed bullet list of advice or documents; renders nothing when empty.
+ * A titled plain list in ink: strengths, improvements, documents.
  */
 
-import type { ElementType } from "react"
-
-import { cn } from "@/common/utils"
+import {
+  CalculatorList,
+  CalculatorSubheading,
+} from "../../common/CalculatorLayout"
 
 /******************************************************************************
                               Types
@@ -14,37 +15,21 @@ import { cn } from "@/common/utils"
 interface IProps {
   title: string
   items: string[]
-  icon: ElementType
-  headingIconClass?: string
-  itemIconClass?: string
 }
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Icon-bulleted list with a heading. */
+/** Default component. Bulleted list with a heading; nothing when empty. */
 function AdvisoryList(props: Readonly<IProps>) {
-  const { title, items, icon: Icon, headingIconClass, itemIconClass } = props
+  const { title, items } = props
   if (items.length === 0) return null
 
   return (
     <div className="space-y-2">
-      <h4 className="flex items-center gap-2 text-sm font-medium">
-        <Icon aria-hidden="true" className={cn("h-4 w-4", headingIconClass)} />
-        {title}
-      </h4>
-      <ul className="space-y-1">
-        {items.map((item) => (
-          <li key={item} className="flex items-start gap-2 text-sm">
-            <Icon
-              aria-hidden="true"
-              className={cn("mt-0.5 h-4 w-4 shrink-0", itemIconClass)}
-            />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
+      <CalculatorSubheading>{title}</CalculatorSubheading>
+      <CalculatorList items={items} />
     </div>
   )
 }

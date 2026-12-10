@@ -30,10 +30,7 @@ function AssumptionsNote(props: Readonly<IProps>) {
     <div
       role="note"
       aria-label="Assumptions"
-      className={cn(
-        "rounded-md border border-dashed bg-muted/40 px-4 py-3 text-xs text-muted-foreground",
-        className,
-      )}
+      className={cn("text-xs text-muted-foreground", className)}
     >
       <span className="font-medium text-foreground">Assumptions:</span>{" "}
       {children}

@@ -4,8 +4,6 @@
  * the applicant's inputs, so shared pages leave it out).
  */
 
-import { AlertTriangle, CheckCircle2 } from "lucide-react"
-
 import { AdvisoryList } from "./AdvisoryList"
 
 /******************************************************************************
@@ -27,19 +25,10 @@ function StrengthsAndImprovements(props: Readonly<IProps>) {
 
   return (
     <>
+      <AdvisoryList title="Strengths" items={strengths} />
       <AdvisoryList
-        title="Strengths"
-        items={strengths}
-        icon={CheckCircle2}
-        headingIconClass="text-green-600"
-        itemIconClass="text-green-500"
-      />
-      <AdvisoryList
-        title="Areas for Improvement"
+        title="What would improve your chances"
         items={improvements}
-        icon={AlertTriangle}
-        headingIconClass="text-amber-600"
-        itemIconClass="text-amber-500"
       />
     </>
   )

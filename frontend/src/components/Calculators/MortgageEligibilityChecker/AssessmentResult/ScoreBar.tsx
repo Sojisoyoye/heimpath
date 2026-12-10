@@ -16,41 +16,35 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const SCORE_BAR_COLORS = {
-  high: "bg-green-500",
-  medium: "bg-amber-500",
-  low: "bg-red-500",
-} as const
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Labelled score with a coloured bar. */
+/** Default component. Labelled score with an ink bar; red when weak. */
 function ScoreBar(props: Readonly<IProps>) {
   const { label, score, maxScore } = props
   const pct = maxScore > 0 ? (score / maxScore) * 100 : 0
-  const barColor =
-    pct >= 70
-      ? SCORE_BAR_COLORS.high
-      : pct >= 40
-        ? SCORE_BAR_COLORS.medium
-        : SCORE_BAR_COLORS.low
+  // Under a third of the points is a real weakness in the application.
+  const isWeak = pct < 34
 
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-sm">
         <span>{label}</span>
-        <span className="font-medium">
+        <span
+          className={cn(
+            "font-medium tabular-nums",
+            isWeak && "text-destructive",
+          )}
+        >
           {score}/{maxScore}
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted">
+      <div className="h-1 overflow-hidden rounded-full bg-border">
         <div
-          className={cn("h-full rounded-full transition-all", barColor)}
+          className={cn(
+            "h-full rounded-full transition-all",
+            isWeak ? "bg-destructive" : "bg-foreground",
+          )}
           style={{ width: `${pct}%` }}
         />
       </div>
