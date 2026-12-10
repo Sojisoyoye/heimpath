@@ -5,6 +5,7 @@
  */
 
 import { Link, useRouterState } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Logo } from "@/components/Common/Logo"
@@ -26,6 +27,7 @@ const FOCUS_RING =
 
 /** The four destinations as text links (desktop only). */
 function DesktopNav() {
+  const { t } = useTranslation("shell")
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const active = activeDestination(pathname)
 
@@ -45,7 +47,7 @@ function DesktopNav() {
                   FOCUS_RING,
                 )}
               >
-                {dest.title}
+                {t(`nav.${dest.key}.title`)}
               </Link>
             </li>
           )
@@ -57,6 +59,7 @@ function DesktopNav() {
 
 /** Default component. Sticky top bar of the app. */
 function TopBar() {
+  const { t } = useTranslation("shell")
   const { user } = useAuth()
 
   return (
@@ -67,7 +70,7 @@ function TopBar() {
       <div className="flex h-[52px] items-center gap-8 px-4 md:h-14 md:px-8">
         <Link
           to="/dashboard"
-          aria-label="HeimPath, your properties"
+          aria-label={t("homeLink")}
           className={cn("rounded-sm", FOCUS_RING)}
         >
           <Logo variant="app" asLink={false} />

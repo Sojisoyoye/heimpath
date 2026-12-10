@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "properties": {
+      "title": "Immobilien",
+      "short": "Immobilien"
+    },
+    "plan": {
+      "title": "Kaufplan",
+      "short": "Plan"
+    },
+    "calculators": {
+      "title": "Rechner",
+      "short": "Rechner"
+    },
+    "learn": {
+      "title": "Wissen",
+      "short": "Wissen"
+    }
+  },
+  "more": {
+    "viewingChecklist": "Besichtigungs-Checkliste",
+    "portfolio": "Portfolio",
+    "documents": "Dokumente",
+    "contractExplainer": "Vertragserklärer",
+    "professionals": "Fachleute"
+  },
+  "homeLink": "HeimPath, Ihre Immobilien",
+  "mainNav": "Hauptnavigation",
+  "getPass": "Pass holen",
+  "menu": {
+    "label": "Kontomenü",
+    "settings": "Einstellungen",
+    "billing": "Pass & Abrechnung",
+    "notifications": "Benachrichtigungen",
+    "appearance": "Darstellung",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System",
+    "feedback": "Feedback senden",
+    "admin": "Admin",
+    "logout": "Abmelden"
+  },
+  "footer": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "feedback": "Feedback"
+  },
+  "verifyBanner": {
+    "text": "Ihre E-Mail-Adresse ist noch nicht bestätigt. Sehen Sie in Ihrem Postfach nach oder <resend>senden Sie die Bestätigungs-E-Mail erneut</resend>.",
+    "sending": "Wird gesendet…",
+    "sent": "Bestätigungs-E-Mail gesendet. Bitte sehen Sie in Ihrem Postfach nach.",
+    "dismiss": "Schließen"
+  },
+  "pass": {
+    "lifetime": "Pass ohne Ablaufdatum",
+    "activeUntil": "Pass aktiv bis {{date}}"
+  }
+}

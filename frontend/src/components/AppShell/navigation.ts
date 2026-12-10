@@ -19,10 +19,11 @@ import { isPathEnabled } from "@/common/constants/features"
 ******************************************************************************/
 
 interface IDestination {
-  /** Label in the top bar */
-  title: string
-  /** Shorter label in the mobile tab bar */
-  shortTitle: string
+  /**
+   * Translation key under shell:nav. "title" is the top-bar label, "short"
+   * the shorter mobile tab-bar label.
+   */
+  key: "properties" | "plan" | "calculators" | "learn"
   path: "/dashboard" | "/journeys" | "/calculators" | "/learn"
   icon: LucideIcon
   /** Paths that sit under this destination (prefix match) */
@@ -30,7 +31,13 @@ interface IDestination {
 }
 
 interface IMenuLink {
-  title: string
+  /** Translation key under shell:more */
+  key:
+    | "viewingChecklist"
+    | "portfolio"
+    | "documents"
+    | "contractExplainer"
+    | "professionals"
   path:
     | "/viewing-checklist"
     | "/portfolio"
@@ -45,29 +52,25 @@ interface IMenuLink {
 
 const DESTINATIONS: readonly IDestination[] = [
   {
-    title: "Properties",
-    shortTitle: "Properties",
+    key: "properties",
     path: "/dashboard",
     icon: Home,
     matches: ["/dashboard", "/evaluate", "/portfolio"],
   },
   {
-    title: "Buying plan",
-    shortTitle: "Plan",
+    key: "plan",
     path: "/journeys",
     icon: ListChecks,
     matches: ["/journeys", "/viewing-checklist"],
   },
   {
-    title: "Calculators",
-    shortTitle: "Calculators",
+    key: "calculators",
     path: "/calculators",
     icon: Calculator,
     matches: ["/calculators"],
   },
   {
-    title: "Learn",
-    shortTitle: "Learn",
+    key: "learn",
     path: "/learn",
     icon: BookOpen,
     matches: [
@@ -85,11 +88,11 @@ const DESTINATIONS: readonly IDestination[] = [
 
 /** Former sidebar sections without a top-level slot; flagged ones drop out. */
 const MORE_LINKS: readonly IMenuLink[] = [
-  { title: "Viewing checklist", path: "/viewing-checklist" },
-  { title: "Portfolio", path: "/portfolio" },
-  { title: "Documents", path: "/documents" },
-  { title: "Contract explainer", path: "/contract-explainer" },
-  { title: "Professionals", path: "/professionals" },
+  { key: "viewingChecklist", path: "/viewing-checklist" },
+  { key: "portfolio", path: "/portfolio" },
+  { key: "documents", path: "/documents" },
+  { key: "contractExplainer", path: "/contract-explainer" },
+  { key: "professionals", path: "/professionals" },
 ]
 
 /******************************************************************************

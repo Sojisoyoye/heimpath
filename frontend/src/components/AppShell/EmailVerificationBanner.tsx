@@ -6,6 +6,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { X } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 
 import { AuthService, type UserPublic, UsersService } from "@/client"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -51,6 +52,7 @@ function rememberDismissal(): void {
 
 /** Default component. Grey banner with a resend link, or nothing. */
 function EmailVerificationBanner() {
+  const { t } = useTranslation("shell")
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const [dismissed, setDismissed] = useState(isBannerDismissed)
 
@@ -63,8 +65,7 @@ function EmailVerificationBanner() {
   const resend = useMutation({
     mutationFn: (email: string) =>
       AuthService.resendVerification({ requestBody: { email } }),
-    onSuccess: () =>
-      showSuccessToast("Verification email sent. Check your inbox."),
+    onSuccess: () => showSuccessToast(t("verifyBanner.sent")),
     onError: handleError.bind(showErrorToast),
   })
 
@@ -79,20 +80,28 @@ function EmailVerificationBanner() {
     <div className="border-b bg-muted text-sm text-muted-foreground">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 md:px-8">
         <p className="flex-1">
-          Your email address is not verified. Check your inbox or{" "}
-          <button
-            type="button"
-            onClick={() => resend.mutate(user.email)}
-            disabled={resend.isPending || resend.isSuccess}
-            className="font-medium text-foreground underline underline-offset-2 disabled:opacity-50"
-          >
-            {resend.isPending ? "Sending…" : "resend the verification email"}
-          </button>
-          .
+          {resend.isPending ? (
+            t("verifyBanner.sending")
+          ) : (
+            <Trans
+              t={t}
+              i18nKey="verifyBanner.text"
+              components={{
+                resend: (
+                  <button
+                    type="button"
+                    onClick={() => resend.mutate(user.email)}
+                    disabled={resend.isSuccess}
+                    className="font-medium text-foreground underline underline-offset-2 disabled:opacity-50"
+                  />
+                ),
+              }}
+            />
+          )}
         </p>
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t("verifyBanner.dismiss")}
           onClick={handleDismiss}
           className="shrink-0 rounded p-1 hover:bg-background"
         >

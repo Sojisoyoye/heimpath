@@ -4,10 +4,12 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import type { UserPublic } from "@/client"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
+import { getLocale, i18next } from "@/i18n"
 
 interface IProps {
   user: UserPublic | null | undefined
@@ -18,12 +20,15 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const PASS_DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Europe/Berlin",
-})
+/** "9 Dec 2027" in English, "9. Dez. 2027" in German. */
+function formatPassDate(value: string): string {
+  return new Intl.DateTimeFormat(getLocale() === "de" ? "de-DE" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Europe/Berlin",
+  }).format(new Date(value))
+}
 
 /******************************************************************************
                               Functions
@@ -33,8 +38,10 @@ const PASS_DATE = new Intl.DateTimeFormat("en-GB", {
 function passStatusText(user: UserPublic): string | null {
   // The API clears pass_code once a pass has ended.
   if (!user.pass_code) return null
-  if (!user.pass_expires_at) return "Lifetime pass"
-  return `Pass active until ${PASS_DATE.format(new Date(user.pass_expires_at))}`
+  if (!user.pass_expires_at) return i18next.t("shell:pass.lifetime")
+  return i18next.t("shell:pass.activeUntil", {
+    date: formatPassDate(user.pass_expires_at),
+  })
 }
 
 /******************************************************************************
@@ -44,6 +51,7 @@ function passStatusText(user: UserPublic): string | null {
 /** Default component. Pass status or a quiet link to get the pass. */
 function PassStatus(props: Readonly<IProps>) {
   const { user, className } = props
+  const { t } = useTranslation("shell")
   if (!user) return null
 
   const text = passStatusText(user)
@@ -71,7 +79,7 @@ function PassStatus(props: Readonly<IProps>) {
       )}
       data-testid="get-pass-link"
     >
-      Get the pass
+      {t("getPass")}
     </Link>
   )
 }

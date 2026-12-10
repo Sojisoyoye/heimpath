@@ -5,6 +5,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
@@ -14,9 +15,9 @@ import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
 ******************************************************************************/
 
 const LEGAL_LINKS = [
-  { label: "Imprint", to: "/imprint" },
-  { label: "Privacy", to: "/privacy" },
-  { label: "Terms", to: "/terms" },
+  { key: "imprint", to: "/imprint" },
+  { key: "privacy", to: "/privacy" },
+  { key: "terms", to: "/terms" },
 ] as const
 
 const LINK_CLASS =
@@ -28,6 +29,7 @@ const LINK_CLASS =
 
 /** Default component. Quiet one-line footer below the page content. */
 function AppFooter(props: Readonly<{ className?: string }>) {
+  const { t } = useTranslation("shell")
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
 
   return (
@@ -39,7 +41,7 @@ function AppFooter(props: Readonly<{ className?: string }>) {
         <span>&copy; {new Date().getFullYear()} HeimPath</span>
         {LEGAL_LINKS.map((link) => (
           <Link key={link.to} to={link.to} className={LINK_CLASS}>
-            {link.label}
+            {t(`footer.${link.key}`)}
           </Link>
         ))}
         <button
@@ -47,7 +49,7 @@ function AppFooter(props: Readonly<{ className?: string }>) {
           className={LINK_CLASS}
           onClick={() => setIsFeedbackOpen(true)}
         >
-          Feedback
+          {t("footer.feedback")}
         </button>
       </div>
       <FeedbackDialog open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen} />
