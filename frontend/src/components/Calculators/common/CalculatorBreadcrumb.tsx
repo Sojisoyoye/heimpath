@@ -67,6 +67,7 @@ function CalculatorBreadcrumb(props: Readonly<IProps>) {
                   ...prev,
                   tab: undefined,
                   from: undefined,
+                  saved: undefined,
                 })}
                 activeOptions={{ exact: true, includeSearch: true }}
               >

@@ -21,6 +21,8 @@ import { FormRow } from "../common/FormRow"
 interface IProps {
   onCalculate: (inputs: OwnershipComparisonInput) => void
   isCalculating: boolean
+  /** Values to start from, e.g. a saved comparison opened from a link. */
+  initialValues?: OwnershipComparisonInput
 }
 
 /******************************************************************************
@@ -42,6 +44,8 @@ const INITIAL_STATE = {
   annualAccountingCost: "4000",
 }
 
+type FormFields = typeof INITIAL_STATE
+
 /******************************************************************************
                               Functions
 ******************************************************************************/
@@ -50,13 +54,25 @@ function parseNum(v: string): number {
   return Number.parseFloat(v.replace(/[^\d.]/g, "")) || 0
 }
 
+/** Form fields from a comparison's inputs; unset optional ones keep defaults. */
+function fieldsFromInput(input: OwnershipComparisonInput): FormFields {
+  const fields: FormFields = { ...INITIAL_STATE }
+  for (const key of Object.keys(fields) as (keyof FormFields)[]) {
+    const value = input[key]
+    if (typeof value === "number") fields[key] = String(value)
+  }
+  return fields
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
 
 function OwnershipComparisonForm(props: Readonly<IProps>) {
-  const { onCalculate, isCalculating } = props
-  const [fields, setFields] = useState(INITIAL_STATE)
+  const { onCalculate, isCalculating, initialValues } = props
+  const [fields, setFields] = useState<FormFields>(() =>
+    initialValues ? fieldsFromInput(initialValues) : INITIAL_STATE,
+  )
   const [showAdvanced, setShowAdvanced] = useState(false)
 
   const update = (key: keyof typeof fields, v: string) =>

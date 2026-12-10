@@ -114,8 +114,8 @@ function KeyTakeaways(props: { takeaways: string[] }) {
         Key takeaways
       </h2>
       <ul className="space-y-2">
-        {takeaways.map((takeaway, i) => (
-          <li key={i} className="flex items-start gap-2">
+        {takeaways.map((takeaway) => (
+          <li key={takeaway} className="flex items-start gap-2">
             <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden />
             <span className="text-muted-foreground">{takeaway}</span>
           </li>

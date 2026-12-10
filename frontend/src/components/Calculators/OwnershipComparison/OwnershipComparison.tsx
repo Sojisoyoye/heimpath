@@ -23,8 +23,11 @@ import useCustomToast from "@/hooks/useCustomToast"
 import type {
   OwnershipComparisonInput,
   OwnershipComparisonResult,
+  OwnershipComparisonSaved,
 } from "@/models/ownershipComparison"
+import { CalculatorService } from "@/services/CalculatorService"
 import { handleError } from "@/utils"
+import { SavedLinkNote, useSavedFromLink } from "../common/useSavedFromLink"
 import { EducationalSection } from "./EducationalSection"
 import { OwnershipComparisonChart } from "./OwnershipComparisonChart"
 import { OwnershipComparisonForm } from "./OwnershipComparisonForm"
@@ -33,6 +36,32 @@ import { OwnershipComparisonTable } from "./OwnershipComparisonTable"
 
 interface IProps {
   className?: string
+  /** Saved comparison to open on mount (?saved=<id>). */
+  savedId?: string
+}
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** The inputs a saved comparison was calculated from. */
+function inputsFromSaved(
+  saved: OwnershipComparisonSaved,
+): OwnershipComparisonInput {
+  return {
+    numProperties: saved.numProperties,
+    annualRentalIncome: saved.annualRentalIncome,
+    personalMarginalTaxRate: saved.personalMarginalTaxRate,
+    annualAppreciation: saved.annualAppreciation,
+    holdingPeriod: saved.holdingPeriod,
+    totalPropertyValue: saved.totalPropertyValue,
+    buildingSharePercent: saved.buildingSharePercent,
+    afaRatePercent: saved.afaRatePercent,
+    annualRentIncreasePercent: saved.annualRentIncreasePercent,
+    gewerbesteuerHebesatz: saved.gewerbesteuerHebesatz,
+    gmbhSetupCost: saved.gmbhSetupCost,
+    annualAccountingCost: saved.annualAccountingCost,
+  }
 }
 
 /******************************************************************************
@@ -40,7 +69,7 @@ interface IProps {
 ******************************************************************************/
 
 function OwnershipComparison(props: Readonly<IProps>) {
-  const { className } = props
+  const { className, savedId } = props
 
   const [results, setResults] = useState<OwnershipComparisonResult | null>(null)
   const [lastInputs, setLastInputs] = useState<OwnershipComparisonInput | null>(
@@ -53,11 +82,32 @@ function OwnershipComparison(props: Readonly<IProps>) {
     results: OwnershipComparisonResult
   } | null>(null)
 
+  // Inputs of the comparison opened from a link; the form starts from them
+  const [linkedInputs, setLinkedInputs] =
+    useState<OwnershipComparisonInput | null>(null)
+
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const calculateMutation = useCalculateOwnershipComparison()
   const saveMutation = useSaveOwnershipComparison()
   const deleteMutation = useDeleteOwnershipComparison()
   const { data: savedComparisons } = useUserOwnershipComparisons()
+
+  // Opened from a link (e.g. the "saved" notification): show that record.
+  const savedLinkStatus = useSavedFromLink(
+    savedId,
+    CalculatorService.getOwnershipComparison,
+    (record) => {
+      const inputs = inputsFromSaved(record)
+      setLinkedInputs(inputs)
+      setLastInputs(inputs)
+      setResults(record.results)
+      setSaved({
+        id: record.id,
+        shareId: record.shareId,
+        results: record.results,
+      })
+    },
+  )
 
   const handleCalculate = (inputs: OwnershipComparisonInput) => {
     setLastInputs(inputs)
@@ -92,9 +142,13 @@ function OwnershipComparison(props: Readonly<IProps>) {
 
   return (
     <div className={cn("space-y-6", className)}>
+      <SavedLinkNote status={savedLinkStatus} />
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Input Form */}
         <OwnershipComparisonForm
+          // Remount with the saved numbers once they have loaded
+          key={linkedInputs ? "saved" : "new"}
+          initialValues={linkedInputs ?? undefined}
           onCalculate={handleCalculate}
           isCalculating={calculateMutation.isPending}
         />
