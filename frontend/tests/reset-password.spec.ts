@@ -50,7 +50,8 @@ test("User can reset password successfully using the link", async ({
     request,
     filter: (e) =>
       e.recipients.includes(`<${email}>`) &&
-      e.subject.toLowerCase().includes("recovery"),
+      e.subject.toLowerCase().includes("new") &&
+      e.subject.toLowerCase().includes("password"),
     timeout: 10000,
   })
 
@@ -108,7 +109,8 @@ test("Weak new password validation", async ({ page, request }) => {
     request,
     filter: (e) =>
       e.recipients.includes(`<${email}>`) &&
-      e.subject.toLowerCase().includes("recovery"),
+      e.subject.toLowerCase().includes("new") &&
+      e.subject.toLowerCase().includes("password"),
     timeout: 10000,
   })
 
