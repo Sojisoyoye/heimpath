@@ -15,6 +15,7 @@ import {
   Info,
   XCircle,
 } from "lucide-react"
+import { getDateLocale, i18next } from "@/i18n"
 import type { NotificationType } from "@/models/notification"
 
 type NavigateFn = ReturnType<typeof useNavigate>
@@ -94,14 +95,17 @@ export function getRelativeTime(dateString: string): string {
   const diffMs = now.getTime() - date.getTime()
   const diffMins = Math.floor(diffMs / 60000)
 
-  if (diffMins < 1) return "Just now"
-  if (diffMins < 60) return `${diffMins}m ago`
+  if (diffMins < 1) return i18next.t("notifications:time.justNow")
+  if (diffMins < 60)
+    return i18next.t("notifications:time.minutesAgo", { count: diffMins })
 
   const diffHours = Math.floor(diffMins / 60)
-  if (diffHours < 24) return `${diffHours}h ago`
+  if (diffHours < 24)
+    return i18next.t("notifications:time.hoursAgo", { count: diffHours })
 
   const diffDays = Math.floor(diffHours / 24)
-  if (diffDays < 7) return `${diffDays}d ago`
+  if (diffDays < 7)
+    return i18next.t("notifications:time.daysAgo", { count: diffDays })
 
-  return date.toLocaleDateString()
+  return date.toLocaleDateString(getDateLocale())
 }

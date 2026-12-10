@@ -1,0 +1,43 @@
+{
+  "pageTitle": "Einstellungen",
+  "subtitle": "Verwalten Sie Ihr Konto und Ihre Einstellungen.",
+  "tabs": {
+    "profile": "Profil",
+    "plan": "Pass",
+    "notifications": "Benachrichtigungen",
+    "security": "Sicherheit"
+  },
+  "profile": {
+    "title": "Ihre Angaben",
+    "fullName": "Vollständiger Name",
+    "email": "E-Mail",
+    "notAvailable": "Nicht angegeben",
+    "invalidEmail": "Ungültige E-Mail-Adresse",
+    "updated": "Ihre Angaben wurden gespeichert",
+    "edit": "Bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "password": {
+    "title": "Passwort ändern",
+    "current": "Aktuelles Passwort",
+    "new": "Neues Passwort",
+    "confirm": "Passwort bestätigen",
+    "required": "Bitte geben Sie ein Passwort ein",
+    "minLength": "Das Passwort muss mindestens 8 Zeichen lang sein",
+    "confirmRequired": "Bitte bestätigen Sie das Passwort",
+    "mismatch": "Die Passwörter stimmen nicht überein",
+    "submit": "Passwort ändern",
+    "updated": "Ihr Passwort wurde geändert"
+  },
+  "deleteAccount": {
+    "title": "Konto löschen",
+    "body": "Ihr Konto und alle zugehörigen Daten endgültig löschen.",
+    "button": "Konto löschen",
+    "confirmTitle": "Bestätigung erforderlich",
+    "confirmBody": "Alle Daten Ihres Kontos werden <strong>endgültig gelöscht.</strong> Wenn Sie sicher sind, klicken Sie auf <strong>„Löschen“</strong>. Dies kann nicht rückgängig gemacht werden.",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deleted": "Ihr Konto wurde gelöscht"
+  }
+}

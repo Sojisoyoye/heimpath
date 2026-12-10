@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { Bell, Loader2, Shield, Ticket, User } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import type { SubscriptionResponse } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { FEATURES } from "@/common/constants/features"
@@ -33,6 +34,7 @@ import {
 } from "@/hooks/queries/useSubscriptionQueries"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
+import { i18next } from "@/i18n"
 import { track } from "@/lib/analytics"
 import { queryKeys } from "@/query/queryKeys"
 
@@ -57,7 +59,7 @@ export const Route = createFileRoute("/_layout/settings")({
     checkout: search.checkout === "success" ? "success" : undefined,
   }),
   head: () => ({
-    meta: [{ title: "Settings - HeimPath" }],
+    meta: [{ title: `${i18next.t("settings:pageTitle")} - HeimPath` }],
   }),
 })
 
@@ -254,6 +256,7 @@ function SecurityTab() {
 /** Default component. Settings page with tabs. */
 function SettingsPage() {
   const { user: currentUser } = useAuth()
+  const { t } = useTranslation("settings")
   const { tab, checkout } = Route.useSearch()
   const navigate = useNavigate()
   // The tab follows the URL, so links to ?tab=plan work from Settings too.
@@ -274,29 +277,27 @@ function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your account settings and preferences.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("pageTitle")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={selectTab}>
         <TabsList className="grid w-full grid-cols-4 max-w-lg">
           <TabsTrigger value="profile" className="gap-2">
             <User className="h-4 w-4" />
-            <span className="hidden sm:inline">Profile</span>
+            <span className="hidden sm:inline">{t("tabs.profile")}</span>
           </TabsTrigger>
           <TabsTrigger value="plan" className="gap-2">
             <Ticket className="h-4 w-4" />
-            <span className="hidden sm:inline">Plan</span>
+            <span className="hidden sm:inline">{t("tabs.plan")}</span>
           </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2">
             <Bell className="h-4 w-4" />
-            <span className="hidden sm:inline">Notifications</span>
+            <span className="hidden sm:inline">{t("tabs.notifications")}</span>
           </TabsTrigger>
           <TabsTrigger value="security" className="gap-2">
             <Shield className="h-4 w-4" />
-            <span className="hidden sm:inline">Security</span>
+            <span className="hidden sm:inline">{t("tabs.security")}</span>
           </TabsTrigger>
         </TabsList>
 

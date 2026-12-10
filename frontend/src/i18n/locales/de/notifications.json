@@ -1,0 +1,29 @@
+{
+  "pageTitle": "Benachrichtigungen",
+  "subtitle": "Alle Ihre Benachrichtigungen",
+  "settings": "Einstellungen für Benachrichtigungen",
+  "tabs": {
+    "all": "Alle",
+    "unread": "Ungelesen"
+  },
+  "markAllRead": "Alle als gelesen markieren",
+  "delete": "Benachrichtigung löschen",
+  "loadError": "Benachrichtigungen konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+  "empty": {
+    "unreadTitle": "Keine ungelesenen Benachrichtigungen",
+    "unreadBody": "Sie sind auf dem neuesten Stand.",
+    "allTitle": "Noch keine Benachrichtigungen",
+    "allBody": "Hier erscheinen Benachrichtigungen, sobald Sie HeimPath nutzen."
+  },
+  "pagination": {
+    "previous": "Zurück",
+    "next": "Weiter",
+    "range": "{{from}}–{{to}} von {{total}}"
+  },
+  "time": {
+    "justNow": "Gerade eben",
+    "minutesAgo": "vor {{count}} Min.",
+    "hoursAgo": "vor {{count}} Std.",
+    "daysAgo": "vor {{count}} T."
+  }
+}

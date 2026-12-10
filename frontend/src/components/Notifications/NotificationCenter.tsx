@@ -6,6 +6,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { Bell, ChevronRight, Trash2 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -38,6 +39,7 @@ interface INotificationRowProps {
 
 /** Single notification row with click-through, read indicator, and delete. */
 function NotificationRow({ notification }: INotificationRowProps) {
+  const { t } = useTranslation("notifications")
   const navigate = useNavigate()
   const markRead = useMarkNotificationRead()
   const deleteNotification = useDeleteNotification()
@@ -92,8 +94,8 @@ function NotificationRow({ notification }: INotificationRowProps) {
           variant="ghost"
           size="icon"
           className="size-7 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
-          title="Delete notification"
-          aria-label="Delete notification"
+          title={t("delete")}
+          aria-label={t("delete")}
           onClick={handleDelete}
         >
           <Trash2 className="size-3.5" />
@@ -123,6 +125,7 @@ function NotificationRow({ notification }: INotificationRowProps) {
 
 /** Default component. Paginated notification history with filter tabs. */
 function NotificationCenter() {
+  const { t } = useTranslation("notifications")
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [page, setPage] = useState(0)
 
@@ -164,9 +167,7 @@ function NotificationCenter() {
   if (isError) {
     return (
       <div className="rounded-lg border p-6 text-center">
-        <p className="text-sm text-destructive">
-          Failed to load notifications. Please try again later.
-        </p>
+        <p className="text-sm text-destructive">{t("loadError")}</p>
       </div>
     )
   }
@@ -176,9 +177,9 @@ function NotificationCenter() {
       <div className="flex items-center justify-between">
         <Tabs defaultValue="all" onValueChange={handleTabChange}>
           <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="all">{t("tabs.all")}</TabsTrigger>
             <TabsTrigger value="unread">
-              Unread
+              {t("tabs.unread")}
               {unreadCount > 0 && (
                 <span className="ml-1.5 rounded-full border px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-foreground">
                   {unreadCount}
@@ -194,7 +195,7 @@ function NotificationCenter() {
             className="text-xs"
             onClick={() => markAllRead.mutate()}
           >
-            Mark all read
+            {t("markAllRead")}
           </Button>
         )}
       </div>
@@ -204,12 +205,10 @@ function NotificationCenter() {
           <Bell aria-hidden="true" className="size-10 text-primary" />
           <div>
             <p className="font-medium text-foreground">
-              {unreadOnly ? "No unread notifications" : "No notifications yet"}
+              {unreadOnly ? t("empty.unreadTitle") : t("empty.allTitle")}
             </p>
             <p className="mt-1 text-sm text-muted-foreground/70">
-              {unreadOnly
-                ? "You're all caught up."
-                : "Notifications will appear here as you use HeimPath."}
+              {unreadOnly ? t("empty.unreadBody") : t("empty.allBody")}
             </p>
           </div>
         </div>
@@ -232,11 +231,14 @@ function NotificationCenter() {
             disabled={!hasPrevPage}
             onClick={() => setPage((p) => p - 1)}
           >
-            Previous
+            {t("pagination.previous")}
           </Button>
           <span className="text-xs text-muted-foreground">
-            {offset + 1}–{Math.min(offset + PAGE_SIZE, totalCount)} of{" "}
-            {totalCount}
+            {t("pagination.range", {
+              from: offset + 1,
+              to: Math.min(offset + PAGE_SIZE, totalCount),
+              total: totalCount,
+            })}
           </span>
           <Button
             variant="outline"
@@ -244,7 +246,7 @@ function NotificationCenter() {
             disabled={!hasNextPage}
             onClick={() => setPage((p) => p + 1)}
           >
-            Next
+            {t("pagination.next")}
           </Button>
         </div>
       )}
