@@ -14,7 +14,7 @@ test("Checklist signup needs consent and confirms by email", async ({
   )
 
   const offer = page.getByTestId("lead-magnet-offer")
-  await offer.getByLabel("Email").fill(randomEmail())
+  await offer.getByLabel("Email", { exact: true }).fill(randomEmail())
   const submit = offer.getByRole("button", { name: "Email me the checklist" })
   await expect(submit).toBeDisabled()
 
