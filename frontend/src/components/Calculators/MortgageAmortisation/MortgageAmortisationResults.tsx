@@ -60,7 +60,7 @@ function getLtvColor(ltvRatio: number): string {
 }
 
 function getLtvDescription(ltvRatio: number): string {
-  if (ltvRatio < 60) return "Excellent — best rates available"
+  if (ltvRatio < 60) return "Excellent — lowest rate band"
   if (ltvRatio <= 80) return "Good — standard mortgage rates"
   return "High — may face higher rates"
 }

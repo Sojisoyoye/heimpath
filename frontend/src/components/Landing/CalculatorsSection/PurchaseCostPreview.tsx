@@ -116,7 +116,7 @@ function PurchaseCostPreview() {
             includeAgent: true,
           }}
         >
-          See Detailed Result
+          See all purchase costs
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Button>

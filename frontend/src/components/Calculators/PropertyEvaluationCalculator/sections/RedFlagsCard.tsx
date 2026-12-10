@@ -92,7 +92,7 @@ function RedFlagsCard(props: IProps) {
           {flags.length > 0 && !isLimited && (
             <span className="text-sm font-normal text-muted-foreground">
               {highCount > 0
-                ? `${highCount} serious, ${flags.length - highCount} to check`
+                ? `${highCount} high risk, ${flags.length - highCount} to check`
                 : `${flags.length} to check`}
             </span>
           )}

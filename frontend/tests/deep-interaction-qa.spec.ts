@@ -265,15 +265,15 @@ test.describe("TEST 4: viewing checklist create and interact", () => {
   }) => {
     await page.goto("/viewing-checklist")
     await page
-      .getByRole("button", { name: /new viewing/i })
+      .getByRole("button", { name: /add a viewing/i })
       .or(page.getByRole("heading"))
       .first()
       .waitFor({ state: "visible", timeout: 10000 })
       .catch(() => {})
 
-    // Verify New Viewing button is visible
+    // Verify the "Add a viewing" button is visible
     const newViewingBtn = page
-      .getByRole("button", { name: /new viewing/i })
+      .getByRole("button", { name: /add a viewing/i })
       .or(page.getByTestId("new-viewing-button"))
     expect.soft(await newViewingBtn.isVisible().catch(() => false)).toBe(true)
 
@@ -667,13 +667,15 @@ test.describe("TEST 9: property cost calculator inputs and calculation", () => {
     const comboboxes = page.locator('button[role="combobox"]')
     expect.soft(await comboboxes.count()).toBeGreaterThanOrEqual(2)
 
-    // Enter a price then click Calculate to reveal the cost breakdown
+    // Enter a price then click the calculate button to reveal the breakdown
     if (await priceInput.isVisible().catch(() => false)) {
       await priceInput.fill("350000")
       await page.waitForTimeout(100)
 
-      // Click the Calculate button (results are gated behind it)
-      const calculateBtn = page.getByRole("button", { name: /^calculate$/i })
+      // Click the calculate button (results are gated behind it)
+      const calculateBtn = page.getByRole("button", {
+        name: /^show my total cost$/i,
+      })
       if (await calculateBtn.isVisible().catch(() => false)) {
         await calculateBtn.click()
       }
@@ -730,7 +732,9 @@ test.describe("TEST 10: mortgage calculator inputs and calculation", () => {
       await interestInput.fill("3.5")
       await repaymentInput.fill("2")
 
-      const calculateBtn = page.getByRole("button", { name: /calculate/i })
+      const calculateBtn = page.getByRole("button", {
+        name: /show my monthly payment/i,
+      })
       expect.soft(await calculateBtn.isVisible().catch(() => false)).toBe(true)
 
       await calculateBtn.click()

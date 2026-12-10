@@ -163,7 +163,7 @@ function GettingStartedChecklist(props: Readonly<IProps>) {
           </span>
         </div>
         <CardDescription>
-          Complete these steps to get the most out of HeimPath
+          Complete these steps to evaluate your first property
         </CardDescription>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div

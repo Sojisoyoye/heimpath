@@ -1,29 +1,23 @@
 import { Link } from "@tanstack/react-router"
-import { Check, Handshake, User, X } from "lucide-react"
+import { ArrowRight, Check, User, X } from "lucide-react"
 import { Fragment } from "react"
 import { FEATURES } from "@/common/constants/features"
-import { JOURNEY_SUMMARY, LAW_COUNT } from "@/common/constants/marketing"
+import {
+  JOURNEY_SUMMARY,
+  LAW_COUNT,
+  STATES_LABEL,
+} from "@/common/constants/marketing"
 import { Logo } from "@/components/Common/Logo"
-import { Button } from "@/components/ui/button"
 import { AnimateIn } from "./AnimateIn"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
+// Objective, like-for-like features only (UWG §6). Every number comes from
+// marketing.json, which names its source. There is no broker column: what a
+// broker offers varies and we have no sourced, dated value to compare with.
 const ROWS = [
-  {
-    feature: "Language",
-    diy: "German only",
-    broker: "German only",
-    heimpath: "English throughout",
-  },
-  {
-    feature: "True cost breakdown",
-    diy: false,
-    broker: "Partial",
-    heimpath: "All 14 cost types",
-  },
   {
     // Side-by-side comparison is an advanced calculator; the MVP Hidden
     // Costs calculator still covers every state's transfer tax rate.
@@ -31,50 +25,34 @@ const ROWS = [
       ? "State-by-state tax comparison"
       : "Transfer tax for every state",
     diy: false,
-    broker: false,
-    heimpath: "All 16 German states",
+    heimpath: STATES_LABEL,
   },
   {
     feature: "Legal explanations",
     diy: false,
-    broker: false,
     heimpath: `${LAW_COUNT} laws in plain English`,
   },
   {
     feature: "Property evaluation",
     diy: false,
-    broker: false,
     heimpath: "Cashflow, yield & costs",
   },
   {
     feature: "Guided buying journey",
     diy: false,
-    broker: false,
     heimpath: JOURNEY_SUMMARY,
   },
   {
-    feature: "AfA depreciation calculator",
+    // AfA is part of the full report's multi-year model (HeimPath Pass).
+    feature: "AfA depreciation in the full report",
     diy: false,
-    broker: false,
     heimpath: true,
   },
   {
     feature: "Available 24/7",
     diy: true,
-    broker: false,
     heimpath: true,
   },
-  {
-    feature: "Works for your interests",
-    diy: true,
-    broker: "Works for seller",
-    heimpath: true,
-  },
-] as const
-
-const COLUMNS = [
-  { key: "diy", label: "DIY", icon: User },
-  { key: "broker", label: "German Broker", icon: Handshake },
 ] as const
 
 /******************************************************************************
@@ -112,7 +90,7 @@ function CellValue(props: { value: string | boolean; muted?: boolean }) {
   )
 }
 
-/** Default component. Feature-comparison grid: DIY vs. German Broker vs. HeimPath. */
+/** Default component. Feature-comparison grid: DIY vs. HeimPath. */
 function ComparisonTable() {
   return (
     <section className="bg-muted/30 py-20 md:py-28" id="compare">
@@ -120,31 +98,26 @@ function ComparisonTable() {
         <AnimateIn>
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              Why Expats Choose HeimPath
+              How HeimPath Compares
             </h2>
             <p className="mt-4 text-muted-foreground">
-              A good broker is invaluable — but they work for the seller.
-              HeimPath works for you.
+              What you get when you check a German property yourself, or with
+              HeimPath.
             </p>
           </div>
         </AnimateIn>
 
         <AnimateIn>
           <div className="overflow-x-auto">
-            <div className="grid min-w-[640px] grid-cols-[1.3fr_0.85fr_0.85fr_1fr]">
+            <div className="grid min-w-[480px] grid-cols-[1.5fr_0.85fr_1fr]">
               {/* Header row */}
               <div />
-              {COLUMNS.map((col) => (
-                <div
-                  key={col.key}
-                  className="flex flex-col items-center gap-2 px-2 pb-6"
-                >
-                  <col.icon className="h-6 w-6 text-muted-foreground" />
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {col.label}
-                  </span>
-                </div>
-              ))}
+              <div className="flex flex-col items-center gap-2 px-2 pb-6">
+                <User className="h-6 w-6 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground">
+                  DIY
+                </span>
+              </div>
               <div className="flex flex-col items-center gap-2 rounded-t-xl border border-b-0 border-primary/20 bg-card px-2 pt-4 pb-6">
                 <Logo variant="icon" asLink={false} className="h-7 w-7" />
                 <span className="text-xs font-semibold text-primary">
@@ -161,23 +134,23 @@ function ComparisonTable() {
                   <div className="flex items-center justify-center border-t py-4">
                     <CellValue value={row.diy} muted />
                   </div>
-                  <div className="flex items-center justify-center border-t py-4">
-                    <CellValue value={row.broker} muted />
-                  </div>
                   <div className="flex items-center justify-center border-x border-t border-primary/20 bg-card py-4">
                     <CellValue value={row.heimpath} />
                   </div>
                 </Fragment>
               ))}
 
-              {/* CTA row */}
-              <div />
+              {/* CTA row: a text link, so the table adds no second button. */}
               <div />
               <div />
               <div className="flex justify-center rounded-b-xl border-x border-b border-primary/20 bg-card px-4 pt-2 pb-6">
-                <Button size="sm" className="w-full" asChild>
-                  <Link to="/signup">Start My Journey</Link>
-                </Button>
+                <Link
+                  to="/tools/roi-calculator"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                >
+                  Check a flat for free
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>

@@ -643,8 +643,8 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                   {ENERGY_CLASSES.map((ec) => (
                     <SelectItem key={ec} value={ec}>
                       {ec}
-                      {ec === "H" && " (worst)"}
-                      {ec === "A+" && " (best)"}
+                      {ec === "H" && " (highest energy use)"}
+                      {ec === "A+" && " (lowest energy use)"}
                     </SelectItem>
                   ))}
                 </SelectContent>

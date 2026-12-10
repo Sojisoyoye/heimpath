@@ -325,7 +325,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
             className="gap-2"
           >
             <Calculator className="h-4 w-4" />
-            {isCalculating ? "Calculating..." : "Calculate"}
+            {isCalculating ? "Calculating..." : "Compare ownership structures"}
           </Button>
           <Button variant="outline" onClick={handleReset} className="gap-2">
             <RefreshCw className="h-4 w-4" />

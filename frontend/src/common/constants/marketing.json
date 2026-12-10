@@ -1,7 +1,20 @@
 {
-  "lawCount": 19,
-  "glossaryTermMinimum": 50,
-  "articleMinimum": 12,
+  "lawCount": {
+    "value": 19,
+    "source": "Unique citations in backend/app/seed_laws.py (LAWS); exact match checked by test_marketing_claims.py"
+  },
+  "glossaryTermMinimum": {
+    "value": 50,
+    "source": "Unique terms in backend/app/seed_glossary.py (TERMS); lower bound checked by test_marketing_claims.py"
+  },
+  "articleMinimum": {
+    "value": 12,
+    "source": "Articles seeded by alembic migration k2g3h4i5j6k7_seed_initial_articles.py; lower bound checked by test_marketing_claims.py"
+  },
+  "stateCount": {
+    "value": 16,
+    "source": "German federal states (Länder) with a transfer tax rate in backend/app/services/calculator_service.py (STATE_RATES) and frontend/src/common/constants/transferTaxStates.json; checked by test_marketing_claims.py"
+  },
   "journey": {
     "minPhases": 5,
     "maxPhases": 5,
@@ -13,6 +26,12 @@
       { "key": "buying", "label": "Buying", "isInvestorOnly": false },
       { "key": "closing", "label": "Closing", "isInvestorOnly": false },
       { "key": "ownership", "label": "Ownership", "isInvestorOnly": false }
-    ]
+    ],
+    "source": "BUYING_STEP_TEMPLATES_V3 in backend/app/services/journey_service.py over every questionnaire combination; checked by test_marketing_claims.py"
+  },
+  "pass": {
+    "priceEur": 89,
+    "durationMonths": 12,
+    "source": "Defaults of PASS_PRICE_EUR and PASS_DURATION_MONTHS in backend/app/core/config.py (served by GET /subscriptions/passes); checked by test_marketing_claims.py"
   }
 }

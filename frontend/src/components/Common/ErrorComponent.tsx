@@ -20,7 +20,7 @@ function ErrorComponent() {
         Something went wrong. Please try again.
       </p>
       <Link to="/">
-        <Button>Go Home</Button>
+        <Button>Go to the homepage</Button>
       </Link>
     </div>
   )

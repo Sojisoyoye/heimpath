@@ -79,8 +79,7 @@ function FeedbackDialog() {
         <DialogHeader>
           <DialogTitle>Send Feedback</DialogTitle>
           <DialogDescription>
-            Help us improve HeimPath. Your feedback is invaluable during our
-            beta phase.
+            Tell us what is missing or broken in HeimPath.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">

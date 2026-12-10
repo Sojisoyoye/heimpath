@@ -120,7 +120,9 @@ function StateComparison(props: IProps) {
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-2 text-green-600 mb-2">
                     <TrendingDown className="h-4 w-4" />
-                    <span className="text-sm font-medium">Cheapest</span>
+                    <span className="text-sm font-medium">
+                      Lowest total cost
+                    </span>
                   </div>
                   <p className="font-semibold">{cheapest.stateName}</p>
                   <p className="text-2xl font-bold text-green-600">
@@ -137,7 +139,9 @@ function StateComparison(props: IProps) {
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-2 text-red-600 mb-2">
                     <TrendingUp className="h-4 w-4" />
-                    <span className="text-sm font-medium">Most Expensive</span>
+                    <span className="text-sm font-medium">
+                      Highest total cost
+                    </span>
                   </div>
                   <p className="font-semibold">{mostExpensive.stateName}</p>
                   <p className="text-2xl font-bold text-red-600">

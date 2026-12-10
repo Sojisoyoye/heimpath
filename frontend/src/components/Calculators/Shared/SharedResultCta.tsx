@@ -57,7 +57,7 @@ function SharedResultCta(props: Readonly<IProps>) {
           <>
             <Button asChild>
               <Link to="/signup" search={{ redirect: calculatorPath }}>
-                Create a free account
+                Create an account
                 <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
               </Link>
             </Button>

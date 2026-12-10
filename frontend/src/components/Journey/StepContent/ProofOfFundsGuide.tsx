@@ -40,7 +40,7 @@ function ProofOfFundsGuide(_props: Readonly<IProps>) {
       />
       <GuidanceCard
         title="Credit and Income Documents"
-        description="Lenders and sellers need confidence in your financial standing and repayment ability."
+        description="Lenders and sellers check that you can pay the price and repay the loan."
         items={[
           {
             icon: BadgeCheck,

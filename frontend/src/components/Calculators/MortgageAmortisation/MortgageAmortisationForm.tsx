@@ -402,7 +402,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         <div className="flex gap-2">
           <Button onClick={handleSubmit} className="gap-2">
             <Calculator className="h-4 w-4" />
-            Calculate
+            Show my monthly payment
           </Button>
           <Button variant="outline" onClick={handleReset} className="gap-2">
             <RefreshCw className="h-4 w-4" />

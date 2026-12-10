@@ -36,7 +36,7 @@ function buildFaq(lifetime: boolean, offer: string) {
       ? {
           // TODO(legal-review): define "lifetime" before ever selling it.
           q: "What does lifetime access mean?",
-          a: "You keep access to everything the pass unlocks, with nothing to renew.",
+          a: "You keep access to all features the pass unlocks, with nothing to renew.",
         }
       : {
           q: "What happens when my pass ends?",
@@ -52,7 +52,7 @@ function buildFaq(lifetime: boolean, offer: string) {
     },
     {
       q: "Do I need to be in Germany to use HeimPath?",
-      a: "No. Most users start researching from abroad. The free calculators need no account at all.",
+      a: "No. You can research and evaluate listings from abroad. The free calculators need no account at all.",
     },
   ]
 }

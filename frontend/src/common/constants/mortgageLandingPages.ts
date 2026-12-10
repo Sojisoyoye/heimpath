@@ -47,11 +47,11 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
     metaDescription:
       "Can you get a mortgage in Germany with an EU Blue Card? What banks check, how much deposit you need, documents, and how permanent residence changes your options.",
     intro:
-      "Yes, many German banks lend to EU Blue Card holders. What matters most is not the permit itself but your income, how secure your job is, how long you have been in Germany and how much of your own money you bring. Some banks are stricter with temporary permits, so comparing lenders makes a real difference.",
+      "Yes, German banks do lend to EU Blue Card holders. Lenders look less at the permit itself than at your income, how secure your job is, how long you have been in Germany and how much of your own money you bring. Some banks are stricter with temporary permits, so comparing lenders makes a real difference.",
     keyPoints: [
       "Plan to pay the buying costs (roughly 5.5–12% of the price) from savings.",
       "Bringing 10–20% of the price on top gets you noticeably better rates.",
-      "Most banks want you past your probation period with a permanent contract.",
+      "Banks usually want you past your probation period with a permanent contract.",
       "Permanent residence after 21–27 months on a Blue Card widens your choice of banks.",
     ],
     sections: [
@@ -59,7 +59,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
         heading: "What German banks check",
         bullets: [
           "Residence permit: how long your Blue Card is still valid and whether it has been renewed before. Requirements differ between banks.",
-          "Employment: a permanent contract (unbefristet) and, at most banks, a completed probation period (Probezeit, usually six months).",
+          "Employment: a permanent contract (unbefristet) and, usually, a completed probation period (Probezeit, usually six months).",
           "Time in Germany: some banks want 6–12 months of German payslips; a few lend from the start if the contract and salary are strong.",
           "Income and existing debts: banks calculate how much of your net income goes on the loan and living costs.",
           "Credit history (SCHUFA): new arrivals often have a thin file. Open a German bank account and keep it in good order early.",
@@ -70,7 +70,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
         heading: "How much deposit you need",
         paragraphs: [
           "Buying costs are transfer tax (3.5–6.5% depending on the state), notary and land registry (about 2%) and, if there is an agent, up to 3.57%. Banks generally expect you to pay these from your own money.",
-          "On top of that, a deposit of 10–20% of the purchase price gets you clearly better conditions. Some banks finance up to 100% of the price for very strong profiles, but fewer do so for temporary permits, and the rate is higher.",
+          "On top of that, a deposit of 10–20% of the purchase price gets you clearly better conditions. Some banks finance up to 100% of the price for strong profiles (high, secure income and a clean SCHUFA), but fewer do so for temporary permits, and the rate is higher.",
         ],
       },
       {
@@ -94,10 +94,10 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
       {
         heading: "Common pitfalls",
         bullets: [
-          "Applying during probation: most banks will decline or wait.",
+          "Applying during probation: banks usually decline or wait.",
           "Bonuses, overtime and foreign income often count only partly, or not at all.",
           "Moving abroad later: selling during the fixed-rate period usually triggers a prepayment penalty (Vorfälligkeitsentschädigung).",
-          "Applying to many banks yourself can leave several credit enquiries on your SCHUFA file; a broker who compares many banks with one enquiry avoids this.",
+          "Applying to several banks yourself can leave several credit enquiries on your SCHUFA file; a broker who compares lenders with one enquiry avoids this.",
         ],
       },
     ],
@@ -105,7 +105,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
       {
         question: "Can I get a mortgage during my probation period?",
         answer:
-          "It is rare. Most banks wait until probation has ended. A few lend earlier when the employer, salary and deposit are very strong.",
+          "It is rare. Banks usually wait until probation has ended. A few lend earlier when the employer is established, the salary is high and the deposit is large.",
       },
       {
         question: "How long must my Blue Card still be valid?",
@@ -148,7 +148,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
       {
         heading: "100% vs 110% financing",
         paragraphs: [
-          "On a €400,000 flat, buying costs are roughly €22,000 to €48,000, depending on the state and whether an agent is involved. A 100% loan is €400,000 and you pay the buying costs yourself. A 110% loan is about €440,000 and covers everything.",
+          "On a €400,000 flat, buying costs are roughly €22,000 to €48,000, depending on the state and whether an agent is involved. A 100% loan is €400,000 and you pay the buying costs yourself. A 110% loan is about €440,000 and also covers the buying costs.",
         ],
       },
       {

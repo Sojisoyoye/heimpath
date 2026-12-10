@@ -342,7 +342,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
                 {analysis.purchasePrice.toLocaleString("de-DE")}
               </p>
               <p className="text-xs text-blue-700 dark:text-blue-300">
-                Analyse this property's investment return instantly.
+                See this property's monthly cashflow and yield.
               </p>
             </div>
             <Button asChild size="sm" className="shrink-0">

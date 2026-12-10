@@ -83,7 +83,7 @@ function JourneysPage(props: Readonly<{ readOnly?: boolean }>) {
           <Button asChild className="gap-2">
             <Link to="/journeys/new">
               <Plus className="h-4 w-4" />
-              New Journey
+              Start a buying plan
             </Link>
           </Button>
         )}

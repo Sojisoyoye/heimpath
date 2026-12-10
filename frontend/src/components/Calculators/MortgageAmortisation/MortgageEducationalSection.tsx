@@ -80,8 +80,8 @@ function MortgageEducationalSection() {
                 decreases, more of your payment goes toward principal.
               </p>
               <p>
-                A 1% Anfangstilgung means very slow payoff (40+ years). Most
-                advisors recommend at least 2-3% for a reasonable term.
+                A 1% Anfangstilgung means a slow payoff (40+ years). Advisors
+                commonly recommend at least 2-3% for a reasonable term.
               </p>
             </div>
           </div>
@@ -119,8 +119,8 @@ function MortgageEducationalSection() {
             </h4>
             <div className="rounded-lg bg-orange-50/50 dark:bg-orange-950/20 p-4 space-y-2">
               <p>
-                Most German mortgage contracts allow annual special repayments
-                of 5-10% of the initial loan amount without penalty. This is a
+                German mortgage contracts can allow annual special repayments of
+                5-10% of the initial loan amount without penalty. This is a
                 powerful way to reduce total interest and shorten the loan term.
               </p>
               <p className="text-muted-foreground">
@@ -141,10 +141,10 @@ function MortgageEducationalSection() {
                 German banks calculate LTV based on the{" "}
                 <strong>Beleihungswert</strong> (lending value), which is
                 typically 10-20% below market value. An LTV below 60% usually
-                secures the best interest rates.
+                secures the lowest interest rates.
               </p>
               <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                <li>Below 60% — best rates, easiest approval</li>
+                <li>Below 60% — lowest rates, easiest approval</li>
                 <li>60-80% — standard rates, normal conditions</li>
                 <li>Above 80% — higher rates, stricter requirements</li>
                 <li>100%+ financing — rare, requires excellent income</li>
