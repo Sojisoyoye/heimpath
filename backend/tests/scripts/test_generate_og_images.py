@@ -1,8 +1,9 @@
-"""The committed static OG images match the frontend's state and city data.
+"""The committed static OG images match the frontend's page data.
 
 Regenerates every image and the manifest into a temp dir and compares them
-with the committed ones, so a change to transferTaxStates.json or
-cityGuides.json (or to a card) fails until the images are regenerated:
+with the committed ones, so a change to transferTaxStates.json,
+cityGuides.json, mortgageLandingPages.ts or a card fails until the images
+are regenerated:
 
     cd backend && uv run python scripts/generate_og_images.py
 """
@@ -55,3 +56,7 @@ def test_every_state_and_city_has_an_image(script: ModuleType) -> None:
         assert f"{state['rate']:.1f}%" in card.headline
     for city in script._load("cityGuides.json"):
         assert f"guide-{city['slug']}" in cards
+    mortgage_pages = script.load_mortgage_pages()
+    assert mortgage_pages, "no pages parsed from mortgageLandingPages.ts"
+    for slug, _ in mortgage_pages:
+        assert f"mortgage-{slug}" in cards

@@ -106,11 +106,8 @@ test.describe("shared property evaluation", () => {
         // Exactly one call to action, and the old ones are gone
         const cta = main.getByRole("link", { name: CTA })
         await expect(cta).toHaveCount(1)
-        await expect(cta).toHaveAttribute(
-          "href",
-          /\/signup\?redirect=%2Fevaluate/,
-        )
-        for (const old of ["Create a free account", "Log in", "Get Started"]) {
+        await expect(cta).toHaveAttribute("href", "/tools/roi-calculator")
+        for (const old of ["Create an account", "Log in", "Get Started"]) {
           await expect(main.getByRole("link", { name: old })).toHaveCount(0)
         }
 
@@ -229,6 +226,8 @@ test.describe("og:image on public routes", () => {
     ["/glossary", "glossary"],
     ["/laws", "laws"],
     ["/articles", "articles"],
+    ["/mortgages", "mortgages"],
+    ["/mortgages/eu-blue-card", "mortgage-eu-blue-card"],
   ]
 
   for (const [route, key] of ROUTES) {

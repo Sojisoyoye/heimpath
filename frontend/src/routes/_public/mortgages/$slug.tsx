@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
 import { getMortgageLandingPage } from "@/common/constants/mortgageLandingPages"
-import { seoMeta } from "@/common/seo"
+import { ogImageKey, seoMeta } from "@/common/seo"
 import NotFound from "@/components/Common/NotFound"
 import { MortgageLandingPage } from "@/components/Guides/MortgageLandingPage"
 
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_public/mortgages/$slug")({
           title: loaderData.metaTitle,
           description: loaderData.metaDescription,
           path: `/mortgages/${params.slug}`,
+          image: ogImageKey(`mortgage-${params.slug}`, "mortgages"),
           ogType: "article",
         })
       : {},

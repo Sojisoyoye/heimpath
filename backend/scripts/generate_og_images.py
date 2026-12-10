@@ -13,6 +13,7 @@ and needs no database or ``.env``.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,9 @@ FRONTEND_DIR = BACKEND_DIR.parent / "frontend"
 CONSTANTS_DIR = FRONTEND_DIR / "src" / "common" / "constants"
 OUTPUT_DIR = FRONTEND_DIR / "public" / "images" / "og"
 MANIFEST = CONSTANTS_DIR / "ogImages.json"
+MORTGAGE_PAGES = CONSTANTS_DIR / "mortgageLandingPages.ts"
+# slug and title of each page object in mortgageLandingPages.ts
+MORTGAGE_PAGE_PATTERN = re.compile(r'slug: "([^"]+)",\s*title:\s*"([^"]+)"')
 PUBLIC_PATH = "/images/og"
 MAX_BYTES = 100_000
 EXAMPLE_PRICE = 400_000  # same example price as the state transfer-tax pages
@@ -111,6 +115,26 @@ def _page_cards() -> dict[str, OgCard]:
     }
 
 
+def load_mortgage_pages() -> list[tuple[str, str]]:
+    """(slug, title) of each mortgage landing page, read from the TS data."""
+    source = MORTGAGE_PAGES.read_text(encoding="utf-8")
+    return MORTGAGE_PAGE_PATTERN.findall(source)
+
+
+def _mortgage_cards(pages: list[tuple[str, str]]) -> dict[str, OgCard]:
+    """Index card plus one card per mortgage landing page (its own title)."""
+    cards = {
+        "mortgages": OgCard(
+            kicker="Mortgage guides",
+            headline="German mortgages for expats",
+            subline="Blue Card financing, 110% loans, deposits and what banks check",
+        )
+    }
+    for slug, title in pages:
+        cards[f"mortgage-{slug}"] = OgCard(kicker="Mortgage guide", headline=title)
+    return cards
+
+
 def _transfer_tax_cards(states: list[dict[str, Any]]) -> dict[str, OgCard]:
     """Overview card plus one card per state, with an example tax amount."""
     rates = [float(s["rate"]) for s in states]
@@ -167,6 +191,7 @@ def build_cards() -> dict[str, OgCard]:
         **_page_cards(),
         **_transfer_tax_cards(states),
         **_city_cards(cities, states),
+        **_mortgage_cards(load_mortgage_pages()),
     }
 
 

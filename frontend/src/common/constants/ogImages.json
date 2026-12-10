@@ -146,5 +146,17 @@
   "guide-leipzig": {
     "path": "/images/og/guide-leipzig.png",
     "alt": "HeimPath. City buying guide: Buying a flat in Leipzig as a foreigner"
+  },
+  "mortgages": {
+    "path": "/images/og/mortgages.png",
+    "alt": "HeimPath. Mortgage guides: German mortgages for expats"
+  },
+  "mortgage-eu-blue-card": {
+    "path": "/images/og/mortgage-eu-blue-card.png",
+    "alt": "HeimPath. Mortgage guide: Getting a German mortgage with an EU Blue Card"
+  },
+  "mortgage-110-percent-financing": {
+    "path": "/images/og/mortgage-110-percent-financing.png",
+    "alt": "HeimPath. Mortgage guide: 110% financing in Germany: buying without savings"
   }
 }
