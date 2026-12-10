@@ -332,4 +332,5 @@ test("Feedback is sent from the account menu, not a floating button", async ({
   ).toBeDisabled()
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
+  await expect(page.getByTestId("nav-user-menu")).toBeFocused()
 })

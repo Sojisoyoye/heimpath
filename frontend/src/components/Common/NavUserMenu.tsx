@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { LogOut, MessageSquare, Settings } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -26,6 +26,7 @@ import { getInitials } from "@/utils"
 function NavUserMenu() {
   const { user, logout } = useAuth()
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   // text-xs on the fallback is intentional: the compact nav avatar (size-8)
   // reads better with smaller text than the default size used in the sidebar.
@@ -38,6 +39,7 @@ function NavUserMenu() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={triggerRef}
             variant="ghost"
             size="icon"
             className="rounded-full"
@@ -87,7 +89,11 @@ function NavUserMenu() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <FeedbackDialog open={isFeedbackOpen} onOpenChange={setIsFeedbackOpen} />
+      <FeedbackDialog
+        open={isFeedbackOpen}
+        onOpenChange={setIsFeedbackOpen}
+        returnFocusRef={triggerRef}
+      />
     </>
   )
 }

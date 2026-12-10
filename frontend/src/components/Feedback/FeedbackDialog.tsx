@@ -3,7 +3,7 @@
  * Dialog for beta testers to submit feedback. Opened from the account menu.
  */
 
-import { useState } from "react"
+import { type RefObject, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -42,6 +42,8 @@ const CATEGORIES = [
 interface IProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Element to focus when the dialog closes, e.g. the menu that opened it. */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /******************************************************************************
@@ -50,7 +52,7 @@ interface IProps {
 
 /** Default component. Controlled feedback dialog with the feedback form. */
 function FeedbackDialog(props: Readonly<IProps>) {
-  const { open, onOpenChange } = props
+  const { open, onOpenChange, returnFocusRef } = props
   const [category, setCategory] = useState("")
   const [message, setMessage] = useState("")
 
@@ -73,7 +75,14 @@ function FeedbackDialog(props: Readonly<IProps>) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onCloseAutoFocus={(e) => {
+          if (!returnFocusRef?.current) return
+          e.preventDefault()
+          returnFocusRef.current.focus()
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Send Feedback</DialogTitle>
           <DialogDescription>
