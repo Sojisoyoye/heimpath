@@ -34,8 +34,15 @@ interface IGuideProps {
   step: JourneyStep
 }
 
+/** Quiet text link to a related tool, shown when its feature is on. */
+interface IRelatedLink {
+  label: string
+  to: string
+}
+
 interface IStepGuide {
   cta?: (journey: JourneyPublic) => IPlanCta
+  related?: readonly IRelatedLink[]
   learnMore: (props: IGuideProps) => ReactNode
 }
 
@@ -100,6 +107,13 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
     learnMore: ({ step }) => <DueDiligenceAndOffer step={step} />,
   },
   notary_contract: {
+    related: [
+      {
+        label: "Explain the draft contract in plain English",
+        to: "/contract-explainer",
+      },
+      { label: "Translate the draft contract", to: "/documents" },
+    ],
     learnMore: ({ journey, step }) => (
       <>
         <NotaryAndContract step={step} />
@@ -126,4 +140,4 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
 ******************************************************************************/
 
 export { STEP_GUIDES }
-export type { IPlanCta, IStepGuide }
+export type { IPlanCta, IRelatedLink, IStepGuide }

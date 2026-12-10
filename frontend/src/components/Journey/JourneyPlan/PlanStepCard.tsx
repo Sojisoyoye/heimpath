@@ -107,6 +107,9 @@ function PlanStepCard(props: Readonly<IProps>) {
   const guide = step.content_key ? STEP_GUIDES[step.content_key] : undefined
   const cta = guide?.cta?.(journey)
   const showCta = !!cta && isPathEnabled(cta.to)
+  const related = (guide?.related ?? []).filter((link) =>
+    isPathEnabled(link.to),
+  )
   const readingSeconds = stepReadingSeconds(step, cta?.label)
 
   return (
@@ -167,6 +170,22 @@ function PlanStepCard(props: Readonly<IProps>) {
               <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
+        )}
+
+        {related.length > 0 && (
+          <ul className="space-y-1.5" data-testid="plan-step-related">
+            {related.map((link) => (
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4 hover:text-primary"
+                >
+                  {link.label}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
 
         {guide && <LearnMore>{guide.learnMore({ journey, step })}</LearnMore>}
