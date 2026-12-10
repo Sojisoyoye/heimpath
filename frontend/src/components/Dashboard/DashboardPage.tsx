@@ -6,6 +6,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { hasPaidAccess } from "@/common/constants/passes"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,7 @@ const H1 =
 
 /** The one primary action of the screen. */
 function CheckFlatButton() {
+  const { t } = useTranslation("dashboard")
   return (
     <Button
       asChild
@@ -43,7 +45,7 @@ function CheckFlatButton() {
       className="h-12 w-full px-4 text-[15px] md:h-10 md:w-auto md:text-sm"
       data-primary-cta
     >
-      <Link to="/evaluate">Check a new flat</Link>
+      <Link to="/evaluate">{t("checkFlat")}</Link>
     </Button>
   )
 }
@@ -85,6 +87,7 @@ function PropertiesSkeleton() {
 /** Default component. "Your properties" page. */
 function DashboardPage(props: Readonly<IProps>) {
   const { overview } = props
+  const { t } = useTranslation("dashboard")
   const { user } = useAuth()
   const { data, isLoading, isError, refetch } = useUserPropertyEvaluations()
   useRefetchOnTierChange(user?.subscription_tier)
@@ -97,7 +100,7 @@ function DashboardPage(props: Readonly<IProps>) {
   if (isLoading) {
     return (
       <div>
-        <PageHead title="Your properties" subtitle="Loading your flats…" />
+        <PageHead title={t("title")} subtitle={t("loading")} />
         <PropertiesSkeleton />
       </div>
     )
@@ -106,12 +109,9 @@ function DashboardPage(props: Readonly<IProps>) {
   if (isError) {
     return (
       <div data-testid="dashboard-error">
-        <PageHead
-          title="Your properties"
-          subtitle="Your flats didn't load. Check your connection and try again."
-        />
+        <PageHead title={t("title")} subtitle={t("loadError")} />
         <Button variant="outline" onClick={() => refetch()}>
-          Try again
+          {t("tryAgain")}
         </Button>
       </div>
     )
@@ -120,10 +120,7 @@ function DashboardPage(props: Readonly<IProps>) {
   if (evaluations.length === 0) {
     return (
       <div data-testid="dashboard-empty">
-        <PageHead
-          title="Check your first flat"
-          subtitle="Paste a listing or type in the price and rent. You'll see the monthly cost, cash you need and what to ask the agent."
-        />
+        <PageHead title={t("empty.title")} subtitle={t("empty.subtitle")} />
         {journey && <BuyingPlanRow journey={journey} locked={journeyLocked} />}
       </div>
     )
@@ -131,10 +128,7 @@ function DashboardPage(props: Readonly<IProps>) {
 
   return (
     <div>
-      <PageHead
-        title="Your properties"
-        subtitle={checkedSentence(evaluations)}
-      />
+      <PageHead title={t("title")} subtitle={checkedSentence(evaluations)} />
       <PropertiesTable evaluations={evaluations} />
       <PropertyList evaluations={evaluations} />
       {journey && <BuyingPlanRow journey={journey} locked={journeyLocked} />}

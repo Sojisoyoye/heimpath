@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import DashboardPage from "@/components/Dashboard/DashboardPage"
 import { useDashboardOverview } from "@/hooks/queries/useDashboardQueries"
+import { i18next } from "@/i18n"
 
 export const Route = createFileRoute("/_layout/dashboard")({
   component: Dashboard,
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/_layout/dashboard")({
   head: () => ({
     meta: [
       {
-        title: "Your properties - HeimPath",
+        title: i18next.t("dashboard:pageTitle"),
       },
     ],
   }),

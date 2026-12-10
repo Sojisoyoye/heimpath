@@ -4,6 +4,7 @@
  */
 
 import { MoreHorizontal } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -24,7 +25,8 @@ interface IProps {
 
 /** Default component. "…" menu with "Delete plan". */
 function PlanMenu(props: Readonly<IProps>) {
-  const { onDelete, label = "Plan options" } = props
+  const { t } = useTranslation("plan")
+  const { onDelete, label = t("menu.label") } = props
 
   return (
     <DropdownMenu modal={false}>
@@ -44,7 +46,7 @@ function PlanMenu(props: Readonly<IProps>) {
           onSelect={onDelete}
           data-testid="delete-plan"
         >
-          Delete plan
+          {t("menu.delete")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

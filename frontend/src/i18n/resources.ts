@@ -11,17 +11,21 @@ import type { Locale } from "./locales"
 import deAuth from "./locales/de/auth.json"
 import deCalculators from "./locales/de/calculators.json"
 import deCommon from "./locales/de/common.json"
+import deDashboard from "./locales/de/dashboard.json"
 import deErrors from "./locales/de/errors.json"
 import deLearn from "./locales/de/learn.json"
 import deNotifications from "./locales/de/notifications.json"
+import dePlan from "./locales/de/plan.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
 import enAuth from "./locales/en/auth.json"
 import enCalculators from "./locales/en/calculators.json"
 import enCommon from "./locales/en/common.json"
+import enDashboard from "./locales/en/dashboard.json"
 import enErrors from "./locales/en/errors.json"
 import enLearn from "./locales/en/learn.json"
 import enNotifications from "./locales/en/notifications.json"
+import enPlan from "./locales/en/plan.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
 
@@ -32,9 +36,11 @@ export const resources = {
     calculators: enCalculators,
     auth: enAuth,
     common: enCommon,
+    dashboard: enDashboard,
     errors: enErrors,
     learn: enLearn,
     notifications: enNotifications,
+    plan: enPlan,
     settings: enSettings,
     shell: enShell,
   },
@@ -42,9 +48,11 @@ export const resources = {
     calculators: deCalculators,
     auth: deAuth,
     common: deCommon,
+    dashboard: deDashboard,
     errors: deErrors,
     learn: deLearn,
     notifications: deNotifications,
+    plan: dePlan,
     settings: deSettings,
     shell: deShell,
   },

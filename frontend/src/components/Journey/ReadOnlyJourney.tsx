@@ -5,29 +5,21 @@
  */
 
 import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowLeft, Check } from "lucide-react"
+import { Check } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { PassUnlockPanel } from "@/components/Pricing"
-import { useDeleteJourney } from "@/hooks/mutations/useJourneyMutations"
 import { useJourney } from "@/hooks/queries"
-import useCustomToast from "@/hooks/useCustomToast"
 import { DeleteJourneyDialog } from "./DeleteJourneyDialog"
-import { PlanMenu } from "./JourneyPlan/PlanMenu"
+import { PlanHeader } from "./JourneyPlan/PlanHeader"
 import { PlanSegments } from "./JourneyPlan/PlanSegments"
-import { planMetaLine, planPosition } from "./JourneyPlan/planSummary"
+import { planPosition } from "./JourneyPlan/planSummary"
+import { useDeletePlan, usePlanUnlockFeatures } from "./usePlanActions"
 
 interface IProps {
   journeyId: string
 }
-
-const UNLOCK_FEATURES = [
-  "Tick off tasks and move through your steps",
-  "Start new plans",
-]
-
-const H1 =
-  "text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]"
 
 /******************************************************************************
                               Components
@@ -36,35 +28,30 @@ const H1 =
 /** Default component. Saved journey, read-only, with delete. */
 function ReadOnlyJourney(props: IProps) {
   const { journeyId } = props
+  const { t } = useTranslation("plan")
   const navigate = useNavigate()
   const { data: journey, isLoading, error } = useJourney(journeyId)
-  const deleteJourney = useDeleteJourney()
-  const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { deletePlan, isPending } = useDeletePlan()
+  const unlockFeatures = usePlanUnlockFeatures()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const handleDelete = () => {
-    deleteJourney.mutate(journeyId, {
-      onSuccess: () => {
-        showSuccessToast("Plan deleted")
-        navigate({ to: "/journeys" })
-      },
-      onError: () => {
-        showErrorToast("We couldn't delete the plan. Try again.")
-      },
-    })
+    deletePlan(journeyId, () => navigate({ to: "/journeys" }))
   }
 
   if (isLoading) {
     return (
-      <div className="py-16 text-center text-muted-foreground">Loading…</div>
+      <div className="py-16 text-center text-muted-foreground">
+        {t("readOnly.loading")}
+      </div>
     )
   }
   if (error || !journey) {
     return (
       <div className="space-y-4 py-16 text-center">
-        <p className="text-muted-foreground">This plan didn&apos;t load.</p>
+        <p className="text-muted-foreground">{t("loadError.short")}</p>
         <Link to="/journeys" className="text-sm font-medium underline">
-          Back to your plans
+          {t("loadError.back")}
         </Link>
       </div>
     )
@@ -78,38 +65,24 @@ function ReadOnlyJourney(props: IProps) {
 
   return (
     <div className="mx-auto max-w-[760px]" data-testid="journey-read-only">
-      <Link
-        to="/journeys"
-        className="-ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Your plans
-      </Link>
-
-      <div className="mt-2 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className={H1}>{journey.title}</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {planMetaLine(journey)}
-          </p>
-        </div>
-        <PlanMenu onDelete={() => setConfirmDelete(true)} />
-      </div>
+      <PlanHeader journey={journey} onDelete={() => setConfirmDelete(true)} />
 
       <p className="mt-6 text-sm text-muted-foreground">
-        Read-only without the HeimPath Pass. You can still read and delete this
-        plan.
+        {t("readOnly.notice")}
       </p>
-      <PassUnlockPanel features={UNLOCK_FEATURES} className="mt-3" />
+      <PassUnlockPanel features={unlockFeatures} className="mt-3" />
 
       <div className="mt-8 space-y-2.5">
         <p className="text-sm font-medium">
-          Step {position.stepNumber} of {position.total}
+          {t("progress.stepOf", {
+            current: position.stepNumber,
+            total: position.total,
+          })}
         </p>
         <PlanSegments completed={position.completed} total={position.total} />
       </div>
 
-      <ol aria-label="Your plan" className="mt-8 border-t">
+      <ol aria-label={t("plan.ariaLabel")} className="mt-8 border-t">
         {steps.map((step) => {
           const isDone = step.status === "completed"
           return (
@@ -117,7 +90,10 @@ function ReadOnlyJourney(props: IProps) {
               <p className="flex items-start gap-3 font-medium">
                 <span className="tabular-nums flex size-6 shrink-0 items-center justify-center rounded-full border text-xs text-muted-foreground">
                   {isDone ? (
-                    <Check className="h-3.5 w-3.5" aria-label="Done" />
+                    <Check
+                      className="h-3.5 w-3.5"
+                      aria-label={t("plan.done")}
+                    />
                   ) : (
                     step.step_number
                   )}
@@ -149,7 +125,9 @@ function ReadOnlyJourney(props: IProps) {
                         >
                           {task.title}
                           <span className="sr-only">
-                            {task.is_completed ? " (done)" : " (open)"}
+                            {task.is_completed
+                              ? t("readOnly.taskDone")
+                              : t("readOnly.taskOpen")}
                           </span>
                         </span>
                       </li>
@@ -165,7 +143,7 @@ function ReadOnlyJourney(props: IProps) {
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         onConfirm={handleDelete}
-        isPending={deleteJourney.isPending}
+        isPending={isPending}
       />
     </div>
   )

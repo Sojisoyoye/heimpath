@@ -4,6 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { cn, formatMoney } from "@/common/utils"
 import type { PropertyEvaluationSummary } from "@/models/propertyEvaluation"
@@ -29,6 +30,7 @@ interface IProps {
 /** One stacked row linking to the saved evaluation. */
 function PropertyItem(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
   const { ev } = props
+  const { t } = useTranslation("dashboard")
   const flags = flagSummary(ev)
 
   return (
@@ -46,13 +48,13 @@ function PropertyItem(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
               isTopUp(ev) && "text-destructive",
             )}
           >
-            {monthlyText(ev)}/mo
+            {t("row.perMonth", { amount: monthlyText(ev) })}
           </span>
         </span>
         <span className="tabular-nums mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
           <span>{formatMoney(ev.purchasePrice)}</span>
-          <span>Cash {cashText(ev)}</span>
-          <span>{yieldText(ev)} yield</span>
+          <span>{t("row.cash", { amount: cashText(ev) })}</span>
+          <span>{t("row.yield", { value: yieldText(ev) })}</span>
           <span>
             {flags.high > 0 && <RiskDot />}
             {flags.text}
@@ -66,10 +68,11 @@ function PropertyItem(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
 
 /** Default component. Mobile list of saved evaluations (hidden from md). */
 function PropertyList(props: Readonly<IProps>) {
+  const { t } = useTranslation("dashboard")
   return (
     <ul
       className="border-t md:hidden"
-      aria-label="Your properties"
+      aria-label={t("title")}
       data-testid="properties-list"
     >
       {props.evaluations.map((ev) => (

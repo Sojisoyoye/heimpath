@@ -1,0 +1,43 @@
+{
+  "pageTitle": "Ihre Immobilien - HeimPath",
+  "title": "Ihre Immobilien",
+  "checkFlat": "Neue Wohnung prüfen",
+  "loading": "Ihre Wohnungen werden geladen…",
+  "loadError": "Ihre Wohnungen wurden nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "tryAgain": "Erneut versuchen",
+  "empty": {
+    "title": "Prüfen Sie Ihre erste Wohnung",
+    "subtitle": "Fügen Sie ein Inserat ein oder geben Sie Kaufpreis und Miete ein. Sie sehen die monatlichen Kosten, das nötige Eigenkapital und was Sie den Makler fragen sollten."
+  },
+  "checkedNone": "0 Wohnungen geprüft.",
+  "checked_one": "{{count}} Wohnung geprüft. Zuletzt am {{date}}.",
+  "checked_other": "{{count}} Wohnungen geprüft. Zuletzt am {{date}}.",
+  "columns": {
+    "flat": "Wohnung",
+    "price": "Kaufpreis",
+    "cash": "Nötiges Eigenkapital",
+    "monthly": "Monatlich, nach Steuern",
+    "yield": "Bruttomietrendite",
+    "toCheck": "Zu prüfen"
+  },
+  "row": {
+    "flatFor": "Wohnung für {{price}}",
+    "topUp": "Sie zahlen drauf",
+    "paysForItself": "Trägt sich selbst",
+    "perMonth": "{{amount}}/Monat",
+    "cash": "Eigenkapital {{amount}}",
+    "yield": "{{value}} Rendite"
+  },
+  "flags": {
+    "nothing": "Nichts auffällig",
+    "highRisk_one": "{{count}} hohes Risiko",
+    "highRisk_other": "{{count}} hohe Risiken",
+    "withMore": "{{text}}, {{others}} weitere",
+    "toCheck": "{{total}} zu prüfen",
+    "hidden": "{{hidden}} weitere mit dem Pass"
+  },
+  "buyingPlan": {
+    "next": "Als Nächstes in Ihrem Plan:",
+    "getPass": "Pass holen"
+  }
+}

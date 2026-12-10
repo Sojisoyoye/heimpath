@@ -4,7 +4,7 @@
  * Quick-plan (v3) journeys render the focused JourneyPlan instead.
  */
 
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,22 +15,15 @@ import {
   Wallet,
 } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
-import { ApiError } from "@/client"
-import {
-  FINANCING_TYPES,
-  GERMAN_STATES,
-  JOURNEY_PHASES,
-  PROPERTY_TYPES,
-} from "@/common/constants"
+import { useTranslation } from "react-i18next"
+import { GERMAN_STATES, JOURNEY_PHASES } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
 import { cn, formatDate, formatEur } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useCreatePropertyFromJourney } from "@/hooks/mutations"
 import { usePortfolioProperties } from "@/hooks/queries"
-import useCustomToast from "@/hooks/useCustomToast"
 import {
   isQuickPlanJourney,
   type JourneyPhase,
@@ -45,6 +38,7 @@ import { planMetaLine } from "./JourneyPlan/planSummary"
 import { NextStepWidget } from "./NextStepWidget"
 import { ProgressBar } from "./ProgressBar"
 import { StepTabView } from "./StepTabView"
+import { useAddToPortfolio } from "./usePlanActions"
 
 interface IProps {
   journey?: JourneyPublic
@@ -68,17 +62,18 @@ function JourneyOverview(props: {
   progress?: JourneyProgress
 }) {
   const { journey, progress } = props
+  const { t } = useTranslation("plan")
   const isRental = journey.journey_type === "rental"
 
   const stateName =
     GERMAN_STATES.find((s) => s.code === journey.property_location)?.name ||
     journey.property_location
-  const propertyLabel =
-    PROPERTY_TYPES.find((p) => p.value === journey.property_type)?.label ||
-    journey.property_type
-  const financingLabel =
-    FINANCING_TYPES.find((f) => f.value === journey.financing_type)?.label ||
-    journey.financing_type
+  const propertyLabel = journey.property_type
+    ? t(`propertyTypes.${journey.property_type}`)
+    : journey.property_type
+  const financingLabel = journey.financing_type
+    ? t(`financingTypes.${journey.financing_type}`)
+    : journey.financing_type
   const daysToTarget = journey.target_purchase_date
     ? Math.max(
         0,
@@ -92,35 +87,43 @@ function JourneyOverview(props: {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Journey Overview</CardTitle>
+        <CardTitle className="text-lg">{t("detail.overview")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-sm">
             <MapPin className="h-4 w-4 text-muted-foreground" />
-            <span className="text-muted-foreground">Location:</span>
+            <span className="text-muted-foreground">
+              {t("detail.location")}
+            </span>
             <span className="font-medium">{stateName}</span>
           </div>
           {propertyLabel && (
             <div className="flex items-center gap-2 text-sm">
               <Home className="h-4 w-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Property:</span>
+              <span className="text-muted-foreground">
+                {t("detail.property")}
+              </span>
               <span className="font-medium">{propertyLabel}</span>
             </div>
           )}
           {financingLabel && (
             <div className="flex items-center gap-2 text-sm">
               <Wallet className="h-4 w-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Financing:</span>
+              <span className="text-muted-foreground">
+                {t("detail.financing")}
+              </span>
               <span className="font-medium">{financingLabel}</span>
             </div>
           )}
           {journey.budget_euros && (
             <div className="hidden items-start gap-2 text-sm sm:flex">
-              <span className="text-muted-foreground">Budget:</span>
+              <span className="text-muted-foreground">
+                {t("detail.budget")}
+              </span>
               <span className="font-medium">
                 {formatEur(journey.budget_euros)}
-                {isRental && " / month"}
+                {isRental && t("detail.perMonth")}
               </span>
             </div>
           )}
@@ -131,14 +134,16 @@ function JourneyOverview(props: {
         <div className="hidden space-y-3 sm:block">
           <div className="flex items-center gap-2 text-sm">
             <Calendar className="h-4 w-4 text-muted-foreground" />
-            <span className="text-muted-foreground">Started:</span>
+            <span className="text-muted-foreground">{t("detail.started")}</span>
             <span className="font-medium">
               {formatDate(journey.started_at)}
             </span>
           </div>
           {journey.target_purchase_date && (
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Target:</span>
+              <span className="text-muted-foreground">
+                {t("detail.target")}
+              </span>
               <span className="font-medium">
                 {formatDate(journey.target_purchase_date)}
               </span>
@@ -148,18 +153,18 @@ function JourneyOverview(props: {
             <div className="space-y-1 text-sm">
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">
-                  Typical time left:
+                  {t("detail.timeLeft")}
                 </span>
                 <span className="font-medium">
-                  ~{progress.estimated_days_remaining} days
+                  {t("detail.days", {
+                    days: progress.estimated_days_remaining,
+                  })}
                 </span>
               </div>
               {daysToTarget != null &&
                 progress.estimated_days_remaining > daysToTarget && (
                   <p className="text-xs text-muted-foreground">
-                    Longer than the {daysToTarget} days to your target date.
-                    Financing and the notary appointment take time, so plan a
-                    buffer.
+                    {t("detail.longerThanTarget", { days: daysToTarget })}
                   </p>
                 )}
             </div>
@@ -171,8 +176,10 @@ function JourneyOverview(props: {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">
-              {progress?.completed_steps ?? 0} /{" "}
-              {progress?.total_steps ?? journey.steps.length} steps
+              {t("detail.stepsCount", {
+                completed: progress?.completed_steps ?? 0,
+                total: progress?.total_steps ?? journey.steps.length,
+              })}
             </span>
             <span className="font-medium">
               {Math.round(progress?.progress_percentage ?? 0)}%
@@ -212,6 +219,7 @@ function JourneyDetailSkeleton() {
 /** Banner shown when this journey already has a linked portfolio property. */
 function ManagePortfolioCta(props: Readonly<{ propertyId: string }>) {
   const { propertyId } = props
+  const { t } = useTranslation("plan")
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-4 py-5 text-center sm:flex-row sm:text-left">
@@ -220,14 +228,14 @@ function ManagePortfolioCta(props: Readonly<{ propertyId: string }>) {
           aria-hidden="true"
         />
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold">This property is in your portfolio</h3>
+          <h3 className="font-semibold">{t("portfolio.inPortfolio")}</h3>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Track performance, rental income, and running costs.
+            {t("portfolio.inPortfolioBody")}
           </p>
         </div>
         <Button asChild className="shrink-0 gap-2">
           <Link to="/portfolio/$propertyId" params={{ propertyId }}>
-            Manage portfolio
+            {t("portfolio.manage")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>
@@ -249,32 +257,15 @@ function JourneyDetail(props: IProps) {
     initialPhase,
   } = props
 
-  const navigate = useNavigate()
-  const createFromJourney = useCreatePropertyFromJourney()
-  const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { t } = useTranslation("plan")
+  const { addToPortfolio } = useAddToPortfolio()
   const { data: portfolioData } = usePortfolioProperties({
     enabled: FEATURES.portfolio,
   })
 
-  const handleAddToPortfolio = useCallback(() => {
-    if (!journey) return
-    createFromJourney.mutate(journey.id, {
-      onSuccess: (property) => {
-        showSuccessToast("Property added to your portfolio!")
-        navigate({
-          to: "/portfolio/$propertyId",
-          params: { propertyId: property.id },
-        })
-      },
-      onError: (err) => {
-        const message =
-          err instanceof ApiError && err.status === 409
-            ? "This journey is already linked to a portfolio property."
-            : "Failed to create portfolio property. Please try again."
-        showErrorToast(message)
-      },
-    })
-  }, [journey, createFromJourney, navigate, showSuccessToast, showErrorToast])
+  const handleAddToPortfolio = () => {
+    if (journey) addToPortfolio(journey.id)
+  }
 
   // JourneyCompletionCta ("Add to Portfolio") is intentionally shown only for
   // buying/investor journeys where the ownership phase exists. Pure rental
@@ -350,17 +341,18 @@ function JourneyDetail(props: IProps) {
   const stateName =
     GERMAN_STATES.find((s) => s.code === journey.property_location)?.name ||
     journey.property_location
-  const propertyLabel =
-    PROPERTY_TYPES.find((p) => p.value === journey.property_type)?.label?.split(
-      " ",
-    )[0] || journey.property_type
+  const propertyLabel = journey.property_type
+    ? t(`propertyTypes.${journey.property_type}`).split(" ")[0]
+    : journey.property_type
 
   const currentPhaseIdx = activePhases.findIndex(
     (p) => p.key === journey.current_phase,
   )
   const displayIdx = currentPhaseIdx >= 0 ? currentPhaseIdx : 0
-  const currentPhaseLabel =
-    activePhases[displayIdx]?.label ?? journey.current_phase
+  const currentPhaseKey = activePhases[displayIdx]?.key
+  const currentPhaseLabel = currentPhaseKey
+    ? t(`phases.${currentPhaseKey}`)
+    : journey.current_phase
 
   return (
     <div className={cn("space-y-6", className)}>
@@ -372,7 +364,7 @@ function JourneyDetail(props: IProps) {
           className="absolute left-0 top-0 shrink-0 sm:static"
           asChild
         >
-          <Link to="/journeys" aria-label="Back to your plans">
+          <Link to="/journeys" aria-label={t("detail.backAria")}>
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
@@ -380,8 +372,11 @@ function JourneyDetail(props: IProps) {
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
               {journey.journey_type === "rental"
-                ? `Apartment search in ${stateName}`
-                : `${propertyLabel || "Property"} in ${stateName}`}
+                ? t("detail.rentalTitle", { state: stateName })
+                : t("detail.buyingTitle", {
+                    property: propertyLabel || t("detail.propertyFallback"),
+                    state: stateName,
+                  })}
             </h1>
             {onDelete && <PlanMenu onDelete={onDelete} />}
           </div>
@@ -393,7 +388,10 @@ function JourneyDetail(props: IProps) {
 
       {/* Compact phase position indicator */}
       <p className="text-xs text-muted-foreground">
-        Phase {displayIdx + 1} of {activePhases.length} —{" "}
+        {t("detail.phaseOf", {
+          current: displayIdx + 1,
+          total: activePhases.length,
+        })}{" "}
         <span className="font-medium text-foreground">{currentPhaseLabel}</span>
       </p>
 

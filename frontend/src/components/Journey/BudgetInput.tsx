@@ -4,6 +4,7 @@
  */
 
 import { Euro } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -42,6 +43,7 @@ function BudgetInput(props: Readonly<IProps>) {
     isRental = false,
     className,
   } = props
+  const { t } = useTranslation("plan")
 
   const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onBudgetMinChange(parseCurrency(e.target.value))
@@ -51,22 +53,18 @@ function BudgetInput(props: Readonly<IProps>) {
     onBudgetMaxChange(parseCurrency(e.target.value))
   }
 
-  const label = isRental ? "Maximum monthly rent budget" : "Budget range"
-  const minPlaceholder = isRental ? "Min. monthly rent" : "Min."
-  const maxPlaceholder = isRental ? "Max. monthly rent" : "Max."
+  const label = isRental ? t("budget.labelRental") : t("budget.label")
+  const minPlaceholder = isRental ? t("budget.minRental") : t("budget.min")
+  const maxPlaceholder = isRental ? t("budget.maxRental") : t("budget.max")
 
   return (
     <div className={cn("space-y-4", className)}>
       <div>
         <h3 className="text-lg font-semibold">
-          {isRental
-            ? "What is your monthly rent budget?"
-            : "What is your budget?"}
+          {isRental ? t("budget.titleRental") : t("budget.title")}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {isRental
-            ? "Set your monthly rent range in euros (optional)"
-            : "Set your total purchase budget range in euros (optional)"}
+          {isRental ? t("budget.subtitleRental") : t("budget.subtitle")}
         </p>
       </div>
       <div className="space-y-1.5">
@@ -98,9 +96,7 @@ function BudgetInput(props: Readonly<IProps>) {
           </div>
         </div>
         {budgetMin != null && budgetMax != null && budgetMin > budgetMax && (
-          <p className="text-sm text-destructive">
-            Min. cannot be greater than max.
-          </p>
+          <p className="text-sm text-destructive">{t("budget.invalid")}</p>
         )}
       </div>
     </div>

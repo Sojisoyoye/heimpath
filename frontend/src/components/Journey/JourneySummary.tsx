@@ -4,6 +4,7 @@
  */
 
 import { Sparkles } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { formatDate, formatEur } from "@/common/utils"
 import type {
@@ -34,28 +35,13 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const RESIDENCY_LABELS: Record<ResidencyStatus, string> = {
-  german_citizen: "German citizen",
-  eu_citizen: "EU/EEA citizen",
-  non_eu_resident: "Non-EU resident in Germany",
-  non_resident: "Non-resident",
-}
-
-const PROPERTY_USE_LABELS: Record<string, string> = {
-  live_in: "Live in it",
-  rent_out: "Rent it out",
-}
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Default component. Summary review before submission. */
 function JourneySummary(props: Readonly<IProps>) {
   const { state } = props
+  const { t } = useTranslation("plan")
 
   const isRental = state.journeyType === "rental"
 
@@ -64,78 +50,100 @@ function JourneySummary(props: Readonly<IProps>) {
     state.targetState
 
   const formatMonthYear = (dateStr?: string) =>
-    formatDate(dateStr, { month: "long", year: "numeric" }, "Not specified")
+    formatDate(
+      dateStr,
+      { month: "long", year: "numeric" },
+      t("summary.notSpecified"),
+    )
 
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold">Review Your Journey</h3>
+        <h3 className="text-lg font-semibold">{t("summary.title")}</h3>
         <p className="text-sm text-muted-foreground">
-          {isRental
-            ? "Here's a summary of your apartment rental journey"
-            : "Here's a summary of your property buying journey"}
+          {isRental ? t("summary.subtitleRental") : t("summary.subtitle")}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-lg border p-4">
-          <p className="text-sm text-muted-foreground">Journey Type</p>
+          <p className="text-sm text-muted-foreground">
+            {t("summary.journeyType")}
+          </p>
           <p className="font-medium">
-            {isRental ? "Rent Apartment" : "Buy Property"}
+            {isRental ? t("summary.rent") : t("summary.buy")}
           </p>
         </div>
         {!isRental && (
           <div className="rounded-lg border p-4">
-            <p className="text-sm text-muted-foreground">Property Type</p>
+            <p className="text-sm text-muted-foreground">
+              {t("summary.propertyType")}
+            </p>
             <p className="font-medium capitalize">
-              {state.propertyType?.replace("_", " ")}
+              {state.propertyType &&
+                t(`summary.propertyTypes.${state.propertyType}`)}
             </p>
           </div>
         )}
         {!isRental && (
           <div className="rounded-lg border p-4">
-            <p className="text-sm text-muted-foreground">Purpose</p>
+            <p className="text-sm text-muted-foreground">
+              {t("summary.purpose")}
+            </p>
             <p className="font-medium">
               {state.propertyUse
-                ? PROPERTY_USE_LABELS[state.propertyUse]
-                : "Not specified"}
+                ? t(`summary.propertyUse.${state.propertyUse}`)
+                : t("summary.notSpecified")}
             </p>
           </div>
         )}
         <div className="rounded-lg border p-4">
-          <p className="text-sm text-muted-foreground">Location</p>
+          <p className="text-sm text-muted-foreground">
+            {t("summary.location")}
+          </p>
           <p className="font-medium">{stateName}</p>
         </div>
         {!isRental && (
           <div className="rounded-lg border p-4">
-            <p className="text-sm text-muted-foreground">Financing</p>
+            <p className="text-sm text-muted-foreground">
+              {t("summary.financing")}
+            </p>
             <p className="font-medium capitalize">
-              {state.financingType?.replace("_", " ")}
+              {state.financingType &&
+                t(`summary.financingTypes.${state.financingType}`)}
             </p>
           </div>
         )}
         <div className="rounded-lg border p-4">
           <p className="text-sm text-muted-foreground">
-            {isRental ? "Monthly Budget" : "Budget Range"}
+            {isRental ? t("summary.monthlyBudget") : t("summary.budgetRange")}
           </p>
           <p className="font-medium">
             {state.budgetMin != null && state.budgetMax != null
-              ? `${formatEur(state.budgetMin)} - ${formatEur(state.budgetMax)}`
-              : formatEur(state.budgetMax ?? state.budgetMin)}
+              ? t("summary.range", {
+                  min: formatEur(state.budgetMin),
+                  max: formatEur(state.budgetMax),
+                })
+              : formatEur(
+                  state.budgetMax ?? state.budgetMin,
+                  t("summary.notSpecified"),
+                )}
           </p>
         </div>
         <div className="rounded-lg border p-4">
           <p className="text-sm text-muted-foreground">
-            {isRental ? "Target move-in date" : "Target purchase date"}
+            {isRental ? t("summary.moveInDate") : t("summary.purchaseDate")}
           </p>
           <p className="font-medium">{formatMonthYear(state.targetDate)}</p>
         </div>
         <div className="rounded-lg border p-4">
-          <p className="text-sm text-muted-foreground">Residency Status</p>
+          <p className="text-sm text-muted-foreground">
+            {t("summary.residency")}
+          </p>
           <p className="font-medium">
             {state.residencyStatus
-              ? RESIDENCY_LABELS[state.residencyStatus]
-              : "Not specified"}
+              ? t(`summary.residencyStatus.${state.residencyStatus}`)
+              : t("summary.notSpecified")}
           </p>
         </div>
       </div>
@@ -143,11 +151,8 @@ function JourneySummary(props: Readonly<IProps>) {
       <div className="flex items-start gap-2">
         <Sparkles className="h-5 w-5 shrink-0 text-primary" />
         <div className="text-sm">
-          <p className="font-medium">Ready to create your journey!</p>
-          <p className="text-muted-foreground">
-            We'll generate a personalized step-by-step guide based on your
-            profile. You can always update your preferences later.
-          </p>
+          <p className="font-medium">{t("summary.readyTitle")}</p>
+          <p className="text-muted-foreground">{t("summary.readyBody")}</p>
         </div>
       </div>
     </div>

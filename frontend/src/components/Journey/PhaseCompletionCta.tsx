@@ -4,13 +4,11 @@
  * Displays phase-specific stats drawn from the journey context.
  */
 
+import type { TFunction } from "i18next"
 import { ArrowRight, Building2, Check, PartyPopper } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-import {
-  FINANCING_TYPES,
-  GERMAN_STATES,
-  JOURNEY_PHASES,
-} from "@/common/constants"
+import { GERMAN_STATES, JOURNEY_PHASES } from "@/common/constants"
 import { formatEur } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -54,25 +52,6 @@ const MAX_DISPLAY_STATS = 3
 // Stagger delay increment per stat card (ms). Keeps total duration under ~300ms.
 const STAT_ANIMATION_DELAY_MS = 80
 
-const PHASE_MESSAGES: Record<string, string> = {
-  research:
-    "You've laid the groundwork — your goals are clear and the market makes sense.",
-  preparation:
-    "You're financially ready. It's time to start searching for the right property.",
-  buying:
-    "You've committed to your property. The legal process is now underway.",
-  closing: "The paperwork is signed and the keys are almost yours.",
-  ownership:
-    "You're a German property owner. Your next steps are getting settled in.",
-  rental_setup:
-    "Your search criteria are set. It's time to find your new home.",
-  rental_search:
-    "You found the right place. Now it's time to put in your application.",
-  rental_application: "Your application package is ready. One more step to go.",
-  rental_contract: "Your lease is reviewed and ready to sign.",
-  rental_move_in: "You're all moved in — welcome to your new home!",
-}
-
 /******************************************************************************
                               Functions
 ******************************************************************************/
@@ -84,6 +63,7 @@ const PHASE_MESSAGES: Record<string, string> = {
 function _buildPhaseStats(
   journey: JourneyPublic,
   phase: JourneyPhase,
+  t: TFunction<"plan">,
 ): StatItem[] {
   const phaseSteps = journey.steps.filter((s) => s.phase === phase)
   const completedCount = phaseSteps.filter(
@@ -96,40 +76,51 @@ function _buildPhaseStats(
 
   // Use the label up to the first opening parenthesis to avoid displaying
   // the German term in brackets (e.g. "Cash purchase" instead of "Cash purchase (Barkauf)").
-  const financingLabel = FINANCING_TYPES.find(
-    (f) => f.value === journey.financing_type,
-  )?.label.split(" (")[0]
+  const financingLabel = journey.financing_type
+    ? t(`financingTypes.${journey.financing_type}`).split(" (")[0]
+    : undefined
+  const stepsDone = {
+    label: t("phaseComplete.stats.stepsDone"),
+    value: t("phaseComplete.stats.stepsDoneValue", {
+      completed: completedCount,
+      total: phaseSteps.length,
+    }),
+  }
+  const location = stateName
+    ? { label: t("phaseComplete.stats.location"), value: stateName }
+    : null
+  const financing = financingLabel
+    ? { label: t("phaseComplete.stats.financing"), value: financingLabel }
+    : null
 
-  const stats: StatItem[] = []
+  let stats: (StatItem | null)[]
 
   if (phase === "research") {
-    if (journey.budget_euros)
-      stats.push({ label: "Budget", value: formatEur(journey.budget_euros) })
-    if (stateName) stats.push({ label: "Location", value: stateName })
-    if (journey.market_insights?.avg_price_per_sqm)
-      stats.push({
-        label: "Market avg/m²",
-        value: `${formatEur(journey.market_insights.avg_price_per_sqm)}/m²`,
-      })
+    const budget = journey.budget_euros
+      ? {
+          label: t("phaseComplete.stats.budget"),
+          value: formatEur(journey.budget_euros),
+        }
+      : null
+    const avgPrice = journey.market_insights?.avg_price_per_sqm
+    const market = avgPrice
+      ? {
+          label: t("phaseComplete.stats.marketAvg"),
+          value: t("phaseComplete.stats.perSqm", {
+            amount: formatEur(avgPrice),
+          }),
+        }
+      : null
+    stats = [budget, location, market]
   } else if (phase === "preparation") {
-    if (financingLabel)
-      stats.push({ label: "Financing", value: financingLabel })
-    if (stateName) stats.push({ label: "Location", value: stateName })
-    stats.push({
-      label: "Steps done",
-      value: `${completedCount} of ${phaseSteps.length}`,
-    })
+    stats = [financing, location, stepsDone]
   } else {
-    if (stateName) stats.push({ label: "Location", value: stateName })
-    stats.push({
-      label: "Steps done",
-      value: `${completedCount} of ${phaseSteps.length}`,
-    })
-    if (financingLabel)
-      stats.push({ label: "Financing", value: financingLabel })
+    stats = [location, stepsDone, financing]
   }
 
-  return stats.slice(0, MAX_DISPLAY_STATS)
+  return stats
+    .filter((s): s is StatItem => s !== null)
+    .slice(0, MAX_DISPLAY_STATS)
 }
 
 /******************************************************************************
@@ -163,6 +154,7 @@ function PhaseCompletionCta(props: Readonly<IProps>) {
     onAddToPortfolio,
   } = props
 
+  const { t } = useTranslation("plan")
   const { journey } = useJourneyContext()
 
   // Only consider phases that actually have steps in this journey, preserving
@@ -185,9 +177,12 @@ function PhaseCompletionCta(props: Readonly<IProps>) {
     : canonicalNext
   const isLastPhase = nextPhase === null
 
-  const currentLabel = visiblePhases[phaseIndex]?.label ?? currentPhase
+  const currentLabel =
+    phaseIndex >= 0
+      ? t(`phases.${visiblePhases[phaseIndex].key}`)
+      : currentPhase
 
-  const displayStats = _buildPhaseStats(journey, currentPhase)
+  const displayStats = _buildPhaseStats(journey, currentPhase, t)
 
   if (isLastPhase) {
     return (
@@ -198,16 +193,17 @@ function PhaseCompletionCta(props: Readonly<IProps>) {
             className="h-5 w-5 shrink-0 text-primary"
           />
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold">All phases complete!</h3>
+            <h3 className="text-base font-semibold">
+              {t("phaseComplete.allTitle")}
+            </h3>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              Congratulations — you've completed every phase of your property
-              journey.
+              {t("phaseComplete.allBody")}
             </p>
           </div>
           {onAddToPortfolio && (
             <Button className="shrink-0 gap-2" onClick={onAddToPortfolio}>
               <Building2 className="h-4 w-4" />
-              Add to Portfolio
+              {t("portfolio.add")}
             </Button>
           )}
         </CardContent>
@@ -223,11 +219,12 @@ function PhaseCompletionCta(props: Readonly<IProps>) {
           <Check aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold">
-              {currentLabel} phase complete
+              {t("phaseComplete.title", { phase: currentLabel })}
             </h3>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {PHASE_MESSAGES[currentPhase] ??
-                "Great progress — ready to move on?"}
+              {t(`phaseComplete.messages.${currentPhase}`, {
+                defaultValue: t("phaseComplete.fallback"),
+              })}
             </p>
           </div>
         </div>
@@ -247,7 +244,9 @@ function PhaseCompletionCta(props: Readonly<IProps>) {
             className="w-full gap-2 sm:w-auto"
             onClick={() => onContinue(nextPhase!.key as JourneyPhase)}
           >
-            Begin {nextPhase?.label}
+            {t("phaseComplete.begin", {
+              phase: nextPhase ? t(`phases.${nextPhase.key}`) : "",
+            })}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>

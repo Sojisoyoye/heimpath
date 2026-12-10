@@ -3,11 +3,13 @@
  * Quick start for a buying plan (rental wizard when that flag is on)
  */
 
-import { createFileRoute, Link } from "@tanstack/react-router"
-import { ArrowLeft } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
 import { JourneyWizard } from "@/components/Journey"
+import { BackToPlansLink } from "@/components/Journey/JourneyPlan/PlanHeader"
 import { PassGate } from "@/components/Pricing"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -16,7 +18,7 @@ import { PassGate } from "@/components/Pricing"
 export const Route = createFileRoute("/_layout/journeys/new")({
   component: GatedNewJourneyPage,
   head: () => ({
-    meta: [{ title: "Create a buying plan - HeimPath" }],
+    meta: [{ title: i18next.t("plan:pageTitle.new") }],
   }),
 })
 
@@ -26,24 +28,15 @@ export const Route = createFileRoute("/_layout/journeys/new")({
 
 /** Default component. New journey page with wizard. */
 function NewJourneyPage() {
+  const { t } = useTranslation("plan")
   return (
     <div className="mx-auto max-w-[760px]">
-      <Link
-        to="/journeys"
-        className="-ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Your plans
-      </Link>
+      <BackToPlansLink />
       <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
-        {FEATURES.rentalJourney
-          ? "Start your journey"
-          : "Create your buying plan"}
+        {FEATURES.rentalJourney ? t("new.titleRental") : t("new.title")}
       </h1>
       <p className="mt-1.5 text-muted-foreground">
-        {FEATURES.rentalJourney
-          ? "Choose buying or renting. Your step-by-step plan appears next."
-          : "Answer up to 3 questions. Your seven-step plan appears next."}
+        {FEATURES.rentalJourney ? t("new.subtitleRental") : t("new.subtitle")}
       </p>
 
       <JourneyWizard className="mt-8" />
@@ -53,11 +46,9 @@ function NewJourneyPage() {
 
 /** NewJourneyPage behind the pass paywall (#312). */
 function GatedNewJourneyPage() {
+  const { t } = useTranslation("plan")
   return (
-    <PassGate
-      title="Your buying journey comes with the HeimPath Pass"
-      description="Get personalised steps, checklists and deadlines for your purchase, from first viewing to the keys."
-    >
+    <PassGate title={t("paywall.title")} description={t("paywall.description")}>
       <NewJourneyPage />
     </PassGate>
   )

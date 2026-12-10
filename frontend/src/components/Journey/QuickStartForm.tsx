@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -46,24 +47,19 @@ interface IChipOption<T extends string> {
   label: string
 }
 
+type ChipFinancing = Extract<FinancingType, "mortgage" | "cash">
+type ChipPropertyType = Extract<PropertyType, "apartment" | "house">
+
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-const PURPOSE_OPTIONS = [
-  { value: "live_in" as const, label: "Buy to live in" },
-  { value: "rent_out" as const, label: "Buy to rent out" },
-]
+/** Option values; labels come from plan.json when rendering. */
+const PURPOSE_OPTIONS: PropertyUse[] = ["live_in", "rent_out"]
 
-const FINANCING_OPTIONS: IChipOption<FinancingType>[] = [
-  { value: "mortgage", label: "Mortgage" },
-  { value: "cash", label: "Cash" },
-]
+const FINANCING_OPTIONS: ChipFinancing[] = ["mortgage", "cash"]
 
-const PROPERTY_TYPE_OPTIONS: IChipOption<PropertyType>[] = [
-  { value: "apartment", label: "Apartment" },
-  { value: "house", label: "House" },
-]
+const PROPERTY_TYPE_OPTIONS: ChipPropertyType[] = ["apartment", "house"]
 
 const NO_STATE = "none"
 /** Up to EUR 999,999,999; the backend rejects larger budgets. */
@@ -104,12 +100,13 @@ function PurposeOptions(props: {
   onChange: (value: PropertyUse) => void
 }) {
   const { value, onChange } = props
+  const { t } = useTranslation("plan")
 
   return (
     <fieldset className="space-y-2">
-      <legend className="font-medium">What do you want to do?</legend>
+      <legend className="font-medium">{t("quickStart.purposeLegend")}</legend>
       <div className="grid grid-cols-2 gap-3">
-        {PURPOSE_OPTIONS.map(({ value: optionValue, label }) => {
+        {PURPOSE_OPTIONS.map((optionValue) => {
           const isSelected = value === optionValue
           return (
             <label
@@ -129,7 +126,7 @@ function PurposeOptions(props: {
                 onChange={() => onChange(optionValue)}
                 className="sr-only"
               />
-              {label}
+              {t(`quickStart.purpose.${optionValue}`)}
             </label>
           )
         })}
@@ -184,6 +181,7 @@ function ChipGroup<T extends string>(props: {
 /** Default component. Three-question setup that creates the plan. */
 function QuickStartForm(props: Readonly<IProps>) {
   const { className, onBack } = props
+  const { t } = useTranslation("plan")
   const navigate = useNavigate()
   const createJourney = useCreateJourney()
 
@@ -224,7 +222,7 @@ function QuickStartForm(props: Readonly<IProps>) {
     if (!propertyUse) return
 
     const journeyData: JourneyCreate = {
-      title: "My Property Journey",
+      title: t("quickStart.defaultTitle"),
       questionnaire: {
         journey_type: "buying",
         property_use: propertyUse,
@@ -255,15 +253,15 @@ function QuickStartForm(props: Readonly<IProps>) {
 
         <fieldset className="space-y-2">
           <legend className="font-medium">
-            Where?{" "}
+            {t("quickStart.where")}{" "}
             <span className="font-normal text-muted-foreground">
-              (optional)
+              {t("quickStart.optional")}
             </span>
           </legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="quick-start-state" className="sr-only">
-                State
+                {t("quickStart.state")}
               </Label>
               <Select
                 value={stateCode ?? NO_STATE}
@@ -272,10 +270,12 @@ function QuickStartForm(props: Readonly<IProps>) {
                 }
               >
                 <SelectTrigger id="quick-start-state" className="w-full">
-                  <SelectValue placeholder="State" />
+                  <SelectValue placeholder={t("quickStart.state")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_STATE}>Not sure yet</SelectItem>
+                  <SelectItem value={NO_STATE}>
+                    {t("quickStart.notSure")}
+                  </SelectItem>
                   {GERMAN_STATES.map((s) => (
                     <SelectItem key={s.code} value={s.code}>
                       {s.name}
@@ -286,11 +286,11 @@ function QuickStartForm(props: Readonly<IProps>) {
             </div>
             <div className="space-y-1">
               <Label htmlFor="quick-start-city" className="sr-only">
-                City
+                {t("quickStart.city")}
               </Label>
               <Input
                 id="quick-start-city"
-                placeholder="City, e.g. Leipzig"
+                placeholder={t("quickStart.cityPlaceholder")}
                 maxLength={100}
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
@@ -301,9 +301,9 @@ function QuickStartForm(props: Readonly<IProps>) {
 
         <div className="space-y-2">
           <Label htmlFor="quick-start-budget" className="font-medium">
-            Budget{" "}
+            {t("quickStart.budget")}{" "}
             <span className="font-normal text-muted-foreground">
-              (optional)
+              {t("quickStart.optional")}
             </span>
           </Label>
           <div className="relative">
@@ -311,7 +311,7 @@ function QuickStartForm(props: Readonly<IProps>) {
             <Input
               id="quick-start-budget"
               inputMode="numeric"
-              placeholder="e.g. 350.000"
+              placeholder={t("quickStart.budgetPlaceholder")}
               ref={budgetRef}
               value={formatEuros(budget)}
               onChange={handleBudgetChange}
@@ -323,15 +323,25 @@ function QuickStartForm(props: Readonly<IProps>) {
         <div className="space-y-3" data-testid="quick-start-details">
           <ChipGroup
             name="financing-type"
-            legend="Paying with"
-            options={FINANCING_OPTIONS}
+            legend={t("quickStart.payingWith")}
+            options={FINANCING_OPTIONS.map(
+              (value): IChipOption<FinancingType> => ({
+                value,
+                label: t(`quickStart.financing.${value}`),
+              }),
+            )}
             value={financingType}
             onChange={setFinancingType}
           />
           <ChipGroup
             name="property-type"
-            legend="Property"
-            options={PROPERTY_TYPE_OPTIONS}
+            legend={t("quickStart.property")}
+            options={PROPERTY_TYPE_OPTIONS.map(
+              (value): IChipOption<PropertyType> => ({
+                value,
+                label: t(`propertyNouns.${value}`),
+              }),
+            )}
             value={propertyType}
             onChange={setPropertyType}
           />
@@ -348,16 +358,16 @@ function QuickStartForm(props: Readonly<IProps>) {
           {createJourney.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Creating your plan…
+              {t("quickStart.creating")}
             </>
           ) : (
-            "Create my plan"
+            t("quickStart.create")
           )}
         </Button>
 
         {!propertyUse && (
           <p id="quick-start-hint" className="text-sm text-ink-3">
-            Choose live in or rent out to continue.
+            {t("quickStart.hint")}
           </p>
         )}
 
@@ -369,13 +379,13 @@ function QuickStartForm(props: Readonly<IProps>) {
             onClick={onBack}
           >
             <ArrowLeft className="mr-1 h-4 w-4" />
-            Back
+            {t("quickStart.back")}
           </Button>
         )}
 
         {createJourney.isError && (
           <p role="alert" className="text-sm text-destructive">
-            We couldn't create your plan. Try again.
+            {t("quickStart.error")}
           </p>
         )}
       </form>

@@ -3,6 +3,7 @@
  * The user's plans as hairline rows, stacked on mobile.
  */
 
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { JourneyPublic } from "@/models/journey"
@@ -37,6 +38,7 @@ function JourneyRowsSkeleton() {
 /** Default component. List of plans, or an empty-state line. */
 function JourneyList(props: Readonly<IProps>) {
   const { journeys, isLoading = false, onDelete, className } = props
+  const { t } = useTranslation("plan")
 
   if (isLoading) {
     return <JourneyRowsSkeleton />
@@ -48,15 +50,14 @@ function JourneyList(props: Readonly<IProps>) {
         className={cn("border-t pt-5 text-muted-foreground", className)}
         data-testid="journeys-empty"
       >
-        You have no plan yet. Start one to see the seven steps from your total
-        cost to the keys.
+        {t("list.empty")}
       </p>
     )
   }
 
   return (
     <ul
-      aria-label="Your plans"
+      aria-label={t("list.title")}
       className={cn("border-t", className)}
       data-testid="journeys-list"
     >

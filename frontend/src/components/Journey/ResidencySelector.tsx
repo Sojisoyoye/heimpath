@@ -4,6 +4,7 @@
  */
 
 import { Flag, Globe, Home, Info, Plane } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { RESIDENCY_STATUS_OPTIONS } from "@/common/constants"
 import { cn } from "@/common/utils"
 import type { ResidencyStatus } from "@/models/journey"
@@ -25,24 +26,11 @@ const RESIDENCY_ICONS: Record<ResidencyStatus, typeof Globe> = {
   non_resident: Plane,
 }
 
-const RESIDENCY_DESCRIPTIONS: Record<ResidencyStatus, string> = {
-  german_citizen:
-    "You have German citizenship. Full access to all financing options.",
-  eu_citizen:
-    "You're a citizen of an EU/EEA country. Similar rights to German citizens for property purchase.",
-  non_eu_resident:
-    "You live in Germany but are not an EU citizen. May need additional documentation for financing.",
-  non_resident:
-    "You live outside Germany. Special considerations for remote buying and financing.",
-}
+/** Statuses with an extra note (residency.notes.<status> in plan.json). */
+type NotedStatus = "non_eu_resident" | "non_resident"
 
-const RESIDENCY_NOTES: Record<ResidencyStatus, string | null> = {
-  german_citizen: null,
-  eu_citizen: null,
-  non_eu_resident:
-    "As a non-EU resident, you'll need to provide additional documentation such as residence permit, employment contract, and German tax returns for mortgage applications.",
-  non_resident:
-    "As a non-resident buyer, you can still purchase property in Germany. We'll guide you through remote buying processes, notary requirements, and international financing options.",
+function hasNote(status: ResidencyStatus): status is NotedStatus {
+  return status === "non_eu_resident" || status === "non_resident"
 }
 
 /******************************************************************************
@@ -56,8 +44,8 @@ function ResidencyOption(props: {
   onSelect: () => void
 }) {
   const { option, isSelected, onSelect } = props
-  const Icon = RESIDENCY_ICONS[option.value as ResidencyStatus]
-  const description = RESIDENCY_DESCRIPTIONS[option.value as ResidencyStatus]
+  const { t } = useTranslation("plan")
+  const Icon = RESIDENCY_ICONS[option.value]
 
   return (
     <button
@@ -71,9 +59,11 @@ function ResidencyOption(props: {
       <Icon className={cn("h-5 w-5 shrink-0 mt-0.5", "text-primary")} />
       <div className="space-y-1">
         <span className={cn("font-medium block", "text-foreground")}>
-          {option.label}
+          {t(`residency.options.${option.value}`)}
         </span>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(`residency.descriptions.${option.value}`)}
+        </p>
       </div>
     </button>
   )
@@ -82,15 +72,17 @@ function ResidencyOption(props: {
 /** Default component. Residency status selector. */
 function ResidencySelector(props: IProps) {
   const { value, onChange, className } = props
+  const { t } = useTranslation("plan")
 
-  const selectedNote = value ? RESIDENCY_NOTES[value] : null
+  const selectedNote =
+    value && hasNote(value) ? t(`residency.notes.${value}`) : null
 
   return (
     <div className={cn("space-y-4", className)}>
       <div>
-        <h3 className="text-lg font-semibold">What's your residency status?</h3>
+        <h3 className="text-lg font-semibold">{t("residency.title")}</h3>
         <p className="text-sm text-muted-foreground">
-          This helps us personalize your journey based on your situation
+          {t("residency.subtitle")}
         </p>
       </div>
 
@@ -109,7 +101,7 @@ function ResidencySelector(props: IProps) {
         <div className="flex items-start gap-2">
           <Info className="h-5 w-5 shrink-0 text-primary" />
           <div className="text-sm">
-            <p className="font-medium">Important information</p>
+            <p className="font-medium">{t("residency.noteTitle")}</p>
             <p className="text-muted-foreground">{selectedNote}</p>
           </div>
         </div>

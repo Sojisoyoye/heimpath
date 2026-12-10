@@ -7,6 +7,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import type { JourneyOverview } from "@/models/dashboard"
 
@@ -29,6 +30,7 @@ const LINK =
 /** Default component. "Next in your plan: …" while the plan is open. */
 function BuyingPlanRow(props: Readonly<IProps>) {
   const { journey, locked } = props
+  const { t } = useTranslation("dashboard")
   if (!journey.nextStepTitle) return null
 
   return (
@@ -36,12 +38,12 @@ function BuyingPlanRow(props: Readonly<IProps>) {
       data-testid="buying-plan"
       className="mt-10 text-[15px] text-muted-foreground md:mt-14"
     >
-      Next in your plan:{" "}
+      {t("buyingPlan.next")}{" "}
       {locked ? (
         <>
           {journey.nextStepTitle}.{" "}
           <Link to="/settings" search={{ tab: "plan" }} className={LINK}>
-            Get the pass
+            {t("buyingPlan.getPass")}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </>
