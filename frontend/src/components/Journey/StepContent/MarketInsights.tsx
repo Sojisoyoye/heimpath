@@ -3,6 +3,7 @@
  * Shows market data for the "Understand the German Property Market" step
  */
 
+import type { TFunction } from "i18next"
 import {
   AlertCircle,
   BarChart3,
@@ -15,14 +16,21 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import {
   GERMAN_STATES,
   MARKET_DATA_BY_STATE,
+  PROPERTY_FEATURES,
   PROPERTY_TYPE_MULTIPLIERS,
   PROPERTY_TYPES,
 } from "@/common/constants"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  formatNumber,
+  formatRate,
+  PERCENT_FORMATTER,
+} from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -56,10 +64,36 @@ const TREND_ICONS = {
   falling: TrendingDown,
 }
 
-const TREND_LABELS = {
-  rising: "Prices Rising",
-  stable: "Prices Stable",
-  falling: "Prices Falling",
+const FLOOR_BADGES = ["ground", "middle", "top", "any"] as const
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** "balcony" -> "Balcony", "modern_kitchen" -> "Modern Kitchen". */
+function titleCase(value: string): string {
+  return value
+    .split("_")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ")
+}
+
+/** Sublabel for the average price card, e.g. "For apartments". */
+function forTypeLabel(t: TFunction<"stepTools">, propertyType: string): string {
+  const known = PROPERTY_TYPES.find((type) => type.value === propertyType)
+  return known ? t(`market.forType.${known.value}`) : t("market.forType.other")
+}
+
+/** Badge for a must-have feature; unknown values fall back to title case. */
+function featureBadgeLabel(t: TFunction<"stepTools">, feature: string): string {
+  const known = PROPERTY_FEATURES.find((f) => f.value === feature)
+  return known ? t(`market.featureBadge.${known.value}`) : titleCase(feature)
+}
+
+/** Badge for the preferred floor; unknown values fall back to "X Floor". */
+function floorBadgeLabel(t: TFunction<"stepTools">, floor: string): string {
+  const known = FLOOR_BADGES.find((f) => f === floor)
+  return known ? t(`market.floorBadge.${known}`) : `${titleCase(floor)} Floor`
 }
 
 /******************************************************************************
@@ -67,13 +101,15 @@ const TREND_LABELS = {
 ******************************************************************************/
 
 /** Stat card for displaying key metrics. */
-function StatCard(props: {
-  label: string
-  value: string
-  sublabel?: string
-  icon: React.ComponentType<{ className?: string }>
-  highlight?: boolean
-}) {
+function StatCard(
+  props: Readonly<{
+    label: string
+    value: string
+    sublabel?: string
+    icon: React.ComponentType<{ className?: string }>
+    highlight?: boolean
+  }>,
+) {
   const { label, value, sublabel, icon: Icon, highlight } = props
 
   return (
@@ -109,16 +145,17 @@ function StatCardSkeleton() {
 }
 
 /** Loading state shown while market insights are being generated. */
-function GeneratingInsights(props: { className?: string }) {
+function GeneratingInsights(props: Readonly<{ className?: string }>) {
+  const { t } = useTranslation("stepTools")
   return (
     <Card className={cn("overflow-hidden", props.className)}>
       <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2 text-base">
           <BarChart3 className="h-4 w-4 text-primary" />
-          Market Insights
+          {t("market.title")}
           <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />
         </CardTitle>
-        <CardDescription>Generating personalised insights…</CardDescription>
+        <CardDescription>{t("market.generating")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
         <div className="flex items-center gap-3 rounded-lg border p-4">
@@ -142,13 +179,14 @@ function GeneratingInsights(props: { className?: string }) {
 
 /** No goals warning. */
 function NoGoalsWarning() {
+  const { t } = useTranslation("stepTools")
   return (
     <div className="flex items-center gap-3">
       <AlertCircle className="h-5 w-5 text-primary" />
       <div>
-        <p className="font-medium">Complete Step 1 first</p>
+        <p className="font-medium">{t("market.noGoalsTitle")}</p>
         <p className="text-sm text-muted-foreground">
-          Define your property goals to get personalized market insights.
+          {t("market.noGoalsBody")}
         </p>
       </div>
     </div>
@@ -156,7 +194,7 @@ function NoGoalsWarning() {
 }
 
 /** Default component. Market insights for Step 2. */
-function MarketInsights(props: IProps) {
+function MarketInsights(props: Readonly<IProps>) {
   const {
     propertyLocation,
     propertyType,
@@ -165,6 +203,7 @@ function MarketInsights(props: IProps) {
     marketInsights,
     className,
   } = props
+  const { t } = useTranslation("stepTools")
 
   // Show loading skeleton when Step 1 is done but insights haven't arrived yet
   const isGenerating = propertyGoals?.is_completed && !marketInsights
@@ -181,10 +220,6 @@ function MarketInsights(props: IProps) {
   // Use property goals preferred type if available, otherwise fall back to journey property type
   const effectivePropertyType =
     propertyGoals?.preferred_property_type || propertyType || "apartment"
-  const propertyTypeLabel =
-    PROPERTY_TYPES.find((t) => t.value === effectivePropertyType)?.label.split(
-      " ",
-    )[0] || "Property"
 
   // Use backend-computed prices when available, fall back to local computation
   const adjustedAvgPrice =
@@ -228,13 +263,11 @@ function MarketInsights(props: IProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <BarChart3 className="h-4 w-4 text-primary" />
-            Market Insights
+            {t("market.title")}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">
-            Select a property location to see market insights.
-          </p>
+          <p className="text-muted-foreground">{t("market.selectLocation")}</p>
         </CardContent>
       </Card>
     )
@@ -247,7 +280,7 @@ function MarketInsights(props: IProps) {
       <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2 text-base">
           <BarChart3 className="h-4 w-4 text-primary" />
-          Market Insights: {stateInfo.name}
+          {t("market.titleWithState", { state: stateInfo.name })}
           {marketInsights?.preferred_area && (
             <span className="font-normal">
               {" "}
@@ -256,8 +289,9 @@ function MarketInsights(props: IProps) {
           )}
         </CardTitle>
         <CardDescription>
-          Based on your property goals
-          {hasGoals ? "" : " (complete Step 1 for personalized data)"}
+          {hasGoals
+            ? t("market.basedOnGoals")
+            : t("market.basedOnGoalsIncomplete")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
@@ -268,15 +302,16 @@ function MarketInsights(props: IProps) {
           <div className="flex items-center gap-3">
             <TrendIcon className="h-5 w-5 text-primary" />
             <div>
-              <p className="font-medium">{TREND_LABELS[marketData.trend]}</p>
+              <p className="font-medium">
+                {t(`market.trend.${marketData.trend}`)}
+              </p>
               <p className="text-sm text-muted-foreground">
-                Current market trend in {stateInfo.name}
+                {t("market.trendIn", { state: stateInfo.name })}
               </p>
             </div>
           </div>
           <Badge variant="outline">
-            {marketData.trend.charAt(0).toUpperCase() +
-              marketData.trend.slice(1)}
+            {t(`market.trendBadge.${marketData.trend}`)}
           </Badge>
         </div>
 
@@ -289,28 +324,31 @@ function MarketInsights(props: IProps) {
           return (
             <div className="grid gap-4 sm:grid-cols-2">
               <StatCard
-                label="Average Price per m²"
+                label={t("market.avgPrice")}
                 value={CURRENCY_FORMATTER.format(adjustedAvgPrice)}
-                sublabel={`For ${propertyTypeLabel.toLowerCase()}s`}
+                sublabel={forTypeLabel(t, effectivePropertyType)}
                 icon={Euro}
                 highlight
               />
               <StatCard
-                label="Price Range"
-                value={`${CURRENCY_FORMATTER.format(adjustedMinPrice)} - ${CURRENCY_FORMATTER.format(adjustedMaxPrice)}`}
-                sublabel="Per m²"
+                label={t("market.priceRange")}
+                value={t("market.range", {
+                  min: CURRENCY_FORMATTER.format(adjustedMinPrice),
+                  max: CURRENCY_FORMATTER.format(adjustedMaxPrice),
+                })}
+                sublabel={t("market.perSqm")}
                 icon={BarChart3}
               />
               <StatCard
-                label="Agent Fee (Makler)"
-                value={`${agentFee}%`}
-                sublabel="Buyer's share after Bestellerprinzip"
+                label={t("market.agentFee")}
+                value={formatRate(agentFee)}
+                sublabel={t("market.agentFeeSub")}
                 icon={Users}
               />
               <StatCard
-                label="Transfer Tax"
-                value={`${transferTax}%`}
-                sublabel="Grunderwerbsteuer"
+                label={t("market.transferTax")}
+                value={formatRate(transferTax)}
+                sublabel={t("market.transferTaxSub")}
                 icon={Euro}
               />
             </div>
@@ -324,7 +362,7 @@ function MarketInsights(props: IProps) {
             <div className="space-y-3">
               <h4 className="font-medium flex items-center gap-2">
                 <Info className="h-4 w-4 text-primary" />
-                Based on Your Budget
+                {t("market.budgetTitle")}
               </h4>
               <div className="space-y-2">
                 {(() => {
@@ -339,7 +377,7 @@ function MarketInsights(props: IProps) {
                     <>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          Your Budget
+                          {t("market.yourBudget")}
                         </span>
                         <span className="font-medium">
                           {CURRENCY_FORMATTER.format(budgetEuros)}
@@ -347,14 +385,21 @@ function MarketInsights(props: IProps) {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          Estimated Property Size
+                          {t("market.estimatedSize")}
                         </span>
-                        <span className="font-medium">{estimatedSqm} m²</span>
+                        <span className="font-medium">
+                          {t("market.sizeValue", {
+                            size: formatNumber(estimatedSqm),
+                          })}
+                        </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">
-                          Total Additional Costs (~
-                          {additionalCostPct.toFixed(1)}%)
+                          {t("market.additionalCosts", {
+                            percent: PERCENT_FORMATTER.format(
+                              additionalCostPct / 100,
+                            ),
+                          })}
                         </span>
                         <span className="font-medium">
                           {CURRENCY_FORMATTER.format(
@@ -375,34 +420,35 @@ function MarketInsights(props: IProps) {
           <>
             <Separator />
             <div className="space-y-3">
-              <h4 className="font-medium">Your Property Requirements</h4>
+              <h4 className="font-medium">{t("market.requirements")}</h4>
               <div className="flex flex-wrap gap-2">
                 {propertyGoals.min_rooms && (
                   <Badge variant="secondary">
-                    {propertyGoals.min_rooms}+ Rooms
+                    {t("market.roomsBadge", {
+                      count: propertyGoals.min_rooms,
+                    })}
                   </Badge>
                 )}
                 {propertyGoals.min_bathrooms && (
                   <Badge variant="secondary">
-                    {propertyGoals.min_bathrooms}+ Bathrooms
+                    {t("market.bathroomsBadge", {
+                      count: propertyGoals.min_bathrooms,
+                    })}
                   </Badge>
                 )}
                 {propertyGoals.preferred_floor && (
                   <Badge variant="secondary">
-                    {propertyGoals.preferred_floor.charAt(0).toUpperCase() +
-                      propertyGoals.preferred_floor.slice(1)}{" "}
-                    Floor
+                    {floorBadgeLabel(t, propertyGoals.preferred_floor)}
                   </Badge>
                 )}
                 {propertyGoals.has_elevator_required && (
-                  <Badge variant="secondary">Elevator Required</Badge>
+                  <Badge variant="secondary">
+                    {t("market.elevatorRequired")}
+                  </Badge>
                 )}
                 {propertyGoals.features?.map((feature) => (
                   <Badge key={feature} variant="outline">
-                    {feature
-                      .split("_")
-                      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                      .join(" ")}
+                    {featureBadgeLabel(t, feature)}
                   </Badge>
                 ))}
               </div>
@@ -415,7 +461,7 @@ function MarketInsights(props: IProps) {
         <div className="space-y-3">
           <h4 className="font-medium flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" />
-            Popular Areas in {stateInfo.name}
+            {t("market.popularAreas", { state: stateInfo.name })}
           </h4>
           <div className="flex flex-wrap gap-2">
             {marketData.hotspots.map((hotspot) => {
@@ -439,21 +485,17 @@ function MarketInsights(props: IProps) {
           const effectiveTrend = marketInsights?.trend ?? marketData.trend
           return (
             <div className="border-t pt-4">
-              <h4 className="font-medium mb-2">Tips for {stateInfo.name}</h4>
+              <h4 className="font-medium mb-2">
+                {t("market.tipsTitle", { state: stateInfo.name })}
+              </h4>
               <ul className="text-sm text-muted-foreground space-y-1">
-                <li>
-                  • Agent fees are typically split 50/50 between buyer and
-                  seller
-                </li>
-                <li>
-                  • Budget an additional 10-15% for transaction costs (notary,
-                  taxes, etc.)
-                </li>
+                <li>• {t("market.tips.agentSplit")}</li>
+                <li>• {t("market.tips.budgetExtra")}</li>
                 {effectiveTrend === "rising" && (
-                  <li>• Market is competitive - be prepared to move quickly</li>
+                  <li>• {t("market.tips.rising")}</li>
                 )}
                 {effectiveTrend === "stable" && (
-                  <li>• Take your time to find the right property</li>
+                  <li>• {t("market.tips.stable")}</li>
                 )}
               </ul>
             </div>

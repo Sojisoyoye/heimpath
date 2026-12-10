@@ -7,6 +7,7 @@
 import { Link } from "@tanstack/react-router"
 import type { LucideIcon } from "lucide-react"
 import { ArrowRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { isPathEnabled } from "@/common/constants/features"
 import { useShowGuideActions } from "./GuideActionsContext"
 
@@ -34,6 +35,7 @@ interface IProps {
 function GuidanceCard(props: Readonly<IProps>) {
   const { title, description, items, tip, ctaLabel, ctaHref, ctaSearch } = props
   const showActions = useShowGuideActions()
+  const { t } = useTranslation("stepTools")
 
   return (
     <section className="space-y-3">
@@ -53,7 +55,9 @@ function GuidanceCard(props: Readonly<IProps>) {
       )}
       {tip && (
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Tip: </span>
+          <span className="font-medium text-foreground">
+            {t("guidance.tip")}
+          </span>
           {tip}
         </p>
       )}

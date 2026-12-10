@@ -20,6 +20,7 @@ import {
   Volume2,
 } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   BATHROOM_OPTIONS,
   FLOOR_OPTIONS,
@@ -82,12 +83,14 @@ const FEATURE_ICONS: Record<
 ******************************************************************************/
 
 /** Selection button for single choice options. */
-function SelectionButton(props: {
-  selected: boolean
-  onClick: () => void
-  children: React.ReactNode
-  className?: string
-}) {
+function SelectionButton(
+  props: Readonly<{
+    selected: boolean
+    onClick: () => void
+    children: React.ReactNode
+    className?: string
+  }>,
+) {
   const { selected, onClick, children, className } = props
 
   return (
@@ -108,12 +111,15 @@ function SelectionButton(props: {
 }
 
 /** Feature checkbox item. */
-function FeatureCheckbox(props: {
-  feature: { value: string; label: string }
-  checked: boolean
-  onChange: (checked: boolean) => void
-}) {
+function FeatureCheckbox(
+  props: Readonly<{
+    feature: (typeof PROPERTY_FEATURES)[number]
+    checked: boolean
+    onChange: (checked: boolean) => void
+  }>,
+) {
   const { feature, checked, onChange } = props
+  const { t } = useTranslation("stepTools")
   const Icon = FEATURE_ICONS[feature.value] || Home
   const checkboxId = `feature-${feature.value}`
 
@@ -129,15 +135,18 @@ function FeatureCheckbox(props: {
     >
       <Checkbox id={checkboxId} checked={checked} onCheckedChange={onChange} />
       <Icon className="h-4 w-4 shrink-0 text-primary" />
-      <span className="truncate text-xs font-medium">{feature.label}</span>
+      <span className="min-w-0 hyphens-auto break-words text-xs font-medium">
+        {t(`goals.features.${feature.value}`)}
+      </span>
     </label>
   )
 }
 
 /** Default component. Property goals form. */
-function PropertyGoalsForm(props: IProps) {
+function PropertyGoalsForm(props: Readonly<IProps>) {
   const { journeyId, initialGoals, propertyLocation, onComplete, className } =
     props
+  const { t } = useTranslation(["stepTools", "plan"])
 
   const [goals, setGoals] = useState<PropertyGoals>({
     preferred_property_type: initialGoals?.preferred_property_type || "",
@@ -217,6 +226,10 @@ function PropertyGoalsForm(props: IProps) {
     )
   }
 
+  let saveLabel = t("goals.saveContinue")
+  if (isPending) saveLabel = t("goals.saving")
+  else if (goals.is_completed) saveLabel = t("goals.update")
+
   const hasMinimumSelection =
     goals.preferred_property_type ||
     goals.min_rooms ||
@@ -226,18 +239,14 @@ function PropertyGoalsForm(props: IProps) {
     <div className={cn("min-w-0 space-y-4", className)}>
       <div className="flex items-center gap-2 border-b pb-3">
         <Home className="h-4 w-4 shrink-0 text-primary" />
-        <span className="text-sm font-semibold">
-          Define Your Property Goals
-        </span>
+        <span className="text-sm font-semibold">{t("goals.title")}</span>
         {goals.is_completed && (
           <Check className="ml-auto h-5 w-5 shrink-0 text-primary" />
         )}
       </div>
       {/* Property Use */}
       <div className="space-y-2">
-        <Label className="text-sm font-medium">
-          What do you plan to do with this property?
-        </Label>
+        <Label className="text-sm font-medium">{t("goals.useQuestion")}</Label>
         <div className="grid grid-cols-2 gap-2">
           {PROPERTY_USE_OPTIONS.map((option) => (
             <SelectionButton
@@ -250,7 +259,7 @@ function PropertyGoalsForm(props: IProps) {
                 }))
               }
             >
-              {option.label}
+              {t(`goals.use.${option.value}`)}
             </SelectionButton>
           ))}
         </div>
@@ -259,13 +268,13 @@ function PropertyGoalsForm(props: IProps) {
       {/* Preferred Area */}
       <div className="space-y-1.5">
         <Label className="text-sm font-medium">
-          Preferred Area
+          {t("goals.preferredArea")}
           <span className="ml-1 font-normal text-muted-foreground">
-            (optional)
+            {t("goals.optional")}
           </span>
         </Label>
         <Input
-          placeholder="e.g. Munich, Kreuzberg..."
+          placeholder={t("goals.areaPlaceholder")}
           value={goals.preferred_area || ""}
           onChange={(e) =>
             setGoals((prev) => ({
@@ -278,7 +287,7 @@ function PropertyGoalsForm(props: IProps) {
           MARKET_DATA_BY_STATE[propertyLocation]?.hotspots && (
             <div className="flex flex-wrap gap-1.5">
               <span className="text-xs text-muted-foreground self-center">
-                Suggestions:
+                {t("goals.suggestions")}
               </span>
               {MARKET_DATA_BY_STATE[propertyLocation].hotspots.map(
                 (hotspot) => (
@@ -308,18 +317,20 @@ function PropertyGoalsForm(props: IProps) {
 
       {/* Property Type — inline select */}
       <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-        <Label className="shrink-0 text-sm font-medium">Property Type</Label>
+        <Label className="shrink-0 text-sm font-medium">
+          {t("goals.propertyType")}
+        </Label>
         <Select
           value={goals.preferred_property_type}
           onValueChange={handlePropertyTypeChange}
         >
           <SelectTrigger className="w-full min-w-0 sm:w-auto sm:flex-1">
-            <SelectValue placeholder="Select type" />
+            <SelectValue placeholder={t("goals.selectType")} />
           </SelectTrigger>
           <SelectContent>
             {PROPERTY_TYPES.map((type) => (
               <SelectItem key={type.value} value={type.value}>
-                {type.label}
+                {t(`plan:propertyTypes.${type.value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -340,7 +351,9 @@ function PropertyGoalsForm(props: IProps) {
 
       {/* Min. Rooms — inline */}
       <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-        <Label className="shrink-0 text-sm font-medium">Min. Rooms</Label>
+        <Label className="shrink-0 text-sm font-medium">
+          {t("goals.minRooms")}
+        </Label>
         <Select
           value={goals.min_rooms?.toString() ?? ""}
           onValueChange={(v) =>
@@ -348,12 +361,12 @@ function PropertyGoalsForm(props: IProps) {
           }
         >
           <SelectTrigger className="w-full min-w-0 sm:w-auto sm:flex-1">
-            <SelectValue placeholder="Any" />
+            <SelectValue placeholder={t("goals.any")} />
           </SelectTrigger>
           <SelectContent>
             {ROOM_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value.toString()}>
-                {option.label}
+                {t(`goals.rooms.${option.value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -362,7 +375,9 @@ function PropertyGoalsForm(props: IProps) {
 
       {/* Min. Bathrooms — inline */}
       <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-        <Label className="shrink-0 text-sm font-medium">Min. Bathrooms</Label>
+        <Label className="shrink-0 text-sm font-medium">
+          {t("goals.minBathrooms")}
+        </Label>
         <Select
           value={goals.min_bathrooms?.toString() ?? ""}
           onValueChange={(v) =>
@@ -370,12 +385,12 @@ function PropertyGoalsForm(props: IProps) {
           }
         >
           <SelectTrigger className="w-full min-w-0 sm:w-auto sm:flex-1">
-            <SelectValue placeholder="Any" />
+            <SelectValue placeholder={t("goals.any")} />
           </SelectTrigger>
           <SelectContent>
             {BATHROOM_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value.toString()}>
-                {option.label}
+                {t(`goals.bathrooms.${option.value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -385,7 +400,9 @@ function PropertyGoalsForm(props: IProps) {
       {/* Preferred Floor & Elevator — inline */}
       {isFloorRelevant && (
         <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-          <Label className="shrink-0 text-sm font-medium">Floor</Label>
+          <Label className="shrink-0 text-sm font-medium">
+            {t("goals.floor")}
+          </Label>
           <Select
             value={goals.preferred_floor}
             onValueChange={(v) =>
@@ -393,12 +410,12 @@ function PropertyGoalsForm(props: IProps) {
             }
           >
             <SelectTrigger className="w-full min-w-0 sm:w-auto sm:flex-1">
-              <SelectValue placeholder="Any floor" />
+              <SelectValue placeholder={t("goals.anyFloor")} />
             </SelectTrigger>
             <SelectContent>
               {FLOOR_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  {t(`goals.floors.${option.value}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -417,14 +434,16 @@ function PropertyGoalsForm(props: IProps) {
                 }))
               }
             />
-            <span className="text-sm font-medium">Elevator</span>
+            <span className="text-sm font-medium">{t("goals.elevator")}</span>
           </label>
         </div>
       )}
 
       {/* Must-Have Features */}
       <div className="space-y-2">
-        <Label className="text-sm font-medium">Must-Have Features</Label>
+        <Label className="text-sm font-medium">
+          {t("goals.featuresTitle")}
+        </Label>
         <div className="grid grid-cols-2 gap-1.5">
           {PROPERTY_FEATURES.map((feature) => (
             <FeatureCheckbox
@@ -442,14 +461,14 @@ function PropertyGoalsForm(props: IProps) {
       {/* Additional Notes */}
       <div className="space-y-1.5">
         <Label htmlFor="notes" className="text-sm font-medium">
-          Additional Notes
+          {t("goals.notes")}
           <span className="ml-1 font-normal text-muted-foreground">
-            (optional)
+            {t("goals.optional")}
           </span>
         </Label>
         <Textarea
           id="notes"
-          placeholder="Any specific requirements or preferences..."
+          placeholder={t("goals.notesPlaceholder")}
           value={goals.additional_notes || ""}
           onChange={(e) =>
             setGoals((prev) => ({
@@ -467,16 +486,12 @@ function PropertyGoalsForm(props: IProps) {
         disabled={isPending || !hasMinimumSelection}
         className="w-full"
       >
-        {isPending
-          ? "Saving..."
-          : goals.is_completed
-            ? "Update Goals"
-            : "Save & Continue"}
+        {saveLabel}
       </Button>
 
       {goals.is_completed && (
         <p className="text-center text-sm text-muted-foreground">
-          Your property goals have been saved. You can update them anytime.
+          {t("goals.saved")}
         </p>
       )}
     </div>
