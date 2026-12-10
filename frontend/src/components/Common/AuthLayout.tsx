@@ -119,4 +119,30 @@ function AuthLayout(props: IProps) {
                               Export
 ******************************************************************************/
 
-export { AuthLayout, AuthSwitchLine }
+/** Centered title and subtitle above an auth form. */
+function AuthFormHeader(props: Readonly<{ title: string; subtitle: string }>) {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <h1 className="text-2xl font-bold">{props.title}</h1>
+      <p className="text-sm text-muted-foreground">{props.subtitle}</p>
+    </div>
+  )
+}
+
+/** "Remember your password? Log in" under the password forms. */
+function RememberPasswordLine() {
+  const { t } = useTranslation("auth")
+  return (
+    <div className="text-center text-sm text-muted-foreground">
+      {t("common.rememberPassword")}{" "}
+      <Link
+        to="/login"
+        className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+      >
+        {t("common.logIn")}
+      </Link>
+    </div>
+  )
+}
+
+export { AuthFormHeader, AuthLayout, AuthSwitchLine, RememberPasswordLine }

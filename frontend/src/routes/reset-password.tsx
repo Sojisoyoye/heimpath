@@ -11,7 +11,11 @@ import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AuthService } from "@/client"
-import { AuthLayout } from "@/components/Common/AuthLayout"
+import {
+  AuthFormHeader,
+  AuthLayout,
+  RememberPasswordLine,
+} from "@/components/Common/AuthLayout"
 import {
   Form,
   FormControl,
@@ -149,12 +153,10 @@ function ResetPassword() {
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">{t("resetPassword.title")}</h1>
-            <p className="text-sm text-muted-foreground">
-              {t("resetPassword.subtitle")}
-            </p>
-          </div>
+          <AuthFormHeader
+            title={t("resetPassword.title")}
+            subtitle={t("resetPassword.subtitle")}
+          />
 
           <div className="grid gap-4">
             <FormField
@@ -213,15 +215,7 @@ function ResetPassword() {
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm text-muted-foreground">
-            {t("common.rememberPassword")}{" "}
-            <RouterLink
-              to="/login"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-            >
-              {t("common.logIn")}
-            </RouterLink>
-          </div>
+          <RememberPasswordLine />
         </form>
       </Form>
     </AuthLayout>
