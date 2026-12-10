@@ -128,8 +128,8 @@ def _transfer_tax_cards(states: list[dict[str, Any]]) -> dict[str, OgCard]:
     for state in states:
         rate = float(state["rate"])
         cards[f"grunderwerbsteuer-{state['slug']}"] = OgCard(
-            kicker="Property transfer tax",
-            headline=f"Grunderwerbsteuer in {state['nameEn']}: {_rate(rate)}",
+            kicker="Grunderwerbsteuer",
+            headline=f"Transfer tax in {state['nameEn']}: {_rate(rate)}",
             figures=(
                 ("Rate", _rate(rate)),
                 (f"Tax on {_euro(EXAMPLE_PRICE)}", _euro(EXAMPLE_PRICE * rate / 100)),
@@ -159,17 +159,26 @@ def _city_cards(
     return cards
 
 
-def main() -> None:
+def build_cards() -> dict[str, OgCard]:
+    """Every static card, keyed by image name, from the frontend's data."""
     states = _load("transferTaxStates.json")
     cities = _load("cityGuides.json")
-    cards = {
+    return {
         **_page_cards(),
         **_transfer_tax_cards(states),
         **_city_cards(cities, states),
     }
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for stale in OUTPUT_DIR.glob("*.png"):
+
+def write_outputs(output_dir: Path, manifest_path: Path) -> int:
+    """Render every card into ``output_dir`` and write the manifest.
+
+    Removes PNGs in ``output_dir`` that no card produces any more. Returns
+    the number of images written.
+    """
+    cards = build_cards()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for stale in output_dir.glob("*.png"):
         if stale.stem not in cards:
             stale.unlink()
 
@@ -178,14 +187,19 @@ def main() -> None:
         png = render_card(card)
         if len(png) > MAX_BYTES:
             raise SystemExit(f"{key}.png is {len(png)} bytes (max {MAX_BYTES})")
-        (OUTPUT_DIR / f"{key}.png").write_bytes(png)
+        (output_dir / f"{key}.png").write_bytes(png)
         manifest[key] = {
             "path": f"{PUBLIC_PATH}/{key}.png",
             "alt": f"HeimPath. {card.kicker}: {card.headline}",
         }
 
-    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    sys.stdout.write(f"Wrote {len(cards)} images to {OUTPUT_DIR} and {MANIFEST}\n")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return len(cards)
+
+
+def main() -> None:
+    count = write_outputs(OUTPUT_DIR, MANIFEST)
+    sys.stdout.write(f"Wrote {count} images to {OUTPUT_DIR} and {MANIFEST}\n")
 
 
 if __name__ == "__main__":
