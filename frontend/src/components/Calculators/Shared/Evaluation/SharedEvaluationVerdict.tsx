@@ -36,9 +36,10 @@ function SharedEvaluationVerdict(props: Readonly<IProps>) {
       <Card className="border-2 border-primary/30">
         <CardContent className="space-y-5 pt-6">
           <div className="flex items-start gap-3">
-            <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Icon aria-hidden="true" className="h-5 w-5" />
-            </span>
+            <Icon
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-primary"
+            />
             <div>
               <p className="text-sm font-medium text-primary">
                 Verdict before tax
