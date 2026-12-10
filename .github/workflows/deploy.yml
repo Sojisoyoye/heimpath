@@ -73,28 +73,42 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          # Stripe sandbox for the HeimPath Pass (#312), from the "staging"
+          # GitHub environment: secrets for keys, variables for the rest.
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PASS_PRICE_ID: ${{ vars.STRIPE_PASS_PRICE_ID }}
+          VAT_MODE: ${{ vars.VAT_MODE }}
+          STRIPE_AUTOMATIC_TAX: ${{ vars.STRIPE_AUTOMATIC_TAX }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
           script: |
             set -e
             cd /opt/heimpath
 
-            # Sync LLM_API_KEY from the GitHub secret into the server env file,
-            # so the key is managed in one place (no manual edits on the box).
-            # Skipped when the secret is unset; the legacy ANTHROPIC_API_KEY in
-            # the file keeps working as a fallback.
-            if [ -n "${LLM_API_KEY}" ]; then
-              ENV_FILE=.env.staging
+            # Sync settings from GitHub secrets/variables into the server env
+            # file, so they are managed in one place (no manual edits on the
+            # box). A key whose secret/variable is unset is left untouched;
+            # for LLM_API_KEY the legacy ANTHROPIC_API_KEY keeps working.
+            ENV_FILE=.env.staging
+            sync_env() {
+              name="$1"
+              value="$(printenv "$name" || true)"
+              [ -n "$value" ] || return 0
               TMP_ENV=$(mktemp)
-              grep -v '^LLM_API_KEY=' "${ENV_FILE}" > "${TMP_ENV}" || true
-              printf 'LLM_API_KEY=%s\n' "${LLM_API_KEY}" >> "${TMP_ENV}"
+              grep -v "^${name}=" "${ENV_FILE}" > "${TMP_ENV}" || true
+              printf '%s=%s\n' "$name" "$value" >> "${TMP_ENV}"
               cat "${TMP_ENV}" > "${ENV_FILE}"
               rm -f "${TMP_ENV}"
-              echo "LLM_API_KEY synced to ${ENV_FILE}"
-            fi
+              echo "${name} synced to ${ENV_FILE}"
+            }
+            for key in LLM_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
+                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX; do
+              sync_env "$key"
+            done
 
             PREVIOUS_TAG=$(cat .last-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
@@ -139,7 +153,8 @@ jobs:
             --prod \
             --yes \
             --build-env VITE_API_URL=${{ vars.STAGING_API_URL }} \
-            --build-env VITE_SENTRY_DSN=${{ vars.STAGING_FRONTEND_SENTRY_DSN }}
+            --build-env VITE_SENTRY_DSN=${{ vars.STAGING_FRONTEND_SENTRY_DSN }} \
+            --build-env VITE_VAT_MODE=${{ vars.VAT_MODE }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
