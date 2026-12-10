@@ -10,6 +10,7 @@ import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
 import { ArticleList, ArticleSearch } from "@/components/Articles"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
+import { LearnPageHeader } from "@/components/Common/LearnPageHeader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
 import { i18next } from "@/i18n"
@@ -44,14 +45,10 @@ function ArticlesPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <LearnBreadcrumb items={[{ label: t("breadcrumb.articles") }]} />
-      <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t("articles.title")}
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          {t("articles.subtitle")}
-        </p>
-      </header>
+      <LearnPageHeader
+        title={t("articles.title")}
+        subtitle={t("articles.subtitle")}
+      />
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>

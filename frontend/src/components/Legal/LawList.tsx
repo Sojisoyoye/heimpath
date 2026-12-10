@@ -8,7 +8,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
-import { Button } from "@/components/ui/button"
+import { ListPagination } from "@/components/Common/ListPagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLaws } from "@/hooks/queries"
 import type { LawCategoryType, LawFilter } from "@/models/legal"
@@ -139,32 +139,12 @@ function LawList(props: IProps) {
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(filter.page! - 1)}
-                  disabled={filter.page === 1 || isFetching}
-                >
-                  {t("common.previous")}
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  {t("common.pageOf", {
-                    page: filter.page,
-                    total: totalPages,
-                  })}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(filter.page! + 1)}
-                  disabled={filter.page === totalPages || isFetching}
-                >
-                  {t("common.next")}
-                </Button>
-              </div>
-            )}
+            <ListPagination
+              page={filter.page ?? 1}
+              totalPages={totalPages}
+              disabled={isFetching}
+              onPageChange={handlePageChange}
+            />
           </>
         ))}
     </div>

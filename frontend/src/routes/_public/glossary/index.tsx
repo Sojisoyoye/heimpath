@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
+import { LearnPageHeader } from "@/components/Common/LearnPageHeader"
 import { GlossaryList, GlossarySearch } from "@/components/Glossary"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
@@ -44,14 +45,10 @@ function GlossaryPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <LearnBreadcrumb items={[{ label: t("breadcrumb.glossary") }]} />
-      <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t("glossary.title")}
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          {t("glossary.subtitle")}
-        </p>
-      </header>
+      <LearnPageHeader
+        title={t("glossary.title")}
+        subtitle={t("glossary.subtitle")}
+      />
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>
