@@ -153,6 +153,7 @@ export function useUserFinancingAssessments() {
   return useQuery({
     queryKey: queryKeys.financing.eligibilityList(),
     queryFn: () => CalculatorService.getUserFinancingAssessments(),
+    enabled: isLoggedIn(),
   })
 }
 
@@ -184,6 +185,7 @@ export function useUserPropertyEvaluations() {
   return useQuery({
     queryKey: queryKeys.calculators.propertyEvaluationList(),
     queryFn: () => CalculatorService.getUserPropertyEvaluations(),
+    enabled: isLoggedIn(),
   })
 }
 
@@ -224,5 +226,6 @@ export function useUserOwnershipComparisons() {
   return useQuery({
     queryKey: queryKeys.calculators.ownershipComparisonList(),
     queryFn: () => CalculatorService.getUserOwnershipComparisons(),
+    enabled: isLoggedIn(),
   })
 }

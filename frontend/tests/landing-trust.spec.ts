@@ -124,12 +124,14 @@ test("Landing CTAs all open the free evaluation", async ({ page }) => {
 test.describe("landing header at 360px", () => {
   test.use({ viewport: { width: 360, height: 740 } })
 
-  test("fits without horizontal overflow and shows Pricing", async ({
+  test("fits without horizontal overflow, logo links home", async ({
     page,
   }) => {
-    await page.goto("/")
+    await page.goto("/pricing")
     const banner = page.getByRole("banner")
-    await expect(banner.getByRole("link", { name: "Pricing" })).toBeVisible()
+    await expect(
+      banner.getByRole("link", { name: "HeimPath" }),
+    ).toHaveAttribute("href", "/")
     await expect(
       banner.getByRole("link", { name: "Check a property for free" }),
     ).toBeVisible()
@@ -139,8 +141,18 @@ test.describe("landing header at 360px", () => {
     )
     expect(overflow).toBeLessThanOrEqual(0)
 
-    // Log In moves into the compact menu below sm.
+    // Pricing, the site links and Log in move into the menu below sm.
     await banner.getByTestId("landing-mobile-menu").click()
-    await expect(page.getByRole("menuitem", { name: "Log in" })).toBeVisible()
+    for (const name of [
+      "Home",
+      "Free tools",
+      "City guides",
+      "Laws",
+      "Glossary",
+      "Pricing",
+      "Log in",
+    ]) {
+      await expect(page.getByRole("menuitem", { name })).toBeVisible()
+    }
   })
 })

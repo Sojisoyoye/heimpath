@@ -305,8 +305,8 @@
       "loanOwed": "Restschuld nach Jahr {{year}}",
       "equity": "Ihr Eigenkapital",
       "agent": "Maklerprovision (~3,57 %)",
-      "netProfit": "Geschätzter Gewinn",
-      "assumptions": "Annahme: {{growth}} Wertsteigerung pro Jahr und eine übliche Maklerprovision von ~3,57 % inkl. MwSt. Die bereits gezahlten Kaufnebenkosten sind nicht berücksichtigt. Nach 10 Jahren fällt keine Spekulationssteuer an."
+      "netProceeds": "Geschätzter Netto-Verkaufserlös",
+      "assumptions": "Das ist der Betrag, der nach dem Verkauf übrig bleibt, nicht Ihr Gewinn: Eigenkapital, Kaufnebenkosten und die Kreditraten der {{years}} Jahre sind nicht abgezogen. Annahme: {{growth}} Wertsteigerung pro Jahr und eine übliche Maklerprovision von ~3,57 % inkl. MwSt. Nach 10 Jahren fällt keine Spekulationssteuer an."
     },
     "education": {
       "title": "Baufinanzierung in Deutschland verstehen",

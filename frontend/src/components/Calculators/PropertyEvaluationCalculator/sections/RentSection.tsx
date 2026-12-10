@@ -5,12 +5,13 @@
 
 import { Link, useRouterState } from "@tanstack/react-router"
 import { ChevronDown, Info } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { GERMAN_STATES } from "@/common/constants"
 import { MARKET_DATA_BY_STATE } from "@/common/constants/propertyGoals"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_2 as CURRENCY_FORMATTER } from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
+import { isLoggedIn } from "@/hooks/useAuth"
 import { FormRow } from "../../common/FormRow"
 import type { RentInputs } from "../types"
 import { InputSection, SummaryRows } from "./InputSection"
@@ -27,6 +28,43 @@ interface IProps {
 /******************************************************************************
                               Components
 ******************************************************************************/
+
+/**
+ * Link to the rent analyser. It needs an account, so logged-out visitors are
+ * told so and sent to sign up first, then on to the analyser; the inputs stay
+ * in the saved draft. Login is read after mount so the prerendered HTML and
+ * the first client render match.
+ */
+function MarketRentLink(props: Readonly<{ currentHref: string }>) {
+  const { currentHref } = props
+  const [loggedIn, setLoggedIn] = useState(false)
+  useEffect(() => setLoggedIn(isLoggedIn()), [])
+  const className =
+    "text-foreground underline underline-offset-4 hover:text-muted-foreground"
+
+  if (loggedIn) {
+    return (
+      <Link
+        to="/calculators"
+        // The analyser links back here; the draft is kept in storage.
+        search={{ tab: "rent-analyser", from: currentHref }}
+        className={className}
+      >
+        Estimate market rent →
+      </Link>
+    )
+  }
+  const analyserPath = `/calculators?tab=rent-analyser&from=${encodeURIComponent(currentHref)}`
+  return (
+    <Link
+      to="/signup"
+      search={{ redirect: analyserPath }}
+      className={className}
+    >
+      Estimate market rent (free account) →
+    </Link>
+  )
+}
 
 /** Default component. Rent, Taxes, Forecast section. */
 function RentSection(props: IProps) {
@@ -96,14 +134,7 @@ function RentSection(props: IProps) {
         </p>
       )}
       <p className="text-xs">
-        <Link
-          to="/calculators"
-          // The analyser links back here; the draft is kept in storage.
-          search={{ tab: "rent-analyser", from: currentHref }}
-          className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
-        >
-          Estimate market rent →
-        </Link>
+        <MarketRentLink currentHref={currentHref} />
       </p>
 
       {/* Rent summary */}

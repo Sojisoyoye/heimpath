@@ -1,6 +1,6 @@
 /**
  * Mortgage Sale Profit Card
- * Estimates equity and profit if the user sells after 10 years
+ * Estimates equity and net sale proceeds if the user sells after 10 years
  */
 
 import { useState } from "react"
@@ -37,18 +37,18 @@ function computeSaleProfit(
   estimatedValue: number
   grossEquity: number
   agentCommission: number
-  netProfit: number
+  netProceeds: number
 } {
   const estimatedValue =
     propertyPrice * (1 + appreciationPct / 100) ** SALE_YEAR
   const agentCommission = estimatedValue * AGENT_COMMISSION_RATE
   const grossEquity = estimatedValue - remainingBalance
-  const netProfit = grossEquity - agentCommission
+  const netProceeds = grossEquity - agentCommission
   return {
     estimatedValue,
     grossEquity,
     agentCommission,
-    netProfit,
+    netProceeds,
   }
 }
 
@@ -56,7 +56,7 @@ function computeSaleProfit(
                               Components
 ******************************************************************************/
 
-/** Default component. "If you sell after 10 years" profit estimator. */
+/** Default component. "If you sell after 10 years" sale proceeds estimator. */
 function MortgageSaleProfitCard(props: Readonly<IProps>) {
   const { result, propertyPrice } = props
   const [appreciationPct, setAppreciationPct] = useState("2")
@@ -66,7 +66,7 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
   const remainingBalance = balanceRow?.remainingBalance ?? 0
 
   const appreciation = Number.parseFloat(appreciationPct) || 0
-  const { estimatedValue, agentCommission, grossEquity, netProfit } =
+  const { estimatedValue, agentCommission, grossEquity, netProceeds } =
     computeSaleProfit(propertyPrice, appreciation, remainingBalance)
 
   return (
@@ -110,16 +110,19 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
             value: `− ${CURRENCY.format(agentCommission)}`,
           },
           {
-            label: t("mortgage.sale.netProfit"),
-            value: CURRENCY.format(netProfit),
+            label: t("mortgage.sale.netProceeds"),
+            value: CURRENCY.format(netProceeds),
             strong: true,
-            tone: netProfit < 0 ? "loss" : undefined,
+            tone: netProceeds < 0 ? "loss" : undefined,
           },
         ]}
       />
 
       <p className="text-xs text-muted-foreground">
-        {t("mortgage.sale.assumptions", { growth: formatRate(appreciation) })}
+        {t("mortgage.sale.assumptions", {
+          years: SALE_YEAR,
+          growth: formatRate(appreciation),
+        })}
       </p>
     </CalculatorSection>
   )

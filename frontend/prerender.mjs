@@ -13,6 +13,17 @@ const { renderPage } = await import("./dist/server/entry-server.js")
 
 const template = readFileSync(resolve(scriptDir, "dist/index.html"), "utf-8")
 
+// Vercel serves dist/404.html with HTTP 404 for paths that match no static
+// file and no rewrite in vercel.json. It is the bare app shell, so the
+// router still renders its "Page not found" page, kept out of search results.
+writeFileSync(
+  resolve(scriptDir, "dist/404.html"),
+  template.replace(
+    "</head>",
+    () => '    <meta name="robots" content="noindex" />\n  </head>',
+  ),
+)
+
 // State transfer-tax pages share one slug list with the app and the sitemap.
 // City guide pages share one slug list with the app.
 const CITY_GUIDE_SLUGS = JSON.parse(

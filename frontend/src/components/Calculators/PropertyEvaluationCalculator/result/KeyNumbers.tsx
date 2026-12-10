@@ -52,7 +52,7 @@ function investorNumbers(
     {
       label: "Gross yield",
       value: formatPercent(results.grossRentalYield),
-      note: `Net ${formatPercent(netYield(results))}`,
+      note: `Net ${formatPercent(netYield(results))} incl. buying costs`,
     },
     {
       label: "Price vs. yearly rent",

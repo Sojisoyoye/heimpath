@@ -18,13 +18,15 @@ TERMS_TSX = LEGAL_DIR.parents[2] / "frontend" / "src" / "routes" / "terms.tsx"
 HEADER = """{#- Terms of service as sent in the HeimPath Pass order confirmation (§312f(2) BGB).
     GENERATED from frontend/src/routes/terms.tsx: do not edit by hand. Run
     python scripts/sync_terms_snapshot.py after changing the terms page.
-    Placeholders: offer, vat_note, seller_name, seller_address, seller_email. -#}
+    Placeholders: offer, vat_note, example_pass, example_period, seller_name, seller_address, seller_email. -#}
 """
 
 # JSX expressions on the page and the template placeholder for each.
 EXPRESSIONS = {
     "offer": "{{ offer }}",
     "vatNote": "{{ vat_note }}",
+    "examplePass": "{{ example_pass }}",
+    "examplePeriod": "{{ example_period }}",
     "seller.name": "{{ seller_name }}",
     "seller.address": "{{ seller_address }}",
     "seller.email": "{{ seller_email }}",

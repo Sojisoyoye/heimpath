@@ -7,6 +7,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { SELLER_FALLBACK } from "@/common/constants/legalEntity"
 import {
   formatPassOffer,
+  formatPassPrice,
+  formatPassTerm,
   PASS_FALLBACK,
   VAT_NOTE,
 } from "@/common/constants/passes"
@@ -51,6 +53,11 @@ function TermsPage() {
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
   const offer = formatPassOffer(pass)
+  // Short form for the pro-rata example: "the €89 pass for 12 months".
+  const examplePass = `the ${formatPassPrice(pass.price_eur_cents)} pass ${formatPassTerm(pass.duration_months)}`
+  const examplePeriod = pass.duration_months
+    ? `the ${pass.duration_months === 1 ? "1 month" : `${pass.duration_months} months`}`
+    : "the access period"
   const vatNote = pass.vat_note ?? VAT_NOTE
   const seller = data?.seller ?? SELLER_FALLBACK
 
@@ -183,11 +190,11 @@ function TermsPage() {
                 of withdrawal. If you withdraw after the pass has started, you
                 pay for the days you used: we refund the price minus a pro-rata
                 amount for those days (&sect;357a(2) BGB). For example, with{" "}
-                {offer}, withdrawing after 3 days means paying for 3 days of the
-                12 months. Your right of withdrawal ends early only if the
-                service has been fully performed within the 14 days. We store
-                your request and its time with your order and repeat it in your
-                order confirmation email.
+                {examplePass}, withdrawing after 3 days means paying for 3 days
+                of {examplePeriod}. Your right of withdrawal ends early only if
+                the service has been fully performed within the 14 days. We
+                store your request and its time with your order and repeat it in
+                your order confirmation email.
               </p>
               <div
                 className="rounded-md border p-4 text-sm"

@@ -37,7 +37,8 @@ const SAMPLE = {
   monthlyAfterTax: -89.17,
   monthlyBeforeTax: -147.8,
   grossYield: 0.037,
-  netYield: 0.0354,
+  // (−147.80 + 705.60) × 12 over price plus buying costs (€208,977)
+  netYield: 0.032,
   flagCount: 3,
   flags: [
     {
@@ -81,7 +82,7 @@ const KEY_NUMBERS = [
   {
     label: "Gross yield",
     value: formatPercent(SAMPLE.grossYield),
-    note: `Net ${formatPercent(SAMPLE.netYield)}`,
+    note: `Net ${formatPercent(SAMPLE.netYield)} incl. buying costs`,
     isLoss: false,
   },
 ] as const
@@ -141,7 +142,10 @@ function KeyNumbers() {
   )
 }
 
-/** Two of the numbered questions, with their severity tags. */
+/**
+ * Two of the numbered questions, with their severity tags, and a muted row for
+ * the one the pass unlocks, so the count in the heading matches the list.
+ */
 function ThingsToAsk() {
   return (
     <div className="mt-6">
@@ -168,6 +172,18 @@ function ThingsToAsk() {
             </li>
           )
         })}
+        <li
+          className="grid grid-cols-[20px_1fr] gap-x-2 border-t py-3 text-sm text-muted-foreground"
+          data-testid="preview-more-flags"
+        >
+          <span className="tabular-nums text-ink-3">
+            {SAMPLE.flags.length + 1}
+          </span>
+          <p>
+            + {SAMPLE.flagCount - SAMPLE.flags.length} more with the HeimPath
+            Pass
+          </p>
+        </li>
       </ol>
     </div>
   )
