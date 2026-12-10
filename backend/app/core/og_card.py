@@ -136,26 +136,12 @@ def _fit_headline(
 
 
 def _draw_brand(draw: ImageDraw.ImageDraw) -> None:
-    """Teal house mark and the 'HeimPath' wordmark, top left."""
-    x, y, size = _MARGIN, 64, 64
-    draw.rounded_rectangle((x, y, x + size, y + size), radius=14, fill=_TEAL)
-    # house: roof triangle, body and a door cut-out
-    draw.polygon(
-        [(x + 14, y + 32), (x + 32, y + 15), (x + 50, y + 32)],
-        fill=_WHITE,
-    )
-    draw.rectangle((x + 19, y + 31, x + 45, y + 49), fill=_WHITE)
-    draw.rectangle((x + 28, y + 38, x + 36, y + 49), fill=_TEAL)
+    """Teal bar and the 'HeimPath' wordmark in black, top left."""
+    x, y, height = _MARGIN, 64, 64
+    draw.rounded_rectangle((x, y + 4, x + 14, y + height - 4), radius=4, fill=_TEAL)
     font = _font(True, 44)
-    text_x = x + size + 18
-    text_y = y + size // 2
-    draw.text((text_x, text_y), "Heim", font=font, fill=_BLACK, anchor="lm")
     draw.text(
-        (text_x + font.getlength("Heim"), text_y),
-        "Path",
-        font=font,
-        fill=_TEAL,
-        anchor="lm",
+        (x + 32, y + height // 2), "HeimPath", font=font, fill=_BLACK, anchor="lm"
     )
 
 

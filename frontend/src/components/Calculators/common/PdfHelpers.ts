@@ -13,7 +13,7 @@ import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 
 /** Accent for PDF section rules and totals; to be replaced by the calm palette (phase 3). */
 export const BRAND_BLUE = [21, 93, 252] as const // #155DFC
-const BRAND_INK = [17, 17, 19] as const // #111113 — the in-app logo tile and wordmark
+const BRAND_INK = [17, 17, 19] as const // #111113 — the in-app wordmark
 const BRAND_TEAL = [0, 125, 112] as const // #007d70 — the in-app logo bar (--primary)
 export const TEXT_DARK = [17, 24, 39] as const // #111827
 export const TEXT_MUTED = [107, 114, 128] as const // #6b7280
@@ -43,27 +43,21 @@ export function addHeader(
 ): number {
   let y = PAGE_MARGIN
 
-  // Ink tile with a house glyph and a teal base bar, matching the in-app Logo
-  doc.setFillColor(...BRAND_INK)
-  doc.roundedRect(PAGE_MARGIN, y, 12, 12, 2, 2, "F")
+  // Teal bar, matching the in-app logo
   doc.setFillColor(...BRAND_TEAL)
-  doc.rect(PAGE_MARGIN + 2, y + 10.4, 8, 0.8, "F")
-  doc.setFillColor(255, 255, 255)
-  const cx = PAGE_MARGIN + 6
-  doc.triangle(cx, y + 3, cx - 3, y + 7, cx + 3, y + 7, "F")
-  doc.rect(cx - 2.2, y + 7, 4.4, 3, "F")
+  doc.roundedRect(PAGE_MARGIN, y, 2.4, 12, 0.6, 0.6, "F")
 
   // Wordmark in ink, matching the in-app logo
   doc.setTextColor(...BRAND_INK)
   doc.setFontSize(18)
   doc.setFont("helvetica", "bold")
-  doc.text("HeimPath", PAGE_MARGIN + 16, y + 5)
+  doc.text("HeimPath", PAGE_MARGIN + 6, y + 5)
 
   // Subtitle
   doc.setFontSize(11)
   doc.setFont("helvetica", "normal")
   doc.setTextColor(...TEXT_MUTED)
-  doc.text(subtitle, PAGE_MARGIN + 16, y + 11)
+  doc.text(subtitle, PAGE_MARGIN + 6, y + 11)
 
   y += 18
 

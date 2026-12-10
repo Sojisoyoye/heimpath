@@ -4,6 +4,10 @@
       "title": "Properties",
       "short": "Properties"
     },
+    "viewings": {
+      "title": "Viewing checklist",
+      "short": "Viewings"
+    },
     "plan": {
       "title": "Buying plan",
       "short": "Plan"
@@ -18,7 +22,6 @@
     }
   },
   "more": {
-    "viewingChecklist": "Viewing checklist",
     "portfolio": "Portfolio",
     "documents": "Documents",
     "contractExplainer": "Contract explainer",

@@ -27,7 +27,7 @@ function BottomTabBar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
       data-testid="bottom-tab-bar"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {DESTINATIONS.map((dest) => {
           const isActive = active?.path === dest.path
           const Icon = dest.icon

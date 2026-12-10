@@ -1,5 +1,5 @@
 /**
- * App top bar. Desktop: wordmark, the four destinations, pass status and the
+ * App top bar. Desktop: wordmark, the five destinations, pass status and the
  * account menu. Mobile: a slim bar with the wordmark and the avatar only; the
  * destinations move to the bottom tab bar.
  */
@@ -25,7 +25,7 @@ const FOCUS_RING =
                               Components
 ******************************************************************************/
 
-/** The four destinations as text links (desktop only). */
+/** The five destinations as text links (desktop only). */
 function DesktopNav() {
   const { t } = useTranslation("shell")
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -42,7 +42,7 @@ function DesktopNav() {
                 to={dest.path}
                 aria-current={ariaCurrentFor(pathname, dest)}
                 className={cn(
-                  "block rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  "block rounded-md px-2.5 py-1.5 whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                   isActive && "bg-muted text-foreground",
                   FOCUS_RING,
                 )}
@@ -67,7 +67,7 @@ function TopBar() {
       className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm"
       data-testid="app-top-bar"
     >
-      <div className="flex h-[52px] items-center gap-8 px-4 md:h-14 md:px-8">
+      <div className="flex h-[52px] items-center gap-8 px-4 md:h-14 md:gap-4 md:px-6 lg:gap-8 lg:px-8">
         <Link
           to="/dashboard"
           aria-label={t("homeLink")}
@@ -77,7 +77,7 @@ function TopBar() {
         </Link>
         <DesktopNav />
         <div className="ml-auto flex items-center gap-4">
-          <PassStatus user={user} className="hidden md:inline" />
+          <PassStatus user={user} className="hidden lg:inline" />
           <NavUserMenu />
         </div>
       </div>
