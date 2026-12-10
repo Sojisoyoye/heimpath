@@ -55,6 +55,13 @@ const STATIC_URLS = [
   { loc: "/bank-account-guide", changefreq: "monthly", priority: "0.8" },
   { loc: "/articles", changefreq: "weekly", priority: "0.8" },
   { loc: "/guides", changefreq: "monthly", priority: "0.8" },
+  { loc: "/mortgages", changefreq: "monthly", priority: "0.7" },
+  { loc: "/mortgages/eu-blue-card", changefreq: "monthly", priority: "0.8" },
+  {
+    loc: "/mortgages/110-percent-financing",
+    changefreq: "monthly",
+    priority: "0.8",
+  },
   ...CITY_GUIDE_SLUGS.map((slug) => ({
     loc: `/guides/${slug}`,
     changefreq: "monthly",
