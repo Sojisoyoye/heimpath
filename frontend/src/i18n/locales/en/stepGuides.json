@@ -1,0 +1,849 @@
+{
+  "searchPortals": "Search Portals",
+  "portals": {
+    "immoscout24": "One of Germany's main property portals",
+    "immowelt": "Wide selection of apartments and houses",
+    "kleinanzeigen": "Private seller listings and deals",
+    "immonet": "Verified private and agent listings",
+    "wgGesucht": "Platform for shared apartments (WGs)"
+  },
+  "related": {
+    "explainContract": "Explain the draft contract in plain English",
+    "translateContract": "Translate the draft contract"
+  },
+  "buyingCostsGuide": {
+    "cards": {
+      "extraCosts": {
+        "title": "What you pay on top of the price",
+        "description": "German property purchases carry significant mandatory costs on top of the asking price.",
+        "items": {
+          "grunderwerbsteuer": {
+            "label": "Grunderwerbsteuer (transfer tax)",
+            "detail": "Ranges from 3.5% to 6.5% of the purchase price depending on the federal state (Bundesland). Due about a month after the tax office's notice (Grunderwerbsteuerbescheid) and paid before the Grundbuch entry: the tax office then issues the Unbedenklichkeitsbescheinigung the land registry needs."
+          },
+          "notarGrundbuch": {
+            "label": "Notar und Grundbuch (notary and land registry)",
+            "detail": "Typically 1.5–2% of the purchase price. Covers notary fees for the Kaufvertrag and the Grundbuch entry registration."
+          },
+          "maklerprovision": {
+            "label": "Maklerprovision (agent commission)",
+            "detail": "Since 2020 the buyer pays at most the same share as the seller (§656c BGB); usually up to 3.57% incl. VAT."
+          }
+        },
+        "tip": "Budget about 6–12% of the purchase price for total Kaufnebenkosten (ancillary purchase costs, incl. agent commission if any) in addition to the property price."
+      },
+      "planFullBudget": {
+        "title": "Plan your full budget",
+        "description": "Account for all costs before committing to a purchase.",
+        "items": {
+          "equityNeed": {
+            "label": "Equity you need",
+            "detail": "German banks typically require 20–30% equity. The Kaufnebenkosten must usually be covered entirely from equity — they cannot be financed."
+          }
+        },
+        "ctaLabel": "Open the cost calculator"
+      }
+    }
+  },
+  "documentsPrep": {
+    "cards": {
+      "personalIdentityDocuments": {
+        "title": "Personal Identity Documents",
+        "description": "All parties purchasing the property must provide valid identification.",
+        "items": {
+          "passportNational": {
+            "label": "Passport or National ID",
+            "detail": "Both buyer and co-buyers need a valid passport or EU national ID card. Non-EU buyers should also have their residence permit (Aufenthaltstitel) ready."
+          },
+          "maritalStatus": {
+            "label": "Marital Status Certificate",
+            "detail": "Married buyers may need a Heiratsurkunde (marriage certificate). If purchasing jointly, both partners must be present at the notary signing."
+          }
+        },
+        "tip": "Have certified German translations ready for any documents not in German. The notary may require Apostille-certified copies for non-EU documents."
+      },
+      "financialDocuments": {
+        "title": "Financial Documents",
+        "description": "Lenders and the notary will request evidence of your financial position.",
+        "items": {
+          "bankStatements": {
+            "label": "Bank Statements",
+            "detail": "Provide statements from the last 3 months showing your equity and regular income. Unusual large deposits may need an explanation letter (Herkunftsnachweis)."
+          },
+          "incomeTax": {
+            "label": "Income and Tax Documents",
+            "detail": "Last 3 payslips (Gehaltsabrechnungen), most recent Steuerbescheid, and employment contract. Self-employed: 2 years of BWA and tax returns. Freelancers: client contracts and income statements."
+          }
+        }
+      }
+    }
+  },
+  "dueDiligenceAndOffer": {
+    "cards": {
+      "checksBeforeMake": {
+        "title": "Checks before you make an offer",
+        "description": "Carry out these checks on any property you are seriously considering.",
+        "items": {
+          "grundbuchExtract": {
+            "label": "Grundbuch extract",
+            "detail": "Request a current Grundbuchauszug from the seller or via your notary. Check for Grundschulden (land charges), easements (Dienstbarkeiten), or third-party rights that could affect your ownership."
+          },
+          "teilungserklarungApartments": {
+            "label": "Teilungserklärung for apartments (ETW)",
+            "detail": "For apartments, review the Teilungserklärung and Gemeinschaftsordnung. These set the rules for shared costs, parking, and structural changes. Check the Instandhaltungsrücklage balance."
+          },
+          "buildingPermits": {
+            "label": "Building permits and alterations",
+            "detail": "Ask the seller for all Baugenehmigungen. Unpermitted alterations (Schwarzbauten) transfer liability to the buyer. Request a Baulastenauskunft from the local building authority."
+          }
+        },
+        "actionTip": "Upload the Grundbuch extract, Exposé, and any floor plans below to get an AI-assisted translation and risk summary."
+      }
+    }
+  },
+  "financeCheck": {
+    "cards": {
+      "checkFinances": {
+        "title": "Check your finances",
+        "description": "Understanding your financial situation is the foundation for a successful property purchase.",
+        "items": {
+          "equitySavings": {
+            "label": "Equity and savings",
+            "detail": "German banks typically require 20–30% of the purchase price as equity (including closing costs). Add up all liquid savings, investments, and gifts you can use."
+          },
+          "incomeDocuments": {
+            "label": "Income documents",
+            "detail": "Gather your last 3 salary slips, tax returns, and employment contract. Self-employed buyers need 2–3 years of profit-and-loss statements."
+          },
+          "schufaCredit": {
+            "label": "SCHUFA credit score",
+            "detail": "Request a free SCHUFA self-disclosure once per year at schufa.de. The new score runs from 100–999 pts — lenders typically want 776+ (Excellent) or 709+ (Good) for competitive mortgage terms."
+          },
+          "borrowingLimit": {
+            "label": "How much you can borrow",
+            "detail": "A rough rule: banks lend up to 4–5x your annual gross income. Monthly repayments should stay below 35% of your net income."
+          }
+        },
+        "tip": "Use the Financing Eligibility calculator to get a personalised estimate of how much you may be able to borrow before approaching lenders.",
+        "ctaLabel": "Check what you can borrow"
+      }
+    }
+  },
+  "findAndEvaluateGuide": {
+    "cards": {
+      "findingPropertiesGermany": {
+        "title": "Finding properties in Germany",
+        "description": "Use the right platforms and criteria to narrow your search efficiently.",
+        "items": {
+          "locationResearch": {
+            "label": "Location research",
+            "detail": "Evaluate the Lage (location) carefully — proximity to transport, schools, amenities, and future development plans all affect value and rental demand."
+          },
+          "propertyTypes": {
+            "label": "Property types to compare",
+            "detail": "Compare Eigentumswohnung (apartment), Reihenhaus (terraced house), and Einfamilienhaus (detached). Each has different cost structures and maintenance obligations."
+          }
+        },
+        "tip": "Set up email alerts on each portal for your target location and budget — new listings in popular areas can go quickly."
+      },
+      "evaluatingProperties": {
+        "title": "Evaluating properties",
+        "description": "Assess each property beyond the asking price before committing.",
+        "items": {
+          "pricePerSqm": {
+            "label": "Price per square metre",
+            "detail": "Compare the €/m² against recent sales in the same postcode using the Kaufpreissammlung or local Gutachterausschuss reports."
+          }
+        }
+      }
+    },
+    "tabs": {
+      "find": "Find properties",
+      "evaluate": "Evaluate and calculate"
+    }
+  },
+  "loanCommitmentGuide": {
+    "cards": {
+      "fromConfirmationBinding": {
+        "title": "From confirmation to binding offer",
+        "description": "A Finanzierungsbestätigung is not a legally binding commitment — get the full Darlehenszusage before signing.",
+        "items": {
+          "submitFinal": {
+            "label": "Submit the final loan application",
+            "detail": "Provide the signed Kaufvertragsentwurf, current property Exposé, Grundbuchauszug, and your income documents. The bank will commission a property valuation (Beleihungswertermittlung)."
+          },
+          "darlehenszusage": {
+            "label": "Darlehenszusage (binding offer)",
+            "detail": "Once approved, you'll receive the loan agreement. You have a 14-day statutory withdrawal period (Widerrufsrecht) after signing — use this time for a final legal review."
+          }
+        },
+        "tip": "Lock in your interest rate with a Zinsbindungsfrist. Rates fixed for 10–15 years offer planning security; shorter terms have lower rates but expose you to refinancing risk."
+      },
+      "rateRepaymentChoices": {
+        "title": "Rate and repayment choices",
+        "description": "Your rate, fixed period and repayment rate set what the loan costs you in total.",
+        "items": {
+          "fixedVariable": {
+            "label": "Fixed or variable rate",
+            "detail": "Fixed rates (Festzins) dominate the German market. Variable rates (variable Zinsen) are rare and risky. A 10-year fixed period is common; you reassess at Anschlussfinanzierung."
+          },
+          "tilgung": {
+            "label": "Tilgung (repayment rate)",
+            "detail": "A minimum 2–3% Tilgung is recommended. At 1% you'd take ~40 years to repay. Higher Tilgung reduces total interest significantly — model scenarios with your bank before signing."
+          }
+        }
+      }
+    }
+  },
+  "mortgageComparison": {
+    "cards": {
+      "compareMortgageOffers": {
+        "title": "Compare mortgage offers",
+        "description": "Once you have offers from multiple lenders, compare them carefully before committing. The lowest headline rate does not always mean the lowest total cost.",
+        "items": {
+          "effektivzinsFair": {
+            "label": "Effektivzins: the fair way to compare",
+            "detail": "Always compare the Effektivzins (APRC), not the Sollzins. The APRC includes all mandatory fees and gives a true cost-per-year figure. German banks must disclose it by law."
+          },
+          "zinsbindungsfrist": {
+            "label": "Zinsbindungsfrist (fixed-rate period)",
+            "detail": "German mortgages typically fix the rate for 5–20 years. Longer fixes (15–20 yrs) provide stability but cost more. Shorter periods (10 yrs) work if you expect rates to fall or plan to sell."
+          },
+          "tilgungsrate": {
+            "label": "Tilgungsrate (repayment rate)",
+            "detail": "The minimum is often 1%, but 2–3% is recommended. Higher initial repayment means less total interest and faster equity build-up — use the amortisation calculator to model this."
+          },
+          "sondertilgungAnschlussfinanzierung": {
+            "label": "Sondertilgung and Anschlussfinanzierung",
+            "detail": "Check: annual overpayment allowance (target 5–10%), costs to exit early, and whether the bank offers a follow-on rate (Anschlussfinanzierung) for when the fixed period ends."
+          },
+          "esisEuropean": {
+            "label": "ESIS: the European standard information sheet",
+            "detail": "Every lender must provide a standardised ESIS document. Request it from all lenders and use it for a like-for-like comparison before signing any offer."
+          }
+        },
+        "tip": "Run the Mortgage Amortisation Calculator with each offer's rate and repayment to see the exact total cost over time. Small differences compound significantly over 20+ years.",
+        "ctaLabel": "Open the amortisation calculator"
+      }
+    }
+  },
+  "mortgagePreapproval": {
+    "cards": {
+      "getPreapproval": {
+        "title": "Get a mortgage pre-approval",
+        "description": "A Finanzierungszusage (pre-approval) from a bank shows sellers you can pay and lets you move quickly when you find the right property.",
+        "items": {
+          "prepareDocuments": {
+            "label": "Prepare your documents",
+            "detail": "Banks require: last 3 salary slips, 2 years of tax returns, 3 months of bank statements, employment contract, passport, and proof of equity (savings account statement)."
+          },
+          "knowMain": {
+            "label": "Know the main loan terms",
+            "detail": "Sollzins is the nominal interest rate; Effektivzins (APRC) includes all fees and is the fair comparison metric. Tilgungsrate (repayment rate) — aim for at least 2% initially."
+          },
+          "askSeveral": {
+            "label": "Ask several lenders",
+            "detail": "Compare at least 3–4 offers: local Sparkasse, Volksbank, and online brokers. Submit all applications within 14 days — SCHUFA treats clustered queries as a single inquiry."
+          },
+          "sondertilgungsrecht": {
+            "label": "Sondertilgungsrecht (overpayment right)",
+            "detail": "Negotiate the right to repay 5–10% of the original loan annually without penalty. This significantly reduces your total interest cost over the loan term."
+          },
+          "nonGermanCitizen": {
+            "label": "If you are not a German citizen",
+            "detail": "Without a German employment history, you may need a larger deposit (30–40%) and be required to provide an Aufenthaltstitel (residence permit). Some online brokers specialise in expat cases."
+          }
+        },
+        "tip": "Pre-approval is not a binding commitment — you can still negotiate with multiple banks simultaneously. Use the Mortgage Calculator to model different repayment scenarios first.",
+        "ctaLabel": "Open the mortgage calculator"
+      }
+    },
+    "partner": {
+      "description": "Hypofriend specialises in mortgage pre-approval for expats and foreign buyers in Germany — available in English with dedicated advisors.",
+      "ctaLabel": "Visit Hypofriend"
+    }
+  },
+  "notaryAndContract": {
+    "cards": {
+      "reviewingDraftContract": {
+        "title": "Reviewing the draft contract (Kaufvertragsentwurf)",
+        "description": "Take time to review the draft purchase contract (Kaufvertragsentwurf) before signing.",
+        "items": {
+          "twoWeeks": {
+            "label": "Two weeks to review",
+            "detail": "When a company (e.g. a developer) sells to a private buyer, the notary usually sends the draft at least two weeks before signing (§17 BeurkG). For private sales, ask the notary for the same time."
+          },
+          "whatCheck": {
+            "label": "What to check",
+            "detail": "Verify purchase price, payment schedule, Auflassungsvormerkung (priority notice) commitment, included fixtures (Inventar), and handover date. Have a bilingual lawyer review unfamiliar clauses."
+          },
+          "notaryRole": {
+            "label": "The notary's role",
+            "detail": "The Notar is a neutral party — their fee is fixed by law and they are not your advocate. You can ask them to explain clauses, but engage your own lawyer for advice on negotiating terms."
+          }
+        },
+        "actionTip": "Upload the Kaufvertragsentwurf below to get a translated summary and flag any unusual clauses for review.",
+        "ctaLabel": "Find a property lawyer"
+      }
+    }
+  },
+  "notarySigningGuide": {
+    "cards": {
+      "atNotaryAppointment": {
+        "title": "At the notary appointment (Notartermin)",
+        "description": "The signing appointment is a formal legal act — being well prepared prevents delays.",
+        "items": {
+          "bringValid": {
+            "label": "Bring valid photo ID",
+            "detail": "Every party named in the contract must appear in person with a valid passport or national ID, or send an authorised representative with a notarised power of attorney (Vollmacht)."
+          },
+          "notaryReads": {
+            "label": "The notary reads the contract aloud",
+            "detail": "The notary is legally required to read the entire Kaufvertrag aloud. This takes 30–90 minutes. Bring an interpreter if you are not fluent in German, or ask the notary to arrange one in advance."
+          },
+          "askQuestions": {
+            "label": "Ask your questions before signing",
+            "detail": "Once signed, the contract is binding. The notary can clarify the meaning of clauses but cannot give legal advice. Raise any unresolved points before the appointment."
+          }
+        },
+        "tip": "After signing, the notary immediately applies for an Auflassungsvormerkung (priority notice) in the Grundbuch. This protects your purchase while the full transfer is processed."
+      },
+      "afterSigning": {
+        "title": "After signing",
+        "description": "Several actions happen automatically after the notary appointment.",
+        "items": {
+          "auflassungsvormerkungEntered": {
+            "label": "Auflassungsvormerkung entered",
+            "detail": "The priority notice blocks the seller from selling to anyone else or placing new liens on the property. It is replaced by full ownership entry once all conditions are met."
+          }
+        }
+      }
+    }
+  },
+  "ownershipInsurance": {
+    "cards": {
+      "insuranceNeed": {
+        "title": "Insurance you need",
+        "description": "Protect your investment with the right insurance policies.",
+        "items": {
+          "wohngebaudeversicherung": {
+            "label": "Wohngebäudeversicherung (building insurance)",
+            "detail": "Covers the structure against fire, storm, water damage, and hail. Your mortgage lender usually requires this policy."
+          },
+          "hausUnd": {
+            "label": "Haus- und Grundbesitzerhaftpflicht (property liability)",
+            "detail": "Covers third-party injury or damage on your property (e.g. someone slips on icy walkway). Essential for landlords."
+          },
+          "hausratversicherung": {
+            "label": "Hausratversicherung (contents insurance)",
+            "detail": "Covers your personal belongings inside the property against theft, fire, and water damage. Relevant if you live in the property."
+          }
+        },
+        "tip": "Compare at least 3 quotes before choosing. Annual premiums for building insurance typically range from €150–500 depending on location and property size."
+      },
+      "optionalCover": {
+        "title": "Optional cover",
+        "description": "Consider additional protection based on your property's location and type.",
+        "items": {
+          "elementarschadenversicherung": {
+            "label": "Elementarschadenversicherung (natural hazards)",
+            "detail": "Covers flooding, earthquakes, landslides, and heavy snowfall. Increasingly important due to climate change — check your region's risk level."
+          },
+          "wegBuilding": {
+            "label": "WEG building insurance (apartments)",
+            "detail": "If you own an apartment, the WEG (owners' association) typically has a joint building insurance policy. Verify your unit is covered."
+          }
+        }
+      }
+    }
+  },
+  "ownershipManagement": {
+    "cards": {
+      "apartmentOwners": {
+        "title": "Apartment Owners (WEG)",
+        "description": "If you own an apartment, you'll interact with the owners' association and property management.",
+        "items": {
+          "wegVerwaltung": {
+            "label": "WEG-Verwaltung (Property Administration)",
+            "detail": "Contact the WEG-Verwaltung to register as the new owner. They manage communal areas, finances, and organize the annual Eigentumerversammlung (owners' meeting)."
+          },
+          "hausgeldPayments": {
+            "label": "Hausgeld (Service Charge) Payments",
+            "detail": "Set up a Dauerauftrag (standing order) for monthly Hausgeld (service charge) — typically €2–4/sqm covering maintenance reserves, building insurance, and communal services."
+          },
+          "teilungserklarungHausordnung": {
+            "label": "Teilungserklärung & Hausordnung",
+            "detail": "Review the Teilungserklärung (declaration of division) to understand your rights and obligations. The Hausordnung (house rules) defines conduct rules for all owners."
+          }
+        },
+        "tip": "Attend the annual owners' meeting (Eigentumerversammlung) — important decisions about renovations and special levies (Sonderumlage) are made there."
+      },
+      "houseOwnersGeneral": {
+        "title": "House Owners & General",
+        "description": "Ongoing property maintenance and local registrations.",
+        "items": {
+          "maintenancePlanning": {
+            "label": "Maintenance Planning",
+            "detail": "Budget 1-2% of the property value annually for maintenance. Build a network of reliable local tradespeople (plumber, electrician, roofer)."
+          },
+          "wasteCollection": {
+            "label": "Waste Collection (Mullabfuhr)",
+            "detail": "Register for waste collection service with your local municipality. Choose the right bin sizes to keep Nebenkosten (ancillary costs) reasonable."
+          },
+          "heatingInspection": {
+            "label": "Heating Inspection",
+            "detail": "Schedule an annual Heizungswartung (heating system maintenance). It's legally required for gas systems and keeps your system efficient."
+          }
+        }
+      }
+    },
+    "partner": {
+      "description": "Find English-speaking, vetted tradespeople across Germany on Myhammer — post your job, get quotes, and read verified reviews from other homeowners.",
+      "ctaLabel": "Find a Handwerker"
+    }
+  },
+  "ownershipRegistration": {
+    "cards": {
+      "grundbuchTransfer": {
+        "title": "Grundbuch transfer",
+        "description": "The land register (Grundbuch) officially records you as the property owner.",
+        "items": {
+          "confirmNotary": {
+            "label": "Confirm with your notary",
+            "detail": "Your notary handles the Grundbuch application. Ask for a confirmation once the entry is updated — this can take 4-8 weeks."
+          },
+          "keyHandover": {
+            "label": "Key handover and Übergabeprotokoll",
+            "detail": "Document the property condition during handover. Note meter readings, defects, and included fixtures in the protocol."
+          }
+        },
+        "tip": "Keep your Grundbuchauszug (land registry extract) in a safe place — you'll need it for insurance, tax, and any future sale.",
+        "ctaLabel": "Find a notary"
+      },
+      "registrationsUtilities": {
+        "title": "Registrations and utilities",
+        "description": "Transfer all services and registrations to your name promptly.",
+        "items": {
+          "utilityTransfers": {
+            "label": "Utility transfers",
+            "detail": "Contact providers for electricity, gas, water, and internet. Have your meter readings from the handover protocol ready."
+          },
+          "anmeldung": {
+            "label": "Anmeldung (address registration)",
+            "detail": "If you're living in the property, register your new address at the local Burgeramt within 2 weeks of moving in."
+          },
+          "mailForwarding": {
+            "label": "Mail forwarding",
+            "detail": "Set up a Nachsendeauftrag via Deutsche Post to redirect mail from your old address (optional but recommended)."
+          }
+        }
+      }
+    }
+  },
+  "ownershipTaxFinance": {
+    "cards": {
+      "grundsteuer": {
+        "title": "Grundsteuer (Property Tax)",
+        "description": "All property owners in Germany must pay Grundsteuer to their local municipality.",
+        "items": {
+          "registerAt": {
+            "label": "Register at Your Local Finanzamt",
+            "detail": "The Finanzamt will send you a Grundsteuerbescheid (property tax assessment) after purchase. This can take several months to arrive."
+          },
+          "setUp": {
+            "label": "Set Up Payment",
+            "detail": "Grundsteuer is typically paid quarterly (Feb, May, Aug, Nov) or annually in advance. Set up a Dauerauftrag to avoid missed payments."
+          },
+          "typicalAmounts": {
+            "label": "Typical Amounts",
+            "detail": "Grundsteuer varies widely by municipality — expect €200–800/year for a typical apartment, more for houses. The Hebesatz (multiplier) differs per city."
+          }
+        },
+        "tip": "Since the 2025 Grundsteuer reform, tax assessments are based on new property valuations. Check your Grundsteuerwertbescheid for accuracy and file an objection (Einspruch) within one month if incorrect.",
+        "ctaLabel": "Find a Tax Advisor"
+      },
+      "ongoingFinancialManagement": {
+        "title": "Ongoing Financial Management",
+        "description": "Track your mortgage costs and keep records for tax deductions.",
+        "items": {
+          "mortgageTracking": {
+            "label": "Mortgage Tracking",
+            "detail": "Request an annual Zinsbescheinigung (interest statement) from your bank. Mortgage interest is tax-deductible for rental properties."
+          },
+          "expenseRecords": {
+            "label": "Expense Records",
+            "detail": "Keep all property-related receipts organized: maintenance, repairs, insurance premiums, Hausgeld, and professional fees. These are deductible for rental income."
+          }
+        }
+      }
+    }
+  },
+  "ownershipTransferGuide": {
+    "cards": {
+      "entryGrundbuch": {
+        "title": "Your entry in the Grundbuch",
+        "description": "Legal ownership transfers when you are entered as Eigentümer in the Grundbuch — not at the moment of signing.",
+        "items": {
+          "auflassungEigentumsumschreibung": {
+            "label": "Auflassung → Eigentumsumschreibung",
+            "detail": "The notary submits the Auflassung (conveyance declaration) once all conditions are met. The Grundbuch office processes this and replaces the priority notice with full ownership. This takes 4–8 weeks."
+          },
+          "confirmEntry": {
+            "label": "Confirm the entry",
+            "detail": "Ask your notary to provide a copy of the updated Grundbuchauszug once the entry is complete. This is your definitive proof of ownership — keep it permanently."
+          }
+        },
+        "tip": "Even before the Grundbuch entry, you are the economic owner from the Übergabe (handover) date once full payment is confirmed. Insurance and running costs shift to you from that date."
+      },
+      "handover": {
+        "title": "Handover (Übergabe)",
+        "description": "Document the handover carefully to protect yourself from disputes over pre-existing defects.",
+        "items": {
+          "keyHandover": {
+            "label": "Key handover and meter readings",
+            "detail": "Collect all keys and codes. Record gas, electricity, water, and heat meter readings in the Übergabeprotokoll. Both buyer and seller should sign the protocol."
+          },
+          "noteAny": {
+            "label": "Note any defects",
+            "detail": "Note any defects visible during handover in the protocol. Defects discovered after signing that are not in the protocol are harder to claim against the seller once ownership transfers."
+          }
+        }
+      }
+    }
+  },
+  "paymentAndTransferTaxGuide": {
+    "cards": {
+      "grunderwerbsteuer": {
+        "title": "Grunderwerbsteuer (property transfer tax)",
+        "description": "This tax must be paid before you can be entered into the Grundbuch as the owner.",
+        "items": {
+          "paymentDeadline": {
+            "label": "Payment deadline",
+            "detail": "The tax office (Finanzamt) sends the Grunderwerbsteuerbescheid within a few weeks of signing. You must pay within 4 weeks of the assessment date — late payment incurs interest charges."
+          },
+          "unbedenklichkeitsbescheinigung": {
+            "label": "Unbedenklichkeitsbescheinigung",
+            "detail": "Once the tax is paid, the Finanzamt issues this clearance certificate. The notary needs this before submitting the full Grundbuch transfer application — keep it safe."
+          }
+        },
+        "tip": "The tax rate depends on the federal state (Bundesland) — it ranges from 3.5% (Bavaria) to 6.5% (Brandenburg, NRW). Check your state's rate when budgeting."
+      },
+      "payingPurchasePrice": {
+        "title": "Paying the purchase price",
+        "description": "The purchase price is typically paid via bank transfer after specific conditions are met.",
+        "items": {
+          "falligkeit": {
+            "label": "Fälligkeit (payment trigger)",
+            "detail": "The notary sends a Fälligkeitsmitteilung when all conditions are satisfied: Auflassungsvormerkung entered, Grunderwerbsteuer cleared, any existing loans released (Löschungsbewilligung). Do not pay before this notice."
+          },
+          "keepReceipts": {
+            "label": "Keep the receipts",
+            "detail": "Retain bank transfer confirmations, tax assessments, and the Unbedenklichkeitsbescheinigung. These documents are needed for your tax return and any future sale of the property."
+          }
+        }
+      }
+    }
+  },
+  "proofOfFundsGuide": {
+    "cards": {
+      "equitySavings": {
+        "title": "Equity and savings",
+        "description": "German lenders typically require 20–30% equity plus enough to cover all closing costs.",
+        "items": {
+          "eigenkapital": {
+            "label": "Eigenkapital (equity)",
+            "detail": "Show recent bank statements (last 3 months) demonstrating you hold the required equity. Savings accounts, securities, and existing property equity all count."
+          },
+          "reserveBuying": {
+            "label": "Reserve for buying costs",
+            "detail": "Keep an additional 8–12% of the purchase price liquid for Grunderwerbsteuer, notary, and Makler fees. This must come from your own funds — it cannot be financed."
+          }
+        },
+        "tip": "Some sellers request a Finanzierungsbestätigung (financing confirmation letter) from your bank before accepting an offer. Request this early."
+      },
+      "creditIncomeDocuments": {
+        "title": "Credit and income documents",
+        "description": "Lenders and sellers check that you can pay the price and repay the loan.",
+        "items": {
+          "schufaCredit": {
+            "label": "SCHUFA credit report",
+            "detail": "Obtain a free annual Schufa report at meineschufa.de. Address any errors before applying for a mortgage — banks will check this automatically."
+          },
+          "proofIncome": {
+            "label": "Proof of income",
+            "detail": "Prepare the last 3 Gehaltsabrechnungen (payslips), your most recent Steuerbescheid (tax assessment), and employment contract. Self-employed buyers need 2 years of Gewinn-und-Verlustrechnung."
+          }
+        }
+      }
+    }
+  },
+  "rentalApplicationGuide": {
+    "cards": {
+      "essentialApplicationDocuments": {
+        "title": "Essential Application Documents",
+        "description": "German landlords expect a complete application package. Having all documents ready gives you a significant advantage.",
+        "items": {
+          "schufaAuskunft": {
+            "label": "SCHUFA Auskunft",
+            "detail": "Request your SCHUFA credit report at meineschufa.de. The 'SCHUFA-BonitatsAuskunft' (€29.95) is specifically designed for landlords. Free annual report (Datenkopie) is also available but less accepted."
+          },
+          "mietschuldenfreiheitsbescheinigung": {
+            "label": "Mietschuldenfreiheitsbescheinigung",
+            "detail": "A confirmation from your previous landlord that you have no outstanding rent debts. If you're new to Germany, a bank statement showing regular rent payments may substitute."
+          },
+          "selbstauskunft": {
+            "label": "Selbstauskunft (Self-Disclosure)",
+            "detail": "A standardized form with your personal and financial details. Download a template or use the one provided by the landlord. Include employment status and monthly net income."
+          },
+          "incomeProof": {
+            "label": "Income Proof",
+            "detail": "Last 3 months' pay slips (Gehaltsabrechnungen) and/or employment contract. Landlords typically expect rent to be no more than 1/3 of your net income."
+          },
+          "governmentId": {
+            "label": "Government ID",
+            "detail": "Passport or national ID card (Personalausweis) for all applicants. Non-EU residents should also bring their Aufenthaltstitel (residence permit). Landlords verify identity before handing over keys."
+          }
+        }
+      }
+    }
+  },
+  "rentalLandlordLaw": {
+    "cards": {
+      "germanTenantProtection": {
+        "title": "German Tenant Protection (Mietrecht)",
+        "description": "Germany has some of the strongest tenant protections in Europe. Understanding these laws is essential before becoming a landlord.",
+        "items": {
+          "bgbMietrecht": {
+            "label": "BGB Mietrecht (§535-580a)",
+            "detail": "The German Civil Code defines landlord and tenant rights. Key areas: rent increases, maintenance obligations, deposit limits, and termination rules."
+          },
+          "mietpreisbremse": {
+            "label": "Mietpreisbremse (Rent Control)",
+            "detail": "In designated areas, new rents cannot exceed 10% above the local Mietspiegel (rent index). Check if your property's location is covered."
+          },
+          "kundigungsschutz": {
+            "label": "Kundigungsschutz (Eviction Protection)",
+            "detail": "Tenants have strong eviction protections. Landlords can only terminate leases for specific legal reasons (Eigenbedarf, breach of contract, or economic exploitation)."
+          }
+        },
+        "tip": "German courts generally favor tenants in disputes. Put every agreement and notice in writing and consult a lawyer before attempting any lease termination."
+      },
+      "keyRegulations": {
+        "title": "Key Regulations",
+        "description": "Financial and contractual rules every landlord must follow.",
+        "items": {
+          "kaution": {
+            "label": "Kaution (Security Deposit)",
+            "detail": "Maximum 3 months' cold rent (Kaltmiete). Must be held in a separate, interest-bearing account. Return within 6 months of lease end."
+          },
+          "zweckentfremdungsverbot": {
+            "label": "Zweckentfremdungsverbot",
+            "detail": "In major cities (Berlin, Munich, Hamburg), converting residential property to short-term rental (e.g. Airbnb) may be prohibited or require a permit."
+          }
+        }
+      }
+    }
+  },
+  "rentalMoveInGuide": {
+    "cards": {
+      "movingChecklist": {
+        "title": "Moving In Checklist",
+        "description": "Complete these essential steps to settle into your new apartment and meet all legal obligations.",
+        "items": {
+          "ubergabeprotokoll": {
+            "label": "Ubergabeprotokoll (Handover Protocol)",
+            "detail": "Walk through every room with the landlord. Document all existing defects with photos and written notes. Record meter readings for electricity, gas, and water. Both parties must sign."
+          },
+          "anmeldung": {
+            "label": "Anmeldung (address registration)",
+            "detail": "Register your new address at the Burgeramt within 14 days. You'll need the Wohnungsgeberbestatigung (landlord confirmation form) and your ID. Book an appointment online — walk-ins have long waits."
+          },
+          "utilitiesInternet": {
+            "label": "Utilities & Internet",
+            "detail": "Set up electricity and gas contracts (compare at Check24.de or Verivox.de). Arrange internet installation — book early as it can take 2-4 weeks. Default utility providers are often more expensive."
+          },
+          "gez": {
+            "label": "GEZ (Rundfunkbeitrag)",
+            "detail": "Register at rundfunkbeitrag.de — €18.36/month per household, regardless of whether you own a TV or radio. This is mandatory for every household in Germany."
+          }
+        },
+        "tip": "The Ubergabeprotokoll protects you from being charged for pre-existing damage when you move out. Photograph every room, including walls, floors, and appliances."
+      }
+    }
+  },
+  "rentalOperationsSetup": {
+    "cards": {
+      "leaseTenantScreening": {
+        "title": "Lease & Tenant Screening",
+        "description": "Prepare your rental agreement and establish a solid tenant screening process.",
+        "items": {
+          "mietvertrag": {
+            "label": "Mietvertrag (Lease Agreement)",
+            "detail": "Use a standard German lease template (available from Haus & Grund or IVD). Key clauses: rent amount, Nebenkosten prepayment, Kaution, pet policy, and renovation obligations (Schoenheitsreparaturen)."
+          },
+          "tenantScreening": {
+            "label": "Tenant Screening",
+            "detail": "Request a SCHUFA credit check (Bonitaetsauskunft), last 3 salary slips, employer confirmation, and previous landlord reference. Verify identity with a valid ID."
+          },
+          "landlordInsurance": {
+            "label": "Landlord Insurance",
+            "detail": "Ensure you have Haus- und Grundbesitzerhaftpflicht (property liability insurance) before tenants move in. Consider Mietausfallversicherung (rent default insurance) for additional protection."
+          }
+        },
+        "tip": "Never discriminate in tenant selection based on protected characteristics (AGG — Allgemeines Gleichbehandlungsgesetz). Document your selection criteria objectively."
+      },
+      "operationsHandover": {
+        "title": "Operations & Handover",
+        "description": "Set up utility accounting and prepare for the tenant move-in.",
+        "items": {
+          "nebenkostenabrechnung": {
+            "label": "Nebenkostenabrechnung (Utility Accounting)",
+            "detail": "You must provide tenants with an annual utility cost statement within 12 months of the billing period. Include heating (HeizkostenV), water, waste, building insurance, and property tax."
+          },
+          "wohnungsubergabeprotokoll": {
+            "label": "Wohnungsubergabeprotokoll (Handover Protocol)",
+            "detail": "Document the apartment condition at move-in with photos and meter readings. Both parties sign the protocol — this protects you when the tenant moves out."
+          }
+        }
+      }
+    }
+  },
+  "rentalPropertyManagement": {
+    "cards": {
+      "managementOptions": {
+        "title": "Management Options",
+        "description": "Decide how you'll manage your rental property day-to-day.",
+        "items": {
+          "hausverwaltung": {
+            "label": "Hausverwaltung (Property Management Agency)",
+            "detail": "Professional management typically costs €20–35/unit/month. They handle tenant communication, rent collection, repairs, and legal compliance. Ideal for remote investors or multiple properties."
+          },
+          "selfManagement": {
+            "label": "Self-Management",
+            "detail": "Saves the management fee but requires time and knowledge of German rental law. You'll need to handle tenant inquiries, maintenance requests, and the annual Nebenkostenabrechnung (utility cost statement) yourself."
+          }
+        },
+        "tip": "Even if you self-manage, keep a Hausverwaltung (property management company) contact ready as a backup. Some issues (legal disputes, emergency repairs) benefit from professional handling."
+      },
+      "ongoingResponsibilities": {
+        "title": "Ongoing Responsibilities",
+        "description": "Key landlord duties regardless of your management approach.",
+        "items": {
+          "tenantCommunication": {
+            "label": "Tenant Communication",
+            "detail": "Respond to tenant requests promptly. German law requires timely repair of defects that affect habitability — delays can lead to rent reductions (Mietminderung)."
+          },
+          "maintenanceObligations": {
+            "label": "Maintenance Obligations",
+            "detail": "Landlords must maintain the property in a habitable condition (Instandhaltungspflicht). Budget for regular maintenance and build a reserve for unexpected repairs."
+          }
+        }
+      }
+    }
+  },
+  "rentalSearchGuide": {
+    "cards": {
+      "findingApartmentGermany": {
+        "title": "Finding an Apartment in Germany",
+        "description": "The German rental market can be competitive, especially in major cities. Preparation and quick responses are key.",
+        "items": {
+          "locationResearch": {
+            "label": "Location research",
+            "detail": "Research neighborhoods by commute time, amenities, and safety. Rent varies significantly between city districts — check the local Mietspiegel for fair prices."
+          },
+          "localNetworks": {
+            "label": "Local Networks",
+            "detail": "Check local newspaper classifieds, Facebook groups, and community bulletin boards. Some landlords don't advertise online."
+          },
+          "requirementsChecklist": {
+            "label": "Requirements Checklist",
+            "detail": "Know your budget (Kaltmiete + Nebenkosten), minimum size, preferred room count, and must-have features before you start searching."
+          }
+        },
+        "tip": "Set up email alerts on each portal so new listings reach you within minutes. In competitive markets like Berlin or Munich, respond within hours and have your application documents ready to send immediately."
+      }
+    }
+  },
+  "rentalTaxStrategy": {
+    "cards": {
+      "rentalIncomeTax": {
+        "title": "Rental Income Tax (Anlage V)",
+        "description": "Rental income in Germany must be reported on Anlage V of your annual tax return.",
+        "items": {
+          "anlageV": {
+            "label": "Anlage V Filing",
+            "detail": "Report all rental income and deductible expenses on Anlage V (Einkuenfte aus Vermietung und Verpachtung). The net rental income is taxed at your personal income tax rate."
+          },
+          "deductibleExpenses": {
+            "label": "Deductible Expenses",
+            "detail": "Mortgage interest, Hausverwaltung fees, repairs, insurance premiums, travel to the property, legal fees, and advertising costs for finding tenants are all deductible."
+          },
+          "afa": {
+            "label": "AfA (Depreciation)",
+            "detail": "You can depreciate the building value (not land) at 2% per year over 50 years (linear depreciation). For buildings built after 2023, the rate is 3% over ~33 years. This significantly reduces your taxable income."
+          }
+        },
+        "tip": "Consider hiring a Steuerberater (tax advisor) experienced in rental income. Their fees are tax-deductible, and they often save more than they cost through optimized deductions.",
+        "ctaLabel": "Find a Tax Advisor"
+      },
+      "taxOptimization": {
+        "title": "Tax Optimization",
+        "description": "Legal strategies to reduce your rental tax burden.",
+        "items": {
+          "lossOffset": {
+            "label": "Loss Offset (Verlustverrechnung)",
+            "detail": "Rental losses (e.g. from high depreciation + mortgage interest in early years) can offset your other income, reducing your overall tax bill. This is a key advantage of property investment in Germany."
+          }
+        }
+      }
+    }
+  },
+  "rentalYieldAnalysis": {
+    "cards": {
+      "yieldCalculation": {
+        "title": "Yield Calculation",
+        "description": "Understand the key metrics for evaluating your rental investment.",
+        "items": {
+          "grossMietrendite": {
+            "label": "Gross Mietrendite (Rental Yield)",
+            "detail": "Annual rent / purchase price x 100. A good gross yield in Germany is typically 3-6%, depending on location. Cities like Munich have lower yields (2-3%) while eastern German cities can exceed 6%."
+          },
+          "netYield": {
+            "label": "Net Yield After Costs",
+            "detail": "Deduct non-recoverable costs: Hausgeld, maintenance reserves, vacancy allowance (typically 2-5%), property management fees, and insurance. Net yield is usually 1-2% lower than gross."
+          },
+          "roiCalculator": {
+            "label": "ROI Calculator",
+            "detail": "Use HeimPath's built-in ROI calculator to model your returns with different scenarios for rent increases, vacancy rates, and appreciation."
+          }
+        },
+        "tip": "Don't chase the highest yield alone — factor in tenant quality, vacancy risk, and capital appreciation potential. A slightly lower yield in a strong market often outperforms over time."
+      },
+      "marketComparison": {
+        "title": "Market Comparison",
+        "description": "Benchmark your rental expectations against the local market.",
+        "items": {
+          "mietspiegel": {
+            "label": "Mietspiegel (Rent Index)",
+            "detail": "The local Mietspiegel shows average rents by area, building age, and quality. Your asking rent should align with or stay below these figures to comply with rent control regulations."
+          }
+        }
+      }
+    }
+  },
+  "secureFinancing": {
+    "cards": {
+      "payingCash": {
+        "title": "Paying in cash",
+        "description": "Your journey is set up for a cash purchase — no mortgage financing required.",
+        "items": {},
+        "tip": "You can still use the financing calculators to model scenarios or compare with a mortgage purchase."
+      }
+    },
+    "tabs": {
+      "check": "1. Finances",
+      "preapproval": "2. Pre-approval",
+      "compare": "3. Compare offers"
+    }
+  }
+}

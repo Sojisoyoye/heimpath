@@ -3,7 +3,6 @@
     {
       "phrase": "at most",
       "files": [
-        "src/components/Journey/StepContent/BuyingCostsGuide.tsx",
         "src/components/Tools/Grunderwerbsteuer/StateTransferTaxPage.tsx"
       ],
       "reason": "Legal upper bound (the buyer pays at most half the commission, §656c BGB), not a vague quantity"

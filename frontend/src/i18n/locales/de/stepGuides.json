@@ -1,0 +1,849 @@
+{
+  "searchPortals": "Immobilienportale",
+  "portals": {
+    "immoscout24": "Eines der größten Immobilienportale Deutschlands",
+    "immowelt": "Große Auswahl an Wohnungen und Häusern",
+    "kleinanzeigen": "Angebote privater Verkäufer",
+    "immonet": "Geprüfte Angebote von Privatleuten und Maklern",
+    "wgGesucht": "Portal für Wohngemeinschaften (WGs)"
+  },
+  "related": {
+    "explainContract": "Kaufvertragsentwurf verständlich erklären lassen",
+    "translateContract": "Kaufvertragsentwurf übersetzen"
+  },
+  "buyingCostsGuide": {
+    "cards": {
+      "extraCosts": {
+        "title": "Was zum Kaufpreis hinzukommt",
+        "description": "Beim Immobilienkauf in Deutschland fallen zusätzlich zum Kaufpreis erhebliche Pflichtkosten an.",
+        "items": {
+          "grunderwerbsteuer": {
+            "label": "Grunderwerbsteuer",
+            "detail": "Je nach Bundesland 3,5 % bis 6,5 % des Kaufpreises. Fällig etwa einen Monat nach dem Grunderwerbsteuerbescheid und vor der Eintragung ins Grundbuch zu zahlen: Erst dann stellt das Finanzamt die Unbedenklichkeitsbescheinigung aus, die das Grundbuchamt benötigt."
+          },
+          "notarGrundbuch": {
+            "label": "Notar und Grundbuch",
+            "detail": "In der Regel 1,5–2 % des Kaufpreises. Deckt die Notarkosten für den Kaufvertrag und die Eintragung ins Grundbuch ab."
+          },
+          "maklerprovision": {
+            "label": "Maklerprovision",
+            "detail": "Seit 2020 zahlen Käufer höchstens denselben Anteil wie der Verkäufer (§656c BGB), meist bis zu 3,57 % inkl. MwSt."
+          }
+        },
+        "tip": "Planen Sie für die gesamten Kaufnebenkosten (inkl. einer eventuellen Maklerprovision) etwa 6–12 % des Kaufpreises zusätzlich zum Kaufpreis ein."
+      },
+      "planFullBudget": {
+        "title": "Gesamtbudget planen",
+        "description": "Berücksichtigen Sie alle Kosten, bevor Sie sich für einen Kauf entscheiden.",
+        "items": {
+          "equityNeed": {
+            "label": "Benötigtes Eigenkapital",
+            "detail": "Deutsche Banken verlangen meist 20–30 % Eigenkapital. Die Kaufnebenkosten müssen in der Regel vollständig aus Eigenkapital bezahlt werden – sie lassen sich nicht finanzieren."
+          }
+        },
+        "ctaLabel": "Kaufnebenkostenrechner öffnen"
+      }
+    }
+  },
+  "documentsPrep": {
+    "cards": {
+      "personalIdentityDocuments": {
+        "title": "Ausweisdokumente",
+        "description": "Alle Käufer der Immobilie müssen sich mit einem gültigen Ausweis legitimieren.",
+        "items": {
+          "passportNational": {
+            "label": "Reisepass oder Personalausweis",
+            "detail": "Käufer und Mitkäufer benötigen einen gültigen Reisepass oder einen Personalausweis bzw. EU-Identitätsausweis. Käufer aus Nicht-EU-Staaten sollten zusätzlich ihren Aufenthaltstitel bereithalten."
+          },
+          "maritalStatus": {
+            "label": "Nachweis des Familienstands",
+            "detail": "Verheiratete Käufer benötigen unter Umständen eine Heiratsurkunde. Bei einem gemeinsamen Kauf müssen beide Partner beim Notartermin anwesend sein."
+          }
+        },
+        "tip": "Halten Sie für fremdsprachige Dokumente beglaubigte deutsche Übersetzungen bereit. Für Dokumente aus Nicht-EU-Staaten kann der Notar Kopien mit Apostille verlangen."
+      },
+      "financialDocuments": {
+        "title": "Finanzunterlagen",
+        "description": "Kreditgeber und Notar verlangen Nachweise über Ihre finanzielle Situation.",
+        "items": {
+          "bankStatements": {
+            "label": "Kontoauszüge",
+            "detail": "Legen Sie Kontoauszüge der letzten 3 Monate vor, die Ihr Eigenkapital und regelmäßige Einkünfte zeigen. Für ungewöhnlich hohe Einzahlungen kann ein Herkunftsnachweis nötig sein."
+          },
+          "incomeTax": {
+            "label": "Einkommens- und Steuerunterlagen",
+            "detail": "Die letzten 3 Gehaltsabrechnungen, der aktuelle Steuerbescheid und der Arbeitsvertrag. Selbstständige: BWA und Steuererklärungen der letzten 2 Jahre. Freiberufler: Kundenverträge und Einkommensnachweise."
+          }
+        }
+      }
+    }
+  },
+  "dueDiligenceAndOffer": {
+    "cards": {
+      "checksBeforeMake": {
+        "title": "Prüfungen vor dem Kaufangebot",
+        "description": "Führen Sie diese Prüfungen bei jeder Immobilie durch, die ernsthaft für Sie infrage kommt.",
+        "items": {
+          "grundbuchExtract": {
+            "label": "Grundbuchauszug",
+            "detail": "Fordern Sie einen aktuellen Grundbuchauszug beim Verkäufer oder über Ihren Notar an. Achten Sie auf Grundschulden, Dienstbarkeiten oder Rechte Dritter, die Ihr Eigentum beeinträchtigen könnten."
+          },
+          "teilungserklarungApartments": {
+            "label": "Teilungserklärung bei Eigentumswohnungen (ETW)",
+            "detail": "Prüfen Sie bei Wohnungen die Teilungserklärung und die Gemeinschaftsordnung. Sie regeln die Verteilung gemeinsamer Kosten, Stellplätze und bauliche Veränderungen. Prüfen Sie auch den Stand der Instandhaltungsrücklage."
+          },
+          "buildingPermits": {
+            "label": "Baugenehmigungen und Umbauten",
+            "detail": "Lassen Sie sich vom Verkäufer alle Baugenehmigungen vorlegen. Bei ungenehmigten Umbauten (Schwarzbauten) geht die Haftung auf den Käufer über. Beantragen Sie eine Baulastenauskunft bei der örtlichen Bauaufsichtsbehörde."
+          }
+        },
+        "actionTip": "Laden Sie unten den Grundbuchauszug, das Exposé und vorhandene Grundrisse hoch, um eine KI-gestützte Übersetzung und Risikozusammenfassung zu erhalten."
+      }
+    }
+  },
+  "financeCheck": {
+    "cards": {
+      "checkFinances": {
+        "title": "Finanzen prüfen",
+        "description": "Ein klarer Blick auf Ihre finanzielle Situation ist die Grundlage für einen erfolgreichen Immobilienkauf.",
+        "items": {
+          "equitySavings": {
+            "label": "Eigenkapital und Ersparnisse",
+            "detail": "Deutsche Banken verlangen meist 20–30 % des Kaufpreises als Eigenkapital (einschließlich Kaufnebenkosten). Rechnen Sie alle verfügbaren Ersparnisse, Geldanlagen und Schenkungen zusammen, die Sie einsetzen können."
+          },
+          "incomeDocuments": {
+            "label": "Einkommensnachweise",
+            "detail": "Sammeln Sie Ihre letzten 3 Gehaltsabrechnungen, Steuererklärungen und den Arbeitsvertrag. Selbstständige benötigen die Gewinn-und-Verlust-Rechnungen der letzten 2–3 Jahre."
+          },
+          "schufaCredit": {
+            "label": "SCHUFA-Score",
+            "detail": "Fordern Sie einmal im Jahr eine kostenlose SCHUFA-Selbstauskunft auf schufa.de an. Der neue Score reicht von 100 bis 999 Punkten – für gute Kreditkonditionen erwarten Banken meist 776+ (Ausgezeichnet) oder 709+ (Gut)."
+          },
+          "borrowingLimit": {
+            "label": "Wie viel Sie leihen können",
+            "detail": "Als Faustregel leihen Banken bis zum 4- bis 5-Fachen Ihres jährlichen Bruttoeinkommens. Die monatliche Rate sollte unter 35 % Ihres Nettoeinkommens bleiben."
+          }
+        },
+        "tip": "Nutzen Sie den Finanzierungsrechner, um vor dem Gespräch mit Banken eine persönliche Schätzung Ihres möglichen Darlehensbetrags zu erhalten.",
+        "ctaLabel": "Darlehensbetrag berechnen"
+      }
+    }
+  },
+  "findAndEvaluateGuide": {
+    "cards": {
+      "findingPropertiesGermany": {
+        "title": "Immobilien in Deutschland finden",
+        "description": "Mit den passenden Portalen und Kriterien grenzen Sie Ihre Suche gezielt ein.",
+        "items": {
+          "locationResearch": {
+            "label": "Lage prüfen",
+            "detail": "Prüfen Sie die Lage sorgfältig – Verkehrsanbindung, Schulen, Einkaufsmöglichkeiten und geplante Bauvorhaben beeinflussen Wert und Mietnachfrage."
+          },
+          "propertyTypes": {
+            "label": "Immobilienarten vergleichen",
+            "detail": "Vergleichen Sie Eigentumswohnung, Reihenhaus und Einfamilienhaus. Jede Art hat eine andere Kostenstruktur und andere Instandhaltungspflichten."
+          }
+        },
+        "tip": "Richten Sie auf jedem Portal Suchaufträge per E-Mail für Ihre Wunschlage und Ihr Budget ein – neue Angebote in gefragten Lagen sind oft schnell vergeben."
+      },
+      "evaluatingProperties": {
+        "title": "Immobilien bewerten",
+        "description": "Beurteilen Sie jede Immobilie über den Angebotspreis hinaus, bevor Sie sich festlegen.",
+        "items": {
+          "pricePerSqm": {
+            "label": "Preis pro Quadratmeter",
+            "detail": "Vergleichen Sie den Preis pro m² mit aktuellen Verkäufen in derselben Postleitzahl, etwa anhand der Kaufpreissammlung oder der Berichte des örtlichen Gutachterausschusses."
+          }
+        }
+      }
+    },
+    "tabs": {
+      "find": "Immobilien finden",
+      "evaluate": "Bewerten & berechnen"
+    }
+  },
+  "loanCommitmentGuide": {
+    "cards": {
+      "fromConfirmationBinding": {
+        "title": "Von der Bestätigung zum verbindlichen Angebot",
+        "description": "Eine Finanzierungsbestätigung ist keine rechtlich verbindliche Zusage – holen Sie vor der Unterschrift die vollständige Darlehenszusage ein.",
+        "items": {
+          "submitFinal": {
+            "label": "Finalen Darlehensantrag einreichen",
+            "detail": "Reichen Sie den Kaufvertragsentwurf, das aktuelle Exposé, den Grundbuchauszug und Ihre Einkommensunterlagen ein. Die Bank gibt eine Bewertung der Immobilie (Beleihungswertermittlung) in Auftrag."
+          },
+          "darlehenszusage": {
+            "label": "Darlehenszusage",
+            "detail": "Nach der Genehmigung erhalten Sie den Darlehensvertrag. Nach der Unterschrift haben Sie ein gesetzliches Widerrufsrecht von 14 Tagen – nutzen Sie diese Zeit für eine abschließende rechtliche Prüfung."
+          }
+        },
+        "tip": "Sichern Sie sich Ihren Zinssatz mit einer Zinsbindungsfrist. Eine Zinsbindung über 10–15 Jahre bietet Planungssicherheit; kürzere Laufzeiten haben niedrigere Zinsen, bergen aber ein Risiko bei der Anschlussfinanzierung."
+      },
+      "rateRepaymentChoices": {
+        "title": "Zins und Tilgung wählen",
+        "description": "Zinssatz, Zinsbindung und Tilgung bestimmen, was Sie das Darlehen insgesamt kostet.",
+        "items": {
+          "fixedVariable": {
+            "label": "Fester oder variabler Zins",
+            "detail": "Festzinsen dominieren den deutschen Markt. Variable Zinsen sind selten und riskant. Üblich ist eine Zinsbindung von 10 Jahren; bei der Anschlussfinanzierung entscheiden Sie neu."
+          },
+          "tilgung": {
+            "label": "Tilgung",
+            "detail": "Empfohlen wird eine Tilgung von mindestens 2–3 %. Bei 1 % bräuchten Sie rund 40 Jahre für die Rückzahlung. Eine höhere Tilgung senkt die Zinskosten deutlich – rechnen Sie vor der Unterschrift Szenarien mit Ihrer Bank durch."
+          }
+        }
+      }
+    }
+  },
+  "mortgageComparison": {
+    "cards": {
+      "compareMortgageOffers": {
+        "title": "Kreditangebote vergleichen",
+        "description": "Sobald Ihnen Angebote mehrerer Banken vorliegen, vergleichen Sie diese sorgfältig, bevor Sie sich festlegen. Der niedrigste Sollzins bedeutet nicht immer die niedrigsten Gesamtkosten.",
+        "items": {
+          "effektivzinsFair": {
+            "label": "Effektivzins: der faire Vergleichsmaßstab",
+            "detail": "Vergleichen Sie immer den Effektivzins, nicht den Sollzins. Der Effektivzins enthält alle Pflichtgebühren und zeigt die tatsächlichen jährlichen Kosten. Banken müssen ihn gesetzlich angeben."
+          },
+          "zinsbindungsfrist": {
+            "label": "Zinsbindungsfrist",
+            "detail": "Baufinanzierungen in Deutschland haben meist eine Zinsbindung von 5–20 Jahren. Längere Zinsbindungen (15–20 Jahre) bieten Sicherheit, kosten aber mehr. Kürzere Zeiträume (10 Jahre) passen, wenn Sie sinkende Zinsen erwarten oder einen Verkauf planen."
+          },
+          "tilgungsrate": {
+            "label": "Tilgungsrate",
+            "detail": "Die Mindesttilgung liegt oft bei 1 %, empfohlen werden 2–3 %. Eine höhere Anfangstilgung bedeutet weniger Zinsen insgesamt und schnelleren Vermögensaufbau – rechnen Sie das mit dem Tilgungsrechner durch."
+          },
+          "sondertilgungAnschlussfinanzierung": {
+            "label": "Sondertilgung und Anschlussfinanzierung",
+            "detail": "Prüfen Sie: jährliches Sondertilgungsrecht (Ziel 5–10 %), Kosten einer vorzeitigen Ablösung und ob die Bank eine Anschlussfinanzierung für das Ende der Zinsbindung anbietet."
+          },
+          "esisEuropean": {
+            "label": "ESIS-Merkblatt",
+            "detail": "Jede Bank muss das standardisierte ESIS-Merkblatt (Europäisches Standardisiertes Merkblatt) aushändigen. Fordern Sie es bei allen Banken an und vergleichen Sie die Angebote damit eins zu eins, bevor Sie unterschreiben."
+          }
+        },
+        "tip": "Rechnen Sie jedes Angebot mit Zinssatz und Tilgung im Tilgungsrechner durch, um die genauen Gesamtkosten über die Laufzeit zu sehen. Kleine Unterschiede summieren sich über 20+ Jahre erheblich.",
+        "ctaLabel": "Tilgungsrechner öffnen"
+      }
+    }
+  },
+  "mortgagePreapproval": {
+    "cards": {
+      "getPreapproval": {
+        "title": "Finanzierungszusage einholen",
+        "description": "Eine Finanzierungszusage der Bank zeigt Verkäufern, dass Sie zahlen können, und ermöglicht Ihnen, schnell zu handeln, wenn Sie die passende Immobilie gefunden haben.",
+        "items": {
+          "prepareDocuments": {
+            "label": "Unterlagen vorbereiten",
+            "detail": "Banken verlangen: die letzten 3 Gehaltsabrechnungen, Steuererklärungen der letzten 2 Jahre, Kontoauszüge der letzten 3 Monate, Arbeitsvertrag, Ausweis und einen Eigenkapitalnachweis (Auszug des Sparkontos)."
+          },
+          "knowMain": {
+            "label": "Die wichtigsten Kreditbegriffe",
+            "detail": "Der Sollzins ist der nominale Zinssatz; der Effektivzins enthält alle Gebühren und ist der faire Vergleichsmaßstab. Bei der Tilgungsrate sollten Sie anfangs mindestens 2 % anstreben."
+          },
+          "askSeveral": {
+            "label": "Mehrere Banken anfragen",
+            "detail": "Vergleichen Sie mindestens 3–4 Angebote: örtliche Sparkasse, Volksbank und Online-Vermittler. Stellen Sie alle Anfragen innerhalb von 14 Tagen – die SCHUFA wertet gebündelte Anfragen als eine einzige."
+          },
+          "sondertilgungsrecht": {
+            "label": "Sondertilgungsrecht",
+            "detail": "Verhandeln Sie das Recht, jährlich 5–10 % des ursprünglichen Darlehens ohne Vorfälligkeitsentschädigung zurückzuzahlen. Das senkt Ihre Zinskosten über die Laufzeit erheblich."
+          },
+          "nonGermanCitizen": {
+            "label": "Ohne deutsche Staatsangehörigkeit",
+            "detail": "Ohne Beschäftigungshistorie in Deutschland benötigen Sie unter Umständen mehr Eigenkapital (30–40 %) und müssen einen Aufenthaltstitel vorlegen. Einige Online-Vermittler sind auf solche Fälle spezialisiert."
+          }
+        },
+        "tip": "Eine Finanzierungszusage ist nicht verbindlich – Sie können weiterhin parallel mit mehreren Banken verhandeln. Spielen Sie vorher mit dem Baufinanzierungsrechner verschiedene Tilgungsszenarien durch.",
+        "ctaLabel": "Baufinanzierungsrechner öffnen"
+      }
+    },
+    "partner": {
+      "description": "Hypofriend ist auf Finanzierungszusagen für Expats und ausländische Käufer in Deutschland spezialisiert – auch auf Englisch, mit persönlichen Beratern.",
+      "ctaLabel": "Zu Hypofriend"
+    }
+  },
+  "notaryAndContract": {
+    "cards": {
+      "reviewingDraftContract": {
+        "title": "Kaufvertragsentwurf prüfen",
+        "description": "Nehmen Sie sich vor der Unterschrift Zeit, den Kaufvertragsentwurf zu prüfen.",
+        "items": {
+          "twoWeeks": {
+            "label": "Zwei Wochen zur Prüfung",
+            "detail": "Verkauft ein Unternehmen (z. B. ein Bauträger) an einen privaten Käufer, sendet der Notar den Entwurf in der Regel mindestens zwei Wochen vor dem Termin (§17 BeurkG). Bitten Sie den Notar bei privaten Verkäufen um dieselbe Frist."
+          },
+          "whatCheck": {
+            "label": "Was Sie prüfen sollten",
+            "detail": "Prüfen Sie Kaufpreis, Zahlungsplan, die Zusage zur Auflassungsvormerkung, mitverkauftes Inventar und den Übergabetermin. Lassen Sie ungewohnte Klauseln von einem Anwalt prüfen."
+          },
+          "notaryRole": {
+            "label": "Die Rolle des Notars",
+            "detail": "Der Notar ist neutral – seine Gebühren sind gesetzlich festgelegt und er vertritt nicht Ihre Interessen. Sie können ihn bitten, Klauseln zu erklären; für eine Beratung zu Vertragsverhandlungen beauftragen Sie einen eigenen Anwalt."
+          }
+        },
+        "actionTip": "Laden Sie unten den Kaufvertragsentwurf hoch, um eine übersetzte Zusammenfassung zu erhalten und ungewöhnliche Klauseln zur Prüfung markieren zu lassen.",
+        "ctaLabel": "Anwalt für Immobilienrecht finden"
+      }
+    }
+  },
+  "notarySigningGuide": {
+    "cards": {
+      "atNotaryAppointment": {
+        "title": "Beim Notartermin",
+        "description": "Die Beurkundung ist ein förmlicher Rechtsakt – gute Vorbereitung verhindert Verzögerungen.",
+        "items": {
+          "bringValid": {
+            "label": "Gültigen Lichtbildausweis mitbringen",
+            "detail": "Jede im Vertrag genannte Partei muss persönlich mit gültigem Reisepass oder Personalausweis erscheinen oder einen Vertreter mit notariell beglaubigter Vollmacht schicken."
+          },
+          "notaryReads": {
+            "label": "Der Notar liest den Vertrag vor",
+            "detail": "Der Notar ist gesetzlich verpflichtet, den gesamten Kaufvertrag vorzulesen. Das dauert 30–90 Minuten. Wenn Sie nicht sicher Deutsch sprechen, bringen Sie einen Dolmetscher mit oder bitten Sie den Notar, vorab einen zu organisieren."
+          },
+          "askQuestions": {
+            "label": "Fragen vor der Unterschrift klären",
+            "detail": "Nach der Unterschrift ist der Vertrag bindend. Der Notar kann die Bedeutung von Klauseln erläutern, aber keine Rechtsberatung geben. Klären Sie offene Punkte vor dem Termin."
+          }
+        },
+        "tip": "Direkt nach der Unterschrift beantragt der Notar die Eintragung einer Auflassungsvormerkung im Grundbuch. Sie sichert Ihren Kauf ab, während die vollständige Umschreibung bearbeitet wird."
+      },
+      "afterSigning": {
+        "title": "Nach der Unterschrift",
+        "description": "Nach dem Notartermin laufen mehrere Schritte automatisch an.",
+        "items": {
+          "auflassungsvormerkungEntered": {
+            "label": "Auflassungsvormerkung eingetragen",
+            "detail": "Die Vormerkung hindert den Verkäufer daran, die Immobilie an jemand anderen zu verkaufen oder neu zu belasten. Sie wird durch die Eintragung als Eigentümer ersetzt, sobald alle Voraussetzungen erfüllt sind."
+          }
+        }
+      }
+    }
+  },
+  "ownershipInsurance": {
+    "cards": {
+      "insuranceNeed": {
+        "title": "Notwendige Versicherungen",
+        "description": "Schützen Sie Ihre Investition mit den richtigen Versicherungen.",
+        "items": {
+          "wohngebaudeversicherung": {
+            "label": "Wohngebäudeversicherung",
+            "detail": "Deckt Schäden am Gebäude durch Feuer, Sturm, Leitungswasser und Hagel ab. Ihre Bank verlangt diese Versicherung in der Regel."
+          },
+          "hausUnd": {
+            "label": "Haus- und Grundbesitzerhaftpflicht",
+            "detail": "Deckt Personen- und Sachschäden Dritter auf Ihrem Grundstück ab (z. B. wenn jemand auf einem vereisten Weg ausrutscht). Für Vermieter unverzichtbar."
+          },
+          "hausratversicherung": {
+            "label": "Hausratversicherung",
+            "detail": "Deckt Ihr Eigentum in der Wohnung gegen Diebstahl, Feuer und Wasserschäden ab. Relevant, wenn Sie selbst in der Immobilie wohnen."
+          }
+        },
+        "tip": "Vergleichen Sie mindestens 3 Angebote. Die Jahresbeiträge für eine Wohngebäudeversicherung liegen je nach Lage und Größe meist zwischen 150 und 500 €."
+      },
+      "optionalCover": {
+        "title": "Optionaler Schutz",
+        "description": "Prüfen Sie je nach Lage und Art Ihrer Immobilie zusätzlichen Schutz.",
+        "items": {
+          "elementarschadenversicherung": {
+            "label": "Elementarschadenversicherung",
+            "detail": "Deckt Überschwemmung, Erdbeben, Erdrutsch und Schneedruck ab. Durch den Klimawandel zunehmend wichtig – prüfen Sie das Risiko in Ihrer Region."
+          },
+          "wegBuilding": {
+            "label": "Gebäudeversicherung der WEG (Wohnungen)",
+            "detail": "Bei einer Eigentumswohnung hat die Eigentümergemeinschaft (WEG) meist eine gemeinsame Gebäudeversicherung. Prüfen Sie, ob Ihre Einheit mitversichert ist."
+          }
+        }
+      }
+    }
+  },
+  "ownershipManagement": {
+    "cards": {
+      "apartmentOwners": {
+        "title": "Wohnungseigentümer (WEG)",
+        "description": "Als Eigentümer einer Wohnung haben Sie mit der Eigentümergemeinschaft und der Hausverwaltung zu tun.",
+        "items": {
+          "wegVerwaltung": {
+            "label": "WEG-Verwaltung",
+            "detail": "Melden Sie sich bei der WEG-Verwaltung als neuer Eigentümer. Sie verwaltet Gemeinschaftsflächen und Finanzen und organisiert die jährliche Eigentümerversammlung."
+          },
+          "hausgeldPayments": {
+            "label": "Hausgeld zahlen",
+            "detail": "Richten Sie einen Dauerauftrag für das monatliche Hausgeld ein – meist 2–4 € pro m², für Instandhaltungsrücklage, Gebäudeversicherung und gemeinschaftliche Leistungen."
+          },
+          "teilungserklarungHausordnung": {
+            "label": "Teilungserklärung & Hausordnung",
+            "detail": "Lesen Sie die Teilungserklärung, um Ihre Rechte und Pflichten zu kennen. Die Hausordnung legt Verhaltensregeln für alle Eigentümer fest."
+          }
+        },
+        "tip": "Nehmen Sie an der jährlichen Eigentümerversammlung teil – dort werden wichtige Entscheidungen über Sanierungen und Sonderumlagen getroffen."
+      },
+      "houseOwnersGeneral": {
+        "title": "Hauseigentümer & Allgemeines",
+        "description": "Laufende Instandhaltung und Anmeldungen vor Ort.",
+        "items": {
+          "maintenancePlanning": {
+            "label": "Instandhaltung planen",
+            "detail": "Planen Sie jährlich 1–2 % des Immobilienwerts für die Instandhaltung ein. Bauen Sie sich ein Netzwerk zuverlässiger Handwerker vor Ort auf (Installateur, Elektriker, Dachdecker)."
+          },
+          "wasteCollection": {
+            "label": "Müllabfuhr",
+            "detail": "Melden Sie die Müllabfuhr bei Ihrer Gemeinde an. Wählen Sie passende Tonnengrößen, um die Nebenkosten im Rahmen zu halten."
+          },
+          "heatingInspection": {
+            "label": "Heizungswartung",
+            "detail": "Lassen Sie Ihre Heizung jährlich warten. Bei Gasheizungen ist das gesetzlich vorgeschrieben und hält die Anlage effizient."
+          }
+        }
+      }
+    },
+    "partner": {
+      "description": "Finden Sie auf MyHammer geprüfte Handwerker in ganz Deutschland – Auftrag einstellen, Angebote einholen und verifizierte Bewertungen anderer Eigentümer lesen.",
+      "ctaLabel": "Handwerker finden"
+    }
+  },
+  "ownershipRegistration": {
+    "cards": {
+      "grundbuchTransfer": {
+        "title": "Umschreibung im Grundbuch",
+        "description": "Im Grundbuch werden Sie offiziell als Eigentümer der Immobilie eingetragen.",
+        "items": {
+          "confirmNotary": {
+            "label": "Beim Notar bestätigen lassen",
+            "detail": "Ihr Notar stellt den Antrag beim Grundbuchamt. Bitten Sie um eine Bestätigung, sobald die Eintragung erfolgt ist – das kann 4–8 Wochen dauern."
+          },
+          "keyHandover": {
+            "label": "Schlüsselübergabe und Übergabeprotokoll",
+            "detail": "Dokumentieren Sie bei der Übergabe den Zustand der Immobilie. Halten Sie Zählerstände, Mängel und mitverkauftes Inventar im Protokoll fest."
+          }
+        },
+        "tip": "Bewahren Sie Ihren Grundbuchauszug sicher auf – Sie brauchen ihn für Versicherung, Steuer und einen späteren Verkauf.",
+        "ctaLabel": "Notar finden"
+      },
+      "registrationsUtilities": {
+        "title": "Anmeldungen und Versorger",
+        "description": "Melden Sie alle Verträge und Anmeldungen zügig auf Ihren Namen um.",
+        "items": {
+          "utilityTransfers": {
+            "label": "Versorger ummelden",
+            "detail": "Kontaktieren Sie die Anbieter für Strom, Gas, Wasser und Internet. Halten Sie die Zählerstände aus dem Übergabeprotokoll bereit."
+          },
+          "anmeldung": {
+            "label": "Anmeldung",
+            "detail": "Wenn Sie selbst einziehen, melden Sie Ihre neue Adresse innerhalb von 2 Wochen nach dem Einzug beim Bürgeramt an."
+          },
+          "mailForwarding": {
+            "label": "Nachsendeauftrag",
+            "detail": "Richten Sie bei der Deutschen Post einen Nachsendeauftrag ein, damit Post an Ihre alte Adresse umgeleitet wird (optional, aber empfehlenswert)."
+          }
+        }
+      }
+    }
+  },
+  "ownershipTaxFinance": {
+    "cards": {
+      "grundsteuer": {
+        "title": "Grundsteuer",
+        "description": "Alle Immobilieneigentümer in Deutschland zahlen Grundsteuer an ihre Gemeinde.",
+        "items": {
+          "registerAt": {
+            "label": "Beim zuständigen Finanzamt erfasst",
+            "detail": "Nach dem Kauf erhalten Sie einen Grundsteuerbescheid. Bis er eintrifft, können mehrere Monate vergehen."
+          },
+          "setUp": {
+            "label": "Zahlung einrichten",
+            "detail": "Die Grundsteuer wird meist vierteljährlich (Feb., Mai, Aug., Nov.) oder jährlich im Voraus gezahlt. Richten Sie einen Dauerauftrag ein, damit keine Zahlung verpasst wird."
+          },
+          "typicalAmounts": {
+            "label": "Übliche Beträge",
+            "detail": "Die Grundsteuer schwankt je nach Gemeinde stark – rechnen Sie mit 200–800 € pro Jahr für eine typische Wohnung, bei Häusern mehr. Der Hebesatz ist von Stadt zu Stadt unterschiedlich."
+          }
+        },
+        "tip": "Seit der Grundsteuerreform 2025 beruhen die Bescheide auf neuen Grundstückswerten. Prüfen Sie Ihren Grundsteuerwertbescheid und legen Sie bei Fehlern innerhalb eines Monats Einspruch ein.",
+        "ctaLabel": "Steuerberater finden"
+      },
+      "ongoingFinancialManagement": {
+        "title": "Laufende Finanzen",
+        "description": "Behalten Sie Ihre Finanzierungskosten im Blick und sammeln Sie Belege für die Steuer.",
+        "items": {
+          "mortgageTracking": {
+            "label": "Darlehen im Blick behalten",
+            "detail": "Fordern Sie jährlich eine Zinsbescheinigung bei Ihrer Bank an. Bei vermieteten Immobilien sind die Darlehenszinsen steuerlich absetzbar."
+          },
+          "expenseRecords": {
+            "label": "Belege sammeln",
+            "detail": "Bewahren Sie alle Belege rund um die Immobilie geordnet auf: Instandhaltung, Reparaturen, Versicherungsbeiträge, Hausgeld und Honorare. Bei Mieteinnahmen sind sie absetzbar."
+          }
+        }
+      }
+    }
+  },
+  "ownershipTransferGuide": {
+    "cards": {
+      "entryGrundbuch": {
+        "title": "Ihre Eintragung im Grundbuch",
+        "description": "Rechtlich werden Sie erst mit der Eintragung als Eigentümer im Grundbuch Eigentümer – nicht schon bei der Unterschrift.",
+        "items": {
+          "auflassungEigentumsumschreibung": {
+            "label": "Auflassung → Eigentumsumschreibung",
+            "detail": "Der Notar reicht die Auflassung ein, sobald alle Voraussetzungen erfüllt sind. Das Grundbuchamt ersetzt dann die Vormerkung durch die Eintragung als Eigentümer. Das dauert 4–8 Wochen."
+          },
+          "confirmEntry": {
+            "label": "Eintragung bestätigen lassen",
+            "detail": "Bitten Sie Ihren Notar nach der Eintragung um eine Kopie des aktualisierten Grundbuchauszugs. Er ist Ihr endgültiger Eigentumsnachweis – bewahren Sie ihn dauerhaft auf."
+          }
+        },
+        "tip": "Schon vor der Eintragung im Grundbuch sind Sie ab dem Übergabetag wirtschaftlicher Eigentümer, sobald die vollständige Zahlung bestätigt ist. Versicherung und laufende Kosten gehen ab diesem Tag auf Sie über."
+      },
+      "handover": {
+        "title": "Übergabe",
+        "description": "Dokumentieren Sie die Übergabe sorgfältig, um Streit über bereits vorhandene Mängel zu vermeiden.",
+        "items": {
+          "keyHandover": {
+            "label": "Schlüsselübergabe und Zählerstände",
+            "detail": "Nehmen Sie alle Schlüssel und Codes entgegen. Tragen Sie die Zählerstände für Gas, Strom, Wasser und Wärme ins Übergabeprotokoll ein. Käufer und Verkäufer sollten das Protokoll unterschreiben."
+          },
+          "noteAny": {
+            "label": "Mängel festhalten",
+            "detail": "Halten Sie bei der Übergabe sichtbare Mängel im Protokoll fest. Mängel, die nach der Unterschrift entdeckt werden und nicht im Protokoll stehen, lassen sich nach dem Eigentumsübergang schwerer gegenüber dem Verkäufer geltend machen."
+          }
+        }
+      }
+    }
+  },
+  "paymentAndTransferTaxGuide": {
+    "cards": {
+      "grunderwerbsteuer": {
+        "title": "Grunderwerbsteuer",
+        "description": "Diese Steuer muss bezahlt sein, bevor Sie als Eigentümer ins Grundbuch eingetragen werden können.",
+        "items": {
+          "paymentDeadline": {
+            "label": "Zahlungsfrist",
+            "detail": "Das Finanzamt schickt den Grunderwerbsteuerbescheid wenige Wochen nach der Beurkundung. Sie müssen innerhalb von 4 Wochen nach Bescheiddatum zahlen – bei verspäteter Zahlung fallen Zinsen an."
+          },
+          "unbedenklichkeitsbescheinigung": {
+            "label": "Unbedenklichkeitsbescheinigung",
+            "detail": "Nach Zahlung der Steuer stellt das Finanzamt diese Bescheinigung aus. Der Notar braucht sie, bevor er den Antrag auf Eigentumsumschreibung im Grundbuch stellt – bewahren Sie sie gut auf."
+          }
+        },
+        "tip": "Der Steuersatz hängt vom Bundesland ab – er reicht von 3,5 % (Bayern) bis 6,5 % (Brandenburg, NRW). Prüfen Sie den Satz Ihres Bundeslands bei der Budgetplanung."
+      },
+      "payingPurchasePrice": {
+        "title": "Kaufpreis zahlen",
+        "description": "Der Kaufpreis wird in der Regel per Überweisung gezahlt, sobald bestimmte Voraussetzungen erfüllt sind.",
+        "items": {
+          "falligkeit": {
+            "label": "Fälligkeit",
+            "detail": "Der Notar schickt eine Fälligkeitsmitteilung, sobald alle Voraussetzungen erfüllt sind: Auflassungsvormerkung eingetragen, Grunderwerbsteuer geklärt, bestehende Belastungen freigegeben (Löschungsbewilligung). Zahlen Sie nicht vor dieser Mitteilung."
+          },
+          "keepReceipts": {
+            "label": "Belege aufbewahren",
+            "detail": "Bewahren Sie Überweisungsbestätigungen, Steuerbescheide und die Unbedenklichkeitsbescheinigung auf. Sie brauchen diese Unterlagen für Ihre Steuererklärung und einen späteren Verkauf der Immobilie."
+          }
+        }
+      }
+    }
+  },
+  "proofOfFundsGuide": {
+    "cards": {
+      "equitySavings": {
+        "title": "Eigenkapital und Ersparnisse",
+        "description": "Banken in Deutschland verlangen meist 20–30 % Eigenkapital und zusätzlich genug, um alle Kaufnebenkosten zu decken.",
+        "items": {
+          "eigenkapital": {
+            "label": "Eigenkapital",
+            "detail": "Belegen Sie mit aktuellen Kontoauszügen (letzte 3 Monate), dass Sie über das nötige Eigenkapital verfügen. Sparguthaben, Wertpapiere und Eigenkapital in bestehenden Immobilien zählen dazu."
+          },
+          "reserveBuying": {
+            "label": "Rücklage für die Kaufnebenkosten",
+            "detail": "Halten Sie zusätzlich 8–12 % des Kaufpreises für Grunderwerbsteuer, Notar und Makler verfügbar. Dieser Betrag muss aus Eigenmitteln kommen – er lässt sich nicht finanzieren."
+          }
+        },
+        "tip": "Manche Verkäufer verlangen vor der Annahme eines Angebots eine Finanzierungsbestätigung Ihrer Bank. Fordern Sie diese frühzeitig an."
+      },
+      "creditIncomeDocuments": {
+        "title": "Bonitäts- und Einkommensnachweise",
+        "description": "Banken und Verkäufer prüfen, ob Sie den Kaufpreis zahlen und das Darlehen zurückzahlen können.",
+        "items": {
+          "schufaCredit": {
+            "label": "SCHUFA-Auskunft",
+            "detail": "Fordern Sie einmal im Jahr eine kostenlose SCHUFA-Auskunft auf meineschufa.de an. Lassen Sie Fehler vor dem Kreditantrag korrigieren – Banken prüfen die SCHUFA automatisch."
+          },
+          "proofIncome": {
+            "label": "Einkommensnachweis",
+            "detail": "Legen Sie die letzten 3 Gehaltsabrechnungen, den aktuellen Steuerbescheid und Ihren Arbeitsvertrag bereit. Selbstständige benötigen die Gewinn-und-Verlust-Rechnungen der letzten 2 Jahre."
+          }
+        }
+      }
+    }
+  },
+  "rentalApplicationGuide": {
+    "cards": {
+      "essentialApplicationDocuments": {
+        "title": "Wichtige Bewerbungsunterlagen",
+        "description": "Vermieter in Deutschland erwarten eine vollständige Bewerbungsmappe. Wer alle Unterlagen bereithält, hat einen deutlichen Vorteil.",
+        "items": {
+          "schufaAuskunft": {
+            "label": "SCHUFA-Auskunft",
+            "detail": "Fordern Sie Ihre SCHUFA-Auskunft auf meineschufa.de an. Die SCHUFA-BonitätsAuskunft (29,95 €) ist speziell für Vermieter gedacht. Die kostenlose jährliche Datenkopie ist ebenfalls erhältlich, wird aber seltener akzeptiert."
+          },
+          "mietschuldenfreiheitsbescheinigung": {
+            "label": "Mietschuldenfreiheitsbescheinigung",
+            "detail": "Eine Bestätigung Ihres bisherigen Vermieters, dass keine Mietschulden bestehen. Haben Sie keinen Vorvermieter (etwa weil Sie neu in Deutschland sind), können Kontoauszüge mit regelmäßigen Mietzahlungen sie ersetzen."
+          },
+          "selbstauskunft": {
+            "label": "Selbstauskunft",
+            "detail": "Ein standardisiertes Formular mit Ihren persönlichen und finanziellen Angaben. Laden Sie eine Vorlage herunter oder nutzen Sie die des Vermieters. Geben Sie Beschäftigungsverhältnis und monatliches Nettoeinkommen an."
+          },
+          "incomeProof": {
+            "label": "Einkommensnachweis",
+            "detail": "Gehaltsabrechnungen der letzten 3 Monate und/oder Arbeitsvertrag. Vermieter erwarten meist, dass die Miete höchstens 1/3 Ihres Nettoeinkommens beträgt."
+          },
+          "governmentId": {
+            "label": "Ausweis",
+            "detail": "Reisepass oder Personalausweis aller Mietinteressenten. Bewerber aus Nicht-EU-Staaten legen zusätzlich ihren Aufenthaltstitel vor. Vermieter prüfen die Identität vor der Schlüsselübergabe."
+          }
+        }
+      }
+    }
+  },
+  "rentalLandlordLaw": {
+    "cards": {
+      "germanTenantProtection": {
+        "title": "Mieterschutz in Deutschland (Mietrecht)",
+        "description": "Mieter sind in Deutschland so gut geschützt wie in kaum einem anderen Land Europas. Wer vermieten will, sollte diese Gesetze vorher kennen.",
+        "items": {
+          "bgbMietrecht": {
+            "label": "Mietrecht im BGB (§535-580a)",
+            "detail": "Das Bürgerliche Gesetzbuch regelt die Rechte von Vermietern und Mietern. Zentrale Themen: Mieterhöhungen, Instandhaltungspflichten, Kautionsgrenzen und Kündigungsregeln."
+          },
+          "mietpreisbremse": {
+            "label": "Mietpreisbremse",
+            "detail": "In ausgewiesenen Gebieten darf die Miete bei Neuvermietung höchstens 10 % über dem örtlichen Mietspiegel liegen. Prüfen Sie, ob die Lage Ihrer Immobilie betroffen ist."
+          },
+          "kundigungsschutz": {
+            "label": "Kündigungsschutz",
+            "detail": "Mieter sind stark vor Kündigung geschützt. Vermieter dürfen nur aus bestimmten gesetzlichen Gründen kündigen (Eigenbedarf, Vertragsverletzung oder Hinderung angemessener wirtschaftlicher Verwertung)."
+          }
+        },
+        "tip": "Gerichte in Deutschland entscheiden im Streitfall oft zugunsten der Mieter. Halten Sie alle Vereinbarungen und Mitteilungen schriftlich fest und holen Sie vor jeder Kündigung anwaltlichen Rat ein."
+      },
+      "keyRegulations": {
+        "title": "Wichtige Vorschriften",
+        "description": "Finanzielle und vertragliche Regeln, die jeder Vermieter einhalten muss.",
+        "items": {
+          "kaution": {
+            "label": "Kaution",
+            "detail": "Höchstens 3 Monatskaltmieten. Muss getrennt vom eigenen Vermögen auf einem verzinsten Konto angelegt werden. Rückzahlung innerhalb von 6 Monaten nach Mietende."
+          },
+          "zweckentfremdungsverbot": {
+            "label": "Zweckentfremdungsverbot",
+            "detail": "In Großstädten (Berlin, München, Hamburg) kann die Umwandlung von Wohnraum in Ferienwohnungen (z. B. Airbnb) verboten oder genehmigungspflichtig sein."
+          }
+        }
+      }
+    }
+  },
+  "rentalMoveInGuide": {
+    "cards": {
+      "movingChecklist": {
+        "title": "Checkliste für den Einzug",
+        "description": "Erledigen Sie diese Schritte, um in Ihrer neuen Wohnung anzukommen und alle gesetzlichen Pflichten zu erfüllen.",
+        "items": {
+          "ubergabeprotokoll": {
+            "label": "Übergabeprotokoll",
+            "detail": "Gehen Sie mit dem Vermieter durch jeden Raum. Dokumentieren Sie alle vorhandenen Mängel mit Fotos und Notizen. Notieren Sie die Zählerstände für Strom, Gas und Wasser. Beide Seiten müssen unterschreiben."
+          },
+          "anmeldung": {
+            "label": "Anmeldung",
+            "detail": "Melden Sie Ihre neue Adresse innerhalb von 14 Tagen beim Bürgeramt an. Sie benötigen die Wohnungsgeberbestätigung und Ihren Ausweis. Buchen Sie online einen Termin – ohne Termin wartet man lange."
+          },
+          "utilitiesInternet": {
+            "label": "Strom, Gas & Internet",
+            "detail": "Schließen Sie Strom- und Gasverträge ab (Vergleich z. B. auf Check24.de oder Verivox.de). Beauftragen Sie den Internetanschluss früh – die Einrichtung kann 2–4 Wochen dauern. Die Grundversorgung ist oft teurer."
+          },
+          "gez": {
+            "label": "Rundfunkbeitrag",
+            "detail": "Melden Sie sich auf rundfunkbeitrag.de an – 18,36 € pro Monat und Haushalt, unabhängig davon, ob Sie einen Fernseher oder ein Radio besitzen. Der Beitrag ist für jeden Haushalt in Deutschland Pflicht."
+          }
+        },
+        "tip": "Das Übergabeprotokoll schützt Sie davor, beim Auszug für bereits vorhandene Schäden zu zahlen. Fotografieren Sie jeden Raum, auch Wände, Böden und Geräte."
+      }
+    }
+  },
+  "rentalOperationsSetup": {
+    "cards": {
+      "leaseTenantScreening": {
+        "title": "Mietvertrag & Mieterauswahl",
+        "description": "Bereiten Sie Ihren Mietvertrag vor und legen Sie ein verlässliches Verfahren zur Mieterauswahl fest.",
+        "items": {
+          "mietvertrag": {
+            "label": "Mietvertrag",
+            "detail": "Nutzen Sie einen Standard-Mietvertrag (z. B. von Haus & Grund oder IVD). Wichtige Klauseln: Miethöhe, Nebenkostenvorauszahlung, Kaution, Tierhaltung und Schönheitsreparaturen."
+          },
+          "tenantScreening": {
+            "label": "Mieterauswahl",
+            "detail": "Verlangen Sie eine SCHUFA-Bonitätsauskunft, die letzten 3 Gehaltsabrechnungen, eine Arbeitgeberbescheinigung und eine Referenz des Vorvermieters. Prüfen Sie die Identität anhand eines gültigen Ausweises."
+          },
+          "landlordInsurance": {
+            "label": "Versicherung für Vermieter",
+            "detail": "Schließen Sie vor dem Einzug der Mieter eine Haus- und Grundbesitzerhaftpflicht ab. Für zusätzlichen Schutz kommt eine Mietausfallversicherung infrage."
+          }
+        },
+        "tip": "Benachteiligen Sie bei der Mieterauswahl niemanden aufgrund geschützter Merkmale (AGG – Allgemeines Gleichbehandlungsgesetz). Dokumentieren Sie Ihre Auswahlkriterien sachlich."
+      },
+      "operationsHandover": {
+        "title": "Betrieb & Übergabe",
+        "description": "Richten Sie die Nebenkostenabrechnung ein und bereiten Sie den Einzug der Mieter vor.",
+        "items": {
+          "nebenkostenabrechnung": {
+            "label": "Nebenkostenabrechnung",
+            "detail": "Sie müssen Ihren Mietern innerhalb von 12 Monaten nach Ende des Abrechnungszeitraums eine jährliche Nebenkostenabrechnung vorlegen. Dazu gehören Heizung (HeizkostenV), Wasser, Müll, Gebäudeversicherung und Grundsteuer."
+          },
+          "wohnungsubergabeprotokoll": {
+            "label": "Wohnungsübergabeprotokoll",
+            "detail": "Dokumentieren Sie den Zustand der Wohnung beim Einzug mit Fotos und Zählerständen. Beide Seiten unterschreiben das Protokoll – das schützt Sie beim Auszug des Mieters."
+          }
+        }
+      }
+    }
+  },
+  "rentalPropertyManagement": {
+    "cards": {
+      "managementOptions": {
+        "title": "Verwaltungsmodelle",
+        "description": "Entscheiden Sie, wie Sie Ihre vermietete Immobilie im Alltag verwalten.",
+        "items": {
+          "hausverwaltung": {
+            "label": "Hausverwaltung",
+            "detail": "Eine professionelle Verwaltung kostet meist 20–35 € pro Einheit und Monat. Sie übernimmt Mieterkommunikation, Mieteinzug, Reparaturen und rechtliche Pflichten. Ideal, wenn Sie weit entfernt wohnen oder mehrere Immobilien besitzen."
+          },
+          "selfManagement": {
+            "label": "Selbstverwaltung",
+            "detail": "Spart die Verwaltungsgebühr, erfordert aber Zeit und Kenntnisse im Mietrecht. Mieteranfragen, Reparaturaufträge und die jährliche Nebenkostenabrechnung erledigen Sie dann selbst."
+          }
+        },
+        "tip": "Auch wenn Sie selbst verwalten, halten Sie den Kontakt einer Hausverwaltung als Reserve bereit. Manche Fälle (Rechtsstreitigkeiten, Notreparaturen) sind bei Profis besser aufgehoben."
+      },
+      "ongoingResponsibilities": {
+        "title": "Laufende Pflichten",
+        "description": "Zentrale Vermieterpflichten, unabhängig von der Art der Verwaltung.",
+        "items": {
+          "tenantCommunication": {
+            "label": "Kommunikation mit Mietern",
+            "detail": "Reagieren Sie zügig auf Anfragen Ihrer Mieter. Mängel, die die Wohnqualität beeinträchtigen, müssen zeitnah behoben werden – Verzögerungen können zu Mietminderung führen."
+          },
+          "maintenanceObligations": {
+            "label": "Instandhaltungspflicht",
+            "detail": "Vermieter müssen die Immobilie in einem bewohnbaren Zustand halten. Planen Sie regelmäßige Instandhaltung ein und bilden Sie Rücklagen für unerwartete Reparaturen."
+          }
+        }
+      }
+    }
+  },
+  "rentalSearchGuide": {
+    "cards": {
+      "findingApartmentGermany": {
+        "title": "Eine Wohnung in Deutschland finden",
+        "description": "Der Mietmarkt ist besonders in Großstädten umkämpft. Gute Vorbereitung und schnelle Reaktion sind entscheidend.",
+        "items": {
+          "locationResearch": {
+            "label": "Lage prüfen",
+            "detail": "Vergleichen Sie Viertel nach Pendelzeit, Infrastruktur und Sicherheit. Die Mieten unterscheiden sich stark zwischen Stadtteilen – prüfen Sie den örtlichen Mietspiegel für faire Preise."
+          },
+          "localNetworks": {
+            "label": "Lokale Netzwerke",
+            "detail": "Schauen Sie in Kleinanzeigen der Lokalzeitung, Facebook-Gruppen und an Aushänge. Manche Vermieter inserieren nicht online."
+          },
+          "requirementsChecklist": {
+            "label": "Anforderungsliste",
+            "detail": "Legen Sie vor der Suche Ihr Budget (Kaltmiete + Nebenkosten), die Mindestgröße, die gewünschte Zimmerzahl und unverzichtbare Ausstattung fest."
+          }
+        },
+        "tip": "Richten Sie auf jedem Portal Suchaufträge per E-Mail ein, damit neue Angebote Sie innerhalb von Minuten erreichen. In umkämpften Märkten wie Berlin oder München sollten Sie innerhalb weniger Stunden antworten und Ihre Bewerbungsunterlagen sofort versandbereit haben."
+      }
+    }
+  },
+  "rentalTaxStrategy": {
+    "cards": {
+      "rentalIncomeTax": {
+        "title": "Steuer auf Mieteinnahmen (Anlage V)",
+        "description": "Mieteinnahmen geben Sie in der Anlage V Ihrer jährlichen Steuererklärung an.",
+        "items": {
+          "anlageV": {
+            "label": "Anlage V ausfüllen",
+            "detail": "Tragen Sie alle Mieteinnahmen und abziehbaren Ausgaben in die Anlage V (Einkünfte aus Vermietung und Verpachtung) ein. Der Überschuss wird mit Ihrem persönlichen Einkommensteuersatz versteuert."
+          },
+          "deductibleExpenses": {
+            "label": "Absetzbare Ausgaben",
+            "detail": "Darlehenszinsen, Kosten der Hausverwaltung, Reparaturen, Versicherungsbeiträge, Fahrten zur Immobilie, Rechtskosten und Inseratskosten für die Mietersuche sind absetzbar."
+          },
+          "afa": {
+            "label": "AfA (Abschreibung)",
+            "detail": "Den Gebäudewert (nicht den Grund und Boden) können Sie mit 2 % pro Jahr über 50 Jahre abschreiben (lineare AfA). Für Gebäude, die nach 2023 errichtet wurden, gelten 3 % über rund 33 Jahre. Das senkt Ihr zu versteuerndes Einkommen deutlich."
+          }
+        },
+        "tip": "Ziehen Sie einen Steuerberater mit Erfahrung bei Mieteinkünften hinzu. Sein Honorar ist absetzbar, und durch optimierte Abzüge spart er oft mehr, als er kostet.",
+        "ctaLabel": "Steuerberater finden"
+      },
+      "taxOptimization": {
+        "title": "Steueroptimierung",
+        "description": "Legale Wege, Ihre Steuerlast aus Vermietung zu senken.",
+        "items": {
+          "lossOffset": {
+            "label": "Verlustverrechnung",
+            "detail": "Verluste aus Vermietung (z. B. durch hohe Abschreibung und Darlehenszinsen in den ersten Jahren) können mit Ihren übrigen Einkünften verrechnet werden und senken so Ihre Gesamtsteuer. Das ist ein wichtiger Vorteil von Immobilieninvestitionen in Deutschland."
+          }
+        }
+      }
+    }
+  },
+  "rentalYieldAnalysis": {
+    "cards": {
+      "yieldCalculation": {
+        "title": "Rendite berechnen",
+        "description": "Die wichtigsten Kennzahlen zur Bewertung Ihrer Mietinvestition.",
+        "items": {
+          "grossMietrendite": {
+            "label": "Bruttomietrendite",
+            "detail": "Jahresmiete / Kaufpreis x 100. Eine gute Bruttorendite liegt in Deutschland je nach Lage meist bei 3–6 %. Städte wie München haben niedrigere Renditen (2–3 %), in ostdeutschen Städten sind über 6 % möglich."
+          },
+          "netYield": {
+            "label": "Nettorendite nach Kosten",
+            "detail": "Ziehen Sie nicht umlagefähige Kosten ab: Hausgeld, Instandhaltungsrücklage, Leerstandsrisiko (meist 2–5 %), Verwaltungsgebühren und Versicherung. Die Nettorendite liegt meist 1–2 Prozentpunkte unter der Bruttorendite."
+          },
+          "roiCalculator": {
+            "label": "Renditerechner",
+            "detail": "Nutzen Sie den Renditerechner von HeimPath, um Ihre Rendite mit verschiedenen Szenarien für Mietsteigerung, Leerstand und Wertentwicklung durchzurechnen."
+          }
+        },
+        "tip": "Jagen Sie nicht nur der höchsten Rendite hinterher – berücksichtigen Sie auch Mieterqualität, Leerstandsrisiko und Wertsteigerungspotenzial. Eine etwas niedrigere Rendite in einem starken Markt zahlt sich langfristig oft mehr aus."
+      },
+      "marketComparison": {
+        "title": "Marktvergleich",
+        "description": "Gleichen Sie Ihre Mieterwartung mit dem örtlichen Markt ab.",
+        "items": {
+          "mietspiegel": {
+            "label": "Mietspiegel",
+            "detail": "Der örtliche Mietspiegel zeigt Durchschnittsmieten nach Lage, Baujahr und Ausstattung. Ihre Wunschmiete sollte diesen Werten entsprechen oder darunter liegen, damit Sie die Regeln zur Mietpreisbremse einhalten."
+          }
+        }
+      }
+    }
+  },
+  "secureFinancing": {
+    "cards": {
+      "payingCash": {
+        "title": "Kauf ohne Finanzierung",
+        "description": "Ihr Kaufplan ist auf einen Barkauf ausgelegt – Sie benötigen keine Baufinanzierung.",
+        "items": {},
+        "tip": "Sie können die Finanzierungsrechner trotzdem nutzen, um Szenarien durchzurechnen oder mit einem finanzierten Kauf zu vergleichen."
+      }
+    },
+    "tabs": {
+      "check": "1. Finanzen",
+      "preapproval": "2. Zusage",
+      "compare": "3. Vergleich"
+    }
+  }
+}

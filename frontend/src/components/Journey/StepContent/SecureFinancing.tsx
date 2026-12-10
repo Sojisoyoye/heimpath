@@ -4,11 +4,13 @@
  * Only renders substantive content for mortgage or mixed financing journeys.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { JourneyStep } from "@/models/journey"
 import { useJourneyContext } from "../JourneyContext"
 import { FinanceCheck } from "./FinanceCheck"
-import { GuidanceCard } from "./GuidanceCard"
+import { GuideCards } from "./GuideCards"
 import { MortgageComparison } from "./MortgageComparison"
 import { MortgagePreapproval } from "./MortgagePreapproval"
 
@@ -22,20 +24,14 @@ interface IProps {
 
 /** Shown for cash buyers in place of the full mortgage guide. */
 function CashBuyerNotice() {
-  return (
-    <GuidanceCard
-      title="Paying in cash"
-      description="Your journey is set up for a cash purchase — no mortgage financing required."
-      items={[]}
-      tip="You can still use the financing calculators to model scenarios or compare with a mortgage purchase."
-    />
-  )
+  return <GuideCards guide="secureFinancing" />
 }
 
 /** Three-tab mortgage guide: check finances, get pre-approved, compare offers. */
 function SecureFinancing(props: Readonly<IProps>) {
   const { step } = props
   const { journey } = useJourneyContext()
+  const { t } = useTranslation("stepGuides")
 
   if (journey.financing_type === "cash") {
     return <CashBuyerNotice />
@@ -44,9 +40,15 @@ function SecureFinancing(props: Readonly<IProps>) {
   return (
     <Tabs defaultValue="check">
       <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="check">1. Finances</TabsTrigger>
-        <TabsTrigger value="preapproval">2. Pre-approval</TabsTrigger>
-        <TabsTrigger value="compare">3. Compare offers</TabsTrigger>
+        <TabsTrigger value="check">
+          {t("secureFinancing.tabs.check")}
+        </TabsTrigger>
+        <TabsTrigger value="preapproval">
+          {t("secureFinancing.tabs.preapproval")}
+        </TabsTrigger>
+        <TabsTrigger value="compare">
+          {t("secureFinancing.tabs.compare")}
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="check" className="mt-4">
         <FinanceCheck step={step} />

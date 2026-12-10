@@ -21,6 +21,7 @@ import deNotifications from "./locales/de/notifications.json"
 import dePlan from "./locales/de/plan.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
+import deStepGuides from "./locales/de/stepGuides.json"
 import deStepTools from "./locales/de/stepTools.json"
 import enAuth from "./locales/en/auth.json"
 import enCalculators from "./locales/en/calculators.json"
@@ -35,6 +36,7 @@ import enNotifications from "./locales/en/notifications.json"
 import enPlan from "./locales/en/plan.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
+import enStepGuides from "./locales/en/stepGuides.json"
 import enStepTools from "./locales/en/stepTools.json"
 
 export const DEFAULT_NS = "common"
@@ -54,6 +56,7 @@ export const resources = {
     plan: enPlan,
     settings: enSettings,
     shell: enShell,
+    stepGuides: enStepGuides,
     stepTools: enStepTools,
   },
   de: {
@@ -70,6 +73,7 @@ export const resources = {
     plan: dePlan,
     settings: deSettings,
     shell: deShell,
+    stepGuides: deStepGuides,
     stepTools: deStepTools,
   },
 } as const satisfies Record<Locale, Record<string, unknown>>
