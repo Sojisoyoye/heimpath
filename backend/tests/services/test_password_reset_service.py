@@ -8,6 +8,7 @@ import pytest
 
 from app.services.password_reset_service import (
     PasswordResetToken,
+    _delete_if_equals,
     _serialize_token,
     consume_token,
     generate_token,
@@ -159,6 +160,18 @@ class TestPasswordResetService:
 
         assert consume_token(generated.token) is None
         assert _fake_redis.get(f"pwreset:token:{generated.token}") is None
+
+    def test_user_mapping_is_only_deleted_if_it_still_matches(
+        self, _fake_redis: fakeredis.FakeRedis
+    ) -> None:
+        """Compare-and-delete keeps a newer token's mapping."""
+        _fake_redis.set("pwreset:user:u1", "newer")
+
+        _delete_if_equals(_fake_redis, "pwreset:user:u1", "older")
+        assert _fake_redis.get("pwreset:user:u1") == "newer"
+
+        _delete_if_equals(_fake_redis, "pwreset:user:u1", "newer")
+        assert _fake_redis.get("pwreset:user:u1") is None
 
     def test_consume_token_invalid(self) -> None:
         """Should return None for invalid token."""

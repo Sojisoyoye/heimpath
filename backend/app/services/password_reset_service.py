@@ -7,6 +7,7 @@ horizontally-scaled instances.
 """
 
 import json
+import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple
@@ -14,6 +15,8 @@ from typing import NamedTuple
 import redis as redis_lib
 
 from app.services.redis_client import get_redis
+
+logger = logging.getLogger(__name__)
 
 
 class PasswordResetToken(NamedTuple):
@@ -159,14 +162,31 @@ def consume_token(token: str) -> PasswordResetToken | None:
         return None
 
     reset_token = _deserialize_token(data)
-    user_key = f"{_USER_PREFIX}{reset_token.user_id}"
-    # Drop the user -> token mapping only if it still points at this token.
-    if r.get(user_key) == token:
-        r.delete(user_key)
+    _delete_if_equals(r, f"{_USER_PREFIX}{reset_token.user_id}", token)
 
     if datetime.now(timezone.utc) >= reset_token.expires_at:
         return None
     return reset_token
+
+
+def _delete_if_equals(r: redis_lib.Redis, key: str, expected: str) -> None:
+    """Delete ``key`` only if it still holds ``expected`` (compare-and-delete).
+
+    WATCH/MULTI makes the check and the delete atomic: if another request
+    stores a newer token for the user in between, the transaction aborts and
+    the newer mapping stays.
+    """
+    with r.pipeline() as pipe:
+        try:
+            pipe.watch(key)
+            if pipe.get(key) != expected:
+                pipe.unwatch()
+                return
+            pipe.multi()
+            pipe.delete(key)
+            pipe.execute()
+        except redis_lib.WatchError:
+            logger.debug("reset token mapping %s changed concurrently; kept", key)
 
 
 def invalidate_user_tokens(user_id: str) -> None:
