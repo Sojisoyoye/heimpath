@@ -98,16 +98,19 @@ const COMMON_DEADLINES: string[] = [
   "Prepayment notices (Vorauszahlungsbescheid): quarterly on 10 Mar, 10 Jun, 10 Sep, 10 Dec",
 ]
 
-const FLAT_RENTAL_RATE: ITaxRate = {
-  rate: 0.15825,
-  label: "15.825%",
-  note: "15% + 5.5% Soli surcharge — flat rate for non-residents",
+// Non-residents pay income tax at the progressive rates on German rental
+// income and taxable gains, plus Soli where it applies (see
+// TaxEducationalSection). There is no flat rate for individuals.
+const PROGRESSIVE_RENTAL_RATE: ITaxRate = {
+  rate: null,
+  label: "Progressive",
+  note: "Income tax at the progressive rates, plus Soli where it applies. Ask a tax adviser.",
 }
 
-const FLAT_CG_RATE: ITaxRate = {
-  rate: 0.15825,
-  label: "15.825%",
-  note: "Flat rate for non-residents",
+const PROGRESSIVE_CG_RATE: ITaxRate = {
+  rate: null,
+  label: "Progressive",
+  note: "On gains taxable in Germany (e.g. a sale within 10 years), plus Soli where it applies. Ask a tax adviser.",
 }
 
 const STANDARD_DIVIDENDS: ITaxRate = { rate: 0.26375, label: "26.375%" }
@@ -133,17 +136,14 @@ interface ICountryInput {
   name: string
   flag: string
   dba: IDbaInfo
-  capitalGainsNote?: string
   dbaReducedDividends: ITaxRate | null
   notes: string[]
 }
 
 function buildCountry(input: ICountryInput): ICountryTaxData {
   const withholding: IWithholdingRates = {
-    rentalIncome: FLAT_RENTAL_RATE,
-    capitalGains: input.capitalGainsNote
-      ? { rate: 0.15825, label: "15.825%", note: input.capitalGainsNote }
-      : FLAT_CG_RATE,
+    rentalIncome: PROGRESSIVE_RENTAL_RATE,
+    capitalGains: PROGRESSIVE_CG_RATE,
     dividends: STANDARD_DIVIDENDS,
     dbaReducedDividends: input.dbaReducedDividends,
   }
@@ -181,7 +181,6 @@ export const COUNTRY_TAX_DATA: ICountryTaxData[] = [
       notes:
         "Post-Brexit: DBA remains in force. UK residents file Self Assessment to claim foreign tax credit.",
     },
-    capitalGainsNote: "Or progressive rate if higher — non-resident election",
     dbaReducedDividends: DBA_DIVIDENDS_15,
     notes: [
       "UK HMRC allows you to claim Foreign Tax Credit Relief on your Self Assessment for German tax paid on rental income.",
@@ -204,7 +203,6 @@ export const COUNTRY_TAX_DATA: ICountryTaxData[] = [
       notes:
         "US citizens/residents must report worldwide income. FATCA reporting may apply for German bank accounts.",
     },
-    capitalGainsNote: "Or progressive rate — whichever is elected",
     dbaReducedDividends: DBA_DIVIDENDS_15,
     notes: [
       "US citizens must file IRS Form 1116 (Foreign Tax Credit) to avoid double taxation on German rental income.",
@@ -412,8 +410,8 @@ export const RESIDENT_VS_NON_RESIDENT: IResidentComparison[] = [
     aspect: "Tax Rate",
     residentTreatment: "Progressive rate 14%-45% on worldwide income",
     nonResidentTreatment:
-      "Flat 15.825% on rental income, or progressive rate election",
-    favored: "non-resident",
+      "Progressive rates on German income only, plus Soli where it applies",
+    favored: "neutral",
   },
   {
     aspect: "Basic Allowance (Grundfreibetrag)",
@@ -444,8 +442,9 @@ export const RESIDENT_VS_NON_RESIDENT: IResidentComparison[] = [
   {
     aspect: "Capital Gains (< 10 years)",
     residentTreatment: "Taxed at personal rate",
-    nonResidentTreatment: "Taxed at 15.825% flat or progressive election",
-    favored: "non-resident",
+    nonResidentTreatment:
+      "Taxed at the progressive rates, plus Soli where it applies",
+    favored: "neutral",
   },
   {
     aspect: "Capital Gains (10+ years)",
