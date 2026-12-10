@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { FEATURES } from "@/common/constants/features"
+import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
 import { Separator } from "@/components/ui/separator"
 
@@ -101,6 +102,10 @@ function LandingFooter() {
             </div>
           ))}
         </div>
+
+        <Separator className="my-8" />
+
+        <FooterShareLinks />
 
         <Separator className="my-8" />
 
