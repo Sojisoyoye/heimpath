@@ -110,7 +110,7 @@ function PlanStepCard(props: Readonly<IProps>) {
   const guide = step.content_key ? STEP_GUIDES[step.content_key] : undefined
   const cta = guide?.cta?.(journey)
   const showCta = !!cta && isPathEnabled(cta.to)
-  const related = (guide?.related ?? []).filter((link) =>
+  const related = (guide?.related?.() ?? []).filter((link) =>
     isPathEnabled(link.to),
   )
   const readingSeconds = stepReadingSeconds(step, cta?.label)

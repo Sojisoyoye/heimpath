@@ -43,7 +43,8 @@ interface IRelatedLink {
 
 interface IStepGuide {
   cta?: (journey: JourneyPublic) => IPlanCta
-  related?: readonly IRelatedLink[]
+  /** A function so the labels follow the current language. */
+  related?: () => readonly IRelatedLink[]
   learnMore: (props: IGuideProps) => ReactNode
 }
 
@@ -108,12 +109,15 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
     learnMore: ({ step }) => <DueDiligenceAndOffer step={step} />,
   },
   notary_contract: {
-    related: [
+    related: () => [
       {
-        label: "Explain the draft contract in plain English",
+        label: i18next.t("stepGuides:related.explainContract"),
         to: "/contract-explainer",
       },
-      { label: "Translate the draft contract", to: "/documents" },
+      {
+        label: i18next.t("stepGuides:related.translateContract"),
+        to: "/documents",
+      },
     ],
     learnMore: ({ journey, step }) => (
       <>
