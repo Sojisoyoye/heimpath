@@ -15,6 +15,7 @@ test.skip(
 test.use({ storageState: { cookies: [], origins: [] } })
 
 const PROPERTY_ID = "11111111-1111-4111-8111-111111111111"
+const CURRENT_YEAR = new Date().getFullYear()
 
 const USER = {
   id: "22222222-2222-4222-8222-222222222222",
@@ -262,5 +263,27 @@ test.describe("property detail", () => {
     const card = page.getByTestId("running-costs-average")
     await expect(card).toContainText("€290")
     await expect(card).toContainText("€290 recorded in Nov 2026")
+  })
+
+  test("Anlage V lists the current year as YTD and keeps the info text inline", async ({
+    page,
+    baseURL,
+  }) => {
+    await logIn(page, baseURL)
+    const { taxYears } = await mockApi(page)
+    await page.goto(`/portfolio/${PROPERTY_ID}`)
+    await page.getByRole("tab", { name: "Tax summary" }).click()
+
+    // Defaults to the last completed year (the one you file for).
+    await expect.poll(() => taxYears).toContain(CURRENT_YEAR - 1)
+    const ytd = page.getByRole("button", { name: `${CURRENT_YEAR} (YTD)` })
+    await expect(ytd).toBeVisible()
+    await ytd.click()
+    await expect.poll(() => taxYears).toContain(CURRENT_YEAR)
+
+    const info = page.getByTestId("anlage-v-info")
+    const description = info.locator("[data-slot=alert-description]")
+    await expect(description.locator(":scope > *")).toHaveCount(1)
+    await expect(description.locator(":scope > p strong")).toHaveCount(3)
   })
 })
