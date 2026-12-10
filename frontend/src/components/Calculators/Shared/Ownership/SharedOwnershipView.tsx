@@ -1,8 +1,9 @@
 /**
  * Shared Ownership View
  * Relative result of a shared ownership comparison: which structure comes
- * out ahead, by how many percent, and when the GmbH breaks even. No euro
- * amounts or assumptions are part of the public view.
+ * out ahead, by how many percent and, when the GmbH wins, the year its rental
+ * cash flow breaks even (before exit tax). No euro amounts or assumptions are
+ * part of the public view.
  */
 
 import { Building2, Scale, User } from "lucide-react"
@@ -68,12 +69,17 @@ function SharedOwnershipView(props: Readonly<IProps>) {
                 ? "Not meaningful"
                 : `${PERCENT.format(comparison.advantagePercent)} %`,
           },
-          {
-            label: "GmbH breaks even",
-            value: comparison.breakevenYear
-              ? `Year ${comparison.breakevenYear}`
-              : "Not within the holding period",
-          },
+          // Rental cash flow only, before exit tax: shown when the GmbH wins.
+          ...(structure === "gmbh"
+            ? [
+                {
+                  label: "GmbH cash flow breaks even (before exit tax)",
+                  value: comparison.breakevenYear
+                    ? `Year ${comparison.breakevenYear}`
+                    : "Not within the holding period",
+                },
+              ]
+            : []),
         ]}
       />
       <p className="text-xs text-muted-foreground">

@@ -337,6 +337,16 @@ test.describe("ownership comparison share", () => {
         await expect(
           visitor.getByText("Advantage in total wealth"),
         ).toBeVisible()
+        // The break-even year is rental cash flow only, before exit tax, and
+        // only shown when the GmbH comes out ahead at exit.
+        await expect(visitor.getByText("GmbH breaks even")).toHaveCount(0)
+        if (json.recommended_structure === "gmbh" && json.breakeven_year) {
+          await expect(
+            visitor.getByText("GmbH cash flow breaks even (before exit tax)"),
+          ).toBeVisible()
+        } else {
+          await expect(visitor.getByText(/breaks even/)).toHaveCount(0)
+        }
         await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
           "data-variant",
           "tax",
