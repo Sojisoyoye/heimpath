@@ -11,8 +11,6 @@ export const PATHS = {
     LOGIN: `${API_V1}/login/access-token`,
     REGISTER: `${API_V1}/auth/register`,
     VERIFY_EMAIL: `${API_V1}/auth/verify-email`,
-    FORGOT_PASSWORD: (email: string) => `${API_V1}/password-recovery/${email}`,
-    RESET_PASSWORD: `${API_V1}/reset-password`,
   },
 
   // Users
