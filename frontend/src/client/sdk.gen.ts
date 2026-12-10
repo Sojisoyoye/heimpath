@@ -456,10 +456,13 @@ export class AuthService {
      * - At least 1 number
      *
      * Rate limiting: 3 attempts per hour per email, 5 per hour per IP.
+     * Bot check: a Cloudflare Turnstile token (X-Turnstile-Token) when
+     * TURNSTILE_SECRET_KEY is set.
      *
      * Returns the created user (without password).
      * @param data The data for the request.
      * @param data.requestBody
+     * @param data.xTurnstileToken
      * @returns RegisterResponse Successful Response
      * @throws ApiError
      */
@@ -467,6 +470,9 @@ export class AuthService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/auth/register',
+            headers: {
+                'x-turnstile-token': data.xTurnstileToken
+            },
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {
@@ -581,7 +587,8 @@ export class AuthService {
      * Generates a new verification token and sends it to the user's email.
      * Any previous token for the user is invalidated.
      *
-     * Rate limiting: 3 attempts per hour per email, 10 per hour per IP.
+     * Rate limiting: 3 attempts per hour and 5 per day per email, 10 per hour
+     * per IP.
      *
      * Note: Always returns success to prevent email enumeration attacks.
      * @param data The data for the request.
@@ -4207,6 +4214,7 @@ export class UsersService {
      * backward compatibility only.
      * @param data The data for the request.
      * @param data.requestBody
+     * @param data.xTurnstileToken
      * @returns UserPublic Successful Response
      * @throws ApiError
      */
@@ -4214,6 +4222,9 @@ export class UsersService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/users/signup',
+            headers: {
+                'x-turnstile-token': data.xTurnstileToken
+            },
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {

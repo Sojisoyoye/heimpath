@@ -17,6 +17,12 @@ function extractErrorMessage(err: Error): string {
     if (typeof errDetail === "string" && errDetail) {
       return errDetail
     }
+    // Structured detail: {code, message}
+    const detailMessage = (errDetail as { message?: unknown } | undefined)
+      ?.message
+    if (typeof detailMessage === "string" && detailMessage) {
+      return detailMessage
+    }
   }
 
   return err.message || "An unexpected error occurred. Please try again."

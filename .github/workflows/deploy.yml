@@ -81,11 +81,13 @@ jobs:
           VAT_MODE: ${{ vars.VAT_MODE }}
           STRIPE_AUTOMATIC_TAX: ${{ vars.STRIPE_AUTOMATIC_TAX }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
+          # Signup bot check: Cloudflare Turnstile secret (unset = check off).
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL,TURNSTILE_SECRET_KEY
           script: |
             set -e
             cd /opt/heimpath
@@ -107,7 +109,8 @@ jobs:
               echo "${name} synced to ${ENV_FILE}"
             }
             for key in LLM_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
-                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX LLM_MODEL; do
+                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX LLM_MODEL \
+                       TURNSTILE_SECRET_KEY; do
               sync_env "$key"
             done
 
@@ -166,7 +169,8 @@ jobs:
             --build-env VITE_VAT_MODE=${{ vars.VAT_MODE }} \
             --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
             --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
-            --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }}
+            --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }} \
+            --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -255,11 +259,13 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          # Signup bot check: Cloudflare Turnstile secret (unset = check off).
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY
           script: |
             set -e
             cd /opt/heimpath
@@ -276,6 +282,17 @@ jobs:
               cat "${TMP_ENV}" > "${ENV_FILE}"
               rm -f "${TMP_ENV}"
               echo "LLM_API_KEY synced to ${ENV_FILE}"
+            fi
+
+            # Same for the Turnstile secret of the signup bot check.
+            if [ -n "${TURNSTILE_SECRET_KEY}" ]; then
+              ENV_FILE=.env
+              TMP_ENV=$(mktemp)
+              grep -v '^TURNSTILE_SECRET_KEY=' "${ENV_FILE}" > "${TMP_ENV}" || true
+              printf 'TURNSTILE_SECRET_KEY=%s\n' "${TURNSTILE_SECRET_KEY}" >> "${TMP_ENV}"
+              cat "${TMP_ENV}" > "${ENV_FILE}"
+              rm -f "${TMP_ENV}"
+              echo "TURNSTILE_SECRET_KEY synced to ${ENV_FILE}"
             fi
 
             # Drop a model override that names a retired Claude model, so the
@@ -335,7 +352,8 @@ jobs:
             --build-env VITE_SENTRY_DSN=${{ vars.PROD_FRONTEND_SENTRY_DSN }} \
             --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
             --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
-            --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }}
+            --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }} \
+            --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
