@@ -62,7 +62,9 @@ test.describe("quick-plan buying journey", () => {
     await expect(page.locator("main [data-primary-cta]")).toHaveCount(1)
     await expect(page.getByRole("tab")).toHaveCount(0)
     await expect(page.getByText(/Phase$/)).toHaveCount(0)
-    await expect(page.getByText("Your personalized real estate journey")).toHaveCount(0)
+    await expect(
+      page.getByText("Your personalized real estate journey"),
+    ).toHaveCount(0)
     await expect(card).toContainText(/sec read/)
     await expect(
       card.getByRole("link", { name: "Calculate my total cost" }),

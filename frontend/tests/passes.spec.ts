@@ -105,7 +105,9 @@ test.describe("saved data without a pass", () => {
     ).toHaveCount(0)
     // One quiet row per plan, no primary button on the row.
     const row = page.getByTestId("journey-card")
-    await expect(row.getByRole("link", { name: "Flat in Leipzig" })).toBeVisible()
+    await expect(
+      row.getByRole("link", { name: "Flat in Leipzig" }),
+    ).toBeVisible()
     await expect(row).toContainText("Step 1 of 7")
     await expect(row.locator("[data-primary-cta]")).toHaveCount(0)
 
