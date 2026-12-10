@@ -1,6 +1,5 @@
 """Buying-plan steps and tasks in the reader's language (task #323)."""
 
-from collections.abc import Generator
 from typing import Any
 
 import pytest
@@ -19,8 +18,8 @@ NBSP = " "
 
 
 @pytest.fixture
-def user_headers(client: TestClient, db: Session) -> Generator[Any, None, None]:
-    """Log in a fresh pass holder; yields (headers, user)."""
+def user_headers(client: TestClient, db: Session) -> tuple[dict[str, str], Any]:
+    """Log in a fresh pass holder; returns (headers, user)."""
     email = random_email()
     password = random_lower_string()
     user = crud.create_user(
@@ -33,7 +32,7 @@ def user_headers(client: TestClient, db: Session) -> Generator[Any, None, None]:
         f"{settings.API_V1_STR}/login/access-token",
         data={"username": email, "password": password},
     )
-    yield {"Authorization": f"Bearer {r.json()['access_token']}"}, user
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}, user
 
 
 def _create(
