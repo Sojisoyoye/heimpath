@@ -28,9 +28,25 @@ async function seeResult(page: Page) {
   })
 }
 
+/** Open the locked import teaser and return its dialog. */
+async function openLockedImport(page: Page) {
+  const locked = page.getByTestId("import-listing-locked")
+  await expect(locked).toBeVisible()
+  await expect(locked).toContainText("Fill in from a listing")
+  await expect(locked).toContainText("Pass")
+  await locked.click()
+  const dialog = page.getByTestId("import-listing-locked-dialog")
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText("exposé PDF")
+  // Nothing to paste into: the import itself stays pass-only.
+  await expect(dialog.locator("textarea")).toHaveCount(0)
+  return dialog
+}
+
 async function expectFreeView(page: Page) {
-  // AI import needs the pass: not offered on the inputs step.
+  // AI import needs the pass: shown locked on the inputs step, not usable.
   await expect(page.getByTestId("import-listing-button")).toHaveCount(0)
+  await expect(page.getByTestId("import-listing-locked")).toBeVisible()
   await seeResult(page)
 
   const result = page.getByTestId("evaluation-result")
@@ -108,6 +124,21 @@ test.describe("free evaluation", () => {
     )
   })
 
+  test("anonymous visitors see listing import as a pass feature", async ({
+    page,
+  }) => {
+    await page.goto("/tools/roi-calculator")
+    const dialog = await openLockedImport(page)
+    await expect(
+      dialog.getByRole("link", { name: /HeimPath Pass/ }),
+    ).toHaveAttribute("href", "/pricing")
+    // Pass holders who are signed out come back here after logging in.
+    await expect(dialog.getByRole("link", { name: "Log in" })).toHaveAttribute(
+      "href",
+      "/login?redirect=%2Ftools%2Froi-calculator",
+    )
+  })
+
   test("signed-in users without a pass get the free part on /evaluate", async ({
     page,
   }) => {
@@ -123,6 +154,13 @@ test.describe("free evaluation", () => {
     await expect(
       page.getByTestId("pass-unlock-panel").getByRole("link"),
     ).toHaveAttribute("href", "/settings?tab=plan")
+
+    await page.getByRole("button", { name: "Change the numbers" }).click()
+    const dialog = await openLockedImport(page)
+    await expect(
+      dialog.getByRole("link", { name: /HeimPath Pass/ }),
+    ).toHaveAttribute("href", "/settings?tab=plan")
+    await expect(dialog.getByRole("link", { name: "Log in" })).toHaveCount(0)
   })
 })
 
@@ -130,6 +168,7 @@ test.describe("full evaluation with paid access", () => {
   test("shows the full report and the pass features", async ({ page }) => {
     await page.goto("/evaluate")
     await expect(page.getByTestId("import-listing-button")).toBeVisible()
+    await expect(page.getByTestId("import-listing-locked")).toHaveCount(0)
     await fillListing(page)
     await seeResult(page)
     await expect(page.getByTestId("evaluation-result")).toHaveAttribute(

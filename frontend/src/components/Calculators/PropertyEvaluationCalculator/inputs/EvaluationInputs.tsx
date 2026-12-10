@@ -13,6 +13,7 @@ import type { ListingExtraction } from "@/models/propertyEvaluation"
 import {
   FinancingSection,
   ImportListingDialog,
+  LockedImportDialog,
   OperatingCostsSection,
   PropertyInfoSection,
   RentSection,
@@ -139,7 +140,11 @@ function EvaluationInputs(props: IProps) {
         </div>
       )}
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        {canImport && <ImportListingDialog onImported={onImported} />}
+        {canImport ? (
+          <ImportListingDialog onImported={onImported} />
+        ) : (
+          <LockedImportDialog />
+        )}
         <Button
           type="button"
           variant="ghost"
