@@ -54,6 +54,58 @@ def _enforce_rate_limit(user_id: str) -> None:
         )
 
 
+_ANALYSIS_UNAVAILABLE_DETAIL = {
+    "code": "analysis_unavailable",
+    "message": (
+        "The contract analysis service is unavailable right now. Nothing was "
+        "saved. Please try again in a few minutes."
+    ),
+}
+_ANALYSIS_EMPTY_DETAIL = {
+    "code": "analysis_empty",
+    "message": (
+        "We couldn't find any clauses to explain. Nothing was saved. Check that "
+        "this is the text of a German purchase contract and try again."
+    ),
+}
+_NO_TEXT_FOUND_DETAIL = {
+    "code": "no_text_found",
+    "message": (
+        "We couldn't read any text in this PDF. Nothing was saved. If it is a "
+        "scan, paste the contract text instead."
+    ),
+}
+
+
+def _analysis_failed(
+    exc: contract_service.ContractAnalysisFailedError, user_id: str
+) -> HTTPException:
+    """Map a failed analysis to a user-safe HTTP error; nothing was saved.
+
+    The provider's own error text is never returned (it is logged where it
+    happens). When the AI never answered (outage, missing key, no text to
+    send), the hourly slot is given back. When the AI did answer but found no
+    clauses, the slot is kept: that call was billed, and refunding it would
+    allow unlimited retries with text that is not a contract.
+    """
+    if isinstance(exc, contract_service.ContractTextNotFoundError):
+        rate_limit_service.release_contract_analysis(user_id)
+        return HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=_NO_TEXT_FOUND_DETAIL,
+        )
+    if isinstance(exc, contract_service.ContractAnalysisEmptyError):
+        return HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=_ANALYSIS_EMPTY_DETAIL,
+        )
+    rate_limit_service.release_contract_analysis(user_id)
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=_ANALYSIS_UNAVAILABLE_DETAIL,
+    )
+
+
 def _build_response(
     record: ContractAnalysis,
     is_premium: bool,
@@ -172,11 +224,14 @@ async def analyze_contract(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
-    record = await contract_service.analyze_contract_pdf(
-        session=session,
-        user_id=current_user.id,
-        file_bytes=file_bytes,
-    )
+    try:
+        record = await contract_service.analyze_contract_pdf(
+            session=session,
+            user_id=current_user.id,
+            file_bytes=file_bytes,
+        )
+    except contract_service.ContractAnalysisFailedError as exc:
+        raise _analysis_failed(exc, str(current_user.id)) from None
 
     return _build_response(record, is_premium=_is_premium(current_user))
 
@@ -212,11 +267,14 @@ async def analyze_contract_text(
 
     _enforce_rate_limit(str(current_user.id))
 
-    record = await contract_service.analyze_contract_text(
-        session=session,
-        user_id=current_user.id,
-        text=body.text,
-    )
+    try:
+        record = await contract_service.analyze_contract_text(
+            session=session,
+            user_id=current_user.id,
+            text=body.text,
+        )
+    except contract_service.ContractAnalysisFailedError as exc:
+        raise _analysis_failed(exc, str(current_user.id)) from None
 
     return _build_response(record, is_premium=_is_premium(current_user))
 

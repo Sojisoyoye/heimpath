@@ -53,12 +53,14 @@ import {
 } from "./AssessmentResult"
 import { AdvisoryList } from "./AssessmentResult/AdvisoryList"
 import { likelihoodText } from "./AssessmentResult/LikelihoodBadge"
-import {
-  EMPLOYMENT_OPTIONS,
-  RESIDENCY_OPTIONS,
-  SCHUFA_OPTIONS,
-} from "./assessmentOptions"
+import { SCHUFA_OPTIONS } from "./assessmentOptions"
 import { SavedAssessments } from "./SavedAssessments"
+import {
+  bestLenderTerms,
+  EMPTY_PROFILE,
+  type ILenderTerms,
+  type ISharedProfile,
+} from "./sharedProfile"
 
 // ***************************************************************************
 //                              Types
@@ -72,6 +74,8 @@ type TipKey = keyof DetailedCopy["tips"]
 
 /** Advice and documents are keys into calculators.json, shown translated. */
 interface AssessmentResults {
+  /** Lender maximum (percent) that capped the loan, if it did. */
+  ltvCappedAt: number | null
   employmentScore: number
   incomeRatioScore: number
   downPaymentScore: number
@@ -360,7 +364,16 @@ function buildDocumentChecklist(
   return docs
 }
 
-function calculateAssessment(inputs: WizardInputs): AssessmentResults | null {
+/**
+ * Score and loan estimates. With lender terms (the lender access overview
+ * for the same answers), the loan never exceeds the highest loan-to-value
+ * a lender offers and the recommended down payment never falls below the
+ * lowest down payment one asks for, so both sections agree (audit P1-13).
+ */
+function calculateAssessment(
+  inputs: WizardInputs,
+  terms: ILenderTerms | null = null,
+): AssessmentResults | null {
   if (
     !inputs.employmentStatus ||
     !inputs.schufaRating ||
@@ -393,10 +406,15 @@ function calculateAssessment(inputs: WizardInputs): AssessmentResults | null {
     ) / 10
 
   const label = likelihoodLabel(totalScore)
-  const maxLoan = estimateMaxLoan(income, debt)
-  const recDp = recommendedDpPercent(
-    inputs.residencyStatus,
-    inputs.schufaRating,
+  const incomeLoan = estimateMaxLoan(income, debt)
+  const ltvLoan =
+    terms && terms.maxLtv < 100
+      ? Math.round((dp * terms.maxLtv) / (100 - terms.maxLtv))
+      : Number.POSITIVE_INFINITY
+  const maxLoan = Math.min(incomeLoan, ltvLoan)
+  const recDp = Math.max(
+    recommendedDpPercent(inputs.residencyStatus, inputs.schufaRating),
+    terms?.minDownPayment ?? 0,
   )
   const [rateMin, rateMax] = estimateRateRange(totalScore)
   const ltvTotal = dp + maxLoan
@@ -420,6 +438,7 @@ function calculateAssessment(inputs: WizardInputs): AssessmentResults | null {
     expectedRateMin: rateMin,
     expectedRateMax: rateMax,
     ltvRatio: ltv,
+    ltvCappedAt: ltvLoan < incomeLoan && terms ? terms.maxLtv : null,
     strengths: buildStrengths(scores),
     improvements: buildImprovements(scores),
     documentChecklist: buildDocumentChecklist(
@@ -470,9 +489,16 @@ function BankCompatibilityTable(props: {
 //                              Main Component
 // ***************************************************************************
 
-function DetailedAssessment() {
+interface IDetailedAssessmentProps {
+  /** Residency, employment and property use, asked once for both sections. */
+  profile: ISharedProfile
+  onProfileChange: (profile: ISharedProfile) => void
+}
+
+function DetailedAssessment(props: Readonly<IDetailedAssessmentProps>) {
+  const { profile, onProfileChange } = props
   const { t } = useTranslation("calculators")
-  const [inputs, setInputs] = useState<WizardInputs>({
+  const [ownInputs, setInputs] = useState<WizardInputs>({
     employmentStatus: "",
     employmentYears: "",
     monthlyNetIncome: "",
@@ -495,7 +521,25 @@ function DetailedAssessment() {
   const deleteAssessment = useDeleteFinancingAssessment()
   const { data: savedAssessments } = useUserFinancingAssessments()
 
-  const results = useMemo(() => calculateAssessment(inputs), [inputs])
+  const inputs = useMemo<WizardInputs>(
+    () => ({
+      ...ownInputs,
+      employmentStatus: profile.employment,
+      residencyStatus: profile.residency,
+    }),
+    [ownInputs, profile.employment, profile.residency],
+  )
+  const terms = useMemo(
+    () =>
+      profile.residency
+        ? bestLenderTerms(profile.residency, profile.propertyUse || "primary")
+        : null,
+    [profile.residency, profile.propertyUse],
+  )
+  const results = useMemo(
+    () => calculateAssessment(inputs, terms),
+    [inputs, terms],
+  )
   const strengths =
     results?.strengths.map((k) => t(`eligibility.detailed.strengths.${k}`)) ??
     []
@@ -534,6 +578,7 @@ function DetailedAssessment() {
       schufaRating: "",
       residencyStatus: "",
     })
+    onProfileChange(EMPTY_PROFILE)
     setSaved(null)
   }
 
@@ -599,19 +644,6 @@ function DetailedAssessment() {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <FormRow
-          htmlFor="da-employmentStatus"
-          label={t("eligibility.detailed.employmentStatusLabel")}
-        >
-          <OptionSelect
-            id="da-employmentStatus"
-            value={inputs.employmentStatus}
-            onChange={(v) => updateInput("employmentStatus", v)}
-            options={EMPLOYMENT_OPTIONS}
-            getLabel={(v) => t(`eligibility.detailed.employmentOptions.${v}`)}
-            placeholder={t("eligibility.detailed.selectStatus")}
-          />
-        </FormRow>
         <FormRow
           htmlFor="da-employmentYears"
           label={t("eligibility.detailed.yearsLabel")}
@@ -683,19 +715,6 @@ function DetailedAssessment() {
             placeholder={t("eligibility.detailed.schufaPlaceholder")}
           />
         </FormRow>
-        <FormRow
-          htmlFor="da-residencyStatus"
-          label={t("eligibility.detailed.residencyLabel")}
-        >
-          <OptionSelect
-            id="da-residencyStatus"
-            value={inputs.residencyStatus}
-            onChange={(v) => updateInput("residencyStatus", v)}
-            options={RESIDENCY_OPTIONS}
-            getLabel={(v) => t(`eligibility.detailed.residencyOptions.${v}`)}
-            placeholder={t("eligibility.detailed.selectStatus")}
-          />
-        </FormRow>
         <div>
           <StartAgainButton onClick={handleReset} />
         </div>
@@ -723,7 +742,11 @@ function DetailedAssessment() {
                   },
                   {
                     label: t("eligibility.detailed.maxLoan"),
-                    value: formatEur(results.maxLoanEstimate),
+                    value: (
+                      <span data-testid="assessment-max-loan">
+                        {formatEur(results.maxLoanEstimate)}
+                      </span>
+                    ),
                     note: t("eligibility.detailed.maxLoanNote"),
                   },
                   {
@@ -733,7 +756,11 @@ function DetailedAssessment() {
                   },
                   {
                     label: t("eligibility.detailed.downPayment"),
-                    value: formatRate(results.recommendedDownPaymentPercent),
+                    value: (
+                      <span data-testid="assessment-down-payment">
+                        {formatRate(results.recommendedDownPaymentPercent)}
+                      </span>
+                    ),
                     note: t("eligibility.detailed.recommended"),
                   },
                 ]}
@@ -746,8 +773,17 @@ function DetailedAssessment() {
               rows={[
                 {
                   label: t("eligibility.detailed.ltv"),
-                  hint: t("eligibility.detailed.ltvHint"),
-                  value: PERCENT_FORMATTER.format(results.ltvRatio),
+                  hint:
+                    results.ltvCappedAt == null
+                      ? t("eligibility.detailed.ltvHint")
+                      : t("eligibility.detailed.ltvCapped", {
+                          ltv: formatRate(results.ltvCappedAt),
+                        }),
+                  value: (
+                    <span data-testid="assessment-ltv">
+                      {PERCENT_FORMATTER.format(results.ltvRatio)}
+                    </span>
+                  ),
                 },
               ]}
             />

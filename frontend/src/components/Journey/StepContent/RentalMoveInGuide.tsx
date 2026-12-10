@@ -45,7 +45,7 @@ function RentalMoveInGuide(_props: Readonly<IProps>) {
             icon: Home,
             label: "GEZ (Rundfunkbeitrag)",
             detail:
-              "Register at rundfunkbeitrag.de — 18.36 EUR/month per household, regardless of whether you own a TV or radio. This is mandatory for every household in Germany.",
+              "Register at rundfunkbeitrag.de — €18.36/month per household, regardless of whether you own a TV or radio. This is mandatory for every household in Germany.",
           },
         ]}
         tip="The Ubergabeprotokoll protects you from being charged for pre-existing damage when you move out. Photograph every room, including walls, floors, and appliances."

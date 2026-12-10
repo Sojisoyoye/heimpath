@@ -599,6 +599,27 @@ def record_contract_analysis(user_id: str) -> RateLimitInfo:
     )
 
 
+def _release_latest_attempt_core(identifier: str, attempts_prefix: str) -> None:
+    """Remove the newest recorded attempt for an identifier, if there is one."""
+    _redis().zpopmax(f"{attempts_prefix}{identifier}")
+
+
+def release_contract_analysis(user_id: str) -> None:
+    """Give back the slot of an analysis that failed before the AI answered.
+
+    Called when nothing was saved and the provider never returned a result, so
+    an outage does not use up the user's hourly allowance. Fails open.
+    """
+    try:
+        redis_breaker.call(
+            _release_latest_attempt_core, user_id, _CONTRACT_ANALYSIS_ATTEMPTS_PREFIX
+        )
+    except (pybreaker.CircuitBreakerError, redis_lib.RedisError):
+        _logger.warning(
+            "Redis unavailable — contract analysis slot not released for %s", user_id
+        )
+
+
 LISTING_IMPORT_HOURLY_MAX: int = 20
 LISTING_IMPORT_HOURLY_WINDOW: int = 3600  # 1 hour
 LISTING_IMPORT_HOURLY_LOCKOUT: int = 3600  # 1 hour

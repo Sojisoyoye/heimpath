@@ -11,7 +11,7 @@ import asyncio
 import json
 import logging
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import pybreaker
 
@@ -64,7 +64,7 @@ def _get_anthropic_client() -> anthropic.Anthropic | None:
     return _client
 
 
-def _build_contract_text(pages: list[dict]) -> str:
+def _build_contract_text(pages: list[dict[str, Any]]) -> str:
     """Join page texts with page markers for the AI to reference."""
     parts = []
     for page in pages:
@@ -93,7 +93,7 @@ def _call_claude(client: anthropic.Anthropic, contract_text: str) -> str:
     return message.content[0].text
 
 
-def _parse_analysis_response(text: str) -> dict | None:
+def _parse_analysis_response(text: str) -> dict[str, Any] | None:
     """Parse Claude's JSON response, handling optional markdown code blocks."""
     # Strip markdown code fences if present
     cleaned = re.sub(r"^```(?:json)?\s*\n?", "", text.strip())
@@ -123,10 +123,72 @@ def _parse_analysis_response(text: str) -> dict | None:
 
     # Add AI attribution flag
     data["is_ai_generated"] = True
+    return cast(dict[str, Any], data)
+
+
+class ClauseAnalysisError(Exception):
+    """Base class: the analysis could not produce a usable result."""
+
+
+class ClauseAnalysisUnavailableError(ClauseAnalysisError):
+    """The AI provider is not configured, its circuit is open, or the call failed.
+
+    No usable answer came back from the provider.
+    """
+
+
+class ClauseAnalysisEmptyError(ClauseAnalysisError):
+    """The provider answered, but the answer could not be parsed."""
+
+
+class ClauseAnalysisNoTextError(ClauseAnalysisError):
+    """There is no contract text to analyse; the provider was not called."""
+
+
+async def request_kaufvertrag_analysis(pages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Analyze a Kaufvertrag using Claude AI, raising on failure.
+
+    Args:
+        pages: List of page dicts with 'page_number' and 'original_text'.
+
+    Returns:
+        Analysis dict matching the KaufvertragAnalysis schema.
+
+    Raises:
+        ClauseAnalysisUnavailableError: Not configured, circuit open or provider error.
+        ClauseAnalysisNoTextError: The pages hold no text.
+        ClauseAnalysisEmptyError: The provider's answer could not be parsed.
+    """
+    client = _get_anthropic_client()
+    if client is None:
+        logger.warning("Anthropic not configured — Kaufvertrag analysis unavailable")
+        raise ClauseAnalysisUnavailableError("LLM not configured")
+
+    contract_text = _build_contract_text(pages)
+    if not contract_text.strip():
+        logger.warning("No text extracted from Kaufvertrag — skipping analysis")
+        raise ClauseAnalysisNoTextError("No contract text")
+
+    try:
+        raw_response = await _breaker_async_call(
+            anthropic_breaker, asyncio.to_thread, _call_claude, client, contract_text
+        )
+    except pybreaker.CircuitBreakerError as exc:
+        logger.warning("Anthropic circuit breaker open — Kaufvertrag analysis skipped")
+        raise ClauseAnalysisUnavailableError("Circuit open") from exc
+    except Exception as exc:
+        logger.exception("Kaufvertrag AI analysis failed")
+        raise ClauseAnalysisUnavailableError("Provider call failed") from exc
+
+    data = _parse_analysis_response(raw_response)
+    if data is None:
+        raise ClauseAnalysisEmptyError("Unparseable analysis response")
     return data
 
 
-async def analyze_kaufvertrag(pages: list[dict], document_type: str) -> dict | None:
+async def analyze_kaufvertrag(
+    pages: list[dict[str, Any]], document_type: str
+) -> dict[str, Any] | None:
     """Analyze a Kaufvertrag using Claude AI.
 
     Args:
@@ -139,25 +201,7 @@ async def analyze_kaufvertrag(pages: list[dict], document_type: str) -> dict | N
     """
     if document_type != "kaufvertrag":
         return None
-
-    client = _get_anthropic_client()
-    if client is None:
-        logger.info("Anthropic not configured — skipping Kaufvertrag analysis")
-        return None
-
-    contract_text = _build_contract_text(pages)
-    if not contract_text.strip():
-        logger.warning("No text extracted from Kaufvertrag — skipping analysis")
-        return None
-
     try:
-        raw_response = await _breaker_async_call(
-            anthropic_breaker, asyncio.to_thread, _call_claude, client, contract_text
-        )
-        return _parse_analysis_response(raw_response)
-    except pybreaker.CircuitBreakerError:
-        logger.warning("Anthropic circuit breaker open — skipping Kaufvertrag analysis")
-        return None
-    except Exception:
-        logger.exception("Kaufvertrag AI analysis failed")
+        return await request_kaufvertrag_analysis(pages)
+    except ClauseAnalysisError:
         return None

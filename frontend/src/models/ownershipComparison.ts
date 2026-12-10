@@ -2,6 +2,12 @@
  * Ownership Comparison (GmbH vs. Private) types
  */
 
+/**
+ * How the GmbH sells at exit: the property GmbH sells the property (asset
+ * deal), or a holding GmbH sells the property GmbH's shares (share deal).
+ */
+export type ExitStructure = "asset_deal" | "share_deal"
+
 export interface OwnershipComparisonInput {
   name?: string
   numProperties: number
@@ -16,6 +22,9 @@ export interface OwnershipComparisonInput {
   gewerbesteuerHebesatz?: number
   gmbhSetupCost?: number
   annualAccountingCost?: number
+  exitStructure?: ExitStructure
+  /** Erweiterte Grundstückskürzung: no Gewerbesteuer on rental profit. */
+  extendedTradeTaxReduction?: boolean
 }
 
 export interface YearProjection {
@@ -35,6 +44,11 @@ export interface ScenarioResult {
   exitPropertyValue: number
   capitalGains: number
   capitalGainsTax: number
+  /**
+   * Tax on paying the exit proceeds out to the shareholder (GmbH only).
+   * Absent in comparisons saved before it was returned.
+   */
+  distributionTax?: number
   netExitProceeds: number
   totalWealth: number
   projections: YearProjection[]
@@ -46,6 +60,9 @@ export interface OwnershipComparisonResult {
   breakevenYear: number | null
   gmbhAdvantageAtExit: number
   recommendation: string
+  /** GmbH assumptions of the result; absent in older saved comparisons. */
+  exitStructure?: ExitStructure
+  extendedTradeTaxReduction?: boolean
 }
 
 export interface OwnershipComparisonSaved {

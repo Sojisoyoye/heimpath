@@ -1,8 +1,8 @@
 {
   "nav": {
     "properties": {
-      "title": "Immobilien",
-      "short": "Immobilien"
+      "title": "Bewertungen",
+      "short": "Bewertungen"
     },
     "viewings": {
       "title": "Besichtigungen",
@@ -27,7 +27,13 @@
     "contractExplainer": "Vertragserklärer",
     "professionals": "Fachleute"
   },
-  "homeLink": "HeimPath, Ihre Immobilien",
+  "tools": {
+    "label": "Werkzeuge"
+  },
+  "search": {
+    "label": "Gesetze und Artikel durchsuchen"
+  },
+  "homeLink": "HeimPath, Ihre Bewertungen",
   "mainNav": "Hauptnavigation",
   "getPass": "Pass holen",
   "menu": {

@@ -15,8 +15,14 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import type { OwnershipComparisonInput } from "@/models/ownershipComparison"
+import { Switch } from "@/components/ui/switch"
+import type {
+  ExitStructure,
+  OwnershipComparisonInput,
+} from "@/models/ownershipComparison"
 import { FormRow } from "../common/FormRow"
+import { OptionSelect } from "../common/OptionSelect"
+import { EXIT_STRUCTURE_LABELS } from "./exitTaxes"
 
 interface IProps {
   onCalculate: (inputs: OwnershipComparisonInput) => void
@@ -46,6 +52,8 @@ const INITIAL_STATE = {
 
 type FormFields = typeof INITIAL_STATE
 
+const EXIT_STRUCTURES: readonly ExitStructure[] = ["asset_deal", "share_deal"]
+
 /******************************************************************************
                               Functions
 ******************************************************************************/
@@ -72,6 +80,12 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
   const { onCalculate, isCalculating, initialValues } = props
   const [fields, setFields] = useState<FormFields>(() =>
     initialValues ? fieldsFromInput(initialValues) : INITIAL_STATE,
+  )
+  const [exitStructure, setExitStructure] = useState<ExitStructure>(
+    initialValues?.exitStructure ?? "asset_deal",
+  )
+  const [extendedTradeTaxReduction, setExtendedTradeTaxReduction] = useState(
+    initialValues?.extendedTradeTaxReduction ?? true,
   )
   const [showAdvanced, setShowAdvanced] = useState(false)
 
@@ -100,11 +114,17 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
       gewerbesteuerHebesatz: parseNum(fields.gewerbesteuerHebesatz),
       gmbhSetupCost: parseNum(fields.gmbhSetupCost),
       annualAccountingCost: parseNum(fields.annualAccountingCost),
+      exitStructure,
+      extendedTradeTaxReduction,
     }
     onCalculate(input)
   }
 
-  const handleReset = () => setFields(INITIAL_STATE)
+  const handleReset = () => {
+    setFields(INITIAL_STATE)
+    setExitStructure("asset_deal")
+    setExtendedTradeTaxReduction(true)
+  }
 
   const isValid =
     parseNum(fields.annualRentalIncome) > 0 &&
@@ -125,9 +145,9 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
         {/* Core inputs */}
         <div className="space-y-4">
           <h4 className="font-medium text-sm text-muted-foreground">
-            Property Details
+            Property details
           </h4>
-          <FormRow htmlFor="numProperties" label="Number of Properties">
+          <FormRow htmlFor="numProperties" label="Number of properties">
             <Input
               id="numProperties"
               type="number"
@@ -137,7 +157,10 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               onChange={(e) => update("numProperties", e.target.value)}
             />
           </FormRow>
-          <FormRow htmlFor="totalPropertyValue" label="Total Property Value">
+          <FormRow
+            htmlFor="totalPropertyValue"
+            label="Total property value (€)"
+          >
             <Input
               id="totalPropertyValue"
               type="text"
@@ -154,7 +177,10 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               onChange={(e) => handlePriceInput("totalPropertyValue", e)}
             />
           </FormRow>
-          <FormRow htmlFor="annualRentalIncome" label="Annual Rental Income">
+          <FormRow
+            htmlFor="annualRentalIncome"
+            label="Annual rental income (€)"
+          >
             <Input
               id="annualRentalIncome"
               type="text"
@@ -176,11 +202,11 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
         {/* Investor profile */}
         <div className="space-y-4">
           <h4 className="font-medium text-sm text-muted-foreground">
-            Investor Profile
+            Investor profile
           </h4>
           <FormRow
             htmlFor="personalMarginalTaxRate"
-            label="Marginal Tax Rate (%)"
+            label="Marginal tax rate (%)"
             tooltip="Your personal income tax bracket (up to 45%)"
           >
             <Input
@@ -197,7 +223,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
           </FormRow>
           <FormRow
             htmlFor="holdingPeriod"
-            label="Holding Period (years)"
+            label="Holding period (years)"
             tooltip="Private is tax-free on capital gains after 10 years"
           >
             <Input
@@ -209,7 +235,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               onChange={(e) => update("holdingPeriod", e.target.value)}
             />
           </FormRow>
-          <FormRow htmlFor="annualAppreciation" label="Annual Appreciation (%)">
+          <FormRow htmlFor="annualAppreciation" label="Annual appreciation (%)">
             <Input
               id="annualAppreciation"
               type="number"
@@ -222,6 +248,44 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
           </FormRow>
         </div>
 
+        {/* GmbH tax setup */}
+        <div className="space-y-4">
+          <h4 className="font-medium text-sm text-muted-foreground">
+            GmbH tax setup
+          </h4>
+          <FormRow
+            htmlFor="exitStructure"
+            label="How the GmbH sells"
+            tooltip="Asset deal: the GmbH sells the property and pays corporate tax on the full gain. Share deal: you hold the property GmbH through a holding GmbH, which sells its shares; only 5% of the gain is taxed (§8b KStG)."
+          >
+            <OptionSelect
+              id="exitStructure"
+              value={exitStructure}
+              onChange={setExitStructure}
+              options={EXIT_STRUCTURES}
+              getLabel={(option) => EXIT_STRUCTURE_LABELS[option]}
+            />
+          </FormRow>
+          <FormRow
+            htmlFor="extendedTradeTaxReduction"
+            label="Erweiterte Grundstückskürzung"
+            tooltip="A GmbH that only rents out its own property pays no Gewerbesteuer on its rental profit (§9 Nr. 1 S. 2 GewStG). Turn off if the GmbH also does other business."
+          >
+            <div className="flex items-center gap-3">
+              <Switch
+                id="extendedTradeTaxReduction"
+                checked={extendedTradeTaxReduction}
+                onCheckedChange={setExtendedTradeTaxReduction}
+              />
+              <span className="text-sm text-muted-foreground">
+                {extendedTradeTaxReduction
+                  ? "Pure rental GmbH, no Gewerbesteuer"
+                  : "Gewerbesteuer applies"}
+              </span>
+            </div>
+          </FormRow>
+        </div>
+
         {/* Advanced (collapsible) */}
         <div className="space-y-4">
           <button
@@ -229,7 +293,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
             className="flex w-full items-center justify-between text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setShowAdvanced((p) => !p)}
           >
-            <span>Advanced Settings</span>
+            <span>Advanced settings</span>
             <ChevronDown
               className={cn(
                 "h-4 w-4 transition-transform",
@@ -241,7 +305,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
             <div className="space-y-4 rounded-lg border border-dashed p-4">
               <FormRow
                 htmlFor="buildingSharePercent"
-                label="Building Share (%)"
+                label="Building share (%)"
                 tooltip="Portion of property value attributable to the building (for depreciation)"
               >
                 <Input
@@ -258,7 +322,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="afaRatePercent"
-                label="Depreciation Rate (%)"
+                label="Depreciation rate (%)"
                 tooltip="Annual depreciation rate (AfA) — typically 2% for residential"
               >
                 <Input
@@ -273,7 +337,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="annualRentIncreasePercent"
-                label="Rent Increase (%/yr)"
+                label="Rent increase (%/yr)"
               >
                 <Input
                   id="annualRentIncreasePercent"
@@ -290,7 +354,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               <FormRow
                 htmlFor="gewerbesteuerHebesatz"
                 label="Gewerbesteuer Hebesatz (%)"
-                tooltip="Municipal trade tax multiplier (e.g. 400 for Berlin)"
+                tooltip="Municipal trade tax multiplier (e.g. 400 for Berlin). Applies when the erweiterte Grundstückskürzung is off, and to the taxed 5% of a share deal."
               >
                 <Input
                   id="gewerbesteuerHebesatz"
@@ -304,7 +368,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
                   }
                 />
               </FormRow>
-              <FormRow htmlFor="gmbhSetupCost" label="GmbH Setup Cost">
+              <FormRow htmlFor="gmbhSetupCost" label="GmbH setup cost (€)">
                 <Input
                   id="gmbhSetupCost"
                   type="number"
@@ -316,7 +380,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="annualAccountingCost"
-                label="Annual Accounting Cost"
+                label="Annual accounting cost (€)"
               >
                 <Input
                   id="annualAccountingCost"

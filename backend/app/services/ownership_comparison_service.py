@@ -2,6 +2,30 @@
 
 Calculates year-by-year tax impact for both ownership structures,
 computes capital gains tax at exit, and determines breakeven point.
+
+GmbH model assumptions (simplified, not tax advice):
+
+- The GmbH is a purely property-managing (vermögensverwaltende) GmbH. With
+  the erweiterte Grundstückskürzung (§9 Nr. 1 S. 2 GewStG) its rental profit
+  is free of Gewerbesteuer, leaving KSt 15% + Soli = 15.825%. Without it,
+  Gewerbesteuer (3.5% x Hebesatz) is added.
+- Exit as an asset deal (default): the property GmbH sells the property and
+  pays corporate tax on the full gain. When the Kürzung applies the gain is
+  treated as covered by it too (sale as the end of the rental activity, not
+  gewerblicher Grundstückshandel). In practice the Kürzung can be lost for
+  the year of sale (e.g. timing of the sale vs. the 1 January cut-off, or
+  extra services), so ``extended_trade_tax_reduction=False`` is the
+  conservative choice.
+- Exit as a share deal: a holding GmbH sells its shares in the property
+  GmbH. §8b Abs. 2/3 KStG exempts 95% of the gain; 5% is taxed at the
+  holding at KSt + Soli + Gewerbesteuer (the Kürzung does not cover share
+  gains), about 1.5% effective. The gain on the shares is approximated by
+  the property's appreciation.
+- Gains are measured as exit value minus purchase price in both scenarios;
+  depreciation recapture on the tax book value is not modelled.
+- Paying the exit proceeds out to the shareholder costs Abgeltungsteuer +
+  Soli (26.375%) on the amount above the original investment, which comes
+  back tax-free from the steuerliches Einlagekonto.
 """
 
 import uuid
@@ -10,7 +34,7 @@ from fastapi import HTTPException, status
 from sqlmodel import Session, select
 
 from app.models.ownership_comparison import OwnershipComparison
-from app.schemas.ownership_comparison import OwnershipComparisonRequest
+from app.schemas.ownership_comparison import ExitStructure, OwnershipComparisonRequest
 from app.services.share_link_service import shared_not_found
 
 # ---------------------------------------------------------------------------
@@ -21,10 +45,13 @@ from app.services.share_link_service import shared_not_found
 KOERPERSCHAFTSTEUER_RATE = 0.15
 # Solidaritätszuschlag (5.5% surcharge on income/corporate tax)
 SOLI_SURCHARGE_RATE = 0.055
+# KSt + Soli on it: the whole corporate rate of a GmbH using the
+# erweiterte Grundstückskürzung (15.825%)
+CORPORATE_TAX_RATE = KOERPERSCHAFTSTEUER_RATE * (1 + SOLI_SURCHARGE_RATE)
 # Gewerbesteuer Messzahl (trade tax base rate)
 GEWERBESTEUER_MESSZAHL = 0.035
 
-# Capital gains — GmbH exit: only 5% of gains taxable (§8b KStG)
+# Share deal via a holding GmbH: only 5% of the gain is taxable (§8b KStG)
 GMBH_CAPITAL_GAINS_TAXABLE_SHARE = 0.05
 
 # Distribution tax: Kapitalertragsteuer + Soli
@@ -59,10 +86,28 @@ def _calculate_gmbh_total_tax_rate(hebesatz: float) -> float:
     Returns:
         Combined effective tax rate as decimal.
     """
-    kst = KOERPERSCHAFTSTEUER_RATE
-    soli = kst * SOLI_SURCHARGE_RATE
-    gewst = _calculate_gewerbesteuer_rate(hebesatz)
-    return kst + soli + gewst
+    return CORPORATE_TAX_RATE + _calculate_gewerbesteuer_rate(hebesatz)
+
+
+def _calculate_gmbh_income_tax_rate(
+    hebesatz: float,
+    extended_trade_tax_reduction: bool,
+) -> float:
+    """Tax rate on the GmbH's rental profit (and asset-deal exit gain).
+
+    With the erweiterte Grundstückskürzung (§9 Nr. 1 S. 2 GewStG) a purely
+    property-managing GmbH pays no Gewerbesteuer: KSt + Soli only.
+
+    Args:
+        hebesatz: Municipal Gewerbesteuer multiplier.
+        extended_trade_tax_reduction: Whether the Kürzung applies.
+
+    Returns:
+        Effective tax rate as decimal.
+    """
+    if extended_trade_tax_reduction:
+        return CORPORATE_TAX_RATE
+    return _calculate_gmbh_total_tax_rate(hebesatz)
 
 
 def _calculate_private_tax_rate(marginal_rate_pct: float) -> float:
@@ -106,23 +151,55 @@ def _calculate_private_exit_tax(
 def _calculate_gmbh_exit_tax(
     capital_gains: float,
     hebesatz: float,
+    exit_structure: ExitStructure = "asset_deal",
+    extended_trade_tax_reduction: bool = True,
 ) -> float:
-    """Calculate capital gains tax for GmbH exit (§8b KStG).
+    """Calculate corporate-level tax on the gain when the GmbH exits.
 
-    Only 5% of gains are taxable, effectively ~1.5% tax rate.
+    Asset deal: the property GmbH sells the property; the full gain is taxed
+    at the GmbH's income tax rate (15.825% with the Kürzung, otherwise plus
+    Gewerbesteuer). Share deal: a holding GmbH sells the property GmbH's
+    shares; §8b KStG leaves 5% of the gain taxable at KSt + Soli + GewSt
+    (~1.5% effective).
 
     Args:
         capital_gains: Total appreciation amount.
         hebesatz: Municipal Gewerbesteuer multiplier.
+        exit_structure: "asset_deal" or "share_deal".
+        extended_trade_tax_reduction: Whether the Kürzung applies.
 
     Returns:
         Capital gains tax amount.
     """
     if capital_gains <= 0:
         return 0.0
-    taxable_amount = capital_gains * GMBH_CAPITAL_GAINS_TAXABLE_SHARE
-    tax_rate = _calculate_gmbh_total_tax_rate(hebesatz)
-    return taxable_amount * tax_rate
+    if exit_structure == "share_deal":
+        taxable_amount = capital_gains * GMBH_CAPITAL_GAINS_TAXABLE_SHARE
+        return taxable_amount * _calculate_gmbh_total_tax_rate(hebesatz)
+    rate = _calculate_gmbh_income_tax_rate(hebesatz, extended_trade_tax_reduction)
+    return capital_gains * rate
+
+
+def _calculate_distribution_tax(
+    proceeds_after_corporate_tax: float,
+    original_investment: float,
+) -> float:
+    """Tax on paying the GmbH's exit proceeds out to the shareholder.
+
+    The original investment comes back tax-free (steuerliches
+    Einlagekonto); the rest is taxed at Abgeltungsteuer + Soli (26.375%).
+
+    Args:
+        proceeds_after_corporate_tax: Exit value minus corporate tax.
+        original_investment: Capital originally put into the GmbH.
+
+    Returns:
+        Distribution tax amount.
+    """
+    distribution_gain = proceeds_after_corporate_tax - original_investment
+    if distribution_gain <= 0:
+        return 0.0
+    return distribution_gain * DISTRIBUTION_TAX_RATE
 
 
 # ---------------------------------------------------------------------------
@@ -149,7 +226,9 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
         * (inputs.building_share_percent / 100)
         * (inputs.afa_rate_percent / 100)
     )
-    gmbh_tax_rate = _calculate_gmbh_total_tax_rate(inputs.gewerbesteuer_hebesatz)
+    gmbh_tax_rate = _calculate_gmbh_income_tax_rate(
+        inputs.gewerbesteuer_hebesatz, inputs.extended_trade_tax_reduction
+    )
     private_tax_rate = _calculate_private_tax_rate(inputs.personal_marginal_tax_rate)
 
     # Year-by-year projections
@@ -220,23 +299,40 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
     )
     capital_gains = exit_property_value - inputs.total_property_value
 
-    # Private exit
-    private_cg_tax = _calculate_private_exit_tax(
-        capital_gains, inputs.holding_period, inputs.personal_marginal_tax_rate
-    )
-    private_net_exit = exit_property_value - private_cg_tax
-    private_total_wealth = private_cumulative + private_net_exit
+    # Exit figures are rounded to cents before netting, so that
+    # exit value - capital gains tax - distribution tax = net exit proceeds
+    # holds exactly for the figures the user sees.
+    exit_value = round(exit_property_value, 2)
 
-    # GmbH exit — corporate-level CG tax, then distribute remaining to shareholder
-    gmbh_cg_tax = _calculate_gmbh_exit_tax(capital_gains, inputs.gewerbesteuer_hebesatz)
-    gmbh_net_after_corp_cg = exit_property_value - gmbh_cg_tax
-    # Distribution tax on liquidation gain (proceeds above original investment)
-    distribution_gain = gmbh_net_after_corp_cg - inputs.total_property_value
-    gmbh_distribution_tax = (
-        distribution_gain * DISTRIBUTION_TAX_RATE if distribution_gain > 0 else 0.0
+    # Private exit
+    private_cg_tax = round(
+        _calculate_private_exit_tax(
+            capital_gains, inputs.holding_period, inputs.personal_marginal_tax_rate
+        ),
+        2,
     )
-    gmbh_net_exit = gmbh_net_after_corp_cg - gmbh_distribution_tax
-    gmbh_total_wealth = gmbh_cumulative + gmbh_net_exit
+    private_net_exit = exit_value - private_cg_tax
+    private_total_wealth = round(private_cumulative, 2) + private_net_exit
+
+    # GmbH exit — corporate-level tax on the gain, then distribute to the
+    # shareholder
+    gmbh_cg_tax = round(
+        _calculate_gmbh_exit_tax(
+            capital_gains,
+            inputs.gewerbesteuer_hebesatz,
+            exit_structure=inputs.exit_structure,
+            extended_trade_tax_reduction=inputs.extended_trade_tax_reduction,
+        ),
+        2,
+    )
+    gmbh_distribution_tax = round(
+        _calculate_distribution_tax(
+            exit_value - gmbh_cg_tax, inputs.total_property_value
+        ),
+        2,
+    )
+    gmbh_net_exit = exit_value - gmbh_cg_tax - gmbh_distribution_tax
+    gmbh_total_wealth = round(gmbh_cumulative, 2) + gmbh_net_exit
 
     gmbh_advantage = gmbh_total_wealth - private_total_wealth
 
@@ -256,9 +352,10 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
                 private_projections[0]["net_income_after_tax"], 2
             ),
             "total_net_rental_income": round(private_cumulative, 2),
-            "exit_property_value": round(exit_property_value, 2),
+            "exit_property_value": exit_value,
             "capital_gains": round(capital_gains, 2),
-            "capital_gains_tax": round(private_cg_tax, 2),
+            "capital_gains_tax": private_cg_tax,
+            "distribution_tax": 0.0,
             "net_exit_proceeds": round(private_net_exit, 2),
             "total_wealth": round(private_total_wealth, 2),
             "projections": private_projections,
@@ -268,9 +365,10 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
             "year1_tax": round(gmbh_projections[0]["tax"], 2),
             "year1_net_income": round(gmbh_projections[0]["net_income_after_tax"], 2),
             "total_net_rental_income": round(gmbh_cumulative, 2),
-            "exit_property_value": round(exit_property_value, 2),
+            "exit_property_value": exit_value,
             "capital_gains": round(capital_gains, 2),
-            "capital_gains_tax": round(gmbh_cg_tax, 2),
+            "capital_gains_tax": gmbh_cg_tax,
+            "distribution_tax": gmbh_distribution_tax,
             "net_exit_proceeds": round(gmbh_net_exit, 2),
             "total_wealth": round(gmbh_total_wealth, 2),
             "projections": gmbh_projections,
@@ -278,6 +376,8 @@ def calculate_comparison(inputs: OwnershipComparisonRequest) -> dict:
         "breakeven_year": breakeven_year,
         "gmbh_advantage_at_exit": round(gmbh_advantage, 2),
         "recommendation": recommendation,
+        "exit_structure": inputs.exit_structure,
+        "extended_trade_tax_reduction": inputs.extended_trade_tax_reduction,
     }
 
 

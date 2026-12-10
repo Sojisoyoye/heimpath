@@ -3,10 +3,11 @@
  * Full search results with tabs for All / Laws / Articles
  */
 
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { FileText, Scale, Search } from "lucide-react"
 import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useGlobalSearch } from "@/hooks/queries/useSearchQueries"
@@ -91,6 +92,38 @@ function EmptyState({ query }: { query: string }) {
   )
 }
 
+/** Search field of the page; submitting puts the query in the URL. */
+function SearchForm({ query }: { query: string }) {
+  const navigate = useNavigate()
+  const [value, setValue] = useState(query)
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const q = value.trim()
+    if (q) navigate({ to: "/search", search: { q } })
+  }
+
+  return (
+    <search className="mb-6 block">
+      <form onSubmit={handleSubmit} className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          type="search"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder="Search laws and articles"
+          aria-label="Search laws and articles"
+          className="h-10 pl-9"
+          autoFocus={!query}
+        />
+      </form>
+    </search>
+  )
+}
+
 function SearchPage() {
   const { q } = Route.useSearch()
   const [activeTab, setActiveTab] = useState("all")
@@ -103,7 +136,7 @@ function SearchPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Search Results</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Search</h1>
         {q && (
           <p className="mt-1 text-muted-foreground">
             {isLoading
@@ -113,12 +146,14 @@ function SearchPage() {
         )}
       </div>
 
+      <SearchForm key={q} query={q} />
+
       {!q && (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Search className="h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 text-lg font-medium">Enter a search query</h3>
+          <h2 className="mt-4 text-lg font-medium">Search laws and articles</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Use the search bar or Cmd+K to search across laws and articles.
+            Type a word above, for example Grunderwerbsteuer or Mietpreisbremse.
           </p>
         </div>
       )}

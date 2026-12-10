@@ -34,6 +34,41 @@ function getCategoryLabel(category: string): string {
   return COST_CATEGORY_LABELS[category as CostCategory] ?? category
 }
 
+const MONTH_YEAR = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+})
+const MONTH = new Intl.DateTimeFormat("en", {
+  month: "short",
+  timeZone: "UTC",
+})
+
+/** "Sep–Nov 2026", "Nov 2025–Feb 2026" or "Nov 2026" for an ISO date range. */
+function formatMonthRange(start: string, end: string): string {
+  const from = new Date(`${start.slice(0, 7)}-01T00:00:00Z`)
+  const to = new Date(`${end.slice(0, 7)}-01T00:00:00Z`)
+  if (from.getTime() === to.getTime()) return MONTH_YEAR.format(from)
+  if (from.getUTCFullYear() === to.getUTCFullYear()) {
+    return `${MONTH.format(from)}–${MONTH_YEAR.format(to)}`
+  }
+  return `${MONTH_YEAR.format(from)}–${MONTH_YEAR.format(to)}`
+}
+
+/** "€870 recorded over 3 months (Sep–Nov 2026)" / "€290 recorded in Nov 2026". */
+function describeRecordedPeriod(
+  total: number,
+  months: number,
+  start: string | null,
+  end: string | null,
+): string {
+  const recorded = `${formatEur(total)} recorded`
+  if (!start || !end || months < 1) return recorded
+  const range = formatMonthRange(start, end)
+  if (months === 1) return `${recorded} in ${range}`
+  return `${recorded} over ${months} months (${range})`
+}
+
 function formatVariancePercent(percent: number): string {
   const sign = percent > 0 ? "+" : ""
   return `${sign}${percent}%`
@@ -76,6 +111,10 @@ function RunningCostsTab(props: Readonly<IProps>) {
     )
   }
 
+  // Average over the calendar months the costs span (at least one).
+  const months = Math.max(1, data.monthsCovered || 0)
+  const monthlyAverage = data.totalActual / months
+
   const varianceDisplay =
     data.totalVariance === null ? "-" : formatEur(data.totalVariance)
 
@@ -103,14 +142,27 @@ function RunningCostsTab(props: Readonly<IProps>) {
 
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
+        <Card data-testid="running-costs-average">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Monthly Nebenkosten (Ancillary Costs)
+              Average monthly running costs
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold">{formatEur(data.totalActual)}</p>
+            <p className="text-2xl font-bold">
+              {formatEur(monthlyAverage)}
+              <span className="text-sm font-normal text-muted-foreground">
+                /month
+              </span>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {describeRecordedPeriod(
+                data.totalActual,
+                data.monthsCovered,
+                data.periodStart,
+                data.periodEnd,
+              )}
+            </p>
           </CardContent>
         </Card>
         <Card>

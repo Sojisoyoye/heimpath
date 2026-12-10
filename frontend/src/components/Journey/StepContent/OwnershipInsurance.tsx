@@ -42,7 +42,7 @@ function OwnershipInsurance(_props: Readonly<IProps>) {
               "Covers your personal belongings inside the property against theft, fire, and water damage. Relevant if you live in the property.",
           },
         ]}
-        tip="Compare at least 3 quotes before choosing. Annual premiums for building insurance typically range from 150-500 EUR depending on location and property size."
+        tip="Compare at least 3 quotes before choosing. Annual premiums for building insurance typically range from €150–500 depending on location and property size."
       />
       <GuidanceCard
         title="Optional cover"

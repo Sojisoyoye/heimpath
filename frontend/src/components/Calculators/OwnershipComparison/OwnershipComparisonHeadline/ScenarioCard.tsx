@@ -8,6 +8,7 @@ import type { ReactNode } from "react"
 import { cn, formatEur } from "@/common/utils"
 import { PERCENT_FORMATTER } from "@/common/utils/formatters"
 import { Separator } from "@/components/ui/separator"
+import { distributionTaxOf } from "../exitTaxes"
 import type { IHeadlineScenario } from "./types"
 
 /******************************************************************************
@@ -64,6 +65,10 @@ function ScenarioCard(props: Readonly<IProps>) {
           >
             {formatEur(scenario.capitalGainsTax)}
           </dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">Distribution Tax</dt>
+          <dd>{formatEur(distributionTaxOf(scenario))}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Net Exit Proceeds</dt>

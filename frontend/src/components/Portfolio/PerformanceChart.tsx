@@ -50,10 +50,16 @@ const SAMPLE_DATA = [
                               Functions
 ******************************************************************************/
 
+// Up to two decimals so nice tick steps stay distinct: 1050 -> "1.05k",
+// 1400 -> "1.4k" (rounding to whole thousands showed "1k" twice).
+const TICK_NUMBER = new Intl.NumberFormat("en", { maximumFractionDigits: 2 })
+
 function formatYAxisTick(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
-  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}k`
-  return `${v}`
+  const sign = v < 0 ? "\u2212" : ""
+  const abs = Math.abs(v)
+  if (abs >= 1_000_000) return `${sign}${TICK_NUMBER.format(abs / 1_000_000)}M`
+  if (abs >= 1_000) return `${sign}${TICK_NUMBER.format(abs / 1_000)}k`
+  return `${sign}${TICK_NUMBER.format(abs)}`
 }
 
 function formatMonthLabel(month: string): string {
@@ -145,6 +151,7 @@ function PerformanceChart(props: Readonly<IProps>) {
                 <YAxis
                   tick={{ fontSize: 12 }}
                   tickFormatter={formatYAxisTick}
+                  allowDecimals={false}
                   hide={isMobile}
                 />
                 <Tooltip

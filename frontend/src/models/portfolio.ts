@@ -161,6 +161,11 @@ export interface CostSummaryResponse {
   totalVariance: number | null
   highestCategory: string | null
   alertCategories: string[]
+  /** Earliest and latest cost date (ISO), null when there are no costs. */
+  periodStart: string | null
+  periodEnd: string | null
+  /** Calendar months spanned inclusively (Sep to Nov = 3). */
+  monthsCovered: number
 }
 
 export interface AnlageVLineItem {

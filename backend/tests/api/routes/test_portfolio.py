@@ -598,6 +598,92 @@ def test_cost_summary_empty(client: TestClient, db: Session) -> None:
     assert data["categories"] == []
     assert data["total_actual"] == 0.0
     assert data["alert_categories"] == []
+    assert data["period_start"] is None
+    assert data["period_end"] is None
+    assert data["months_covered"] == 0
+
+
+def test_cost_summary_reports_the_period_covered(
+    client: TestClient, db: Session
+) -> None:
+    """The summary says which months the costs span, for a monthly average.
+
+    Hausgeld of 290 on 1 Sep, 1 Oct and 1 Nov -> Sep to Nov = 3 months.
+    """
+    headers, user_id = get_auth_headers(client, db)
+    prop = create_sample_property(db, user_id)
+    for month in (11, 9, 10):
+        create_sample_transaction(
+            db,
+            prop.id,
+            user_id,
+            type=TransactionType.HAUSGELD.value,
+            amount=290.0,
+            cost_category=CostCategory.HAUSGELD.value,
+            date=date(2026, month, 1),
+        )
+
+    r = client.get(
+        f"{settings.API_V1_STR}/portfolio/properties/{prop.id}/cost-summary",
+        headers=headers,
+    )
+
+    assert r.status_code == 200
+    data = r.json()
+    assert data["total_actual"] == 870.0
+    assert data["period_start"] == "2026-09-01"
+    assert data["period_end"] == "2026-11-01"
+    assert data["months_covered"] == 3
+
+
+def test_cost_summary_period_spans_year_end(client: TestClient, db: Session) -> None:
+    """Months are counted inclusively across a year boundary (Nov to Feb = 4)."""
+    headers, user_id = get_auth_headers(client, db)
+    prop = create_sample_property(db, user_id)
+    for d in (date(2025, 11, 20), date(2026, 2, 3)):
+        create_sample_transaction(
+            db,
+            prop.id,
+            user_id,
+            type=TransactionType.HAUSGELD.value,
+            amount=290.0,
+            cost_category=CostCategory.HAUSGELD.value,
+            date=d,
+        )
+
+    r = client.get(
+        f"{settings.API_V1_STR}/portfolio/properties/{prop.id}/cost-summary",
+        headers=headers,
+    )
+
+    data = r.json()
+    assert data["months_covered"] == 4
+
+
+def test_cost_summary_single_month(client: TestClient, db: Session) -> None:
+    """Costs within one calendar month cover one month."""
+    headers, user_id = get_auth_headers(client, db)
+    prop = create_sample_property(db, user_id)
+    for day in (1, 15):
+        create_sample_transaction(
+            db,
+            prop.id,
+            user_id,
+            type=TransactionType.HAUSGELD.value,
+            amount=145.0,
+            cost_category=CostCategory.HAUSGELD.value,
+            date=date(2026, 11, day),
+        )
+
+    r = client.get(
+        f"{settings.API_V1_STR}/portfolio/properties/{prop.id}/cost-summary",
+        headers=headers,
+    )
+
+    data = r.json()
+    assert data["period_start"] == "2026-11-01"
+    assert data["period_end"] == "2026-11-15"
+    assert data["months_covered"] == 1
 
 
 def test_cost_summary_wrong_user_404(client: TestClient, db: Session) -> None:

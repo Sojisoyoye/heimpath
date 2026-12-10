@@ -2,6 +2,7 @@
 
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
@@ -120,6 +121,47 @@ class TestCalculateEndpoint:
         data = r.json()
         assert data["private"]["total_wealth"] > 0
 
+    def test_scenarios_return_distribution_tax(self, client: TestClient) -> None:
+        r = client.post(f"{BASE}/calculate", json=_calculate_payload())
+        data = r.json()
+        assert data["private"]["distribution_tax"] == 0.0
+        assert data["gmbh"]["distribution_tax"] > 0
+        gmbh = data["gmbh"]
+        assert gmbh["exit_property_value"] - gmbh["capital_gains_tax"] - gmbh[
+            "distribution_tax"
+        ] == pytest.approx(gmbh["net_exit_proceeds"], abs=0.005)
+
+    def test_exit_assumptions_default_and_echo(self, client: TestClient) -> None:
+        r = client.post(f"{BASE}/calculate", json=_calculate_payload())
+        data = r.json()
+        assert data["exit_structure"] == "asset_deal"
+        assert data["extended_trade_tax_reduction"] is True
+
+    def test_share_deal_lowers_exit_tax(self, client: TestClient) -> None:
+        asset = client.post(f"{BASE}/calculate", json=_calculate_payload()).json()
+        share = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(exit_structure="share_deal"),
+        ).json()
+        assert share["exit_structure"] == "share_deal"
+        assert share["gmbh"]["capital_gains_tax"] < asset["gmbh"]["capital_gains_tax"]
+
+    def test_without_reduction_raises_gmbh_rate(self, client: TestClient) -> None:
+        r = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(extended_trade_tax_reduction=False),
+        )
+        data = r.json()
+        assert data["extended_trade_tax_reduction"] is False
+        assert data["gmbh"]["effective_tax_rate"] == pytest.approx(0.2983, abs=1e-4)
+
+    def test_rejects_unknown_exit_structure(self, client: TestClient) -> None:
+        r = client.post(
+            f"{BASE}/calculate",
+            json=_calculate_payload(exit_structure="merger"),
+        )
+        assert r.status_code == 422
+
     def test_high_income_favors_gmbh(self, client: TestClient) -> None:
         r = client.post(
             f"{BASE}/calculate",
@@ -182,6 +224,22 @@ class TestSaveEndpoint:
         assert "results" in data
         assert "private" in data["results"]
         assert "gmbh" in data["results"]
+
+    def test_saved_results_keep_exit_assumptions(
+        self, client: TestClient, normal_user_token_headers: dict[str, str]
+    ) -> None:
+        """The new inputs live in the results JSON, so no new columns."""
+        r = client.post(
+            f"{BASE}",
+            json=_calculate_payload(
+                exit_structure="share_deal", extended_trade_tax_reduction=False
+            ),
+            headers=normal_user_token_headers,
+        )
+        results = r.json()["results"]
+        assert results["exit_structure"] == "share_deal"
+        assert results["extended_trade_tax_reduction"] is False
+        assert "distribution_tax" in results["gmbh"]
 
 
 class TestListEndpoint:

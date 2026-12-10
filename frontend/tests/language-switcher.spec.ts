@@ -86,7 +86,7 @@ test.describe("language switcher", () => {
 
     const topBar = page.getByTestId("app-top-bar")
     await expect(
-      topBar.getByRole("link", { name: "Immobilien", exact: true }),
+      topBar.getByRole("link", { name: "Bewertungen", exact: true }),
     ).toBeVisible()
     await expect(
       topBar.getByRole("link", { name: "Kaufplan", exact: true }),

@@ -310,3 +310,31 @@ test.describe("finishing the buying plan", () => {
     ).toBeVisible()
   })
 })
+
+test.describe("notary step links (audit P2-8)", () => {
+  test("links the contract explainer and documents when they are on", async ({
+    page,
+  }) => {
+    await createPlan(page)
+    await page
+      .getByRole("list", { name: "Your plan" })
+      .getByText("Review the contract and sign at the notary")
+      .click()
+    const related = page.getByTestId("plan-step-related")
+    const explainerOn =
+      process.env.VITE_FEATURE_CONTRACT_EXPLAINER_ENABLED === "true"
+    const documentsOn = process.env.VITE_FEATURE_DOCUMENTS_ENABLED === "true"
+    await expect(
+      related.getByRole("link", { name: /Explain the draft contract/ }),
+    ).toHaveCount(explainerOn ? 1 : 0)
+    await expect(
+      related.getByRole("link", { name: /Translate the draft contract/ }),
+    ).toHaveCount(documentsOn ? 1 : 0)
+    if (explainerOn) {
+      await related
+        .getByRole("link", { name: /Explain the draft contract/ })
+        .click()
+      await expect(page).toHaveURL(/\/contract-explainer$/)
+    }
+  })
+})

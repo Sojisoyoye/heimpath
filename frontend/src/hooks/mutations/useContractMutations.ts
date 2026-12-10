@@ -8,41 +8,31 @@ import { queryKeys } from "@/query/queryKeys"
 import { ContractService } from "@/services/ContractService"
 
 /**
- * Upload a PDF and trigger AI contract analysis
+ * Upload a PDF and trigger AI contract analysis.
+ * Errors are shown inline by the caller (see ContractExplainerPage), not as a toast.
  */
 export function useAnalyzeContract() {
   const queryClient = useQueryClient()
-  const { showErrorToast } = useCustomToast()
 
   return useMutation({
     mutationFn: (file: File) => ContractService.analyzeContract(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all })
     },
-    onError: () => {
-      showErrorToast(
-        "Could not analyze contract. Please check the file and try again.",
-      )
-    },
   })
 }
 
 /**
- * Analyze pasted contract text
+ * Analyze pasted contract text.
+ * Errors are shown inline by the caller (see ContractExplainerPage), not as a toast.
  */
 export function useAnalyzeContractText() {
   const queryClient = useQueryClient()
-  const { showErrorToast } = useCustomToast()
 
   return useMutation({
     mutationFn: (text: string) => ContractService.analyzeContractText(text),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all })
-    },
-    onError: () => {
-      showErrorToast(
-        "Could not analyze contract text. Please check the content and try again.",
-      )
     },
   })
 }

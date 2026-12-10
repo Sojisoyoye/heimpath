@@ -268,6 +268,9 @@ function RentCeilingSection(props: Readonly<IProps>) {
             />
 
             <AssumptionsNote>
+              <span data-testid="rent-ceiling-reference-note">
+                {t("rentAnalyser.ceiling.referenceNote")}
+              </span>{" "}
               {t("rentAnalyser.ceiling.source", { source: result.dataSource })}{" "}
               {result.disclaimer}
             </AssumptionsNote>

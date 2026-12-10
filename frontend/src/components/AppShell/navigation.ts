@@ -51,7 +51,7 @@ const DESTINATIONS: readonly IDestination[] = [
     key: "properties",
     path: "/dashboard",
     icon: Home,
-    matches: ["/dashboard", "/evaluate", "/portfolio"],
+    matches: ["/dashboard", "/evaluate"],
   },
   {
     key: "viewings",
@@ -124,7 +124,12 @@ function ariaCurrentFor(
   return activeDestination(pathname)?.path === dest.path ? "true" : undefined
 }
 
-/** Account-menu links whose feature is switched on. */
+/** The tool link the current page belongs to, if any (audit P2-6). */
+function activeMoreLink(pathname: string): IMenuLink | undefined {
+  return visibleMoreLinks().find((link) => isUnder(pathname, link.path))
+}
+
+/** Tool links (top-bar Tools menu, account menu on mobile) whose feature is on. */
 function visibleMoreLinks(): IMenuLink[] {
   return MORE_LINKS.filter((link) => isPathEnabled(link.path))
 }
@@ -134,4 +139,10 @@ function visibleMoreLinks(): IMenuLink[] {
 ******************************************************************************/
 
 export type { IDestination, IMenuLink }
-export { activeDestination, ariaCurrentFor, DESTINATIONS, visibleMoreLinks }
+export {
+  activeDestination,
+  activeMoreLink,
+  ariaCurrentFor,
+  DESTINATIONS,
+  visibleMoreLinks,
+}

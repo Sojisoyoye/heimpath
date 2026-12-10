@@ -1612,19 +1612,19 @@ class TestPersonalizeBuyingCosts:
         assert "6.0%" in tasks[0]["title"]
         assert "Berlin" in tasks[0]["title"]
         assert tasks[0]["description"] is not None
-        assert "18,000 EUR" in tasks[0]["description"]
+        assert "€18,000" in tasks[0]["description"]
 
         # Notary fees task shows EUR amount
         assert tasks[1]["description"] is not None
-        assert "4,500 EUR" in tasks[1]["description"]
+        assert "€4,500" in tasks[1]["description"]
 
         # Land registry fees task shows EUR amount
         assert tasks[2]["description"] is not None
-        assert "1,500 EUR" in tasks[2]["description"]
+        assert "€1,500" in tasks[2]["description"]
 
         # Agent commission task shows EUR amount
         assert tasks[3]["description"] is not None
-        assert "10,710 EUR" in tasks[3]["description"]
+        assert "€10,710" in tasks[3]["description"]
 
     def test_no_budget_with_valid_state_shows_rate_without_amounts(
         self, buying_costs_template: StepTemplate
@@ -1673,9 +1673,9 @@ class TestPersonalizeBuyingCosts:
         assert tasks[0].get("description") is None
 
         # Notary and registry are still personalized with budget
-        assert "7,500 EUR" in tasks[1]["description"]
-        assert "2,500 EUR" in tasks[2]["description"]
-        assert "17,850 EUR" in tasks[3]["description"]
+        assert "€7,500" in tasks[1]["description"]
+        assert "€2,500" in tasks[2]["description"]
+        assert "€17,850" in tasks[3]["description"]
 
     def test_budget_and_valid_state_estimated_costs_personalized(
         self, buying_costs_template: StepTemplate
@@ -1692,13 +1692,13 @@ class TestPersonalizeBuyingCosts:
 
         _tasks, costs = _personalize_buying_costs(buying_costs_template, answers)
 
-        assert "18,000 EUR" in costs["grunderwerbsteuer"]
-        assert "4,500 EUR" in costs["notary_fees"]
-        assert "1,500 EUR" in costs["land_registry"]
-        assert "10,710 EUR" in costs["agent_commission"]
+        assert "€18,000" in costs["grunderwerbsteuer"]
+        assert "€4,500" in costs["notary_fees"]
+        assert "€1,500" in costs["land_registry"]
+        assert "€10,710" in costs["agent_commission"]
         assert "total_estimated" in costs
         # Total: 300000 * (6.0 + 1.5 + 0.5 + 3.57) / 100 = 34,710
-        assert "34,710 EUR" in costs["total_estimated"]
+        assert "€34,710" in costs["total_estimated"]
 
     def test_no_budget_estimated_costs_has_no_total(
         self, buying_costs_template: StepTemplate
@@ -2486,8 +2486,8 @@ class TestBuyingStepTemplatesV3:
         description = tasks["total_cost"][0].description
         assert description is not None
         assert "Berlin" in description
-        assert "300,000 EUR" in description
-        assert steps[0].estimated_costs["grunderwerbsteuer"].startswith("18,000 EUR")
+        assert "€300,000" in description
+        assert steps[0].estimated_costs["grunderwerbsteuer"].startswith("€18,000")
 
     def test_total_cost_with_state_only_shows_tax_rate(self) -> None:
         _, tasks, _ = _generate_v3(QuestionnaireAnswers(property_location="BY"))

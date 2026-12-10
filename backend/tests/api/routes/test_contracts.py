@@ -1,11 +1,13 @@
 """Tests for Contract Explainer API endpoints."""
 
 import io
+import json
 import uuid
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
+from httpx import Response
 from sqlmodel import Session
 
 from app import crud
@@ -113,7 +115,7 @@ def test_analyze_contract_success(client: TestClient, db: Session) -> None:
 
     with (
         patch(
-            "app.services.contract_service.analyze_kaufvertrag",
+            "app.services.contract_service.request_kaufvertrag_analysis",
             new=AsyncMock(return_value=_MOCK_ANALYSIS),
         ),
         patch(
@@ -146,7 +148,7 @@ def test_analyze_contract_free_user_truncated(client: TestClient, db: Session) -
 
     with (
         patch(
-            "app.services.contract_service.analyze_kaufvertrag",
+            "app.services.contract_service.request_kaufvertrag_analysis",
             new=AsyncMock(return_value=_MOCK_ANALYSIS),
         ),
         patch(
@@ -198,32 +200,192 @@ def test_analyze_contract_invalid_file_type(client: TestClient, db: Session) -> 
     assert r.status_code == 400
 
 
-def test_analyze_contract_no_api_key(client: TestClient, db: Session) -> None:
-    """Test that analysis succeeds (with no clauses) when Anthropic not configured."""
-    headers, _ = _get_auth_headers(client, db)
+# ---------------------------------------------------------------------------
+# Analysis failures: 503/422, nothing saved, no leaked provider text
+# ---------------------------------------------------------------------------
 
-    with (
-        patch(
-            "app.services.contract_service.analyze_kaufvertrag",
-            new=AsyncMock(return_value=None),
-        ),
-        patch(
-            "app.services.contract_service._extract_pages_from_bytes",
-            return_value=[
-                {"page_number": 1, "original_text": "", "translated_text": ""}
-            ],
-        ),
+_RELEASE_SLOT = "app.api.routes.contracts.rate_limit_service.release_contract_analysis"
+_GET_CLIENT = "app.services.clause_analyzer_service._get_anthropic_client"
+
+
+def _client_returning(text: str) -> MagicMock:
+    client = MagicMock()
+    message = MagicMock()
+    message.content = [MagicMock(text=text)]
+    client.messages.create.return_value = message
+    return client
+
+
+def _failing_client(error_text: str) -> MagicMock:
+    client = MagicMock()
+    client.messages.create.side_effect = RuntimeError(error_text)
+    return client
+
+
+def _saved_count(client: TestClient, headers: dict) -> int:
+    r = client.get(f"{settings.API_V1_STR}/contracts/", headers=headers)
+    assert r.status_code == 200
+    return r.json()["total"]
+
+
+def _post_text(client: TestClient, headers: dict) -> Response:
+    return client.post(
+        f"{settings.API_V1_STR}/contracts/analyze-text",
+        json={"text": _SAMPLE_TEXT},
+        headers=headers,
+    )
+
+
+def _post_pdf(client: TestClient, headers: dict, page_text: str = "Test") -> Response:
+    with patch(
+        "app.services.contract_service._extract_pages_from_bytes",
+        return_value=[
+            {"page_number": 1, "original_text": page_text, "translated_text": ""}
+        ],
     ):
-        r = client.post(
+        return client.post(
             f"{settings.API_V1_STR}/contracts/analyze",
             files={"file": ("test.pdf", io.BytesIO(_MINIMAL_PDF), "application/pdf")},
             headers=headers,
         )
 
+
+def test_analyze_text_without_llm_key_returns_503_and_saves_nothing(
+    client: TestClient, db: Session
+) -> None:
+    """No API key configured: 503 with a plain message, no empty analysis stored."""
+    headers, _ = _get_auth_headers(client, db)
+
+    with (
+        patch.object(settings, "LLM_API_KEY", None),
+        patch("app.services.clause_analyzer_service._client", None),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_text(client, headers)
+
+    assert r.status_code == 503
+    detail = r.json()["detail"]
+    assert detail["code"] == "analysis_unavailable"
+    assert "Nothing was saved" in detail["message"]
+    assert _saved_count(client, headers) == 0
+    # The provider was never reached, so the hourly slot is given back.
+    release.assert_called_once()
+
+
+def test_analyze_text_provider_error_returns_503_without_leaking_it(
+    client: TestClient, db: Session
+) -> None:
+    """Provider exception: 503, nothing stored, provider error text not exposed."""
+    headers, _ = _get_auth_headers(client, db)
+    secret = "upstream said: invalid x-api-key sk-ant-123"
+
+    with (
+        patch(_GET_CLIENT, return_value=_failing_client(secret)),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_text(client, headers)
+
+    assert r.status_code == 503
+    assert r.json()["detail"]["code"] == "analysis_unavailable"
+    assert "sk-ant" not in r.text
+    assert "x-api-key" not in r.text
+    assert _saved_count(client, headers) == 0
+    release.assert_called_once()
+
+
+def test_analyze_pdf_provider_error_returns_503_and_saves_nothing(
+    client: TestClient, db: Session
+) -> None:
+    """The upload path fails the same way as the paste path."""
+    headers, _ = _get_auth_headers(client, db)
+
+    with (
+        patch(_GET_CLIENT, return_value=_failing_client("timeout")),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_pdf(client, headers)
+
+    assert r.status_code == 503
+    assert r.json()["detail"]["code"] == "analysis_unavailable"
+    assert _saved_count(client, headers) == 0
+    release.assert_called_once()
+
+
+def test_analyze_text_zero_clauses_returns_503_and_saves_nothing(
+    client: TestClient, db: Session
+) -> None:
+    """A well-formed answer with no clauses is not saved as an empty analysis."""
+    headers, _ = _get_auth_headers(client, db)
+    empty = {**_MOCK_ANALYSIS, "analyzed_clauses": []}
+
+    with (
+        patch(_GET_CLIENT, return_value=_client_returning(json.dumps(empty))),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_text(client, headers)
+
+    assert r.status_code == 503
+    detail = r.json()["detail"]
+    assert detail["code"] == "analysis_empty"
+    assert "Nothing was saved" in detail["message"]
+    assert _saved_count(client, headers) == 0
+    # The model did answer (a billed call), so the slot is kept: this stops
+    # unlimited free retries with text that is not a contract.
+    release.assert_not_called()
+
+
+def test_analyze_text_unparseable_answer_returns_503_and_saves_nothing(
+    client: TestClient, db: Session
+) -> None:
+    """An answer that is not valid JSON is treated like an empty analysis."""
+    headers, _ = _get_auth_headers(client, db)
+
+    with (
+        patch(_GET_CLIENT, return_value=_client_returning("Sorry, I cannot")),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_text(client, headers)
+
+    assert r.status_code == 503
+    assert r.json()["detail"]["code"] == "analysis_empty"
+    assert _saved_count(client, headers) == 0
+    release.assert_not_called()
+
+
+def test_analyze_pdf_without_text_returns_422_and_saves_nothing(
+    client: TestClient, db: Session
+) -> None:
+    """A PDF with no extractable text (a scan) is rejected, not saved empty."""
+    headers, _ = _get_auth_headers(client, db)
+
+    with (
+        patch(_GET_CLIENT, return_value=MagicMock()),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_pdf(client, headers, page_text="")
+
+    assert r.status_code == 422
+    detail = r.json()["detail"]
+    assert detail["code"] == "no_text_found"
+    assert "Nothing was saved" in detail["message"]
+    assert _saved_count(client, headers) == 0
+    release.assert_called_once()
+
+
+def test_analyze_text_success_with_real_parser(client: TestClient, db: Session) -> None:
+    """Happy path through the real parser: 201, analysis saved, slot kept."""
+    headers, _ = _get_auth_headers(client, db)
+
+    with (
+        patch(_GET_CLIENT, return_value=_client_returning(json.dumps(_MOCK_ANALYSIS))),
+        patch(_RELEASE_SLOT) as release,
+    ):
+        r = _post_text(client, headers)
+
     assert r.status_code == 201
-    data = r.json()
-    assert data["clause_count"] == 0
-    assert data["analyzed_clauses"] == []
+    assert r.json()["clause_count"] == 4
+    assert _saved_count(client, headers) == 1
+    release.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +431,7 @@ def test_get_analysis_not_owned(client: TestClient, db: Session) -> None:
 
     with (
         patch(
-            "app.services.contract_service.analyze_kaufvertrag",
+            "app.services.contract_service.request_kaufvertrag_analysis",
             new=AsyncMock(return_value=_MOCK_ANALYSIS),
         ),
         patch(
@@ -303,7 +465,7 @@ def test_get_analysis_includes_legal_disclaimer(
 
     with (
         patch(
-            "app.services.contract_service.analyze_kaufvertrag",
+            "app.services.contract_service.request_kaufvertrag_analysis",
             new=AsyncMock(return_value=_MOCK_ANALYSIS),
         ),
         patch(
@@ -340,7 +502,7 @@ def test_share_and_retrieve_analysis(client: TestClient, db: Session) -> None:
 
     with (
         patch(
-            "app.services.contract_service.analyze_kaufvertrag",
+            "app.services.contract_service.request_kaufvertrag_analysis",
             new=AsyncMock(return_value=_MOCK_ANALYSIS),
         ),
         patch(
@@ -412,7 +574,7 @@ def test_analyze_contract_accepts_valid_pdf_regardless_of_content_type(
     headers, _ = _get_auth_headers(client, db)
     with (
         patch(
-            "app.services.contract_service.analyze_kaufvertrag",
+            "app.services.contract_service.request_kaufvertrag_analysis",
             new=AsyncMock(return_value=_MOCK_ANALYSIS),
         ),
         patch(
@@ -475,7 +637,7 @@ def test_analyze_contract_text_success(client: TestClient, db: Session) -> None:
     headers, _ = _get_auth_headers(client, db)
 
     with patch(
-        "app.services.contract_service.analyze_kaufvertrag",
+        "app.services.contract_service.request_kaufvertrag_analysis",
         new=AsyncMock(return_value=_MOCK_ANALYSIS),
     ):
         r = client.post(
@@ -499,7 +661,7 @@ def test_analyze_contract_text_custom_filename_not_stored(
     headers, _ = _get_auth_headers(client, db)
 
     with patch(
-        "app.services.contract_service.analyze_kaufvertrag",
+        "app.services.contract_service.request_kaufvertrag_analysis",
         new=AsyncMock(return_value=_MOCK_ANALYSIS),
     ):
         r = client.post(
@@ -520,7 +682,7 @@ def test_analyze_contract_text_free_user_truncated(
     headers, _ = _get_auth_headers(client, db)
 
     with patch(
-        "app.services.contract_service.analyze_kaufvertrag",
+        "app.services.contract_service.request_kaufvertrag_analysis",
         new=AsyncMock(return_value=_MOCK_ANALYSIS),
     ):
         r = client.post(
@@ -573,7 +735,7 @@ def test_analyze_contract_text_too_long_returns_413(
     huge_text = "A" * 500_001
 
     with patch(
-        "app.services.contract_service.analyze_kaufvertrag",
+        "app.services.contract_service.request_kaufvertrag_analysis",
         new=AsyncMock(return_value=_MOCK_ANALYSIS),
     ) as mock_ai:
         r = client.post(
@@ -625,7 +787,7 @@ def test_analyze_contract_text_returns_429_when_rate_limited(
 
 def _create_analysis(client: TestClient, headers: dict) -> dict:
     with patch(
-        "app.services.contract_service.analyze_kaufvertrag",
+        "app.services.contract_service.request_kaufvertrag_analysis",
         new=AsyncMock(return_value=_MOCK_ANALYSIS),
     ):
         r = client.post(

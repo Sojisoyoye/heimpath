@@ -9,13 +9,19 @@ import secrets
 import tempfile
 import uuid
 from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
 from app.models.contract import ContractAnalysis
-from app.services.clause_analyzer_service import analyze_kaufvertrag
+from app.services.clause_analyzer_service import (
+    ClauseAnalysisEmptyError,
+    ClauseAnalysisNoTextError,
+    ClauseAnalysisUnavailableError,
+    request_kaufvertrag_analysis,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,9 +33,46 @@ class ContractAnalysisNotFoundError(Exception):
     """Raised when a contract analysis is not found."""
 
 
+class ContractAnalysisFailedError(Exception):
+    """Base: the analysis produced nothing usable, so nothing was saved."""
+
+
+class ContractAnalysisUnavailableError(ContractAnalysisFailedError):
+    """The AI service is not configured or did not answer."""
+
+
+class ContractAnalysisEmptyError(ContractAnalysisFailedError):
+    """The AI answered, but with no clauses (or an unreadable answer)."""
+
+
+class ContractTextNotFoundError(ContractAnalysisFailedError):
+    """No text could be read from the contract, so it was not sent for analysis."""
+
+
+async def _run_analysis(pages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Run the AI analysis and insist on at least one clause.
+
+    Raises a ContractAnalysisFailedError subclass instead of returning an
+    empty result, so callers never persist an analysis with no clauses.
+    """
+    try:
+        analysis_data = await request_kaufvertrag_analysis(pages)
+    except ClauseAnalysisUnavailableError as exc:
+        raise ContractAnalysisUnavailableError(str(exc)) from exc
+    except ClauseAnalysisNoTextError as exc:
+        raise ContractTextNotFoundError(str(exc)) from exc
+    except ClauseAnalysisEmptyError as exc:
+        raise ContractAnalysisEmptyError(str(exc)) from exc
+
+    if not analysis_data.get("analyzed_clauses"):
+        logger.warning("Contract analysis returned no clauses — nothing saved")
+        raise ContractAnalysisEmptyError("No clauses in analysis")
+    return analysis_data
+
+
 def _populate_record_from_analysis(
     record: ContractAnalysis,
-    analysis_data: dict,
+    analysis_data: dict[str, Any],
 ) -> None:
     """Hydrate a ContractAnalysis record from the AI analysis dict in-place."""
     record.summary = analysis_data.get("summary")
@@ -43,7 +86,7 @@ def _populate_record_from_analysis(
     )
 
 
-def _extract_pages_from_bytes(file_bytes: bytes) -> list[dict]:
+def _extract_pages_from_bytes(file_bytes: bytes) -> list[dict[str, Any]]:
     """Extract text from PDF bytes using pdfplumber (blocking — run in thread)."""
     import pdfplumber
 
@@ -81,15 +124,18 @@ async def analyze_contract_text(
     """Analyze pasted contract text without a PDF upload.
 
     Wraps the raw text into the single-page format expected by
-    analyze_kaufvertrag and stores the result in the database. A generic
+    the AI analysis and stores the result in the database. A generic
     label is stored instead of a filename (GDPR).
+
+    Raises:
+        ContractAnalysisFailedError: The analysis produced no clauses; nothing
+            is saved.
     """
     pages = [{"page_number": 1, "original_text": text, "translated_text": ""}]
-    analysis_data = await analyze_kaufvertrag(pages, document_type="kaufvertrag")
+    analysis_data = await _run_analysis(pages)
 
     record = ContractAnalysis(user_id=user_id, filename=build_analysis_label())
-    if analysis_data:
-        _populate_record_from_analysis(record, analysis_data)
+    _populate_record_from_analysis(record, analysis_data)
 
     session.add(record)
     session.commit()
@@ -115,21 +161,23 @@ async def analyze_contract_pdf(
     Returns:
         Newly created ContractAnalysis record. The upload's filename is never
         stored (it often contains personal data); a generic label is saved.
+
+    Raises:
+        ContractAnalysisFailedError: The analysis produced no clauses; nothing
+            is saved.
     """
     import asyncio
 
     # Extract pages in a thread (pdfplumber is blocking)
     pages = await asyncio.to_thread(_extract_pages_from_bytes, file_bytes)
 
-    # Run Claude analysis (always as "kaufvertrag" document type)
-    analysis_data = await analyze_kaufvertrag(pages, document_type="kaufvertrag")
+    analysis_data = await _run_analysis(pages)
 
     record = ContractAnalysis(
         user_id=user_id,
         filename=build_analysis_label(),
     )
-    if analysis_data:
-        _populate_record_from_analysis(record, analysis_data)
+    _populate_record_from_analysis(record, analysis_data)
 
     session.add(record)
     session.commit()

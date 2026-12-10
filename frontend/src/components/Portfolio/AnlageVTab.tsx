@@ -44,15 +44,19 @@ interface IProps {
 // Evaluated at module load time; acceptable because the component re-mounts
 // on navigation, which covers any year-boundary edge case without extra state.
 const CURRENT_YEAR = new Date().getFullYear()
+// Anlage V is filed for a completed year, so open on last year. The current
+// year is still listed (as "YTD") to check this year's figures so far.
 const DEFAULT_YEAR = CURRENT_YEAR - 1
-const AVAILABLE_YEARS = Array.from(
-  { length: 5 },
-  (_, i) => CURRENT_YEAR - 1 - i,
-)
+const AVAILABLE_YEARS = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i)
 
 /******************************************************************************
                               Functions
 ******************************************************************************/
+
+/** "2026 (YTD)" for the current year, the plain year otherwise. */
+function formatTaxYear(y: number): string {
+  return y === CURRENT_YEAR ? `${y} (YTD)` : String(y)
+}
 
 /** Chart axis label in whole euros, thousands as "€5k" (with a real minus sign). */
 function formatEurShort(v: number): string {
@@ -137,7 +141,7 @@ function AnlageVTab(props: Readonly<IProps>) {
         <Logo asLink={false} />
         <div className="mt-3">
           <h1 className="text-lg font-bold">
-            Anlage V Summary — Tax Year {year}
+            Anlage V Summary — Tax Year {formatTaxYear(year)}
           </h1>
           {propertyAddress && (
             <p className="text-sm text-muted-foreground">{propertyAddress}</p>
@@ -159,7 +163,7 @@ function AnlageVTab(props: Readonly<IProps>) {
               size="sm"
               onClick={() => setYear(y)}
             >
-              {y}
+              {formatTaxYear(y)}
             </Button>
           ))}
         </div>
@@ -170,15 +174,19 @@ function AnlageVTab(props: Readonly<IProps>) {
       </div>
 
       {/* Info banner — hidden on print */}
-      <Alert className="print:hidden">
+      <Alert className="print:hidden" data-testid="anlage-v-info">
         <Info className="h-4 w-4" />
         <AlertDescription>
-          This summary helps you prepare <strong>Anlage V (§ 21 EStG)</strong>{" "}
-          for your German tax return. AfA is calculated at{" "}
-          <strong>{data.afaRatePercent}%</strong> on building value{" "}
-          <strong>{formatEur(data.buildingValue)}</strong> (land share:{" "}
-          {data.landSharePercent}%). Consult a Steuerberater for your final
-          filing.
+          {/* One paragraph: the description is a grid, so bare text and
+              <strong> children would each land on their own row. */}
+          <p>
+            This summary helps you prepare <strong>Anlage V (§ 21 EStG)</strong>{" "}
+            for your German tax return. AfA is calculated at{" "}
+            <strong>{data.afaRatePercent}%</strong> on building value{" "}
+            <strong>{formatEur(data.buildingValue)}</strong> (land share:{" "}
+            {data.landSharePercent}%). Consult a Steuerberater for your final
+            filing.
+          </p>
         </AlertDescription>
       </Alert>
 
@@ -236,7 +244,7 @@ function AnlageVTab(props: Readonly<IProps>) {
       {/* Income vs Werbungskosten chart — hidden on print */}
       <Card className="print:hidden">
         <CardHeader>
-          <CardTitle>Income vs. Werbungskosten {year}</CardTitle>
+          <CardTitle>Income vs. Werbungskosten {formatTaxYear(year)}</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={180}>

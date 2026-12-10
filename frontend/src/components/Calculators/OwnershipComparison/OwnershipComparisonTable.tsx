@@ -1,11 +1,16 @@
 /**
  * Ownership Comparison Table
- * Year-by-year projection table for both scenarios
+ * Year-by-year projection table for both scenarios, then the exit breakdown
+ * from exit value to net exit proceeds.
  */
 
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Separator } from "@/components/ui/separator"
-import type { OwnershipComparisonResult } from "@/models/ownershipComparison"
+import type {
+  OwnershipComparisonResult,
+  ScenarioResult,
+} from "@/models/ownershipComparison"
+import { distributionTaxOf } from "./exitTaxes"
 
 interface IProps {
   results: OwnershipComparisonResult
@@ -16,6 +21,49 @@ interface IProps {
 ******************************************************************************/
 
 const CURRENCY = EUR_FORMATTER_0
+
+/** Rows of the exit breakdown; deductions are shown with a minus sign. */
+const EXIT_ROWS: {
+  label: string
+  value: (scenario: ScenarioResult) => number
+  deduction?: boolean
+  total?: boolean
+}[] = [
+  { label: "Exit value", value: (s) => s.exitPropertyValue },
+  {
+    label: "Tax on the gain",
+    value: (s) => s.capitalGainsTax,
+    deduction: true,
+  },
+  {
+    label: "Distribution tax",
+    value: (s) => distributionTaxOf(s),
+    deduction: true,
+  },
+  { label: "Net exit proceeds", value: (s) => s.netExitProceeds, total: true },
+]
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** How the GmbH's tax on the gain was worked out, for the exit note. */
+function gmbhExitNote(results: OwnershipComparisonResult): string {
+  const tradeTax =
+    results.extendedTradeTaxReduction === false
+      ? "plus Gewerbesteuer"
+      : "no Gewerbesteuer (erweiterte Grundstückskürzung)"
+  const gainTax =
+    results.exitStructure === "share_deal"
+      ? "Share deal via a holding GmbH: 5% of the gain is taxed (§8b KStG)."
+      : `Asset deal: the GmbH pays 15.825% corporate tax on the gain, ${tradeTax}.`
+  return `${gainTax} Distribution tax is the 26.375% withholding tax on paying the proceeds above your investment out to you.`
+}
+
+/** A deduction as "−€1,234"; zero stays "€0". */
+function formatDeduction(amount: number): string {
+  return amount > 0 ? `−${CURRENCY.format(amount)}` : CURRENCY.format(0)
+}
 
 /******************************************************************************
                               Components
@@ -79,6 +127,50 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
           </tbody>
         </table>
       </div>
+
+      <h4 className="mt-6 mb-3 font-medium text-sm text-muted-foreground">
+        At exit
+      </h4>
+      <div className="overflow-x-auto">
+        <table
+          className="w-full text-sm"
+          data-testid="ownership-exit-breakdown"
+        >
+          <thead>
+            <tr className="border-b text-muted-foreground">
+              <th className="py-2 text-left font-medium">Exit breakdown</th>
+              <th className="py-2 text-right font-medium">Private</th>
+              <th className="py-2 text-right font-medium">GmbH</th>
+            </tr>
+          </thead>
+          <tbody>
+            {EXIT_ROWS.map((row) => {
+              const format = row.deduction
+                ? formatDeduction
+                : (n: number) => CURRENCY.format(n)
+              return (
+                <tr
+                  key={row.label}
+                  className={row.total ? "font-semibold" : "border-b"}
+                >
+                  <th scope="row" className="py-2 text-left font-medium">
+                    {row.label}
+                  </th>
+                  <td className="py-2 text-right">
+                    {format(row.value(results.private))}
+                  </td>
+                  <td className="py-2 text-right">
+                    {format(row.value(results.gmbh))}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {gmbhExitNote(results)}
+      </p>
     </div>
   )
 }
