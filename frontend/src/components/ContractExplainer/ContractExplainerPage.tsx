@@ -100,22 +100,28 @@ function isKnownErrorCode(code: unknown): code is KnownErrorCode {
  * shows them as before, German shows a generic message instead.
  */
 function analysisErrorMessage(err: unknown, t: ContractT): string {
-  if (err instanceof ApiError) {
-    const detail = (err.body as { detail?: unknown } | undefined)?.detail
-    if (typeof detail === "string" && detail) {
-      return err.status === 429
-        ? t("errors.rateLimited", { detail })
-        : t("errors.passthrough", { detail })
-    }
-    if (detail && typeof detail === "object") {
-      const { code, message } = detail as { code?: unknown; message?: unknown }
-      if (isKnownErrorCode(code)) return t(`errors.${code}`)
-      if (typeof message === "string" && message) {
-        return t("errors.passthrough", { detail: message })
-      }
-    }
+  if (!(err instanceof ApiError)) return t("errors.fallback")
+  const detail = (err.body as { detail?: unknown } | undefined)?.detail
+  if (typeof detail === "string" && detail) {
+    return err.status === 429
+      ? t("errors.rateLimited", { detail })
+      : t("errors.passthrough", { detail })
   }
-  return t("errors.fallback")
+  return structuredErrorMessage(detail, t) ?? t("errors.fallback")
+}
+
+/** Message for a `{ code, message }` error detail, if it has one. */
+function structuredErrorMessage(
+  detail: unknown,
+  t: ContractT,
+): string | undefined {
+  if (!detail || typeof detail !== "object") return undefined
+  const { code, message } = detail as { code?: unknown; message?: unknown }
+  if (isKnownErrorCode(code)) return t(`errors.${code}`)
+  if (typeof message === "string" && message) {
+    return t("errors.passthrough", { detail: message })
+  }
+  return undefined
 }
 
 /** Copy the public share link for an analysis. */
