@@ -8,6 +8,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,6 +27,7 @@ import {
 
 /** Default component. Property Evaluation tab preview — inputs only. */
 function PropertyEvaluationPreview() {
+  const { t } = useTranslation("landing")
   const [propertyPrice, setPropertyPrice] = useState("350000")
   const [squareMeters, setSquareMeters] = useState("75")
   const [monthlyRent, setMonthlyRent] = useState("900")
@@ -39,7 +41,7 @@ function PropertyEvaluationPreview() {
     <div className="flex flex-1 flex-col justify-between gap-6">
       <div className="space-y-5">
         <p className="text-sm text-muted-foreground">
-          Enter a few basics — see your full evaluation on the next screen.
+          {t("calculators.evaluation.intro")}
         </p>
 
         <div className="space-y-1.5">
@@ -47,7 +49,7 @@ function PropertyEvaluationPreview() {
             htmlFor="pe-price"
             className="text-xs font-medium text-muted-foreground"
           >
-            Property price
+            {t("calculators.propertyPrice")}
           </Label>
           <Input
             id="pe-price"
@@ -66,7 +68,7 @@ function PropertyEvaluationPreview() {
               htmlFor="pe-size"
               className="text-xs font-medium text-muted-foreground"
             >
-              Living space (m²)
+              {t("calculators.evaluation.livingSpace")}
             </Label>
             <Input
               id="pe-size"
@@ -83,7 +85,7 @@ function PropertyEvaluationPreview() {
               htmlFor="pe-rent"
               className="text-xs font-medium text-muted-foreground"
             >
-              Monthly rent
+              {t("calculators.evaluation.monthlyRent")}
             </Label>
             <Input
               id="pe-rent"
@@ -102,7 +104,7 @@ function PropertyEvaluationPreview() {
             htmlFor="pe-state"
             className="text-xs font-medium text-muted-foreground"
           >
-            State
+            {t("calculators.state")}
           </Label>
           <Select value={state} onValueChange={setState}>
             <SelectTrigger id="pe-state" className="h-11 w-full">
@@ -129,7 +131,7 @@ function PropertyEvaluationPreview() {
             monthlyRent: rent || undefined,
           }}
         >
-          See my evaluation
+          {t("calculators.evaluation.submit")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Button>

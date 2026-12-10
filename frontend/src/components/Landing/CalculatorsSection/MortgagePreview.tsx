@@ -7,6 +7,8 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { formatRate } from "@/common/utils/formatters"
 import { calculateMortgage } from "@/components/Calculators/MortgageAmortisation/mortgageCalculations"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,20 +28,28 @@ import { CURRENCY_FORMATTER, PreviewMetric } from "./PreviewMetric"
 
 const FIXED_RATE_OPTIONS = ["5", "10", "15", "20"]
 
+/** A typed rate, with a decimal point or a German decimal comma. */
+function parseDecimal(value: string): number {
+  return Number.parseFloat(value.replace(",", ".")) || 0
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Default component. Mortgage tab preview. */
 function MortgagePreview() {
+  const { t, i18n } = useTranslation("landing")
   const [propertyPrice, setPropertyPrice] = useState("450000")
   const [downPaymentPercent, setDownPaymentPercent] = useState("20")
-  const [interestRate, setInterestRate] = useState("3.8")
+  const [interestRate, setInterestRate] = useState(
+    i18n.language === "de" ? "3,8" : "3.8",
+  )
   const [fixedRatePeriod, setFixedRatePeriod] = useState("10")
 
   const price = Number.parseFloat(propertyPrice) || 0
-  const percent = Number.parseFloat(downPaymentPercent) || 0
-  const rate = Number.parseFloat(interestRate) || 0
+  const percent = parseDecimal(downPaymentPercent)
+  const rate = parseDecimal(interestRate)
 
   const result = useMemo(() => {
     if (price <= 0 || rate <= 0) return null
@@ -62,7 +72,7 @@ function MortgagePreview() {
             htmlFor="mp-price"
             className="text-xs font-medium text-muted-foreground"
           >
-            Property price
+            {t("calculators.propertyPrice")}
           </Label>
           <Input
             id="mp-price"
@@ -79,7 +89,7 @@ function MortgagePreview() {
             htmlFor="mp-rate"
             className="text-xs font-medium text-muted-foreground"
           >
-            Interest rate %
+            {t("calculators.mortgage.interestRate")}
           </Label>
           <Input
             id="mp-rate"
@@ -95,7 +105,7 @@ function MortgagePreview() {
               htmlFor="mp-down"
               className="text-xs font-medium text-muted-foreground"
             >
-              Down payment %
+              {t("calculators.mortgage.downPayment")}
             </Label>
             <Input
               id="mp-down"
@@ -110,7 +120,7 @@ function MortgagePreview() {
               htmlFor="mp-fixed"
               className="text-xs font-medium text-muted-foreground"
             >
-              Fixed-rate period
+              {t("calculators.mortgage.fixedRatePeriod")}
             </Label>
             <Select value={fixedRatePeriod} onValueChange={setFixedRatePeriod}>
               <SelectTrigger id="mp-fixed" className="h-11 w-full">
@@ -119,7 +129,7 @@ function MortgagePreview() {
               <SelectContent>
                 {FIXED_RATE_OPTIONS.map((y) => (
                   <SelectItem key={y} value={y}>
-                    {y} years
+                    {t("calculators.mortgage.years", { n: y })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -130,16 +140,16 @@ function MortgagePreview() {
         {result && (
           <div className="grid grid-cols-3 gap-2">
             <PreviewMetric
-              label="Monthly payment"
+              label={t("calculators.mortgage.monthlyPayment")}
               value={CURRENCY_FORMATTER.format(result.monthlyPayment)}
             />
             <PreviewMetric
-              label="Total interest"
+              label={t("calculators.mortgage.totalInterest")}
               value={CURRENCY_FORMATTER.format(result.totalInterestDuringFixed)}
             />
             <PreviewMetric
-              label="LTV ratio"
-              value={`${result.ltvRatio.toFixed(0)}%`}
+              label={t("calculators.mortgage.ltv")}
+              value={formatRate(Math.round(result.ltvRatio))}
             />
           </div>
         )}
@@ -155,7 +165,7 @@ function MortgagePreview() {
             fixedRatePeriod: Number.parseInt(fixedRatePeriod, 10) || undefined,
           }}
         >
-          See my monthly payment
+          {t("calculators.mortgage.submit")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Button>

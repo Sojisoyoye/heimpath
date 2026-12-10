@@ -7,6 +7,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { COST_DEFAULTS, GERMAN_STATES } from "@/common/constants"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,6 +27,7 @@ import { CURRENCY_FORMATTER, PreviewMetric } from "./PreviewMetric"
 
 /** Default component. Purchase Cost tab preview. */
 function PurchaseCostPreview() {
+  const { t } = useTranslation("landing")
   const [propertyPrice, setPropertyPrice] = useState("450000")
   const [state, setState] = useState("BE")
 
@@ -56,7 +58,7 @@ function PurchaseCostPreview() {
             htmlFor="pc-price"
             className="text-xs font-medium text-muted-foreground"
           >
-            Property price
+            {t("calculators.propertyPrice")}
           </Label>
           <Input
             id="pc-price"
@@ -73,7 +75,7 @@ function PurchaseCostPreview() {
             htmlFor="pc-state"
             className="text-xs font-medium text-muted-foreground"
           >
-            State
+            {t("calculators.state")}
           </Label>
           <Select value={state} onValueChange={setState}>
             <SelectTrigger id="pc-state" className="h-11 w-full">
@@ -92,15 +94,15 @@ function PurchaseCostPreview() {
         {costs && (
           <div className="grid grid-cols-3 gap-2">
             <PreviewMetric
-              label="Transfer tax"
+              label={t("calculators.purchaseCost.transferTax")}
               value={CURRENCY_FORMATTER.format(costs.transferTax)}
             />
             <PreviewMetric
-              label="Notary + land"
+              label={t("calculators.purchaseCost.notaryLand")}
               value={CURRENCY_FORMATTER.format(costs.notaryPlusLand)}
             />
             <PreviewMetric
-              label="Total additional"
+              label={t("calculators.purchaseCost.total")}
               value={CURRENCY_FORMATTER.format(costs.totalAdditional)}
             />
           </div>
@@ -116,7 +118,7 @@ function PurchaseCostPreview() {
             includeAgent: true,
           }}
         >
-          See all purchase costs
+          {t("calculators.purchaseCost.submit")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Button>

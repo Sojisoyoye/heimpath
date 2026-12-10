@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, Check, User, X } from "lucide-react"
 import { Fragment } from "react"
+import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
 import {
-  JOURNEY_SUMMARY,
+  formatRange,
+  JOURNEY_STEP_RANGE,
   LAW_COUNT,
-  STATES_LABEL,
+  STATE_COUNT,
 } from "@/common/constants/marketing"
 import { Logo } from "@/components/Common/Logo"
 import { AnimateIn } from "./AnimateIn"
@@ -21,39 +23,24 @@ const ROWS = [
   {
     // Side-by-side comparison is an advanced calculator; the MVP Hidden
     // Costs calculator still covers every state's transfer tax rate.
-    feature: FEATURES.advancedCalculators
-      ? "State-by-state tax comparison"
-      : "Transfer tax for every state",
+    feature: FEATURES.advancedCalculators ? "taxComparison" : "transferTax",
     diy: false,
-    heimpath: STATES_LABEL,
+    heimpath: "allStates",
   },
-  {
-    feature: "Legal explanations",
-    diy: false,
-    heimpath: `${LAW_COUNT} laws in plain English`,
-  },
-  {
-    feature: "Property evaluation",
-    diy: false,
-    heimpath: "Cashflow, yield & costs",
-  },
-  {
-    feature: "Step-by-step buying plan",
-    diy: false,
-    heimpath: JOURNEY_SUMMARY,
-  },
-  {
-    // AfA is part of the full report's multi-year model (HeimPath Pass).
-    feature: "AfA depreciation in the full report",
-    diy: false,
-    heimpath: true,
-  },
-  {
-    feature: "Available 24/7",
-    diy: true,
-    heimpath: true,
-  },
+  { feature: "legal", diy: false, heimpath: "laws" },
+  { feature: "evaluation", diy: false, heimpath: "evaluationValue" },
+  { feature: "plan", diy: false, heimpath: "steps" },
+  // AfA is part of the full report's multi-year model (HeimPath Pass).
+  { feature: "afa", diy: false, heimpath: true },
+  { feature: "available", diy: true, heimpath: true },
 ] as const
+
+/** Values for the row texts, from marketing.json. */
+const ROW_VALUES = {
+  states: STATE_COUNT,
+  laws: LAW_COUNT,
+  range: formatRange(JOURNEY_STEP_RANGE),
+}
 
 /******************************************************************************
                               Components
@@ -62,14 +49,25 @@ const ROWS = [
 /** Renders a boolean as a plain check or cross icon, or a string value as text. */
 function CellValue(props: { value: string | boolean; muted?: boolean }) {
   const { value, muted } = props
+  const { t } = useTranslation("landing")
 
   if (value === true) {
     return (
-      <Check aria-label="Yes" role="img" className="h-5 w-5 text-primary" />
+      <Check
+        aria-label={t("compare.yes")}
+        role="img"
+        className="h-5 w-5 text-primary"
+      />
     )
   }
   if (value === false) {
-    return <X aria-label="No" role="img" className="h-5 w-5 text-ink-3" />
+    return (
+      <X
+        aria-label={t("compare.no")}
+        role="img"
+        className="h-5 w-5 text-ink-3"
+      />
+    )
   }
   return (
     <span
@@ -86,18 +84,17 @@ function CellValue(props: { value: string | boolean; muted?: boolean }) {
 
 /** Default component. Feature-comparison grid: DIY vs. HeimPath. */
 function ComparisonTable() {
+  const { t } = useTranslation("landing")
+
   return (
     <section className="border-t py-20 md:py-28" id="compare">
       <div className="mx-auto max-w-4xl px-4 md:px-6">
         <AnimateIn>
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
-              How HeimPath compares
+              {t("compare.heading")}
             </h2>
-            <p className="mt-4 text-muted-foreground">
-              What you get when you check a German property yourself, or with
-              HeimPath.
-            </p>
+            <p className="mt-4 text-muted-foreground">{t("compare.intro")}</p>
           </div>
         </AnimateIn>
 
@@ -109,7 +106,7 @@ function ComparisonTable() {
               <div className="flex flex-col items-center gap-2 px-2 pb-6">
                 <User className="h-6 w-6 text-muted-foreground" />
                 <span className="text-xs font-medium text-muted-foreground">
-                  DIY
+                  {t("compare.diy")}
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2 rounded-t-lg border border-b-0 bg-card px-2 pt-4 pb-6">
@@ -123,13 +120,19 @@ function ComparisonTable() {
               {ROWS.map((row) => (
                 <Fragment key={row.feature}>
                   <div className="flex items-center border-t py-4 pr-3 text-sm font-medium">
-                    {row.feature}
+                    {t(`compare.rows.${row.feature}`)}
                   </div>
                   <div className="flex items-center justify-center border-t py-4">
                     <CellValue value={row.diy} muted />
                   </div>
                   <div className="flex items-center justify-center border-x border-t bg-card px-2 py-4 text-center">
-                    <CellValue value={row.heimpath} />
+                    <CellValue
+                      value={
+                        typeof row.heimpath === "string"
+                          ? t(`compare.rows.${row.heimpath}`, ROW_VALUES)
+                          : row.heimpath
+                      }
+                    />
                   </div>
                 </Fragment>
               ))}
@@ -142,7 +145,7 @@ function ComparisonTable() {
                   to="/tools/roi-calculator"
                   className="inline-flex items-center gap-1 text-center text-sm rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  Check a property for free
+                  {t("actions.checkFree")}
                   <ArrowRight
                     aria-hidden="true"
                     className="hidden h-3.5 w-3.5 shrink-0 sm:block"

@@ -10,6 +10,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -34,35 +35,18 @@ const TAB_DISCLAIMER: Record<CalculatorTab, LegalDisclaimerVariant> = {
   "property-evaluation": "tax",
 }
 
-const TAB_COPY: Record<
-  CalculatorTab,
-  {
-    headline: string
-    sub: string
-    learnMore: string
-    href: string
-  }
-> = {
-  mortgage: {
-    headline:
-      "Calculate your monthly mortgage payment before you sign anything.",
-    sub: "See a full amortisation schedule and compare interest rates side by side for property financing in Germany.",
-    learnMore: "Try the full mortgage calculator",
-    href: "/tools/mortgage-calculator",
-  },
-  "purchase-cost": {
-    headline: "See your true purchase cost before you make an offer.",
-    sub: "Grunderwerbsteuer, notary, land registry, and agent commission — every hidden cost accounted for.",
-    learnMore: "Try the full cost calculator",
-    href: "/tools/property-cost-calculator",
-  },
-  "property-evaluation": {
-    headline: "Evaluate a property in minutes.",
-    sub: "Found a listing? Estimate your monthly costs, cashflow, and return on investment before you commit. The property evaluation gives you a clear picture in minutes.",
-    learnMore: "Fill in a few details to get started",
-    href: "/tools/roi-calculator",
-  },
+/** Each tab's full calculator; the copy is under calculators.tabs.<tab>. */
+const TAB_HREF: Record<CalculatorTab, string> = {
+  mortgage: "/tools/mortgage-calculator",
+  "purchase-cost": "/tools/property-cost-calculator",
+  "property-evaluation": "/tools/roi-calculator",
 }
+
+const TABS: readonly CalculatorTab[] = [
+  "mortgage",
+  "purchase-cost",
+  "property-evaluation",
+]
 
 /******************************************************************************
                               Components
@@ -70,29 +54,31 @@ const TAB_COPY: Record<
 
 /** Default component. Tabbed calculator section with dynamic left-column copy. */
 function CalculatorsSection() {
+  const { t } = useTranslation("landing")
   const [tab, setTab] = useState<CalculatorTab>("mortgage")
-  const copy = TAB_COPY[tab]
 
   return (
     <section id="calculators" className="border-y py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <AnimateIn>
           <p className="text-sm font-medium text-ink-3">
-            Free, no sign-up required
+            {t("calculators.free")}
           </p>
         </AnimateIn>
 
         <div className="mt-4 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <AnimateIn>
             <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
-              {copy.headline}
+              {t(`calculators.tabs.${tab}.headline`)}
             </h2>
-            <p className="mt-4 max-w-md text-muted-foreground">{copy.sub}</p>
+            <p className="mt-4 max-w-md text-muted-foreground">
+              {t(`calculators.tabs.${tab}.sub`)}
+            </p>
             <Link
-              to={copy.href}
+              to={TAB_HREF[tab]}
               className="mt-6 inline-flex items-center gap-2 rounded-sm text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              {copy.learnMore}
+              {t(`calculators.tabs.${tab}.learnMore`)}
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </AnimateIn>
@@ -100,11 +86,11 @@ function CalculatorsSection() {
           <AnimateIn delayMs={100}>
             <Tabs value={tab} onValueChange={(v) => setTab(v as CalculatorTab)}>
               <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="mortgage">Mortgage</TabsTrigger>
-                <TabsTrigger value="purchase-cost">Purchase cost</TabsTrigger>
-                <TabsTrigger value="property-evaluation">
-                  Evaluation
-                </TabsTrigger>
+                {TABS.map((value) => (
+                  <TabsTrigger key={value} value={value}>
+                    {t(`calculators.tabs.${value}.label`)}
+                  </TabsTrigger>
+                ))}
               </TabsList>
               <div className="mt-4 flex min-h-[460px] flex-col rounded-xl border bg-card p-6">
                 <TabsContent value="mortgage" className="mt-0 flex flex-col">

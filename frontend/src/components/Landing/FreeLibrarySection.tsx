@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, BookOpen, Languages, Scale } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import {
   ARTICLES_LABEL,
@@ -42,8 +43,13 @@ const FREE_LIBRARY = [
 ******************************************************************************/
 
 /** Free content library teaser for the landing page — headline on the left,
- * a plain list of the three libraries on the right. */
+ * a plain list of the three libraries on the right. The guides, laws and
+ * glossary are written in English for foreign buyers, so the German page
+ * leaves the section out (its copy stays English only). */
 function FreeLibrarySection() {
+  const { i18n } = useTranslation()
+  if (i18n.language === "de") return null
+
   return (
     <section className="border-t py-20 md:py-28" id="free-library">
       <div className="mx-auto max-w-7xl px-4 md:px-6">

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { AlertTriangle, FileText, Languages } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
@@ -92,9 +93,11 @@ function SampleClauseCard(props: Readonly<IClauseProps>) {
 }
 
 /** Landing section previewing the contract explainer with a sample clause.
- * Hidden while the contract explainer is switched off (no hidden features). */
+ * Hidden while the contract explainer is switched off (no hidden features),
+ * and on the German page: it translates German contracts into English. */
 function SampleClauseSection() {
-  if (!FEATURES.contractExplainer) return null
+  const { i18n } = useTranslation()
+  if (!FEATURES.contractExplainer || i18n.language === "de") return null
 
   return (
     <section className="py-20 md:py-28" id="sample-clause">

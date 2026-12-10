@@ -19,7 +19,10 @@ function PreviewMetric(props: { label: string; value: string }) {
   const { label, value } = props
   return (
     <div className="rounded-lg border bg-background px-3 py-2">
-      <p className="text-xs text-muted-foreground">{label}</p>
+      {/* German labels are single long words (Grunderwerbsteuer). */}
+      <p className="text-xs text-muted-foreground [&:lang(de)]:hyphens-auto">
+        {label}
+      </p>
       <p className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
         {value}
       </p>
