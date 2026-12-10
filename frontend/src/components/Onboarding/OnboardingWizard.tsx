@@ -128,7 +128,7 @@ const PRIORITY_CONFIG: Record<
     search: { tab: "financing" },
     cta: "Check Financing Eligibility",
     detail:
-      "Check your mortgage eligibility as a foreign buyer. We'll assess your situation and show which banks are most likely to approve your application.",
+      "Check your mortgage eligibility as a foreign buyer. We'll score your profile and show which types of lender work with buyers in your situation.",
   },
   start_journey: {
     route: "/journeys/new",
@@ -145,8 +145,8 @@ const PRIORITY_CONFIG: Record<
 }
 
 const STEP_TITLES = [
-  "Your German Property Portfolio Starts Here",
-  "What's your most urgent next step?",
+  "Your First German Property Starts Here",
+  "What do you want to do first?",
   "Here's where to start building equity",
 ] as const
 

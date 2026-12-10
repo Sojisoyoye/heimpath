@@ -27,7 +27,7 @@ function OwnershipInsurance(_props: Readonly<IProps>) {
             icon: Building2,
             label: "Wohngebaudeversicherung (Building Insurance)",
             detail:
-              "Covers the structure against fire, storm, water damage, and hail. This is the most important policy — often required by your mortgage lender.",
+              "Covers the structure against fire, storm, water damage, and hail. Your mortgage lender usually requires this policy.",
           },
           {
             icon: Shield,

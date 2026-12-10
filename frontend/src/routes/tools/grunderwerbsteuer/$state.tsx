@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
 import { getTransferTaxStateBySlug } from "@/common/constants/grunderwerbsteuer"
+import { ogImageKey } from "@/common/seo"
 import NotFound from "@/components/Common/NotFound"
 import { StateTransferTaxPage } from "@/components/Tools/Grunderwerbsteuer/StateTransferTaxPage"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/tools/grunderwerbsteuer/$state")({
       `Grunderwerbsteuer ${loaderData.nameEn} 2026: ${rate} Transfer Tax - HeimPath`,
       `Property transfer tax in ${loaderData.nameEn} (${loaderData.name}) is ${rate}. See what you pay at common prices, calculate your total buying costs and get answers in English.`,
       `/tools/grunderwerbsteuer/${params.state}`,
+      ogImageKey(`grunderwerbsteuer-${params.state}`, "grunderwerbsteuer"),
     )
   },
   component: StatePage,

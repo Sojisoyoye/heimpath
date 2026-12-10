@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_public/bank-account-guide")({
       description:
         "How to open a German bank account as a foreign buyer or non-resident. Compare N26, DKB, Deutsche Bank and Commerzbank, required documents, and step-by-step process.",
       path: "/bank-account-guide",
+      image: "bank-account-guide",
     }),
   }),
 })
@@ -65,7 +66,7 @@ const BANK_PROFILES: IBankProfile[] = [
     englishSupport: "Full English app",
     process: "100% online — VideoIdent via smartphone",
     notes:
-      "Best for EU residents. No branch visits. Free tier available. Non-EU applicants and non-residents are not accepted.",
+      "Suits EU residents. No branch visits. Free tier available. Non-EU applicants and non-residents are not accepted.",
   },
   {
     name: "DKB (Deutsche Kreditbank)",
@@ -159,7 +160,7 @@ const PROCESS_STEPS = [
     title: "Get your German tax ID",
     duration: "2–6 weeks",
     description:
-      "Apply at your local Finanzamt (tax office) or, for non-residents, via the Bundeszentralamt für Steuern. The Steueridentifikationsnummer is required by most banks and is also needed for property ownership.",
+      "Apply at your local Finanzamt (tax office) or, for non-residents, via the Bundeszentralamt für Steuern. Banks usually ask for the Steueridentifikationsnummer, and it is also needed for property ownership.",
   },
   {
     step: 2,
@@ -389,9 +390,9 @@ function BankAccountGuidePage() {
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Bank Comparison</h2>
         <p className="text-sm text-muted-foreground">
-          Most German banks only accept residents with a registered address
-          (Anmeldung). The four banks below are the most accessible options for
-          foreign buyers.
+          German banks usually require a registered address (Anmeldung). The
+          four banks below differ in who they accept, so check the
+          &quot;Accepts&quot; line first.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {BANK_PROFILES.map((bank) => (

@@ -6,7 +6,8 @@
  * can be swapped (e.g. self-hosted Umami or Plausible) by changing this file.
  *
  * Everything is a no-op unless both VITE_UMAMI_WEBSITE_ID and
- * VITE_UMAMI_SCRIPT_URL are set at build time, and nothing runs on the server
+ * VITE_UMAMI_SCRIPT_URL are set at build time (the script URL must be a plain
+ * absolute https:// URL, see analyticsScriptUrl.ts), and nothing runs on the server
  * (Vite SSR prerender): the script is only injected from `initAnalytics()`,
  * which `main.tsx` calls in the browser.
  *
@@ -30,6 +31,7 @@ import type {
   AnalyticsEventName,
   IAnalyticsEventProps,
 } from "@/common/constants/analyticsEvents"
+import { isSafeAnalyticsScriptUrl } from "./analyticsScriptUrl"
 
 /******************************************************************************
                               Types
@@ -80,12 +82,15 @@ const WEBSITE_ID = import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim() ?? ""
 // TODO(founder): the Umami Cloud EU script host could not be verified from
 // the docs, so there is no default. Copy the script URL from the tracking code
 // in the Umami dashboard (Settings > Websites > Tracking code).
+// Trimmed like the other env values; whitespace inside the URL is still
+// rejected by the guard below.
 const SCRIPT_URL = import.meta.env.VITE_UMAMI_SCRIPT_URL?.trim() ?? ""
 const PRODUCTION_HOST = "heimpath.com"
 const DOMAINS = import.meta.env.VITE_UMAMI_DOMAINS?.trim() || PRODUCTION_HOST
 
 /** Build-time flag: analytics is set up for this build (used by the policy). */
-export const IS_ANALYTICS_CONFIGURED = !!WEBSITE_ID && !!SCRIPT_URL
+export const IS_ANALYTICS_CONFIGURED =
+  !!WEBSITE_ID && isSafeAnalyticsScriptUrl(SCRIPT_URL)
 
 const BEFORE_SEND_HOOK = "heimpathAnalyticsBeforeSend"
 const MAX_QUEUED_EVENTS = 20

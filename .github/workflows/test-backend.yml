@@ -111,3 +111,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  email-templates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compiled email templates match their MJML sources
+        run: |
+          bash backend/scripts/build_email_templates.sh
+          git status --porcelain -- backend/app/email-templates/build
+          git diff --exit-code -- backend/app/email-templates/build
+          test -z "$(git status --porcelain -- backend/app/email-templates/build)"

@@ -37,7 +37,7 @@ const PHASE_DETAILS: Record<
   preparation: {
     icon: ClipboardList,
     description:
-      "Gather documents, secure financing, and prepare for the buying process with expert checklists.",
+      "Gather documents, secure financing, and prepare for the buying process with step-by-step checklists.",
     color:
       "bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-400",
     ring: "ring-purple-200 dark:ring-purple-800",

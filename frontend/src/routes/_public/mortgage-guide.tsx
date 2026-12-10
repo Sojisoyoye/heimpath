@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_public/mortgage-guide")({
       description:
         "German mortgage eligibility by residency status: typical loan-to-value, down payment, required documents and the application process for foreign buyers.",
       path: "/mortgage-guide",
+      image: "mortgage-guide",
     }),
 })
 
@@ -54,14 +55,14 @@ interface IResidencyProfile {
 const RESIDENCY_PROFILES: IResidencyProfile[] = [
   {
     label: "German Citizen",
-    badge: "Best access",
+    badge: "Full access",
     badgeVariant: "default",
     ltv: "Up to 100% (typically 80–90%)",
     downPayment: "10–20%",
     bankAccess: "All German banks",
     bankAccessColor: "text-green-600",
     notes:
-      "Full Schufa scoring applies. Most favourable rates and LTV ratios. Buyers with low Schufa scores still face restrictions.",
+      "Full Schufa scoring applies. Access to the lowest rates and highest LTV ratios. Buyers with low Schufa scores still face restrictions.",
     documents: [
       "Personalausweis or passport",
       "Schufa Bonitätsauskunft",
@@ -77,7 +78,7 @@ const RESIDENCY_PROFILES: IResidencyProfile[] = [
     badgeVariant: "default",
     ltv: "70–80%",
     downPayment: "20–30%",
-    bankAccess: "Most major banks",
+    bankAccess: "Major banks with Anmeldung",
     bankAccessColor: "text-green-600",
     notes:
       "Must have German Anmeldung (registered residence) and stable German employment. Foreign income accepted with additional documentation.",
@@ -117,10 +118,10 @@ const RESIDENCY_PROFILES: IResidencyProfile[] = [
     badgeVariant: "destructive",
     ltv: "50–60%",
     downPayment: "40–50%",
-    bankAccess: "Very few specialist banks",
+    bankAccess: "A few specialist banks",
     bankAccessColor: "text-red-600",
     notes:
-      "Very limited options. Berlin Hyp, DZ Bank, and some Volksbank branches work with non-residents. A German tax ID (Steueridentifikationsnummer) is required. Expect higher interest rates and more stringent income documentation.",
+      "Limited options. Berlin Hyp, DZ Bank, and some Volksbank branches work with non-residents. A German tax ID (Steueridentifikationsnummer) is required. Expect higher interest rates and more stringent income documentation.",
     documents: [
       "Passport",
       "German tax ID (Steueridentifikationsnummer)",

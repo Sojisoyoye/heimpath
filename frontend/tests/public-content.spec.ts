@@ -110,3 +110,22 @@ test("Anonymous user can open the bank account guide without a redirect", async 
   await expect(page.getByTestId("legal-disclaimer").first()).toBeVisible()
   await expect(page.getByRole("link", { name: "Log In" })).toBeVisible()
 })
+
+test("Glossary deep dive shows for key terms only (#319)", async ({ page }) => {
+  await page.goto("/glossary/hausgeld")
+  const deepDive = page.getByTestId("glossary-deep-dive")
+  await expect(deepDive).toBeVisible()
+  await expect(deepDive).toContainText("Risks for buyers")
+  await expect(deepDive).toContainText("Questions to ask")
+
+  const types = (
+    await page.locator('script[type="application/ld+json"]').allTextContents()
+  ).map((b) => JSON.parse(b)["@type"])
+  expect(types).toContain("DefinedTerm")
+
+  await page.goto("/glossary/kaufvertrag")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Kaufvertrag",
+  )
+  await expect(page.getByTestId("glossary-deep-dive")).toHaveCount(0)
+})

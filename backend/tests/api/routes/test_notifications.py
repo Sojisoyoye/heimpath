@@ -2,6 +2,7 @@
 
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -340,3 +341,84 @@ def test_unsubscribe_no_auth_required(client: TestClient, db: Session) -> None:
     )
 
     assert r.status_code == 200
+
+
+def test_one_click_unsubscribe_accepts_the_rfc8058_post(
+    client: TestClient, db: Session
+) -> None:
+    """Mail providers POST a form body to the List-Unsubscribe URL (RFC 8058)."""
+    from app.utils import unsubscribe_links
+
+    headers, user_id = get_auth_headers(client, db)
+    _, one_click_url = unsubscribe_links(user_id, "weekly_digest")
+    path = one_click_url.split(settings.API_V1_STR, 1)[1]
+
+    r = client.post(
+        f"{settings.API_V1_STR}{path}",
+        content="List-Unsubscribe=One-Click",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+
+    assert r.status_code == 200
+    assert r.json()["notification_type"] == "weekly_digest"
+    prefs = client.get(
+        f"{settings.API_V1_STR}/notifications/preferences", headers=headers
+    ).json()
+    digest = next(
+        p for p in prefs["preferences"] if p["notification_type"] == "weekly_digest"
+    )
+    assert digest["is_email_enabled"] is False
+
+
+def test_one_click_unsubscribe_rejects_a_bad_token(client: TestClient) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/notifications/unsubscribe/one-click",
+        params={"token": "bad.token.value"},
+        content="List-Unsubscribe=One-Click",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert r.status_code == 400
+
+
+def test_one_click_get_redirects_to_the_page_without_unsubscribing(
+    client: TestClient, db: Session
+) -> None:
+    """Clients without RFC 8058 open the URL in a browser: 303, no change."""
+    from app.utils import unsubscribe_links
+
+    headers, user_id = get_auth_headers(client, db)
+    page_url, one_click_url = unsubscribe_links(user_id, "step_completed")
+    path = one_click_url.split(settings.API_V1_STR, 1)[1]
+
+    r = client.get(f"{settings.API_V1_STR}{path}", follow_redirects=False)
+
+    assert r.status_code == 303
+    assert r.headers["location"] == page_url
+    prefs = client.get(
+        f"{settings.API_V1_STR}/notifications/preferences", headers=headers
+    ).json()
+    step = next(
+        p for p in prefs["preferences"] if p["notification_type"] == "step_completed"
+    )
+    assert step["is_email_enabled"] is True
+
+
+@pytest.mark.parametrize("path", ["/unsubscribe", "/unsubscribe/one-click"])
+def test_unsubscribe_for_a_deleted_user_succeeds(client: TestClient, path: str) -> None:
+    """No user row (account deleted): same success answer, no 500."""
+    from app.utils import generate_unsubscribe_token
+
+    token = generate_unsubscribe_token(uuid.uuid4(), "weekly_digest")
+    url = f"{settings.API_V1_STR}/notifications{path}"
+    if path == "/unsubscribe":
+        r = client.post(url, json={"token": token})
+    else:
+        r = client.post(
+            url, params={"token": token}, content="List-Unsubscribe=One-Click"
+        )
+
+    assert r.status_code == 200
+    assert r.json() == {
+        "message": "You have been unsubscribed successfully",
+        "notification_type": "weekly_digest",
+    }

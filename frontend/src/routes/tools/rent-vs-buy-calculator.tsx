@@ -10,6 +10,7 @@ export const Route = createFileRoute("/tools/rent-vs-buy-calculator")({
       "Rent vs. Buy Calculator Germany - HeimPath",
       "Compare the true long-term cost of renting versus buying property in Germany. Accounts for Grunderwerbsteuer, closing costs, mortgage payments, equity, and investment opportunity cost.",
       "/tools/rent-vs-buy-calculator",
+      "tool-rent-vs-buy-calculator",
     ),
   }),
 })

@@ -111,7 +111,7 @@ function NextStepWidget(props: IProps) {
           className="shrink-0 gap-1.5"
           onClick={() => onContinue(activeStep.phase as JourneyPhase)}
         >
-          Continue
+          Open next step
           <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       </CardContent>

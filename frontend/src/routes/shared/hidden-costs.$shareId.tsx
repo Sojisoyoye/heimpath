@@ -10,6 +10,7 @@ import {
   getSharedStatus,
   SharedResultCta,
   SharedResultPage,
+  sharedResultHead,
 } from "@/components/Calculators/Shared"
 import {
   SharedHiddenCostsView,
@@ -23,9 +24,12 @@ import { useHiddenCostByShareId } from "@/hooks/queries/useCalculatorQueries"
 
 export const Route = createFileRoute("/shared/hidden-costs/$shareId")({
   component: SharedHiddenCostsPage,
-  head: () => ({
-    meta: [{ title: "Shared Hidden Cost Calculation - HeimPath" }],
-  }),
+  head: () =>
+    sharedResultHead({
+      title: "Shared Hidden Cost Calculation - HeimPath",
+      description:
+        "A calculation of the buying costs of a flat in Germany, shared on HeimPath.",
+    }),
 })
 
 /******************************************************************************
@@ -48,12 +52,7 @@ function SharedHiddenCostsPage() {
       disclaimerVariant="tax"
       onRetry={() => query.refetch()}
       cta={
-        <SharedResultCta
-          heading="Calculate your own buying costs on HeimPath"
-          description="See transfer tax, notary and agent fees for any German state, and save your results."
-          calculatorTab="costs"
-          extraAction={<TryCalculatorButton calc={data} />}
-        />
+        <SharedResultCta extraAction={<TryCalculatorButton calc={data} />} />
       }
     >
       {data && <SharedHiddenCostsView calc={data} />}

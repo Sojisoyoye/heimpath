@@ -100,7 +100,9 @@ test.describe("saved data without a pass", () => {
     await expect(page.getByTestId("journeys-read-only")).toBeVisible()
     await expect(page.getByTestId("pass-paywall")).toHaveCount(0)
     await expect(page.getByTestId("pass-unlock-panel")).toHaveCount(1)
-    await expect(page.getByRole("link", { name: "New Journey" })).toHaveCount(0)
+    await expect(
+      page.getByRole("link", { name: "Start a buying plan" }),
+    ).toHaveCount(0)
     await expect(page.getByRole("link", { name: "View Journey" })).toBeVisible()
     await expect(
       page.getByRole("link", { name: "Continue Journey" }),
@@ -124,9 +126,9 @@ test.describe("saved data without a pass", () => {
     // Viewings: read-only list and detail, delete works.
     await page.goto("/viewing-checklist")
     await expect(page.getByTestId("pass-unlock-panel")).toBeVisible()
-    await expect(page.getByRole("button", { name: "New Viewing" })).toHaveCount(
-      0,
-    )
+    await expect(
+      page.getByRole("button", { name: "Add a viewing" }),
+    ).toHaveCount(0)
     await page.getByText("Karl-Liebknecht-Str. 1, Leipzig").click()
     await expect(page.getByRole("textbox").first()).toHaveAttribute(
       "readonly",

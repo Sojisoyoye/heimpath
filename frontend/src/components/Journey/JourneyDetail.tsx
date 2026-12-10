@@ -159,7 +159,8 @@ function JourneyOverview(props: {
                 progress.estimated_days_remaining > daysToTarget && (
                   <p className="text-xs text-amber-700 dark:text-amber-400">
                     Longer than the {daysToTarget} days to your target date.
-                    Most buyers need more time for financing and the notary.
+                    Financing and the notary appointment take time, so plan a
+                    buffer.
                   </p>
                 )}
             </div>

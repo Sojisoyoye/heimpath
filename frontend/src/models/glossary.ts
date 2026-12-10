@@ -19,10 +19,18 @@ export interface GlossaryTermSummary {
   category: GlossaryCategory
 }
 
+/** Long-form explanation for key terms (#319). */
+export interface GlossaryDeepDive {
+  example: string
+  risks: string[]
+  questions: string[]
+}
+
 export interface GlossaryTermDetail extends GlossaryTermSummary {
   definitionLong: string
   exampleUsage: string | null
   relatedTerms: GlossaryTermSummary[]
+  deepDive?: GlossaryDeepDive | null
 }
 
 export interface GlossaryListResponse {

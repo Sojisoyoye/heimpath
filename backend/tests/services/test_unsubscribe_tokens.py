@@ -40,11 +40,17 @@ class TestVerifyUnsubscribeToken:
         assert verify_unsubscribe_token("") is None
 
     def test_token_with_wrong_purpose_returns_none(self, user_id) -> None:
-        """A password-reset token should not pass unsubscribe verification."""
-        from app.utils import generate_password_reset_token
+        """A signed token for another purpose must not pass verification."""
+        import jwt
 
-        email = "test@example.com"
-        token = generate_password_reset_token(email)
+        from app.core import security
+        from app.core.config import settings
+
+        token = jwt.encode(
+            {"sub": str(user_id), "type": "weekly_digest", "purpose": "login"},
+            settings.SECRET_KEY,
+            algorithm=security.ALGORITHM,
+        )
         assert verify_unsubscribe_token(token) is None
 
     def test_expired_token_returns_none(self, user_id) -> None:

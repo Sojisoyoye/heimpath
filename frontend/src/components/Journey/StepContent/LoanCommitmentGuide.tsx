@@ -40,13 +40,13 @@ function LoanCommitmentGuide(_props: Readonly<IProps>) {
       />
       <GuidanceCard
         title="Rate and Repayment Choices"
-        description="Structuring your mortgage well saves tens of thousands over the loan term."
+        description="Your rate, fixed period and repayment rate set what the loan costs you in total."
         items={[
           {
             icon: Percent,
             label: "Fixed vs. Variable Rate",
             detail:
-              "Fixed rates (Festzins) dominate the German market. Variable rates (variable Zinsen) are rare and risky. Most buyers fix for 10 years and reassess at Anschlussfinanzierung.",
+              "Fixed rates (Festzins) dominate the German market. Variable rates (variable Zinsen) are rare and risky. A 10-year fixed period is common; you reassess at Anschlussfinanzierung.",
           },
           {
             icon: TrendingDown,

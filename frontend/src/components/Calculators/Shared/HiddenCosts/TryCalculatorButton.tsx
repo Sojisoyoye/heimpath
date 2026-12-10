@@ -33,7 +33,7 @@ function TryCalculatorButton(props: Readonly<IProps>) {
     : {}
 
   return (
-    <Button variant="outline" asChild>
+    <Button variant="link" asChild>
       <Link to="/tools/property-cost-calculator" search={search}>
         Try these numbers yourself
       </Link>

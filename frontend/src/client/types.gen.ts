@@ -1057,6 +1057,15 @@ export type GlossaryCategoryInfo = {
 };
 
 /**
+ * Long-form explanation for key terms: example, risks, questions to ask.
+ */
+export type GlossaryDeepDive = {
+    example: string;
+    risks: Array<(string)>;
+    questions: Array<(string)>;
+};
+
+/**
  * A glossary term matched in the document, with page locations.
  */
 export type GlossaryLink = {
@@ -1113,6 +1122,7 @@ export type GlossaryTermDetail = {
     definition_long: string;
     example_usage?: (string | null);
     related_terms?: Array<GlossaryTermSummary>;
+    deep_dive?: (GlossaryDeepDive | null);
 };
 
 /**
@@ -1784,11 +1794,6 @@ export type MonthlyPerformanceItem = {
     net_cash_flow: number;
 };
 
-export type NewPassword = {
-    token: string;
-    new_password: string;
-};
-
 /**
  * Schema for next recommended step.
  */
@@ -1995,10 +2000,6 @@ export type PassResponse = {
     features: Array<(string)>;
     available: boolean;
     vat_note: string;
-};
-
-export type PasswordRecoveryRequest = {
-    email: string;
 };
 
 /**
@@ -3981,24 +3982,6 @@ export type LoginLoginAccessTokenResponse = (Token);
 
 export type LoginTestTokenResponse = (UserPublic);
 
-export type LoginRecoverPasswordData = {
-    requestBody: PasswordRecoveryRequest;
-};
-
-export type LoginRecoverPasswordResponse = (Message);
-
-export type LoginResetPasswordData = {
-    requestBody: NewPassword;
-};
-
-export type LoginResetPasswordResponse = (Message);
-
-export type LoginRecoverPasswordHtmlContentData = {
-    requestBody: PasswordRecoveryRequest;
-};
-
-export type LoginRecoverPasswordHtmlContentResponse = (string);
-
 export type MarketGetRentEstimateData = {
     /**
      * Year the building was constructed
@@ -4062,6 +4045,12 @@ export type NotificationsUnsubscribeData = {
 };
 
 export type NotificationsUnsubscribeResponse = (UnsubscribeResponse);
+
+export type NotificationsUnsubscribeOneClickData = {
+    token: string;
+};
+
+export type NotificationsUnsubscribeOneClickResponse = (UnsubscribeResponse);
 
 export type PortfolioListPropertiesResponse = (PortfolioPropertyListResponse);
 

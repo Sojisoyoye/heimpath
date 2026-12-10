@@ -265,13 +265,14 @@ function StepDocumentUploader(props: IProps) {
   )
 }
 
-/** Shown while document translation is switched off for the MVP. */
+/**
+ * Shown while document upload is switched off for the MVP. Names no
+ * unreleased feature (UWG §5).
+ */
 function DocumentReviewComingSoon() {
   return (
     <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-      <p className="font-medium text-foreground">
-        Contract translation is coming soon
-      </p>
+      <p className="font-medium text-foreground">Get the contract reviewed</p>
       <p className="mt-1">
         Until then, ask the Notar for the draft contract at least 14 days before
         signing and have it reviewed by a lawyer or a sworn translator.

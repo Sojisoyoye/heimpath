@@ -11,8 +11,6 @@ export const PATHS = {
     LOGIN: `${API_V1}/login/access-token`,
     REGISTER: `${API_V1}/auth/register`,
     VERIFY_EMAIL: `${API_V1}/auth/verify-email`,
-    FORGOT_PASSWORD: (email: string) => `${API_V1}/password-recovery/${email}`,
-    RESET_PASSWORD: `${API_V1}/reset-password`,
   },
 
   // Users
@@ -113,6 +111,16 @@ export const PATHS = {
       `${API_V1}/calculators/ownership-comparison/${encodeURIComponent(id)}/share`,
     evaluation: (id: string) =>
       `${API_V1}/calculators/property-evaluations/${encodeURIComponent(id)}/share`,
+  },
+
+  // Open Graph images of shared calculations (public, 404 once revoked)
+  OG_IMAGES: {
+    evaluation: (shareId: string) =>
+      `${API_V1}/og/evaluation/${encodeURIComponent(shareId)}.png`,
+    financing: (shareId: string) =>
+      `${API_V1}/og/financing/${encodeURIComponent(shareId)}.png`,
+    ownership: (shareId: string) =>
+      `${API_V1}/og/ownership/${encodeURIComponent(shareId)}.png`,
   },
 
   // Financing

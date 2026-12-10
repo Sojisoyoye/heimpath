@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { FEATURES } from "@/common/constants/features"
+import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
 import { Separator } from "@/components/ui/separator"
 
@@ -83,8 +84,7 @@ function LandingFooter() {
           <div className="space-y-4">
             <Logo variant="full" asLink={false} />
             <p className="max-w-xs text-sm text-muted-foreground">
-              Helping foreign investors and immigrants navigate the German real
-              estate market with confidence.
+              Know if a German flat is worth buying.
             </p>
           </div>
 
@@ -102,6 +102,10 @@ function LandingFooter() {
             </div>
           ))}
         </div>
+
+        <Separator className="my-8" />
+
+        <FooterShareLinks />
 
         <Separator className="my-8" />
 

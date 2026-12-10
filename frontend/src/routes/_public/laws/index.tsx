@@ -26,6 +26,7 @@ export const Route = createFileRoute("/_public/laws/")({
       description:
         "German property laws explained in plain English — buying process, costs and taxes, rental law, condominium rules, and agent regulations.",
       path: "/laws",
+      image: "laws",
     }),
 })
 

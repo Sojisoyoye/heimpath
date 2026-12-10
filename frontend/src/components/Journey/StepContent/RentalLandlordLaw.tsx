@@ -48,7 +48,7 @@ function RentalLandlordLaw(_props: Readonly<IProps>) {
               "Tenants have strong eviction protections. Landlords can only terminate leases for specific legal reasons (Eigenbedarf, breach of contract, or economic exploitation).",
           },
         ]}
-        tip="German courts generally favor tenants in disputes. Always document everything in writing and consult a lawyer before attempting any lease termination."
+        tip="German courts generally favor tenants in disputes. Put every agreement and notice in writing and consult a lawyer before attempting any lease termination."
       />
       <GuidanceCard
         title="Key Regulations"

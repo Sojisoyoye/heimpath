@@ -22,7 +22,7 @@ function MortgagePreapproval(_props: Readonly<IProps>) {
     <div className="space-y-3">
       <GuidanceCard
         title="Get Mortgage Pre-Approval"
-        description="A Finanzierungszusage (pre-approval) from a bank shows sellers you are a serious buyer and lets you move quickly when you find the right property."
+        description="A Finanzierungszusage (pre-approval) from a bank shows sellers you can pay and lets you move quickly when you find the right property."
         items={[
           {
             icon: FileText,

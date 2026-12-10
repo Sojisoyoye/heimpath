@@ -13,7 +13,8 @@ export interface IDbaInfo {
 }
 
 export interface ITaxRate {
-  rate: number
+  /** Null when there is no single rate (progressive income tax). */
+  rate: number | null
   label: string
   note?: string
 }

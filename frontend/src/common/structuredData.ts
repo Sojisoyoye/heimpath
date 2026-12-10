@@ -23,6 +23,13 @@ interface IArticleOptions {
   dateModified: string
 }
 
+interface IDefinedTermOptions {
+  name: string
+  alternateName: string
+  description: string
+  path: string
+}
+
 /******************************************************************************
                               Functions
 ******************************************************************************/
@@ -58,9 +65,25 @@ function buildArticleJsonLd(options: IArticleOptions) {
   }
 }
 
+function buildDefinedTermJsonLd(options: IDefinedTermOptions) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: options.name,
+    alternateName: options.alternateName,
+    description: options.description,
+    url: `${SITE_URL}${options.path}`,
+    inDefinedTermSet: {
+      "@type": "DefinedTermSet",
+      name: "HeimPath German Real Estate Glossary",
+      url: `${SITE_URL}/glossary`,
+    },
+  }
+}
+
 /******************************************************************************
                               Export
 ******************************************************************************/
 
 export type { IBreadcrumb }
-export { buildBreadcrumbJsonLd, buildArticleJsonLd }
+export { buildBreadcrumbJsonLd, buildArticleJsonLd, buildDefinedTermJsonLd }

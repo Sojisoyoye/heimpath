@@ -125,7 +125,7 @@ function ViewingList(props: Readonly<IProps>) {
         {onCreate && (
           <Button onClick={onCreate} className="gap-2">
             <Plus className="h-4 w-4" />
-            New Viewing
+            Add a viewing
           </Button>
         )}
       </div>

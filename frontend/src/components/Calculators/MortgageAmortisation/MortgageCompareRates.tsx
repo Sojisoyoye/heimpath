@@ -281,7 +281,7 @@ function MortgageCompareRates(props: Readonly<IProps>) {
               </Button>
             )}
             <Button onClick={handleCompare} className="gap-2">
-              Compare
+              Compare rates
             </Button>
           </div>
 

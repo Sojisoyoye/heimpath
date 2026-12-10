@@ -53,19 +53,19 @@ const AGENT_COMMISSION_PERCENT = 3.57
 const STATE_CONTENT: Record<string, IStateContent> = {
   BW: {
     highlight:
-      "Stuttgart, Heidelberg and Freiburg are among Germany's most expensive markets, so the 5% rate still adds up to large sums on a typical purchase.",
+      "Stuttgart, Heidelberg and Freiburg have high property prices, so the 5% rate still adds up to large sums on a typical purchase.",
   },
   BY: {
     highlight:
-      "Bavaria has never raised its rate and is the cheapest state for transfer tax. Prices in Munich are the highest in Germany, though, so the absolute amount is often still large.",
+      "Bavaria has never raised its rate: at 3.5% it is the lowest in Germany. Munich property prices are among the highest in Germany, though, so the absolute amount is often still large.",
   },
   BE: {
     highlight:
-      "Berlin is the most popular city for expats buying their first flat. Most purchases are condominiums (Eigentumswohnungen) in older buildings.",
+      "In Berlin, typical purchases are condominiums (Eigentumswohnungen) in older buildings.",
   },
   BB: {
     highlight:
-      "Many buyers priced out of Berlin look at Potsdam and the commuter belt in Brandenburg, which has one of the highest rates in Germany.",
+      "Buyers priced out of Berlin often look at Potsdam and the commuter belt in Brandenburg, which has one of the highest rates in Germany.",
   },
   HB: {
     highlight:
@@ -77,7 +77,7 @@ const STATE_CONTENT: Record<string, IStateContent> = {
   },
   HE: {
     highlight:
-      "Frankfurt's finance sector draws many international buyers to Hesse, where the rate has been 6% since 2014.",
+      "Frankfurt's finance sector draws international buyers to Hesse, where the rate has been 6% since 2014.",
   },
   MV: {
     highlight:
@@ -89,11 +89,11 @@ const STATE_CONTENT: Record<string, IStateContent> = {
   },
   NW: {
     highlight:
-      "North Rhine-Westphalia is Germany's most populous state, covering Cologne, Düsseldorf and the Ruhr. Its rate is among the highest.",
+      "North Rhine-Westphalia has the largest population of any German state, covering Cologne, Düsseldorf and the Ruhr. Its rate is among the highest.",
   },
   RP: {
     highlight:
-      "Rhineland-Palatinate's 5% rate applies in Mainz, which many Frankfurt commuters consider, as well as Koblenz and Trier.",
+      "Rhineland-Palatinate's 5% rate applies in Mainz, the state capital, as well as Koblenz and Trier.",
   },
   SL: {
     highlight:

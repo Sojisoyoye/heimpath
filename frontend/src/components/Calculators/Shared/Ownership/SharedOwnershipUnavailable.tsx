@@ -23,12 +23,7 @@ function SharedOwnershipUnavailable() {
       title={OWNERSHIP_TITLE_FALLBACK}
       kindLabel={OWNERSHIP_KIND_LABEL}
       disclaimerVariant="tax"
-      cta={
-        <SharedResultCta
-          heading="Explore HeimPath's property calculators"
-          description="Work out buying costs, evaluate a property and check your mortgage eligibility."
-        />
-      }
+      cta={<SharedResultCta />}
     />
   )
 }

@@ -12,8 +12,12 @@ import {
   getSharedStatus,
   SharedResultCta,
   SharedResultPage,
+  sharedResultHead,
 } from "@/components/Calculators/Shared"
-import { SharedEvaluationView } from "@/components/Calculators/Shared/Evaluation"
+import {
+  SharedEvaluationVerdict,
+  SharedEvaluationView,
+} from "@/components/Calculators/Shared/Evaluation"
 import { usePropertyEvaluationByShareId } from "@/hooks/queries/useCalculatorQueries"
 
 /******************************************************************************
@@ -22,9 +26,17 @@ import { usePropertyEvaluationByShareId } from "@/hooks/queries/useCalculatorQue
 
 export const Route = createFileRoute("/shared/evaluation/$shareId")({
   component: SharedEvaluationPage,
-  head: () => ({
-    meta: [{ title: "Shared Property Evaluation - HeimPath" }],
-  }),
+  head: ({ params }) =>
+    sharedResultHead({
+      title: "Shared Property Evaluation - HeimPath",
+      description:
+        "A property evaluation shared on HeimPath: monthly cashflow and yield before tax.",
+      image: {
+        kind: "evaluation",
+        shareId: params.shareId,
+        alt: "HeimPath property evaluation: verdict and key figures before tax",
+      },
+    }),
 })
 
 /******************************************************************************
@@ -46,13 +58,8 @@ function SharedEvaluationPage() {
       createdAt={data?.createdAt}
       disclaimerVariant="financial"
       onRetry={() => query.refetch()}
-      cta={
-        <SharedResultCta
-          heading="Evaluate your own property on HeimPath"
-          description="Analyze cashflow, yield and returns of any German property, including the tax effects for your situation."
-          calculatorTab="property-evaluation"
-        />
-      }
+      summary={data && <SharedEvaluationVerdict evaluation={data} />}
+      cta={<SharedResultCta />}
     >
       {data && <SharedEvaluationView evaluation={data} />}
     </SharedResultPage>

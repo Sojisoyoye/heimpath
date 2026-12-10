@@ -31,6 +31,7 @@ export const Route = createFileRoute("/_public/articles/$slug")({
         : "Article - HeimPath",
       description: loaderData?.metaDescription || loaderData?.excerpt,
       path: `/articles/${params.slug}`,
+      image: "articles",
     }),
 })
 

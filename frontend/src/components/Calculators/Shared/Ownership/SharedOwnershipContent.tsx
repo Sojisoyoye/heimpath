@@ -44,13 +44,7 @@ function SharedOwnershipContent(props: Readonly<IProps>) {
       createdAt={data?.createdAt}
       disclaimerVariant="tax"
       onRetry={() => query.refetch()}
-      cta={
-        <SharedResultCta
-          heading="Compare ownership structures on HeimPath"
-          description="Model GmbH vs. private ownership for your own portfolio and save the results."
-          calculatorTab="ownership"
-        />
-      }
+      cta={<SharedResultCta />}
     >
       {data && <SharedOwnershipView comparison={data} />}
     </SharedResultPage>

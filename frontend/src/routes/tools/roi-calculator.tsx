@@ -38,6 +38,7 @@ export const Route = createFileRoute("/tools/roi-calculator")({
       "German Rental Property ROI Calculator - HeimPath",
       "Analyse a rental investment in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag.",
       "/tools/roi-calculator",
+      "tool-roi-calculator",
     ),
   }),
 })

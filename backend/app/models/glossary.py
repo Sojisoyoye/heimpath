@@ -53,6 +53,9 @@ class GlossaryTerm(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Optional fields
     example_usage = Column(Text, nullable=True)
     related_terms = Column(JSONB, nullable=True, default=list)
+    # Long-form "deep dive" for key terms (#319):
+    # {"example": str, "risks": [str], "questions": [str]}
+    deep_dive = Column(JSONB, nullable=True)
 
     # Search optimization
     search_vector = Column(TSVECTOR)

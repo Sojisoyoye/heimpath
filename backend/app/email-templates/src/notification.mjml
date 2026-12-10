@@ -1,0 +1,19 @@
+<mjml>
+  <mj-head>
+    <mj-title>{{ title }} - {{ project_name }}</mj-title>
+    <mj-include path="./partials/head.mjml" />
+  </mj-head>
+  <mj-body background-color="#ffffff">
+    <mj-section background-color="#ffffff" padding="30px 20px 10px">
+      <mj-column>
+        <mj-text font-weight="bold" padding-bottom="0">{{ project_name }}</mj-text>
+        <mj-text mj-class="heading">{{ title }}</mj-text>
+        <mj-text><div style="white-space:pre-line;">{{ message }}</div></mj-text>
+        <mj-raw>{% if action_url and action_text %}</mj-raw>
+        <mj-button href="{{ action_url }}">{{ action_text }}</mj-button>
+        <mj-raw>{% endif %}</mj-raw>
+      </mj-column>
+    </mj-section>
+    <mj-include path="./partials/footer.mjml" />
+  </mj-body>
+</mjml>

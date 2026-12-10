@@ -4,11 +4,13 @@
  * The backend catalog (GET /subscriptions/passes, backend/app/core/passes.py)
  * is the source of truth. This mirror lets prerendered pages (SEO) show the
  * pass before the API answers; pages swap in the live data once loaded.
- * Keep the two in sync when the price or duration changes.
+ * Price and duration come from marketing.json (`pass`), the one place the
+ * frontend keeps them; a backend test checks them against the settings.
  */
 
 import type { PassResponse, UserPublic } from "@/client"
 import { formatMoney } from "@/common/utils/formatters"
+import { PASS_DURATION_MONTHS, PASS_PRICE_EUR } from "./marketing"
 
 /**
  * VAT wording shown next to every price, chosen by VITE_VAT_MODE (same values
@@ -33,9 +35,9 @@ const VAT_NOTE: string = VAT_NOTES[VAT_MODE]
 const PASS_FALLBACK: PassResponse = {
   code: "buyer",
   name: "HeimPath Pass",
-  tagline: "Everything in the app, for your whole purchase.",
-  price_eur_cents: 8900,
-  duration_months: 12,
+  tagline: "Full evaluations and a buying plan for your whole purchase.",
+  price_eur_cents: PASS_PRICE_EUR * 100,
+  duration_months: PASS_DURATION_MONTHS,
   lifetime: false,
   tier: "premium",
   // Only what the pass unlocks (UWG §5): free tools are listed separately.
@@ -44,7 +46,7 @@ const PASS_FALLBACK: PassResponse = {
     "Save and share evaluations",
     "AI listing import",
     "Personalised buying journey and checklists",
-    "12 months of access, no auto-renewal",
+    `${PASS_DURATION_MONTHS} months of access, no auto-renewal`,
   ],
   available: false,
   vat_note: VAT_NOTE,

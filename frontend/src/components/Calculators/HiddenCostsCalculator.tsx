@@ -428,7 +428,7 @@ function HiddenCostsCalculator(props: IProps) {
                 ) : (
                   <>
                     <Calculator className="h-4 w-4" />
-                    Calculate
+                    Show my total cost
                   </>
                 )}
               </Button>

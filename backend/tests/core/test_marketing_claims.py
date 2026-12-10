@@ -13,8 +13,12 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
 
+import pytest
+
+from app.core.config import Settings
 from app.seed_glossary import TERMS, _slugify
 from app.seed_laws import LAWS
+from app.services.calculator_service import STATE_RATES
 from app.services.journey_service import (
     BUYING_STEP_TEMPLATES_V3,
     _matches_conditions,
@@ -22,6 +26,9 @@ from app.services.journey_service import (
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MARKETING_JSON = REPO_ROOT / "frontend/src/common/constants/marketing.json"
+TRANSFER_TAX_STATES_JSON = (
+    REPO_ROOT / "frontend/src/common/constants/transferTaxStates.json"
+)
 ARTICLE_SEED_MIGRATION = (
     REPO_ROOT / "backend/app/alembic/versions/k2g3h4i5j6k7_seed_initial_articles.py"
 )
@@ -70,18 +77,18 @@ def _journey_scenarios() -> list[tuple[str, set[str], int]]:
 def test_law_count_matches_seeded_laws() -> None:
     citations = {law["citation"] for law in LAWS}
     # Shown as an exact number ("19 German real estate laws"), so must match.
-    assert len(citations) == _load_marketing()["lawCount"]
+    assert len(citations) == _load_marketing()["lawCount"]["value"]
 
 
 def test_glossary_minimum_is_backed_by_seeded_terms() -> None:
     slugs = {_slugify(term["term_de"]) for term in TERMS}
-    assert len(slugs) >= _load_marketing()["glossaryTermMinimum"]
+    assert len(slugs) >= _load_marketing()["glossaryTermMinimum"]["value"]
 
 
 def test_article_minimum_is_backed_by_seeded_articles() -> None:
     articles = _load_module(ARTICLE_SEED_MIGRATION).ARTICLES
     slugs = {article["slug"] for article in articles}
-    assert len(slugs) >= _load_marketing()["articleMinimum"]
+    assert len(slugs) >= _load_marketing()["articleMinimum"]["value"]
 
 
 def test_journey_ranges_match_buying_templates() -> None:
@@ -120,3 +127,50 @@ def test_investor_only_phases_match_templates() -> None:
     )
 
     assert marketed == rent_out_phases - live_in_phases
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "lawCount",
+        "glossaryTermMinimum",
+        "articleMinimum",
+        "stateCount",
+        "journey",
+        "pass",
+    ],
+)
+def test_every_metric_names_its_source(key: str) -> None:
+    # Decision d of the viral-principles audit: no number without a source.
+    source = _load_marketing()[key].get("source", "")
+    assert isinstance(source, str) and source.strip()
+
+
+def test_every_top_level_metric_is_covered() -> None:
+    marketing = _load_marketing()
+    assert all(
+        isinstance(metric, dict) and metric.get("source")
+        for metric in marketing.values()
+    )
+
+
+def test_state_count_matches_tax_tables() -> None:
+    states = json.loads(TRANSFER_TAX_STATES_JSON.read_text(encoding="utf-8"))
+    state_count = _load_marketing()["stateCount"]["value"]
+
+    # Shown as "All 16 German states": both rate tables must cover every state.
+    assert state_count == 16
+    assert len(STATE_RATES) == state_count
+    assert len({state["code"] for state in states}) == state_count
+    assert {state["code"] for state in states} == set(STATE_RATES)
+
+
+def test_pass_price_matches_backend_defaults() -> None:
+    # The frontend reads the price from marketing.json (pricing, paywall,
+    # JSON-LD); the API serves the settings value. Both must agree.
+    marketed = _load_marketing()["pass"]
+    assert marketed["priceEur"] == Settings.model_fields["PASS_PRICE_EUR"].default
+    assert (
+        marketed["durationMonths"]
+        == Settings.model_fields["PASS_DURATION_MONTHS"].default
+    )

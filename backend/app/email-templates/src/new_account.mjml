@@ -1,15 +1,18 @@
 <mjml>
-  <mj-body background-color="#fafbfc">
-    <mj-section background-color="#fff" padding="40px 20px">
-      <mj-column vertical-align="middle" width="100%">
-        <mj-text align="center" padding="35px" font-size="20px" color="#333">{{ project_name }} - New Account</mj-text>
-        <mj-text align="center" font-size="16px" padding-left="25px" padding-right="25px" font-family="Arial, Helvetica, sans-serif" color="#555"><span>Welcome to your new account!</span></mj-text>
-        <mj-text align="center" font-size="16px" padding-left="25px" padding-right="25px" font-family="Arial, Helvetica, sans-serif" color="#555">Here are your account details:</mj-text>
-        <mj-text align="center" font-size="16px" padding-left="25px" padding-right="25px" font-family="Arial, Helvetica, sans-serif" color="#555">Username: {{ username }}</mj-text>
-        <mj-text align="center" font-size="16px" padding-left="25px" padding-right="25px" font-family="Arial, Helvetica, sans-serif" color="#555">Password: {{ password }}</mj-text>
-        <mj-button align="center" font-size="18px" background-color="#009688" border-radius="8px" color="#fff" href="{{ link }}" padding="15px 30px">Go to Dashboard</mj-button>
-        <mj-divider border-color="#ccc" border-width="2px"></mj-divider>
+  <mj-head>
+    <mj-title>Set your password</mj-title>
+    <mj-include path="./partials/head.mjml" />
+  </mj-head>
+  <mj-body background-color="#ffffff">
+    <mj-section background-color="#ffffff" padding="30px 20px 10px">
+      <mj-column>
+        <mj-text mj-class="heading">Your {{ project_name }} account is ready</mj-text>
+        <mj-text>An account was created for {{ username }}. Set your password to log in.</mj-text>
+        <mj-button href="{{ link }}">Set my password</mj-button>
+        <mj-text>Or paste this link into your browser:<br /><a href="{{ link }}" style="color:#000000;word-break:break-all;">{{ link }}</a></mj-text>
+        <mj-text>The link expires in {{ valid_for }}. After that, use "Forgot password?" on the login page.</mj-text>
       </mj-column>
     </mj-section>
+    <mj-include path="./partials/footer.mjml" />
   </mj-body>
 </mjml>

@@ -48,10 +48,27 @@ const ROUTES = [
   "/laws",
   "/articles",
   "/guides",
+  "/mortgages",
+  "/mortgages/eu-blue-card",
+  "/mortgages/110-percent-financing",
   ...CITY_GUIDE_SLUGS.map((slug) => `/guides/${slug}`),
   "/bank-account-guide",
   "/pricing",
 ]
+
+const META_KEY = /<meta\s[^>]*?\b(property|name)="([^"]+)"[^>]*>/g
+
+/** Remove template <meta> tags whose property/name the route sets too. */
+function removeOverriddenMeta(html, routeTags) {
+  const overridden = new Set(
+    [...routeTags.matchAll(META_KEY)].map((m) => `${m[1]}=${m[2]}`),
+  )
+  const [head, ...rest] = html.split("</head>")
+  const cleaned = head.replace(META_KEY, (tag, attr, key) =>
+    overridden.has(`${attr}=${key}`) ? "" : tag,
+  )
+  return [cleaned, ...rest].join("</head>")
+}
 
 for (const url of ROUTES) {
   try {
@@ -90,6 +107,10 @@ for (const url of ROUTES) {
         html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, () => ssrTitle[0])
         headTags = headTags.replace(ssrTitle[0], "")
       }
+      // Drop the template's default meta tags the route overrides (og:image,
+      // og:title, description, ...): link-preview crawlers read the first
+      // og:image, which would otherwise be the generic default.
+      html = removeOverriddenMeta(html, headTags)
       // Append remaining meta/link tags before </head>
       if (headTags.trim()) {
         const remaining = headTags

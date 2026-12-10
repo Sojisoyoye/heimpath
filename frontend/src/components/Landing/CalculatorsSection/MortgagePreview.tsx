@@ -155,7 +155,7 @@ function MortgagePreview() {
             fixedRatePeriod: Number.parseInt(fixedRatePeriod, 10) || undefined,
           }}
         >
-          See Detailed Result
+          See my monthly payment
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Button>

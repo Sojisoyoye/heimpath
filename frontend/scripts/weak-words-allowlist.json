@@ -1,0 +1,111 @@
+{
+  "phrases": [
+    {
+      "phrase": "at most",
+      "files": [
+        "src/components/Journey/StepContent/BuyingCostsGuide.tsx",
+        "src/components/Tools/Grunderwerbsteuer/StateTransferTaxPage.tsx"
+      ],
+      "reason": "Legal upper bound (the buyer pays at most half the commission, §656c BGB), not a vague quantity"
+    },
+    {
+      "phrase": "most recent",
+      "reason": "Time order (most recent tax assessment), not a vague quantity"
+    },
+    {
+      "phrase": "Too many",
+      "files": [
+        "src/components/Calculators/PropertyEvaluationCalculator/sections/ImportListingDialog.tsx"
+      ],
+      "reason": "Rate-limit error text (HTTP 429 Too Many Requests)"
+    },
+    {
+      "phrase": "Too Many Requests",
+      "files": ["src/utils.ts"],
+      "reason": "HTTP 429 status text"
+    },
+    {
+      "phrase": "Very Poor",
+      "files": [
+        "src/components/Calculators/PropertyEvaluationCalculator/sections/EvaluationSection.tsx"
+      ],
+      "reason": "Evaluation grade label (domain term)"
+    },
+    {
+      "phrase": "Very Low",
+      "files": [
+        "src/components/Calculators/MortgageEligibilityChecker/AssessmentResult/LikelihoodBadge.tsx",
+        "src/components/Calculators/MortgageEligibilityChecker/DetailedAssessment.tsx"
+      ],
+      "reason": "Mortgage likelihood level label (domain term)"
+    },
+    {
+      "phrase": "High confidence",
+      "files": [
+        "src/components/Calculators/RentAnalyser/MarketRentSection.tsx"
+      ],
+      "reason": "Statistical confidence level of a rent estimate (domain term)"
+    },
+    {
+      "phrase": "Medium confidence",
+      "files": [
+        "src/components/Calculators/RentAnalyser/MarketRentSection.tsx"
+      ],
+      "reason": "Statistical confidence level of a rent estimate (domain term)"
+    },
+    {
+      "phrase": "Low confidence",
+      "files": [
+        "src/components/Calculators/RentAnalyser/MarketRentSection.tsx",
+        "src/components/Documents/TypeAnalysis.tsx"
+      ],
+      "reason": "Statistical confidence level of a rent estimate or document analysis (domain term)"
+    },
+    {
+      "phrase": "low confidence",
+      "files": ["src/components/Documents/ClauseHighlights.tsx"],
+      "reason": "Machine translation quality level (domain term, documents feature)"
+    },
+    {
+      "phrase": "translation confidence",
+      "files": ["src/routes/_layout/documents/$documentId.tsx"],
+      "reason": "Machine translation quality score (domain term)"
+    },
+    {
+      "phrase": "Expert Valuation Committee",
+      "files": ["src/components/Calculators/GrundsteuerCalculator.tsx"],
+      "reason": "English name of the Gutachterausschuss, an official body"
+    }
+  ],
+  "entries": [
+    {
+      "path": "src/common/constants/shareNotices.ts",
+      "match": "by how many percent",
+      "reason": "Names a data field shown on the share page (the percentage gap), not a vague quantity"
+    },
+    {
+      "path": "src/components/Documents/ClauseHighlights.tsx",
+      "match": "Confidence",
+      "reason": "Label of the translation confidence score (documents feature, flagged off)"
+    },
+    {
+      "path": "src/routes/terms.tsx",
+      "reason": "Terms of service: legal text, changed only with legal review"
+    },
+    {
+      "path": "src/routes/privacy.tsx",
+      "reason": "Privacy policy: legal text, changed only with legal review"
+    },
+    {
+      "path": "src/components/Professionals/ProfessionalFilters.tsx",
+      "match": "Most ",
+      "reason": "Sort option labels (most reviewed, most recommended): the superlative is the sort order (professionals feature, flagged off)"
+    },
+    {
+      "path": "src/components/Calculators/MortgageAmortisation/MortgageCompareRates.tsx",
+      "match": "Best",
+      "exact": true,
+      "reason": "Badge marking the scenario with the lowest total cost in the user's own comparison, a computed fact"
+    }
+  ]
+}

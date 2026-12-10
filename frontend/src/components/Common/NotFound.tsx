@@ -21,7 +21,7 @@ function NotFound() {
       </p>
       <div className="z-10">
         <Link to="/">
-          <Button className="mt-4">Go Back</Button>
+          <Button className="mt-4">Go to the homepage</Button>
         </Link>
       </div>
     </div>

@@ -66,7 +66,7 @@ function EducationalSection() {
                 gains are taxed at your personal marginal rate.
               </p>
               <p className="text-muted-foreground">
-                Best for: Lower tax brackets, long-term hold (10+ years), single
+                Suits: Lower tax brackets, long-term hold (10+ years), single
                 property investors.
               </p>
             </div>
@@ -93,7 +93,7 @@ function EducationalSection() {
                 26.375% Kapitalertragsteuer (25% + 5.5% Soli).
               </p>
               <p className="text-muted-foreground">
-                Best for: Higher tax brackets (42%+), multiple properties,
+                Suits: Higher tax brackets (42%+), multiple properties,
                 investors who reinvest within the GmbH.
               </p>
             </div>

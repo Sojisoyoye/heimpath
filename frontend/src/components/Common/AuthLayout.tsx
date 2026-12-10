@@ -1,4 +1,4 @@
-import { BarChart2, Calculator, FileText, Home, Scale } from "lucide-react"
+import { Calculator, Home, Scale, SearchCheck } from "lucide-react"
 
 import { LAWS_LABEL } from "@/common/constants/marketing"
 import { Appearance } from "@/components/Common/Appearance"
@@ -13,7 +13,13 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+// Only features that ship with the default flags (UWG §5).
 const FEATURES = [
+  {
+    icon: SearchCheck,
+    title: "Property Evaluation",
+    description: "Monthly cashflow, cash needed, yield and red flags",
+  },
   {
     icon: Home,
     title: "Guided Property Journeys",
@@ -27,17 +33,7 @@ const FEATURES = [
   {
     icon: Calculator,
     title: "Hidden Costs Calculator",
-    description: "Discover the true cost of buying property in Germany",
-  },
-  {
-    icon: FileText,
-    title: "Document Translation",
-    description: "AI-powered translation of German legal documents",
-  },
-  {
-    icon: BarChart2,
-    title: "Portfolio Management",
-    description: "Track and manage all your German property investments",
+    description: "Transfer tax, notary, land registry and agent fees",
   },
 ] as const
 
@@ -81,7 +77,7 @@ function AuthLayout(props: IProps) {
 
           <div className="space-y-1 md:space-y-2">
             <h2 className="text-xl font-bold tracking-tight md:text-2xl">
-              Navigate German Real Estate with Confidence
+              Know if a German flat is worth buying
             </h2>
             <p className="text-sm text-white/80 md:text-base">
               HeimPath guides foreign investors and immigrants through the

@@ -139,7 +139,7 @@ def parse_duration_months(raw: object) -> int | None | bool:
 THE_PASS = PassDefinition(
     code=PassCode.BUYER,
     name="HeimPath Pass",
-    tagline="Everything in the app, for your whole purchase.",
+    tagline="Full evaluations and a buying plan for your whole purchase.",
     tier=SubscriptionTier.PREMIUM,
 )
 
