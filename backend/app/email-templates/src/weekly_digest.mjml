@@ -18,6 +18,9 @@
           </tr>
           {% endfor %}
         </mj-table>
+        <mj-raw>{% if stats.properties_evaluated > properties | length %}</mj-raw>
+        <mj-text font-size="15px" padding-top="0">and {{ stats.properties_evaluated - properties | length }} more</mj-text>
+        <mj-raw>{% endif %}</mj-raw>
         <mj-raw>{% endif %}</mj-raw>
         <mj-button href="{{ evaluate_url }}">Evaluate your next flat</mj-button>
       </mj-column>

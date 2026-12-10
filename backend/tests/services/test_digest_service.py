@@ -1,4 +1,4 @@
-"""Tests for weekly digest service."""
+"""Tests for the weekly digest ("Your properties this week")."""
 
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -8,6 +8,9 @@ import pytest
 
 from app.models.notification import NotificationType
 from app.services import digest_service
+
+NOW = datetime.now(timezone.utc)
+SINCE = NOW - timedelta(days=7)
 
 
 @pytest.fixture
@@ -20,56 +23,19 @@ def user_id():
     return uuid.uuid4()
 
 
-class TestIsDigestEnabled:
-    def test_returns_true_when_no_preference_exists(
-        self, mock_session, user_id
-    ) -> None:
-        mock_session.execute.return_value.scalar_one_or_none.return_value = None
-        assert digest_service._is_digest_enabled(mock_session, user_id) is True
-
-    def test_returns_true_when_enabled(self, mock_session, user_id) -> None:
-        pref = MagicMock()
-        pref.is_email_enabled = True
-        mock_session.execute.return_value.scalar_one_or_none.return_value = pref
-        assert digest_service._is_digest_enabled(mock_session, user_id) is True
-
-    def test_returns_false_when_disabled(self, mock_session, user_id) -> None:
-        pref = MagicMock()
-        pref.is_email_enabled = False
-        mock_session.execute.return_value.scalar_one_or_none.return_value = pref
-        assert digest_service._is_digest_enabled(mock_session, user_id) is False
-
-
 class TestBuildDigestData:
     @patch("app.services.digest_service._get_recent_properties")
     @patch("app.services.digest_service._count_since")
-    def test_has_activity_true_when_a_property_was_saved(
+    def test_cost_calculations_alone_do_not_trigger_a_digest(
         self, mock_count, mock_properties, mock_session, user_id
     ) -> None:
-        mock_count.return_value = 1
-        mock_properties.return_value = [{"name": "Flat", "summary": "€1"}]
+        # properties, hidden costs, financing
+        mock_count.side_effect = [0, 2, 1]
 
-        since = datetime.now(timezone.utc) - timedelta(days=7)
-        data = digest_service._build_digest_data(mock_session, user_id, since=since)
-
-        assert data["has_activity"] is True
-        assert data["properties"] == [{"name": "Flat", "summary": "€1"}]
-        assert data["stats"] == {
-            "properties_evaluated": 1,
-            "cost_calculations_saved": 2,
-        }
-
-    @patch("app.services.digest_service._get_recent_properties")
-    @patch("app.services.digest_service._count_since")
-    def test_has_activity_false_when_no_activity(
-        self, mock_count, mock_properties, mock_session, user_id
-    ) -> None:
-        mock_count.return_value = 0
-
-        since = datetime.now(timezone.utc) - timedelta(days=7)
-        data = digest_service._build_digest_data(mock_session, user_id, since=since)
+        data = digest_service._build_digest_data(mock_session, user_id, since=SINCE)
 
         assert data["has_activity"] is False
+        assert data["stats"]["cost_calculations_saved"] == 3
         mock_properties.assert_not_called()
 
     @patch("app.services.digest_service._get_recent_properties")
@@ -79,8 +45,7 @@ class TestBuildDigestData:
     ) -> None:
         mock_count.return_value = 0
 
-        since = datetime.now(timezone.utc) - timedelta(days=7)
-        data = digest_service._build_digest_data(mock_session, user_id, since=since)
+        data = digest_service._build_digest_data(mock_session, user_id, since=SINCE)
 
         counted = {call.args[1].__name__ for call in mock_count.call_args_list}
         assert counted == {
@@ -94,9 +59,7 @@ class TestBuildDigestData:
 class TestPropertyLine:
     def test_formats_price_size_and_negative_cashflow(self) -> None:
         evaluation = MagicMock(
-            purchase_price=350000.0,
-            square_meters=75.5,
-            cashflow_after_tax=-120.4,
+            purchase_price=350000.0, square_meters=75.5, cashflow_after_tax=-120.4
         )
         evaluation.name = "Altbau in Leipzig"
 
@@ -107,236 +70,122 @@ class TestPropertyLine:
             "summary": "€350,000 · 75.5 m² · −€120/month after tax",
         }
 
-    def test_unnamed_property(self) -> None:
+    def test_small_negative_cashflow_rounds_to_zero_without_sign(self) -> None:
         evaluation = MagicMock(
-            purchase_price=200000.0, square_meters=50.0, cashflow_after_tax=80.0
+            purchase_price=200000.0, square_meters=50.0, cashflow_after_tax=-0.4
         )
         evaluation.name = None
 
         line = digest_service._property_line(evaluation)
 
         assert line["name"] == "Unnamed property"
-        assert line["summary"].endswith("€80/month after tax")
+        assert line["summary"].endswith(" €0/month after tax")
+
+
+# ── sending ──────────────────────────────────────────────────────────────
+
+
+def _data(properties_evaluated: int) -> dict:
+    return {
+        "properties": [],
+        "stats": {
+            "properties_evaluated": properties_evaluated,
+            "cost_calculations_saved": 0,
+        },
+        "has_activity": properties_evaluated > 0,
+    }
 
 
 class TestSendWeeklyDigest:
-    @patch("app.services.digest_service._send_digest_email")
-    @patch("app.services.digest_service._build_digest_data")
-    @patch("app.services.digest_service._is_digest_enabled")
-    def test_skips_users_with_no_activity(
-        self, mock_enabled, mock_build, mock_send, mock_session
-    ) -> None:
-        user = MagicMock()
-        user.id = uuid.uuid4()
-        user.email = "test@example.com"
-        user.is_active = True
-
-        mock_session.exec.return_value = iter([user])
-        mock_enabled.return_value = True
-        mock_build.return_value = {
-            "properties": [],
-            "stats": {
-                "properties_evaluated": 0,
-                "cost_calculations_saved": 0,
-            },
-            "has_activity": False,
-        }
-
-        count = digest_service.send_weekly_digest(mock_session)
-
-        assert count == 0
-        mock_send.assert_not_called()
-
-    @patch("app.services.digest_service._send_digest_email")
-    @patch("app.services.digest_service._build_digest_data")
-    @patch("app.services.digest_service._is_digest_enabled")
     @patch("app.services.digest_service.settings.NOTIFICATION_EMAILS_ENABLED", True)
-    def test_sends_to_users_with_activity(
-        self, mock_enabled, mock_build, mock_send, mock_session
+    @patch("app.services.digest_service._send_digest_email")
+    @patch("app.services.digest_service._build_digest_data")
+    @patch("app.services.digest_service._digest_candidates")
+    def test_builds_data_only_for_candidates(
+        self, mock_candidates, mock_build, mock_send, mock_session
     ) -> None:
-        user = MagicMock()
-        user.id = uuid.uuid4()
-        user.email = "active@example.com"
-        user.is_active = True
-
-        mock_session.exec.return_value = iter([user])
-        mock_enabled.return_value = True
-        mock_build.return_value = {
-            "properties": [],
-            "stats": {
-                "properties_evaluated": 2,
-                "cost_calculations_saved": 1,
-            },
-            "has_activity": True,
-        }
+        user = MagicMock(id=uuid.uuid4())
+        mock_candidates.return_value = iter([user])
+        mock_build.return_value = _data(1)
 
         count = digest_service.send_weekly_digest(mock_session)
 
         assert count == 1
-        mock_send.assert_called_once()
+        mock_build.assert_called_once()
+        assert mock_build.call_args.args[1] == user.id
+        mock_send.assert_called_once_with(user, mock_build.return_value)
 
+    @patch("app.services.digest_service.settings.NOTIFICATION_EMAILS_ENABLED", True)
     @patch("app.services.digest_service._send_digest_email")
     @patch("app.services.digest_service._build_digest_data")
-    @patch("app.services.digest_service._is_digest_enabled")
-    def test_skips_users_with_digest_disabled(
-        self, mock_enabled, mock_build, mock_send, mock_session
+    @patch("app.services.digest_service._digest_candidates")
+    def test_skips_candidates_without_properties(
+        self, mock_candidates, mock_build, mock_send, mock_session
     ) -> None:
-        user = MagicMock()
-        user.id = uuid.uuid4()
-        user.email = "optout@example.com"
-        user.is_active = True
+        mock_candidates.return_value = iter([MagicMock(id=uuid.uuid4())])
+        mock_build.return_value = _data(0)
 
-        mock_session.exec.return_value = iter([user])
-        mock_enabled.return_value = False
-
-        count = digest_service.send_weekly_digest(mock_session)
-
-        assert count == 0
-        mock_build.assert_not_called()
+        assert digest_service.send_weekly_digest(mock_session) == 0
         mock_send.assert_not_called()
 
-    @patch("app.services.digest_service._send_digest_email")
-    @patch("app.services.digest_service._build_digest_data")
-    @patch("app.services.digest_service._is_digest_enabled")
-    def test_skips_users_without_email(
-        self, mock_enabled, mock_build, mock_send, mock_session
-    ) -> None:
-        user = MagicMock()
-        user.id = uuid.uuid4()
-        user.email = None
-        user.is_active = True
-
-        mock_session.exec.return_value = iter([user])
-
-        count = digest_service.send_weekly_digest(mock_session)
-
-        assert count == 0
-        mock_enabled.assert_not_called()
-
-    @patch("app.services.digest_service._send_digest_email")
-    @patch("app.services.digest_service._build_digest_data")
-    @patch("app.services.digest_service._is_digest_enabled")
     @patch("app.services.digest_service.settings.NOTIFICATION_EMAILS_ENABLED", True)
+    @patch("app.services.digest_service._send_digest_email")
+    @patch("app.services.digest_service._build_digest_data")
+    @patch("app.services.digest_service._digest_candidates")
     def test_continues_on_send_failure(
-        self, mock_enabled, mock_build, mock_send, mock_session
+        self, mock_candidates, mock_build, mock_send, mock_session
     ) -> None:
-        user1 = MagicMock()
-        user1.id = uuid.uuid4()
-        user1.email = "fail@example.com"
-        user1.is_active = True
-
-        user2 = MagicMock()
-        user2.id = uuid.uuid4()
-        user2.email = "ok@example.com"
-        user2.is_active = True
-
-        mock_session.exec.return_value = iter([user1, user2])
-        mock_enabled.return_value = True
-        mock_build.return_value = {
-            "properties": [],
-            "stats": {
-                "properties_evaluated": 1,
-                "cost_calculations_saved": 0,
-            },
-            "has_activity": True,
-        }
+        mock_candidates.return_value = iter(
+            [MagicMock(id=uuid.uuid4()), MagicMock(id=uuid.uuid4())]
+        )
+        mock_build.return_value = _data(1)
         mock_send.side_effect = [Exception("SMTP error"), None]
 
-        count = digest_service.send_weekly_digest(mock_session)
-
-        # Only user2 succeeded
-        assert count == 1
+        assert digest_service.send_weekly_digest(mock_session) == 1
         assert mock_send.call_count == 2
+
+    @patch("app.services.digest_service.settings.NOTIFICATION_EMAILS_ENABLED", False)
+    @patch("app.services.digest_service._digest_candidates")
+    def test_does_nothing_when_notification_emails_are_off(
+        self, mock_candidates, mock_session
+    ) -> None:
+        assert digest_service.send_weekly_digest(mock_session) == 0
+        mock_candidates.assert_not_called()
 
 
 class TestSendDigestEmail:
     @patch("app.utils.send_email")
     @patch("app.utils.render_email_template")
-    @patch("app.utils.generate_unsubscribe_token")
-    def test_renders_and_sends_digest(self, mock_token, mock_render, mock_send) -> None:
-        mock_token.return_value = "test-token"
+    @patch("app.utils.unsubscribe_links")
+    def test_renders_and_sends_digest(self, mock_links, mock_render, mock_send) -> None:
+        mock_links.return_value = (
+            "https://app.example.com/unsubscribe?token=t",
+            "https://api.example.com/api/v1/notifications/unsubscribe/one-click?token=t",
+        )
         mock_render.return_value = "<html>digest</html>"
-
-        user = MagicMock()
-        user.id = uuid.uuid4()
-        user.email = "user@example.com"
+        user = MagicMock(id=uuid.uuid4(), email="user@example.com")
         user.full_name = "Test User"
 
-        digest_data = {
-            "properties": [],
-            "stats": {
-                "properties_evaluated": 2,
-                "cost_calculations_saved": 1,
-            },
-        }
+        digest_service._send_digest_email(user, _data(1))
 
-        digest_service._send_digest_email(user, digest_data)
-
-        mock_token.assert_called_once_with(
+        mock_links.assert_called_once_with(
             user.id, NotificationType.WEEKLY_DIGEST.value
         )
-        mock_render.assert_called_once()
-        mock_send.assert_called_once()
-        call_kwargs = mock_send.call_args[1]
-        assert call_kwargs["email_to"] == "user@example.com"
-        assert "unsubscribe" in call_kwargs["unsubscribe_url"]
+        context = mock_render.call_args.kwargs["context"]
+        assert context["unsubscribe_url"].endswith("/unsubscribe?token=t")
+        kwargs = mock_send.call_args.kwargs
+        assert kwargs["email_to"] == "user@example.com"
+        assert kwargs["unsubscribe_url"].endswith("/unsubscribe/one-click?token=t")
 
     @patch("app.utils.send_email")
     @patch("app.utils.render_email_template")
-    @patch("app.utils.generate_unsubscribe_token")
-    def test_uses_email_when_no_full_name(
-        self, mock_token, mock_render, mock_send
-    ) -> None:
-        mock_token.return_value = "tok"
+    def test_uses_email_when_no_full_name(self, mock_render, mock_send) -> None:
         mock_render.return_value = "<html></html>"
-
-        user = MagicMock()
-        user.id = uuid.uuid4()
-        user.email = "noname@example.com"
+        user = MagicMock(id=uuid.uuid4(), email="noname@example.com")
         user.full_name = None
 
-        digest_data = {
-            "properties": [],
-            "stats": {
-                "properties_evaluated": 0,
-                "cost_calculations_saved": 0,
-            },
-        }
+        digest_service._send_digest_email(user, _data(1))
 
-        digest_service._send_digest_email(user, digest_data)
-
-        render_ctx = mock_render.call_args[1]["context"]
-        assert render_ctx["user_name"] == "noname@example.com"
-
-
-class _MockColumn:
-    """Plain mock supporting SQLAlchemy-style comparison operators."""
-
-    def __ge__(self, other):
-        return True
-
-    def __le__(self, other):
-        return True
-
-    def __eq__(self, other):
-        return True
-
-    def __hash__(self):
-        return id(self)
-
-
-class TestCountSince:
-    @patch("app.services.digest_service.select")
-    def test_counts_rows(self, mock_select) -> None:
-        mock_session = MagicMock()
-        mock_session.exec.return_value.one.return_value = 5
-
-        since = datetime.now(timezone.utc) - timedelta(days=7)
-        model = MagicMock()
-        model.created_at = _MockColumn()
-        model.user_id = _MockColumn()
-
-        result = digest_service._count_since(mock_session, model, uuid.uuid4(), since)
-
-        assert result == 5
-        mock_session.exec.assert_called_once()
+        assert mock_render.call_args.kwargs["context"]["user_name"] == (
+            "noname@example.com"
+        )
