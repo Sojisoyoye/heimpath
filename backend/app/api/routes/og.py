@@ -15,11 +15,15 @@ HEAD requests get the headers only and are never rendered.
 """
 
 import asyncio
-from typing import Annotated
+from dataclasses import dataclass
+from html import escape
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Path, Request, Response
+from fastapi import APIRouter, HTTPException, Path, Request, Response
+from fastapi.responses import HTMLResponse
 
 from app.api.deps import SessionDep
+from app.core.config import settings
 from app.schemas.financing import FinancingAssessmentPublicResponse
 from app.schemas.ownership_comparison import OwnershipComparisonPublicResponse
 from app.schemas.property_evaluation import PropertyEvaluationPublicResponse
@@ -97,3 +101,142 @@ async def get_ownership_og_image(
     comparison = ownership_comparison_service.get_by_share_id(session, share_id)
     public = OwnershipComparisonPublicResponse.from_model(comparison)
     return await _png(request, og_image_service.ownership_card(public))
+
+
+# ---------------------------------------------------------------------------
+# Preview pages for link-preview crawlers
+# ---------------------------------------------------------------------------
+#
+# The frontend is a single-page app: crawlers that don't run JavaScript only
+# see index.html's generic tags. Vercel rewrites crawler requests for
+# /shared/{kind}/{id} here (see frontend/vercel.json), and this page carries
+# the tags for that share, with og:image pointing at the PNG above. People
+# who land here anyway are sent on to the real page.
+
+PreviewKind = Literal["evaluation", "financing", "ownership"]
+
+# Share ids are URL-safe base64; no dot, so "{id}.png" never matches here.
+PreviewShareId = Annotated[str, Path(max_length=32, pattern=r"^[A-Za-z0-9_-]+$")]
+
+
+@dataclass(frozen=True)
+class _PreviewText:
+    title: str
+    description: str
+    alt: str
+
+
+# Same wording as the frontend's sharedResultHead for each page.
+_PREVIEW_TEXT: dict[str, _PreviewText] = {
+    "evaluation": _PreviewText(
+        "Shared Property Evaluation - HeimPath",
+        "A property evaluation shared on HeimPath: monthly cashflow and yield "
+        "before tax.",
+        "HeimPath property evaluation: verdict and key figures before tax",
+    ),
+    "financing": _PreviewText(
+        "Shared Mortgage Eligibility Assessment - HeimPath",
+        "A mortgage eligibility check shared on HeimPath: score, likelihood "
+        "and a loan range.",
+        "HeimPath mortgage eligibility check: likelihood and score",
+    ),
+    "ownership": _PreviewText(
+        "Shared GmbH vs. Private Comparison - HeimPath",
+        "A GmbH vs. private ownership comparison shared on HeimPath: relative "
+        "results only.",
+        "HeimPath GmbH vs. private ownership comparison result",
+    ),
+}
+
+_LOOKUPS = {
+    "evaluation": property_evaluation_service.get_by_share_id,
+    "financing": financing_service.get_by_share_id,
+    "ownership": ownership_comparison_service.get_by_share_id,
+}
+
+_NOT_FOUND_TEXT = _PreviewText(
+    "HeimPath",
+    "Know if a flat in Germany is worth buying, before you buy it.",
+    "HeimPath. Buying property in Germany",
+)
+
+
+def _api_origin(request: Request) -> str:
+    """Public origin of this API, as the crawler reached it."""
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("x-forwarded-host") or request.headers.get(
+        "host", request.url.netloc
+    )
+    return f"{proto.split(',')[0].strip()}://{host.split(',')[0].strip()}"
+
+
+def _preview_html(
+    text: _PreviewText, page_url: str, image_url: str, image_type: str
+) -> str:
+    t, d, a = escape(text.title), escape(text.description), escape(text.alt)
+    url, img = escape(page_url), escape(image_url)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeimPath">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:type" content="{image_type}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{a}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{t}">
+<meta name="twitter:description" content="{d}">
+<meta name="twitter:image" content="{img}">
+<meta http-equiv="refresh" content="0; url={url}">
+</head>
+<body><a href="{url}">{t}</a></body>
+</html>
+"""
+
+
+@router.api_route(
+    "/{kind}/{share_id}",
+    methods=_METHODS,
+    response_class=HTMLResponse,
+    include_in_schema=False,
+)
+async def get_share_preview_page(
+    request: Request,
+    kind: PreviewKind,
+    share_id: PreviewShareId,
+    session: SessionDep,
+) -> HTMLResponse:
+    """Meta tags of a shared calculation for link-preview crawlers.
+
+    Unknown or revoked links get a 404 with the generic HeimPath card, so a
+    stopped share never shows its figures in a new preview.
+    """
+    frontend = settings.FRONTEND_HOST.rstrip("/")
+    page_url = f"{frontend}/shared/{kind}/{share_id}"
+    try:
+        _LOOKUPS[kind](session, share_id)
+    except HTTPException as exc:
+        if exc.status_code != 404:
+            raise
+        html = _preview_html(
+            _NOT_FOUND_TEXT, page_url, f"{frontend}/images/og/default.png", "image/png"
+        )
+        return HTMLResponse(
+            "" if request.method == "HEAD" else html,
+            status_code=404,
+            headers=PUBLIC_SHARE_HEADERS,
+        )
+    image_url = f"{_api_origin(request)}{settings.API_V1_STR}/og/{kind}/{share_id}.png"
+    html = _preview_html(_PREVIEW_TEXT[kind], page_url, image_url, "image/png")
+    return HTMLResponse(
+        "" if request.method == "HEAD" else html, headers=PUBLIC_SHARE_HEADERS
+    )
