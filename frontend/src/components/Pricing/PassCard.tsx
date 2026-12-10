@@ -68,12 +68,10 @@ function PassCard(props: IProps) {
   const term = passTerm(pass.duration_months)
   const price = formatPassPrice(pass.price_eur_cents)
   // BGB §312j(3): the button must say that clicking it means paying.
+  const buyKey = isExtending ? "card.buyMore" : "card.buy"
   const buyLabel = pass.lifetime
     ? t("card.buyLifetime", { price })
-    : t(isExtending ? "card.buyMore" : "card.buy", {
-        price,
-        count: pass.duration_months ?? 0,
-      })
+    : t(buyKey, { price, count: pass.duration_months ?? 0 })
 
   return (
     <Card

@@ -47,7 +47,7 @@ _TAGS = {
     "sellerMail": '<a href="mailto:{}">{}</a>',
 }
 _INLINE = re.compile(r"<br/>|<(\w+)>(.*?)</\1>")
-_VALUE = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
+_VALUE = re.compile(r"\{\{ *(\w+) *\}\}")
 
 
 def _text(raw: str) -> str:
