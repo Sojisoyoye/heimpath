@@ -6,6 +6,9 @@ import { Link } from "@tanstack/react-router"
 
 const INTERNAL_LINKS = [
   { label: "Free Tools", to: "/tools" },
+  { label: "Guides", to: "/guides" },
+  { label: "Laws", to: "/laws" },
+  { label: "Glossary", to: "/glossary" },
   { label: "Terms", to: "/terms" },
   { label: "Privacy", to: "/privacy" },
   { label: "Imprint", to: "/imprint" },
@@ -29,7 +32,7 @@ function Footer() {
         <p className="text-muted-foreground text-xs">
           &copy; {currentYear} HeimPath. All rights reserved.
         </p>
-        <nav className="flex items-center gap-4">
+        <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           {INTERNAL_LINKS.map(({ label, to }) => (
             <Link
               key={label}
