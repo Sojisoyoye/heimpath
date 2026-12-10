@@ -1,9 +1,9 @@
 import { MapPin } from "lucide-react"
 import { useTranslation } from "react-i18next"
-
 import { CITY_GUIDES } from "@/common/constants/cityGuides"
 import { TRANSFER_TAX_STATES } from "@/common/constants/grunderwerbsteuer"
 import { buildBreadcrumbJsonLd } from "@/common/structuredData"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { NavCard } from "@/components/Common/NavCard"
@@ -32,9 +32,7 @@ function CityGuidesIndexPage() {
       <LearnBreadcrumb items={[{ label: t("breadcrumb.guides") }]} />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t("guides.title")}
-        </h1>
+        <h1 className={PAGE_TITLE_CLASS}>{t("guides.title")}</h1>
         <p className="text-lg text-muted-foreground">{t("guides.subtitle")}</p>
       </header>
 

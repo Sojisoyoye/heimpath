@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { Calculator, Check } from "lucide-react"
 import { useTranslation } from "react-i18next"
-
 import {
   type IMortgageLandingPage,
   MORTGAGE_LANDING_PAGES,
@@ -11,6 +10,7 @@ import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
 } from "@/common/structuredData"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -69,7 +69,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
       />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">{page.title}</h1>
+        <h1 className={PAGE_TITLE_CLASS}>{page.title}</h1>
         <p className="text-lg text-muted-foreground">{page.intro}</p>
         <p className="text-sm text-muted-foreground">
           Last reviewed {formatSince(MORTGAGE_PAGES_REVIEWED)}. Lender criteria
@@ -187,9 +187,7 @@ function MortgageLandingIndex() {
       />
       <LearnBreadcrumb items={[{ label: t("breadcrumb.mortgages") }]} />
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t("mortgages.title")}
-        </h1>
+        <h1 className={PAGE_TITLE_CLASS}>{t("mortgages.title")}</h1>
         <p className="text-lg text-muted-foreground">
           {t("mortgages.subtitle")}
         </p>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { BarChart2, Calculator, Home, Landmark, TrendingUp } from "lucide-react"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { NavCard } from "@/components/Common/NavCard"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
 
@@ -65,9 +66,7 @@ function ToolsIndexPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Free German Property Calculators
-        </h1>
+        <h1 className={PAGE_TITLE_CLASS}>Free German Property Calculators</h1>
         <p className="text-lg text-muted-foreground">
           Plan your property purchase in Germany with our free tools — no
           sign-up required.

@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react"
 import type { ReactNode } from "react"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { Button } from "@/components/ui/button"
 import type { PropertyViewing } from "@/models/viewing"
 
@@ -28,9 +29,6 @@ interface IProps {
   /** Shown under the header, e.g. the pass unlock panel. */
   notice?: ReactNode
 }
-
-const H1 =
-  "text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]"
 
 /** One viewing as a hairline row: address, date, progress and delete. */
 function ViewingRow(
@@ -88,7 +86,7 @@ function ViewingList(props: Readonly<IProps>) {
     <div className="mx-auto max-w-[1040px]">
       <div className="mb-5 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
         <div>
-          <h1 className={H1}>Viewing checklist</h1>
+          <h1 className={PAGE_TITLE_CLASS}>Viewing checklist</h1>
           <p className="mt-1.5 text-muted-foreground">
             What to look at when you visit a flat, and what you found.
           </p>

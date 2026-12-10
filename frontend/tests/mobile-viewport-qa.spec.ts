@@ -50,28 +50,28 @@ test.describe("Mobile viewport QA (393×852)", () => {
     )
   })
 
-  test("laws: h1 says 'Legal Knowledge Base' with no horizontal overflow", async ({
+  test("laws: h1 says 'German property law' with no horizontal overflow", async ({
     page,
   }) => {
     await page.goto("/laws")
     await page.waitForLoadState("networkidle")
 
     await expect(
-      page.getByRole("heading", { name: "Legal Knowledge Base" }),
+      page.getByRole("heading", { name: "German property law" }),
     ).toBeVisible({ timeout: 10_000 })
 
     const offender = await firstOverflow(page)
     expect(offender, "horizontal overflow on /laws at 393 px width").toBeNull()
   })
 
-  test("articles: h1 says 'Content Library' with no horizontal overflow", async ({
+  test("articles: h1 says 'Articles' with no horizontal overflow", async ({
     page,
   }) => {
     await page.goto("/articles")
     await page.waitForLoadState("networkidle")
 
     await expect(
-      page.getByRole("heading", { name: "Content Library" }),
+      page.getByRole("heading", { name: "Articles", exact: true }),
     ).toBeVisible({ timeout: 10_000 })
 
     const offender = await firstOverflow(page)

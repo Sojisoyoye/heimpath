@@ -19,6 +19,7 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { cn } from "@/common/utils"
 import { formatDate } from "@/common/utils/formatters"
 import { LeadGenBanner } from "@/components/Auth"
@@ -274,7 +275,7 @@ function ArticleDetail(props: IProps) {
       />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">{article.title}</h1>
+        <h1 className={PAGE_TITLE_CLASS}>{article.title}</h1>
         {article.excerpt && (
           <p className="text-lg text-muted-foreground">{article.excerpt}</p>
         )}

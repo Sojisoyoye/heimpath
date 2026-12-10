@@ -7,6 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { Scale, Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { seoMeta } from "@/common/seo"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { validateSearchTabQuery } from "@/common/utils"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LawList, LawSearch } from "@/components/Legal"
@@ -47,11 +48,9 @@ function LawsPage() {
     <div className="mx-auto max-w-4xl space-y-8">
       <LearnBreadcrumb items={[{ label: t("breadcrumb.laws") }]} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-        <header className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight">
-            {t("laws.title")}
-          </h1>
-          <p className="text-lg text-muted-foreground">{t("laws.subtitle")}</p>
+        <header className="space-y-1.5">
+          <h1 className={PAGE_TITLE_CLASS}>{t("laws.title")}</h1>
+          <p className="text-muted-foreground">{t("laws.subtitle")}</p>
         </header>
         {isLoggedIn() && (
           <Button variant="outline" asChild className="self-start shrink-0">

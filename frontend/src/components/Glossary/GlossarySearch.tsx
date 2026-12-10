@@ -31,11 +31,13 @@ function GlossarySearch(props: Readonly<IProps>) {
       useSearchHook={useGlossarySearch}
       getCount={(data) => data.total}
       renderResults={(data) => (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label={t("glossary.list.label")} className="border-t">
           {data.results.map((term) => (
-            <GlossaryCard key={term.id} term={term} />
+            <li key={term.id}>
+              <GlossaryCard term={term} layout="row" />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     />
   )

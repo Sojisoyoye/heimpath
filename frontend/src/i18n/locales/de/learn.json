@@ -160,7 +160,8 @@
       "error": "Die Begriffe konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
       "emptyTitle": "Keine Begriffe gefunden",
       "emptyCategory": "In dieser Kategorie gibt es keine Begriffe. Wählen Sie eine andere Kategorie.",
-      "emptyAll": "Wir bauen ein Glossar deutscher Immobilienbegriffe auf. Es folgt in Kürze."
+      "emptyAll": "Wir bauen ein Glossar deutscher Immobilienbegriffe auf. Es folgt in Kürze.",
+      "label": "Begriffe im Glossar"
     },
     "searchPlaceholder": "Begriffe suchen, z. B. Grunderwerbsteuer …",
     "detail": {

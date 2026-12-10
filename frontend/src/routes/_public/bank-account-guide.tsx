@@ -14,6 +14,7 @@ import {
   ListOrdered,
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { requireFeature } from "@/common/utils/featureGuard"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -338,7 +339,7 @@ function BankAccountGuidePage() {
       <LearnBreadcrumb items={[{ label: "Bank account guide" }]} />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className={PAGE_TITLE_CLASS}>
           German bank account for foreign buyers
         </h1>
         <p className="text-lg text-muted-foreground">

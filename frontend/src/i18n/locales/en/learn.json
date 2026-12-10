@@ -76,7 +76,7 @@
   "laws": {
     "metaTitle": "Legal Knowledge Base - HeimPath",
     "metaDescription": "German property laws explained in plain English — buying process, costs and taxes, rental law, condominium rules, and agent regulations.",
-    "title": "Legal Knowledge Base",
+    "title": "German property law",
     "subtitle": "German property laws explained in plain English",
     "savedLaws": "Saved laws",
     "categories": {
@@ -145,7 +145,7 @@
   "glossary": {
     "metaTitle": "German Real Estate Glossary - HeimPath",
     "metaDescription": "Key German real estate terms every foreign property buyer should know — translated and explained in plain English.",
-    "title": "German Real Estate Glossary",
+    "title": "German property glossary",
     "subtitle": "Key German terms every property buyer should know",
     "categories": {
       "buying_process": "Buying process",
@@ -160,7 +160,8 @@
       "error": "Failed to load glossary terms. Please try again.",
       "emptyTitle": "No terms found",
       "emptyCategory": "No terms found in this category. Try selecting a different category.",
-      "emptyAll": "We're building a comprehensive glossary of German real estate terms. This feature is coming soon."
+      "emptyAll": "We're building a comprehensive glossary of German real estate terms. This feature is coming soon.",
+      "label": "Glossary terms"
     },
     "searchPlaceholder": "Search German terms, e.g. Grunderwerbsteuer...",
     "detail": {
@@ -180,7 +181,7 @@
   "articles": {
     "metaTitle": "Content Library - HeimPath",
     "metaDescription": "In-depth guides to buying property in Germany as a foreigner — the buying process, costs and taxes, regulations, and common pitfalls.",
-    "title": "Content Library",
+    "title": "Articles",
     "subtitle": "In-depth guides to buying property in Germany",
     "categories": {
       "buying_process": "Buying process",

@@ -12,6 +12,7 @@ import type { SubscriptionResponse } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { FEATURES } from "@/common/constants/features"
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { RedeemCodeCard, ShareExperienceCard } from "@/components/Beta"
 import { PassCard, PlanStatusCard } from "@/components/Pricing"
 import {
@@ -278,9 +279,7 @@ function SettingsPage() {
     // Same centred column and heading as the other app pages.
     <div className="mx-auto max-w-[760px] space-y-6">
       <div>
-        <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
-          {t("pageTitle")}
-        </h1>
+        <h1 className={PAGE_TITLE_CLASS}>{t("pageTitle")}</h1>
         <p className="mt-1.5 text-muted-foreground">{t("subtitle")}</p>
       </div>
 

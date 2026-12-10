@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Check } from "lucide-react"
-
 import { seoMeta } from "@/common/seo"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { LeadMagnetOffer } from "@/components/LeadMagnet/LeadMagnetOffer"
 
 /******************************************************************************
@@ -40,7 +40,7 @@ function ChecklistPage() {
   return (
     <div className="mx-auto grid max-w-5xl gap-10 py-4 md:grid-cols-2 md:items-start">
       <div className="space-y-5">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+        <h1 className={PAGE_TITLE_CLASS}>
           2026 Expat Checklist for Buying Property in Germany
         </h1>
         <p className="text-lg text-muted-foreground">
