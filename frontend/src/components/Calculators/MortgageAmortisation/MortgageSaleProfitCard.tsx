@@ -1,6 +1,6 @@
 /**
  * Mortgage Sale Profit Card
- * Estimates equity and profit if the user sells after 10 years
+ * Estimates equity and net sale proceeds if the user sells after 10 years
  */
 
 import { useState } from "react"
@@ -36,18 +36,18 @@ function computeSaleProfit(
   estimatedValue: number
   grossEquity: number
   agentCommission: number
-  netProfit: number
+  netProceeds: number
 } {
   const estimatedValue =
     propertyPrice * (1 + appreciationPct / 100) ** SALE_YEAR
   const agentCommission = estimatedValue * AGENT_COMMISSION_RATE
   const grossEquity = estimatedValue - remainingBalance
-  const netProfit = grossEquity - agentCommission
+  const netProceeds = grossEquity - agentCommission
   return {
     estimatedValue,
     grossEquity,
     agentCommission,
-    netProfit,
+    netProceeds,
   }
 }
 
@@ -55,7 +55,7 @@ function computeSaleProfit(
                               Components
 ******************************************************************************/
 
-/** Default component. "If you sell after 10 years" profit estimator. */
+/** Default component. "If you sell after 10 years" sale proceeds estimator. */
 function MortgageSaleProfitCard(props: Readonly<IProps>) {
   const { result, propertyPrice } = props
   const [appreciationPct, setAppreciationPct] = useState("2")
@@ -64,7 +64,7 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
   const remainingBalance = balanceRow?.remainingBalance ?? 0
 
   const appreciation = Number.parseFloat(appreciationPct) || 0
-  const { estimatedValue, agentCommission, grossEquity, netProfit } =
+  const { estimatedValue, agentCommission, grossEquity, netProceeds } =
     computeSaleProfit(propertyPrice, appreciation, remainingBalance)
 
   return (
@@ -105,19 +105,20 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
             value: `− ${CURRENCY.format(agentCommission)}`,
           },
           {
-            label: "Estimated net profit",
-            value: CURRENCY.format(netProfit),
+            label: "Estimated net sale proceeds",
+            value: CURRENCY.format(netProceeds),
             strong: true,
-            tone: netProfit < 0 ? "loss" : undefined,
+            tone: netProceeds < 0 ? "loss" : undefined,
           },
         ]}
       />
 
       <p className="text-xs text-muted-foreground">
-        Assumes {appreciation}% value growth a year and a typical agent
-        commission of ~3.57% including VAT. Leaves out the buying costs you
-        already paid. No capital gains tax (Spekulationssteuer) is due after 10
-        years.
+        This is the cash left from the sale, not your profit: it leaves out your
+        down payment, the buying costs and the mortgage payments you made over
+        the {SALE_YEAR} years. Assumes {appreciation}% value growth a year and a
+        typical agent commission of ~3.57% including VAT. No capital gains tax
+        (Spekulationssteuer) is due after 10 years.
       </p>
     </CalculatorSection>
   )
