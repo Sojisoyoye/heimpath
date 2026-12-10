@@ -7,6 +7,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
 import { useCustomToast } from "@/hooks"
@@ -63,6 +64,7 @@ function PropertyEvaluationCalculator(
     className,
   } = props
 
+  const { t } = useTranslation("evaluate")
   const isOwnerOccupier = propertyUse === "live_in"
   const storageKey = journeyId || "standalone"
 
@@ -172,7 +174,7 @@ function PropertyEvaluationCalculator(
       const { generateEvaluationPdf } = await import("./GenerateEvaluationPdf")
       generateEvaluationPdf(state, results, isOwnerOccupier)
     } catch {
-      showErrorToast("Failed to generate PDF. Please try again.")
+      showErrorToast(t("page.pdfFailed"))
     }
   }
 
@@ -206,7 +208,7 @@ function PropertyEvaluationCalculator(
           search={{ phase: undefined }}
           className="mx-auto mb-6 block max-w-[760px] text-sm text-ink-3 hover:text-foreground"
         >
-          Back to your buying plan
+          {t("page.backToPlan")}
         </Link>
       )}
       {step === "inputs" ? (
@@ -250,7 +252,9 @@ function PropertyEvaluationCalculator(
           // The breadcrumb names the saved property only while its numbers
           // are the ones shown.
           savedName={
-            saving.isSaved && saved ? (saved.name ?? "Saved property") : null
+            saving.isSaved && saved
+              ? (saved.name ?? t("page.savedFallbackName"))
+              : null
           }
           headingLevel={headingLevel}
           save={saving.saveState}

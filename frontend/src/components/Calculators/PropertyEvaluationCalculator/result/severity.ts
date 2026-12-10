@@ -5,6 +5,8 @@
  * and the one to count as "high risk" anywhere else.
  */
 
+import { type EvaluateT, englishT } from "./translate"
+
 export type FlagSeverity = "high" | "warning" | "info"
 
 export interface ISeverityTag {
@@ -13,13 +15,26 @@ export interface ISeverityTag {
   variant: "destructive" | "default"
 }
 
-export const SEVERITY_TAGS: Record<FlagSeverity, ISeverityTag> = {
-  high: { label: "High risk", variant: "destructive" },
-  warning: { label: "Check", variant: "default" },
-  info: { label: "Ask", variant: "default" },
+/** Badge variant per severity; the label is translated when it's shown. */
+export const SEVERITY_VARIANTS: Record<FlagSeverity, ISeverityTag["variant"]> =
+  {
+    high: "destructive",
+    warning: "default",
+    info: "default",
+  }
+
+function isSeverity(value: string): value is FlagSeverity {
+  return Object.hasOwn(SEVERITY_VARIANTS, value)
 }
 
 /** Tag for a severity; unknown values read as a neutral "Ask". */
-export function severityTag(severity: string): ISeverityTag {
-  return SEVERITY_TAGS[severity as FlagSeverity] ?? SEVERITY_TAGS.info
+export function severityTag(
+  severity: string,
+  t: EvaluateT = englishT,
+): ISeverityTag {
+  const key = isSeverity(severity) ? severity : "info"
+  return {
+    label: t(`redFlags.severity.${key}`),
+    variant: SEVERITY_VARIANTS[key],
+  }
 }

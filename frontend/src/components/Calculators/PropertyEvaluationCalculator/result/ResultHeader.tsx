@@ -5,6 +5,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import type { IVerdict } from "./verdict"
@@ -27,17 +28,18 @@ interface IProps {
 /** Default component. The answer, said as a sentence. */
 function ResultHeader(props: IProps) {
   const { verdict, meta, savedName, headingLevel = 1, headingRef } = props
+  const { t } = useTranslation(["evaluate", "calculators"])
   const Heading = headingLevel === 1 ? "h1" : "h2"
 
   return (
     <header className="animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">
       {savedName && (
         <nav
-          aria-label="Breadcrumb"
+          aria-label={t("calculators:common.breadcrumb")}
           className="mb-5 text-sm text-ink-3 sm:mb-7"
         >
           <Link to="/dashboard" className="hover:text-foreground">
-            Your properties
+            {t("evaluate:result.yourProperties")}
           </Link>
           <span aria-hidden="true" className="px-2">
             /

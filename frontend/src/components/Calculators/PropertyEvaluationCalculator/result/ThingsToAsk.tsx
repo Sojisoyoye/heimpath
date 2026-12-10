@@ -5,9 +5,12 @@
  * panels; red only for high risk.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { Badge } from "@/components/ui/badge"
 import type { RedFlag } from "../types"
 import { severityTag } from "./severity"
+import type { EvaluateT } from "./translate"
 
 interface IProps {
   flags: RedFlag[]
@@ -23,10 +26,8 @@ interface IProps {
 ******************************************************************************/
 
 /** "3 things to ask before you make an offer". */
-function headingFor(count: number): string {
-  if (count === 0) return "Nothing stands out in the numbers"
-  if (count === 1) return "1 thing to ask before you make an offer"
-  return `${count} things to ask before you make an offer`
+function headingFor(count: number, t: EvaluateT): string {
+  return count === 0 ? t("ask.nothing") : t("ask.heading", { count })
 }
 
 /******************************************************************************
@@ -36,7 +37,8 @@ function headingFor(count: number): string {
 /** One numbered question. */
 function FlagItem(props: { flag: RedFlag; index: number }) {
   const { flag, index } = props
-  const tag = severityTag(flag.severity)
+  const { t } = useTranslation("evaluate")
+  const tag = severityTag(flag.severity, t)
   return (
     <li
       className="grid grid-cols-[28px_1fr] gap-x-3 gap-y-1 border-t py-[18px] last:border-b"
@@ -55,7 +57,7 @@ function FlagItem(props: { flag: RedFlag; index: number }) {
       </p>
       <p className="col-start-2 text-muted-foreground">{flag.detail}</p>
       <p className="col-start-2 mt-1 text-sm">
-        <span className="font-medium">Ask:</span> {flag.ask}
+        <span className="font-medium">{t("ask.askLabel")}</span> {flag.ask}
       </p>
     </li>
   )
@@ -64,17 +66,16 @@ function FlagItem(props: { flag: RedFlag; index: number }) {
 /** Default component. Numbered questions, or an all-clear note. */
 function ThingsToAsk(props: IProps) {
   const { flags, hiddenCount = 0 } = props
+  const { t } = useTranslation("evaluate")
   const total = flags.length + hiddenCount
 
   return (
     <section className="mt-12 sm:mt-14" data-testid="red-flags-card">
       <h2 className="text-xl font-semibold tracking-[-0.01em]">
-        {headingFor(total)}
+        {headingFor(total, t)}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        {total === 0
-          ? "Still read the exposé, the owners' meeting minutes and the energy certificate before you commit."
-          : "Checked against the numbers you entered and state averages."}
+        {total === 0 ? t("ask.subtitleNothing") : t("ask.subtitle")}
       </p>
       {flags.length > 0 && (
         <ol className="mt-5">

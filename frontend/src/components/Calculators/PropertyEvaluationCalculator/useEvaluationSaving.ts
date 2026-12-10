@@ -4,7 +4,7 @@
  */
 
 import { useState } from "react"
-
+import { useTranslation } from "react-i18next"
 import { ApiError } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { useCustomToast } from "@/hooks"
@@ -34,6 +34,7 @@ function useEvaluationSaving(options: IOptions) {
     options
   const [shareOpen, setShareOpen] = useState(false)
   const [limitReached, setLimitReached] = useState(false)
+  const { t } = useTranslation("evaluate")
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const saveEvaluation = useSavePropertyEvaluation()
   const deleteEvaluation = useDeletePropertyEvaluation()
@@ -70,13 +71,13 @@ function useEvaluationSaving(options: IOptions) {
             inputs,
           })
           setShareOpen(openShare)
-          showSuccessToast("Property saved")
+          showSuccessToast(t("actions.savedToast"))
           track(ANALYTICS_EVENTS.evaluationSaved)
         },
         onError: (err) => {
           if (err instanceof ApiError && err.status === 402) {
             setLimitReached(true)
-            showErrorToast("Saving properties needs a HeimPath pass.")
+            showErrorToast(t("actions.saveNeedsPassToast"))
             return
           }
           handleError.call(showErrorToast, err as Error)
@@ -98,7 +99,7 @@ function useEvaluationSaving(options: IOptions) {
       onSuccess: () => {
         setLimitReached(false)
         if (saved?.id === id) setSaved(null)
-        showSuccessToast("Evaluation deleted")
+        showSuccessToast(t("actions.deletedToast"))
       },
     })
   }

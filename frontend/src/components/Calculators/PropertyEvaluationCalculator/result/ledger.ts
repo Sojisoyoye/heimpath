@@ -7,10 +7,16 @@
  * numbers and the mobile bar use the same total, so they always agree.
  *
  * Pure functions only: no React, no `@/` imports, so the Playwright unit spec
- * (tests/evaluation-verdict.spec.ts) can import this file directly.
+ * (tests/evaluation-verdict.spec.ts) can import this file directly. Labels
+ * come from the caller's `t` (English without one).
  */
 
-import { formatMoney, roundCents } from "../../../../common/utils/formatters"
+import {
+  formatMoney,
+  formatRate,
+  roundCents,
+} from "../../../../common/utils/formatters"
+import { type EvaluateT, englishT } from "./translate"
 
 /******************************************************************************
                               Types
@@ -60,16 +66,20 @@ export interface ILedger {
 function loanRows(
   source: ILedgerSource,
   interestRatePercent: number,
+  t: EvaluateT,
 ): ILedgerRow[] {
   return [
     {
-      label: "Loan interest",
-      hint: `${interestRatePercent}% on ${formatMoney(source.loanAmount)}`,
+      label: t("breakdown.interest"),
+      hint: t("breakdown.interestHint", {
+        rate: formatRate(interestRatePercent),
+        loan: formatMoney(source.loanAmount),
+      }),
       amount: -roundCents(source.monthlyInterestYr1),
     },
     {
-      label: "Loan repayment",
-      hint: "goes into your equity",
+      label: t("breakdown.repayment"),
+      hint: t("breakdown.repaymentHint"),
       amount: -roundCents(source.monthlyRepaymentYr1),
     },
   ]
@@ -82,17 +92,18 @@ function sumRows(rows: ILedgerRow[]): number {
 function investorLedger(
   source: ILedgerSource,
   interestRatePercent: number,
+  t: EvaluateT,
 ): ILedger {
   const costRows: ILedgerRow[] = [
     {
-      label: "Warm rent you receive",
+      label: t("breakdown.warmRent"),
       amount: roundCents(source.warmRentMonthly),
     },
     {
-      label: "Hausgeld and running costs",
+      label: t("breakdown.runningCosts"),
       amount: -roundCents(source.totalHausgeldMonthly),
     },
-    ...loanRows(source, interestRatePercent),
+    ...loanRows(source, interestRatePercent, t),
   ]
   const beforeTax = sumRows(costRows)
   const tax = roundCents(source.monthlyTaxBenefit)
@@ -102,16 +113,16 @@ function investorLedger(
   return {
     rows: [
       ...costRows,
-      { label: "Before tax", amount: beforeTax, kind: "sum" },
+      { label: t("breakdown.beforeTax"), amount: beforeTax, kind: "sum" },
       {
-        label: saves ? "Tax you save" : "Tax you pay",
+        label: saves ? t("breakdown.taxSave") : t("breakdown.taxPay"),
         hint: saves
-          ? `the rental loss after depreciation (AfA) lowers your income tax, at ${taxRate}%`
-          : `on the rental profit after depreciation (AfA), at ${taxRate}%`,
+          ? t("breakdown.taxSaveHint", { rate: taxRate })
+          : t("breakdown.taxPayHint", { rate: taxRate }),
         amount: tax,
         signed: true,
       },
-      { label: "Per month, after tax", amount: total, kind: "total" },
+      { label: t("breakdown.totalAfterTax"), amount: total, kind: "total" },
     ],
     beforeTax,
     total,
@@ -123,17 +134,21 @@ function investorLedger(
 function ownerLedger(
   source: ILedgerSource,
   interestRatePercent: number,
+  t: EvaluateT,
 ): ILedger {
   const costRows: ILedgerRow[] = [
     {
-      label: "Hausgeld and running costs",
+      label: t("breakdown.runningCosts"),
       amount: -roundCents(source.totalHausgeldMonthly),
     },
-    ...loanRows(source, interestRatePercent),
+    ...loanRows(source, interestRatePercent, t),
   ]
   const total = sumRows(costRows)
   return {
-    rows: [...costRows, { label: "Per month", amount: total, kind: "total" }],
+    rows: [
+      ...costRows,
+      { label: t("breakdown.total"), amount: total, kind: "total" },
+    ],
     beforeTax: total,
     total,
     ownerCost: roundCents(-total),
@@ -146,8 +161,9 @@ export function buildLedger(
   source: ILedgerSource,
   interestRatePercent: number,
   isOwnerOccupier: boolean,
+  t: EvaluateT = englishT,
 ): ILedger {
   return isOwnerOccupier
-    ? ownerLedger(source, interestRatePercent)
-    : investorLedger(source, interestRatePercent)
+    ? ownerLedger(source, interestRatePercent, t)
+    : investorLedger(source, interestRatePercent, t)
 }

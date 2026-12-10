@@ -3,6 +3,7 @@
  * Inputs for loan settings with optional 110% financing (acquisition costs included)
  */
 
+import { useTranslation } from "react-i18next"
 import { EUR_FORMATTER_2 as CURRENCY_FORMATTER } from "@/common/utils/formatters"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -26,6 +27,7 @@ interface IProps {
 /** Default component. Financing section. */
 function FinancingSection(props: IProps) {
   const { values, purchasePrice, totalInvestment, onChange, className } = props
+  const { t } = useTranslation("evaluate")
 
   const handleNumberChange = (field: keyof FinancingInputs, value: string) => {
     const num = parseFloat(value) || 0
@@ -43,13 +45,13 @@ function FinancingSection(props: IProps) {
   const debtServiceMonthly = monthlyInterest + monthlyRepayment
 
   const loanLabel = values.includeAcquisitionCosts
-    ? "Loan (% of total inv.)"
-    : "Loan (% of price)"
+    ? t("form.loan.loanPercentOfTotal")
+    : t("form.loan.loanPercentOfPrice")
 
   return (
     <InputSection
-      title="Loan"
-      description="Use the numbers from your bank offer"
+      title={t("form.loan.title")}
+      description={t("form.loan.description")}
       className={className}
     >
       {/* 110% financing toggle */}
@@ -67,11 +69,10 @@ function FinancingSection(props: IProps) {
             htmlFor="includeAcquisitionCosts"
             className="cursor-pointer leading-tight"
           >
-            Include acquisition costs in loan (110% financing)
+            {t("form.loan.includeCosts")}
           </Label>
           <p className="text-xs text-muted-foreground mt-1">
-            Finance both the purchase price and all additional costs (notary,
-            broker, transfer tax, land registry)
+            {t("form.loan.includeCostsHint")}
           </p>
         </div>
       </div>
@@ -79,10 +80,7 @@ function FinancingSection(props: IProps) {
       {values.includeAcquisitionCosts && (
         <div className="border-l-2 pl-3">
           <p className="text-xs text-muted-foreground">
-            110% financing means your bank loan covers the property price plus
-            all acquisition costs. This reduces required equity to zero but
-            increases monthly payments and total interest paid. Some German
-            banks offer this to borrowers with strong credit.
+            {t("form.loan.includeCostsExplainer")}
           </p>
         </div>
       )}
@@ -95,33 +93,33 @@ function FinancingSection(props: IProps) {
           step="5"
           min="0"
           max="100"
-          placeholder="e.g., 100"
+          placeholder={t("form.loan.loanPercentPlaceholder")}
           value={values.loanPercent || ""}
           onChange={(e) => handleNumberChange("loanPercent", e.target.value)}
         />
       </FormRow>
-      <FormRow htmlFor="interestRate" label="Interest rate (%)">
+      <FormRow htmlFor="interestRate" label={t("form.loan.interestRate")}>
         <Input
           id="interestRate"
           type="number"
           step="0.1"
           min="0"
           max="15"
-          placeholder="e.g., 4.0"
+          placeholder={t("form.loan.interestRatePlaceholder")}
           value={values.interestRatePercent || ""}
           onChange={(e) =>
             handleNumberChange("interestRatePercent", e.target.value)
           }
         />
       </FormRow>
-      <FormRow htmlFor="repaymentRate" label="Repayment rate (%)">
+      <FormRow htmlFor="repaymentRate" label={t("form.loan.repaymentRate")}>
         <Input
           id="repaymentRate"
           type="number"
           step="0.5"
           min="0"
           max="10"
-          placeholder="e.g., 2.0"
+          placeholder={t("form.loan.repaymentRatePlaceholder")}
           value={values.repaymentRatePercent || ""}
           onChange={(e) =>
             handleNumberChange("repaymentRatePercent", e.target.value)
@@ -136,26 +134,29 @@ function FinancingSection(props: IProps) {
             ...(values.includeAcquisitionCosts
               ? [
                   {
-                    label: "Loan basis",
+                    label: t("form.loan.loanBasis"),
                     value: CURRENCY_FORMATTER.format(totalInvestment),
                   },
                 ]
               : []),
-            { label: "Loan", value: CURRENCY_FORMATTER.format(loanAmount) },
             {
-              label: "Your own money",
+              label: t("form.loan.loan"),
+              value: CURRENCY_FORMATTER.format(loanAmount),
+            },
+            {
+              label: t("form.loan.ownMoney"),
               value: CURRENCY_FORMATTER.format(Math.max(equityAmount, 0)),
             },
             {
-              label: "Interest per month",
+              label: t("form.loan.interestPerMonth"),
               value: CURRENCY_FORMATTER.format(monthlyInterest),
             },
             {
-              label: "Repayment per month",
+              label: t("form.loan.repaymentPerMonth"),
               value: CURRENCY_FORMATTER.format(monthlyRepayment),
             },
             {
-              label: "Loan payment per month",
+              label: t("form.loan.paymentPerMonth"),
               value: CURRENCY_FORMATTER.format(debtServiceMonthly),
               strong: true,
             },

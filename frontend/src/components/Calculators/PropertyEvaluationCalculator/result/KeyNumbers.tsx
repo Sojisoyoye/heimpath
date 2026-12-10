@@ -4,10 +4,18 @@
  * no cents. Free for everyone (task #312).
  */
 
+import { useTranslation } from "react-i18next"
+
 import { cn, formatMoney, wholeEuros } from "@/common/utils"
+import {
+  formatNumber,
+  formatRate,
+  PERCENT_FORMATTER,
+} from "@/common/utils/formatters"
 import type { EvaluationResults, PropertyEvaluationState } from "../types"
 import type { ILedger } from "./ledger"
-import { cashNeededNote, formatPercent, netYield } from "./verdict"
+import type { EvaluateT } from "./translate"
+import { cashNeededNote, netYield } from "./verdict"
 
 interface IProps {
   results: EvaluationResults
@@ -28,36 +36,55 @@ interface IKeyNumber {
                               Functions
 ******************************************************************************/
 
+/** "Cash you need", the first number for investors and owners alike. */
+function cashNeeded(
+  results: EvaluationResults,
+  inputs: PropertyEvaluationState,
+  t: EvaluateT,
+): IKeyNumber {
+  return {
+    label: t("result.keyNumbers.cashNeeded"),
+    value: formatMoney(Math.max(0, results.equity)),
+    note: cashNeededNote(
+      inputs.financing.loanPercent,
+      inputs.financing.includeAcquisitionCosts,
+      t,
+    ),
+  }
+}
+
 function investorNumbers(
   results: EvaluationResults,
   inputs: PropertyEvaluationState,
   ledger: ILedger,
+  t: EvaluateT,
 ): IKeyNumber[] {
   const after = ledger.total
   return [
+    cashNeeded(results, inputs, t),
     {
-      label: "Cash you need",
-      value: formatMoney(Math.max(0, results.equity)),
-      note: cashNeededNote(
-        inputs.financing.loanPercent,
-        inputs.financing.includeAcquisitionCosts,
-      ),
-    },
-    {
-      label: "Per month, after tax",
+      label: t("result.keyNumbers.perMonthAfterTax"),
       value: formatMoney(after, { signed: true }),
-      note: `${formatMoney(ledger.beforeTax, { signed: true })} before tax`,
+      note: t("result.keyNumbers.beforeTax", {
+        amount: formatMoney(ledger.beforeTax, { signed: true }),
+      }),
       isLoss: wholeEuros(after) < 0,
     },
     {
-      label: "Gross yield",
-      value: formatPercent(results.grossRentalYield),
-      note: `Net ${formatPercent(netYield(results))} incl. buying costs`,
+      label: t("result.keyNumbers.grossYield"),
+      value: PERCENT_FORMATTER.format(results.grossRentalYield),
+      note: t("result.keyNumbers.netYield", {
+        percent: PERCENT_FORMATTER.format(netYield(results)),
+      }),
     },
     {
-      label: "Price vs. yearly rent",
-      value: `${results.factorColdRentVsPrice.toFixed(1)}×`,
-      note: `Cold rent ${formatMoney(results.netColdRentAnnual)}/yr`,
+      label: t("result.keyNumbers.priceVsRent"),
+      value: t("result.keyNumbers.factor", {
+        factor: formatNumber(results.factorColdRentVsPrice, 1),
+      }),
+      note: t("result.keyNumbers.coldRentYear", {
+        amount: formatMoney(results.netColdRentAnnual),
+      }),
     },
   ]
 }
@@ -66,30 +93,30 @@ function ownerNumbers(
   results: EvaluationResults,
   inputs: PropertyEvaluationState,
   ledger: ILedger,
+  t: EvaluateT,
 ): IKeyNumber[] {
   return [
+    cashNeeded(results, inputs, t),
     {
-      label: "Cash you need",
-      value: formatMoney(Math.max(0, results.equity)),
-      note: cashNeededNote(
-        inputs.financing.loanPercent,
-        inputs.financing.includeAcquisitionCosts,
-      ),
-    },
-    {
-      label: "Per month",
+      label: t("result.keyNumbers.perMonth"),
       value: formatMoney(ledger.ownerCost),
-      note: `${formatMoney(ledger.repayment)} of it repayment`,
+      note: t("result.keyNumbers.ofItRepayment", {
+        amount: formatMoney(ledger.repayment),
+      }),
     },
     {
-      label: "Loan",
+      label: t("result.keyNumbers.loan"),
       value: formatMoney(results.loanAmount),
-      note: `${inputs.financing.interestRatePercent}% interest`,
+      note: t("result.keyNumbers.interest", {
+        rate: formatRate(inputs.financing.interestRatePercent),
+      }),
     },
     {
-      label: "Price per m²",
+      label: t("result.keyNumbers.pricePerSqm"),
       value: formatMoney(results.pricePerM2),
-      note: `${inputs.propertyInfo.squareMeters} m²`,
+      note: t("result.squareMeters", {
+        value: formatNumber(inputs.propertyInfo.squareMeters),
+      }),
     },
   ]
 }
@@ -101,9 +128,10 @@ function ownerNumbers(
 /** Default component. The four numbers under the verdict. */
 function KeyNumbers(props: IProps) {
   const { results, inputs, isOwnerOccupier, ledger } = props
+  const { t } = useTranslation("evaluate")
   const numbers = isOwnerOccupier
-    ? ownerNumbers(results, inputs, ledger)
-    : investorNumbers(results, inputs, ledger)
+    ? ownerNumbers(results, inputs, ledger, t)
+    : investorNumbers(results, inputs, ledger, t)
 
   return (
     <dl

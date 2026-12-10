@@ -7,6 +7,7 @@
 
 import { Check, Copy, Mail } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -120,6 +121,7 @@ export function buildEnglishPreview(f: IEmailFields): string {
 /** Default component. Exposé / document request email generator. */
 function ExposeRequestCard(props: IProps) {
   const { address, defaultListing, defaultAgentName, className } = props
+  const { t } = useTranslation("evaluate")
   const { user } = useAuth()
   const [listing, setListing] = useState(defaultListing ?? "")
   const [agentName, setAgentName] = useState(defaultAgentName ?? "")
@@ -156,7 +158,7 @@ function ExposeRequestCard(props: IProps) {
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="exposeListing">Listing link or ID</Label>
+          <Label htmlFor="exposeListing">{t("email.listingLabel")}</Label>
           <Input
             id="exposeListing"
             placeholder="https://www.immobilienscout24.de/expose/123456789"
@@ -165,7 +167,7 @@ function ExposeRequestCard(props: IProps) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="exposeAgentName">Agent name (optional)</Label>
+          <Label htmlFor="exposeAgentName">{t("email.agentName")}</Label>
           <Input
             id="exposeAgentName"
             placeholder="Frau Müller"
@@ -174,7 +176,7 @@ function ExposeRequestCard(props: IProps) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="exposeAgentEmail">Agent email (optional)</Label>
+          <Label htmlFor="exposeAgentEmail">{t("email.agentEmail")}</Label>
           <Input
             id="exposeAgentEmail"
             type="email"
@@ -184,7 +186,7 @@ function ExposeRequestCard(props: IProps) {
           />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="exposePhone">Your phone (optional)</Label>
+          <Label htmlFor="exposePhone">{t("email.phone")}</Label>
           <Input
             id="exposePhone"
             type="tel"
@@ -196,8 +198,8 @@ function ExposeRequestCard(props: IProps) {
 
       <Tabs defaultValue="de">
         <TabsList>
-          <TabsTrigger value="de">German (send this)</TabsTrigger>
-          <TabsTrigger value="en">English preview</TabsTrigger>
+          <TabsTrigger value="de">{t("email.tabGerman")}</TabsTrigger>
+          <TabsTrigger value="en">{t("email.tabEnglish")}</TabsTrigger>
         </TabsList>
         <TabsContent value="de">
           <pre
@@ -228,12 +230,12 @@ function ExposeRequestCard(props: IProps) {
           ) : (
             <Copy className="h-4 w-4" />
           )}
-          {copied ? "Copied" : "Copy email"}
+          {copied ? t("email.copied") : t("email.copy")}
         </Button>
         <Button type="button" variant="outline" asChild className="gap-2">
           <a href={mailto}>
             <Mail className="h-4 w-4" />
-            Open in mail app
+            {t("email.openMail")}
           </a>
         </Button>
       </div>

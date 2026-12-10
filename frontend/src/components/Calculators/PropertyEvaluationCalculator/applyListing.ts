@@ -12,10 +12,21 @@ import type {
 /** Share of total Hausgeld assumed allocable when the listing gives no split. */
 export const DEFAULT_ALLOCABLE_SHARE = 0.6
 
+/** A form field a listing can fill; translated as evaluate:import.fields.* */
+export type ListingField =
+  | "address"
+  | "state"
+  | "livingSpace"
+  | "price"
+  | "brokerFee"
+  | "currentRent"
+  | "hausgeld"
+  | "reserves"
+
 export interface ApplyListingResult {
   state: PropertyEvaluationState
-  /** Human-readable names of the fields that were filled */
-  filled: string[]
+  /** The fields that were filled, in form order */
+  filled: ListingField[]
   /** True when the Hausgeld split into allocable/non-allocable was estimated */
   estimatedHausgeldSplit: boolean
 }
@@ -31,7 +42,7 @@ export function applyListingToState(
   const propertyInfo = { ...current.propertyInfo }
   const rent = { ...current.rent }
   const operatingCosts = { ...current.operatingCosts }
-  const filled: string[] = []
+  const filled: ListingField[] = []
   let estimatedHausgeldSplit = false
 
   const address =
@@ -48,7 +59,7 @@ export function applyListingToState(
   }
   if (isNum(x.livingSpaceSqm)) {
     propertyInfo.squareMeters = x.livingSpaceSqm
-    filled.push("living space")
+    filled.push("livingSpace")
   }
   if (isNum(x.purchasePriceEur)) {
     propertyInfo.purchasePrice = Math.round(x.purchasePriceEur)
@@ -56,13 +67,13 @@ export function applyListingToState(
   }
   if (typeof x.brokerFeePercent === "number" && x.brokerFeePercent >= 0) {
     propertyInfo.brokerFeePercent = x.brokerFeePercent
-    filled.push("broker fee")
+    filled.push("brokerFee")
   }
 
   const sqm = propertyInfo.squareMeters
   if (isNum(x.coldRentMonthlyEur) && sqm > 0) {
     rent.rentPerSqm = Math.round((x.coldRentMonthlyEur / sqm) * 100) / 100
-    filled.push("current rent")
+    filled.push("currentRent")
   }
 
   const hasAllocable = typeof x.hausgeldAllocableEur === "number"
@@ -75,7 +86,7 @@ export function applyListingToState(
     operatingCosts.hausgeldNonAllocable = hasNonAllocable
       ? (x.hausgeldNonAllocableEur as number)
       : Math.max(0, total - (x.hausgeldAllocableEur as number))
-    filled.push("Hausgeld")
+    filled.push("hausgeld")
   } else if (isNum(x.hausgeldMonthlyEur)) {
     const allocable =
       Math.round(x.hausgeldMonthlyEur * DEFAULT_ALLOCABLE_SHARE * 100) / 100
@@ -83,7 +94,7 @@ export function applyListingToState(
     operatingCosts.hausgeldNonAllocable =
       Math.round((x.hausgeldMonthlyEur - allocable) * 100) / 100
     estimatedHausgeldSplit = true
-    filled.push("Hausgeld")
+    filled.push("hausgeld")
   }
   if (isNum(x.reservesMonthlyEur)) {
     operatingCosts.reservesPortion = x.reservesMonthlyEur
