@@ -10,6 +10,11 @@
       ],
       "destination": "https://heimpath.com/$1",
       "permanent": true
+    },
+    {
+      "source": "/impressum",
+      "destination": "/imprint",
+      "permanent": true
     }
   ],
   "headers": [
@@ -73,7 +78,7 @@
       "destination": "https://api.staging.heimpath.com/api/v1/og/:kind/:shareId"
     },
     {
-      "source": "/(.*)",
+      "source": "/:route(admin|articles|bank-account-guide|calculators|checklist|contract-explainer|dashboard|documents|evaluate|glossary|guides|journeys|laws|learn|login|mortgage-guide|mortgages|notifications|portfolio|professionals|recover-password|reset-password|search|settings|shared|signup|unsubscribe|verify-email|viewing-checklist)/:rest*",
       "destination": "/index.html"
     }
   ]
