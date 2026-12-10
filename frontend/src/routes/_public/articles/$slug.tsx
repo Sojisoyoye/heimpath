@@ -4,10 +4,12 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { seoMeta } from "@/common/seo"
 import { ArticleDetail } from "@/components/Articles"
 import { articleQueryOptions, useArticle } from "@/hooks/queries"
+import { i18next } from "@/i18n"
 import type { ArticleDetail as ArticleDetailType } from "@/models/article"
 
 /******************************************************************************
@@ -27,8 +29,10 @@ export const Route = createFileRoute("/_public/articles/$slug")({
   head: ({ loaderData, params }) =>
     seoMeta({
       title: loaderData
-        ? `${loaderData.title} - HeimPath`
-        : "Article - HeimPath",
+        ? i18next.t("learn:articles.detail.metaTitle", {
+            title: loaderData.title,
+          })
+        : i18next.t("learn:articles.detail.metaTitleFallback"),
       description: loaderData?.metaDescription || loaderData?.excerpt,
       path: `/articles/${params.slug}`,
       image: "articles",
@@ -41,6 +45,7 @@ export const Route = createFileRoute("/_public/articles/$slug")({
 
 /** Default component. Article detail page. */
 function ArticleDetailPage() {
+  const { t } = useTranslation("learn")
   const { slug } = Route.useParams()
 
   const { data: article, isLoading, error } = useArticle(slug)
@@ -50,10 +55,10 @@ function ArticleDetailPage() {
       <div className="flex flex-col items-center justify-center py-12">
         <div className="rounded-lg border p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Failed to load article
+            {t("articles.detail.loadErrorTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            The article could not be found or there was an error loading it.
+            {t("articles.detail.loadErrorBody")}
           </p>
         </div>
       </div>

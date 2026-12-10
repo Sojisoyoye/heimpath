@@ -7,6 +7,7 @@ import {
   CityGuidePage,
   cityGuideDescription,
 } from "@/components/Guides/CityGuidePage"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -21,7 +22,9 @@ export const Route = createFileRoute("/_public/guides/$city")({
   head: ({ loaderData, params }) =>
     loaderData
       ? seoMeta({
-          title: `Buying Property in ${loaderData.name} as an Expat (2026 Guide) - HeimPath`,
+          title: i18next.t("learn:guides.cityMetaTitle", {
+            city: loaderData.name,
+          }),
           description: cityGuideDescription(loaderData),
           path: `/guides/${params.city}`,
           image: ogImageKey(`guide-${params.city}`, "guides"),

@@ -5,12 +5,15 @@
 
 import { createFileRoute } from "@tanstack/react-router"
 import { BookOpen, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
 import { ArticleList, ArticleSearch } from "@/components/Articles"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
+import { LearnPageHeader } from "@/components/Common/LearnPageHeader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -21,9 +24,8 @@ export const Route = createFileRoute("/_public/articles/")({
   validateSearch: validateSearchTabQuery,
   head: () =>
     seoMeta({
-      title: "Content Library - HeimPath",
-      description:
-        "In-depth guides to buying property in Germany as a foreigner — the buying process, costs and taxes, regulations, and common pitfalls.",
+      title: i18next.t("learn:articles.metaTitle"),
+      description: i18next.t("learn:articles.metaDescription"),
       path: "/articles",
       image: "articles",
     }),
@@ -35,30 +37,29 @@ export const Route = createFileRoute("/_public/articles/")({
 
 /** Default component. Articles listing page. */
 function ArticlesPage() {
+  const { t } = useTranslation("learn")
   const { tab, q } = Route.useSearch()
   const { activeTab, handleTabChange, handleQueryChange } =
     useTabQueryNavigation("/articles", { tab, q })
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <LearnBreadcrumb items={[{ label: "Articles" }]} />
-      <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Content Library</h1>
-        <p className="text-lg text-muted-foreground">
-          In-depth guides to buying property in Germany
-        </p>
-      </header>
+      <LearnBreadcrumb items={[{ label: t("breadcrumb.articles") }]} />
+      <LearnPageHeader
+        title={t("articles.title")}
+        subtitle={t("articles.subtitle")}
+      />
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList>
           <TabsTrigger value="browse" className="gap-2">
             <BookOpen className="h-4 w-4" />
-            Browse
+            {t("common.browse")}
           </TabsTrigger>
           <TabsTrigger value="search" className="gap-2">
             <Search className="h-4 w-4" />
-            Search
+            {t("common.search")}
           </TabsTrigger>
         </TabsList>
 

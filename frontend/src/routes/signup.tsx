@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router"
 import { MailCheck } from "lucide-react"
 import { useForm } from "react-hook-form"
+import { Trans, useTranslation } from "react-i18next"
 import { z } from "zod"
 import { seoMeta } from "@/common/seo"
 import {
@@ -27,6 +28,7 @@ import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Constants
@@ -36,27 +38,34 @@ const formSchema = z
   .object({
     email: z
       .string()
-      .min(1, { message: "Email is required" })
-      .email({ message: "Please enter a valid email address" }),
-    full_name: z.string().min(1, { message: "Full name is required" }),
+      .min(1, { error: () => i18next.t("auth:validation.emailRequired") })
+      .email({ error: () => i18next.t("auth:validation.emailInvalid") }),
+    full_name: z
+      .string()
+      .min(1, { error: () => i18next.t("auth:validation.fullNameRequired") }),
     password: z
       .string()
-      .min(1, { message: "Password is required" })
-      .min(8, { message: "Password must be at least 8 characters" })
+      .min(1, { error: () => i18next.t("auth:validation.passwordRequired") })
+      .min(8, { error: () => i18next.t("auth:validation.passwordMinLength") })
       .regex(/[A-Z]/, {
-        message: "Password must contain at least one uppercase letter",
+        error: () => i18next.t("auth:validation.passwordUppercase"),
       })
-      .regex(/[0-9]/, { message: "Password must contain at least one number" }),
+      .regex(/[0-9]/, {
+        error: () => i18next.t("auth:validation.passwordNumber"),
+      }),
     confirm_password: z
       .string()
-      .min(1, { message: "Please confirm your password" }),
+      .min(1, { error: () => i18next.t("auth:validation.confirmRequired") }),
   })
   .refine((data) => data.password === data.confirm_password, {
-    message: "Passwords don't match",
+    error: () => i18next.t("auth:validation.mismatch"),
     path: ["confirm_password"],
   })
 
 type FormData = z.infer<typeof formSchema>
+
+const LEGAL_LINK_CLASS =
+  "rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 /******************************************************************************
                               Route
@@ -74,9 +83,8 @@ export const Route = createFileRoute("/signup")({
   },
   head: () => ({
     ...seoMeta({
-      title: "Sign Up - HeimPath",
-      description:
-        "Create a HeimPath account to start your guided German property buying journey with personalised steps and financial tools.",
+      title: i18next.t("auth:signup.metaTitle"),
+      description: i18next.t("auth:signup.metaDescription"),
       path: "/signup",
     }),
   }),
@@ -89,6 +97,7 @@ export const Route = createFileRoute("/signup")({
 /** Shown after successful registration. */
 function RegistrationSuccess(props: { email: string; redirectTo?: string }) {
   const { email, redirectTo } = props
+  const { t } = useTranslation("auth")
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -97,17 +106,22 @@ function RegistrationSuccess(props: { email: string; redirectTo?: string }) {
           aria-hidden="true"
         />
         <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-          Check your email
+          {t("common.checkEmail")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          We sent a verification link to{" "}
-          <span className="font-medium text-foreground">{email}</span>. Click
-          the link to activate your account.
+          <Trans
+            t={t}
+            i18nKey="signup.success.body"
+            values={{ email }}
+            components={{
+              email: <span className="font-medium text-foreground" />,
+            }}
+          />
         </p>
       </div>
       <Button asChild className="h-10 w-full">
         <RouterLink to="/login" search={{ redirect: redirectTo }}>
-          Go to log in
+          {t("signup.success.goToLogin")}
         </RouterLink>
       </Button>
     </div>
@@ -118,6 +132,7 @@ function RegistrationSuccess(props: { email: string; redirectTo?: string }) {
 function SignUp() {
   const { redirect: redirectTo } = Route.useSearch()
   const { signUpMutation } = useAuth(redirectTo)
+  const { t } = useTranslation("auth")
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
@@ -162,10 +177,10 @@ function SignUp() {
         >
           <div className="flex flex-col gap-2">
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
-              Create your account
+              {t("signup.title")}
             </h1>
             <p className="text-sm text-muted-foreground">
-              See what a German property will cost you each month.
+              {t("signup.subtitle")}
             </p>
           </div>
 
@@ -175,11 +190,11 @@ function SignUp() {
               name="full_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full name</FormLabel>
+                  <FormLabel>{t("signup.fields.fullName")}</FormLabel>
                   <FormControl>
                     <Input
                       data-testid="full-name-input"
-                      placeholder="John Doe"
+                      placeholder={t("signup.fields.fullNamePlaceholder")}
                       type="text"
                       autoComplete="name"
                       {...field}
@@ -195,11 +210,11 @@ function SignUp() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t("common.email")}</FormLabel>
                   <FormControl>
                     <Input
                       data-testid="email-input"
-                      placeholder="you@example.com"
+                      placeholder={t("common.emailPlaceholder")}
                       type="email"
                       autoComplete="email"
                       {...field}
@@ -215,17 +230,17 @@ function SignUp() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel>{t("common.password")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       data-testid="password-input"
-                      placeholder="Create a strong password"
+                      placeholder={t("signup.fields.passwordPlaceholder")}
                       autoComplete="new-password"
                       {...field}
                     />
                   </FormControl>
                   <FormDescription className="text-xs">
-                    Min 8 characters with uppercase and number
+                    {t("common.passwordHint")}
                   </FormDescription>
                   <FormMessage className="text-xs" />
                 </FormItem>
@@ -237,11 +252,13 @@ function SignUp() {
               name="confirm_password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm password</FormLabel>
+                  <FormLabel>{t("signup.fields.confirmPassword")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       data-testid="confirm-password-input"
-                      placeholder="Confirm your password"
+                      placeholder={t(
+                        "signup.fields.confirmPasswordPlaceholder",
+                      )}
                       autoComplete="new-password"
                       {...field}
                     />
@@ -256,30 +273,26 @@ function SignUp() {
               className="mt-2 h-10 w-full"
               loading={signUpMutation.isPending}
             >
-              Create account
+              {t("signup.submit")}
             </LoadingButton>
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">
-            By creating an account, you agree to our{" "}
-            <RouterLink
-              to="/terms"
-              className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Terms of Service
-            </RouterLink>{" "}
-            and{" "}
-            <RouterLink
-              to="/privacy"
-              className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Privacy Policy
-            </RouterLink>
+            <Trans
+              t={t}
+              i18nKey="signup.legal"
+              components={{
+                terms: <RouterLink to="/terms" className={LEGAL_LINK_CLASS} />,
+                privacy: (
+                  <RouterLink to="/privacy" className={LEGAL_LINK_CLASS} />
+                ),
+              }}
+            />
           </p>
 
           <AuthSwitchLine
-            question="Already have an account?"
-            linkText="Log in"
+            question={t("signup.haveAccount")}
+            linkText={t("common.logIn")}
             to="/login"
             search={{ redirect: redirectTo }}
           />

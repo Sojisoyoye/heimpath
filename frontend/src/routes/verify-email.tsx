@@ -6,10 +6,12 @@ import {
 } from "@tanstack/react-router"
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AuthService } from "@/client"
 import { AuthLayout } from "@/components/Common/AuthLayout"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Constants
@@ -32,7 +34,7 @@ export const Route = createFileRoute("/verify-email")({
     }
   },
   head: () => ({
-    meta: [{ title: "Verify Email - HeimPath" }],
+    meta: [{ title: i18next.t("auth:verifyEmail.metaTitle") }],
   }),
 })
 
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/verify-email")({
 
 function VerifyEmail() {
   const { token } = Route.useSearch()
+  const { t } = useTranslation("auth")
 
   const mutation = useMutation({
     mutationFn: () => AuthService.verifyEmail({ requestBody: { token } }),
@@ -59,7 +62,7 @@ function VerifyEmail() {
           <>
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">
-              Verifying your email…
+              {t("verifyEmail.verifying")}
             </p>
           </>
         )}
@@ -68,16 +71,18 @@ function VerifyEmail() {
           <>
             <CheckCircle className="h-5 w-5 text-primary" />
             <div className="space-y-2">
-              <h2 className="text-xl font-semibold">Email verified!</h2>
+              <h2 className="text-xl font-semibold">
+                {t("verifyEmail.success.title")}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                Your account is now active. You can sign in.
+                {t("verifyEmail.success.body")}
               </p>
             </div>
             <RouterLink
               to="/login"
               className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
-              Log in
+              {t("common.logIn")}
             </RouterLink>
           </>
         )}
@@ -86,17 +91,18 @@ function VerifyEmail() {
           <>
             <AlertCircle className="h-5 w-5 text-destructive" />
             <div className="space-y-2">
-              <h2 className="text-xl font-semibold">Verification failed</h2>
+              <h2 className="text-xl font-semibold">
+                {t("verifyEmail.error.title")}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                This link is invalid or has expired. Request a new one from the
-                sign-in page.
+                {t("verifyEmail.error.body")}
               </p>
             </div>
             <RouterLink
               to="/login"
               className="mt-2 inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium hover:bg-accent"
             >
-              Back to sign in
+              {t("common.backToSignIn")}
             </RouterLink>
           </>
         )}

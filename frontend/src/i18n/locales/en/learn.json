@@ -1,0 +1,252 @@
+{
+  "common": {
+    "all": "All",
+    "browse": "Browse",
+    "search": "Search",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}",
+    "searchUi": {
+      "minChars": "Type at least 2 characters to search",
+      "searching": "Searching...",
+      "error": "Failed to search. Please try again.",
+      "noResults": "No results found",
+      "tryDifferent": "Try different keywords or browse by category",
+      "found": {
+        "law_one": "Found {{count}} law",
+        "law_other": "Found {{count}} laws",
+        "term_one": "Found {{count}} term",
+        "term_other": "Found {{count}} terms",
+        "article_one": "Found {{count}} article",
+        "article_other": "Found {{count}} articles"
+      },
+      "noneFor": {
+        "law": "No laws found for \"{{query}}\"",
+        "term": "No terms found for \"{{query}}\"",
+        "article": "No articles found for \"{{query}}\""
+      }
+    }
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "learn": "Learn",
+    "laws": "Laws",
+    "glossary": "Glossary",
+    "articles": "Articles",
+    "guides": "City guides",
+    "mortgages": "Mortgages",
+    "savedLaws": "Saved laws"
+  },
+  "hub": {
+    "metaTitle": "Learn - HeimPath",
+    "title": "Learn",
+    "subtitle": "Laws, words and guides for buying a flat in Germany.",
+    "search": "Search laws and articles",
+    "links": {
+      "laws": {
+        "title": "Laws",
+        "description": "German property law explained in English, from the notary to the land register."
+      },
+      "glossary": {
+        "title": "Glossary",
+        "description": "The German words you will meet in listings and contracts."
+      },
+      "articles": {
+        "title": "Articles",
+        "description": "Longer guides to buying, financing and renting out a flat."
+      },
+      "guides": {
+        "title": "City guides",
+        "description": "Prices, rents and transfer tax for the main German cities."
+      },
+      "mortgageGuide": {
+        "title": "Mortgage guide",
+        "description": "How German banks lend to foreign buyers, step by step."
+      },
+      "bankAccountGuide": {
+        "title": "Bank account guide",
+        "description": "Opening a German bank account before you buy."
+      },
+      "bookmarks": {
+        "title": "Saved laws",
+        "description": "The laws you bookmarked."
+      }
+    }
+  },
+  "laws": {
+    "metaTitle": "Legal Knowledge Base - HeimPath",
+    "metaDescription": "German property laws explained in plain English — buying process, costs and taxes, rental law, condominium rules, and agent regulations.",
+    "title": "Legal Knowledge Base",
+    "subtitle": "German property laws explained in plain English",
+    "savedLaws": "Saved laws",
+    "categories": {
+      "buying_process": "Buying process",
+      "costs_and_taxes": "Costs and taxes",
+      "rental_law": "Rental and landlord law",
+      "condominium": "Condominium ownership",
+      "agent_regulations": "Agent regulations"
+    },
+    "propertyTypes": {
+      "all": "All properties",
+      "apartment": "Apartments",
+      "house": "Houses",
+      "commercial": "Commercial",
+      "land": "Land"
+    },
+    "list": {
+      "showing": "Showing {{shown}} of {{total}} laws",
+      "error": "Failed to load laws. Please try again.",
+      "emptyTitle": "No laws found",
+      "emptyCategory": "No laws found in this category. Try selecting a different category.",
+      "emptyAll": "No laws available. Check back later for updates."
+    },
+    "searchPlaceholder": "Search German property laws...",
+    "bookmark": {
+      "add": "Add bookmark",
+      "remove": "Remove bookmark",
+      "bookmark": "Bookmark",
+      "bookmarked": "Bookmarked",
+      "loginPrompt": "Log in to save laws for quick reference."
+    },
+    "detail": {
+      "metaTitle": "{{title}} - HeimPath Legal Knowledge Base",
+      "metaTitleFallback": "Law Details - HeimPath",
+      "loadErrorTitle": "Failed to load law",
+      "loadErrorBody": "The law could not be found or there was an error loading it.",
+      "lastAmended": "Last amended: {{date}}",
+      "leadGen": "Create an account to bookmark laws and customize your feed.",
+      "summary": "Summary",
+      "tabs": {
+        "explanation": "Explanation",
+        "example": "Real-World Example",
+        "rulings": "Court Rulings ({{total}})",
+        "states": "State Variations ({{total}})",
+        "original": "Original Text"
+      },
+      "detailedExplanation": "Detailed explanation",
+      "realWorldExample": "Real-world example",
+      "realWorldExampleHint": "How this law applies in practice",
+      "originalText": "Original German text",
+      "originalTextHint": "Original law text in German (Originaltext)",
+      "relatedLaws": "Related laws",
+      "noRulings": "No court rulings recorded for this law.",
+      "significance": "Significance:",
+      "uniform": "This law applies uniformly across all German states.",
+      "effective": "Effective: {{date}}",
+      "whoAffects": "Who this affects",
+      "parties": {
+        "buyers": "Buyers",
+        "sellers": "Sellers",
+        "landlords": "Landlords",
+        "tenants": "Tenants"
+      }
+    }
+  },
+  "glossary": {
+    "metaTitle": "German Real Estate Glossary - HeimPath",
+    "metaDescription": "Key German real estate terms every foreign property buyer should know — translated and explained in plain English.",
+    "title": "German Real Estate Glossary",
+    "subtitle": "Key German terms every property buyer should know",
+    "categories": {
+      "buying_process": "Buying process",
+      "costs_taxes": "Costs and taxes",
+      "financing": "Financing",
+      "legal": "Legal",
+      "rental": "Rental",
+      "property_types": "Property types"
+    },
+    "list": {
+      "showing": "Showing {{shown}} of {{total}} terms",
+      "error": "Failed to load glossary terms. Please try again.",
+      "emptyTitle": "No terms found",
+      "emptyCategory": "No terms found in this category. Try selecting a different category.",
+      "emptyAll": "We're building a comprehensive glossary of German real estate terms. This feature is coming soon."
+    },
+    "searchPlaceholder": "Search German terms, e.g. Grunderwerbsteuer...",
+    "detail": {
+      "metaTitle": "{{termEn}} ({{termDe}}) - HeimPath Glossary",
+      "metaTitleFallback": "Glossary Term - HeimPath",
+      "notFoundTitle": "Term not found",
+      "notFoundBody": "The glossary term could not be found or there was an error loading it.",
+      "exampleUsage": "Example usage",
+      "deepDive": "Deep dive",
+      "example": "Example",
+      "risks": "Risks for buyers",
+      "questions": "Questions to ask",
+      "leadGen": "Create an account to save glossary terms and personalize your learning path.",
+      "relatedTerms": "Related terms"
+    }
+  },
+  "articles": {
+    "metaTitle": "Content Library - HeimPath",
+    "metaDescription": "In-depth guides to buying property in Germany as a foreigner — the buying process, costs and taxes, regulations, and common pitfalls.",
+    "title": "Content Library",
+    "subtitle": "In-depth guides to buying property in Germany",
+    "categories": {
+      "buying_process": "Buying process",
+      "costs_and_taxes": "Costs and taxes",
+      "regulations": "Regulations",
+      "common_pitfalls": "Common pitfalls"
+    },
+    "difficulty": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "allLevels": "All levels",
+    "list": {
+      "showing": "Showing {{shown}} of {{total}} articles",
+      "error": "Failed to load articles. Please try again.",
+      "emptyTitle": "No articles found",
+      "emptyCategory": "No articles found in this category. Try selecting a different category.",
+      "emptyAll": "No articles available. Check back later for updates."
+    },
+    "searchPlaceholder": "Search articles...",
+    "minRead": "{{minutes}} min read",
+    "views": "{{views}} views",
+    "detail": {
+      "metaTitle": "{{title}} - HeimPath",
+      "metaTitleFallback": "Article - HeimPath",
+      "loadErrorTitle": "Failed to load article",
+      "loadErrorBody": "The article could not be found or there was an error loading it.",
+      "byAuthor": "By {{author}}",
+      "share": "Share:",
+      "leadGen": "Create an account to rate articles, bookmark content, and customize your feed.",
+      "toc": "Table of contents",
+      "keyTakeaways": "Key takeaways",
+      "relatedLaws": "Related laws",
+      "viewLaw": "View law →",
+      "relatedArticles": "Related articles",
+      "rateLogin": "Log in to rate this article.",
+      "helpful": "Was this article helpful?",
+      "yes": "Yes ({{n}})",
+      "no": "No ({{n}})"
+    }
+  },
+  "guides": {
+    "metaTitle": "City Guides for Buying Property in Germany - HeimPath",
+    "metaDescription": "Buying a flat in Berlin, Munich, Hamburg, Frankfurt, Cologne, Düsseldorf, Stuttgart or Leipzig: prices per m², transfer tax, rent cap and neighbourhoods in English.",
+    "cityMetaTitle": "Buying Property in {{city}} as an Expat (2026 Guide) - HeimPath",
+    "title": "City guides: buying property in Germany's biggest cities",
+    "subtitle": "Typical prices, transfer tax, rent rules and neighbourhoods for Germany's biggest cities, in plain English.",
+    "pricePerSqm": "{{min}}–{{max}} per m²",
+    "transferTax": "{{rate}} transfer tax"
+  },
+  "mortgages": {
+    "metaTitle": "German Mortgages for Expats - HeimPath",
+    "metaDescription": "Plain-English guides to German mortgages for expats: Blue Card financing, 110% loans, deposits and what banks check.",
+    "title": "German mortgages for expats",
+    "subtitle": "Plain-English answers to common financing questions from expats."
+  },
+  "bookmarks": {
+    "metaTitle": "Saved laws - HeimPath",
+    "title": "Saved laws",
+    "subtitle": "Laws you've saved for quick reference",
+    "error": "Failed to load bookmarks. Please try again.",
+    "emptyTitle": "No saved laws yet",
+    "emptyBody": "Save laws you want to reference later by clicking the bookmark icon on any law.",
+    "browse": "Browse laws",
+    "count_one": "{{count}} saved law",
+    "count_other": "{{count}} saved laws"
+  }
+}

@@ -4,10 +4,12 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { seoMeta } from "@/common/seo"
 import { LawDetail } from "@/components/Legal"
 import { lawQueryOptions, useLaw } from "@/hooks/queries"
+import { i18next } from "@/i18n"
 import type { LawDetail as LawDetailType } from "@/models/legal"
 
 /******************************************************************************
@@ -27,8 +29,10 @@ export const Route = createFileRoute("/_public/laws/$lawId")({
   head: ({ loaderData, params }) =>
     seoMeta({
       title: loaderData
-        ? `${loaderData.titleEn} - HeimPath Legal Knowledge Base`
-        : "Law Details - HeimPath",
+        ? i18next.t("learn:laws.detail.metaTitle", {
+            title: loaderData.titleEn,
+          })
+        : i18next.t("learn:laws.detail.metaTitleFallback"),
       description: loaderData?.shortSummary || loaderData?.oneLineSummary,
       path: `/laws/${params.lawId}`,
       image: "laws",
@@ -41,6 +45,7 @@ export const Route = createFileRoute("/_public/laws/$lawId")({
 
 /** Default component. Law detail page. */
 function LawDetailPage() {
+  const { t } = useTranslation("learn")
   const { lawId } = Route.useParams()
 
   const { data: law, isLoading, error } = useLaw(lawId)
@@ -50,10 +55,10 @@ function LawDetailPage() {
       <div className="flex flex-col items-center justify-center py-12">
         <div className="rounded-lg border p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Failed to load law
+            {t("laws.detail.loadErrorTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            The law could not be found or there was an error loading it.
+            {t("laws.detail.loadErrorBody")}
           </p>
         </div>
       </div>

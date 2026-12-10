@@ -5,14 +5,15 @@
 
 import { Languages, Loader2 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { FilterPill } from "@/components/Common/FilterPill"
-import { Button } from "@/components/ui/button"
+import { ListPagination } from "@/components/Common/ListPagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useGlossaryCategories, useGlossaryTerms } from "@/hooks/queries"
 import type { GlossaryCategory, GlossaryFilter } from "@/models/glossary"
-import { CATEGORY_LABELS, GlossaryCard } from "./GlossaryCard"
+import { GlossaryCard } from "./GlossaryCard"
 
 interface IProps {
   initialCategory?: GlossaryCategory
@@ -46,15 +47,18 @@ function GlossaryListSkeleton(props: Readonly<{ count?: number }>) {
 /** Empty state when no terms found. */
 function EmptyState(props: Readonly<{ category?: GlossaryCategory }>) {
   const { category } = props
+  const { t } = useTranslation("learn")
 
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <Languages className="h-5 w-5 text-primary" />
-      <h3 className="mt-4 text-lg font-semibold">No terms found</h3>
+      <h3 className="mt-4 text-lg font-semibold">
+        {t("glossary.list.emptyTitle")}
+      </h3>
       <p className="mt-2 text-sm text-muted-foreground max-w-sm">
         {category
-          ? "No terms found in this category. Try selecting a different category."
-          : "We're building a comprehensive glossary of German real estate terms. This feature is coming soon."}
+          ? t("glossary.list.emptyCategory")
+          : t("glossary.list.emptyAll")}
       </p>
     </div>
   )
@@ -68,6 +72,7 @@ function CategoryFilterBar(
   }>,
 ) {
   const { selected, onChange } = props
+  const { t } = useTranslation("learn")
   const { data: categories } = useGlossaryCategories()
 
   const allCategories: GlossaryCategory[] = [
@@ -82,7 +87,7 @@ function CategoryFilterBar(
   return (
     <div className="flex flex-wrap gap-2">
       <FilterPill selected={!selected} onClick={() => onChange(undefined)}>
-        All
+        {t("common.all")}
       </FilterPill>
       {allCategories.map((cat) => {
         const count = categories?.find((c) => c.id === cat)?.count
@@ -93,7 +98,7 @@ function CategoryFilterBar(
             count={count}
             onClick={() => onChange(cat)}
           >
-            {CATEGORY_LABELS[cat]}
+            {t(`glossary.categories.${cat}`)}
           </FilterPill>
         )
       })}
@@ -109,6 +114,7 @@ function GlossaryList(props: Readonly<IProps>) {
     pageSize = 21,
     className,
   } = props
+  const { t } = useTranslation("learn")
 
   const [filter, setFilter] = useState<GlossaryFilter>({
     category: initialCategory,
@@ -139,9 +145,7 @@ function GlossaryList(props: Readonly<IProps>) {
 
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
-          <p className="text-sm text-destructive">
-            Failed to load glossary terms. Please try again.
-          </p>
+          <p className="text-sm text-destructive">{t("glossary.list.error")}</p>
         </div>
       )}
 
@@ -156,7 +160,10 @@ function GlossaryList(props: Readonly<IProps>) {
           <>
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Showing {data.data.length} of {data.total} terms
+                {t("glossary.list.showing", {
+                  shown: data.data.length,
+                  total: data.total,
+                })}
                 {isFetching && (
                   <Loader2 className="ml-2 inline h-4 w-4 animate-spin" />
                 )}
@@ -173,29 +180,12 @@ function GlossaryList(props: Readonly<IProps>) {
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(filter.page! - 1)}
-                  disabled={filter.page === 1 || isFetching}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  Page {filter.page} of {totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(filter.page! + 1)}
-                  disabled={filter.page === totalPages || isFetching}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
+            <ListPagination
+              page={filter.page ?? 1}
+              totalPages={totalPages}
+              disabled={isFetching}
+              onPageChange={handlePageChange}
+            />
           </>
         ))}
     </div>

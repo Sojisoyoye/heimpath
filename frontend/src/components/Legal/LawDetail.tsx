@@ -14,8 +14,11 @@ import {
   Scale,
   Users,
 } from "lucide-react"
-import { GERMAN_STATES, LAW_CATEGORIES } from "@/common/constants"
+import { useTranslation } from "react-i18next"
+
+import { GERMAN_STATES } from "@/common/constants"
 import { cn } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import { LeadGenBanner } from "@/components/Auth"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -69,13 +72,10 @@ function CourtRulingsSection(props: {
   rulings: LawDetailType["courtRulings"]
 }) {
   const { rulings } = props
+  const { t } = useTranslation("learn")
 
   if (rulings.length === 0) {
-    return (
-      <p className="text-muted-foreground">
-        No court rulings recorded for this law.
-      </p>
-    )
+    return <p className="text-muted-foreground">{t("laws.detail.noRulings")}</p>
   }
 
   return (
@@ -90,19 +90,15 @@ function CourtRulingsSection(props: {
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <span className="font-mono">{ruling.caseNumber}</span>
               <span>•</span>
-              <span>
-                {new Date(ruling.rulingDate).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </span>
+              <span>{formatDate(ruling.rulingDate)}</span>
             </p>
           </div>
           <div className="space-y-3 text-muted-foreground">
             <p>{ruling.summary}</p>
             <p>
-              <span className="font-medium text-foreground">Significance:</span>{" "}
+              <span className="font-medium text-foreground">
+                {t("laws.detail.significance")}
+              </span>{" "}
               {ruling.significance}
             </p>
           </div>
@@ -117,13 +113,10 @@ function StateVariationsSection(props: {
   variations: LawDetailType["stateVariations"]
 }) {
   const { variations } = props
+  const { t } = useTranslation("learn")
 
   if (variations.length === 0) {
-    return (
-      <p className="text-muted-foreground">
-        This law applies uniformly across all German states.
-      </p>
-    )
+    return <p className="text-muted-foreground">{t("laws.detail.uniform")}</p>
   }
 
   return (
@@ -141,8 +134,9 @@ function StateVariationsSection(props: {
               {variation.effectiveDate && (
                 <CardDescription className="flex items-center gap-1 text-sm">
                   <Calendar className="h-4 w-4" aria-hidden />
-                  Effective:{" "}
-                  {new Date(variation.effectiveDate).toLocaleDateString()}
+                  {t("laws.detail.effective", {
+                    date: formatDate(variation.effectiveDate),
+                  })}
                 </CardDescription>
               )}
             </CardHeader>
@@ -161,12 +155,16 @@ function StateVariationsSection(props: {
 /** Implications section for different parties. */
 function ImplicationsSection(props: { law: LawDetailType }) {
   const { law } = props
+  const { t } = useTranslation("learn")
 
   const implications = [
-    { label: "Buyers", text: law.buyerImplications },
-    { label: "Sellers", text: law.sellerImplications },
-    { label: "Landlords", text: law.landlordImplications },
-    { label: "Tenants", text: law.tenantImplications },
+    { label: t("laws.detail.parties.buyers"), text: law.buyerImplications },
+    { label: t("laws.detail.parties.sellers"), text: law.sellerImplications },
+    {
+      label: t("laws.detail.parties.landlords"),
+      text: law.landlordImplications,
+    },
+    { label: t("laws.detail.parties.tenants"), text: law.tenantImplications },
   ].filter((item) => item.text)
 
   if (implications.length === 0) {
@@ -177,7 +175,7 @@ function ImplicationsSection(props: { law: LawDetailType }) {
     <section className="space-y-3">
       <h2 className="flex items-center gap-2 text-2xl font-semibold">
         <Users className="h-5 w-5 text-primary" aria-hidden />
-        Who this affects
+        {t("laws.detail.whoAffects")}
       </h2>
       <ul className="space-y-2">
         {implications.map(({ label, text }) => (
@@ -194,19 +192,21 @@ function ImplicationsSection(props: { law: LawDetailType }) {
 /** Default component. Full law detail view. */
 function LawDetail(props: IProps) {
   const { law, isLoading = false, className } = props
+  const { t } = useTranslation("learn")
 
   if (isLoading) {
     return <LawDetailSkeleton />
   }
 
-  const categoryLabel =
-    LAW_CATEGORIES.find((c) => c.key === law.category)?.label || law.category
+  const categoryLabel = t(`laws.categories.${law.category}`, {
+    defaultValue: law.category,
+  })
 
   return (
     <article className={cn("mx-auto max-w-4xl space-y-8", className)}>
       <LearnBreadcrumb
         items={[
-          { label: "Laws", to: "/laws" },
+          { label: t("breadcrumb.laws"), to: "/laws" },
           { label: categoryLabel },
           { label: law.titleEn },
         ]}
@@ -229,19 +229,21 @@ function LawDetail(props: IProps) {
           <Badge variant="outline">{categoryLabel}</Badge>
           {law.lastAmended && (
             <span>
-              Last amended: {new Date(law.lastAmended).toLocaleDateString()}
+              {t("laws.detail.lastAmended", {
+                date: formatDate(law.lastAmended),
+              })}
             </span>
           )}
         </div>
       </header>
 
       {/* Lead-gen CTA for anonymous visitors */}
-      <LeadGenBanner message="Create an account to bookmark laws and customize your feed." />
+      <LeadGenBanner message={t("laws.detail.leadGen")} />
 
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <Scale className="h-5 w-5 text-primary" aria-hidden />
-          Summary
+          {t("laws.detail.summary")}
         </h2>
         <div className="space-y-3 text-muted-foreground">
           <p className="font-medium text-foreground">{law.oneLineSummary}</p>
@@ -254,16 +256,26 @@ function LawDetail(props: IProps) {
       {/* Main content tabs */}
       <Tabs defaultValue="explanation" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="explanation">Explanation</TabsTrigger>
-          <TabsTrigger value="example">Real-World Example</TabsTrigger>
+          <TabsTrigger value="explanation">
+            {t("laws.detail.tabs.explanation")}
+          </TabsTrigger>
+          <TabsTrigger value="example">
+            {t("laws.detail.tabs.example")}
+          </TabsTrigger>
           <TabsTrigger value="rulings">
-            Court Rulings ({law.courtRulings.length})
+            {t("laws.detail.tabs.rulings", {
+              total: law.courtRulings.length,
+            })}
           </TabsTrigger>
           <TabsTrigger value="states">
-            State Variations ({law.stateVariations.length})
+            {t("laws.detail.tabs.states", {
+              total: law.stateVariations.length,
+            })}
           </TabsTrigger>
           {law.originalTextDe && (
-            <TabsTrigger value="original">Original Text</TabsTrigger>
+            <TabsTrigger value="original">
+              {t("laws.detail.tabs.original")}
+            </TabsTrigger>
           )}
         </TabsList>
 
@@ -271,7 +283,7 @@ function LawDetail(props: IProps) {
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-2xl font-semibold">
               <BookOpen className="h-5 w-5 text-primary" aria-hidden />
-              Detailed explanation
+              {t("laws.detail.detailedExplanation")}
             </h2>
             <p className="whitespace-pre-wrap text-muted-foreground">
               {law.detailedExplanation}
@@ -285,10 +297,10 @@ function LawDetail(props: IProps) {
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-2xl font-semibold">
               <FileText className="h-5 w-5 text-primary" aria-hidden />
-              Real-world example
+              {t("laws.detail.realWorldExample")}
             </h2>
             <p className="text-sm text-muted-foreground">
-              How this law applies in practice
+              {t("laws.detail.realWorldExampleHint")}
             </p>
             <p className="whitespace-pre-wrap text-muted-foreground">
               {law.realWorldExample}
@@ -309,10 +321,10 @@ function LawDetail(props: IProps) {
             <section className="space-y-3">
               <h2 className="flex items-center gap-2 text-2xl font-semibold">
                 <Languages className="h-5 w-5 text-primary" aria-hidden />
-                Original German text
+                {t("laws.detail.originalText")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Original law text in German (Originaltext)
+                {t("laws.detail.originalTextHint")}
               </p>
               <div className="whitespace-pre-wrap rounded-lg bg-muted p-4 font-mono text-sm">
                 {law.originalTextDe}
@@ -327,7 +339,7 @@ function LawDetail(props: IProps) {
         <section className="space-y-3 border-t pt-8">
           <h2 className="flex items-center gap-2 text-2xl font-semibold">
             <Link2 className="h-5 w-5 text-primary" aria-hidden />
-            Related laws
+            {t("laws.detail.relatedLaws")}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {law.relatedLaws.map((relatedLaw) => (
