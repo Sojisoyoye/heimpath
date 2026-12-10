@@ -18,6 +18,11 @@ import { handleError } from "@/utils"
 import { broadcastLogout } from "./useAuthSync"
 import useCustomToast from "./useCustomToast"
 
+/** Signup form data plus the token of the Turnstile bot check. */
+interface ISignUpData extends RegisterRequest {
+  turnstileToken?: string | null
+}
+
 /**
  * Returns true when the JS-readable `logged_in` cookie is present.
  * This cookie is set by the server on login alongside the HttpOnly
@@ -47,10 +52,12 @@ const useAuth = (redirectTo?: string) => {
   // verification email. SignUp renders a "check your email" confirmation
   // when isSuccess is true; onSuccess only records the analytics event.
   const signUpMutation = useMutation({
-    // Saves the language the visitor signed up in (task #323).
-    mutationFn: (data: RegisterRequest) =>
+    // Saves the language the visitor signed up in (task #323) and sends the
+    // Turnstile token of the signup bot check, when there is one.
+    mutationFn: ({ turnstileToken, ...data }: ISignUpData) =>
       AuthService.register({
         requestBody: { ...data, preferred_language: getLocale() },
+        xTurnstileToken: turnstileToken ?? undefined,
       }),
     onSuccess: () => track(ANALYTICS_EVENTS.signupCompleted),
     onError: handleError.bind(showErrorToast),

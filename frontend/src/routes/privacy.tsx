@@ -12,6 +12,7 @@ import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
 import { LandingHeader } from "@/components/Landing/LandingHeader"
 import { IS_ANALYTICS_CONFIGURED } from "@/lib/analytics"
+import { IS_TURNSTILE_CONFIGURED } from "@/lib/turnstile"
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -247,6 +248,17 @@ function PrivacyPage() {
                         Error logs, device info, IP address
                       </td>
                     </tr>
+                    {IS_TURNSTILE_CONFIGURED && (
+                      <tr>
+                        <td className="py-2 pr-4">Cloudflare (Turnstile)</td>
+                        <td className="py-2 pr-4">
+                          Bot check on the signup form
+                        </td>
+                        <td className="py-2">
+                          IP address, browser and device details
+                        </td>
+                      </tr>
+                    )}
                     {IS_ANALYTICS_CONFIGURED && (
                       <tr>
                         <td className="py-2 pr-4">Umami Software, Inc.</td>
@@ -277,6 +289,8 @@ function PrivacyPage() {
                 Our backend and your uploaded documents are hosted by Hetzner in
                 the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and
                 Resend) are based in the United States.
+                {IS_TURNSTILE_CONFIGURED &&
+                  " Cloudflare, which runs the bot check on signup, is also based in the United States."}
                 {IS_ANALYTICS_CONFIGURED &&
                   " Umami Software, Inc. is also based in the United States, but our analytics data is hosted in its EU region."}{" "}
                 Transfers to them rely on the EU&ndash;US Data Privacy Framework

@@ -4,7 +4,7 @@ from typing import Annotated, NoReturn
 
 import jwt
 import sentry_sdk
-from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi import Depends, Header, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError
 from pydantic import ValidationError
@@ -18,6 +18,7 @@ from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.core.db import engine, get_pool_stats
 from app.models import TokenPayload, User
+from app.services import turnstile_service
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 
 logger = logging.getLogger(__name__)
@@ -258,3 +259,19 @@ def require_pass_for_changes(request: Request, current_user: CurrentUser) -> Non
             "message": "This feature needs the HeimPath Pass.",
         },
     )
+
+
+async def require_turnstile(
+    request: Request,
+    x_turnstile_token: Annotated[str | None, Header()] = None,
+) -> None:
+    """Refuse a signup without a valid Cloudflare Turnstile token.
+
+    A no-op while ``TURNSTILE_SECRET_KEY`` is unset. See turnstile_service.
+    """
+    client_ip = request.client.host if request.client else None
+    if not await turnstile_service.verify(x_turnstile_token, client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=turnstile_service.CAPTCHA_FAILED_DETAIL,
+        )

@@ -22,7 +22,7 @@ server {
   # docker-entrypoint.sh: UMAMI_SCRIPT_ORIGIN (origin of VITE_UMAMI_SCRIPT_URL)
   # and UMAMI_CONNECT_ORIGINS (space-separated collector origins). Both
   # default to empty, which allows no analytics host.
-  add_header Content-Security-Policy "default-src 'self'; script-src 'self' ${UMAMI_SCRIPT_ORIGIN}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.sentry.io ${UMAMI_CONNECT_ORIGINS} https://api.cognitive.microsofttranslator.com https://heimpath-translator.cognitiveservices.azure.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none';" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com ${UMAMI_SCRIPT_ORIGIN}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://challenges.cloudflare.com; connect-src 'self' https://*.sentry.io ${UMAMI_CONNECT_ORIGINS} https://api.cognitive.microsofttranslator.com https://heimpath-translator.cognitiveservices.azure.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none';" always;
 
   # Proxy /api/ to the backend so the browser sees one origin and cookies
   # (logged_in, access_token) are set on the frontend domain — making them
