@@ -88,7 +88,13 @@ test.describe("signup bot check", () => {
       ),
     ).toBeVisible()
     await expect
-      .poll(() => page.evaluate(() => (window as never)["__turnstileResets"]))
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __turnstileResets: number })
+              .__turnstileResets,
+        ),
+      )
       .toBe(1)
   })
 
