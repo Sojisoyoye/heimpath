@@ -115,7 +115,7 @@ function AuthLayout(props: IProps) {
             <Appearance />
           </div>
         </div>
-        <main className="flex flex-1 items-start justify-center px-4 pt-8 pb-16 sm:items-center sm:px-6 sm:pt-6">
+        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
           <div className="w-full max-w-sm">{children}</div>
         </main>
         <Footer />
