@@ -4,7 +4,7 @@ import { Home } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface IProps {
-  variant?: "full" | "icon" | "responsive"
+  variant?: "full" | "icon" | "app"
   className?: string
   asLink?: boolean
 }
@@ -43,20 +43,30 @@ function LogoFull(props: { className?: string }) {
   )
 }
 
+/** Compact app wordmark: a small ink tile with a teal bar, then the name. */
+function LogoApp(props: Readonly<{ className?: string }>) {
+  return (
+    <span className={cn("flex items-center gap-2", props.className)}>
+      <span
+        aria-hidden="true"
+        className="relative size-5 shrink-0 rounded-[5px] bg-foreground"
+      >
+        <span className="absolute inset-x-[5px] bottom-[5px] h-[3px] rounded-[1px] bg-primary" />
+      </span>
+      <span className="text-base font-semibold tracking-[-0.01em] text-foreground">
+        HeimPath
+      </span>
+    </span>
+  )
+}
+
 /** Default component. Display HeimPath logo. */
 function Logo(props: IProps) {
   const { variant = "full", className, asLink = true } = props
 
   const content =
-    variant === "responsive" ? (
-      <>
-        <div className="group-data-[collapsible=icon]:hidden">
-          <LogoFull className={className} />
-        </div>
-        <div className="hidden group-data-[collapsible=icon]:block">
-          <LogoIcon className={cn("h-8 w-8", className)} />
-        </div>
-      </>
+    variant === "app" ? (
+      <LogoApp className={className} />
     ) : variant === "full" ? (
       <LogoFull className={className} />
     ) : (

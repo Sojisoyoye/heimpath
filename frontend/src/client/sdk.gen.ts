@@ -1076,7 +1076,8 @@ export class CalculatorsService {
      * List Property Evaluations
      * Get all saved property evaluations for the current user.
      *
-     * Requires authentication.
+     * Requires authentication. Each row carries cash needed and red-flag counts;
+     * without a pass the counts cover the top red flag only (free tier).
      * @returns PropertyEvaluationListResponse Successful Response
      * @throws ApiError
      */

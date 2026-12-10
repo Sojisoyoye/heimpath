@@ -172,15 +172,30 @@ class PropertyEvaluationResponse(BaseModel):
 
 
 class PropertyEvaluationSummary(BaseModel):
+    """One row of the "Your properties" table.
+
+    Red-flag counts follow the free/pass split: without a pass they cover the
+    top flag only, and ``red_flags_hidden`` says how many more the pass shows
+    (the same count /calculate returns as ``hidden_red_flags``).
+    """
+
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     name: str | None = None
     share_id: str | None = None
+    address: str | None = None
     purchase_price: float
+    square_meters: float = 0.0
+    state_code: str | None = None
     cashflow_after_tax: float
     gross_rental_yield: float
     is_positive_cashflow: bool
+    # None when the row's figures can't be computed.
+    cash_needed: float | None = None
+    red_flags_high: int | None = None
+    red_flags_total: int | None = None
+    red_flags_hidden: int | None = None
     created_at: datetime
 
 

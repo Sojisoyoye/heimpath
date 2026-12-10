@@ -233,10 +233,21 @@ export interface PropertyEvaluationSummary {
   id: string
   name?: string
   shareId?: string
+  address?: string | null
   purchasePrice: number
+  squareMeters?: number
+  stateCode?: string | null
   cashflowAfterTax: number
   grossRentalYield: number
   isPositiveCashflow: boolean
+  /** Cash you need: equity incl. purchase costs; null if not computable */
+  cashNeeded?: number | null
+  /** Red-flag counts; without the pass they cover the top flag only.
+   * Null when the row's figures can't be computed. */
+  redFlagsHigh?: number | null
+  redFlagsTotal?: number | null
+  /** Flags only the pass shows (0 with the pass) */
+  redFlagsHidden?: number | null
   createdAt: string
 }
 

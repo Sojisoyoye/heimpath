@@ -4,6 +4,7 @@ Provides endpoints for hidden cost calculations and ROI analysis,
 including saving, sharing, and comparing scenarios.
 """
 
+import asyncio
 import uuid
 from typing import Annotated, Any, Literal
 
@@ -16,6 +17,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from sqlmodel import Session
 
 from app.api.deps import (
     CurrentUser,
@@ -375,6 +377,19 @@ def _evaluation_for(
     )
 
 
+def _summaries_for(
+    session: Session, user: Any, evaluations: list[PropertyEvaluation]
+) -> list[PropertyEvaluationSummary]:
+    """List rows as the user may see them (top red flag only without a pass)."""
+    figures = property_evaluation_service.summarize_evaluations(
+        session, evaluations, full=has_paid_access(user)
+    )
+    return [
+        PropertyEvaluationSummary.model_validate(ev).model_copy(update=update)
+        for ev, update in zip(evaluations, figures, strict=True)
+    ]
+
+
 @router.get(
     "/property-evaluations/share/{share_id}",
     dependencies=[Depends(public_share_headers)],
@@ -411,7 +426,10 @@ async def list_step_property_evaluations(
     evaluations = property_evaluation_service.list_step_evaluations(
         session, step_id, current_user.id
     )
-    summaries = [PropertyEvaluationSummary.model_validate(ev) for ev in evaluations]
+    # Old rows may be recomputed (CPU work): keep it off the event loop.
+    summaries = await asyncio.to_thread(
+        _summaries_for, session, current_user, evaluations
+    )
     return PropertyEvaluationListResponse(data=summaries, count=len(summaries))
 
 
@@ -618,13 +636,17 @@ async def list_property_evaluations(
     """
     Get all saved property evaluations for the current user.
 
-    Requires authentication.
+    Requires authentication. Each row carries cash needed and red-flag counts;
+    without a pass the counts cover the top red flag only (free tier).
     """
     evaluations = property_evaluation_service.list_user_evaluations(
         session,
         current_user.id,
     )
-    summaries = [PropertyEvaluationSummary.model_validate(ev) for ev in evaluations]
+    # Old rows may be recomputed (CPU work): keep it off the event loop.
+    summaries = await asyncio.to_thread(
+        _summaries_for, session, current_user, evaluations
+    )
     limit = saved_evaluation_limit(current_user)
     remaining = None if limit is None else max(0, limit - len(summaries))
     return PropertyEvaluationListResponse(
