@@ -14,8 +14,7 @@
 export const ANALYTICS_EVENTS = {
   calculatorUsed: "calculator_used",
   signupCompleted: "signup_completed",
-  // Not instrumented yet: main has no checkout-success handling. Fire it
-  // there when the pricing/checkout rework lands.
+  // Fired when a checkout return is applied (settings, Plan tab).
   passPurchased: "pass_purchased",
   evaluationStarted: "evaluation_started",
   evaluationSaved: "evaluation_saved",

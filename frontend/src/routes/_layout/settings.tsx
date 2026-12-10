@@ -8,6 +8,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { Bell, Crown, Loader2, Settings, Shield, User } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { SubscriptionResponse } from "@/client"
+import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { RedeemCodeCard, ShareExperienceCard } from "@/components/Beta"
 import { PassCard, PlanStatusCard } from "@/components/Pricing"
@@ -30,6 +31,7 @@ import {
 } from "@/hooks/queries/useSubscriptionQueries"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
+import { track } from "@/lib/analytics"
 import { queryKeys } from "@/query/queryKeys"
 
 /******************************************************************************
@@ -150,6 +152,9 @@ function useCheckoutReturn(
       }
       queryClient.invalidateQueries({ queryKey: ["currentUser"] })
       setState(null)
+      // Counted once, when the returned checkout is applied. A payment that
+      // only settles days later (SEPA) is not counted here.
+      track(ANALYTICS_EVENTS.passPurchased)
       toastRef.current("Your HeimPath Pass is active.")
       return
     }
