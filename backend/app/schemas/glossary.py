@@ -22,12 +22,21 @@ class GlossaryTermSummary(BaseModel):
     category: GlossaryCategory
 
 
+class GlossaryDeepDive(BaseModel):
+    """Long-form explanation for key terms: example, risks, questions to ask."""
+
+    example: str
+    risks: list[str]
+    questions: list[str]
+
+
 class GlossaryTermDetail(GlossaryTermSummary):
     """Full detail view of a glossary term."""
 
     definition_long: str
     example_usage: str | None = None
     related_terms: list[GlossaryTermSummary] = []
+    deep_dive: GlossaryDeepDive | None = None
 
 
 # --- Response Schemas ---

@@ -1057,6 +1057,15 @@ export type GlossaryCategoryInfo = {
 };
 
 /**
+ * Long-form explanation for key terms: example, risks, questions to ask.
+ */
+export type GlossaryDeepDive = {
+    example: string;
+    risks: Array<(string)>;
+    questions: Array<(string)>;
+};
+
+/**
  * A glossary term matched in the document, with page locations.
  */
 export type GlossaryLink = {
@@ -1113,6 +1122,7 @@ export type GlossaryTermDetail = {
     definition_long: string;
     example_usage?: (string | null);
     related_terms?: Array<GlossaryTermSummary>;
+    deep_dive?: (GlossaryDeepDive | null);
 };
 
 /**

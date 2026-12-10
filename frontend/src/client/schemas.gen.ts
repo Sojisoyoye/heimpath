@@ -3347,6 +3347,33 @@ export const GlossaryCategoryInfoSchema = {
     description: 'Category with term count.'
 } as const;
 
+export const GlossaryDeepDiveSchema = {
+    properties: {
+        example: {
+            type: 'string',
+            title: 'Example'
+        },
+        risks: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Risks'
+        },
+        questions: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Questions'
+        }
+    },
+    type: 'object',
+    required: ['example', 'risks', 'questions'],
+    title: 'GlossaryDeepDive',
+    description: 'Long-form explanation for key terms: example, risks, questions to ask.'
+} as const;
+
 export const GlossaryLinkSchema = {
     properties: {
         term_de: {
@@ -3535,6 +3562,16 @@ export const GlossaryTermDetailSchema = {
             type: 'array',
             title: 'Related Terms',
             default: []
+        },
+        deep_dive: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/GlossaryDeepDive'
+                },
+                {
+                    type: 'null'
+                }
+            ]
         }
     },
     type: 'object',
