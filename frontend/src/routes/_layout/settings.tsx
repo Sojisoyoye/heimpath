@@ -275,10 +275,13 @@ function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    // Same centred column and heading as the other app pages.
+    <div className="mx-auto max-w-[760px] space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t("pageTitle")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
+        <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
+          {t("pageTitle")}
+        </h1>
+        <p className="mt-1.5 text-muted-foreground">{t("subtitle")}</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={selectTab}>
