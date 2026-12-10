@@ -101,6 +101,10 @@ function EvaluationInputs(props: IProps) {
     event.preventDefault()
     if (!isValid) {
       setShowError(true)
+      // Take the user to the first field that needs a value.
+      const firstInvalid =
+        state.propertyInfo.squareMeters > 0 ? "purchasePrice" : "squareMeters"
+      document.getElementById(firstInvalid)?.focus()
       return
     }
     setShowError(false)
@@ -156,6 +160,20 @@ function EvaluationInputs(props: IProps) {
         <PropertyInfoSection
           values={state.propertyInfo}
           onChange={onPropertyInfo}
+          errors={
+            showError
+              ? {
+                  squareMeters:
+                    state.propertyInfo.squareMeters > 0
+                      ? undefined
+                      : "Enter the living space, e.g. 62",
+                  purchasePrice:
+                    state.propertyInfo.purchasePrice > 0
+                      ? undefined
+                      : "Enter the purchase price, e.g. 240,000",
+                }
+              : undefined
+          }
         />
         {!isOwnerOccupier && (
           <RentSection
