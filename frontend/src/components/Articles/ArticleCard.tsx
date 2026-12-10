@@ -3,12 +3,12 @@
  * Displays an article summary as a nav card
  */
 
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
+
 import { NavCard } from "@/components/Common/NavCard"
-import type {
-  ArticleCategory,
-  ArticleSummary,
-  DifficultyLevel,
-} from "@/models/article"
+import { getNumberLocale } from "@/i18n"
+import type { ArticleSummary } from "@/models/article"
 
 interface IProps {
   article: ArticleSummary
@@ -20,19 +20,6 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CATEGORY_LABELS: Record<ArticleCategory, string> = {
-  buying_process: "Buying process",
-  costs_and_taxes: "Costs and taxes",
-  regulations: "Regulations",
-  common_pitfalls: "Common pitfalls",
-}
-
-const DIFFICULTY_LABELS: Record<DifficultyLevel, string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-}
-
 /** View counts below this are noise, not a signal. */
 const MIN_VIEWS_SHOWN = 10
 
@@ -41,10 +28,14 @@ const MIN_VIEWS_SHOWN = 10
 ******************************************************************************/
 
 /** "8 min read · 1,234 views" */
-function articleMeta(article: ArticleSummary): string {
-  const parts = [`${article.readingTimeMinutes} min read`]
+function articleMeta(article: ArticleSummary, t: TFunction<"learn">): string {
+  const parts = [t("articles.minRead", { minutes: article.readingTimeMinutes })]
   if (article.viewCount > MIN_VIEWS_SHOWN) {
-    parts.push(`${article.viewCount.toLocaleString("en-GB")} views`)
+    parts.push(
+      t("articles.views", {
+        views: article.viewCount.toLocaleString(getNumberLocale()),
+      }),
+    )
   }
   return parts.join(" · ")
 }
@@ -56,9 +47,12 @@ function articleMeta(article: ArticleSummary): string {
 /** Default component. Article summary card. */
 function ArticleCard(props: Readonly<IProps>) {
   const { article, showCategory = true, className } = props
+  const { t } = useTranslation("learn")
   const tags = [
-    ...(showCategory ? [{ label: CATEGORY_LABELS[article.category] }] : []),
-    { label: DIFFICULTY_LABELS[article.difficultyLevel] },
+    ...(showCategory
+      ? [{ label: t(`articles.categories.${article.category}`) }]
+      : []),
+    { label: t(`articles.difficulty.${article.difficultyLevel}`) },
   ]
 
   return (
@@ -66,7 +60,7 @@ function ArticleCard(props: Readonly<IProps>) {
       title={article.title}
       to="/articles/$slug"
       params={{ slug: article.slug }}
-      meta={articleMeta(article)}
+      meta={articleMeta(article, t)}
       description={article.excerpt}
       tags={tags}
       className={className}
@@ -78,4 +72,4 @@ function ArticleCard(props: Readonly<IProps>) {
                               Export
 ******************************************************************************/
 
-export { ArticleCard, CATEGORY_LABELS, DIFFICULTY_LABELS }
+export { ArticleCard, MIN_VIEWS_SHOWN }

@@ -5,6 +5,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { Bookmark, Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -41,16 +42,19 @@ function BookmarksListSkeleton() {
 
 /** Empty state when no bookmarks. */
 function EmptyState() {
+  const { t } = useTranslation("learn")
+
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <Bookmark className="h-5 w-5 text-primary" />
-      <h2 className="mt-4 text-lg font-semibold">No saved laws yet</h2>
+      <h2 className="mt-4 text-lg font-semibold">
+        {t("bookmarks.emptyTitle")}
+      </h2>
       <p className="mt-2 text-sm text-muted-foreground max-w-sm">
-        Save laws you want to reference later by clicking the bookmark icon on
-        any law.
+        {t("bookmarks.emptyBody")}
       </p>
       <Button asChild className="mt-4">
-        <Link to="/laws">Browse laws</Link>
+        <Link to="/laws">{t("bookmarks.browse")}</Link>
       </Button>
     </div>
   )
@@ -59,6 +63,7 @@ function EmptyState() {
 /** Default component. User's bookmarked laws list. */
 function BookmarksList(props: IProps) {
   const { className } = props
+  const { t } = useTranslation("learn")
 
   const { data, isLoading, error, isFetching } = useBookmarks()
 
@@ -66,9 +71,7 @@ function BookmarksList(props: IProps) {
     <div className={cn("space-y-6", className)}>
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
-          <p className="text-sm text-destructive">
-            Failed to load bookmarks. Please try again.
-          </p>
+          <p className="text-sm text-destructive">{t("bookmarks.error")}</p>
         </div>
       )}
 
@@ -82,7 +85,7 @@ function BookmarksList(props: IProps) {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              {data.count} saved law{data.count === 1 ? "" : "s"}
+              {t("bookmarks.count", { count: data.count })}
               {isFetching && (
                 <Loader2 className="ml-2 inline h-4 w-4 animate-spin" />
               )}

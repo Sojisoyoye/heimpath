@@ -5,10 +5,11 @@
 
 import { BookOpen, Loader2 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { FilterPill } from "@/components/Common/FilterPill"
-import { Button } from "@/components/ui/button"
+import { ListPagination } from "@/components/Common/ListPagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useArticleCategories, useArticles } from "@/hooks/queries"
 import type {
@@ -16,7 +17,7 @@ import type {
   ArticleFilter,
   DifficultyLevel,
 } from "@/models/article"
-import { ArticleCard, CATEGORY_LABELS, DIFFICULTY_LABELS } from "./ArticleCard"
+import { ArticleCard } from "./ArticleCard"
 
 interface IProps {
   initialCategory?: ArticleCategory
@@ -53,15 +54,18 @@ function ArticleListSkeleton(props: { count?: number }) {
 /** Empty state when no articles found. */
 function EmptyState(props: { category?: ArticleCategory }) {
   const { category } = props
+  const { t } = useTranslation("learn")
 
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <BookOpen className="h-5 w-5 text-primary" />
-      <h3 className="mt-4 text-lg font-semibold">No articles found</h3>
+      <h3 className="mt-4 text-lg font-semibold">
+        {t("articles.list.emptyTitle")}
+      </h3>
       <p className="mt-2 text-sm text-muted-foreground max-w-sm">
         {category
-          ? "No articles found in this category. Try selecting a different category."
-          : "No articles available. Check back later for updates."}
+          ? t("articles.list.emptyCategory")
+          : t("articles.list.emptyAll")}
       </p>
     </div>
   )
@@ -73,6 +77,7 @@ function CategoryFilterBar(props: {
   onChange: (category: ArticleCategory | undefined) => void
 }) {
   const { selected, onChange } = props
+  const { t } = useTranslation("learn")
   const { data: categories } = useArticleCategories()
 
   const allCategories: ArticleCategory[] = [
@@ -85,7 +90,7 @@ function CategoryFilterBar(props: {
   return (
     <div className="flex flex-wrap gap-2">
       <FilterPill selected={!selected} onClick={() => onChange(undefined)}>
-        All
+        {t("common.all")}
       </FilterPill>
       {allCategories.map((cat) => {
         const count = categories?.find((c) => c.key === cat)?.articleCount
@@ -96,7 +101,7 @@ function CategoryFilterBar(props: {
             count={count}
             onClick={() => onChange(cat)}
           >
-            {CATEGORY_LABELS[cat]}
+            {t(`articles.categories.${cat}`)}
           </FilterPill>
         )
       })}
@@ -110,12 +115,13 @@ function DifficultyFilterBar(props: {
   onChange: (level: DifficultyLevel | undefined) => void
 }) {
   const { selected, onChange } = props
+  const { t } = useTranslation("learn")
   const levels: DifficultyLevel[] = ["beginner", "intermediate", "advanced"]
 
   return (
     <div className="flex flex-wrap gap-2">
       <FilterPill selected={!selected} onClick={() => onChange(undefined)}>
-        All levels
+        {t("articles.allLevels")}
       </FilterPill>
       {levels.map((level) => (
         <FilterPill
@@ -123,7 +129,7 @@ function DifficultyFilterBar(props: {
           selected={selected === level}
           onClick={() => onChange(level)}
         >
-          {DIFFICULTY_LABELS[level]}
+          {t(`articles.difficulty.${level}`)}
         </FilterPill>
       ))}
     </div>
@@ -138,6 +144,7 @@ function ArticleList(props: IProps) {
     pageSize = 12,
     className,
   } = props
+  const { t } = useTranslation("learn")
 
   const [filter, setFilter] = useState<ArticleFilter>({
     category: initialCategory,
@@ -180,9 +187,7 @@ function ArticleList(props: IProps) {
 
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
-          <p className="text-sm text-destructive">
-            Failed to load articles. Please try again.
-          </p>
+          <p className="text-sm text-destructive">{t("articles.list.error")}</p>
         </div>
       )}
 
@@ -197,7 +202,10 @@ function ArticleList(props: IProps) {
           <>
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Showing {data.data.length} of {data.total} articles
+                {t("articles.list.showing", {
+                  shown: data.data.length,
+                  total: data.total,
+                })}
                 {isFetching && (
                   <Loader2 className="ml-2 inline h-4 w-4 animate-spin" />
                 )}
@@ -214,29 +222,12 @@ function ArticleList(props: IProps) {
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(filter.page! - 1)}
-                  disabled={filter.page === 1 || isFetching}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  Page {filter.page} of {totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(filter.page! + 1)}
-                  disabled={filter.page === totalPages || isFetching}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
+            <ListPagination
+              page={filter.page ?? 1}
+              totalPages={totalPages}
+              disabled={isFetching}
+              onPageChange={handlePageChange}
+            />
           </>
         ))}
     </div>

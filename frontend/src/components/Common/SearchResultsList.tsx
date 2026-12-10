@@ -5,12 +5,16 @@
 
 import { Loader2 } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
+
+/** The kind of content searched; picks the result count wording. */
+type SearchEntity = "law" | "term" | "article"
 
 interface IProps {
   isLoading: boolean
   error: unknown
   count: number | undefined
-  entityLabel: string
+  entityLabel: SearchEntity
   debouncedQuery: string
   children: ReactNode
 }
@@ -23,6 +27,7 @@ interface IProps {
 function SearchResultsList(props: Readonly<IProps>) {
   const { isLoading, error, count, entityLabel, debouncedQuery, children } =
     props
+  const { t } = useTranslation("learn")
 
   const hasData = count !== undefined
 
@@ -31,14 +36,16 @@ function SearchResultsList(props: Readonly<IProps>) {
       {isLoading && (
         <div className="flex items-center justify-center py-8">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          <span className="ml-2 text-muted-foreground">Searching...</span>
+          <span className="ml-2 text-muted-foreground">
+            {t("common.searchUi.searching")}
+          </span>
         </div>
       )}
 
       {!!error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
           <p className="text-sm text-destructive">
-            Failed to search. Please try again.
+            {t("common.searchUi.error")}
           </p>
         </div>
       )}
@@ -47,8 +54,8 @@ function SearchResultsList(props: Readonly<IProps>) {
         <>
           <p className="text-sm text-muted-foreground">
             {count === 0
-              ? "No results found"
-              : `Found ${count} ${entityLabel}${count !== 1 ? "s" : ""}`}
+              ? t("common.searchUi.noResults")
+              : t(`common.searchUi.found.${entityLabel}`, { count })}
           </p>
 
           {count > 0 && children}
@@ -56,10 +63,12 @@ function SearchResultsList(props: Readonly<IProps>) {
           {count === 0 && (
             <div className="py-8 text-center">
               <p className="text-muted-foreground">
-                No {entityLabel}s found for &quot;{debouncedQuery}&quot;
+                {t(`common.searchUi.noneFor.${entityLabel}`, {
+                  query: debouncedQuery,
+                })}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Try different keywords or browse by category
+                {t("common.searchUi.tryDifferent")}
               </p>
             </div>
           )}
@@ -73,4 +82,5 @@ function SearchResultsList(props: Readonly<IProps>) {
                               Export
 ******************************************************************************/
 
+export type { SearchEntity }
 export { SearchResultsList }

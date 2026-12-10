@@ -5,6 +5,7 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Scale, Search } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
 import { isLoggedIn } from "@/hooks/useAuth"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -23,9 +25,8 @@ export const Route = createFileRoute("/_public/laws/")({
   validateSearch: validateSearchTabQuery,
   head: () =>
     seoMeta({
-      title: "Legal Knowledge Base - HeimPath",
-      description:
-        "German property laws explained in plain English — buying process, costs and taxes, rental law, condominium rules, and agent regulations.",
+      title: i18next.t("learn:laws.metaTitle"),
+      description: i18next.t("learn:laws.metaDescription"),
       path: "/laws",
       image: "laws",
     }),
@@ -37,25 +38,24 @@ export const Route = createFileRoute("/_public/laws/")({
 
 /** Default component. Laws listing page. */
 function LawsPage() {
+  const { t } = useTranslation("learn")
   const { tab, q } = Route.useSearch()
   const { activeTab, handleTabChange, handleQueryChange } =
     useTabQueryNavigation("/laws", { tab, q })
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <LearnBreadcrumb items={[{ label: "Laws" }]} />
+      <LearnBreadcrumb items={[{ label: t("breadcrumb.laws") }]} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <header className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight">
-            Legal Knowledge Base
+            {t("laws.title")}
           </h1>
-          <p className="text-lg text-muted-foreground">
-            German property laws explained in plain English
-          </p>
+          <p className="text-lg text-muted-foreground">{t("laws.subtitle")}</p>
         </header>
         {isLoggedIn() && (
           <Button variant="outline" asChild className="self-start shrink-0">
-            <Link to="/laws/bookmarks">Saved laws</Link>
+            <Link to="/laws/bookmarks">{t("laws.savedLaws")}</Link>
           </Button>
         )}
       </div>
@@ -65,11 +65,11 @@ function LawsPage() {
         <TabsList>
           <TabsTrigger value="browse" className="gap-2">
             <Scale className="h-4 w-4" />
-            Browse
+            {t("common.browse")}
           </TabsTrigger>
           <TabsTrigger value="search" className="gap-2">
             <Search className="h-4 w-4" />
-            Search
+            {t("common.search")}
           </TabsTrigger>
         </TabsList>
 

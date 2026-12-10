@@ -1,0 +1,252 @@
+{
+  "common": {
+    "all": "Alle",
+    "browse": "Durchsuchen",
+    "search": "Suchen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{total}}",
+    "searchUi": {
+      "minChars": "Geben Sie mindestens 2 Zeichen ein",
+      "searching": "Suche läuft …",
+      "error": "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "noResults": "Keine Ergebnisse gefunden",
+      "tryDifferent": "Versuchen Sie andere Suchbegriffe oder stöbern Sie nach Kategorie",
+      "found": {
+        "law_one": "{{count}} Gesetz gefunden",
+        "law_other": "{{count}} Gesetze gefunden",
+        "term_one": "{{count}} Begriff gefunden",
+        "term_other": "{{count}} Begriffe gefunden",
+        "article_one": "{{count}} Artikel gefunden",
+        "article_other": "{{count}} Artikel gefunden"
+      },
+      "noneFor": {
+        "law": "Keine Gesetze zu „{{query}}“ gefunden",
+        "term": "Keine Begriffe zu „{{query}}“ gefunden",
+        "article": "Keine Artikel zu „{{query}}“ gefunden"
+      }
+    }
+  },
+  "breadcrumb": {
+    "label": "Brotkrümelnavigation",
+    "learn": "Wissen",
+    "laws": "Gesetze",
+    "glossary": "Glossar",
+    "articles": "Artikel",
+    "guides": "Städte-Ratgeber",
+    "mortgages": "Baufinanzierung",
+    "savedLaws": "Gespeicherte Gesetze"
+  },
+  "hub": {
+    "metaTitle": "Wissen - HeimPath",
+    "title": "Wissen",
+    "subtitle": "Gesetze, Begriffe und Ratgeber zum Immobilienkauf in Deutschland.",
+    "search": "Gesetze und Artikel durchsuchen",
+    "links": {
+      "laws": {
+        "title": "Gesetze",
+        "description": "Deutsches Immobilienrecht verständlich erklärt, vom Notar bis zum Grundbuch."
+      },
+      "glossary": {
+        "title": "Glossar",
+        "description": "Die Fachbegriffe aus Exposés und Verträgen."
+      },
+      "articles": {
+        "title": "Artikel",
+        "description": "Ausführliche Ratgeber zu Kauf, Finanzierung und Vermietung einer Wohnung."
+      },
+      "guides": {
+        "title": "Städte-Ratgeber",
+        "description": "Preise, Mieten und Grunderwerbsteuer für die großen deutschen Städte."
+      },
+      "mortgageGuide": {
+        "title": "Ratgeber Baufinanzierung",
+        "description": "Wie deutsche Banken ausländischen Käufern Kredite geben, Schritt für Schritt."
+      },
+      "bankAccountGuide": {
+        "title": "Ratgeber Bankkonto",
+        "description": "Ein deutsches Bankkonto eröffnen, bevor Sie kaufen."
+      },
+      "bookmarks": {
+        "title": "Gespeicherte Gesetze",
+        "description": "Die Gesetze, die Sie als Lesezeichen gespeichert haben."
+      }
+    }
+  },
+  "laws": {
+    "metaTitle": "Rechtsdatenbank - HeimPath",
+    "metaDescription": "Deutsches Immobilienrecht verständlich erklärt: Kaufablauf, Kosten und Steuern, Mietrecht, Wohnungseigentum und Maklerrecht.",
+    "title": "Rechtsdatenbank",
+    "subtitle": "Deutsches Immobilienrecht verständlich erklärt",
+    "savedLaws": "Gespeicherte Gesetze",
+    "categories": {
+      "buying_process": "Kaufablauf",
+      "costs_and_taxes": "Kosten und Steuern",
+      "rental_law": "Miet- und Vermieterrecht",
+      "condominium": "Wohnungseigentum",
+      "agent_regulations": "Maklerrecht"
+    },
+    "propertyTypes": {
+      "all": "Alle Immobilien",
+      "apartment": "Wohnungen",
+      "house": "Häuser",
+      "commercial": "Gewerbe",
+      "land": "Grundstücke"
+    },
+    "list": {
+      "showing": "{{shown}} von {{total}} Gesetzen",
+      "error": "Die Gesetze konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "emptyTitle": "Keine Gesetze gefunden",
+      "emptyCategory": "In dieser Kategorie gibt es keine Gesetze. Wählen Sie eine andere Kategorie.",
+      "emptyAll": "Noch keine Gesetze verfügbar. Schauen Sie später wieder vorbei."
+    },
+    "searchPlaceholder": "Deutsches Immobilienrecht durchsuchen …",
+    "bookmark": {
+      "add": "Lesezeichen setzen",
+      "remove": "Lesezeichen entfernen",
+      "bookmark": "Merken",
+      "bookmarked": "Gemerkt",
+      "loginPrompt": "Melden Sie sich an, um Gesetze zu speichern."
+    },
+    "detail": {
+      "metaTitle": "{{title}} - HeimPath Rechtsdatenbank",
+      "metaTitleFallback": "Gesetz - HeimPath",
+      "loadErrorTitle": "Gesetz konnte nicht geladen werden",
+      "loadErrorBody": "Das Gesetz wurde nicht gefunden oder konnte nicht geladen werden.",
+      "lastAmended": "Zuletzt geändert: {{date}}",
+      "leadGen": "Erstellen Sie ein Konto, um Gesetze zu merken und Ihre Inhalte anzupassen.",
+      "summary": "Zusammenfassung",
+      "tabs": {
+        "explanation": "Erklärung",
+        "example": "Praxisbeispiel",
+        "rulings": "Urteile ({{total}})",
+        "states": "Länderregelungen ({{total}})",
+        "original": "Originaltext"
+      },
+      "detailedExplanation": "Ausführliche Erklärung",
+      "realWorldExample": "Praxisbeispiel",
+      "realWorldExampleHint": "So wirkt sich das Gesetz in der Praxis aus",
+      "originalText": "Originaltext",
+      "originalTextHint": "Der Gesetzestext im Wortlaut",
+      "relatedLaws": "Verwandte Gesetze",
+      "noRulings": "Zu diesem Gesetz sind keine Urteile erfasst.",
+      "significance": "Bedeutung:",
+      "uniform": "Dieses Gesetz gilt in allen Bundesländern gleich.",
+      "effective": "Gültig ab: {{date}}",
+      "whoAffects": "Wen das betrifft",
+      "parties": {
+        "buyers": "Käufer",
+        "sellers": "Verkäufer",
+        "landlords": "Vermieter",
+        "tenants": "Mieter"
+      }
+    }
+  },
+  "glossary": {
+    "metaTitle": "Glossar Immobilienbegriffe - HeimPath",
+    "metaDescription": "Die wichtigsten deutschen Immobilienbegriffe für Käufer aus dem Ausland, verständlich erklärt.",
+    "title": "Glossar Immobilienbegriffe",
+    "subtitle": "Die wichtigsten Begriffe für den Immobilienkauf",
+    "categories": {
+      "buying_process": "Kaufablauf",
+      "costs_taxes": "Kosten und Steuern",
+      "financing": "Finanzierung",
+      "legal": "Recht",
+      "rental": "Vermietung",
+      "property_types": "Immobilienarten"
+    },
+    "list": {
+      "showing": "{{shown}} von {{total}} Begriffen",
+      "error": "Die Begriffe konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "emptyTitle": "Keine Begriffe gefunden",
+      "emptyCategory": "In dieser Kategorie gibt es keine Begriffe. Wählen Sie eine andere Kategorie.",
+      "emptyAll": "Wir bauen ein Glossar deutscher Immobilienbegriffe auf. Es folgt in Kürze."
+    },
+    "searchPlaceholder": "Begriffe suchen, z. B. Grunderwerbsteuer …",
+    "detail": {
+      "metaTitle": "{{termDe}} - HeimPath Glossar",
+      "metaTitleFallback": "Glossar - HeimPath",
+      "notFoundTitle": "Begriff nicht gefunden",
+      "notFoundBody": "Der Begriff wurde nicht gefunden oder konnte nicht geladen werden.",
+      "exampleUsage": "Beispiel",
+      "deepDive": "Im Detail",
+      "example": "Beispiel",
+      "risks": "Risiken für Käufer",
+      "questions": "Fragen, die Sie stellen sollten",
+      "leadGen": "Erstellen Sie ein Konto, um Begriffe zu speichern und Ihren Lernpfad anzupassen.",
+      "relatedTerms": "Verwandte Begriffe"
+    }
+  },
+  "articles": {
+    "metaTitle": "Artikel - HeimPath",
+    "metaDescription": "Ausführliche Ratgeber zum Immobilienkauf in Deutschland für Käufer aus dem Ausland: Kaufablauf, Kosten und Steuern, Vorschriften und typische Fehler.",
+    "title": "Artikel",
+    "subtitle": "Ausführliche Ratgeber zum Immobilienkauf in Deutschland",
+    "categories": {
+      "buying_process": "Kaufablauf",
+      "costs_and_taxes": "Kosten und Steuern",
+      "regulations": "Vorschriften",
+      "common_pitfalls": "Typische Fehler"
+    },
+    "difficulty": {
+      "beginner": "Einsteiger",
+      "intermediate": "Fortgeschritten",
+      "advanced": "Experte"
+    },
+    "allLevels": "Alle Stufen",
+    "list": {
+      "showing": "{{shown}} von {{total}} Artikeln",
+      "error": "Die Artikel konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "emptyTitle": "Keine Artikel gefunden",
+      "emptyCategory": "In dieser Kategorie gibt es keine Artikel. Wählen Sie eine andere Kategorie.",
+      "emptyAll": "Noch keine Artikel verfügbar. Schauen Sie später wieder vorbei."
+    },
+    "searchPlaceholder": "Artikel durchsuchen …",
+    "minRead": "{{minutes}} Min. Lesezeit",
+    "views": "{{views}} Aufrufe",
+    "detail": {
+      "metaTitle": "{{title}} - HeimPath",
+      "metaTitleFallback": "Artikel - HeimPath",
+      "loadErrorTitle": "Artikel konnte nicht geladen werden",
+      "loadErrorBody": "Der Artikel wurde nicht gefunden oder konnte nicht geladen werden.",
+      "byAuthor": "Von {{author}}",
+      "share": "Teilen:",
+      "leadGen": "Erstellen Sie ein Konto, um Artikel zu bewerten, Inhalte zu merken und Ihre Inhalte anzupassen.",
+      "toc": "Inhalt",
+      "keyTakeaways": "Das Wichtigste in Kürze",
+      "relatedLaws": "Verwandte Gesetze",
+      "viewLaw": "Gesetz ansehen →",
+      "relatedArticles": "Verwandte Artikel",
+      "rateLogin": "Melden Sie sich an, um diesen Artikel zu bewerten.",
+      "helpful": "War dieser Artikel hilfreich?",
+      "yes": "Ja ({{n}})",
+      "no": "Nein ({{n}})"
+    }
+  },
+  "guides": {
+    "metaTitle": "Städte-Ratgeber zum Immobilienkauf in Deutschland - HeimPath",
+    "metaDescription": "Eine Wohnung kaufen in Berlin, München, Hamburg, Frankfurt, Köln, Düsseldorf, Stuttgart oder Leipzig: Preise pro m², Grunderwerbsteuer, Mietpreisbremse und Stadtteile.",
+    "cityMetaTitle": "Immobilie kaufen in {{city}} als Expat (Ratgeber 2026) - HeimPath",
+    "title": "Städte-Ratgeber: Immobilienkauf in den größten Städten Deutschlands",
+    "subtitle": "Typische Preise, Grunderwerbsteuer, Mietregeln und Stadtteile der größten deutschen Städte, verständlich erklärt.",
+    "pricePerSqm": "{{min}}–{{max}} pro m²",
+    "transferTax": "{{rate}} Grunderwerbsteuer"
+  },
+  "mortgages": {
+    "metaTitle": "Baufinanzierung für Expats - HeimPath",
+    "metaDescription": "Verständliche Ratgeber zur Baufinanzierung für Expats: Finanzierung mit Blue Card, 110-%-Finanzierung, Eigenkapital und was Banken prüfen.",
+    "title": "Baufinanzierung für Expats",
+    "subtitle": "Verständliche Antworten auf häufige Finanzierungsfragen von Expats."
+  },
+  "bookmarks": {
+    "metaTitle": "Gespeicherte Gesetze - HeimPath",
+    "title": "Gespeicherte Gesetze",
+    "subtitle": "Ihre gespeicherten Gesetze zum schnellen Nachschlagen",
+    "error": "Die Lesezeichen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "emptyTitle": "Noch keine gespeicherten Gesetze",
+    "emptyBody": "Klicken Sie bei einem Gesetz auf das Lesezeichen-Symbol, um es für später zu speichern.",
+    "browse": "Gesetze ansehen",
+    "count_one": "{{count}} gespeichertes Gesetz",
+    "count_other": "{{count}} gespeicherte Gesetze"
+  }
+}

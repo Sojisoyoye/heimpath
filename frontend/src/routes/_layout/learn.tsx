@@ -8,10 +8,12 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { Search } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { isPathEnabled } from "@/common/constants/features"
 import { NavCard } from "@/components/Common/NavCard"
 import { GlobalSearchDialog } from "@/components/Search"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/_layout/learn")({
   component: LearnPage,
   staticData: { shellWidth: "narrow" },
   head: () => ({
-    meta: [{ title: "Learn - HeimPath" }],
+    meta: [{ title: i18next.t("learn:hub.metaTitle") }],
   }),
 })
 
@@ -30,8 +32,14 @@ export const Route = createFileRoute("/_layout/learn")({
 ******************************************************************************/
 
 interface ILearnLink {
-  title: string
-  description: string
+  key:
+    | "laws"
+    | "glossary"
+    | "articles"
+    | "guides"
+    | "mortgageGuide"
+    | "bankAccountGuide"
+    | "bookmarks"
   to:
     | "/laws"
     | "/laws/bookmarks"
@@ -43,42 +51,13 @@ interface ILearnLink {
 }
 
 const LEARN_LINKS: readonly ILearnLink[] = [
-  {
-    title: "Laws",
-    description:
-      "German property law explained in English, from the notary to the land register.",
-    to: "/laws",
-  },
-  {
-    title: "Glossary",
-    description: "The German words you will meet in listings and contracts.",
-    to: "/glossary",
-  },
-  {
-    title: "Articles",
-    description: "Longer guides to buying, financing and renting out a flat.",
-    to: "/articles",
-  },
-  {
-    title: "City guides",
-    description: "Prices, rents and transfer tax for the main German cities.",
-    to: "/guides",
-  },
-  {
-    title: "Mortgage guide",
-    description: "How German banks lend to foreign buyers, step by step.",
-    to: "/mortgage-guide",
-  },
-  {
-    title: "Bank account guide",
-    description: "Opening a German bank account before you buy.",
-    to: "/bank-account-guide",
-  },
-  {
-    title: "Saved laws",
-    description: "The laws you bookmarked.",
-    to: "/laws/bookmarks",
-  },
+  { key: "laws", to: "/laws" },
+  { key: "glossary", to: "/glossary" },
+  { key: "articles", to: "/articles" },
+  { key: "guides", to: "/guides" },
+  { key: "mortgageGuide", to: "/mortgage-guide" },
+  { key: "bankAccountGuide", to: "/bank-account-guide" },
+  { key: "bookmarks", to: "/laws/bookmarks" },
 ]
 
 /******************************************************************************
@@ -87,6 +66,7 @@ const LEARN_LINKS: readonly ILearnLink[] = [
 
 /** Quiet search field that opens the law and article search. */
 function LearnSearch() {
+  const { t } = useTranslation("learn")
   const [open, setOpen] = useState(false)
 
   return (
@@ -98,7 +78,7 @@ function LearnSearch() {
         data-testid="learn-search"
       >
         <Search className="size-4" aria-hidden />
-        Search laws and articles
+        {t("hub.search")}
       </button>
       <GlobalSearchDialog open={open} onOpenChange={setOpen} />
     </>
@@ -107,15 +87,14 @@ function LearnSearch() {
 
 /** Default component. List of the reading sections. */
 function LearnPage() {
+  const { t } = useTranslation("learn")
   const links = LEARN_LINKS.filter((link) => isPathEnabled(link.to))
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Learn</h1>
-        <p className="text-lg text-muted-foreground">
-          Laws, words and guides for buying a flat in Germany.
-        </p>
+        <h1 className="text-3xl font-bold tracking-tight">{t("hub.title")}</h1>
+        <p className="text-lg text-muted-foreground">{t("hub.subtitle")}</p>
       </header>
       <div>
         <LearnSearch />
@@ -124,8 +103,8 @@ function LearnPage() {
             <li key={link.to}>
               <NavCard
                 layout="row"
-                title={link.title}
-                description={link.description}
+                title={t(`hub.links.${link.key}.title`)}
+                description={t(`hub.links.${link.key}.description`)}
                 to={link.to}
                 headingLevel="h2"
               />

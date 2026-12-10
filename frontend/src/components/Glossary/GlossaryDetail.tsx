@@ -4,6 +4,7 @@
  */
 
 import { AlertTriangle, HelpCircle, Lightbulb } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { buildDefinedTermJsonLd } from "@/common/structuredData"
 import { cn } from "@/common/utils"
@@ -15,7 +16,7 @@ import type {
   GlossaryDeepDive,
   GlossaryTermDetail as GlossaryTermDetailType,
 } from "@/models/glossary"
-import { CATEGORY_LABELS, GlossaryCard } from "./GlossaryCard"
+import { GlossaryCard } from "./GlossaryCard"
 
 interface IProps {
   term?: GlossaryTermDetailType
@@ -44,10 +45,13 @@ function GlossaryDetailSkeleton() {
 /** Example usage: a small muted label above an italic sentence. */
 function ExampleUsage(props: Readonly<{ text: string }>) {
   const { text } = props
+  const { t } = useTranslation("learn")
 
   return (
     <div className="space-y-1">
-      <p className="text-sm font-medium text-muted-foreground">Example usage</p>
+      <p className="text-sm font-medium text-muted-foreground">
+        {t("glossary.detail.exampleUsage")}
+      </p>
       <p className="italic">{text}</p>
     </div>
   )
@@ -56,15 +60,18 @@ function ExampleUsage(props: Readonly<{ text: string }>) {
 /** Long-form deep dive: worked example, risks and questions to ask. */
 function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
   const { deepDive } = props
+  const { t } = useTranslation("learn")
 
   return (
     <section className="space-y-6" data-testid="glossary-deep-dive">
-      <h2 className="text-2xl font-semibold">Deep dive</h2>
+      <h2 className="text-2xl font-semibold">
+        {t("glossary.detail.deepDive")}
+      </h2>
 
       <div className="space-y-3">
         <h3 className="flex items-center gap-2 text-lg font-semibold">
           <Lightbulb className="h-5 w-5 text-primary" aria-hidden />
-          Example
+          {t("glossary.detail.example")}
         </h3>
         <p className="text-muted-foreground">{deepDive.example}</p>
       </div>
@@ -72,7 +79,7 @@ function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
       <div className="space-y-3">
         <h3 className="flex items-center gap-2 text-lg font-semibold">
           <AlertTriangle className="h-5 w-5 text-primary" aria-hidden />
-          Risks for buyers
+          {t("glossary.detail.risks")}
         </h3>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           {deepDive.risks.map((risk) => (
@@ -84,7 +91,7 @@ function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
       <div className="space-y-3">
         <h3 className="flex items-center gap-2 text-lg font-semibold">
           <HelpCircle className="h-5 w-5 text-primary" aria-hidden />
-          Questions to ask
+          {t("glossary.detail.questions")}
         </h3>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           {deepDive.questions.map((question) => (
@@ -99,6 +106,7 @@ function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
 /** Default component. Full glossary term detail view. */
 function GlossaryDetail(props: Readonly<IProps>) {
   const { term, isLoading, className } = props
+  const { t } = useTranslation("learn")
 
   if (isLoading || !term) {
     return <GlossaryDetailSkeleton />
@@ -116,14 +124,17 @@ function GlossaryDetail(props: Readonly<IProps>) {
       />
 
       <LearnBreadcrumb
-        items={[{ label: "Glossary", to: "/glossary" }, { label: term.termDe }]}
+        items={[
+          { label: t("breadcrumb.glossary"), to: "/glossary" },
+          { label: term.termDe },
+        ]}
       />
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">{term.termDe}</h1>
         <p className="text-lg text-muted-foreground">{term.termEn}</p>
         <p className="text-sm text-muted-foreground">
-          {CATEGORY_LABELS[term.category]}
+          {t(`glossary.categories.${term.category}`)}
         </p>
       </header>
 
@@ -141,12 +152,14 @@ function GlossaryDetail(props: Readonly<IProps>) {
       {term.deepDive && <DeepDive deepDive={term.deepDive} />}
 
       {/* Lead-gen CTA for anonymous visitors */}
-      <LeadGenBanner message="Create an account to save glossary terms and personalize your learning path." />
+      <LeadGenBanner message={t("glossary.detail.leadGen")} />
 
       {/* Related terms */}
       {term.relatedTerms.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-2xl font-semibold">Related terms</h2>
+          <h2 className="text-2xl font-semibold">
+            {t("glossary.detail.relatedTerms")}
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {term.relatedTerms.map((related) => (
               <GlossaryCard key={related.id} term={related} />

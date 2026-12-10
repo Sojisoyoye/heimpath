@@ -3,6 +3,8 @@
  * Filter laws by category
  */
 
+import { useTranslation } from "react-i18next"
+
 import { LAW_CATEGORIES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { FilterPill } from "@/components/Common/FilterPill"
@@ -29,6 +31,7 @@ function CategoryFilter(props: Readonly<IProps>) {
     variant = "horizontal",
     className,
   } = props
+  const { t } = useTranslation("learn")
 
   const handleCategoryClick = (categoryKey: LawCategoryType) => {
     onCategoryChange(selectedCategory === categoryKey ? undefined : categoryKey)
@@ -47,7 +50,7 @@ function CategoryFilter(props: Readonly<IProps>) {
           selected={!selectedCategory}
           onClick={() => onCategoryChange(undefined)}
         >
-          All
+          {t("common.all")}
         </FilterPill>
       )}
 
@@ -58,7 +61,7 @@ function CategoryFilter(props: Readonly<IProps>) {
           count={categoryCounts?.[category.key]}
           onClick={() => handleCategoryClick(category.key)}
         >
-          {category.label}
+          {t(`laws.categories.${category.key}`)}
         </FilterPill>
       ))}
     </div>

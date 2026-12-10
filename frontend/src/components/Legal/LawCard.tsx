@@ -4,9 +4,10 @@
  * and outline tags, with the bookmark toggle in place of the chevron.
  */
 
-import { LAW_CATEGORIES } from "@/common/constants"
+import { useTranslation } from "react-i18next"
+
 import { NavCard } from "@/components/Common/NavCard"
-import type { LawSummary, PropertyTypeApplicability } from "@/models/legal"
+import type { LawSummary } from "@/models/legal"
 import { BookmarkButton } from "./BookmarkButton"
 
 interface IProps {
@@ -16,31 +17,21 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const PROPERTY_TYPE_LABELS: Record<PropertyTypeApplicability, string> = {
-  all: "All properties",
-  apartment: "Apartments",
-  house: "Houses",
-  commercial: "Commercial",
-  land: "Land",
-}
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Default component. Law summary card. */
 function LawCard(props: Readonly<IProps>) {
   const { law, showCategory = true, className } = props
+  const { t } = useTranslation("learn")
 
-  const categoryLabel =
-    LAW_CATEGORIES.find((c) => c.key === law.category)?.label || law.category
+  const categoryLabel = t(`laws.categories.${law.category}`, {
+    defaultValue: law.category,
+  })
   const propertyType = law.propertyType ?? "all"
   const tags = [
     ...(showCategory ? [{ label: categoryLabel }] : []),
-    { label: PROPERTY_TYPE_LABELS[propertyType] },
+    { label: t(`laws.propertyTypes.${propertyType}`) },
   ]
 
   return (

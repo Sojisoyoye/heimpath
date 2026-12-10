@@ -7,6 +7,7 @@
 
 import { Link, type LinkProps } from "@tanstack/react-router"
 import { Fragment } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import {
@@ -29,12 +30,6 @@ interface IProps {
   items: ILearnBreadcrumbItem[]
   className?: string
 }
-
-/******************************************************************************
-                              Constants
-******************************************************************************/
-
-const LEARN_CRUMB: ILearnBreadcrumbItem = { label: "Learn", to: "/learn" }
 
 /******************************************************************************
                               Components
@@ -72,12 +67,20 @@ function Crumb(
 /** Default component. Breadcrumb trail for the reading pages. */
 function LearnBreadcrumb(props: Readonly<IProps>) {
   const { items, className } = props
-  const crumbs = isLoggedIn() ? [LEARN_CRUMB, ...items] : items
+  const { t } = useTranslation("learn")
+  const learnCrumb: ILearnBreadcrumbItem = {
+    label: t("breadcrumb.learn"),
+    to: "/learn",
+  }
+  const crumbs = isLoggedIn() ? [learnCrumb, ...items] : items
 
   if (crumbs.length < 2) return null
 
   return (
-    <Breadcrumb aria-label="Breadcrumb" className={cn("mb-5", className)}>
+    <Breadcrumb
+      aria-label={t("breadcrumb.label")}
+      className={cn("mb-5", className)}
+    >
       <BreadcrumbList className="flex-nowrap gap-0 text-[13px] text-muted-foreground sm:gap-0">
         {crumbs.map((item, i) => {
           const isCurrent = i === crumbs.length - 1

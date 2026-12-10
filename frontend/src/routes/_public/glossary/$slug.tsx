@@ -4,10 +4,12 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { seoMeta } from "@/common/seo"
 import { GlossaryDetail } from "@/components/Glossary"
 import { glossaryTermQueryOptions, useGlossaryTerm } from "@/hooks/queries"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -26,8 +28,11 @@ export const Route = createFileRoute("/_public/glossary/$slug")({
   head: ({ loaderData, params }) =>
     seoMeta({
       title: loaderData
-        ? `${loaderData.termEn} (${loaderData.termDe}) - HeimPath Glossary`
-        : "Glossary Term - HeimPath",
+        ? i18next.t("learn:glossary.detail.metaTitle", {
+            termEn: loaderData.termEn,
+            termDe: loaderData.termDe,
+          })
+        : i18next.t("learn:glossary.detail.metaTitleFallback"),
       description: loaderData?.definitionShort,
       path: `/glossary/${params.slug}`,
       image: "glossary",
@@ -40,6 +45,7 @@ export const Route = createFileRoute("/_public/glossary/$slug")({
 
 /** Default component. Glossary term detail page. */
 function GlossaryTermPage() {
+  const { t } = useTranslation("learn")
   const { slug } = Route.useParams()
 
   const { data: term, isLoading, error } = useGlossaryTerm(slug)
@@ -49,11 +55,10 @@ function GlossaryTermPage() {
       <div className="flex flex-col items-center justify-center py-12">
         <div className="rounded-lg border p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Term not found
+            {t("glossary.detail.notFoundTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            The glossary term could not be found or there was an error loading
-            it.
+            {t("glossary.detail.notFoundBody")}
           </p>
         </div>
       </div>
