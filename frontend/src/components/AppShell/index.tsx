@@ -28,8 +28,9 @@ function AppShell({ children }: Readonly<{ children: ReactNode }>) {
   return (
     // --app-tab-bar-height is the mobile tab bar's height (0 from md). The
     // shell pads by it so nothing hides behind the bar, and fixed bottom bars
-    // of a page sit above it: bottom-[var(--app-tab-bar-height,0px)].
-    <div className="flex min-h-svh flex-col pb-[var(--app-tab-bar-height)] [--app-tab-bar-height:calc(62px+env(safe-area-inset-bottom))] md:[--app-tab-bar-height:0px]">
+    // of a page sit above it: bottom-[var(--app-tab-bar-height,0px)]. It is
+    // set on <html> so rules there (scroll-padding) and portals can read it.
+    <div className="flex min-h-svh flex-col pb-[var(--app-tab-bar-height)] [html:has(&)]:[--app-tab-bar-height:calc(62px+env(safe-area-inset-bottom))] md:[html:has(&)]:[--app-tab-bar-height:0px]">
       <a
         href="#main-content"
         className="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:outline-2 focus:outline-ring"

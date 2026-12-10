@@ -182,3 +182,54 @@ export const createUserWithEvaluations = async ({
   }
   return user
 }
+
+/**
+ * A user without paid access who saved a property evaluation while they had
+ * it (#312). Paid access comes from a temporary superuser flag.
+ */
+export const createLapsedUserWithEvaluation = async ({
+  email,
+  password,
+  evaluation,
+}: {
+  email: string
+  password: string
+  evaluation: Record<string, unknown>
+}) => {
+  const user = await asUser(firstSuperuser, firstSuperuserPassword, () =>
+    UsersService.createUser({
+      requestBody: {
+        email,
+        password,
+        email_verified: true,
+        is_superuser: true,
+        full_name: "Lapsed Pass Holder",
+      },
+    }),
+  )
+  const { access_token } = await AuthService.login({
+    requestBody: { email, password },
+  })
+  const response = await fetch(
+    `${OpenAPI.BASE}/api/v1/calculators/property-evaluations`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(evaluation),
+    },
+  )
+  if (response.status !== 201) {
+    throw new Error(`Saving the evaluation failed: ${response.status}`)
+  }
+  const { id } = (await response.json()) as { id: string }
+  await asUser(firstSuperuser, firstSuperuserPassword, () =>
+    UsersService.updateUser({
+      userId: user.id,
+      requestBody: { is_superuser: false },
+    }),
+  )
+  return { user, evaluationId: id }
+}

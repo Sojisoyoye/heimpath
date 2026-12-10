@@ -70,6 +70,25 @@ function removeOverriddenMeta(html, routeTags) {
   return [cleaned, ...rest].join("</head>")
 }
 
+// Content that must survive pre-rendering: the page's one h1 and its first
+// call to action. A failed check fails the build.
+const CONTENT_CHECKS = {
+  "/tools/roi-calculator": [
+    /<h1[^>]*>German Rental Property ROI Calculator<\/h1>/,
+    /See the result/,
+  ],
+}
+
+function checkContent(url, html) {
+  const h1Count = (html.match(/<h1[\s>]/g) ?? []).length
+  if (CONTENT_CHECKS[url] && h1Count !== 1) {
+    throw new Error(`expected one h1, found ${h1Count}`)
+  }
+  for (const pattern of CONTENT_CHECKS[url] ?? []) {
+    if (!pattern.test(html)) throw new Error(`missing ${pattern}`)
+  }
+}
+
 for (const url of ROUTES) {
   try {
     const appHtml = await render(url)
@@ -122,6 +141,7 @@ for (const url of ROUTES) {
       url === "/"
         ? resolve(scriptDir, "dist/index.html")
         : resolve(scriptDir, `dist${url}/index.html`)
+    checkContent(url, html)
     mkdirSync(dirname(outPath), { recursive: true })
     writeFileSync(outPath, html)
     console.log(`  ✓ pre-rendered ${url}`)

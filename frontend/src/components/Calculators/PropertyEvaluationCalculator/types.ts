@@ -23,5 +23,12 @@ export interface PropertyEvaluationCalculatorProps {
   initialSquareMeters?: number
   initialMonthlyRent?: number // total cold rent per month — converted to rent-per-sqm internally
   propertyUse?: "live_in" | "rent_out"
+  /** A saved evaluation to open on the result step (/evaluate?evaluation=). */
+  evaluationId?: string
+  /** 2 when the page already has an h1 (e.g. the calculators hub). */
+  headingLevel?: 1 | 2
+  /** Off when the page shows its own title above the inputs. */
+  showInputsTitle?: boolean
+  onStepChange?: (step: "inputs" | "result") => void
   className?: string
 }

@@ -11,6 +11,7 @@ General information only — not financial, legal or tax advice.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
@@ -46,14 +47,20 @@ class RedFlag:
     ask: str
 
 
+def _whole_euros(value: float) -> int:
+    """Round half away from zero (-0.5 -> -1), the way the app shows money."""
+    return int(math.copysign(math.floor(abs(value) + 0.5), value))
+
+
 def _eur(value: float) -> str:
-    """Format a euro amount without decimals, German style (1.234 €)."""
-    return f"{value:,.0f} €".replace(",", ".")
+    """Format a euro amount without decimals, the app's English style (€1,234)."""
+    return f"€{_whole_euros(value):,}"
 
 
 def _negative_cashflow(res: EvaluationResult) -> RedFlag | None:
     cf = res.monthly_cashflow_after_tax
-    if res.total_cold_rent_monthly <= 0 or cf >= 0:
+    # A cashflow that rounds to €0 reads as "pays for itself" in the verdict.
+    if res.total_cold_rent_monthly <= 0 or _whole_euros(cf) >= 0:
         return None
     return RedFlag(
         code="negative_cashflow",
@@ -80,7 +87,7 @@ def _price_factor(res: EvaluationResult) -> RedFlag | None:
         title="Expensive compared with the rent",
         detail=(
             f"The price is {factor:.1f}× the annual cold rent "
-            f"(gross yield {res.gross_rental_yield * 100:.1f} %). "
+            f"(gross yield {res.gross_rental_yield * 100:.1f}%). "
             f"Above {PRICE_FACTOR_WARNING:.0f}× rarely pays off as a rental."
         ),
         ask="What justifies the price: location, condition, or expected rent rises?",
@@ -100,7 +107,7 @@ def _above_market(res: EvaluationResult, state_code: str | None) -> RedFlag | No
         severity="high" if premium >= ABOVE_MARKET_HIGH else "warning",
         title="Priced above the regional average",
         detail=(
-            f"{_eur(res.price_per_m2)}/m² is about {premium * 100:.0f} % above "
+            f"{_eur(res.price_per_m2)}/m² is about {premium * 100:.0f}% above "
             f"the state average of {_eur(avg)}/m². Prime areas can justify "
             "this, but check recent sales nearby."
         ),
@@ -120,8 +127,8 @@ def _rent_above_market(inp: EvaluationInputs, state_code: str | None) -> RedFlag
         severity="warning",
         title="Rent assumption looks optimistic",
         detail=(
-            f"{inp.rent_per_m2:.2f} €/m² is above the typical range for the "
-            f"state (up to {rent_max:.2f} €/m²). Rent caps (Mietpreisbremse) "
+            f"€{inp.rent_per_m2:.2f}/m² is above the typical range for the "
+            f"state (up to €{rent_max:.2f}/m²). Rent caps (Mietpreisbremse) "
             "may also limit what you can charge."
         ),
         ask="Is the flat rented today? Ask for the current lease and rent.",
@@ -137,7 +144,7 @@ def _high_non_allocable(res: EvaluationResult) -> RedFlag | None:
         severity="warning",
         title="High costs you can't pass to the tenant",
         detail=(
-            f"Non-allocable Hausgeld is {share * 100:.0f} % of the cold rent "
+            f"Non-allocable Hausgeld is {share * 100:.0f}% of the cold rent "
             f"({_eur(res.non_allocable_costs_monthly)} a month)."
         ),
         ask="Ask for the Wirtschaftsplan and the last Hausgeldabrechnung.",
@@ -170,7 +177,7 @@ def _over_financed(inp: EvaluationInputs) -> RedFlag | None:
         severity="warning",
         title="Financing more than the purchase price",
         detail=(
-            f"The loan is {inp.loan_pct_of_purchase * 100:.0f} % of the price. "
+            f"The loan is {inp.loan_pct_of_purchase * 100:.0f}% of the price. "
             "Banks charge more for this and check income closely, especially "
             "for non-residents."
         ),

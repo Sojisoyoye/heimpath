@@ -8,14 +8,8 @@
 import { Check, Copy, Mail } from "lucide-react"
 import { useState } from "react"
 
+import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -156,98 +150,94 @@ function ExposeRequestCard(props: IProps) {
   }
 
   return (
-    <Card className={className} data-testid="expose-request-card">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Mail className="h-4 w-4 text-teal-600" />
-          Request the Exposé
-        </CardTitle>
-        <CardDescription>
-          A ready-to-send German email asking the agent for the exposé and the
-          documents you need to check this flat.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="exposeListing">Listing link or ID</Label>
-            <Input
-              id="exposeListing"
-              placeholder="https://www.immobilienscout24.de/expose/123456789"
-              value={listing}
-              onChange={(e) => setListing(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="exposeAgentName">Agent name (optional)</Label>
-            <Input
-              id="exposeAgentName"
-              placeholder="Frau Müller"
-              value={agentName}
-              onChange={(e) => setAgentName(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="exposeAgentEmail">Agent email (optional)</Label>
-            <Input
-              id="exposeAgentEmail"
-              type="email"
-              placeholder="makler@example.de"
-              value={agentEmail}
-              onChange={(e) => setAgentEmail(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="exposePhone">Your phone (optional)</Label>
-            <Input
-              id="exposePhone"
-              type="tel"
-              value={yourPhone}
-              onChange={(e) => setYourPhone(e.target.value)}
-            />
-          </div>
+    <div
+      className={cn("space-y-3", className)}
+      data-testid="expose-request-card"
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="exposeListing">Listing link or ID</Label>
+          <Input
+            id="exposeListing"
+            placeholder="https://www.immobilienscout24.de/expose/123456789"
+            value={listing}
+            onChange={(e) => setListing(e.target.value)}
+          />
         </div>
-
-        <Tabs defaultValue="de">
-          <TabsList>
-            <TabsTrigger value="de">German (send this)</TabsTrigger>
-            <TabsTrigger value="en">English preview</TabsTrigger>
-          </TabsList>
-          <TabsContent value="de">
-            <pre
-              className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-3 font-sans text-sm"
-              data-testid="expose-email-de"
-            >
-              <span className="font-medium">Betreff: {german.subject}</span>
-              {"\n\n"}
-              {german.body}
-            </pre>
-          </TabsContent>
-          <TabsContent value="en">
-            <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-3 font-sans text-sm text-muted-foreground">
-              {english}
-            </pre>
-          </TabsContent>
-        </Tabs>
-
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={handleCopy} className="gap-2">
-            {copied ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
-            {copied ? "Copied" : "Copy email"}
-          </Button>
-          <Button type="button" variant="outline" asChild className="gap-2">
-            <a href={mailto}>
-              <Mail className="h-4 w-4" />
-              Open in mail app
-            </a>
-          </Button>
+        <div className="space-y-1.5">
+          <Label htmlFor="exposeAgentName">Agent name (optional)</Label>
+          <Input
+            id="exposeAgentName"
+            placeholder="Frau Müller"
+            value={agentName}
+            onChange={(e) => setAgentName(e.target.value)}
+          />
         </div>
-      </CardContent>
-    </Card>
+        <div className="space-y-1.5">
+          <Label htmlFor="exposeAgentEmail">Agent email (optional)</Label>
+          <Input
+            id="exposeAgentEmail"
+            type="email"
+            placeholder="makler@example.de"
+            value={agentEmail}
+            onChange={(e) => setAgentEmail(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="exposePhone">Your phone (optional)</Label>
+          <Input
+            id="exposePhone"
+            type="tel"
+            value={yourPhone}
+            onChange={(e) => setYourPhone(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <Tabs defaultValue="de">
+        <TabsList>
+          <TabsTrigger value="de">German (send this)</TabsTrigger>
+          <TabsTrigger value="en">English preview</TabsTrigger>
+        </TabsList>
+        <TabsContent value="de">
+          <pre
+            className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md border p-3 font-sans text-sm"
+            data-testid="expose-email-de"
+          >
+            <span className="font-medium">Betreff: {german.subject}</span>
+            {"\n\n"}
+            {german.body}
+          </pre>
+        </TabsContent>
+        <TabsContent value="en">
+          <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md border p-3 font-sans text-sm text-muted-foreground">
+            {english}
+          </pre>
+        </TabsContent>
+      </Tabs>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleCopy}
+          className="gap-2"
+        >
+          {copied ? (
+            <Check className="h-4 w-4" />
+          ) : (
+            <Copy className="h-4 w-4" />
+          )}
+          {copied ? "Copied" : "Copy email"}
+        </Button>
+        <Button type="button" variant="outline" asChild className="gap-2">
+          <a href={mailto}>
+            <Mail className="h-4 w-4" />
+            Open in mail app
+          </a>
+        </Button>
+      </div>
+    </div>
   )
 }
 

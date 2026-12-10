@@ -23,9 +23,13 @@ const DEBOUNCE_MS = 500
 
 interface UsePropertyEvaluationResult {
   results: EvaluationResults | null
+  /** The results were calculated for earlier inputs (a newer one is due). */
+  isStale: boolean
   isValid: boolean
   isLoading: boolean
   error: Error | null
+  /** Calculate the current inputs again now (after an error). */
+  retry: () => void
 }
 
 /******************************************************************************
@@ -68,7 +72,10 @@ async function calculateWithRefresh(
 function usePropertyEvaluation(
   state: PropertyEvaluationState,
 ): UsePropertyEvaluationResult {
-  const [results, setResults] = useState<EvaluationResults | null>(null)
+  const [answer, setAnswer] = useState<{
+    results: EvaluationResults
+    input: PropertyEvaluationState
+  } | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -80,15 +87,16 @@ function usePropertyEvaluation(
   const doCalculate = useCallback(async (input: PropertyEvaluationState) => {
     abortRef.current = false
     setIsLoading(true)
+    setError(null)
     try {
       const data = await calculateWithRefresh(input)
       if (!abortRef.current) {
-        setResults(data)
+        setAnswer({ results: data, input })
         setError(null)
       }
     } catch (err) {
       if (!abortRef.current) {
-        setResults(null)
+        setAnswer(null)
         setError(err as Error)
       }
     } finally {
@@ -100,7 +108,7 @@ function usePropertyEvaluation(
 
   useEffect(() => {
     if (!isValid) {
-      setResults(null)
+      setAnswer(null)
       setError(null)
       return
     }
@@ -121,8 +129,14 @@ function usePropertyEvaluation(
     }
   }, [state, isValid, doCalculate])
 
+  const retry = useCallback(() => {
+    if (isValid) doCalculate(state)
+  }, [isValid, state, doCalculate])
+
   return {
-    results,
+    retry,
+    results: answer?.results ?? null,
+    isStale: answer !== null && answer.input !== state,
     isValid,
     isLoading,
     error,

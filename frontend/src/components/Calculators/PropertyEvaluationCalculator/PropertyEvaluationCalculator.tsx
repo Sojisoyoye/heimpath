@@ -1,327 +1,48 @@
 /**
- * Property Evaluation Calculator Component
- * Full-page calculator for investment property analysis
+ * Property Evaluation Calculator
+ * Two steps on one screen (in-app UX redesign §4.6): the inputs, then the
+ * result. "Change the numbers" goes back to the inputs with the values kept.
+ * Focus moves to the step's heading on every step change.
  */
 
-import { Link, useRouterState } from "@tanstack/react-router"
-import { ArrowLeft, Download, RefreshCw, Save } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
-import { ApiError } from "@/client"
-import { GERMAN_STATES } from "@/common/constants"
-import {
-  ANALYTICS_CALCULATORS,
-  ANALYTICS_EVENTS,
-} from "@/common/constants/analyticsEvents"
+import { Link } from "@tanstack/react-router"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { hasPaidAccess } from "@/common/constants/passes"
-import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
-import { cn, formatEur } from "@/common/utils"
-import { PassUnlockPanel } from "@/components/Pricing/PassUnlockPanel"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { cn } from "@/common/utils"
 import { useCustomToast } from "@/hooks"
-import {
-  useDeletePropertyEvaluation,
-  useSavePropertyEvaluation,
-} from "@/hooks/mutations/useCalculatorMutations"
-import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
 import useAuth from "@/hooks/useAuth"
-import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
-import { track } from "@/lib/analytics"
-import type { ListingExtraction } from "@/models/propertyEvaluation"
-import { CalculatorService } from "@/services/CalculatorService"
 import { handleError } from "@/utils"
-import { ShareLinkControl } from "../common/ShareLink"
-import { applyListingToState } from "./applyListing"
-import { SavedEvaluations } from "./SavedEvaluations"
 import {
-  AfaCard,
-  AnnualCashflowTable,
-  EvaluationSection,
-  ExposeRequestCard,
-  FinancingSection,
-  ImportListingDialog,
-  OperatingCostsSection,
-  PropertyInfoSection,
-  RedFlagsCard,
-  RentSection,
-} from "./sections"
+  createInitialState,
+  loadFromStorage,
+  saveToStorage,
+} from "./evaluationState"
+import { EvaluationInputs } from "./inputs/EvaluationInputs"
+import { EvaluationResult } from "./result/EvaluationResult"
+import { SavedEvaluationError } from "./result/SavedEvaluationError"
+import { SavedEvaluations } from "./SavedEvaluations"
 import type {
-  FinancingInputs,
-  OperatingCostsInputs,
   PropertyEvaluationCalculatorProps,
   PropertyEvaluationState,
-  PropertyInfoInputs,
-  RentInputs,
 } from "./types"
+import { useEvaluationSaving } from "./useEvaluationSaving"
+import { useInputUpdaters } from "./useInputUpdaters"
+import { useListingImport } from "./useListingImport"
 import { usePropertyEvaluation } from "./usePropertyEvaluation"
+import { useSavedEvaluation } from "./useSavedEvaluation"
+import { useUntrackedState } from "./useUntrackedState"
 
 /******************************************************************************
-                              Constants
+                              Types
 ******************************************************************************/
 
-const STORAGE_KEY_PREFIX = "property-evaluation-"
-
-/** What the pass adds to an evaluation (task #312, audit §5 Q2). */
-const PASS_EVALUATION_FEATURES = [
-  "Multi-year model with tax, equity and sale",
-  "All red flags with the questions to ask",
-  "PDF export and the exposé request email",
-  "Save and share evaluations",
-  "AI listing import",
-]
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-/** Get transfer tax rate for a German state. */
-function getTransferTaxRate(stateCode?: string): number {
-  if (!stateCode) return 5.0
-  const state = GERMAN_STATES.find((s) => s.code === stateCode)
-  return state?.transferTaxRate || 5.0
-}
-
-/** Create initial state with defaults. */
-function createInitialState(
-  initialStateCode?: string,
-  initialBudget?: number,
-  initialSquareMeters?: number,
-  initialMonthlyRent?: number,
-): PropertyEvaluationState {
-  const transferTax = getTransferTaxRate(initialStateCode)
-  const squareMeters =
-    initialSquareMeters && initialSquareMeters > 0 ? initialSquareMeters : 0
-  const rentPerSqm =
-    initialMonthlyRent && initialMonthlyRent > 0 && squareMeters > 0
-      ? initialMonthlyRent / squareMeters
-      : EVALUATION_DEFAULTS.RENT_PER_SQM
-
-  return {
-    propertyInfo: {
-      address: "",
-      stateCode: initialStateCode,
-      squareMeters,
-      purchasePrice: initialBudget && initialBudget > 0 ? initialBudget : 0,
-      brokerFeePercent: EVALUATION_DEFAULTS.BROKER_FEE_PERCENT,
-      notaryFeePercent: EVALUATION_DEFAULTS.NOTARY_FEE_PERCENT,
-      landRegistryFeePercent: EVALUATION_DEFAULTS.LAND_REGISTRY_FEE_PERCENT,
-      transferTaxPercent: transferTax,
-    },
-    rent: {
-      rentPerSqm,
-      parkingRent: EVALUATION_DEFAULTS.PARKING_RENT,
-      depreciationRatePercent: EVALUATION_DEFAULTS.DEPRECIATION_RATE_PERCENT,
-      buildingSharePercent: EVALUATION_DEFAULTS.BUILDING_SHARE_PERCENT,
-      costIncreasePercent: EVALUATION_DEFAULTS.COST_INCREASE_PERCENT,
-      rentIncreasePercent: EVALUATION_DEFAULTS.RENT_INCREASE_PERCENT,
-      valueIncreasePercent: EVALUATION_DEFAULTS.VALUE_INCREASE_PERCENT,
-      equityInterestPercent: EVALUATION_DEFAULTS.EQUITY_INTEREST_PERCENT,
-      marginalTaxRatePercent: EVALUATION_DEFAULTS.MARGINAL_TAX_RATE_PERCENT,
-      personalTaxableIncome: EVALUATION_DEFAULTS.PERSONAL_TAXABLE_INCOME,
-      renovationYear: EVALUATION_DEFAULTS.RENOVATION_YEAR,
-      renovationCost: EVALUATION_DEFAULTS.RENOVATION_COST,
-      startYear: EVALUATION_DEFAULTS.START_YEAR,
-      analysisYears: EVALUATION_DEFAULTS.ANALYSIS_YEARS,
-    },
-    operatingCosts: {
-      hausgeldAllocable: EVALUATION_DEFAULTS.HAUSGELD_ALLOCABLE,
-      propertyTaxMonthly: EVALUATION_DEFAULTS.PROPERTY_TAX_MONTHLY,
-      hausgeldNonAllocable: EVALUATION_DEFAULTS.HAUSGELD_NON_ALLOCABLE,
-      reservesPortion: EVALUATION_DEFAULTS.RESERVES_PORTION,
-    },
-    financing: {
-      loanPercent: EVALUATION_DEFAULTS.LOAN_PERCENT,
-      interestRatePercent: EVALUATION_DEFAULTS.INTEREST_RATE_PERCENT,
-      repaymentRatePercent: EVALUATION_DEFAULTS.REPAYMENT_RATE_PERCENT,
-      includeAcquisitionCosts: EVALUATION_DEFAULTS.INCLUDE_ACQUISITION_COSTS,
-    },
-  }
-}
-
-/** Load state from localStorage. */
-function loadFromStorage(
-  journeyId?: string,
-  initialStateCode?: string,
-  initialBudget?: number,
-  initialSquareMeters?: number,
-  initialMonthlyRent?: number,
-): PropertyEvaluationState {
-  const storageKey = STORAGE_KEY_PREFIX + (journeyId || "standalone")
-
-  const defaults = createInitialState(
-    initialStateCode,
-    initialBudget,
-    initialSquareMeters,
-    initialMonthlyRent,
-  )
-
-  // Fresh prefill values (e.g. from the landing page) should win over
-  // whatever was previously saved for this browser — otherwise a returning
-  // user's stale stored numbers silently override what they just entered.
-  const hasFreshPrefill = Boolean(
-    (initialBudget && initialBudget > 0) ||
-      (initialSquareMeters && initialSquareMeters > 0) ||
-      (initialMonthlyRent && initialMonthlyRent > 0),
-  )
-  if (hasFreshPrefill) return defaults
-
-  try {
-    const stored = localStorage.getItem(storageKey)
-    if (stored) {
-      const parsed = JSON.parse(stored)
-      // Validate new structure by checking for a key unique to the new format
-      if (
-        parsed?.operatingCosts &&
-        "hausgeldAllocable" in parsed.operatingCosts &&
-        parsed?.rent &&
-        !("allocableCostsPerSqm" in parsed.rent)
-      ) {
-        // Merge defaults for any missing new fields (backward compat)
-        return {
-          ...defaults,
-          ...parsed,
-          rent: { ...defaults.rent, ...parsed.rent },
-          propertyInfo: { ...defaults.propertyInfo, ...parsed.propertyInfo },
-          operatingCosts: {
-            ...defaults.operatingCosts,
-            ...parsed.operatingCosts,
-          },
-          financing: { ...defaults.financing, ...parsed.financing },
-        } as PropertyEvaluationState
-      }
-      // Old format detected: discard and use fresh defaults
-      localStorage.removeItem(storageKey)
-    }
-  } catch {
-    // Ignore parse errors
-  }
-
-  return defaults
-}
-
-/** Save state to localStorage. */
-function saveToStorage(
-  journeyId: string,
-  state: PropertyEvaluationState,
-): void {
-  try {
-    localStorage.setItem(STORAGE_KEY_PREFIX + journeyId, JSON.stringify(state))
-  } catch {
-    // Ignore storage errors
-  }
-}
+type Step = "inputs" | "result"
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-interface ImportSummary {
-  filled: string[]
-  estimatedHausgeldSplit: boolean
-  extraction: ListingExtraction
-}
-
-/** What the import filled in, plus listing facts worth checking. */
-function ImportSummaryNote(props: {
-  summary: ImportSummary
-  onDismiss: () => void
-}) {
-  const { summary, onDismiss } = props
-  const { extraction: x } = summary
-  const facts = [
-    x.isLeasehold &&
-      "Erbbaurecht (leasehold land) — check ground rent and remaining term",
-    x.energyClass && `Energy class ${x.energyClass}`,
-    x.yearBuilt && `Built ${x.yearBuilt}`,
-    x.isRented && "Currently rented — ask for the lease",
-    ...x.notes,
-  ].filter(Boolean) as string[]
-
-  return (
-    <div
-      className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950 dark:border-teal-900/60 dark:bg-teal-950/30 dark:text-teal-50"
-      data-testid="import-summary"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <p className="font-medium">
-            {summary.filled.length > 0
-              ? `Filled from the listing: ${summary.filled.join(", ")}. Please check these values.`
-              : "The listing didn't state any numbers we could use."}
-          </p>
-          {summary.estimatedHausgeldSplit && (
-            <p className="text-xs">
-              The listing only gave total Hausgeld, so we assumed 60% is
-              allocable to a tenant. Adjust it once you have the
-              Hausgeldabrechnung.
-            </p>
-          )}
-          {facts.length > 0 && (
-            <ul className="list-disc pl-5 text-xs">
-              {facts.map((fact) => (
-                <li key={fact}>{fact}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="shrink-0"
-          onClick={onDismiss}
-        >
-          Dismiss
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-/** Slim sticky bar on small screens showing the headline result. */
-function MobileResultBar(props: {
-  cashflowAfterTax: number
-  redFlagCount: number
-  isOwnerOccupier: boolean
-}) {
-  const { cashflowAfterTax, redFlagCount, isOwnerOccupier } = props
-  const scrollToResults = () =>
-    document
-      .getElementById("evaluation-results")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" })
-
-  return (
-    <button
-      type="button"
-      onClick={scrollToResults}
-      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-left shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden"
-      data-testid="mobile-result-bar"
-    >
-      <span className="text-sm text-muted-foreground">
-        {isOwnerOccupier ? "Monthly cost" : "Cashflow after tax"}
-      </span>
-      <span className="flex items-center gap-3">
-        <span
-          className={cn(
-            "text-base font-semibold tabular-nums",
-            cashflowAfterTax >= 0
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-red-600 dark:text-red-400",
-          )}
-        >
-          {formatEur(cashflowAfterTax)}/mo
-        </span>
-        {redFlagCount > 0 && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-            {redFlagCount} flag{redFlagCount === 1 ? "" : "s"}
-          </span>
-        )}
-      </span>
-    </button>
-  )
-}
-
-/** Default component. Property evaluation calculator. */
+/** Default component. Property evaluation: inputs, then the result. */
 function PropertyEvaluationCalculator(
   props: PropertyEvaluationCalculatorProps,
 ) {
@@ -334,10 +55,15 @@ function PropertyEvaluationCalculator(
     initialSquareMeters,
     initialMonthlyRent,
     propertyUse,
+    evaluationId,
+    headingLevel = 1,
+    showInputsTitle = true,
+    onStepChange,
     className,
   } = props
 
   const isOwnerOccupier = propertyUse === "live_in"
+  const storageKey = journeyId || "standalone"
 
   const [state, setState] = useState<PropertyEvaluationState>(() =>
     loadFromStorage(
@@ -348,109 +74,81 @@ function PropertyEvaluationCalculator(
       initialMonthlyRent,
     ),
   )
-  const [saveName, setSaveName] = useState("")
-  // Last save; its share control shows while the inputs are unchanged
-  const [saved, setSaved] = useState<{
-    id: string
-    shareId: string | null
-    inputs: PropertyEvaluationState
-  } | null>(null)
-  const [loadingId, setLoadingId] = useState<string | null>(null)
-  const [limitReached, setLimitReached] = useState(false)
-  const [importSummary, setImportSummary] = useState<ImportSummary | null>(null)
-  const [listingRef, setListingRef] = useState({
-    url: "",
-    agentName: "",
-    key: 0,
-  })
+  const [step, setStep] = useState<Step>(evaluationId ? "result" : "inputs")
+  // A saved evaluation is open: its numbers don't replace the draft.
+  const [viewingSaved, setViewingSaved] = useState(!!evaluationId)
+  const pendingFocus = useRef<Step | null>(null)
 
-  const effectiveState = isOwnerOccupier
-    ? {
-        ...state,
-        rent: { ...state.rent, rentPerSqm: 0, parkingRent: 0 },
-      }
-    : state
-
-  const { results, isLoading } = usePropertyEvaluation(effectiveState)
-  // Analytics count user edits only: evaluation_started on /evaluate, and
-  // calculator_used once a result is shown. Programmatic state changes
-  // (reset, loading a saved evaluation, a listing import) go through
-  // setStateUntracked so they never count.
-  const isEvaluatePage = useRouterState({
-    select: (s) =>
-      s.location.pathname.replace(/\/+$/, "").toLowerCase() === "/evaluate",
-  })
-  const setStartedBaseline = useTrackOnFirstChange(
-    state,
-    isEvaluatePage,
-    ANALYTICS_EVENTS.evaluationStarted,
+  const effectiveState = useMemo(
+    () =>
+      isOwnerOccupier
+        ? { ...state, rent: { ...state.rent, rentPerSqm: 0, parkingRent: 0 } }
+        : state,
+    [state, isOwnerOccupier],
   )
-  const setUsedBaseline = useTrackOnFirstChange(
-    state,
-    !!results,
-    ANALYTICS_EVENTS.calculatorUsed,
-    { calculator: ANALYTICS_CALCULATORS.propertyEvaluation },
-  )
-  const setStateUntracked = (next: PropertyEvaluationState) => {
-    setStartedBaseline(next)
-    setUsedBaseline(next)
-    setState(next)
-  }
+  const { results, isStale, error, retry } =
+    usePropertyEvaluation(effectiveState)
 
-  const { showSuccessToast, showErrorToast } = useCustomToast()
-  const saveEvaluation = useSavePropertyEvaluation()
-  const deleteEvaluation = useDeletePropertyEvaluation()
+  const setStateUntracked = useUntrackedState(state, setState, !!results)
+  const listingImport = useListingImport(state, setStateUntracked)
+  const openSavedInputs = useCallback(
+    (inputs: PropertyEvaluationState) => {
+      setViewingSaved(true)
+      setStateUntracked(inputs)
+    },
+    [setStateUntracked],
+  )
+
+  const { showErrorToast } = useCustomToast()
   const { user } = useAuth()
-  const { data: savedEvals } = useUserPropertyEvaluations()
   const paid = hasPaidAccess(user)
   // The API decides what the result contains; before the first result, go by
   // the user's access.
   const fullReport = results ? results.fullReport !== false : paid
+  const updaters = useInputUpdaters(setState)
+  const { saved, setSaved, savedLoad, retryLoad, loadingId, openSaved } =
+    useSavedEvaluation(evaluationId, openSavedInputs)
+  const saving = useEvaluationSaving({
+    state,
+    hasResults: !!results,
+    fullReport,
+    journeyStepId,
+    saved,
+    setSaved,
+  })
 
-  const storageKey = journeyId || "standalone"
-  const saveLimit = savedEvals?.limit ?? null
-  const savesRemaining = savedEvals?.remaining ?? null
-  const isAtSaveLimit =
-    limitReached || (savesRemaining !== null && savesRemaining <= 0)
-
-  // Save to localStorage when state changes
   useEffect(() => {
-    saveToStorage(storageKey, state)
-  }, [storageKey, state])
+    if (!viewingSaved) saveToStorage(storageKey, state)
+  }, [storageKey, state, viewingSaved])
 
-  const updatePropertyInfo = useCallback(
-    (updates: Partial<PropertyInfoInputs>) => {
-      setState((prev) => ({
-        ...prev,
-        propertyInfo: { ...prev.propertyInfo, ...updates },
-      }))
+  useEffect(() => {
+    onStepChange?.(step)
+  }, [step, onStepChange])
+
+  /** Focus a step's heading once it renders after a step change. */
+  const focusOnArrival = useCallback(
+    (target: Step) => (element: HTMLHeadingElement | null) => {
+      if (!element || pendingFocus.current !== target) return
+      pendingFocus.current = null
+      element.focus({ preventScroll: true })
     },
     [],
   )
-
-  const updateRent = useCallback((updates: Partial<RentInputs>) => {
-    setState((prev) => ({
-      ...prev,
-      rent: { ...prev.rent, ...updates },
-    }))
-  }, [])
-
-  const updateOperatingCosts = useCallback(
-    (updates: Partial<OperatingCostsInputs>) => {
-      setState((prev) => ({
-        ...prev,
-        operatingCosts: { ...prev.operatingCosts, ...updates },
-      }))
-    },
-    [],
+  const resultHeadingRef = useMemo(
+    () => focusOnArrival("result"),
+    [focusOnArrival],
+  )
+  const inputsHeadingRef = useMemo(
+    () => focusOnArrival("inputs"),
+    [focusOnArrival],
   )
 
-  const updateFinancing = useCallback((updates: Partial<FinancingInputs>) => {
-    setState((prev) => ({
-      ...prev,
-      financing: { ...prev.financing, ...updates },
-    }))
-  }, [])
+  const goTo = (next: Step) => {
+    pendingFocus.current = next
+    setStep(next)
+    saving.closeShare()
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 })
+  }
 
   const handleReset = () => {
     const newState = createInitialState(
@@ -459,6 +157,7 @@ function PropertyEvaluationCalculator(
       initialSquareMeters,
       initialMonthlyRent,
     )
+    setViewingSaved(false)
     setStateUntracked(newState)
     saveToStorage(storageKey, newState)
   }
@@ -473,325 +172,87 @@ function PropertyEvaluationCalculator(
     }
   }
 
-  const handleSave = () => {
-    if (!results) return
-    setSaved(null)
-    const inputs = state
-    saveEvaluation.mutate(
-      {
-        name: saveName || undefined,
-        journeyStepId: journeyStepId || undefined,
-        inputs,
-      },
-      {
-        onSuccess: (record) => {
-          setSaveName("")
-          setSaved({ id: record.id, shareId: record.shareId ?? null, inputs })
-          showSuccessToast("Property evaluation saved")
-          track(ANALYTICS_EVENTS.evaluationSaved)
-        },
-        onError: (err) => {
-          if (err instanceof ApiError && err.status === 402) {
-            setLimitReached(true)
-            showErrorToast("Saving properties needs a HeimPath pass.")
-            return
-          }
-          handleError.call(showErrorToast, err as Error)
-        },
-      },
+  const handleLoad = async (id: string) => {
+    try {
+      await openSaved(id)
+      goTo("result")
+    } catch (err) {
+      handleError.call(showErrorToast, err as Error)
+    }
+  }
+
+  if (savedLoad === "missing" || savedLoad === "failed") {
+    return (
+      <div className={className}>
+        <SavedEvaluationError
+          kind={savedLoad}
+          onRetry={retryLoad}
+          headingLevel={headingLevel}
+        />
+      </div>
     )
   }
 
-  const handleImported = (
-    extraction: ListingExtraction,
-    listingUrl: string,
-  ) => {
-    const applied = applyListingToState(state, extraction)
-    setStateUntracked(applied.state)
-    setImportSummary({
-      filled: applied.filled,
-      estimatedHausgeldSplit: applied.estimatedHausgeldSplit,
-      extraction,
-    })
-    setListingRef((prev) => ({
-      url: listingUrl || extraction.listingId || "",
-      agentName: extraction.agentName ?? "",
-      key: prev.key + 1,
-    }))
-    if (applied.filled.length > 0) {
-      showSuccessToast(
-        `Filled ${applied.filled.length} fields from the listing`,
-      )
-    } else {
-      showErrorToast(
-        "We couldn't find numbers in that listing — please fill the form by hand.",
-      )
-    }
-  }
-
-  const handleDelete = (id: string) => {
-    deleteEvaluation.mutate(id, {
-      onSuccess: () => {
-        setLimitReached(false)
-        showSuccessToast("Evaluation deleted")
-      },
-    })
-  }
-
-  const handleLoad = async (id: string) => {
-    setLoadingId(id)
-    try {
-      const evaluation = await CalculatorService.getPropertyEvaluation(id)
-      setStateUntracked(evaluation.inputs)
-      setSaveName(evaluation.name || "")
-      window.scrollTo({ top: 0, behavior: "smooth" })
-    } catch (err) {
-      handleError.call(showErrorToast, err as Error)
-    } finally {
-      setLoadingId(null)
-    }
-  }
-
-  // Compute total allocable costs for RentSection display
-  const totalAllocableCosts =
-    state.operatingCosts.hausgeldAllocable +
-    state.operatingCosts.propertyTaxMonthly
-
-  // Calculate total investment for financing section
-  const totalIncidentalCostsPercent =
-    state.propertyInfo.brokerFeePercent +
-    state.propertyInfo.notaryFeePercent +
-    state.propertyInfo.landRegistryFeePercent +
-    state.propertyInfo.transferTaxPercent
-
-  const totalInvestment =
-    state.propertyInfo.purchasePrice * (1 + totalIncidentalCostsPercent / 100)
-
   return (
-    <div className={cn("space-y-6 pb-16 lg:pb-0", className)}>
-      {/* Header */}
-      <div className="space-y-3 sm:space-y-0 sm:flex sm:items-start sm:gap-4">
-        <div className="flex items-start gap-3 sm:flex-1 min-w-0">
-          {journeyId && (
-            <Button variant="ghost" size="icon" className="shrink-0" asChild>
-              <Link
-                to="/journeys/$journeyId"
-                params={{ journeyId }}
-                search={{ phase: undefined }}
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </Link>
-            </Button>
-          )}
-          <div className="min-w-0 flex-1">
-            <h1 className="text-xl sm:text-2xl font-bold">
-              Property Evaluation Calculator
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {isOwnerOccupier
-                ? "Analyze your monthly cost of ownership"
-                : "Analyze investment property cashflow and returns"}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
-          {paid && <ImportListingDialog onImported={handleImported} />}
-          <Button variant="outline" size="sm" onClick={handleReset}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Reset
-          </Button>
-          {fullReport && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExport}
-              disabled={!results}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Download as PDF
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {importSummary && (
-        <ImportSummaryNote
-          summary={importSummary}
-          onDismiss={() => setImportSummary(null)}
-        />
-      )}
-
-      {/* Main content */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Input sections */}
-        <div className="space-y-6">
-          <PropertyInfoSection
-            values={state.propertyInfo}
-            onChange={updatePropertyInfo}
-          />
-          {!isOwnerOccupier && (
-            <RentSection
-              values={state.rent}
-              squareMeters={state.propertyInfo.squareMeters}
-              totalAllocableCosts={totalAllocableCosts}
-              stateCode={state.propertyInfo.stateCode ?? initialState}
-              onChange={updateRent}
-            />
-          )}
-          <OperatingCostsSection
-            values={state.operatingCosts}
-            coldRentMonthly={results?.totalColdRentMonthly ?? 0}
-            onChange={updateOperatingCosts}
-          />
-          <FinancingSection
-            values={state.financing}
-            purchasePrice={state.propertyInfo.purchasePrice}
-            totalInvestment={totalInvestment}
-            onChange={updateFinancing}
-          />
-        </div>
-
-        {/* Results section - sticky on desktop */}
-        <div
-          id="evaluation-results"
-          className="lg:sticky lg:top-6 lg:self-start space-y-6 scroll-mt-4"
+    <div className={cn("pt-2", className)}>
+      {journeyId && (
+        <Link
+          to="/journeys/$journeyId"
+          params={{ journeyId }}
+          search={{ phase: undefined }}
+          className="mx-auto mb-6 block max-w-[760px] text-sm text-ink-3 hover:text-foreground"
         >
-          <EvaluationSection
-            results={results}
-            isOwnerOccupier={isOwnerOccupier}
-            isLoading={isLoading}
-          />
-
-          {results && (
-            <RedFlagsCard
-              flags={results.redFlags ?? []}
-              hiddenCount={fullReport ? 0 : (results.hiddenRedFlags ?? 0)}
-            />
-          )}
-
-          {/* Without the pass: the screen's one call to action. */}
-          {!fullReport && (
-            <PassUnlockPanel features={PASS_EVALUATION_FEATURES} />
-          )}
-
-          {/* Save Section: pass, or a free allowance if one is configured */}
-          {(fullReport || (saveLimit ?? 0) > 0) && (
-            <Card>
-              <CardContent className="pt-6 space-y-2">
-                <Input
-                  placeholder="Name this evaluation (optional)"
-                  value={saveName}
-                  onChange={(e) => setSaveName(e.target.value)}
-                />
-                <Button
-                  onClick={handleSave}
-                  disabled={
-                    saveEvaluation.isPending || !results || isAtSaveLimit
-                  }
-                  className="w-full gap-2"
-                >
-                  <Save className="h-4 w-4" />
-                  {saveEvaluation.isPending ? "Saving..." : "Save Evaluation"}
-                </Button>
-                {saveLimit !== null && !isAtSaveLimit && (
-                  <p
-                    className="text-center text-xs text-muted-foreground"
-                    data-testid="save-allowance"
-                  >
-                    {savesRemaining} of {saveLimit} free saved properties left
-                  </p>
-                )}
-                {isAtSaveLimit && (
-                  <div
-                    className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
-                    data-testid="save-limit-reached"
-                  >
-                    {saveLimit ? (
-                      <>
-                        You've saved {saveLimit} properties, the free limit.{" "}
-                        <Link
-                          to="/settings"
-                          search={{ tab: "plan" }}
-                          className="font-medium underline"
-                        >
-                          Get the HeimPath Pass to save more
-                        </Link>{" "}
-                        or delete one below.
-                      </>
-                    ) : (
-                      <>
-                        Saving properties needs the HeimPath Pass.{" "}
-                        <Link
-                          to="/settings"
-                          search={{ tab: "plan" }}
-                          className="font-medium underline"
-                        >
-                          See the pass
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                )}
-                {saved &&
-                  saved.inputs === state &&
-                  (fullReport || saved.shareId) && (
-                    // Sharing needs the pass; an old link can still be revoked.
-                    <ShareLinkControl
-                      kind="evaluation"
-                      recordId={saved.id}
-                      shareId={saved.shareId}
-                    />
-                  )}
-              </CardContent>
-            </Card>
-          )}
-
-          {fullReport && (
-            <ExposeRequestCard
-              key={listingRef.key}
-              address={state.propertyInfo.address}
-              defaultListing={listingRef.url}
-              defaultAgentName={listingRef.agentName}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Annual Cashflow Table */}
-      {!isOwnerOccupier && results && results.annualRows.length > 0 && (
-        <AnnualCashflowTable rows={results.annualRows} />
+          Back to your buying plan
+        </Link>
       )}
-
-      {/* AfA Depreciation Card */}
-      {!isOwnerOccupier && results && results.annualRows.length > 0 && (
-        <AfaCard
-          purchasePrice={state.propertyInfo.purchasePrice}
-          buildingSharePercent={state.rent.buildingSharePercent}
-          depreciationRatePercent={state.rent.depreciationRatePercent}
-          marginalTaxRatePercent={state.rent.marginalTaxRatePercent}
-          annualRows={results.annualRows}
-        />
-      )}
-
-      {/* Mobile: keep the headline result in view while editing inputs */}
-      {results && (
-        <MobileResultBar
-          cashflowAfterTax={results.monthlyCashflowAfterTax}
-          redFlagCount={
-            (results.redFlags ?? []).length +
-            (fullReport ? 0 : (results.hiddenRedFlags ?? 0))
-          }
+      {step === "inputs" ? (
+        <EvaluationInputs
+          state={state}
           isOwnerOccupier={isOwnerOccupier}
-        />
-      )}
-
-      {/* Saved Evaluations */}
-      {savedEvals && savedEvals.data.length > 0 && (
-        <SavedEvaluations
-          evaluations={savedEvals.data}
-          onDelete={handleDelete}
-          onLoad={handleLoad}
-          loadingId={loadingId}
+          coldRentMonthly={results?.totalColdRentMonthly ?? 0}
+          initialStateCode={initialState}
+          canImport={paid}
+          importSummary={listingImport.importSummary}
+          showTitle={showInputsTitle}
+          headingLevel={headingLevel}
+          headingRef={inputsHeadingRef}
+          {...updaters}
+          onImported={listingImport.handleImported}
+          onDismissImport={listingImport.dismissImport}
+          onReset={handleReset}
+          onSubmit={() => goTo("result")}
+        >
+          {saving.savedEvals && saving.savedEvals.data.length > 0 && (
+            <SavedEvaluations
+              evaluations={saving.savedEvals.data}
+              onDelete={saving.handleDelete}
+              onLoad={handleLoad}
+              loadingId={loadingId}
+            />
+          )}
+        </EvaluationInputs>
+      ) : (
+        <EvaluationResult
+          results={savedLoad === "loading" || isStale ? null : results}
+          error={savedLoad === "loading" ? null : error}
+          onRetry={retry}
+          headingRef={resultHeadingRef}
+          inputs={state}
+          isOwnerOccupier={isOwnerOccupier}
+          fullReport={fullReport}
+          // The breadcrumb names the saved property only while its numbers
+          // are the ones shown.
+          savedName={
+            saving.isSaved && saved ? (saved.name ?? "Saved property") : null
+          }
+          headingLevel={headingLevel}
+          save={saving.saveState}
+          onSave={() => saving.handleSave()}
+          onEdit={() => goTo("inputs")}
+          onDownloadPdf={handleExport}
+          onShare={saving.handleShare}
+          share={saving.share}
+          listing={listingImport.listing}
         />
       )}
     </div>
