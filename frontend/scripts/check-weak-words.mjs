@@ -7,12 +7,15 @@
  * Replace a weak word with a number, a name or a concrete fact. Where the word
  * is a domain term or must stay verbatim (a grade label, law text), add it to
  * weak-words-allowlist.json with a reason:
- * - "phrases": phrases that are fine anywhere ("at most", "Very Poor").
- *   They are removed from the text before matching.
+ * - "phrases": { "phrase": "at most", "files": ["src/x.tsx"], "reason": "..." }.
+ *   Matched case-sensitively as whole words and removed from the text before
+ *   matching. `files` is optional: without it the phrase is fine anywhere;
+ *   with it, only in those paths (domain labels such as "Very Low").
  * - "entries": { "path": "src/x.tsx", "match": "Expert Valuation",
- *   "reason": "..." }. `path` is relative to frontend/ and may end in "/" to
- *   cover a directory. `match` is an optional substring of the literal;
- *   without it, the whole path is allowed.
+ *   "exact": true, "reason": "..." }. `match` is an optional, case-sensitive
+ *   substring of the literal; with `"exact": true` the trimmed literal must
+ *   equal it. Without `match`, the whole path is allowed.
+ * Paths are relative to frontend/ and may end in "/" to cover a directory.
  * Single lower-case tokens ("easy", "most_urgent") are enum values and keys,
  * not copy, and are skipped.
  *
@@ -94,20 +97,37 @@ function loadAllowlist() {
       )
     }
   }
-  const phrasePattern = new RegExp(
-    `(?<![\\w-])(${phrases.map((p) => escapeRegExp(p.phrase)).join("|")})(?![\\w-])`,
-    "gi",
+  return { phrases, entries, patternCache: new Map() }
+}
+
+function pathMatches(pattern, path) {
+  return pattern.endsWith("/") ? path.startsWith(pattern) : path === pattern
+}
+
+/** Case-sensitive pattern of the phrases that apply to `path`, or null. */
+function phrasePatternFor(allowlist, path) {
+  if (allowlist.patternCache.has(path)) return allowlist.patternCache.get(path)
+  const applicable = allowlist.phrases.filter(
+    (p) => !p.files || p.files.some((file) => pathMatches(file, path)),
   )
-  return { phrasePattern: phrases.length ? phrasePattern : null, entries }
+  const pattern = applicable.length
+    ? new RegExp(
+        `(?<![\\w-])(${applicable.map((p) => escapeRegExp(p.phrase)).join("|")})(?![\\w-])`,
+        "g",
+      )
+    : null
+  allowlist.patternCache.set(path, pattern)
+  return pattern
 }
 
 function isAllowed(entries, path, text) {
   return entries.some(
     (entry) =>
-      (entry.path.endsWith("/")
-        ? path.startsWith(entry.path)
-        : path === entry.path) &&
-      (!entry.match || text.includes(entry.match)),
+      pathMatches(entry.path, path) &&
+      (!entry.match ||
+        (entry.exact
+          ? text.trim() === entry.match
+          : text.includes(entry.match))),
   )
 }
 
@@ -146,13 +166,12 @@ function scanFile(file, allowlist) {
     file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   )
   const findings = []
+  const phrasePattern = phrasePatternFor(allowlist, path)
 
   function visit(node) {
     const raw = copyText(node)
     if (raw && !IDENTIFIER_LITERAL.test(raw)) {
-      const text = allowlist.phrasePattern
-        ? raw.replace(allowlist.phrasePattern, " ")
-        : raw
+      const text = phrasePattern ? raw.replace(phrasePattern, " ") : raw
       for (const match of text.matchAll(WORD_PATTERN)) {
         if (isAllowed(allowlist.entries, path, raw)) break
         const { line } = sourceFile.getLineAndCharacterOfPosition(
