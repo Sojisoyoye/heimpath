@@ -3,27 +3,41 @@
  * Common formatters for dates, currencies, and percentages
  */
 
+import { getDateLocale, getNumberLocale } from "../../i18n/locales"
+
 // ---------------------------------------------------------------------------
 // Money
 // ---------------------------------------------------------------------------
 
-/** The app shows money in English format: "€189,000", "−€89.17", "+€2". */
-const MONEY_LOCALE = "en-IE"
 /** A real minus sign (U+2212), not a hyphen. */
 const MINUS_SIGN = "\u2212"
 
-const EUR_WHOLE = new Intl.NumberFormat(MONEY_LOCALE, {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+/**
+ * Money follows the active language (task #323): "€189,000" in English
+ * (en-IE), "189.000 €" in German (de-DE). Formatters are cached per locale.
+ */
+const moneyFormatters = new Map<string, Intl.NumberFormat>()
 
-const EUR_CENTS = new Intl.NumberFormat(MONEY_LOCALE, {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+function moneyFormatter(cents: boolean): Intl.NumberFormat {
+  const locale = getNumberLocale()
+  const key = `${locale}:${cents}`
+  let formatter = moneyFormatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(
+      locale,
+      cents
+        ? {
+            style: "currency",
+            currency: "EUR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }
+        : { style: "currency", currency: "EUR", maximumFractionDigits: 0 },
+    )
+    moneyFormatters.set(key, formatter)
+  }
+  return formatter
+}
 
 interface IFormatMoneyOptions {
   /** Show cents. Only for the monthly breakdown; headline amounts have none. */
@@ -64,10 +78,10 @@ export function formatMoney(
   options: IFormatMoneyOptions = {},
 ): string {
   const { cents = false, signed = false } = options
-  if (Number.isNaN(amount))
-    return (cents ? EUR_CENTS : EUR_WHOLE).format(amount)
+  const formatter = moneyFormatter(cents)
+  if (Number.isNaN(amount)) return formatter.format(amount)
   const rounded = roundHalfAway(amount, cents ? 2 : 0)
-  const body = (cents ? EUR_CENTS : EUR_WHOLE).format(Math.abs(rounded))
+  const body = formatter.format(Math.abs(rounded))
   if (rounded === 0) return body
   if (rounded < 0) return `${MINUS_SIGN}${body}`
   return signed ? `+${body}` : body
@@ -87,12 +101,24 @@ export const EUR_FORMATTER_2 = {
 // Percentages
 // ---------------------------------------------------------------------------
 
-/** Percent formatter with 1 decimal place, English format ("3.7%"). */
-export const PERCENT_FORMATTER = new Intl.NumberFormat("en-IE", {
-  style: "percent",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-})
+const percentFormatters = new Map<string, Intl.NumberFormat>()
+
+/** Percent formatter with 1 decimal place: "3.7%" (English), "3,7 %" (German). */
+export const PERCENT_FORMATTER = {
+  format: (value: number): string => {
+    const locale = getNumberLocale()
+    let formatter = percentFormatters.get(locale)
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(locale, {
+        style: "percent",
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      })
+      percentFormatters.set(locale, formatter)
+    }
+    return formatter.format(value)
+  },
+}
 
 // ---------------------------------------------------------------------------
 // Function-form formatters (convenient for templates / PDF generation)
@@ -110,7 +136,10 @@ export function formatDate(
     day: "numeric",
     year: "numeric",
   }
-  return new Date(dateStr).toLocaleDateString("en-US", options ?? defaults)
+  return new Date(dateStr).toLocaleDateString(
+    getDateLocale(),
+    options ?? defaults,
+  )
 }
 
 /** Format an amount as EUR with no decimals ("€189,000"), or `fallback` if missing. */
