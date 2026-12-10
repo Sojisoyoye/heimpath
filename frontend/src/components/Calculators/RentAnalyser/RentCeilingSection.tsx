@@ -5,32 +5,27 @@
  */
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { useCheckRentCeiling } from "@/hooks/mutations/useCalculatorMutations"
 import useCustomToast from "@/hooks/useCustomToast"
 import { track } from "@/lib/analytics"
-import type { RentCeilingCity, RentCeilingStatus } from "@/models/calculator"
+import type { RentCeilingCity } from "@/models/calculator"
 import {
   CalculatorEmptyState,
   CalculatorSubheading,
   ResultRows,
 } from "../common/CalculatorLayout"
 import { FormRow } from "../common/FormRow"
+import { OptionSelect } from "../common/OptionSelect"
 
 // ***************************************************************************
 //                              Types
@@ -51,19 +46,13 @@ interface IProps {
 
 const EUR = EUR_FORMATTER_0
 
-const CITIES: { value: RentCeilingCity; label: string }[] = [
-  { value: "berlin", label: "Berlin" },
-  { value: "hamburg", label: "Hamburg" },
-  { value: "munich", label: "Munich" },
-  { value: "frankfurt", label: "Frankfurt" },
+/** Cities in display order; names are in calculators.json. */
+const CITIES: readonly RentCeilingCity[] = [
+  "berlin",
+  "hamburg",
+  "munich",
+  "frankfurt",
 ]
-
-const STATUS_LABELS: Record<RentCeilingStatus, string> = {
-  OVER_LIMIT: "over the legal limit",
-  AT_RISK: "close to the legal limit",
-  WITHIN_LIMIT: "within the legal limit",
-  ROOM_TO_INCREASE: "below the limit, with room to increase",
-}
 
 // ***************************************************************************
 //                              Main Component
@@ -84,6 +73,7 @@ function RentCeilingSection(props: Readonly<IProps>) {
 
   const check = useCheckRentCeiling()
   const { showErrorToast } = useCustomToast()
+  const { t } = useTranslation("calculators")
 
   const allFilled =
     postcode.length === 5 && sizeSqm.length > 0 && currentRent.length > 0
@@ -102,8 +92,7 @@ function RentCeilingSection(props: Readonly<IProps>) {
           track(ANALYTICS_EVENTS.calculatorUsed, {
             calculator: ANALYTICS_CALCULATORS.rentCeiling,
           }),
-        onError: () =>
-          showErrorToast("Check failed — verify the postcode and city"),
+        onError: () => showErrorToast(t("rentAnalyser.ceiling.failed")),
       },
     )
   }
@@ -113,32 +102,29 @@ function RentCeilingSection(props: Readonly<IProps>) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <FormRow htmlFor="rc-city" label="City">
-          <Select
+        <FormRow htmlFor="rc-city" label={t("rentAnalyser.ceiling.city")}>
+          <OptionSelect
+            id="rc-city"
             value={city}
-            onValueChange={(v) => setCity(v as RentCeilingCity)}
-          >
-            <SelectTrigger id="rc-city" className="w-full">
-              <SelectValue placeholder="Select city" />
-            </SelectTrigger>
-            <SelectContent>
-              {CITIES.map((c) => (
-                <SelectItem key={c.value} value={c.value}>
-                  {c.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={setCity}
+            options={CITIES}
+            getLabel={(c) => t(`rentAnalyser.ceiling.cities.${c}`)}
+            placeholder={t("rentAnalyser.ceiling.cityPlaceholder")}
+          />
         </FormRow>
 
         {/* Postcode, size and building year are shared with the market rent */}
-        <FormRow label="Postcode" htmlFor="rc-postcode" required>
+        <FormRow
+          label={t("rentAnalyser.postcode")}
+          htmlFor="rc-postcode"
+          required
+        >
           <Input
             id="rc-postcode"
             type="text"
             inputMode="numeric"
             maxLength={5}
-            placeholder="e.g. 10115"
+            placeholder={t("rentAnalyser.ceiling.postcodePlaceholder")}
             value={postcode}
             onChange={(e) =>
               onPostcodeChange(e.target.value.replace(/\D/g, "").slice(0, 5))
@@ -146,37 +132,41 @@ function RentCeilingSection(props: Readonly<IProps>) {
           />
         </FormRow>
 
-        <FormRow label="Flat size (m²)" htmlFor="rc-sizeSqm" required>
+        <FormRow
+          label={t("rentAnalyser.ceiling.flatSize")}
+          htmlFor="rc-sizeSqm"
+          required
+        >
           <Input
             id="rc-sizeSqm"
             type="number"
             min="1"
             max="1000"
-            placeholder="e.g. 65"
+            placeholder={t("rentAnalyser.sizePlaceholder")}
             value={sizeSqm}
             onChange={(e) => onSizeSqmChange(e.target.value)}
           />
         </FormRow>
 
         <FormRow
-          label="Building year"
+          label={t("rentAnalyser.buildingYear")}
           htmlFor="rc-buildingYear"
           optional
-          tooltip="Construction year — accepted for future Mietspiegel adjustments"
+          tooltip={t("rentAnalyser.ceiling.buildingYearTooltip")}
         >
           <Input
             id="rc-buildingYear"
             type="number"
             min="1800"
             max="2030"
-            placeholder="e.g. 1990"
+            placeholder={t("rentAnalyser.ceiling.buildingYearPlaceholder")}
             value={buildingYear}
             onChange={(e) => onBuildingYearChange(e.target.value)}
           />
         </FormRow>
 
         <FormRow
-          label="Monthly cold rent (€)"
+          label={t("rentAnalyser.ceiling.rent")}
           htmlFor="rc-currentRent"
           required
         >
@@ -184,7 +174,7 @@ function RentCeilingSection(props: Readonly<IProps>) {
             id="rc-currentRent"
             type="number"
             min="1"
-            placeholder="e.g. 1200"
+            placeholder={t("rentAnalyser.ceiling.rentPlaceholder")}
             value={currentRent}
             onChange={(e) => setCurrentRent(e.target.value)}
           />
@@ -197,7 +187,9 @@ function RentCeilingSection(props: Readonly<IProps>) {
             onClick={handleCheck}
             disabled={!allFilled || check.isPending}
           >
-            {check.isPending ? "Checking…" : "Check the rent"}
+            {check.isPending
+              ? t("rentAnalyser.ceiling.checking")
+              : t("rentAnalyser.ceiling.submit")}
           </Button>
         </div>
       </div>
@@ -209,7 +201,7 @@ function RentCeilingSection(props: Readonly<IProps>) {
       >
         {!result ? (
           <CalculatorEmptyState>
-            Fill in the rent and the flat to check it against the cap.
+            {t("rentAnalyser.ceiling.empty")}
           </CalculatorEmptyState>
         ) : (
           <>
@@ -219,35 +211,43 @@ function RentCeilingSection(props: Readonly<IProps>) {
                 result.status === "OVER_LIMIT" && "text-destructive",
               )}
             >
-              This rent is {STATUS_LABELS[result.status]}
+              {t(`rentAnalyser.ceiling.verdict.${result.status}`)}
             </CalculatorSubheading>
 
             {result.status === "OVER_LIMIT" && (
               <p className="text-sm">
-                You may be liable for up to 2 years of overpaid rent — consider
-                speaking to a Rechtsanwalt specialising in tenancy law
-                (Mietrecht).
+                {t("rentAnalyser.ceiling.overLimitWarning")}
               </p>
             )}
 
             <ResultRows
               rows={[
-                { label: "Your rent", value: EUR.format(result.currentRent) },
                 {
-                  label: "Legal ceiling",
+                  label: t("rentAnalyser.ceiling.yourRent"),
+                  value: EUR.format(result.currentRent),
+                },
+                {
+                  label: t("rentAnalyser.ceiling.legalCeiling"),
                   value: EUR.format(result.ceilingRent),
                   strong: true,
                 },
                 {
-                  label: "Reference rent (Mietspiegel)",
-                  value: `${result.referenceRentPerSqm.toFixed(2)} €/m²`,
+                  label: t("rentAnalyser.ceiling.referenceRent"),
+                  value: t("rentAnalyser.ceiling.perSqmValue", {
+                    value: formatNumber(result.referenceRentPerSqm, 2),
+                  }),
                 },
-                { label: "Flat size", value: `${result.sizeSqm} m²` },
+                {
+                  label: t("rentAnalyser.ceiling.flatSizeRow"),
+                  value: t("rentAnalyser.ceiling.sizeValue", {
+                    size: result.sizeSqm,
+                  }),
+                },
                 ...(result.status === "OVER_LIMIT"
                   ? [
                       {
-                        label: "Overpayment",
-                        hint: "Charged above the legal ceiling each month",
+                        label: t("rentAnalyser.ceiling.overpayment"),
+                        hint: t("rentAnalyser.ceiling.overpaymentHint"),
                         value: EUR.format(result.overpaymentEur),
                         strong: true,
                         tone: "loss" as const,
@@ -257,8 +257,8 @@ function RentCeilingSection(props: Readonly<IProps>) {
                 ...(result.status === "ROOM_TO_INCREASE"
                   ? [
                       {
-                        label: "Could increase by",
-                        hint: "Headroom before reaching the ceiling",
+                        label: t("rentAnalyser.ceiling.couldIncrease"),
+                        hint: t("rentAnalyser.ceiling.couldIncreaseHint"),
                         value: EUR.format(result.roomToIncreaseEur),
                         strong: true,
                       },
@@ -268,7 +268,8 @@ function RentCeilingSection(props: Readonly<IProps>) {
             />
 
             <AssumptionsNote>
-              Source: {result.dataSource}. {result.disclaimer}
+              {t("rentAnalyser.ceiling.source", { source: result.dataSource })}{" "}
+              {result.disclaimer}
             </AssumptionsNote>
           </>
         )}

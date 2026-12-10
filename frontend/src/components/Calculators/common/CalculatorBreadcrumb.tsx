@@ -8,6 +8,7 @@
 
 import { Link, useRouter } from "@tanstack/react-router"
 import type { MouseEvent, Ref } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import {
@@ -36,6 +37,7 @@ interface IProps {
 function CalculatorBreadcrumb(props: Readonly<IProps>) {
   const { current, back, rootRef, className } = props
   const router = useRouter()
+  const { t } = useTranslation("calculators")
 
   // A validated same-origin path with its query; push it so the page's
   // draft (kept in storage) comes back without a reload.
@@ -46,7 +48,10 @@ function CalculatorBreadcrumb(props: Readonly<IProps>) {
   }
 
   return (
-    <Breadcrumb aria-label="Breadcrumb" className={cn("mb-5", className)}>
+    <Breadcrumb
+      aria-label={t("common.breadcrumb")}
+      className={cn("mb-5", className)}
+    >
       <BreadcrumbList className="flex-nowrap gap-0 text-[13px] text-muted-foreground sm:gap-0">
         <BreadcrumbItem className="shrink-0 whitespace-nowrap">
           <BreadcrumbLink asChild>
@@ -71,7 +76,7 @@ function CalculatorBreadcrumb(props: Readonly<IProps>) {
                 })}
                 activeOptions={{ exact: true, includeSearch: true }}
               >
-                Calculators
+                {t("hub.pageTitle")}
               </Link>
             )}
           </BreadcrumbLink>

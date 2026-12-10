@@ -4,6 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import type { HiddenCostCalculationPublic } from "@/models/calculator"
@@ -23,6 +24,7 @@ interface IProps {
 /** Default component. Link to /tools/property-cost-calculator. */
 function TryCalculatorButton(props: Readonly<IProps>) {
   const { calc } = props
+  const { t } = useTranslation("calculators")
   const search = calc
     ? {
         propertyPrice: calc.propertyPrice,
@@ -35,7 +37,7 @@ function TryCalculatorButton(props: Readonly<IProps>) {
   return (
     <Button variant="link" asChild>
       <Link to="/tools/property-cost-calculator" search={search}>
-        Try these numbers yourself
+        {t("hiddenCosts.shared.tryNumbers")}
       </Link>
     </Button>
   )

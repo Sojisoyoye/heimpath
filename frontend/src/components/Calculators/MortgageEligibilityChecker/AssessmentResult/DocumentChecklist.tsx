@@ -3,6 +3,8 @@
  * Documents a lender will ask for.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { AdvisoryList } from "./AdvisoryList"
 
 /******************************************************************************
@@ -19,7 +21,13 @@ interface IProps {
 
 /** Default component. Checklist of lender documents. */
 function DocumentChecklist(props: Readonly<IProps>) {
-  return <AdvisoryList title="Documents to gather" items={props.items} />
+  const { t } = useTranslation("calculators")
+  return (
+    <AdvisoryList
+      title={t("eligibility.result.documents")}
+      items={props.items}
+    />
+  )
 }
 
 /******************************************************************************

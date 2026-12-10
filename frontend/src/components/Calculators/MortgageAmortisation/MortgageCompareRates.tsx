@@ -5,6 +5,7 @@
 
 import { Plus, X } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -56,6 +57,8 @@ function ScenarioRow(
   }>,
 ) {
   const { index, scenario, onChange, onRemove, canRemove } = props
+  const { t } = useTranslation("calculators")
+  const number = index + 1
 
   const updateField = (key: keyof MortgageScenarioInput, v: string) =>
     onChange({
@@ -69,11 +72,11 @@ function ScenarioRow(
         <input
           id={`label-${index}`}
           type="text"
-          placeholder={`Scenario ${index + 1}`}
+          placeholder={t("mortgage.compare.scenario", { number })}
           value={scenario.label}
           onChange={(e) => updateField("label", e.target.value)}
           className="min-w-0 flex-1 border-b border-transparent bg-transparent text-sm font-medium transition-colors placeholder:text-muted-foreground focus:border-border focus:outline-none"
-          aria-label={`Scenario ${index + 1} name`}
+          aria-label={t("mortgage.compare.scenarioName", { number })}
         />
         {canRemove && (
           <Button
@@ -81,7 +84,7 @@ function ScenarioRow(
             size="sm"
             onClick={onRemove}
             className="h-7 shrink-0 px-2 text-muted-foreground"
-            aria-label={`Remove scenario ${index + 1}`}
+            aria-label={t("mortgage.compare.removeScenario", { number })}
           >
             <X aria-hidden="true" className="h-3.5 w-3.5" />
           </Button>
@@ -90,7 +93,7 @@ function ScenarioRow(
       <div className="grid grid-cols-3 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor={`rate-${index}`} className="text-xs">
-            Interest rate (%)
+            {t("mortgage.compare.interestRate")}
           </Label>
           <Input
             id={`rate-${index}`}
@@ -104,7 +107,7 @@ function ScenarioRow(
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`repay-${index}`} className="text-xs">
-            Repayment (%)
+            {t("mortgage.compare.repayment")}
           </Label>
           <Input
             id={`repay-${index}`}
@@ -120,7 +123,7 @@ function ScenarioRow(
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`fixed-${index}`} className="text-xs">
-            Fixed (years)
+            {t("mortgage.compare.fixedYears")}
           </Label>
           <Input
             id={`fixed-${index}`}
@@ -146,26 +149,32 @@ function ScenarioResult(
   }>,
 ) {
   const { label, result, isLeastInterest } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2 text-sm font-medium">
         {label}
-        {isLeastInterest && <Badge variant="outline">Least interest</Badge>}
+        {isLeastInterest && (
+          <Badge variant="outline">{t("mortgage.compare.leastInterest")}</Badge>
+        )}
       </div>
       <ResultRows
         rows={[
           {
-            label: "Monthly payment",
+            label: t("mortgage.results.monthlyPayment"),
             value: CURRENCY.format(result.monthlyPayment),
           },
           {
-            label: "Total interest",
+            label: t("mortgage.results.totalInterest"),
             value: CURRENCY.format(result.totalInterestOverLife),
           },
           {
-            label: "Paid off",
-            value: `${result.fullRepaymentDate} (${result.yearsToFullRepayment} yrs)`,
+            label: t("mortgage.results.paidOff"),
+            value: t("mortgage.compare.paidOffValue", {
+              date: result.fullRepaymentDate,
+              years: result.yearsToFullRepayment,
+            }),
           },
         ]}
       />
@@ -175,18 +184,19 @@ function ScenarioResult(
 
 function MortgageCompareRates(props: Readonly<IProps>) {
   const { baseInput } = props
+  const { t } = useTranslation("calculators")
   const [isOpen, setIsOpen] = useState(false)
-  const [scenarios, setScenarios] = useState<MortgageScenarioInput[]>([
+  const [scenarios, setScenarios] = useState<MortgageScenarioInput[]>(() => [
     {
       ...DEFAULT_SCENARIO,
       id: genId(),
-      label: "Scenario A",
+      label: t("mortgage.compare.scenario", { number: "A" }),
       interestRate: 3,
     },
     {
       ...DEFAULT_SCENARIO,
       id: genId(),
-      label: "Scenario B",
+      label: t("mortgage.compare.scenario", { number: "B" }),
       interestRate: 4,
     },
   ])
@@ -208,7 +218,9 @@ function MortgageCompareRates(props: Readonly<IProps>) {
       {
         ...DEFAULT_SCENARIO,
         id: genId(),
-        label: `Scenario ${String.fromCodePoint(65 + prev.length)}`,
+        label: t("mortgage.compare.scenario", {
+          number: String.fromCodePoint(65 + prev.length),
+        }),
       },
     ])
     setResults(null)
@@ -231,12 +243,12 @@ function MortgageCompareRates(props: Readonly<IProps>) {
 
   return (
     <CalculatorSection
-      title="Compare interest rates"
-      description="Put two or three bank offers side by side"
+      title={t("mortgage.compare.title")}
+      description={t("mortgage.compare.description")}
     >
       {!isOpen ? (
         <Button variant="outline" onClick={() => setIsOpen(true)}>
-          Compare rates
+          {t("mortgage.compare.button")}
         </Button>
       ) : (
         <>
@@ -255,7 +267,7 @@ function MortgageCompareRates(props: Readonly<IProps>) {
 
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={handleCompare}>
-              Compare rates
+              {t("mortgage.compare.button")}
             </Button>
             {scenarios.length < MAX_SCENARIOS && (
               <Button
@@ -264,7 +276,7 @@ function MortgageCompareRates(props: Readonly<IProps>) {
                 className="gap-1.5 text-muted-foreground"
               >
                 <Plus aria-hidden="true" className="h-4 w-4" />
-                Add scenario
+                {t("mortgage.compare.addScenario")}
               </Button>
             )}
           </div>
@@ -274,7 +286,10 @@ function MortgageCompareRates(props: Readonly<IProps>) {
               {results.map((r, i) => (
                 <ScenarioResult
                   key={scenarios[i].id}
-                  label={scenarios[i].label || `Scenario ${i + 1}`}
+                  label={
+                    scenarios[i].label ||
+                    t("mortgage.compare.scenario", { number: i + 1 })
+                  }
                   result={r}
                   isLeastInterest={i === winnerIdx}
                 />

@@ -3,12 +3,12 @@
  * The user's saved financing assessments, each with opt-in sharing.
  */
 
-import { Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { formatEur } from "@/common/utils"
-import { Button } from "@/components/ui/button"
 import type { FinancingAssessmentSummary } from "@/models/calculator"
 import { CalculatorSection } from "../common/CalculatorLayout"
+import { DeleteSavedButton } from "../common/DeleteSavedButton"
 import { ShareLinkControl } from "../common/ShareLink"
 import { LikelihoodBadge } from "./AssessmentResult"
 
@@ -29,13 +29,17 @@ interface IProps {
 /** Default component. Saved assessments list. */
 function SavedAssessments(props: Readonly<IProps>) {
   const { assessments, onDelete, isDeleting } = props
+  const { t } = useTranslation("calculators")
 
   return (
-    <CalculatorSection title="Saved assessments">
+    <CalculatorSection title={t("eligibility.saved.title")}>
       <ul className="border-t">
         {assessments.map((a) => {
           const label =
-            a.name || `Assessment — ${formatEur(a.maxLoanEstimate)} max loan`
+            a.name ||
+            t("eligibility.saved.fallbackName", {
+              amount: formatEur(a.maxLoanEstimate),
+            })
           return (
             <li key={a.id} className="space-y-3 border-b py-4">
               <div className="flex items-center justify-between">
@@ -52,17 +56,11 @@ function SavedAssessments(props: Readonly<IProps>) {
                     {new Date(a.createdAt).toLocaleDateString("de-DE")}
                   </p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onDelete(a.id)}
+                <DeleteSavedButton
+                  itemLabel={label}
+                  onDelete={() => onDelete(a.id)}
                   disabled={isDeleting}
-                  className="ml-2 text-destructive hover:text-destructive"
-                  aria-label={`Delete ${label}`}
-                  title="Delete"
-                >
-                  <Trash2 aria-hidden="true" className="h-4 w-4" />
-                </Button>
+                />
               </div>
               <ShareLinkControl
                 kind="financing"

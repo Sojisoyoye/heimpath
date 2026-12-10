@@ -3,6 +3,8 @@
  * All six factors of the eligibility score.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { CalculatorSubheading } from "../../common/CalculatorLayout"
 import { ScoreBar } from "./ScoreBar"
 import type { IAssessmentScores } from "./types"
@@ -19,18 +21,20 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-/** Score rows with their maximum points, in display order. */
+/**
+ * Score rows with their maximum points, in display order. Labels are in
+ * calculators.json (eligibility.scores, by key).
+ */
 const SCORE_ROWS: ReadonlyArray<{
   key: keyof IAssessmentScores
-  label: string
   maxScore: number
 }> = [
-  { key: "employmentScore", label: "Employment type", maxScore: 20 },
-  { key: "incomeRatioScore", label: "Debt-to-income", maxScore: 20 },
-  { key: "downPaymentScore", label: "Down payment", maxScore: 20 },
-  { key: "schufaScore", label: "SCHUFA rating", maxScore: 15 },
-  { key: "residencyScore", label: "Residency status", maxScore: 15 },
-  { key: "yearsBonusScore", label: "Employment tenure", maxScore: 10 },
+  { key: "employmentScore", maxScore: 20 },
+  { key: "incomeRatioScore", maxScore: 20 },
+  { key: "downPaymentScore", maxScore: 20 },
+  { key: "schufaScore", maxScore: 15 },
+  { key: "residencyScore", maxScore: 15 },
+  { key: "yearsBonusScore", maxScore: 10 },
 ]
 
 /******************************************************************************
@@ -40,14 +44,17 @@ const SCORE_ROWS: ReadonlyArray<{
 /** Default component. Score bar per factor. */
 function ScoreBreakdown(props: Readonly<IProps>) {
   const { scores } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-3">
-      <CalculatorSubheading>Score breakdown</CalculatorSubheading>
+      <CalculatorSubheading>
+        {t("eligibility.scores.title")}
+      </CalculatorSubheading>
       {SCORE_ROWS.map((row) => (
         <ScoreBar
           key={row.key}
-          label={row.label}
+          label={t(`eligibility.scores.${row.key}`)}
           score={scores[row.key]}
           maxScore={row.maxScore}
         />

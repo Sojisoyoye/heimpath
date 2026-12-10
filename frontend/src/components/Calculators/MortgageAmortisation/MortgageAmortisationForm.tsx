@@ -5,8 +5,9 @@
 
 import { ChevronDown } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
-import { Button } from "@/components/ui/button"
+import { formatNumber } from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -16,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { MortgageInput } from "@/models/mortgageAmortisation"
+import { CalculatorActions } from "../common/CalculatorActions"
 import { CalculatorSection } from "../common/CalculatorLayout"
 import { FormRow } from "../common/FormRow"
 import { syncDownPayment } from "./mortgageCalculations"
@@ -61,7 +63,7 @@ function parseNum(v: string): number {
 function formatPrice(v: string): string {
   if (!v) return ""
   const num = Number.parseInt(v, 10)
-  return Number.isNaN(num) ? "" : num.toLocaleString("en-GB")
+  return Number.isNaN(num) ? "" : formatNumber(num)
 }
 
 /** Merge prefill values (e.g. from the landing page) into the form's default state. */
@@ -106,6 +108,7 @@ function buildInitialFields(
 
 function MortgageAmortisationForm(props: Readonly<IProps>) {
   const { onCalculate, initialValues } = props
+  const { t } = useTranslation("calculators")
   const [fields, setFields] = useState(() => buildInitialFields(initialValues))
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
@@ -202,14 +205,14 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
 
   return (
     <div className="space-y-10">
-      <CalculatorSection title="The loan" flush>
+      <CalculatorSection title={t("mortgage.form.loanSection")} flush>
         <FormRow
           htmlFor="propertyPrice"
-          label="Property price (€)"
-          hint="e.g. 400,000"
+          label={t("mortgage.form.priceLabel")}
+          hint={t("mortgage.form.priceHint")}
           error={
             showErrors && errors.propertyPrice
-              ? "Enter the property price, e.g. 400,000"
+              ? t("mortgage.form.priceError")
               : undefined
           }
         >
@@ -227,8 +230,8 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         </FormRow>
         <FormRow
           htmlFor="downPayment"
-          label="Down payment (€)"
-          tooltip="Your equity contribution (Eigenkapital) — enter 0 for 100% financing"
+          label={t("mortgage.form.downPaymentLabel")}
+          tooltip={t("mortgage.form.downPaymentTooltip")}
         >
           <div className="flex gap-2">
             <div className="flex-1">
@@ -248,7 +251,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
                 value={fields.downPaymentPercent}
                 onChange={handleDownPaymentPercentChange}
                 className="text-center"
-                aria-label="Down payment percent"
+                aria-label={t("mortgage.form.downPaymentPercent")}
               />
             </div>
             <span className="flex items-center text-sm text-muted-foreground">
@@ -258,14 +261,14 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         </FormRow>
       </CalculatorSection>
 
-      <CalculatorSection title="Interest and repayment">
+      <CalculatorSection title={t("mortgage.form.rateSection")}>
         <FormRow
           htmlFor="interestRate"
-          label="Interest rate (Sollzins)"
-          tooltip="Annual nominal interest rate from your bank offer"
+          label={t("mortgage.form.interestLabel")}
+          tooltip={t("mortgage.form.interestTooltip")}
           error={
             showErrors && errors.interestRate
-              ? "Enter an interest rate"
+              ? t("mortgage.form.interestError")
               : undefined
           }
         >
@@ -287,11 +290,11 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         </FormRow>
         <FormRow
           htmlFor="initialRepaymentRate"
-          label="Initial repayment (Anfangstilgung)"
-          tooltip="Starting annual repayment rate — higher means faster payoff"
+          label={t("mortgage.form.repaymentLabel")}
+          tooltip={t("mortgage.form.repaymentTooltip")}
           error={
             showErrors && errors.repaymentRate
-              ? "Enter a repayment rate"
+              ? t("mortgage.form.repaymentError")
               : undefined
           }
         >
@@ -313,8 +316,8 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         </FormRow>
         <FormRow
           htmlFor="fixedRatePeriod"
-          label="Fixed rate period (Zinsbindung)"
-          tooltip="Years the interest rate is locked — you'll need Anschlussfinanzierung after"
+          label={t("mortgage.form.fixedLabel")}
+          tooltip={t("mortgage.form.fixedTooltip")}
         >
           <Select
             value={fields.fixedRatePeriod}
@@ -326,7 +329,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
             <SelectContent>
               {FIXED_RATE_OPTIONS.map((y) => (
                 <SelectItem key={y} value={y}>
-                  {y} years
+                  {t("mortgage.form.fixedOption", { years: y })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -339,7 +342,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
           onClick={() => setShowAdvanced((p) => !p)}
           aria-expanded={showAdvanced}
         >
-          More settings
+          {t("mortgage.form.moreSettings")}
           <ChevronDown
             aria-hidden="true"
             className={cn(
@@ -351,8 +354,8 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         {showAdvanced && (
           <FormRow
             htmlFor="specialRepaymentPercent"
-            label="Special repayment (Sondertilgung)"
-            tooltip="Annual extra repayment as % of initial loan — typically 5% allowed"
+            label={t("mortgage.form.specialLabel")}
+            tooltip={t("mortgage.form.specialTooltip")}
           >
             <div className="flex items-center gap-2">
               <Input
@@ -371,23 +374,11 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
           </FormRow>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 pt-2">
-          <Button
-            size="lg"
-            className="px-5"
-            onClick={handleSubmit}
-            data-primary-cta=""
-          >
-            Show my monthly payment
-          </Button>
-          <Button
-            variant="ghost"
-            className="text-muted-foreground"
-            onClick={handleReset}
-          >
-            Start again
-          </Button>
-        </div>
+        <CalculatorActions
+          submitLabel={t("mortgage.form.submit")}
+          onSubmit={handleSubmit}
+          onReset={handleReset}
+        />
       </CalculatorSection>
     </div>
   )

@@ -4,6 +4,8 @@
  * the applicant's inputs, so shared pages leave it out).
  */
 
+import { useTranslation } from "react-i18next"
+
 import { AdvisoryList } from "./AdvisoryList"
 
 /******************************************************************************
@@ -22,12 +24,16 @@ interface IProps {
 /** Default component. Strengths and areas for improvement. */
 function StrengthsAndImprovements(props: Readonly<IProps>) {
   const { strengths, improvements } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <>
-      <AdvisoryList title="Strengths" items={strengths} />
       <AdvisoryList
-        title="What would improve your chances"
+        title={t("eligibility.result.strengths")}
+        items={strengths}
+      />
+      <AdvisoryList
+        title={t("eligibility.result.improvements")}
         items={improvements}
       />
     </>

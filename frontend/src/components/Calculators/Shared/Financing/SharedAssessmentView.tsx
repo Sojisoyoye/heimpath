@@ -5,6 +5,8 @@
  * the document checklist are not part of the public view.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { FinancingAssessmentPublic } from "@/models/calculator"
 import { LikelihoodBadge } from "../../MortgageEligibilityChecker/AssessmentResult"
@@ -25,12 +27,13 @@ interface IProps {
 /** Default component. Read-only assessment summary card. */
 function SharedAssessmentView(props: Readonly<IProps>) {
   const { assessment } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>Assessment Result</CardTitle>
+          <CardTitle>{t("eligibility.shared.title")}</CardTitle>
           <LikelihoodBadge
             score={assessment.totalScore}
             label={assessment.likelihoodLabel}
@@ -40,12 +43,12 @@ function SharedAssessmentView(props: Readonly<IProps>) {
       <CardContent className="space-y-3">
         <div className="sm:max-w-xs">
           <EstimateTile
-            label="Max Loan Estimate"
+            label={t("eligibility.shared.maxLoan")}
             value={assessment.maxLoanBand}
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          The loan estimate is shown as a range on shared links.
+          {t("eligibility.shared.rangeNote")}
         </p>
       </CardContent>
     </Card>

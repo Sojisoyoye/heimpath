@@ -5,6 +5,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   COST_DEFAULTS,
   GERMAN_STATES,
@@ -15,6 +16,11 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn, formatEur } from "@/common/utils"
+import {
+  formatNumber,
+  formatRate,
+  PERCENT_FORMATTER,
+} from "@/common/utils/formatters"
 import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
 import {
@@ -26,13 +32,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import {
   useDeleteCalculation,
@@ -46,12 +45,14 @@ import type {
   HiddenCostCalculationInput,
 } from "@/models/calculator"
 import { CalculatorService } from "@/services/CalculatorService"
+import { CalculatorActions } from "./common/CalculatorActions"
 import {
   CalculatorEmptyState,
   CalculatorSection,
   KeyNumberStrip,
 } from "./common/CalculatorLayout"
 import { FormRow } from "./common/FormRow"
+import { OptionSelect } from "./common/OptionSelect"
 import { SaveShareSection } from "./common/SaveShareSection"
 import { SavedLinkNote, useSavedFromLink } from "./common/useSavedFromLink"
 import { generateHiddenCostsPdf } from "./HiddenCosts/GenerateHiddenCostsPdf"
@@ -154,6 +155,22 @@ function calculateCosts(inputs: CalculatorInputs): ICostBreakdown | null {
 
 const RENOVATION_LEVELS = new Set<string>(Object.keys(RENOVATION_MULTIPLIERS))
 
+/** Select values in display order; labels are in calculators.json. */
+const STATE_CODES: readonly string[] = GERMAN_STATES.map((s) => s.code)
+
+type PropertyType = (typeof PROPERTY_TYPES)[number]["value"]
+
+const PROPERTY_TYPE_VALUES: readonly string[] = PROPERTY_TYPES.map(
+  (type) => type.value,
+)
+
+const RENOVATION_OPTIONS: CalculatorInputs["renovationLevel"][] = [
+  "none",
+  "light",
+  "medium",
+  "full",
+]
+
 /** A saved calculation's inputs, in the form's shape. */
 function inputsFromSaved(saved: HiddenCostCalculation): CalculatorInputs {
   return {
@@ -191,6 +208,7 @@ function buildInitialInputs(
 /** Default component. Hidden costs calculator. */
 function HiddenCostsCalculator(props: IProps) {
   const { className, initialValues, savedId } = props
+  const { t } = useTranslation("calculators")
 
   const [inputs, setInputs] = useState<CalculatorInputs>(() =>
     buildInitialInputs(initialValues),
@@ -284,6 +302,7 @@ function HiddenCostsCalculator(props: IProps) {
 
     const stateName =
       GERMAN_STATES.find((s) => s.code === inputs.state)?.name ?? inputs.state
+    // The PDF stays in English for now.
     const propertyTypeLabel =
       PROPERTY_TYPES.find((t) => t.value === inputs.propertyType)?.label ??
       inputs.propertyType
@@ -325,90 +344,76 @@ function HiddenCostsCalculator(props: IProps) {
   return (
     <div className={cn("space-y-10", className)}>
       <SavedLinkNote status={savedLinkStatus} />
-      <CalculatorSection title="The property" flush>
+      <CalculatorSection title={t("hiddenCosts.propertySection")} flush>
         <FormRow
           htmlFor="propertyPrice"
-          label="Property price (€)"
-          hint="The price in the listing or your offer"
+          label={t("hiddenCosts.priceLabel")}
+          hint={t("hiddenCosts.priceHint")}
         >
           <Input
             id="propertyPrice"
             type="text"
             inputMode="numeric"
-            placeholder="e.g. 400,000"
+            placeholder={t("hiddenCosts.pricePlaceholder")}
             value={
               inputs.propertyPrice
-                ? Number.parseInt(inputs.propertyPrice, 10).toLocaleString(
-                    "en-GB",
-                  )
+                ? formatNumber(Number.parseInt(inputs.propertyPrice, 10))
                 : ""
             }
             onChange={handlePriceChange}
           />
         </FormRow>
 
-        <FormRow htmlFor="hc-state" label="German state">
-          <Select
+        <FormRow htmlFor="hc-state" label={t("hiddenCosts.stateLabel")}>
+          <OptionSelect
+            id="hc-state"
             value={inputs.state}
-            onValueChange={(v) => updateInput("state", v)}
-          >
-            <SelectTrigger id="hc-state" className="w-full">
-              <SelectValue placeholder="Select state" />
-            </SelectTrigger>
-            <SelectContent>
-              {GERMAN_STATES.map((state) => (
-                <SelectItem key={state.code} value={state.code}>
-                  {state.name} ({state.transferTaxRate}% tax)
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => updateInput("state", v)}
+            options={STATE_CODES}
+            getLabel={(code) => {
+              const state = GERMAN_STATES.find((s) => s.code === code)
+              return t("hiddenCosts.stateOption", {
+                name: state?.name ?? code,
+                rate: formatRate(state?.transferTaxRate ?? 0),
+              })
+            }}
+            placeholder={t("hiddenCosts.statePlaceholder")}
+          />
         </FormRow>
 
-        <FormRow htmlFor="hc-propertyType" label="Property type">
-          <Select
+        <FormRow
+          htmlFor="hc-propertyType"
+          label={t("hiddenCosts.propertyTypeLabel")}
+        >
+          <OptionSelect
+            id="hc-propertyType"
             value={inputs.propertyType}
-            onValueChange={(v) => updateInput("propertyType", v)}
-          >
-            <SelectTrigger id="hc-propertyType" className="w-full">
-              <SelectValue placeholder="Select type" />
-            </SelectTrigger>
-            <SelectContent>
-              {PROPERTY_TYPES.map((type) => (
-                <SelectItem key={type.value} value={type.value}>
-                  {type.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => updateInput("propertyType", v)}
+            options={PROPERTY_TYPE_VALUES}
+            getLabel={(v) => t(`common.propertyTypes.${v as PropertyType}`)}
+            placeholder={t("hiddenCosts.propertyTypePlaceholder")}
+          />
         </FormRow>
 
-        <FormRow htmlFor="hc-renovation" label="Expected renovation">
-          <Select
+        <FormRow
+          htmlFor="hc-renovation"
+          label={t("hiddenCosts.renovationLabel")}
+        >
+          <OptionSelect
+            id="hc-renovation"
             value={inputs.renovationLevel}
-            onValueChange={(v) =>
-              updateInput(
-                "renovationLevel",
-                v as CalculatorInputs["renovationLevel"],
-              )
-            }
-          >
-            <SelectTrigger id="hc-renovation" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">None (move-in ready)</SelectItem>
-              <SelectItem value="light">Light (~3%)</SelectItem>
-              <SelectItem value="medium">Medium (~8%)</SelectItem>
-              <SelectItem value="full">Full renovation (~15%)</SelectItem>
-            </SelectContent>
-          </Select>
+            onChange={(v) => updateInput("renovationLevel", v)}
+            options={RENOVATION_OPTIONS}
+            getLabel={(v) => t(`hiddenCosts.renovation.${v}`)}
+          />
         </FormRow>
 
         <FormRow
           htmlFor="includeAgent"
-          label="Include agent commission"
-          tooltip={`~${COST_DEFAULTS.AGENT_COMMISSION_PERCENT}% buyer's share`}
+          label={t("hiddenCosts.agentLabel")}
+          tooltip={t("hiddenCosts.agentTooltip", {
+            rate: formatRate(COST_DEFAULTS.AGENT_COMMISSION_PERCENT),
+          })}
         >
           <Switch
             id="includeAgent"
@@ -419,8 +424,10 @@ function HiddenCostsCalculator(props: IProps) {
 
         <FormRow
           htmlFor="includeMoving"
-          label="Include moving costs"
-          tooltip={`~${formatEur(MOVING_COST_ESTIMATE)} estimate`}
+          label={t("hiddenCosts.movingLabel")}
+          tooltip={t("hiddenCosts.movingTooltip", {
+            amount: formatEur(MOVING_COST_ESTIMATE),
+          })}
         >
           <Switch
             id="includeMoving"
@@ -429,45 +436,41 @@ function HiddenCostsCalculator(props: IProps) {
           />
         </FormRow>
 
-        <div className="flex flex-wrap items-center gap-2 pt-2">
-          <Button
-            size="lg"
-            className="px-5"
-            onClick={handleCalculate}
-            disabled={!canCalculate || isCalculating}
-            data-primary-cta=""
-          >
-            {isCalculating ? "Calculating…" : "Show my total cost"}
-          </Button>
-          <Button
-            variant="ghost"
-            className="text-muted-foreground"
-            onClick={handleReset}
-          >
-            Start again
-          </Button>
-        </div>
+        <CalculatorActions
+          submitLabel={
+            isCalculating
+              ? t("hiddenCosts.calculating")
+              : t("hiddenCosts.submit")
+          }
+          onSubmit={handleCalculate}
+          submitDisabled={!canCalculate || isCalculating}
+          onReset={handleReset}
+        />
       </CalculatorSection>
 
       <CalculatorSection
-        title="Your total cost"
+        title={t("hiddenCosts.resultTitle")}
         description={
-          selectedState ? `For a property in ${selectedState.name}` : undefined
+          selectedState
+            ? t("hiddenCosts.resultDescription", { state: selectedState.name })
+            : undefined
         }
         data-testid="hidden-costs-result"
       >
         <div aria-live="polite" className="space-y-6">
           {isCalculating && (
-            <CalculatorEmptyState>Calculating your costs…</CalculatorEmptyState>
+            <CalculatorEmptyState>
+              {t("hiddenCosts.calculatingCosts")}
+            </CalculatorEmptyState>
           )}
           {!isCalculating && !hasCalculated && (
             <CalculatorEmptyState>
-              Enter the price and choose “Show my total cost” to see every fee.
+              {t("hiddenCosts.emptyState")}
             </CalculatorEmptyState>
           )}
           {!isCalculating && hasCalculated && !costs && (
             <CalculatorEmptyState>
-              Enter a property price above zero to see the costs.
+              {t("hiddenCosts.invalidPrice")}
             </CalculatorEmptyState>
           )}
           {!isCalculating && hasCalculated && costs && (
@@ -476,19 +479,26 @@ function HiddenCostsCalculator(props: IProps) {
                 data-testid="hidden-costs-key-numbers"
                 numbers={[
                   {
-                    label: "On top of the price",
+                    label: t("hiddenCosts.onTop"),
                     value: formatEur(costs.totalAdditionalCosts),
-                    note: `${costs.additionalCostPercentage.toFixed(1)}% of the price`,
+                    note: t("hiddenCosts.onTopNote", {
+                      percent: PERCENT_FORMATTER.format(
+                        costs.additionalCostPercentage / 100,
+                      ),
+                    }),
                   },
                   {
-                    label: "Total you pay",
+                    label: t("hiddenCosts.total"),
                     value: formatEur(costs.totalCostOfOwnership),
-                    note: "Price and all costs",
+                    note: t("hiddenCosts.totalNote"),
                   },
                   {
-                    label: "Transfer tax",
+                    label: t("hiddenCosts.transferTax"),
                     value: formatEur(costs.transferTax),
-                    note: `${selectedState?.transferTaxRate ?? 5}% in ${selectedState?.name ?? "your state"}`,
+                    note: t("hiddenCosts.transferTaxNote", {
+                      rate: formatRate(selectedState?.transferTaxRate ?? 5),
+                      state: selectedState?.name ?? t("hiddenCosts.yourState"),
+                    }),
                   },
                 ]}
               />
@@ -498,7 +508,7 @@ function HiddenCostsCalculator(props: IProps) {
               />
               <div className="space-y-4">
                 <Button onClick={handleExport} variant="outline">
-                  Export results
+                  {t("common.exportResults")}
                 </Button>
                 <SaveShareSection
                   saveName={saveName}
@@ -530,21 +540,20 @@ function HiddenCostsCalculator(props: IProps) {
       <Dialog open={showSignInPrompt} onOpenChange={setShowSignInPrompt}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Log in to download your report</DialogTitle>
+            <DialogTitle>{t("hiddenCosts.signIn.title")}</DialogTitle>
             <DialogDescription>
-              Create an account (or log in) to download this cost breakdown as a
-              PDF.
+              {t("hiddenCosts.signIn.description")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" asChild>
               <Link to="/login" search={{ redirect: getRedirectPath() }}>
-                Log in
+                {t("hiddenCosts.signIn.login")}
               </Link>
             </Button>
             <Button asChild>
               <Link to="/signup" search={{ redirect: getRedirectPath() }}>
-                Sign up
+                {t("hiddenCosts.signIn.signup")}
               </Link>
             </Button>
           </DialogFooter>

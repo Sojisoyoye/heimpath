@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { ApiError } from "@/client"
 
@@ -66,16 +67,16 @@ function useSavedFromLink<T>(
                               Components
 ******************************************************************************/
 
-const NOTES: Partial<Record<SavedLinkStatus, string>> = {
-  loading: "Opening your saved calculation…",
-  missing: "That saved calculation no longer exists.",
-  failed: "We could not open that saved calculation. Please try again later.",
-}
+/** Statuses with a note; the text is in calculators.json (common.savedLink). */
+const NOTE_STATUSES = new Set<SavedLinkStatus>(["loading", "missing", "failed"])
 
 /** One calm line about the linked record; nothing once it has loaded. */
 function SavedLinkNote({ status }: Readonly<{ status: SavedLinkStatus }>) {
-  const note = NOTES[status]
-  if (!note) return null
+  const { t } = useTranslation("calculators")
+  if (!NOTE_STATUSES.has(status)) return null
+  const note = t(
+    `common.savedLink.${status as "loading" | "missing" | "failed"}`,
+  )
   return (
     <output
       className="block text-sm text-muted-foreground"

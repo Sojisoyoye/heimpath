@@ -3,7 +3,10 @@
  * The monthly payment, then the key loan figures as hairline rows.
  */
 
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
+
+import { EUR_FORMATTER_0, PERCENT_FORMATTER } from "@/common/utils/formatters"
 import { PartnerCta } from "@/components/Partners"
 import type { MortgageResult } from "@/models/mortgageAmortisation"
 import { KeyNumberStrip, ResultRows } from "../common/CalculatorLayout"
@@ -23,10 +26,13 @@ const CURRENCY = EUR_FORMATTER_0
                               Functions
 ******************************************************************************/
 
-function getLtvDescription(ltvRatio: number): string {
-  if (ltvRatio < 60) return "Below 60%: the lowest rate band"
-  if (ltvRatio <= 80) return "60–80%: standard mortgage rates"
-  return "Above 80%: banks usually charge more"
+function getLtvDescription(
+  t: TFunction<"calculators">,
+  ltvRatio: number,
+): string {
+  if (ltvRatio < 60) return t("mortgage.results.ltvLow")
+  if (ltvRatio <= 80) return t("mortgage.results.ltvStandard")
+  return t("mortgage.results.ltvHigh")
 }
 
 /******************************************************************************
@@ -35,6 +41,8 @@ function getLtvDescription(ltvRatio: number): string {
 
 function MortgageAmortisationResults(props: Readonly<IProps>) {
   const { result, fixedRatePeriod } = props
+  const { t } = useTranslation("calculators")
+  const ltv = PERCENT_FORMATTER.format(result.ltvRatio / 100)
 
   return (
     <div className="space-y-6">
@@ -42,37 +50,45 @@ function MortgageAmortisationResults(props: Readonly<IProps>) {
         data-testid="mortgage-key-numbers"
         numbers={[
           {
-            label: "Monthly payment",
+            label: t("mortgage.results.monthlyPayment"),
             value: CURRENCY.format(result.monthlyPayment),
-            note: `${CURRENCY.format(result.annualPayment)} a year`,
+            note: t("mortgage.results.perYear", {
+              amount: CURRENCY.format(result.annualPayment),
+            }),
           },
           {
-            label: "Total interest",
+            label: t("mortgage.results.totalInterest"),
             value: CURRENCY.format(result.totalInterestOverLife),
-            note: `${CURRENCY.format(result.totalInterestDuringFixed)} while fixed`,
+            note: t("mortgage.results.whileFixed", {
+              amount: CURRENCY.format(result.totalInterestDuringFixed),
+            }),
           },
           {
-            label: "Paid off",
+            label: t("mortgage.results.paidOff"),
             value: result.fullRepaymentDate,
-            note: `After ${result.yearsToFullRepayment} years`,
+            note: t("mortgage.results.afterYears", {
+              years: result.yearsToFullRepayment,
+            }),
           },
           {
-            label: "Loan",
+            label: t("mortgage.results.loan"),
             value: CURRENCY.format(result.loanAmount),
-            note: `${result.ltvRatio.toFixed(1)}% of the price`,
+            note: t("mortgage.results.ofPrice", { percent: ltv }),
           },
         ]}
       />
       <ResultRows
         rows={[
           {
-            label: "Loan-to-value (LTV)",
-            hint: getLtvDescription(result.ltvRatio),
-            value: `${result.ltvRatio.toFixed(1)}%`,
+            label: t("mortgage.results.ltv"),
+            hint: getLtvDescription(t, result.ltvRatio),
+            value: ltv,
           },
           {
-            label: `Left to refinance after ${fixedRatePeriod} years`,
-            hint: "You need follow-up financing (Anschlussfinanzierung) for this amount",
+            label: t("mortgage.results.leftToRefinance", {
+              years: fixedRatePeriod,
+            }),
+            hint: t("mortgage.results.leftToRefinanceHint"),
             value: CURRENCY.format(result.remainingBalanceAtFixedEnd),
             strong: true,
           },
