@@ -78,6 +78,24 @@ test.describe("evaluate: two steps", () => {
     await page.reload()
   })
 
+  test("after the result, the next check starts with an empty form", async ({
+    page,
+  }) => {
+    await fillGohlis(page)
+    await page.getByRole("button", { name: "See the result" }).click()
+    await expect(page.getByTestId("evaluation-verdict")).toBeVisible({
+      timeout: 15000,
+    })
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("property-evaluation-standalone"),
+      ),
+    ).toBeNull()
+
+    await page.goto("/evaluate")
+    await expect(page.locator("#purchasePrice")).toHaveValue("")
+  })
+
   test("one primary per step, the verdict, and editing keeps the values", async ({
     page,
   }) => {
