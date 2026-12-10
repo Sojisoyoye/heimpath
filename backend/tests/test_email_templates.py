@@ -23,6 +23,7 @@ from app.utils import (
     generate_email_verification_email,
     generate_new_account_email,
     generate_reset_password_email,
+    generate_test_email,
     render_email_template,
 )
 
@@ -50,6 +51,23 @@ def _button_labels(html: str) -> list[str]:
         for label in re.findall(
             rf'bgcolor="{TEAL}".*?<a [^>]*>(.*?)</a>', html, flags=re.S
         )
+    ]
+
+
+# White on #009688 is 3.7:1: the label must be WCAG large text (>= 18.66px bold).
+BUTTON_TEXT_STYLE = "font-size:19px;font-weight:bold"
+
+
+def _button_styles(html: str) -> list[str]:
+    """Font size and weight of every teal button label."""
+    styles = re.findall(rf'bgcolor="{TEAL}".*?<a [^>]*style="([^"]*)"', html, re.S)
+    return [
+        ";".join(
+            part
+            for part in style.split(";")
+            if part.startswith("font-size") or part.startswith("font-weight")
+        )
+        for style in styles
     ]
 
 
@@ -110,7 +128,7 @@ def _reset_html() -> str:
 
 def _new_account_html() -> str:
     return generate_new_account_email(
-        "new@example.com", "new@example.com", "pw"
+        "new@example.com", "new@example.com", "tok123"
     ).html_content
 
 
@@ -125,11 +143,16 @@ def _payment_failed_html() -> str:
     )
 
 
-# (template, renderer, button label, needs an unsubscribe link)
-CASES: list[tuple[str, Callable[[], str], str, bool]] = [
+def _test_email_html() -> str:
+    return generate_test_email("admin@example.com").html_content
+
+
+# (template, renderer, button label or None, needs an unsubscribe link)
+CASES: list[tuple[str, Callable[[], str], str | None, bool]] = [
     ("verify_email", _verify_html, "Confirm my email", False),
     ("reset_password", _reset_html, "Choose a new password", False),
-    ("new_account", _new_account_html, "Log in to HeimPath", False),
+    ("new_account", _new_account_html, "Set my password", False),
+    ("test_email", _test_email_html, None, False),
     (
         "notification",
         lambda: _notification_html(NotificationType.CALCULATION_SAVED, "/evaluate"),
@@ -147,12 +170,16 @@ CASES: list[tuple[str, Callable[[], str], str, bool]] = [
     ids=[case[0] for case in CASES],
 )
 def test_email_snapshot(
-    render: Callable[[], str], label: str, needs_unsubscribe: bool
+    render: Callable[[], str], label: str | None, needs_unsubscribe: bool
 ) -> None:
     html = render()
 
-    assert _button_labels(html) == [label]  # exactly one teal button
-    assert f"background:{TEAL}" in html
+    if label is None:
+        assert _button_labels(html) == []
+    else:
+        assert _button_labels(html) == [label]  # exactly one teal button
+        assert f"background:{TEAL}" in html
+        assert _button_styles(html) == [BUTTON_TEXT_STYLE]
     assert "color:#000000" in html
     assert "background-color:#ffffff" in html
     for colour in OLD_COLOURS:
@@ -166,6 +193,24 @@ def test_email_snapshot(
     assert ("/unsubscribe?token=" in html) is needs_unsubscribe
     assert "{{" not in html and "{%" not in html
     assert "Docs Translated" not in html
+
+
+def test_new_account_email_sends_a_link_not_a_password() -> None:
+    email = generate_new_account_email("new@example.com", "new@example.com", "tok123")
+    html = email.html_content
+    assert (
+        email.subject
+        == f"Your {settings.PROJECT_NAME} account is ready: set your password"
+    )
+    assert f'href="{_frontend()}/reset-password?token=tok123"' in html
+    assert "Password:" not in html
+    assert "expires in 7 days" in html
+
+
+def test_test_email_template_exists() -> None:
+    email = generate_test_email("admin@example.com")
+    assert "Test email" in email.subject
+    assert "admin@example.com" in email.html_content
 
 
 def test_verify_email_subject_and_link() -> None:
