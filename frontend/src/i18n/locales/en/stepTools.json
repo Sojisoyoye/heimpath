@@ -117,7 +117,7 @@
     "range": "{{min}} - {{max}}",
     "perSqm": "Per m²",
     "agentFee": "Agent Fee (Makler)",
-    "agentFeeSub": "Buyer's share after Bestellerprinzip",
+    "agentFeeSub": "Buyer's share (split commission)",
     "transferTax": "Transfer Tax",
     "transferTaxSub": "Grunderwerbsteuer",
     "budgetTitle": "Based on Your Budget",

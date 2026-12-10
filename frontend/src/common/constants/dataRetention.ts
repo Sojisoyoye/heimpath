@@ -18,10 +18,6 @@ const DOCUMENT_RETENTION_DAYS: number = retention.documentRetentionDays
 // the expiry date — the copy must not promise an exact moment.
 const DOCUMENT_RETENTION_NOTICE = `Uploaded documents are deleted automatically about ${DOCUMENT_RETENTION_DAYS} days after upload.`
 
-/** Shown before any upload: where the text goes for AI processing. */
-const AI_PROCESSING_NOTICE =
-  "The text is sent to our AI processor (Anthropic) only to produce your translation or analysis."
-
 const EXPIRY_DATE_FORMAT: Intl.DateTimeFormatOptions = {
   year: "numeric",
   month: "short",
@@ -49,7 +45,6 @@ function formatAutoDeleteLabel(expiresAt: string): string {
 ******************************************************************************/
 
 export {
-  AI_PROCESSING_NOTICE,
   DOCUMENT_RETENTION_DAYS,
   DOCUMENT_RETENTION_NOTICE,
   formatAutoDeleteLabel,

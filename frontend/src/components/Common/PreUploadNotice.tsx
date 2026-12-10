@@ -5,8 +5,8 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
-import { AI_PROCESSING_NOTICE } from "@/common/constants/dataRetention"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 
 interface IProps {
@@ -18,15 +18,16 @@ interface IProps {
 /** Default component. Pre-upload legal and data-retention notice. */
 function PreUploadNotice(props: Readonly<IProps>) {
   const { retentionNotice, className } = props
+  const { t } = useTranslation("disclaimer")
   return (
     <LegalDisclaimer variant="legal" layout="compact" className={className}>
       <p data-testid="pre-upload-retention">
-        {AI_PROCESSING_NOTICE} {retentionNotice}{" "}
+        {t("aiProcessing")} {retentionNotice}{" "}
         <Link
           to="/privacy"
           className="underline underline-offset-2 hover:text-foreground"
         >
-          Privacy policy
+          {t("privacyLink")}
         </Link>
       </p>
     </LegalDisclaimer>

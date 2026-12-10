@@ -13,8 +13,7 @@
     "paste": "Text einfügen"
   },
   "notices": {
-    "retention": "Das PDF bzw. der eingefügte Text wird nach der Analyse nicht gespeichert. Die Analyse selbst wird etwa {{days}} Tage nach ihrer Erstellung automatisch gelöscht.",
-    "aiOutput": "KI-generierte Übersetzungen und Analysen können Fehler oder Lücken enthalten. Rechtlich verbindlich ist allein das deutsche Originaldokument."
+    "retention": "Das PDF bzw. der eingefügte Text wird nach der Analyse nicht gespeichert. Die Analyse selbst wird etwa {{days}} Tage nach ihrer Erstellung automatisch gelöscht."
   },
   "upload": {
     "drop": "Kaufvertrag als PDF hierher ziehen",

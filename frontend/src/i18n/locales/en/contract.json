@@ -13,8 +13,7 @@
     "paste": "Paste text"
   },
   "notices": {
-    "retention": "The PDF or pasted text is not stored after the analysis. The analysis itself is deleted automatically about {{days}} days after it is created.",
-    "aiOutput": "AI-generated translations and analyses may contain errors or omissions. The original German document is legally binding."
+    "retention": "The PDF or pasted text is not stored after the analysis. The analysis itself is deleted automatically about {{days}} days after it is created."
   },
   "upload": {
     "drop": "Drop your Kaufvertrag PDF here",
