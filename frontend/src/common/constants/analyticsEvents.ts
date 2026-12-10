@@ -20,7 +20,6 @@ export const ANALYTICS_EVENTS = {
   evaluationStarted: "evaluation_started",
   evaluationSaved: "evaluation_saved",
   pricingViewed: "pricing_viewed",
-  // Not instrumented yet: the lead magnet and affiliate features don't exist.
   leadMagnetDownloaded: "lead_magnet_downloaded",
   affiliateClicked: "affiliate_clicked",
 } as const
@@ -36,11 +35,13 @@ export const ANALYTICS_CALCULATORS = {
   rentVsBuy: "rent_vs_buy",
 } as const
 
-/**
- * Values for the `partner` prop of `affiliate_clicked`. Empty until the
- * affiliate task adds real partners, so the event can't be sent yet.
- */
-export const ANALYTICS_AFFILIATE_PARTNERS = {} as const
+/** Values for the `partner` prop of `affiliate_clicked` (partners.json ids). */
+export const ANALYTICS_AFFILIATE_PARTNERS = {
+  hypofriend: "hypofriend",
+  interhyp: "interhyp",
+  drklein: "drklein",
+  loanlink: "loanlink",
+} as const
 
 /** Values for the `placement` prop of `affiliate_clicked`. */
 export const ANALYTICS_AFFILIATE_PLACEMENTS = {

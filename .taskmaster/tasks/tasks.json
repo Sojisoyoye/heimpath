@@ -4385,7 +4385,7 @@
         "description": "B2B2C lead handoff to English-speaking mortgage brokers, Steuerberater and Baugutachter from inside calculator results.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Partner config (frontend constants first; later backend-managed): id, category (mortgage|tax|inspection), name, url, utm params, enabled flag. Partners named in spec: Hypofriend, Interhyp, Dr. Klein, LoanLink — only enable once an affiliate agreement exists.\n- <PartnerCta /> component: non-intrusive card with contextual copy using the result (e.g. 'See which German banks will finance your €450k budget → Free English mortgage check'). Marked as 'Partner'/'Anzeige' per UWG/TMG ad-labeling rules.\n- Placements: Affordability (components/MortgageGuide/AffordabilityCalculator.tsx), Mortgage calculator, ROI calculator, Rent vs Buy, Property cost/Hidden costs (Steuerberater/Gutachter).\n- Outbound links built with UTM (utm_source=heimpath&utm_medium=calculator&utm_campaign=<calculator>), rel='sponsored noopener'.\n- Track affiliate_clicked via analytics (task 313) and persist server-side click log (reuse/extend professionals POST /{id}/click pattern) for partner reconciliation.\n- Feature-flag the whole module (VITE_FEATURE_PARTNER_CTAS).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Vitest: card renders contextual copy from result values; UTM URL builder; hidden when flag off or partner disabled.\n- Pytest: click-log endpoint (rate limited, no PII).\n- Manual: ad label visible, link opens in new tab with UTMs.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "313"
         ],
@@ -4396,7 +4396,7 @@
             "title": "Partner config + UTM URL builder",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 314
           },
@@ -4405,7 +4405,7 @@
             "title": "PartnerCta component with ad labeling",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 314
           },
@@ -4414,7 +4414,7 @@
             "title": "Mount in calculator result views",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],
@@ -4425,7 +4425,7 @@
             "title": "Click tracking: analytics event + backend click log",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               3
             ],

@@ -7107,6 +7107,77 @@ export const OwnershipComparisonSummarySchema = {
     description: 'Summary for list views.'
 } as const;
 
+export const PartnerClickCountSchema = {
+    properties: {
+        partner: {
+            type: 'string',
+            title: 'Partner'
+        },
+        calculator: {
+            type: 'string',
+            title: 'Calculator'
+        },
+        day: {
+            type: 'string',
+            title: 'Day'
+        },
+        clicks: {
+            type: 'integer',
+            title: 'Clicks'
+        }
+    },
+    type: 'object',
+    required: ['partner', 'calculator', 'day', 'clicks'],
+    title: 'PartnerClickCount'
+} as const;
+
+export const PartnerClickReportSchema = {
+    properties: {
+        days: {
+            type: 'integer',
+            title: 'Days'
+        },
+        data: {
+            items: {
+                '$ref': '#/components/schemas/PartnerClickCount'
+            },
+            type: 'array',
+            title: 'Data'
+        }
+    },
+    type: 'object',
+    required: ['days', 'data'],
+    title: 'PartnerClickReport'
+} as const;
+
+export const PartnerClickRequestSchema = {
+    properties: {
+        partner: {
+            type: 'string',
+            maxLength: 40,
+            title: 'Partner'
+        },
+        category: {
+            type: 'string',
+            maxLength: 20,
+            title: 'Category'
+        },
+        placement: {
+            type: 'string',
+            maxLength: 30,
+            title: 'Placement'
+        },
+        calculator: {
+            type: 'string',
+            maxLength: 40,
+            title: 'Calculator'
+        }
+    },
+    type: 'object',
+    required: ['partner', 'category', 'placement', 'calculator'],
+    title: 'PartnerClickRequest'
+} as const;
+
 export const PassCatalogResponseSchema = {
     properties: {
         data: {

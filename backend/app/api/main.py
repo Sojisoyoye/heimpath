@@ -20,6 +20,7 @@ from app.api.routes import (
     market,
     notifications,
     og,
+    partners,
     portfolio,
     professionals,
     search,
@@ -63,5 +64,6 @@ api_router.include_router(glossary.router)
 api_router.include_router(feedback.router)
 api_router.include_router(viewings.router)
 api_router.include_router(og.router)
+api_router.include_router(partners.router)
 api_router.include_router(testimonials.router)
 api_router.include_router(leads.router)

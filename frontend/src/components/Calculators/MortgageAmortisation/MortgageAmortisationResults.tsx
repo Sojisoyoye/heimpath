@@ -6,6 +6,7 @@
 import { Calendar, Euro, Percent, TrendingUp } from "lucide-react"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { PartnerCta } from "@/components/Partners"
 import type { MortgageResult } from "@/models/mortgageAmortisation"
 
 interface IProps {
@@ -106,6 +107,12 @@ function MortgageAmortisationResults(props: Readonly<IProps>) {
           amount
         </p>
       </div>
+
+      <PartnerCta
+        category="mortgage"
+        calculator="mortgage_amortisation"
+        amount={result.loanAmount}
+      />
     </div>
   )
 }

@@ -35,6 +35,9 @@ export const FEATURES = {
     import.meta.env.VITE_FEATURE_BANK_ACCOUNT_GUIDE_ENABLED,
     true,
   ),
+  // Affiliate partner cards in calculator results (task #314). Each partner
+  // also has to be listed in VITE_PARTNERS_ENABLED.
+  partnerCtas: isEnabled(import.meta.env.VITE_FEATURE_PARTNER_CTAS),
 } as const
 
 export type FeatureKey = keyof typeof FEATURES
