@@ -23,7 +23,7 @@ redesign PR picks one; #313 tests the others against it.
 |---|---|---|
 | H1 | Is this flat worth buying? Know before you make an offer. | Question + outcome (audit default) |
 | H2 | See what a German flat will cost you each month. | Money outcome |
-| H3 | Paste a listing. See the cost, the cash and red flags. | Show the product |
+| H3 | Enter the price and rent. See cost, cash and red flags. | Show the product (free inputs; listing import is a pass feature) |
 | H4 | Your next offer is a big decision. Check it first. | Emotion, stakes |
 | H5 | Buying in Germany? Check the numbers in English first. | Expat, language |
 
