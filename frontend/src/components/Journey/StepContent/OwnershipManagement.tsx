@@ -41,7 +41,7 @@ function OwnershipManagement(_props: Readonly<IProps>) {
             icon: CreditCard,
             label: "Hausgeld (Service Charge) Payments",
             detail:
-              "Set up a Dauerauftrag (standing order) for monthly Hausgeld (service charge) — typically 2-4 EUR/sqm covering maintenance reserves, building insurance, and communal services.",
+              "Set up a Dauerauftrag (standing order) for monthly Hausgeld (service charge) — typically €2–4/sqm covering maintenance reserves, building insurance, and communal services.",
           },
           {
             icon: Building2,

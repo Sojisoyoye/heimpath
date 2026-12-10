@@ -41,10 +41,11 @@ function UsageLimitInfo() {
       <div>
         <span>
           Page limit: {usage.pageLimit} pages per document (
-          {usage.subscriptionTier})
+          {isFree ? "free account" : "HeimPath Pass"})
         </span>
         {isFree && (
-          <span className="ml-1">
+          <span>
+            {" "}
             &mdash;{" "}
             <Link
               to="/settings"

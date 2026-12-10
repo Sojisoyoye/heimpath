@@ -46,7 +46,7 @@ function OwnershipTaxFinance(_props: Readonly<IProps>) {
             icon: Calculator,
             label: "Typical Amounts",
             detail:
-              "Grundsteuer varies widely by municipality — expect 200-800 EUR/year for a typical apartment, more for houses. The Hebesatz (multiplier) differs per city.",
+              "Grundsteuer varies widely by municipality — expect €200–800/year for a typical apartment, more for houses. The Hebesatz (multiplier) differs per city.",
           },
         ]}
         tip="Since the 2025 Grundsteuer reform, tax assessments are based on new property valuations. Check your Grundsteuerwertbescheid for accuracy and file an objection (Einspruch) within one month if incorrect."

@@ -606,7 +606,7 @@ STEP_TEMPLATES: list[StepTemplate] = [
                 "is_required": True,
             },
             {
-                "title": "Get quotes from local Hausverwaltung companies (typically 20-30 EUR/unit/month)",
+                "title": "Get quotes from local Hausverwaltung companies (typically €20–30 per unit a month)",
                 "is_required": True,
             },
             {
@@ -1145,7 +1145,7 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
                 "is_required": True,
             },
             {
-                "title": "Get quotes from local Hausverwaltung companies (typically 20-30 EUR/unit/month)",
+                "title": "Get quotes from local Hausverwaltung companies (typically €20–30 per unit a month)",
                 "is_required": True,
             },
             {
@@ -2115,7 +2115,7 @@ RENTAL_STEP_TEMPLATES: list[StepTemplate] = [
             {"title": "Set up electricity and gas contracts", "is_required": True},
             {"title": "Set up internet and phone", "is_required": False},
             {
-                "title": "Register for GEZ (Rundfunkbeitrag) — 18.36 EUR/month",
+                "title": "Register for GEZ (Rundfunkbeitrag) — €18.36 a month",
                 "is_required": True,
             },
         ],
@@ -2125,8 +2125,8 @@ RENTAL_STEP_TEMPLATES: list[StepTemplate] = [
 
 
 def _format_eur(amount: float) -> str:
-    """Format a float as a rounded EUR string (e.g. '18,000 EUR')."""
-    return f"{amount:,.0f} EUR"
+    """Format a float as a rounded euro amount (e.g. '€18,000'), as in the app."""
+    return f"€{amount:,.0f}"
 
 
 def _personalize_cost_task(

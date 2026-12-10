@@ -27,7 +27,7 @@ function RentalPropertyManagement(_props: Readonly<IProps>) {
             icon: Building2,
             label: "Hausverwaltung (Property Management Agency)",
             detail:
-              "Professional management typically costs 20-35 EUR/unit/month. They handle tenant communication, rent collection, repairs, and legal compliance. Ideal for remote investors or multiple properties.",
+              "Professional management typically costs €20–35/unit/month. They handle tenant communication, rent collection, repairs, and legal compliance. Ideal for remote investors or multiple properties.",
           },
           {
             icon: Euro,

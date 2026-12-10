@@ -166,7 +166,7 @@ function RentalContractReview(props: Readonly<IProps>) {
               "Standard tenant notice period is 3 months. Landlord notice periods increase with tenancy length (3-9 months). Minimum lease terms (Mindestmietdauer) should be checked carefully.",
           },
         ]}
-        tip="If anything is unclear, consider consulting a Mieterverein (tenant association) before signing. Membership costs 50-100 EUR/year and includes legal advice on lease matters."
+        tip="If anything is unclear, consider consulting a Mieterverein (tenant association) before signing. Membership costs €50–100/year and includes legal advice on lease matters."
         ctaLabel="Find a Lawyer"
         ctaHref="/professionals"
         ctaSearch={{ type: "lawyer" }}

@@ -34,7 +34,7 @@ function RentalApplicationGuide(_props: Readonly<IProps>) {
             icon: CreditCard,
             label: "SCHUFA Auskunft",
             detail:
-              "Request your SCHUFA credit report at meineschufa.de. The 'SCHUFA-BonitatsAuskunft' (29.95 EUR) is specifically designed for landlords. Free annual report (Datenkopie) is also available but less accepted.",
+              "Request your SCHUFA credit report at meineschufa.de. The 'SCHUFA-BonitatsAuskunft' (€29.95) is specifically designed for landlords. Free annual report (Datenkopie) is also available but less accepted.",
           },
           {
             icon: FileText,
