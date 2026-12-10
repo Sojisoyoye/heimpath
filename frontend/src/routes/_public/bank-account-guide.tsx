@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_public/bank-account-guide")({
       description:
         "How to open a German bank account as a foreign buyer or non-resident. Compare N26, DKB, Deutsche Bank and Commerzbank, required documents, and step-by-step process.",
       path: "/bank-account-guide",
+      image: "bank-account-guide",
     }),
   }),
 })

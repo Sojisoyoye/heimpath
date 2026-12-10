@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
 import { getCityGuideBySlug } from "@/common/constants/cityGuides"
-import { seoMeta } from "@/common/seo"
+import { ogImageKey, seoMeta } from "@/common/seo"
 import NotFound from "@/components/Common/NotFound"
 import {
   CityGuidePage,
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_public/guides/$city")({
           title: `Buying Property in ${loaderData.name} as an Expat (2026 Guide) - HeimPath`,
           description: cityGuideDescription(loaderData),
           path: `/guides/${params.city}`,
+          image: ogImageKey(`guide-${params.city}`, "guides"),
           ogType: "article",
         })
       : {},

@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_public/mortgage-guide")({
       description:
         "German mortgage eligibility by residency status: typical loan-to-value, down payment, required documents and the application process for foreign buyers.",
       path: "/mortgage-guide",
+      image: "mortgage-guide",
     }),
 })
 

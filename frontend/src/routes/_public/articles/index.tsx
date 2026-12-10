@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_public/articles/")({
       description:
         "In-depth guides to buying property in Germany as a foreigner — the buying process, costs and taxes, regulations, and common pitfalls.",
       path: "/articles",
+      image: "articles",
     }),
 })
 

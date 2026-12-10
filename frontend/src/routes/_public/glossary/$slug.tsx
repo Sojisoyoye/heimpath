@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_public/glossary/$slug")({
         : "Glossary Term - HeimPath",
       description: loaderData?.definitionShort,
       path: `/glossary/${params.slug}`,
+      image: "glossary",
     }),
 })
 

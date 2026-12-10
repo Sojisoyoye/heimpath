@@ -1,0 +1,150 @@
+{
+  "default": {
+    "path": "/images/og/default.png",
+    "alt": "HeimPath. Buying property in Germany: Know if a flat in Germany is worth buying"
+  },
+  "tools": {
+    "path": "/images/og/tools.png",
+    "alt": "HeimPath. Free calculators: Free property calculators for Germany"
+  },
+  "tool-property-cost-calculator": {
+    "path": "/images/og/tool-property-cost-calculator.png",
+    "alt": "HeimPath. Free calculator: What does buying a flat in Germany cost?"
+  },
+  "tool-mortgage-calculator": {
+    "path": "/images/og/tool-mortgage-calculator.png",
+    "alt": "HeimPath. Free calculator: Mortgage calculator for Germany"
+  },
+  "tool-rent-vs-buy-calculator": {
+    "path": "/images/og/tool-rent-vs-buy-calculator.png",
+    "alt": "HeimPath. Free calculator: Rent or buy in Germany?"
+  },
+  "tool-roi-calculator": {
+    "path": "/images/og/tool-roi-calculator.png",
+    "alt": "HeimPath. Free calculator: Rental yield and ROI calculator"
+  },
+  "laws": {
+    "path": "/images/og/laws.png",
+    "alt": "HeimPath. Laws explained: German property law in plain English"
+  },
+  "glossary": {
+    "path": "/images/og/glossary.png",
+    "alt": "HeimPath. Glossary: German property terms, explained in English"
+  },
+  "articles": {
+    "path": "/images/og/articles.png",
+    "alt": "HeimPath. Articles: Buying property in Germany as a foreigner"
+  },
+  "guides": {
+    "path": "/images/og/guides.png",
+    "alt": "HeimPath. City buying guides: Where to buy a flat in Germany"
+  },
+  "mortgage-guide": {
+    "path": "/images/og/mortgage-guide.png",
+    "alt": "HeimPath. Guide: Getting a mortgage in Germany as a foreigner"
+  },
+  "bank-account-guide": {
+    "path": "/images/og/bank-account-guide.png",
+    "alt": "HeimPath. Guide: Opening a German bank account as a foreigner"
+  },
+  "grunderwerbsteuer": {
+    "path": "/images/og/grunderwerbsteuer.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in every German state"
+  },
+  "grunderwerbsteuer-baden-wuerttemberg": {
+    "path": "/images/og/grunderwerbsteuer-baden-wuerttemberg.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Baden-W\u00fcrttemberg: 5.0%"
+  },
+  "grunderwerbsteuer-bayern": {
+    "path": "/images/og/grunderwerbsteuer-bayern.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Bavaria: 3.5%"
+  },
+  "grunderwerbsteuer-berlin": {
+    "path": "/images/og/grunderwerbsteuer-berlin.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Berlin: 6.0%"
+  },
+  "grunderwerbsteuer-brandenburg": {
+    "path": "/images/og/grunderwerbsteuer-brandenburg.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Brandenburg: 6.5%"
+  },
+  "grunderwerbsteuer-bremen": {
+    "path": "/images/og/grunderwerbsteuer-bremen.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Bremen: 5.5%"
+  },
+  "grunderwerbsteuer-hamburg": {
+    "path": "/images/og/grunderwerbsteuer-hamburg.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Hamburg: 5.5%"
+  },
+  "grunderwerbsteuer-hessen": {
+    "path": "/images/og/grunderwerbsteuer-hessen.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Hesse: 6.0%"
+  },
+  "grunderwerbsteuer-mecklenburg-vorpommern": {
+    "path": "/images/og/grunderwerbsteuer-mecklenburg-vorpommern.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Mecklenburg-Western Pomerania: 6.0%"
+  },
+  "grunderwerbsteuer-niedersachsen": {
+    "path": "/images/og/grunderwerbsteuer-niedersachsen.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Lower Saxony: 5.0%"
+  },
+  "grunderwerbsteuer-nordrhein-westfalen": {
+    "path": "/images/og/grunderwerbsteuer-nordrhein-westfalen.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in North Rhine-Westphalia: 6.5%"
+  },
+  "grunderwerbsteuer-rheinland-pfalz": {
+    "path": "/images/og/grunderwerbsteuer-rheinland-pfalz.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Rhineland-Palatinate: 5.0%"
+  },
+  "grunderwerbsteuer-saarland": {
+    "path": "/images/og/grunderwerbsteuer-saarland.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Saarland: 6.5%"
+  },
+  "grunderwerbsteuer-sachsen": {
+    "path": "/images/og/grunderwerbsteuer-sachsen.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Saxony: 5.5%"
+  },
+  "grunderwerbsteuer-sachsen-anhalt": {
+    "path": "/images/og/grunderwerbsteuer-sachsen-anhalt.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Saxony-Anhalt: 5.0%"
+  },
+  "grunderwerbsteuer-schleswig-holstein": {
+    "path": "/images/og/grunderwerbsteuer-schleswig-holstein.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Schleswig-Holstein: 6.5%"
+  },
+  "grunderwerbsteuer-thueringen": {
+    "path": "/images/og/grunderwerbsteuer-thueringen.png",
+    "alt": "HeimPath. Property transfer tax: Grunderwerbsteuer in Thuringia: 5.0%"
+  },
+  "guide-berlin": {
+    "path": "/images/og/guide-berlin.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Berlin as a foreigner"
+  },
+  "guide-muenchen": {
+    "path": "/images/og/guide-muenchen.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Munich as a foreigner"
+  },
+  "guide-hamburg": {
+    "path": "/images/og/guide-hamburg.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Hamburg as a foreigner"
+  },
+  "guide-frankfurt": {
+    "path": "/images/og/guide-frankfurt.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Frankfurt am Main as a foreigner"
+  },
+  "guide-koeln": {
+    "path": "/images/og/guide-koeln.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Cologne as a foreigner"
+  },
+  "guide-duesseldorf": {
+    "path": "/images/og/guide-duesseldorf.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in D\u00fcsseldorf as a foreigner"
+  },
+  "guide-stuttgart": {
+    "path": "/images/og/guide-stuttgart.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Stuttgart as a foreigner"
+  },
+  "guide-leipzig": {
+    "path": "/images/og/guide-leipzig.png",
+    "alt": "HeimPath. City buying guide: Buying a flat in Leipzig as a foreigner"
+  }
+}
