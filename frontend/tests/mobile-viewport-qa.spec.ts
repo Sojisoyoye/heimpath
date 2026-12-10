@@ -99,4 +99,22 @@ test.describe("Mobile viewport QA (393×852)", () => {
       "horizontal overflow on /journeys/new at 393 px width",
     ).toBeNull()
   })
+
+  for (const tab of ["costs", "mortgage", "eligibility", "rent-analyser"]) {
+    test(`calculators?tab=${tab}: centred column, no horizontal overflow`, async ({
+      page,
+    }) => {
+      await page.goto(`/calculators?tab=${tab}`)
+      await expect(page.getByTestId("calculator-layout")).toBeVisible({
+        timeout: 10_000,
+      })
+      await expect(page.locator("h1")).toHaveCount(1)
+
+      const offender = await firstOverflow(page)
+      expect(
+        offender,
+        `horizontal overflow on /calculators?tab=${tab} at 393 px width`,
+      ).toBeNull()
+    })
+  }
 })

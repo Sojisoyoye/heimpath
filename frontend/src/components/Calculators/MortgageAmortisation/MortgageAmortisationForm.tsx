@@ -3,17 +3,10 @@
  * Input form for German annuity mortgage calculation
  */
 
-import { Calculator, ChevronDown, RefreshCw } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -23,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { MortgageInput } from "@/models/mortgageAmortisation"
+import { CalculatorSection } from "../common/CalculatorLayout"
 import { FormRow } from "../common/FormRow"
 import { syncDownPayment } from "./mortgageCalculations"
 
@@ -67,7 +61,7 @@ function parseNum(v: string): number {
 function formatPrice(v: string): string {
   if (!v) return ""
   const num = Number.parseInt(v, 10)
-  return Number.isNaN(num) ? "" : num.toLocaleString("de-DE")
+  return Number.isNaN(num) ? "" : num.toLocaleString("en-GB")
 }
 
 /** Merge prefill values (e.g. from the landing page) into the form's default state. */
@@ -207,210 +201,195 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Calculator className="h-5 w-5" />
-          Mortgage Calculator
-        </CardTitle>
-        <CardDescription>
-          Calculate your monthly payments and amortisation schedule
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Property & Down Payment */}
-        <div className="space-y-4">
-          <h4 className="font-medium text-sm text-muted-foreground">
-            Loan Details
-          </h4>
-          <FormRow
-            htmlFor="propertyPrice"
-            label="Property Price"
-            error={
-              showErrors && errors.propertyPrice
-                ? "Enter a property price"
-                : undefined
-            }
-          >
+    <div className="space-y-10">
+      <CalculatorSection title="The loan" flush>
+        <FormRow
+          htmlFor="propertyPrice"
+          label="Property price (€)"
+          hint="e.g. 400,000"
+          error={
+            showErrors && errors.propertyPrice
+              ? "Enter the property price, e.g. 400,000"
+              : undefined
+          }
+        >
+          <Input
+            id="propertyPrice"
+            type="text"
+            inputMode="numeric"
+            value={formatPrice(fields.propertyPrice)}
+            onChange={handlePropertyPriceChange}
+            aria-invalid={showErrors && errors.propertyPrice ? true : undefined}
+            className={cn(
+              showErrors && errors.propertyPrice && "border-destructive",
+            )}
+          />
+        </FormRow>
+        <FormRow
+          htmlFor="downPayment"
+          label="Down payment (€)"
+          tooltip="Your equity contribution (Eigenkapital) — enter 0 for 100% financing"
+        >
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <Input
+                id="downPayment"
+                type="text"
+                inputMode="numeric"
+                placeholder="0"
+                value={formatPrice(fields.downPaymentAmount)}
+                onChange={handleDownPaymentAmountChange}
+              />
+            </div>
+            <div className="w-20">
+              <Input
+                type="text"
+                inputMode="decimal"
+                value={fields.downPaymentPercent}
+                onChange={handleDownPaymentPercentChange}
+                className="text-center"
+                aria-label="Down payment percent"
+              />
+            </div>
+            <span className="flex items-center text-sm text-muted-foreground">
+              %
+            </span>
+          </div>
+        </FormRow>
+      </CalculatorSection>
+
+      <CalculatorSection title="Interest and repayment">
+        <FormRow
+          htmlFor="interestRate"
+          label="Interest rate (Sollzins)"
+          tooltip="Annual nominal interest rate from your bank offer"
+          error={
+            showErrors && errors.interestRate
+              ? "Enter an interest rate"
+              : undefined
+          }
+        >
+          <div className="flex items-center gap-2">
             <Input
-              id="propertyPrice"
-              type="text"
-              inputMode="numeric"
-              placeholder="400.000"
-              value={formatPrice(fields.propertyPrice)}
-              onChange={handlePropertyPriceChange}
+              id="interestRate"
+              type="number"
+              min="0"
+              max="15"
+              step="0.1"
+              value={fields.interestRate}
+              onChange={(e) => update("interestRate", e.target.value)}
               className={cn(
-                showErrors && errors.propertyPrice && "border-destructive",
+                showErrors && errors.interestRate && "border-destructive",
               )}
             />
-          </FormRow>
-          <FormRow
-            htmlFor="downPayment"
-            label="Down Payment"
-            tooltip="Your equity contribution (Eigenkapital) — enter 0 for 100% financing"
+            <span className="text-sm text-muted-foreground">%</span>
+          </div>
+        </FormRow>
+        <FormRow
+          htmlFor="initialRepaymentRate"
+          label="Initial repayment (Anfangstilgung)"
+          tooltip="Starting annual repayment rate — higher means faster payoff"
+          error={
+            showErrors && errors.repaymentRate
+              ? "Enter a repayment rate"
+              : undefined
+          }
+        >
+          <div className="flex items-center gap-2">
+            <Input
+              id="initialRepaymentRate"
+              type="number"
+              min="1"
+              max="10"
+              step="0.5"
+              value={fields.initialRepaymentRate}
+              onChange={(e) => update("initialRepaymentRate", e.target.value)}
+              className={cn(
+                showErrors && errors.repaymentRate && "border-destructive",
+              )}
+            />
+            <span className="text-sm text-muted-foreground">%</span>
+          </div>
+        </FormRow>
+        <FormRow
+          htmlFor="fixedRatePeriod"
+          label="Fixed rate period (Zinsbindung)"
+          tooltip="Years the interest rate is locked — you'll need Anschlussfinanzierung after"
+        >
+          <Select
+            value={fields.fixedRatePeriod}
+            onValueChange={(v) => update("fixedRatePeriod", v)}
           >
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <Input
-                  id="downPayment"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="0"
-                  value={formatPrice(fields.downPaymentAmount)}
-                  onChange={handleDownPaymentAmountChange}
-                />
-              </div>
-              <div className="w-20">
-                <Input
-                  type="text"
-                  inputMode="decimal"
-                  value={fields.downPaymentPercent}
-                  onChange={handleDownPaymentPercentChange}
-                  className="text-center"
-                  aria-label="Down payment percent"
-                />
-              </div>
-              <span className="flex items-center text-sm text-muted-foreground">
-                %
-              </span>
-            </div>
-          </FormRow>
-        </div>
+            <SelectTrigger id="fixedRatePeriod" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FIXED_RATE_OPTIONS.map((y) => (
+                <SelectItem key={y} value={y}>
+                  {y} years
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormRow>
 
-        {/* Interest & Repayment */}
-        <div className="space-y-4">
-          <h4 className="font-medium text-sm text-muted-foreground">
-            Interest & Repayment
-          </h4>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          onClick={() => setShowAdvanced((p) => !p)}
+          aria-expanded={showAdvanced}
+        >
+          More settings
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "h-4 w-4 transition-transform",
+              showAdvanced && "rotate-180",
+            )}
+          />
+        </button>
+        {showAdvanced && (
           <FormRow
-            htmlFor="interestRate"
-            label="Interest Rate (Sollzins)"
-            tooltip="Annual nominal interest rate from your bank offer"
-            error={
-              showErrors && errors.interestRate
-                ? "Enter an interest rate"
-                : undefined
-            }
+            htmlFor="specialRepaymentPercent"
+            label="Special repayment (Sondertilgung)"
+            tooltip="Annual extra repayment as % of initial loan — typically 5% allowed"
           >
             <div className="flex items-center gap-2">
               <Input
-                id="interestRate"
+                id="specialRepaymentPercent"
                 type="number"
                 min="0"
-                max="15"
-                step="0.1"
-                value={fields.interestRate}
-                onChange={(e) => update("interestRate", e.target.value)}
-                className={cn(
-                  showErrors && errors.interestRate && "border-destructive",
-                )}
-              />
-              <span className="text-sm text-muted-foreground">%</span>
-            </div>
-          </FormRow>
-          <FormRow
-            htmlFor="initialRepaymentRate"
-            label="Initial Repayment (Anfangstilgung)"
-            tooltip="Starting annual repayment rate — higher means faster payoff"
-            error={
-              showErrors && errors.repaymentRate
-                ? "Enter a repayment rate"
-                : undefined
-            }
-          >
-            <div className="flex items-center gap-2">
-              <Input
-                id="initialRepaymentRate"
-                type="number"
-                min="1"
                 max="10"
-                step="0.5"
-                value={fields.initialRepaymentRate}
-                onChange={(e) => update("initialRepaymentRate", e.target.value)}
-                className={cn(
-                  showErrors && errors.repaymentRate && "border-destructive",
-                )}
+                step="1"
+                value={fields.specialRepaymentPercent}
+                onChange={(e) =>
+                  update("specialRepaymentPercent", e.target.value)
+                }
               />
               <span className="text-sm text-muted-foreground">%</span>
             </div>
           </FormRow>
-          <FormRow
-            htmlFor="fixedRatePeriod"
-            label="Fixed Rate Period (Zinsbindung)"
-            tooltip="Years the interest rate is locked — you'll need Anschlussfinanzierung after"
-          >
-            <Select
-              value={fields.fixedRatePeriod}
-              onValueChange={(v) => update("fixedRatePeriod", v)}
-            >
-              <SelectTrigger id="fixedRatePeriod">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {FIXED_RATE_OPTIONS.map((y) => (
-                  <SelectItem key={y} value={y}>
-                    {y} years
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormRow>
-        </div>
+        )}
 
-        {/* Advanced (collapsible) */}
-        <div className="space-y-4">
-          <button
-            type="button"
-            className="flex w-full items-center justify-between text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            onClick={() => setShowAdvanced((p) => !p)}
+        <div className="flex flex-wrap items-center gap-2 pt-2">
+          <Button
+            size="lg"
+            className="px-5"
+            onClick={handleSubmit}
+            data-primary-cta=""
           >
-            <span>Advanced Settings</span>
-            <ChevronDown
-              className={cn(
-                "h-4 w-4 transition-transform",
-                showAdvanced && "rotate-180",
-              )}
-            />
-          </button>
-          {showAdvanced && (
-            <div className="space-y-4 rounded-lg border border-dashed p-4">
-              <FormRow
-                htmlFor="specialRepaymentPercent"
-                label="Special Repayment (Sondertilgung)"
-                tooltip="Annual extra repayment as % of initial loan — typically 5% allowed"
-              >
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="specialRepaymentPercent"
-                    type="number"
-                    min="0"
-                    max="10"
-                    step="1"
-                    value={fields.specialRepaymentPercent}
-                    onChange={(e) =>
-                      update("specialRepaymentPercent", e.target.value)
-                    }
-                  />
-                  <span className="text-sm text-muted-foreground">%</span>
-                </div>
-              </FormRow>
-            </div>
-          )}
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button onClick={handleSubmit} className="gap-2">
-            <Calculator className="h-4 w-4" />
             Show my monthly payment
           </Button>
-          <Button variant="outline" onClick={handleReset} className="gap-2">
-            <RefreshCw className="h-4 w-4" />
-            Reset
+          <Button
+            variant="ghost"
+            className="text-muted-foreground"
+            onClick={handleReset}
+          >
+            Start again
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </CalculatorSection>
+    </div>
   )
 }
 

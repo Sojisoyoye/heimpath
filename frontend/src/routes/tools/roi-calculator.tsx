@@ -57,6 +57,7 @@ function ROICalculatorPage() {
   return (
     <ToolsPageLayout
       showHeader={step === "inputs"}
+      width={step === "result" ? "wide" : "default"}
       title="German Rental Property ROI Calculator"
       description="Evaluate a rental property in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model with tax and equity, all red flags and the PDF."
     >

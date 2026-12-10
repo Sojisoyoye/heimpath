@@ -101,7 +101,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
   }, [focusTarget, shareId])
 
   return (
-    <div className="space-y-2 rounded-lg border p-3">
+    <div className="space-y-2">
       <p id={noticeId} className="text-xs text-muted-foreground">
         {SHARE_NOTICES[kind]}
       </p>

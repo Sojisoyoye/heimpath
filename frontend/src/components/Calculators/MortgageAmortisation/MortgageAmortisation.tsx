@@ -3,25 +3,21 @@
  * Main orchestrator: manages state and layout for the mortgage calculator
  */
 
-import { Calculator } from "lucide-react"
 import { useState } from "react"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { track } from "@/lib/analytics"
 import type {
   MortgageInput,
   MortgageResult,
 } from "@/models/mortgageAmortisation"
+import {
+  CalculatorEmptyState,
+  CalculatorSection,
+} from "../common/CalculatorLayout"
 import { MortgageAmortisationChart } from "./MortgageAmortisationChart"
 import {
   MortgageAmortisationForm,
@@ -86,67 +82,47 @@ function MortgageAmortisation(props: Readonly<IProps>) {
   }
 
   return (
-    <div className={cn("space-y-6", className)}>
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Input Form */}
-        <MortgageAmortisationForm
-          onCalculate={handleCalculate}
-          initialValues={initialValues}
-        />
+    <div className={cn("space-y-10", className)}>
+      <MortgageAmortisationForm
+        onCalculate={handleCalculate}
+        initialValues={initialValues}
+      />
 
-        {/* Results */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calculator className="h-5 w-5" />
-              Payment Summary
-            </CardTitle>
-            <CardDescription>
-              Monthly payments, total interest, and LTV analysis
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {result && lastInput ? (
-              <MortgageAmortisationResults
-                result={result}
-                fixedRatePeriod={lastInput.fixedRatePeriod}
-              />
-            ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Calculator className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">
-                  Enter your mortgage details and click Calculate to see your
-                  payment schedule
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <CalculatorSection
+        title="Your monthly payment"
+        data-testid="mortgage-result"
+      >
+        <div aria-live="polite">
+          {result && lastInput ? (
+            <MortgageAmortisationResults
+              result={result}
+              fixedRatePeriod={lastInput.fixedRatePeriod}
+            />
+          ) : (
+            <CalculatorEmptyState>
+              Enter the price and choose “Show my monthly payment” to see your
+              payment and repayment schedule.
+            </CalculatorEmptyState>
+          )}
+        </div>
+      </CalculatorSection>
 
-      {/* Chart & Table */}
       {result && lastInput && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Amortisation Schedule</CardTitle>
-            <CardDescription>
-              Year-by-year breakdown of interest and principal payments
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <MortgageAmortisationChart
-              result={result}
-              fixedRatePeriod={lastInput.fixedRatePeriod}
-            />
-            <MortgageAmortisationTable
-              result={result}
-              fixedRatePeriod={lastInput.fixedRatePeriod}
-            />
-          </CardContent>
-        </Card>
+        <CalculatorSection
+          title="Repayment schedule"
+          description="Year by year: interest, repayment and what you still owe"
+        >
+          <MortgageAmortisationChart
+            result={result}
+            fixedRatePeriod={lastInput.fixedRatePeriod}
+          />
+          <MortgageAmortisationTable
+            result={result}
+            fixedRatePeriod={lastInput.fixedRatePeriod}
+          />
+        </CalculatorSection>
       )}
 
-      {/* Sale profit estimator */}
       {result && lastInput && (
         <MortgageSaleProfitCard
           result={result}
@@ -154,10 +130,8 @@ function MortgageAmortisation(props: Readonly<IProps>) {
         />
       )}
 
-      {/* Compare Rates */}
       {lastInput && <MortgageCompareRates baseInput={lastInput} />}
 
-      {/* Educational Section */}
       <MortgageEducationalSection />
     </div>
   )

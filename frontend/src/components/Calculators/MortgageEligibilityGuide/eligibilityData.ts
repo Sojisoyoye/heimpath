@@ -24,26 +24,10 @@ export const NATIONALITY_GROUP_LABELS: Record<NationalityGroup, string> = {
 }
 
 export const STATUS_LABELS: Record<EligibilityStatus, string> = {
-  easy: "Generally Accessible",
-  conditional: "Conditionally Accessible",
-  difficult: "Difficult — Specialist Lender Needed",
-  not_available: "Not Available",
-}
-
-export const STATUS_STYLES: Record<EligibilityStatus, string> = {
-  easy: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  conditional:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  difficult:
-    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
-  not_available: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-}
-
-export const LENDER_STATUS_STYLES: Record<EligibilityStatus, string> = {
-  easy: "text-green-700 dark:text-green-400",
-  conditional: "text-yellow-700 dark:text-yellow-400",
-  difficult: "text-orange-700 dark:text-orange-400",
-  not_available: "text-red-600 dark:text-red-400",
+  easy: "Generally accessible",
+  conditional: "Conditionally accessible",
+  difficult: "Difficult — specialist lender needed",
+  not_available: "Not available",
 }
 
 /******************************************************************************

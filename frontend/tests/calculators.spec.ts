@@ -37,20 +37,33 @@ function calculatorCard(page: Page, label: string) {
   return page.getByRole("button", { name: label, exact: true })
 }
 
+/** The "Calculators / <label>" trail above an open calculator. */
+function breadcrumb(page: Page) {
+  return page.getByRole("navigation", { name: "Breadcrumb" })
+}
+
 async function expectActiveCalculator(page: Page, label: string) {
-  await expect(
-    page.getByRole("button", { name: "All Calculators" }),
-  ).toBeVisible()
-  await expect(page.getByText(`/ ${label}`, { exact: true })).toBeVisible()
+  const trail = breadcrumb(page)
+  await expect(trail.getByRole("link", { name: "Calculators" })).toBeVisible()
+  await expect(trail.getByText(label, { exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  )
+  // One h1 per page: the calculator's own, never the hub's as well.
+  await expect(page.locator("h1")).toHaveCount(1)
+  await expect(page.getByRole("heading", { name: "Calculators" })).toHaveCount(
+    0,
+  )
 }
 
 async function expectHub(page: Page) {
   await expect(
-    page.getByRole("heading", { name: "Buying and evaluating" }),
+    page.getByRole("heading", { level: 1, name: "Calculators" }),
   ).toBeVisible()
   await expect(
-    page.getByRole("button", { name: "All Calculators" }),
-  ).toHaveCount(0)
+    page.getByRole("heading", { name: "Buying and evaluating" }),
+  ).toBeVisible()
+  await expect(breadcrumb(page)).toHaveCount(0)
 }
 
 test.describe("calculators hub (MVP set)", () => {
@@ -75,7 +88,11 @@ test.describe("calculators hub (MVP set)", () => {
     await expect(page).toHaveURL(/tab=mortgage/)
     await expectActiveCalculator(page, "Mortgage amortisation")
 
-    await page.getByRole("button", { name: "All Calculators" }).click()
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Mortgage amortisation" }),
+    ).toBeVisible()
+
+    await breadcrumb(page).getByRole("link", { name: "Calculators" }).click()
     await expectHub(page)
   })
 
@@ -91,6 +108,29 @@ test.describe("calculators hub (MVP set)", () => {
   }) => {
     await page.goto("/calculators?tab=financing")
     await expectActiveCalculator(page, "Mortgage eligibility checker")
+  })
+
+  test("the evaluation's rent link opens the analyser with a way back", async ({
+    page,
+  }) => {
+    await page.goto("/evaluate")
+    await page.locator("#purchasePrice").fill("250000")
+    await page.getByRole("link", { name: /Estimate market rent/ }).click()
+
+    await expect(page).toHaveURL(/tab=rent-analyser/)
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Rent analyser" }),
+    ).toBeVisible()
+    await expect(page.getByTestId("calculator-layout")).toHaveCSS(
+      "max-width",
+      "640px",
+    )
+    const back = breadcrumb(page).getByRole("link", { name: "Your property" })
+    await back.click()
+
+    // Back on the evaluation, with the draft kept
+    await expect(page).toHaveURL(/\/evaluate/)
+    await expect(page.locator("#purchasePrice")).toHaveValue("250.000")
   })
 
   test("unknown ?tab=search falls back to the hub", async ({ page }) => {
@@ -120,7 +160,6 @@ test.describe("advanced calculators (flag off)", () => {
     test(`?tab=${calc.tab} falls back to the hub`, async ({ page }) => {
       await page.goto(`/calculators?tab=${calc.tab}`)
       await expectHub(page)
-      await expect(page.getByText(`/ ${calc.label}`)).toHaveCount(0)
     })
   }
 })

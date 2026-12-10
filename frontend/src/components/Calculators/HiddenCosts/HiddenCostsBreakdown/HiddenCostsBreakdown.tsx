@@ -1,13 +1,11 @@
 /**
  * Hidden Costs Breakdown
- * Line-by-line purchase cost breakdown, shared by the calculator and the
- * public shared-calculation page.
+ * Line-by-line purchase cost breakdown as hairline rows, shared by the
+ * calculator and the public shared-calculation page.
  */
 
 import { formatEur } from "@/common/utils"
-import { Separator } from "@/components/ui/separator"
-import { AdditionalCosts } from "./AdditionalCosts"
-import { CostLineItem } from "./CostLineItem"
+import { type IResultRow, ResultRows } from "../../common/CalculatorLayout"
 import type { ICostBreakdown } from "./types"
 
 /******************************************************************************
@@ -21,76 +19,88 @@ interface IProps {
 }
 
 /******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** "€12,000 (3.0%)": amount with its share of the price. */
+function withShare(amount: number, price: number) {
+  return (
+    <>
+      {formatEur(amount)}
+      <span className="ml-2 text-xs text-muted-foreground">
+        ({((amount / price) * 100).toFixed(1)}%)
+      </span>
+    </>
+  )
+}
+
+/** The rows of the breakdown, in reading order. */
+function buildRows(costs: ICostBreakdown, transferTaxRate?: number) {
+  const price = costs.propertyPrice
+  const rows: IResultRow[] = [
+    { label: "Property price", value: formatEur(price) },
+    {
+      label:
+        transferTaxRate === undefined
+          ? "Transfer tax"
+          : `Transfer tax (${transferTaxRate}%)`,
+      hint: "Grunderwerbsteuer, set by the state",
+      value: withShare(costs.transferTax, price),
+    },
+    {
+      label: "Notary fee",
+      hint: "Required for every property purchase",
+      value: withShare(costs.notaryFee, price),
+    },
+    {
+      label: "Land registry fee",
+      hint: "Grundbucheintragung",
+      value: withShare(costs.landRegistryFee, price),
+    },
+  ]
+  if (costs.agentCommission > 0) {
+    rows.push({
+      label: "Agent commission",
+      hint: "Buyer's share of the Maklergebühr",
+      value: withShare(costs.agentCommission, price),
+    })
+  }
+  if (costs.renovationEstimate > 0) {
+    rows.push({
+      label: "Renovation estimate",
+      value: withShare(costs.renovationEstimate, price),
+    })
+  }
+  if (costs.movingCosts > 0) {
+    rows.push({ label: "Moving costs", value: formatEur(costs.movingCosts) })
+  }
+  rows.push(
+    {
+      label: "Total additional costs",
+      value: withShare(costs.totalAdditionalCosts, price),
+      strong: true,
+    },
+    {
+      label: "Total cost of ownership",
+      value: formatEur(costs.totalCostOfOwnership),
+      strong: true,
+    },
+  )
+  return rows
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Default component. Full hidden cost breakdown with totals. */
 function HiddenCostsBreakdown(props: Readonly<IProps>) {
   const { costs, transferTaxRate } = props
-  const shareOfPrice = (amount: number) => (amount / costs.propertyPrice) * 100
-
   return (
-    <div className="space-y-4">
-      <CostLineItem label="Property Price" amount={costs.propertyPrice} />
-
-      <Separator />
-
-      <div className="space-y-1">
-        <p className="text-sm font-medium text-muted-foreground">
-          Transaction Costs
-        </p>
-        <CostLineItem
-          label={
-            transferTaxRate === undefined
-              ? "Transfer Tax"
-              : `Transfer Tax (${transferTaxRate}%)`
-          }
-          amount={costs.transferTax}
-          percentage={shareOfPrice(costs.transferTax)}
-          info="Grunderwerbsteuer (Property Transfer Tax) - varies by state"
-        />
-        <CostLineItem
-          label="Notary Fee"
-          amount={costs.notaryFee}
-          percentage={shareOfPrice(costs.notaryFee)}
-          info="Required for all property transactions"
-        />
-        <CostLineItem
-          label="Land Registry Fee"
-          amount={costs.landRegistryFee}
-          percentage={shareOfPrice(costs.landRegistryFee)}
-          info="Grundbucheintragung (Land Registry Registration)"
-        />
-        {costs.agentCommission > 0 && (
-          <CostLineItem
-            label="Agent Commission"
-            amount={costs.agentCommission}
-            percentage={shareOfPrice(costs.agentCommission)}
-            info="Buyer's share of Maklergebühr (agent commission)"
-          />
-        )}
-      </div>
-
-      <AdditionalCosts costs={costs} />
-
-      <Separator />
-
-      <CostLineItem
-        label="Total Additional Costs"
-        amount={costs.totalAdditionalCosts}
-        percentage={costs.additionalCostPercentage}
-        highlight
-      />
-
-      <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-950/30">
-        <div className="flex items-center justify-between">
-          <span className="text-lg font-bold">Total Cost of Ownership</span>
-          <span className="text-2xl font-bold text-blue-600">
-            {formatEur(costs.totalCostOfOwnership)}
-          </span>
-        </div>
-      </div>
-    </div>
+    <ResultRows
+      rows={buildRows(costs, transferTaxRate)}
+      className="[&>div:last-child]:border-b-0 [&>div:last-child]:text-base"
+    />
   )
 }
 

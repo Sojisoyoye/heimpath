@@ -3,7 +3,7 @@
  * Inputs for rental income, depreciation, tax settings, and forecast assumptions
  */
 
-import { Link } from "@tanstack/react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import { ChevronDown, Info } from "lucide-react"
 import { useState } from "react"
 import { GERMAN_STATES } from "@/common/constants"
@@ -30,6 +30,7 @@ interface IProps {
 
 /** Default component. Rent, Taxes, Forecast section. */
 function RentSection(props: IProps) {
+  const currentHref = useRouterState({ select: (st) => st.location.href })
   const [showAssumptions, setShowAssumptions] = useState(false)
   const {
     values,
@@ -97,7 +98,8 @@ function RentSection(props: IProps) {
       <p className="text-xs">
         <Link
           to="/calculators"
-          search={{ tab: "rent-analyser" }}
+          // The analyser links back here; the draft is kept in storage.
+          search={{ tab: "rent-analyser", from: currentHref }}
           className="text-foreground underline underline-offset-4 hover:text-muted-foreground"
         >
           Estimate market rent →

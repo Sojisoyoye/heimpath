@@ -55,8 +55,8 @@ function MortgageCalculatorPage() {
   return (
     <ToolsPageLayout
       disclaimerVariant="financial"
-      title="German Mortgage Calculator"
-      description="Calculate your monthly mortgage payments, view a full amortisation schedule, and compare different interest rates for property financing in Germany."
+      title="German mortgage calculator"
+      description="See your monthly payment, a year-by-year repayment schedule and what is left to refinance when the fixed rate ends."
     >
       <MortgageAmortisation initialValues={initialValues} />
     </ToolsPageLayout>

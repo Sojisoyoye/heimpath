@@ -19,8 +19,8 @@ function RentVsBuyCalculatorPage() {
   return (
     <ToolsPageLayout
       disclaimerVariant="financial"
-      title="Rent vs. Buy Calculator"
-      description="Is it cheaper to buy or rent in Germany? Compare the net long-term cost of both options, including closing costs, mortgage payments, equity growth, and what you could earn by investing your down payment instead."
+      title="Rent vs. buy calculator"
+      description="See whether buying or renting costs you less over the years, counting buying costs, the loan, your equity and what your savings could earn instead."
     >
       <RentVsBuyCalculator />
     </ToolsPageLayout>

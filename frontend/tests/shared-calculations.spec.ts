@@ -114,10 +114,10 @@ test.describe("creating, opening and revoking a share link", () => {
     await page.goto("/calculators?tab=costs")
     await page.locator("#propertyPrice").fill("400000")
     await page.getByRole("button", { name: "Show my total cost" }).click()
-    await expect(page.getByText("Total Cost of Ownership")).toBeVisible()
+    await expect(page.getByText("Total cost of ownership")).toBeVisible()
 
     await page.getByLabel("Calculation name").fill(name)
-    await page.getByRole("button", { name: "Save Calculation" }).click()
+    await page.getByRole("button", { name: "Save calculation" }).click()
 
     // Saving alone creates no link: the owner has to opt in. The record
     // has two controls: one under the result, one in the saved list.
@@ -149,7 +149,7 @@ test.describe("creating, opening and revoking a share link", () => {
       await expect(visitor).toHaveURL(shareUrl)
       await expect(visitor.getByRole("heading", { name })).toBeVisible()
       await expect(visitor.getByText("read-only view")).toBeVisible()
-      await expect(visitor.getByText("Total Cost of Ownership")).toBeVisible()
+      await expect(visitor.getByText("Total cost of ownership")).toBeVisible()
       await expect(visitor.getByText("€400,000").first()).toBeVisible()
       await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
         "data-variant",
@@ -159,7 +159,7 @@ test.describe("creating, opening and revoking a share link", () => {
         visitor.getByRole("link", { name: "Check your own flat for free" }),
       ).toBeVisible()
       await expect(
-        visitor.getByRole("button", { name: "Save Calculation" }),
+        visitor.getByRole("button", { name: "Save calculation" }),
       ).toHaveCount(0)
       await expectNoindex(visitor)
     })
