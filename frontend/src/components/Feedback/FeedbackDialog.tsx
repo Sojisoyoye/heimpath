@@ -1,9 +1,8 @@
 /**
  * Feedback Dialog
- * Floating feedback button + dialog for beta testers to submit feedback
+ * Dialog for beta testers to submit feedback. Opened from the account menu.
  */
 
-import { MessageSquarePlus } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,7 +11,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import {
@@ -38,17 +36,26 @@ const CATEGORIES = [
 ] as const
 
 /******************************************************************************
+                              Types
+******************************************************************************/
+
+interface IProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Floating feedback button with dialog form. */
-function FeedbackDialog() {
-  const [open, setOpen] = useState(false)
+/** Default component. Controlled feedback dialog with the feedback form. */
+function FeedbackDialog(props: Readonly<IProps>) {
+  const { open, onOpenChange } = props
   const [category, setCategory] = useState("")
   const [message, setMessage] = useState("")
 
   const submitMutation = useSubmitFeedback(() => {
-    setOpen(false)
+    onOpenChange(false)
     setCategory("")
     setMessage("")
   })
@@ -65,16 +72,7 @@ function FeedbackDialog() {
   const isValid = category.length > 0 && message.trim().length >= 10
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          size="icon"
-          className="fixed bottom-20 right-6 z-50 h-12 w-12 rounded-full shadow-lg sm:bottom-6"
-          aria-label="Send feedback"
-        >
-          <MessageSquarePlus className="h-5 w-5" />
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Send Feedback</DialogTitle>
