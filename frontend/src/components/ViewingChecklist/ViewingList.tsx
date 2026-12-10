@@ -1,14 +1,6 @@
-import { Building2, Calendar, CheckSquare, Plus, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import type { ReactNode } from "react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import type { PropertyViewing } from "@/models/viewing"
 
 /******************************************************************************
@@ -37,7 +29,11 @@ interface IProps {
   notice?: ReactNode
 }
 
-function ViewingCard(
+const H1 =
+  "text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]"
+
+/** One viewing as a hairline row: address, date, progress and delete. */
+function ViewingRow(
   props: Readonly<{
     viewing: PropertyViewing
     isDeleting: boolean
@@ -47,65 +43,40 @@ function ViewingCard(
 ) {
   const { viewing, isDeleting, onSelect, onDelete } = props
   const pct = completionPercent(viewing)
+  const date =
+    viewing.viewedAt &&
+    new Date(viewing.viewedAt).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })
 
   return (
-    <Card
-      className="cursor-pointer transition-colors hover:bg-muted/30"
-      onClick={() => onSelect(viewing.id)}
-    >
-      <CardHeader className="pb-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-start gap-2 min-w-0">
-            <Building2
-              aria-hidden="true"
-              className="h-4 w-4 mt-1 shrink-0 text-primary"
-            />
-            <CardTitle className="text-base truncate">
-              {viewing.address}
-            </CardTitle>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="shrink-0 text-destructive hover:text-destructive"
-            disabled={isDeleting}
-            aria-label="Delete viewing"
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete(viewing.id)
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-        <CardDescription className="flex items-center gap-3 mt-1">
-          {viewing.viewedAt && (
-            <span className="flex items-center gap-1">
-              <Calendar className="h-3 w-3" />
-              {new Date(viewing.viewedAt).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </span>
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center gap-3">
-          <div className="flex-1 bg-muted rounded-full h-2">
-            <div
-              className="bg-primary h-2 rounded-full transition-all"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <Badge variant="outline" className="shrink-0 tabular-nums">
-            <CheckSquare aria-hidden="true" className="h-3 w-3 mr-1" />
-            {pct}%
-          </Badge>
-        </div>
-      </CardContent>
-    </Card>
+    <li className="flex items-center gap-3 border-b" data-testid="viewing-item">
+      <button
+        type="button"
+        onClick={() => onSelect(viewing.id)}
+        className="flex min-w-0 flex-1 flex-col gap-1 py-4 text-left hover:text-primary focus-visible:outline-2 focus-visible:outline-ring sm:flex-row sm:items-center sm:gap-6"
+      >
+        <span className="min-w-0 flex-1 truncate font-medium">
+          {viewing.address}
+        </span>
+        <span className="flex shrink-0 items-center gap-4 text-sm text-muted-foreground tabular-nums">
+          {date && <span>{date}</span>}
+          <span>{pct}% checked</span>
+        </span>
+      </button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="shrink-0 text-muted-foreground hover:text-destructive"
+        disabled={isDeleting}
+        aria-label="Delete viewing"
+        onClick={() => onDelete(viewing.id)}
+      >
+        <Trash2 aria-hidden="true" className="h-4 w-4" />
+      </Button>
+    </li>
   )
 }
 
@@ -114,45 +85,37 @@ function ViewingList(props: Readonly<IProps>) {
   const { viewings, isDeleting, onSelect, onCreate, onDelete, notice } = props
 
   return (
-    <div className="mx-auto max-w-[1040px] space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-[1040px]">
+      <div className="mb-5 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
         <div>
-          <h1 className="text-2xl font-bold">Property viewing checklist</h1>
-          <p className="text-muted-foreground mt-1">
-            Track and assess every property you visit.
+          <h1 className={H1}>Viewing checklist</h1>
+          <p className="mt-1.5 text-muted-foreground">
+            What to look at when you visit a flat, and what you found.
           </p>
         </div>
         {onCreate && (
-          <Button onClick={onCreate} className="gap-2">
-            <Plus className="h-4 w-4" />
+          <Button
+            onClick={onCreate}
+            size="lg"
+            className="h-12 w-full px-4 text-[15px] md:h-10 md:w-auto md:text-sm"
+            data-primary-cta
+          >
             Add a viewing
           </Button>
         )}
       </div>
 
-      {notice}
+      {notice && <div className="mb-8">{notice}</div>}
 
       {viewings.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Building2
-            aria-hidden="true"
-            className="h-10 w-10 text-primary mb-4"
-          />
-          <p className="text-lg font-medium">No viewings recorded yet</p>
-          <p className="text-muted-foreground mt-1">
-            Add your first property viewing to start tracking.
-          </p>
-          {onCreate && (
-            <Button onClick={onCreate} variant="outline" className="mt-4 gap-2">
-              <Plus className="h-4 w-4" />
-              Add your first viewing
-            </Button>
-          )}
-        </div>
+        <p className="border-t pt-5 text-muted-foreground">
+          No viewings yet. Add one before you visit a flat and tick off the
+          checklist as you go.
+        </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label="Your viewings" className="border-t">
           {viewings.map((v) => (
-            <ViewingCard
+            <ViewingRow
               key={v.id}
               viewing={v}
               isDeleting={isDeleting}
@@ -160,7 +123,7 @@ function ViewingList(props: Readonly<IProps>) {
               onDelete={onDelete}
             />
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
