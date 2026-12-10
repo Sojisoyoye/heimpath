@@ -9,6 +9,7 @@ import { Bell, Loader2, Shield, Ticket, User } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { SubscriptionResponse } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
+import { FEATURES } from "@/common/constants/features"
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { RedeemCodeCard, ShareExperienceCard } from "@/components/Beta"
 import { PassCard, PlanStatusCard } from "@/components/Pricing"
@@ -18,6 +19,7 @@ import {
   ProfileHeader,
 } from "@/components/Profile"
 import ChangePassword from "@/components/UserSettings/ChangePassword"
+import { LanguageSettings } from "@/components/UserSettings/LanguageSettings"
 import NotificationPreferences from "@/components/UserSettings/NotificationPreferences"
 import UserInformation from "@/components/UserSettings/UserInformation"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -82,6 +84,7 @@ function ProfileTab() {
         avatarUrl={user.avatar_url ?? undefined}
       />
       <UserInformation />
+      {FEATURES.germanLanguage && <LanguageSettings />}
     </div>
   )
 }

@@ -6,7 +6,9 @@
 
 import { Link } from "@tanstack/react-router"
 import { useRef, useState } from "react"
+import { FEATURES } from "@/common/constants/features"
 import { visibleMoreLinks } from "@/components/AppShell/navigation"
+import { LanguageSubmenu } from "@/components/Common/LanguageSubmenu"
 import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
 import { type Theme, useTheme } from "@/components/theme-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -25,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import useAuth from "@/hooks/useAuth"
+import { useAccountLanguage } from "@/i18n/useLanguage"
 import { getInitials } from "@/utils"
 
 /******************************************************************************
@@ -79,6 +82,7 @@ function NavUserMenu() {
   // The feedback item unmounts with the menu: return focus to the avatar.
   const triggerRef = useRef<HTMLButtonElement>(null)
   const moreLinks = visibleMoreLinks()
+  useAccountLanguage(user)
 
   return (
     <>
@@ -142,6 +146,7 @@ function NavUserMenu() {
           )}
           <DropdownMenuSeparator />
           <AppearanceSubmenu />
+          {FEATURES.germanLanguage && <LanguageSubmenu />}
           <DropdownMenuItem
             data-testid="send-feedback"
             onSelect={() => setIsFeedbackOpen(true)}

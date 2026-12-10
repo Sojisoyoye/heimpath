@@ -15,6 +15,8 @@ interface ImportMetaEnv {
   // Affiliate partner cards (task #314): module flag and comma-separated ids
   readonly VITE_FEATURE_PARTNER_CTAS?: string
   readonly VITE_PARTNERS_ENABLED?: string
+  // Language switcher for the German version (task #323)
+  readonly VITE_FEATURE_GERMAN_ENABLED?: string
   // Umami analytics (task #313); analytics is off unless both ID and URL are set
   readonly VITE_UMAMI_WEBSITE_ID?: string
   readonly VITE_UMAMI_SCRIPT_URL?: string

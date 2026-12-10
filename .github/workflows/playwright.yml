@@ -92,6 +92,8 @@ jobs:
           # Partner cards (#314): the module and one partner, so the card renders in tests.
           echo "VITE_FEATURE_PARTNER_CTAS=true" >> .env
           echo "VITE_PARTNERS_ENABLED=hypofriend" >> .env
+          # Language switcher for the German version (#323).
+          echo "VITE_FEATURE_GERMAN_ENABLED=true" >> .env
         fi
     - uses: oven-sh/setup-bun@v2
     - uses: actions/setup-python@v6
