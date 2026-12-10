@@ -1,5 +1,5 @@
 /**
- * App navigation: the four destinations of the top bar and the mobile tab bar
+ * App navigation: the five destinations of the top bar and the mobile tab bar
  * (docs/product/in-app-ux-redesign.md §4.5), and the account-menu links for
  * everything else. Items of switched-off features are filtered out here.
  */
@@ -7,6 +7,7 @@
 import {
   BookOpen,
   Calculator,
+  ClipboardCheck,
   Home,
   ListChecks,
   type LucideIcon,
@@ -23,8 +24,13 @@ interface IDestination {
    * Translation key under shell:nav. "title" is the top-bar label, "short"
    * the shorter mobile tab-bar label.
    */
-  key: "properties" | "plan" | "calculators" | "learn"
-  path: "/dashboard" | "/journeys" | "/calculators" | "/learn"
+  key: "properties" | "viewings" | "plan" | "calculators" | "learn"
+  path:
+    | "/dashboard"
+    | "/viewing-checklist"
+    | "/journeys"
+    | "/calculators"
+    | "/learn"
   icon: LucideIcon
   /** Paths that sit under this destination (prefix match) */
   matches: readonly string[]
@@ -32,14 +38,8 @@ interface IDestination {
 
 interface IMenuLink {
   /** Translation key under shell:more */
-  key:
-    | "viewingChecklist"
-    | "portfolio"
-    | "documents"
-    | "contractExplainer"
-    | "professionals"
+  key: "portfolio" | "documents" | "contractExplainer" | "professionals"
   path:
-    | "/viewing-checklist"
     | "/portfolio"
     | "/documents"
     | "/contract-explainer"
@@ -55,7 +55,13 @@ const DESTINATIONS: readonly IDestination[] = [
     key: "properties",
     path: "/dashboard",
     icon: Home,
-    matches: ["/dashboard", "/evaluate", "/portfolio", "/viewing-checklist"],
+    matches: ["/dashboard", "/evaluate", "/portfolio"],
+  },
+  {
+    key: "viewings",
+    path: "/viewing-checklist",
+    icon: ClipboardCheck,
+    matches: ["/viewing-checklist"],
   },
   {
     key: "plan",
@@ -88,7 +94,6 @@ const DESTINATIONS: readonly IDestination[] = [
 
 /** Former sidebar sections without a top-level slot; flagged ones drop out. */
 const MORE_LINKS: readonly IMenuLink[] = [
-  { key: "viewingChecklist", path: "/viewing-checklist" },
   { key: "portfolio", path: "/portfolio" },
   { key: "documents", path: "/documents" },
   { key: "contractExplainer", path: "/contract-explainer" },

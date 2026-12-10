@@ -4,6 +4,10 @@
       "title": "Immobilien",
       "short": "Immobilien"
     },
+    "viewings": {
+      "title": "Besichtigungs-Checkliste",
+      "short": "Besichtigungen"
+    },
     "plan": {
       "title": "Kaufplan",
       "short": "Plan"
@@ -18,7 +22,6 @@
     }
   },
   "more": {
-    "viewingChecklist": "Besichtigungs-Checkliste",
     "portfolio": "Portfolio",
     "documents": "Dokumente",
     "contractExplainer": "Vertragserklärer",

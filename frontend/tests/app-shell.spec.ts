@@ -6,8 +6,14 @@ const FLAG_ON = (name: string, defaultOn = false) => {
   return value === undefined || value === "" ? defaultOn : value === "true"
 }
 
-const DESTINATIONS = ["Properties", "Buying plan", "Calculators", "Learn"]
-const TABS = ["Properties", "Plan", "Calculators", "Learn"]
+const DESTINATIONS = [
+  "Properties",
+  "Viewing checklist",
+  "Buying plan",
+  "Calculators",
+  "Learn",
+]
+const TABS = ["Properties", "Viewings", "Plan", "Calculators", "Learn"]
 
 /** Main navigation landmark that is currently rendered. */
 const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" })
@@ -15,7 +21,7 @@ const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" })
 test.describe("top bar (desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test("shows the four destinations and marks the current one", async ({
+  test("shows the five destinations and marks the current one", async ({
     page,
   }) => {
     await page.goto("/dashboard")
@@ -108,7 +114,7 @@ test.describe("top bar (desktop)", () => {
     const menu = page.getByRole("menu")
     await expect(
       menu.getByRole("menuitem", { name: "Viewing checklist" }),
-    ).toBeVisible()
+    ).toHaveCount(0)
     const flagged: Array<[string, string]> = [
       ["Portfolio", "VITE_FEATURE_PORTFOLIO_ENABLED"],
       ["Documents", "VITE_FEATURE_DOCUMENTS_ENABLED"],
@@ -171,7 +177,7 @@ test.describe("top bar (desktop)", () => {
 test.describe("bottom tabs (mobile, 393px)", () => {
   test.use({ viewport: { width: 393, height: 852 } })
 
-  test("show four labelled tabs and a slim top bar", async ({ page }) => {
+  test("show five labelled tabs and a slim top bar", async ({ page }) => {
     await page.goto("/dashboard")
     const tabs = page.getByTestId("bottom-tab-bar")
     await expect(tabs).toBeVisible()
@@ -223,14 +229,16 @@ test.describe("bottom tabs (mobile, 393px)", () => {
     page,
   }) => {
     await page.goto("/dashboard")
-    await page.getByTestId("user-menu").click()
-    await page.getByRole("menuitem", { name: "Viewing checklist" }).click()
+    await page
+      .getByTestId("bottom-tab-bar")
+      .getByRole("link", { name: "Viewings" })
+      .click()
     await expect(page).toHaveURL(/\/viewing-checklist$/)
     await expect(
       page
         .getByTestId("bottom-tab-bar")
-        .getByRole("link", { name: "Properties" }),
-    ).toHaveAttribute("aria-current", "true")
+        .getByRole("link", { name: "Viewings" }),
+    ).toHaveAttribute("aria-current", "page")
 
     await page
       .getByTestId("bottom-tab-bar")
