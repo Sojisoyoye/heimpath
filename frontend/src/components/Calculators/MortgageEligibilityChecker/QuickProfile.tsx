@@ -7,19 +7,14 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { FEATURES } from "@/common/constants/features"
+import { formatRate } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import {
   CalculatorEmptyState,
@@ -28,11 +23,8 @@ import {
   CalculatorSubheading,
 } from "../common/CalculatorLayout"
 import { FormRow } from "../common/FormRow"
-import {
-  ELIGIBILITY_PROFILES,
-  NATIONALITY_GROUP_LABELS,
-  STATUS_LABELS,
-} from "../MortgageEligibilityGuide/eligibilityData"
+import { OptionSelect } from "../common/OptionSelect"
+import { ELIGIBILITY_PROFILES } from "../MortgageEligibilityGuide/eligibilityData"
 import type {
   EmploymentType,
   ILenderResult,
@@ -44,17 +36,26 @@ import type {
 //                              Constants
 // ***************************************************************************
 
-const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
-  employed: "Employed (permanent or fixed-term contract)",
-  self_employed: "Self-employed (2+ years of tax returns)",
-  freelance: "Freelancer / contractor",
-  non_german_income: "Income from abroad (no German employer)",
-}
+/*
+ * Option values in display order; labels are in calculators.json
+ * (eligibility.quick). The profile texts (summary, notes, requirements,
+ * lenders) come from the eligibility guide's data and stay in English.
+ */
+const NATIONALITY_GROUPS: readonly NationalityGroup[] = [
+  "eu_eea",
+  "non_eu_permanent",
+  "non_eu_limited",
+  "non_resident",
+]
 
-const PROPERTY_USE_LABELS: Record<PropertyUse, string> = {
-  primary: "Primary residence (I will live in it)",
-  rental: "Rental investment (I will rent it out)",
-}
+const EMPLOYMENT_TYPES: readonly EmploymentType[] = [
+  "employed",
+  "self_employed",
+  "freelance",
+  "non_german_income",
+]
+
+const PROPERTY_USES: readonly PropertyUse[] = ["primary", "rental"]
 
 // ***************************************************************************
 //                              Components
@@ -67,6 +68,7 @@ interface ILenderRowProps {
 
 function LenderRow(props: Readonly<ILenderRowProps>) {
   const { result, propertyUse } = props
+  const { t } = useTranslation("calculators")
 
   const ltv =
     result.maxLtv != null && propertyUse === "rental"
@@ -92,17 +94,22 @@ function LenderRow(props: Readonly<ILenderRowProps>) {
             result.eligibility === "not_available" ? "destructive" : "outline"
           }
         >
-          {STATUS_LABELS[result.eligibility]}
+          {t(`eligibility.quick.status.${result.eligibility}`)}
         </Badge>
       </div>
       {ltv != null && (
         <div className="flex gap-4 text-xs text-muted-foreground tabular-nums">
           <span>
-            Max LTV: <span className="font-medium text-foreground">{ltv}%</span>
+            {t("eligibility.quick.maxLtv")}{" "}
+            <span className="font-medium text-foreground">
+              {formatRate(ltv)}
+            </span>
           </span>
           <span>
-            Min down payment:{" "}
-            <span className="font-medium text-foreground">{down}%</span>
+            {t("eligibility.quick.minDownPayment")}{" "}
+            <span className="font-medium text-foreground">
+              {down == null ? "" : formatRate(down)}
+            </span>
           </span>
         </div>
       )}
@@ -135,6 +142,7 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
   const { nationalityGroup, employmentType, propertyUse } = props
   const profile = ELIGIBILITY_PROFILES[nationalityGroup]
   const employmentNotes = profile.employmentNotes[employmentType]
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-8 border-t pt-6" data-testid="lender-access-result">
@@ -148,11 +156,11 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
             }
             className="text-sm"
           >
-            {STATUS_LABELS[profile.overallStatus]}
+            {t(`eligibility.quick.status.${profile.overallStatus}`)}
           </Badge>
           {propertyUse === "rental" && (
             <Badge variant="outline">
-              Rental property — LTV reduced by ~5%
+              {t("eligibility.quick.rentalBadge")}
             </Badge>
           )}
         </div>
@@ -174,17 +182,21 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
       </div>
 
       <div className="space-y-2">
-        <CalculatorSubheading>Key requirements</CalculatorSubheading>
+        <CalculatorSubheading>
+          {t("eligibility.quick.keyRequirements")}
+        </CalculatorSubheading>
         <p className="text-sm text-muted-foreground">
-          Documents and criteria lenders will assess
+          {t("eligibility.quick.keyRequirementsHint")}
         </p>
         <CalculatorList items={profile.keyRequirements} />
       </div>
 
       <div className="space-y-2">
-        <CalculatorSubheading>Lender breakdown</CalculatorSubheading>
+        <CalculatorSubheading>
+          {t("eligibility.quick.lenderBreakdown")}
+        </CalculatorSubheading>
         <p className="text-sm text-muted-foreground">
-          Typical access by lender type for your profile
+          {t("eligibility.quick.lenderBreakdownHint")}
         </p>
         <ul className="border-t">
           {profile.lenders.map((lender) => (
@@ -198,9 +210,11 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
       </div>
 
       <div className="space-y-2">
-        <CalculatorSubheading>Next steps</CalculatorSubheading>
+        <CalculatorSubheading>
+          {t("eligibility.quick.nextSteps")}
+        </CalculatorSubheading>
         <p className="text-sm text-muted-foreground">
-          Get a score out of 100 from your own finances in the assessment below.
+          {t("eligibility.quick.nextStepsHint")}
         </p>
         <div className="flex flex-col items-start gap-2">
           <Link
@@ -208,12 +222,12 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
             search={{ tab: "mortgage" }}
             className={LINK_CLASS}
           >
-            Work out your monthly repayments
+            {t("eligibility.quick.repaymentsLink")}
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
           </Link>
           {FEATURES.professionals && (
             <Link to="/professionals" className={LINK_CLASS}>
-              Find a mortgage broker or financial advisor in our directory
+              {t("eligibility.quick.brokerLink")}
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
             </Link>
           )}
@@ -228,6 +242,7 @@ function EligibilityResults(props: Readonly<IResultsProps>) {
 // ***************************************************************************
 
 function QuickProfile() {
+  const { t } = useTranslation("calculators")
   const [nationalityGroup, setNationalityGroup] = useState<
     NationalityGroup | ""
   >("")
@@ -246,74 +261,49 @@ function QuickProfile() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        This guide covers typical lender policies. Individual decisions vary — a
-        mortgage broker can assess your own case.
+        {t("eligibility.quick.intro")}
       </p>
       <div className="space-y-4">
-        <FormRow htmlFor="qp-nationality" label="Nationality or residence">
-          <Select
+        <FormRow
+          htmlFor="qp-nationality"
+          label={t("eligibility.quick.nationalityLabel")}
+        >
+          <OptionSelect
+            id="qp-nationality"
             value={nationalityGroup}
-            onValueChange={(v) => setNationalityGroup(v as NationalityGroup)}
-          >
-            <SelectTrigger id="qp-nationality" className="w-full">
-              <SelectValue placeholder="Select your status…" />
-            </SelectTrigger>
-            <SelectContent>
-              {(
-                Object.entries(NATIONALITY_GROUP_LABELS) as [
-                  NationalityGroup,
-                  string,
-                ][]
-              ).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={setNationalityGroup}
+            options={NATIONALITY_GROUPS}
+            getLabel={(v) => t(`eligibility.quick.nationality.${v}`)}
+            placeholder={t("eligibility.quick.nationalityPlaceholder")}
+          />
         </FormRow>
 
-        <FormRow htmlFor="qp-employment" label="Employment type">
-          <Select
+        <FormRow
+          htmlFor="qp-employment"
+          label={t("eligibility.quick.employmentLabel")}
+        >
+          <OptionSelect
+            id="qp-employment"
             value={employmentType}
-            onValueChange={(v) => setEmploymentType(v as EmploymentType)}
-          >
-            <SelectTrigger id="qp-employment" className="w-full">
-              <SelectValue placeholder="Select employment type…" />
-            </SelectTrigger>
-            <SelectContent>
-              {(
-                Object.entries(EMPLOYMENT_TYPE_LABELS) as [
-                  EmploymentType,
-                  string,
-                ][]
-              ).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={setEmploymentType}
+            options={EMPLOYMENT_TYPES}
+            getLabel={(v) => t(`eligibility.quick.employment.${v}`)}
+            placeholder={t("eligibility.quick.employmentPlaceholder")}
+          />
         </FormRow>
 
-        <FormRow htmlFor="qp-property-use" label="Intended property use">
-          <Select
+        <FormRow
+          htmlFor="qp-property-use"
+          label={t("eligibility.quick.propertyUseLabel")}
+        >
+          <OptionSelect
+            id="qp-property-use"
             value={propertyUse}
-            onValueChange={(v) => setPropertyUse(v as PropertyUse)}
-          >
-            <SelectTrigger id="qp-property-use" className="w-full">
-              <SelectValue placeholder="Select property use…" />
-            </SelectTrigger>
-            <SelectContent>
-              {(
-                Object.entries(PROPERTY_USE_LABELS) as [PropertyUse, string][]
-              ).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={setPropertyUse}
+            options={PROPERTY_USES}
+            getLabel={(v) => t(`eligibility.quick.propertyUse.${v}`)}
+            placeholder={t("eligibility.quick.propertyUsePlaceholder")}
+          />
         </FormRow>
       </div>
 
@@ -325,7 +315,7 @@ function QuickProfile() {
         />
       ) : (
         <CalculatorEmptyState>
-          Answer the three questions to see which lenders fit your situation.
+          {t("eligibility.quick.empty")}
         </CalculatorEmptyState>
       )}
     </div>

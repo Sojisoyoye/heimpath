@@ -5,6 +5,7 @@
  */
 
 import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Area,
   AreaChart,
@@ -45,16 +46,17 @@ function formatYAxisTick(v: number): string {
 
 function MortgageAmortisationChart(props: Readonly<IProps>) {
   const { result, fixedRatePeriod } = props
+  const { t } = useTranslation("calculators")
 
   const chartData = useMemo(
     () =>
       result.schedule.map((row) => ({
-        name: `Yr ${row.year}`,
+        name: t("mortgage.chart.yearShort", { year: row.year }),
         year: row.year,
         interest: Math.round(row.interestPortion),
         principal: Math.round(row.principalPortion + row.specialRepayment),
       })),
-    [result.schedule],
+    [result.schedule, t],
   )
 
   return (
@@ -62,15 +64,15 @@ function MortgageAmortisationChart(props: Readonly<IProps>) {
       <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-primary" />{" "}
-          Repayment
+          {t("mortgage.chart.repayment")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-chart-2" />{" "}
-          Interest
+          {t("mortgage.chart.interest")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-0 w-4 border-t-2 border-dashed border-muted-foreground" />{" "}
-          Fixed rate ends
+          {t("mortgage.chart.fixedEnds")}
         </span>
       </div>
       <ResponsiveContainer width="100%" height={300}>
@@ -91,17 +93,20 @@ function MortgageAmortisationChart(props: Readonly<IProps>) {
           />
           <Tooltip
             formatter={(value, name) => {
-              const label = name === "interest" ? "Interest" : "Repayment"
+              const label =
+                name === "interest"
+                  ? t("mortgage.chart.interest")
+                  : t("mortgage.chart.repayment")
               return [CURRENCY.format(Number(value)), label]
             }}
             labelFormatter={String}
           />
           <ReferenceLine
-            x={`Yr ${fixedRatePeriod}`}
+            x={t("mortgage.chart.yearShort", { year: fixedRatePeriod })}
             stroke="var(--muted-foreground)"
             strokeDasharray="6 4"
             label={{
-              value: "Fixed rate ends",
+              value: t("mortgage.chart.fixedEnds"),
               position: "top",
               fontSize: 11,
               fill: "var(--muted-foreground)",

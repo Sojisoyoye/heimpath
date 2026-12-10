@@ -4,6 +4,7 @@
  */
 
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { Label } from "@/components/ui/label"
 import { FieldTooltip } from "./FieldTooltip"
 
@@ -25,6 +26,7 @@ interface IProps {
 
 /** Horizontal label-input row. Stacks on mobile, inline on sm+. */
 function FormRow(props: IProps) {
+  const { t } = useTranslation("calculators")
   const { htmlFor, label, tooltip, required, optional, error, hint, children } =
     props
   return (
@@ -40,7 +42,7 @@ function FormRow(props: IProps) {
         {required && <span className="text-destructive ml-0.5">*</span>}
         {optional && (
           <span className="ml-1 font-normal text-muted-foreground">
-            (optional)
+            {t("common.optional")}
           </span>
         )}
         {tooltip && <FieldTooltip text={tooltip} />}

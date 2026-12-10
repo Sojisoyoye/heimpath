@@ -2,12 +2,15 @@
  * Share Link Control
  * Opt-in sharing for a saved calculation: an explicit "Create share link"
  * button with a notice of what becomes public, then Copy / Stop sharing.
+ * The notices (common.share.notices in calculators.json) say exactly what a
+ * link makes public: keep each in sync with the backend's *PublicResponse
+ * schema.
  */
 
 import { Share2 } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 
-import { SHARE_NOTICES } from "@/common/constants/shareNotices"
 import {
   buildShareUrl,
   type CalculationShareKind,
@@ -55,6 +58,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
   const createButtonRef = useRef<HTMLButtonElement>(null)
   const linkInputRef = useRef<HTMLInputElement>(null)
   const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { t } = useTranslation("calculators")
   const createShare = useCreateShareLink()
   const revokeShare = useRevokeShareLink()
 
@@ -65,7 +69,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
         onSuccess: (newShareId) => {
           setLocalShareId(newShareId)
           setFocusTarget("link")
-          showSuccessToast("Share link created")
+          showSuccessToast(t("common.share.created"))
         },
         onError: handleError.bind(showErrorToast),
       },
@@ -79,7 +83,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
         onSuccess: () => {
           setLocalShareId(null)
           setFocusTarget("create")
-          showSuccessToast("Sharing stopped. The old link no longer works.")
+          showSuccessToast(t("common.share.stopped"))
         },
         onError: handleError.bind(showErrorToast),
       },
@@ -103,7 +107,7 @@ function ShareLinkControl(props: Readonly<IProps>) {
   return (
     <div className="space-y-2">
       <p id={noticeId} className="text-xs text-muted-foreground">
-        {SHARE_NOTICES[kind]}
+        {t(`common.share.notices.${kind}`)}
       </p>
       {shareId ? (
         <ShareLinkActive
@@ -123,7 +127,9 @@ function ShareLinkControl(props: Readonly<IProps>) {
           aria-describedby={noticeId}
         >
           <Share2 aria-hidden="true" className="h-4 w-4" />
-          {createShare.isPending ? "Creating..." : "Create share link"}
+          {createShare.isPending
+            ? t("common.share.creating")
+            : t("common.share.create")}
         </Button>
       )}
     </div>

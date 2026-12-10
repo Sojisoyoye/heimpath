@@ -8,6 +8,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 
@@ -26,11 +27,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-export const SHARED_CTA_LABEL = "Check your own flat for free"
 const FREE_EVALUATION_PATH = "/tools/roi-calculator"
-const DEFAULT_HEADING = "Is the flat you want a good deal?"
-const DEFAULT_DESCRIPTION =
-  "Enter the price and rent of any flat in Germany and see the monthly cashflow, the cash you need and the yield. No account needed."
 
 /******************************************************************************
                               Components
@@ -38,10 +35,11 @@ const DEFAULT_DESCRIPTION =
 
 /** Primary button: the free evaluation tool. */
 function CheckYourFlatButton() {
+  const { t } = useTranslation("calculators")
   return (
     <Button asChild size="lg">
       <Link to={FREE_EVALUATION_PATH}>
-        {SHARED_CTA_LABEL}
+        {t("common.shared.ctaLabel")}
         <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
       </Link>
     </Button>
@@ -50,9 +48,10 @@ function CheckYourFlatButton() {
 
 /** Default component. Call to action on a shared result page. */
 function SharedResultCta(props: Readonly<IProps>) {
+  const { t } = useTranslation("calculators")
   const {
-    heading = DEFAULT_HEADING,
-    description = DEFAULT_DESCRIPTION,
+    heading = t("common.shared.ctaHeading"),
+    description = t("common.shared.ctaDescription"),
     extraAction,
   } = props
 

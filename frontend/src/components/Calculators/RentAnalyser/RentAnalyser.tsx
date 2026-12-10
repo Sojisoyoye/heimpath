@@ -6,6 +6,7 @@
  */
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { CalculatorSection } from "../common/CalculatorLayout"
 import { MarketRentSection } from "./MarketRentSection"
 import { RentCeilingSection } from "./RentCeilingSection"
@@ -18,13 +19,14 @@ function RentAnalyser() {
   const [postcode, setPostcode] = useState("")
   const [sizeSqm, setSizeSqm] = useState("")
   const [buildingYear, setBuildingYear] = useState("")
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-12">
       <CalculatorSection
         flush
-        title="Market rent (Mietspiegel)"
-        description="The usual rent for any German postcode. City data for 9 major cities; state averages everywhere else."
+        title={t("rentAnalyser.marketSection")}
+        description={t("rentAnalyser.marketDescription")}
       >
         <MarketRentSection
           postcode={postcode}
@@ -37,8 +39,8 @@ function RentAnalyser() {
       </CalculatorSection>
 
       <CalculatorSection
-        title="Rent cap check (Mietpreisbremse)"
-        description="Check whether a rent is above the legal cap under §556d BGB. Postcode and size carry over from above."
+        title={t("rentAnalyser.ceilingSection")}
+        description={t("rentAnalyser.ceilingDescription")}
       >
         <RentCeilingSection
           postcode={postcode}

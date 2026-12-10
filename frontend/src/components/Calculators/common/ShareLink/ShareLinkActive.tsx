@@ -5,6 +5,7 @@
 
 import { Copy } from "lucide-react"
 import type { Ref } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -33,13 +34,14 @@ interface IProps {
 function ShareLinkActive(props: Readonly<IProps>) {
   const { url, noticeId, onStop, isStopping, inputRef } = props
   const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { t } = useTranslation("calculators")
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(url)
-      showSuccessToast("Share link copied to clipboard")
+      showSuccessToast(t("common.share.copied"))
     } catch {
-      showErrorToast("Could not copy the link. Select it and copy it manually.")
+      showErrorToast(t("common.share.copyFailed"))
     }
   }
 
@@ -49,7 +51,7 @@ function ShareLinkActive(props: Readonly<IProps>) {
         ref={inputRef}
         value={url}
         readOnly
-        aria-label="Share link"
+        aria-label={t("common.share.linkLabel")}
         aria-describedby={noticeId}
         className="text-xs"
         onFocus={(e) => e.currentTarget.select()}
@@ -57,7 +59,7 @@ function ShareLinkActive(props: Readonly<IProps>) {
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={handleCopy}>
           <Copy aria-hidden="true" className="h-4 w-4" />
-          Copy
+          {t("common.share.copy")}
         </Button>
         <StopSharingButton onConfirm={onStop} isStopping={isStopping} />
       </div>

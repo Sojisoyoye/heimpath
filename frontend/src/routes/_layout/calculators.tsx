@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
 import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
@@ -50,6 +51,8 @@ import { SavedRoiEvaluation } from "@/components/Calculators/PropertyEvaluationC
 import { FilterPill } from "@/components/Common/FilterPill"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { NavCard } from "@/components/Common/NavCard"
+import { i18next } from "@/i18n"
+import type { Resources } from "@/i18n/resources"
 
 /******************************************************************************
                               Route
@@ -91,7 +94,7 @@ export const Route = createFileRoute("/_layout/calculators")({
           : undefined,
   }),
   head: () => ({
-    meta: [{ title: "Calculators - HeimPath" }],
+    meta: [{ title: `${i18next.t("calculators:hub.pageTitle")} - HeimPath` }],
   }),
 })
 
@@ -99,12 +102,16 @@ export const Route = createFileRoute("/_layout/calculators")({
                               Constants
 ******************************************************************************/
 
+/** Calculator tabs with a card on the hub; label and description are in calculators.json. */
+type HubTab = keyof Resources["calculators"]["hub"]["items"]
+/** Tabs with one sentence under the calculator's title (hub.intros). */
+type IntroTab = keyof Resources["calculators"]["hub"]["intros"]
+type CategoryId = keyof Resources["calculators"]["hub"]["categories"]
+
 interface ICalculatorItem {
-  tab: string
-  label: string
-  description: string
+  tab: HubTab
   /** One sentence under the calculator's title, in the customer's words. */
-  intro?: string
+  hasIntro?: true
   icon: LucideIcon
   /** RDG/StBerG disclaimer flavour shown below this calculator's results. */
   disclaimerVariant: LegalDisclaimerVariant
@@ -113,55 +120,40 @@ interface ICalculatorItem {
 }
 
 interface ICategory {
-  id: string
-  label: string
+  id: CategoryId
   items: ICalculatorItem[]
 }
 
 const ALL_CATEGORIES: ICategory[] = [
   {
     id: "buying",
-    label: "Buying and evaluating",
     items: [
       {
         tab: "costs",
+        hasIntro: true,
         disclaimerVariant: "tax",
-        label: "Hidden costs",
-        description: "Calculate purchase fees, taxes and notary costs",
-        intro:
-          "See what you pay on top of the price: transfer tax, notary, land registry and agent.",
         icon: Euro,
       },
       {
         tab: "property-evaluation",
         disclaimerVariant: "tax",
-        label: "Property evaluation",
-        description:
-          "Yield, cashflow, AfA depreciation and multi-year investment model",
         icon: ClipboardList,
       },
       {
         tab: "compare",
         disclaimerVariant: "tax",
-        label: "State comparison",
-        description:
-          "Compare Grunderwerbsteuer (Property Transfer Tax) rates across German states",
         icon: ArrowUpDown,
         advanced: true,
       },
       {
         tab: "cities",
         disclaimerVariant: "financial",
-        label: "City compare",
-        description: "Side-by-side investment comparison across cities",
         icon: Building2,
         advanced: true,
       },
       {
         tab: "afa",
         disclaimerVariant: "tax",
-        label: "Depreciation (AfA)",
-        description: "Annual depreciation deductions on rental property",
         icon: TrendingDown,
         advanced: true,
       },
@@ -169,74 +161,51 @@ const ALL_CATEGORIES: ICategory[] = [
   },
   {
     id: "financing",
-    label: "Financing and renting",
     items: [
       {
         tab: "eligibility",
+        hasIntro: true,
         disclaimerVariant: "financial",
-        label: "Mortgage eligibility checker",
-        description:
-          "Lender access overview and numeric eligibility score for foreign buyers",
-        intro:
-          "See which lenders finance a buyer in your situation, and roughly how much they lend.",
         icon: ShieldCheck,
       },
       {
         tab: "mortgage",
+        hasIntro: true,
         disclaimerVariant: "financial",
-        label: "Mortgage amortisation",
-        description: "Monthly repayment schedule and interest breakdown",
-        intro:
-          "See your monthly payment, how the loan shrinks and what is left when the fixed rate ends.",
         icon: CalendarClock,
       },
       {
         tab: "rent-analyser",
+        hasIntro: true,
         disclaimerVariant: "combined",
-        label: "Rent analyser",
-        description:
-          "Market rent estimate (Mietspiegel) and Mietpreisbremse compliance check in one tool",
-        intro:
-          "See the usual rent for a flat and whether a rent is above the legal cap.",
         icon: MapPin,
       },
     ],
   },
   {
     id: "tax",
-    label: "Tax and ownership",
     items: [
       {
         tab: "ownership",
         disclaimerVariant: "tax",
-        label: "GmbH vs. private",
-        description: "Tax comparison for corporate vs. personal ownership",
         icon: Scale,
         advanced: true,
       },
       {
         tab: "speculation-tax",
         disclaimerVariant: "tax",
-        label: "Exit tax",
-        description:
-          "Spekulationssteuer (Speculation Tax) on property sale within 10 years",
         icon: TrendingDown,
         advanced: true,
       },
       {
         tab: "tax-guide",
         disclaimerVariant: "tax",
-        label: "Cross-border tax",
-        description: "Double taxation treaty guidance for non-residents",
         icon: Globe,
         advanced: true,
       },
       {
         tab: "grundsteuer",
         disclaimerVariant: "tax",
-        label: "Property tax",
-        description:
-          "Annual Grundsteuer (Property Tax) estimate for any German property",
         icon: Home,
         advanced: true,
       },
@@ -244,21 +213,16 @@ const ALL_CATEGORIES: ICategory[] = [
   },
   {
     id: "landlord",
-    label: "Landlord and compliance",
     items: [
       {
         tab: "tenant-trap",
         disclaimerVariant: "combined",
-        label: "Tenant risk",
-        description: "Identify red flags in rental applications",
         icon: ShieldAlert,
         advanced: true,
       },
       {
         tab: "geg-retrofit",
         disclaimerVariant: "combined",
-        label: "Energy retrofit",
-        description: "GEG compliance cost estimate and savings projection",
         icon: Zap,
         advanced: true,
       },
@@ -297,6 +261,7 @@ function CalculatorGrid({
   onSelect,
   focusTab,
 }: Readonly<ICalculatorGridProps>) {
+  const { t } = useTranslation("calculators")
   const [activeFilter, setActiveFilter] = useState<string | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
 
@@ -323,7 +288,7 @@ function CalculatorGrid({
             selected={activeFilter == null}
             onClick={() => setActiveFilter(null)}
           >
-            All
+            {t("hub.all")}
           </FilterPill>
           {CATEGORIES.map((cat) => (
             <FilterPill
@@ -333,7 +298,7 @@ function CalculatorGrid({
                 setActiveFilter(activeFilter === cat.id ? null : cat.id)
               }
             >
-              {cat.label}
+              {t(`hub.categories.${cat.id}`)}
             </FilterPill>
           ))}
         </div>
@@ -344,14 +309,14 @@ function CalculatorGrid({
         {visibleCategories.map((category) => (
           <div key={category.id}>
             <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-              {category.label}
+              {t(`hub.categories.${category.id}`)}
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {category.items.map((item) => (
                 <NavCard
                   key={item.tab}
-                  title={item.label}
-                  description={item.description}
+                  title={t(`hub.items.${item.tab}.label`)}
+                  description={t(`hub.items.${item.tab}.description`)}
                   icon={item.icon}
                   onClick={() => onSelect(item.tab)}
                   data-testid={`calculator-card-${item.tab}`}
@@ -393,7 +358,14 @@ function ActiveCalculator({
   savedId,
   savedIsRoi = false,
 }: Readonly<IActiveCalculatorProps>) {
+  const { t } = useTranslation("calculators")
   const item = ITEM_MAP[tab]
+  const label = item ? t(`hub.items.${item.tab}.label`) : undefined
+  const intro =
+    item &&
+    (item.hasIntro
+      ? t(`hub.intros.${item.tab as IntroTab}`)
+      : t(`hub.items.${item.tab}.description`))
   const backRef = useRef<HTMLAnchorElement>(null)
   // The evaluation's result is wider than its inputs.
   const [evaluationStep, setEvaluationStep] = useState<"inputs" | "result">(
@@ -482,17 +454,17 @@ function ActiveCalculator({
       breadcrumb={
         item && (
           <CalculatorBreadcrumb
-            current={item.label}
+            current={label ?? ""}
             rootRef={backRef}
-            back={from ? { label: "Your property", href: from } : undefined}
+            back={
+              from ? { label: t("hub.backToProperty"), href: from } : undefined
+            }
           />
         )
       }
       // The evaluation has its own title ("Check a flat", then the verdict).
-      title={isEvaluation ? undefined : item?.label}
-      description={
-        isEvaluation ? undefined : (item?.intro ?? item?.description)
-      }
+      title={isEvaluation ? undefined : label}
+      description={isEvaluation ? undefined : intro}
       width={width}
       footer={
         // The evaluation renders its own disclaimer above its mobile bar.
@@ -518,6 +490,7 @@ const TAB_ALIASES: Record<string, string> = {
 
 /** Default component. Calculators page with grouped card grid navigation. */
 function CalculatorsPage() {
+  const { t } = useTranslation("calculators")
   const { tab, purchasePrice, state, from, saved } = Route.useSearch()
   const navigate = useNavigate()
 
@@ -574,12 +547,9 @@ function CalculatorsPage() {
     <div className="min-w-0 space-y-8">
       <header>
         <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
-          Calculators
+          {t("hub.pageTitle")}
         </h1>
-        <p className="mt-1 text-muted-foreground">
-          Work out what a flat costs to buy, what you can borrow and what rent
-          it can earn.
-        </p>
+        <p className="mt-1 text-muted-foreground">{t("hub.intro")}</p>
       </header>
       <CalculatorGrid onSelect={handleSelect} focusTab={lastOpened} />
     </div>

@@ -6,6 +6,7 @@
 
 import { Link2Off } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 
@@ -26,6 +27,7 @@ interface IProps {
 function StopSharingButton(props: Readonly<IProps>) {
   const { onConfirm, isStopping } = props
   const [isConfirming, setIsConfirming] = useState(false)
+  const { t } = useTranslation("calculators")
 
   if (!isConfirming) {
     return (
@@ -36,16 +38,16 @@ function StopSharingButton(props: Readonly<IProps>) {
         className="text-destructive hover:text-destructive"
       >
         <Link2Off aria-hidden="true" className="h-4 w-4" />
-        Stop sharing
+        {t("common.share.stop")}
       </Button>
     )
   }
 
   return (
     <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="sr-only">Confirm stop sharing</legend>
+      <legend className="sr-only">{t("common.share.confirmLegend")}</legend>
       <span className="text-xs text-muted-foreground">
-        The link will stop working for everyone who has it.
+        {t("common.share.confirmBody")}
       </span>
       <Button
         variant="destructive"
@@ -54,7 +56,7 @@ function StopSharingButton(props: Readonly<IProps>) {
         disabled={isStopping}
         autoFocus
       >
-        {isStopping ? "Stopping..." : "Yes, stop sharing"}
+        {isStopping ? t("common.share.stopping") : t("common.share.confirm")}
       </Button>
       <Button
         variant="ghost"
@@ -62,7 +64,7 @@ function StopSharingButton(props: Readonly<IProps>) {
         onClick={() => setIsConfirming(false)}
         disabled={isStopping}
       >
-        Cancel
+        {t("common.share.cancel")}
       </Button>
     </fieldset>
   )

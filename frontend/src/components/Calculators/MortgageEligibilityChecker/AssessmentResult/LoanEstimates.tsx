@@ -3,7 +3,10 @@
  * Max loan, recommended down payment, rate range and LTV.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { formatEur } from "@/common/utils"
+import { formatRate, PERCENT_FORMATTER } from "@/common/utils/formatters"
 import { CalculatorSubheading, ResultRows } from "../../common/CalculatorLayout"
 import type { ILoanEstimates } from "./types"
 
@@ -22,28 +25,31 @@ interface IProps {
 /** Default component. Loan estimates as hairline rows. */
 function LoanEstimates(props: Readonly<IProps>) {
   const { estimates } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-3">
-      <CalculatorSubheading>Loan estimates</CalculatorSubheading>
+      <CalculatorSubheading>
+        {t("eligibility.result.loanEstimates")}
+      </CalculatorSubheading>
       <ResultRows
         rows={[
           {
-            label: "Max loan estimate",
-            hint: "About 100 times what is left of your monthly income",
+            label: t("eligibility.result.maxLoanEstimate"),
+            hint: t("eligibility.result.maxLoanEstimateHint"),
             value: formatEur(estimates.maxLoanEstimate),
           },
           {
-            label: "Recommended down payment",
-            value: `${estimates.recommendedDownPaymentPercent}%`,
+            label: t("eligibility.result.recommendedDownPayment"),
+            value: formatRate(estimates.recommendedDownPaymentPercent),
           },
           {
-            label: "Expected rate range",
-            value: `${estimates.expectedRateMin}% – ${estimates.expectedRateMax}%`,
+            label: t("eligibility.result.expectedRateRange"),
+            value: `${formatRate(estimates.expectedRateMin)} – ${formatRate(estimates.expectedRateMax)}`,
           },
           {
-            label: "Loan-to-value ratio",
-            value: `${(estimates.ltvRatio * 100).toFixed(1)}%`,
+            label: t("eligibility.result.ltv"),
+            value: PERCENT_FORMATTER.format(estimates.ltvRatio),
           },
         ]}
       />

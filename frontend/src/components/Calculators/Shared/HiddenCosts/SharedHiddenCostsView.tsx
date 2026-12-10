@@ -3,6 +3,8 @@
  * Inputs and cost breakdown of a shared hidden cost calculation.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { Card, CardContent } from "@/components/ui/card"
 import type { HiddenCostCalculationPublic } from "@/models/calculator"
 import { HiddenCostsBreakdown } from "../../HiddenCosts/HiddenCostsBreakdown"
@@ -27,10 +29,14 @@ interface IProps {
 /** Default component. Read-only calculation details. */
 function SharedHiddenCostsView(props: Readonly<IProps>) {
   const { calc } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <>
-      <SharedFieldGrid title="Inputs" fields={buildHiddenCostsFields(calc)} />
+      <SharedFieldGrid
+        title={t("common.shared.inputs")}
+        fields={buildHiddenCostsFields(t, calc)}
+      />
       <Card>
         <CardContent className="pt-6">
           <HiddenCostsBreakdown

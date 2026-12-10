@@ -5,6 +5,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import {
   ANALYTICS_CALCULATORS,
@@ -45,12 +46,6 @@ const CURRENCY_PER_SQM = EUR_FORMATTER_2
 
 const CURRENCY_0 = EUR_FORMATTER_0
 
-const CONFIDENCE_LABELS = {
-  high: "High confidence",
-  medium: "Medium confidence",
-  low: "Low confidence",
-} as const
-
 const STATE_NAME_BY_CODE: Record<string, string> = Object.fromEntries(
   GERMAN_STATES.map((s) => [s.code, s.name]),
 )
@@ -68,6 +63,7 @@ function MarketRentSection(props: Readonly<IProps>) {
     buildingYear,
     onBuildingYearChange,
   } = props
+  const { t } = useTranslation("calculators")
 
   const sizeSqmNum = Number.parseFloat(sizeSqm) || undefined
   const buildingYearNum = Number.parseInt(buildingYear, 10) || undefined
@@ -96,12 +92,16 @@ function MarketRentSection(props: Readonly<IProps>) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <FormRow htmlFor="re-postcode" label="Postcode" required>
+        <FormRow
+          htmlFor="re-postcode"
+          label={t("rentAnalyser.postcode")}
+          required
+        >
           <Input
             id="re-postcode"
             type="text"
             inputMode="numeric"
-            placeholder="e.g. 80331"
+            placeholder={t("rentAnalyser.market.postcodePlaceholder")}
             maxLength={5}
             value={postcode}
             onChange={(e) =>
@@ -110,22 +110,22 @@ function MarketRentSection(props: Readonly<IProps>) {
           />
           {postcode.length > 0 && !isValidPostcode && (
             <p className="mt-1 text-xs text-destructive">
-              Must be exactly 5 digits
+              {t("rentAnalyser.market.postcodeError")}
             </p>
           )}
         </FormRow>
 
         <FormRow
           htmlFor="re-size"
-          label="Size (m²)"
+          label={t("rentAnalyser.market.size")}
           optional
-          tooltip="Property size used to calculate total monthly rent"
+          tooltip={t("rentAnalyser.market.sizeTooltip")}
         >
           <Input
             id="re-size"
             type="text"
             inputMode="numeric"
-            placeholder="e.g. 65"
+            placeholder={t("rentAnalyser.sizePlaceholder")}
             value={sizeSqm}
             onChange={(e) =>
               onSizeSqmChange(e.target.value.replace(/[^\d.]/g, ""))
@@ -135,15 +135,15 @@ function MarketRentSection(props: Readonly<IProps>) {
 
         <FormRow
           htmlFor="re-year"
-          label="Building year"
+          label={t("rentAnalyser.buildingYear")}
           optional
-          tooltip="Construction year affects rent estimate via building-age adjustment"
+          tooltip={t("rentAnalyser.market.buildingYearTooltip")}
         >
           <Input
             id="re-year"
             type="text"
             inputMode="numeric"
-            placeholder="e.g. 1985"
+            placeholder={t("rentAnalyser.market.buildingYearPlaceholder")}
             maxLength={4}
             value={buildingYear}
             onChange={(e) =>
@@ -165,16 +165,18 @@ function MarketRentSection(props: Readonly<IProps>) {
         data-testid="market-rent-result"
       >
         {isFetching && (
-          <CalculatorEmptyState>Looking up rents…</CalculatorEmptyState>
+          <CalculatorEmptyState>
+            {t("rentAnalyser.market.loading")}
+          </CalculatorEmptyState>
         )}
         {!isFetching && !isValidPostcode && (
           <CalculatorEmptyState>
-            Enter a 5-digit postcode to see the usual rent.
+            {t("rentAnalyser.market.empty")}
           </CalculatorEmptyState>
         )}
         {!isFetching && isValidPostcode && !hasResult && (
           <CalculatorEmptyState>
-            No rent data found for postcode {postcode}.
+            {t("rentAnalyser.market.noData", { postcode })}
           </CalculatorEmptyState>
         )}
         {!isFetching && isValidPostcode && hasResult && (
@@ -183,28 +185,28 @@ function MarketRentSection(props: Readonly<IProps>) {
               data-testid="market-rent-key-numbers"
               numbers={[
                 {
-                  label: "Rent per m²",
+                  label: t("rentAnalyser.market.rentPerSqm"),
                   value: CURRENCY_PER_SQM.format(
                     estimate.estimatedRentPerSqm ?? 0,
                   ),
-                  note: "Mietspiegel, 2024 estimate",
+                  note: t("rentAnalyser.market.rentPerSqmNote"),
                 },
                 {
-                  label: "Per month",
+                  label: t("rentAnalyser.market.perMonth"),
                   value:
                     estimate.monthlyRent != null && sizeSqmNum
                       ? CURRENCY_0.format(estimate.monthlyRent)
                       : "–",
                   note: sizeSqmNum
-                    ? `Cold rent for ${sizeSqmNum} m²`
-                    : "Enter the size",
+                    ? t("rentAnalyser.market.coldRentFor", { size: sizeSqmNum })
+                    : t("rentAnalyser.market.enterSize"),
                 },
                 ...(estimate.rentRange
                   ? [
                       {
-                        label: "Usual range",
+                        label: t("rentAnalyser.market.usualRange"),
                         value: `${CURRENCY_PER_SQM.format(estimate.rentRange.min)}–${CURRENCY_PER_SQM.format(estimate.rentRange.max)}`,
-                        note: "Per m²",
+                        note: t("rentAnalyser.market.perSqm"),
                       },
                     ]
                   : []),
@@ -213,18 +215,32 @@ function MarketRentSection(props: Readonly<IProps>) {
             <ResultRows
               rows={[
                 ...(estimate.city
-                  ? [{ label: "City", value: estimate.city }]
+                  ? [
+                      {
+                        label: t("rentAnalyser.market.city"),
+                        value: estimate.city,
+                      },
+                    ]
                   : []),
-                ...(stateName ? [{ label: "State", value: stateName }] : []),
+                ...(stateName
+                  ? [
+                      {
+                        label: t("rentAnalyser.market.state"),
+                        value: stateName,
+                      },
+                    ]
+                  : []),
                 ...(estimate.source
                   ? [
                       {
-                        label: "Source",
+                        label: t("rentAnalyser.market.source"),
                         value: (
                           <span className="inline-flex items-center gap-2">
                             {estimate.source}
                             <Badge variant="outline">
-                              {CONFIDENCE_LABELS[estimate.confidence]}
+                              {t(
+                                `rentAnalyser.market.certainty.${estimate.confidence}`,
+                              )}
                             </Badge>
                           </span>
                         ),
@@ -234,13 +250,13 @@ function MarketRentSection(props: Readonly<IProps>) {
               ]}
             />
             <p className="text-sm">
-              Use this rent to see what a flat earns you.{" "}
+              {t("rentAnalyser.market.evaluationHint")}{" "}
               <Link
                 to="/calculators"
                 search={{ tab: "property-evaluation" }}
                 className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:text-primary"
               >
-                Open the property evaluation
+                {t("rentAnalyser.market.evaluationLink")}
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
               </Link>
             </p>
@@ -250,11 +266,12 @@ function MarketRentSection(props: Readonly<IProps>) {
         <CalculatorNote>
           <p className="text-xs leading-relaxed">
             {estimate?.dataFreshness
-              ? `Estimates are based on Mietspiegel data last updated on ${estimate.dataFreshness.lastUpdated} (${estimate.dataFreshness.ageDays} days ago).`
-              : "Estimates are based on Mietspiegel averages and state-level data."}{" "}
-            Actual rents vary by neighbourhood, furnishing, and condition. For
-            investment decisions, always cross-check with current listings on
-            Immoscout24 or similar portals.
+              ? t("rentAnalyser.market.freshness", {
+                  date: estimate.dataFreshness.lastUpdated,
+                  count: estimate.dataFreshness.ageDays,
+                })
+              : t("rentAnalyser.market.noFreshness")}{" "}
+            {t("rentAnalyser.market.disclaimer")}
           </p>
         </CalculatorNote>
       </div>
