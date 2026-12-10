@@ -7,7 +7,9 @@ import {
 import { renderToString } from "react-dom/server"
 
 import { OpenAPI } from "./client"
+import { FEATURES } from "./common/constants/features"
 import { initI18n, localeFromPath } from "./i18n"
+import { localeRewrite } from "./i18n/routing"
 import { routeTree } from "./routeTree.gen"
 
 export interface IRenderOptions {
@@ -29,7 +31,7 @@ export async function renderPage(
   options: IRenderOptions = {},
 ): Promise<IRenderResult> {
   if (options.apiBase !== undefined) OpenAPI.BASE = options.apiBase
-  initI18n(localeFromPath(url) ?? "en")
+  initI18n((FEATURES.germanLanguage && localeFromPath(url)) || "en")
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
@@ -39,6 +41,7 @@ export async function renderPage(
   const router = createRouter({
     routeTree,
     history: memoryHistory,
+    rewrite: localeRewrite,
     context: { queryClient },
     defaultPreloadStaleTime: 0,
   })
