@@ -26,7 +26,11 @@ from app.models.journey import (
     TaskCategory,
 )
 from app.models.property_evaluation import PropertyEvaluation
-from app.schemas.journey import GERMAN_STATE_CODES, QuestionnaireAnswers
+from app.schemas.journey import (
+    GERMAN_STATE_CODES,
+    MAX_BUDGET_EUROS,
+    QuestionnaireAnswers,
+)
 from app.services.calculator_service import COST_DEFAULTS, STATE_RATES
 
 logger = logging.getLogger(__name__)
@@ -2668,13 +2672,22 @@ def needs_v3_upgrade(journey: Journey) -> bool:
     )
 
 
+def _budget_in_range(value: object) -> int | None:
+    """A saved budget if it passes today's validation, else None."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value if 0 <= value <= MAX_BUDGET_EUROS else None
+
+
 def _answers_from_journey(journey: Journey) -> QuestionnaireAnswers:
     """Rebuild the questionnaire answers from what the journey saved."""
     goals = journey.property_goals or {}
     location = (journey.property_location or "").strip().upper()
-    budget = journey.budget_euros
-    budget_min = goals.get("budget_min_euros")
-    if not isinstance(budget_min, int) or (budget is not None and budget_min > budget):
+    # Legacy rows predate the budget cap; drop out-of-range values rather
+    # than fail validation (which would retry the upgrade on every read).
+    budget = _budget_in_range(journey.budget_euros)
+    budget_min = _budget_in_range(goals.get("budget_min_euros"))
+    if budget_min is not None and budget is not None and budget_min > budget:
         budget_min = None
     area = goals.get("preferred_area")
     return QuestionnaireAnswers.model_validate(
@@ -2686,7 +2699,7 @@ def _answers_from_journey(journey: Journey) -> QuestionnaireAnswers:
             "financing_type": journey.financing_type,
             "is_first_time_buyer": journey.is_first_time_buyer,
             "has_german_residency": journey.has_german_residency,
-            "budget_euros": budget if budget is not None and budget >= 0 else None,
+            "budget_euros": budget,
             "budget_min_euros": budget_min,
             "target_purchase_date": journey.target_purchase_date,
             "property_use": journey.property_use
@@ -2727,6 +2740,21 @@ def _legacy_steps_done(v3_key: str, legacy_steps: list[JourneyStep]) -> bool:
     keys = _V3_STEP_DONE_WHEN.get(v3_key, ())
     covering = [s for s in legacy_steps if s.content_key in keys]
     return bool(covering) and all(s.status == StepStatus.COMPLETED for s in covering)
+
+
+def _legacy_completed_at(
+    v3_key: str, legacy_steps: list[JourneyStep], journey: Journey
+) -> datetime | None:
+    """When the legacy work behind a v3 step was finished, if recorded."""
+    keys = _V3_STEP_DONE_WHEN.get(v3_key, ())
+    stamps = [
+        s.completed_at
+        for s in legacy_steps
+        if s.content_key in keys and s.completed_at is not None
+    ]
+    if stamps:
+        return max(stamps)
+    return journey.completed_at
 
 
 def _target_step(
@@ -2873,7 +2901,11 @@ def upgrade_legacy_buying_journey(session: Session, journey_id: uuid.UUID) -> bo
             )
             done_at: datetime | None = None
             if journey_was_complete or (step_done and task.is_required):
-                done_at = now
+                # Keep the original date so the activity timeline doesn't
+                # show months-old work as finished today.
+                done_at = (
+                    _legacy_completed_at(step.content_key, legacy_steps, journey) or now
+                )
             elif task.task_key == EVALUATION_TASK_KEY and evaluations:
                 done_at = max(e.created_at or now for e in evaluations)
             if done_at is None and source_title in _V3_TASK_DONE_WHEN:

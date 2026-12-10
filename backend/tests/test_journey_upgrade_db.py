@@ -200,6 +200,26 @@ def test_completed_legacy_step_completes_the_v3_step(db: Session, user: User) ->
     assert offer.status == StepStatus.COMPLETED
     assert all(t.is_completed for t in offer.tasks if t.is_required)
     assert steps["payment_transfer"].status == StepStatus.NOT_STARTED
+    # The original completion date is kept, not the upgrade date.
+    assert offer.completed_at == datetime(2026, 1, 6, tzinfo=timezone.utc)
+
+
+def test_out_of_range_legacy_budget_still_upgrades(db: Session, user: User) -> None:
+    """Rows from before the budget cap must not block the upgrade."""
+    journey = _legacy(db, user, 2)
+    journey.budget_euros = 1_500_000_000
+    journey.property_goals = {
+        **(journey.property_goals or {}),
+        "budget_min_euros": -5,
+    }
+    db.add(journey)
+    db.commit()
+
+    assert upgrade_legacy_buying_journey(db, journey.id) is True
+
+    db.refresh(journey)
+    assert journey.journey_version == CURRENT_BUYING_JOURNEY_VERSION
+    assert len(_steps(db, journey.id)) == 7
 
 
 def test_finished_legacy_journey_stays_finished(db: Session, user: User) -> None:
