@@ -4,6 +4,8 @@
  * screen never waits on a skeleton forever. The numbers are kept.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { Button } from "@/components/ui/button"
 
 interface IProps {
@@ -20,6 +22,7 @@ interface IProps {
 /** Default component. A short message, "Try again" and "Change the numbers". */
 function CalculationError(props: IProps) {
   const { headingLevel = 1, headingRef, onRetry, onEdit } = props
+  const { t } = useTranslation("evaluate")
   const Heading = headingLevel === 1 ? "h1" : "h2"
 
   return (
@@ -29,12 +32,9 @@ function CalculationError(props: IProps) {
         tabIndex={-1}
         className="text-[28px] font-semibold leading-tight tracking-[-0.02em] outline-none"
       >
-        We couldn't work out the result
+        {t("result.calcError.heading")}
       </Heading>
-      <p className="mt-2 text-muted-foreground">
-        Something went wrong on our side. Your numbers are kept, so you can try
-        again.
-      </p>
+      <p className="mt-2 text-muted-foreground">{t("result.calcError.body")}</p>
       <div className="mt-6 flex flex-wrap gap-2">
         <Button
           size="lg"
@@ -42,10 +42,10 @@ function CalculationError(props: IProps) {
           onClick={onRetry}
           data-primary-cta=""
         >
-          Try again
+          {t("result.calcError.retry")}
         </Button>
         <Button size="lg" variant="outline" className="px-4" onClick={onEdit}>
-          Change the numbers
+          {t("actions.edit")}
         </Button>
       </div>
     </div>

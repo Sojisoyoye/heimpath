@@ -5,6 +5,7 @@
  */
 
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   CartesianGrid,
   Line,
@@ -34,26 +35,40 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-/** Greys for context, teal for the user's own series (chart tokens). */
+/**
+ * Greys for context, teal for the user's own series (chart tokens). Labels
+ * are translation keys, translated when rendered.
+ */
 const SERIES = [
-  { key: "equity", label: "Your equity", color: "var(--chart-4)", width: 2 },
+  {
+    key: "equity",
+    labelKey: "result.cashflow.seriesEquity",
+    color: "var(--chart-4)",
+    width: 2,
+  },
   {
     key: "propertyValue",
-    label: "Property value",
+    labelKey: "result.cashflow.seriesPropertyValue",
     color: "var(--chart-2)",
     width: 1.5,
   },
   {
     key: "cumulativeCf",
-    label: "Cashflow after tax, added up",
+    labelKey: "result.cashflow.seriesCumulative",
     color: "var(--chart-1)",
     width: 1.5,
   },
 ] as const
 
-const SERIES_LABELS: Record<string, string> = Object.fromEntries(
-  SERIES.map((s) => [s.key, s.label]),
-)
+/** Money column headings of the year-by-year table, in order. */
+const NUMBER_COLUMNS = [
+  "result.cashflow.coldRent",
+  "result.cashflow.interest",
+  "result.cashflow.repayment",
+  "result.cashflow.afterTax",
+  "result.cashflow.propertyValue",
+  "result.cashflow.equity",
+] as const
 
 /******************************************************************************
                               Functions
@@ -88,6 +103,7 @@ function MoneyCell(props: { value: number; className?: string }) {
 /** Year-by-year table; the last year includes the assumed sale. */
 function YearTable(props: IProps) {
   const { rows } = props
+  const { t } = useTranslation("evaluate")
   const exitIndex = rows.length - 1
   const sum = (pick: (r: AnnualCashflowRow) => number) =>
     rows.reduce((total, r) => total + pick(r), 0)
@@ -97,13 +113,12 @@ function YearTable(props: IProps) {
       <Table data-testid="annual-cashflow-table">
         <TableHeader>
           <TableRow>
-            <TableHead>Year</TableHead>
-            <TableHead className="text-right">Cold rent</TableHead>
-            <TableHead className="text-right">Interest</TableHead>
-            <TableHead className="text-right">Repayment</TableHead>
-            <TableHead className="text-right">After tax</TableHead>
-            <TableHead className="text-right">Property value</TableHead>
-            <TableHead className="text-right">Your equity</TableHead>
+            <TableHead>{t("result.cashflow.year")}</TableHead>
+            {NUMBER_COLUMNS.map((key) => (
+              <TableHead key={key} className="text-right">
+                {t(key)}
+              </TableHead>
+            ))}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -116,7 +131,7 @@ function YearTable(props: IProps) {
                 {row.year}
                 {i === exitIndex && (
                   <span className="ml-1 text-xs font-normal text-ink-3">
-                    (sale)
+                    {t("result.cashflow.sale")}
                   </span>
                 )}
               </TableCell>
@@ -131,7 +146,7 @@ function YearTable(props: IProps) {
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell>Total</TableCell>
+            <TableCell>{t("result.cashflow.total")}</TableCell>
             <MoneyCell value={sum((r) => r.coldRent)} />
             <MoneyCell value={sum((r) => r.interest)} />
             <MoneyCell value={sum((r) => r.repayment)} />
@@ -141,10 +156,7 @@ function YearTable(props: IProps) {
           </TableRow>
         </TableFooter>
       </Table>
-      <p className="mt-2 text-xs text-ink-3">
-        The final year includes an assumed sale: projected property value minus
-        the remaining loan, before selling costs and taxes.
-      </p>
+      <p className="mt-2 text-xs text-ink-3">{t("result.cashflow.saleNote")}</p>
     </>
   )
 }
@@ -152,6 +164,7 @@ function YearTable(props: IProps) {
 /** Default component. Multi-year chart with an optional year-by-year table. */
 function AnnualCashflowTable(props: Readonly<IProps>) {
   const { rows } = props
+  const { t } = useTranslation("evaluate")
   const [tableOpen, setTableOpen] = useState(false)
 
   const chartData = useMemo(() => {
@@ -179,7 +192,7 @@ function AnnualCashflowTable(props: Readonly<IProps>) {
               className="inline-block h-0.5 w-4"
               style={{ backgroundColor: s.color }}
             />
-            {s.label}
+            {t(s.labelKey)}
           </li>
         ))}
       </ul>
@@ -203,10 +216,13 @@ function AnnualCashflowTable(props: Readonly<IProps>) {
             width={44}
           />
           <Tooltip
-            formatter={(value, name) => [
-              formatMoney(Number(value)),
-              SERIES_LABELS[String(name)] ?? String(name),
-            ]}
+            formatter={(value, name) => {
+              const series = SERIES.find((s) => s.key === name)
+              return [
+                formatMoney(Number(value)),
+                series ? t(series.labelKey) : String(name),
+              ]
+            }}
             labelFormatter={String}
           />
           {SERIES.map((s) => (
@@ -230,8 +246,8 @@ function AnnualCashflowTable(props: Readonly<IProps>) {
         className="text-sm font-medium underline underline-offset-4 hover:text-muted-foreground"
       >
         {tableOpen
-          ? "Hide the year-by-year table"
-          : "Show the year-by-year table"}
+          ? t("result.cashflow.hideTable")
+          : t("result.cashflow.showTable")}
       </button>
       {tableOpen && <YearTable rows={rows} />}
     </div>

@@ -8,6 +8,7 @@
 import { Link } from "@tanstack/react-router"
 import { Lock } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import {
   formatPassOffer,
@@ -17,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
+import type { EvaluateT } from "./translate"
 
 interface IProps {
   /** Red flags left out of the free result. */
@@ -31,19 +33,22 @@ interface IProps {
                               Functions
 ******************************************************************************/
 
-function lockedItems(props: IProps): { text: string; testId?: string }[] {
+function lockedItems(
+  props: IProps,
+  t: EvaluateT,
+): { text: string; testId?: string }[] {
   const { hiddenFlags, breakdownTitle, years, isOwnerOccupier } = props
   const items = [
     hiddenFlags > 0 && {
-      text: `${hiddenFlags} more ${hiddenFlags === 1 ? "thing" : "things"} to ask`,
+      text: t("paywall.moreThings", { count: hiddenFlags }),
       testId: "hidden-red-flags",
     },
     { text: breakdownTitle },
     !isOwnerOccupier && {
-      text: `${years}-year view with tax, equity and a sale`,
+      text: t("paywall.yearView", { years }),
     },
-    { text: "Save, PDF and share link" },
-    { text: "Exposé email in German" },
+    { text: t("paywall.savePdfShare") },
+    { text: t("paywall.exposeEmail") },
   ]
   return items.filter(Boolean) as { text: string; testId?: string }[]
 }
@@ -71,8 +76,12 @@ function PlaceholderRows() {
 
 /** Default component. What the pass adds, and how to get it. */
 function UnlockReport(props: IProps) {
+  const { t } = useTranslation("evaluate")
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
+  const unlockText = t("paywall.unlock", {
+    price: formatPassPrice(pass.price_eur_cents),
+  })
   // Read the auth cookie after mount so prerendered markup hydrates cleanly.
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
@@ -84,10 +93,10 @@ function UnlockReport(props: IProps) {
       data-testid="pass-unlock-panel"
     >
       <h2 className="text-xl font-semibold tracking-[-0.01em]">
-        In the full report
+        {t("paywall.heading")}
       </h2>
       <ul className="mt-4 border-t">
-        {lockedItems(props).map((item) => (
+        {lockedItems(props, t).map((item) => (
           <li
             key={item.text}
             data-testid={item.testId}
@@ -103,16 +112,14 @@ function UnlockReport(props: IProps) {
         <Button size="lg" asChild data-primary-cta="">
           {loggedIn ? (
             <Link to="/settings" search={{ tab: "plan" }}>
-              Unlock the full report – {formatPassPrice(pass.price_eur_cents)}
+              {unlockText}
             </Link>
           ) : (
-            <Link to="/pricing">
-              Unlock the full report – {formatPassPrice(pass.price_eur_cents)}
-            </Link>
+            <Link to="/pricing">{unlockText}</Link>
           )}
         </Button>
         <p className="mt-2 text-[13px] text-ink-3">
-          One-time payment: {formatPassOffer(pass)}. No subscription.
+          {t("paywall.oneTime", { offer: formatPassOffer(pass) })}
         </p>
       </div>
     </section>

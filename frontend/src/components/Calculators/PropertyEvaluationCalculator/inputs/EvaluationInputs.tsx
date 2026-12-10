@@ -5,6 +5,7 @@
  */
 
 import { type FormEvent, type ReactNode, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Button } from "@/components/ui/button"
@@ -92,6 +93,7 @@ function EvaluationInputs(props: IProps) {
     onSubmit,
     children,
   } = props
+  const { t } = useTranslation(["evaluate", "calculators"])
   const [showError, setShowError] = useState(false)
   const isValid =
     state.propertyInfo.purchasePrice > 0 && state.propertyInfo.squareMeters > 0
@@ -117,7 +119,7 @@ function EvaluationInputs(props: IProps) {
         // The page has its own title; this one is for screen readers and
         // the focus target when coming back from the result.
         <h2 ref={headingRef} tabIndex={-1} className="sr-only">
-          The numbers
+          {t("evaluate:form.srHeading")}
         </h2>
       )}
       {showTitle && (
@@ -127,12 +129,12 @@ function EvaluationInputs(props: IProps) {
             tabIndex={-1}
             className="text-[28px] font-semibold leading-tight tracking-[-0.02em] outline-none sm:text-[32px]"
           >
-            Check a flat
+            {t("evaluate:form.title")}
           </Heading>
           <p className="mt-1 text-muted-foreground">
             {isOwnerOccupier
-              ? "Enter the numbers from the listing to see what owning it costs you each month."
-              : "Enter the numbers from the listing to see what it costs or pays you each month, after tax."}
+              ? t("evaluate:form.introOwner")
+              : t("evaluate:form.introInvestor")}
           </p>
         </div>
       )}
@@ -144,7 +146,7 @@ function EvaluationInputs(props: IProps) {
           className="text-muted-foreground"
           onClick={onReset}
         >
-          Start again
+          {t("calculators:common.startAgain")}
         </Button>
       </div>
       {importSummary && (
@@ -166,11 +168,11 @@ function EvaluationInputs(props: IProps) {
                   squareMeters:
                     state.propertyInfo.squareMeters > 0
                       ? undefined
-                      : "Enter the living space, e.g. 62",
+                      : t("evaluate:form.errorSquareMeters"),
                   purchasePrice:
                     state.propertyInfo.purchasePrice > 0
                       ? undefined
-                      : "Enter the purchase price, e.g. 240,000",
+                      : t("evaluate:form.errorPurchasePrice"),
                 }
               : undefined
           }
@@ -201,7 +203,7 @@ function EvaluationInputs(props: IProps) {
 
         <div className="border-t pt-6">
           <Button type="submit" size="lg" className="px-5" data-primary-cta="">
-            See the result
+            {t("evaluate:form.submit")}
           </Button>
           {showError && (
             <p
@@ -209,7 +211,7 @@ function EvaluationInputs(props: IProps) {
               role="alert"
               data-testid="evaluation-inputs-error"
             >
-              Enter the purchase price and the living space to see the result.
+              {t("evaluate:form.submitError")}
             </p>
           )}
         </div>

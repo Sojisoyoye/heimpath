@@ -3,11 +3,14 @@
  * What a listing import filled in, plus listing facts worth checking.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { Button } from "@/components/ui/button"
 import type { ListingExtraction } from "@/models/propertyEvaluation"
+import type { ListingField } from "../applyListing"
 
 export interface ImportSummary {
-  filled: string[]
+  filled: ListingField[]
   estimatedHausgeldSplit: boolean
   extraction: ListingExtraction
 }
@@ -24,15 +27,19 @@ interface IProps {
 /** Default component. A quiet note under the step title. */
 function ImportSummaryNote(props: IProps) {
   const { summary, onDismiss } = props
+  const { t } = useTranslation("evaluate")
   const { extraction: x } = summary
   const facts = [
-    x.isLeasehold &&
-      "Erbbaurecht (leasehold land) — check ground rent and remaining term",
-    x.energyClass && `Energy class ${x.energyClass}`,
-    x.yearBuilt && `Built ${x.yearBuilt}`,
-    x.isRented && "Currently rented — ask for the lease",
+    x.isLeasehold && t("import.summary.leasehold"),
+    x.energyClass && t("import.summary.energyClass", { value: x.energyClass }),
+    x.yearBuilt && t("import.summary.yearBuilt", { year: x.yearBuilt }),
+    x.isRented && t("import.summary.rented"),
+    // AI notes about the listing, from the API
     ...x.notes,
   ].filter(Boolean) as string[]
+  const filled = summary.filled
+    .map((field) => t(`import.fields.${field}`))
+    .join(", ")
 
   return (
     <div
@@ -42,13 +49,12 @@ function ImportSummaryNote(props: IProps) {
       <div className="min-w-0 space-y-1">
         <p className="font-medium">
           {summary.filled.length > 0
-            ? `Filled from the listing: ${summary.filled.join(", ")}. Please check these values.`
-            : "The listing didn't state any numbers we could use."}
+            ? t("import.summary.filled", { fields: filled })
+            : t("import.summary.nothingFilled")}
         </p>
         {summary.estimatedHausgeldSplit && (
           <p className="text-muted-foreground">
-            The listing only gave total Hausgeld, so we assumed 60% is allocable
-            to a tenant. Adjust it once you have the Hausgeldabrechnung.
+            {t("import.summary.estimatedSplit")}
           </p>
         )}
         {facts.length > 0 && (
@@ -65,7 +71,7 @@ function ImportSummaryNote(props: IProps) {
         className="shrink-0"
         onClick={onDismiss}
       >
-        Dismiss
+        {t("import.summary.dismiss")}
       </Button>
     </div>
   )

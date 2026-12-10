@@ -5,6 +5,8 @@
  * from buildLedger (ledger.ts) and add up exactly as shown.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { cn, formatMoney } from "@/common/utils"
 import type { ILedger } from "./ledger"
 
@@ -21,13 +23,14 @@ interface IProps {
 /** Default component. The monthly breakdown. */
 function MonthlyLedger(props: IProps) {
   const { ledger, title } = props
+  const { t } = useTranslation("evaluate")
 
   return (
     <section className="mt-12 sm:mt-14" data-testid="evaluation-breakdown">
       <h2 className="text-xl font-semibold tracking-[-0.01em]">{title}</h2>
       <table
         className="tabular-nums mt-4 w-full border-collapse"
-        aria-label="Monthly cashflow"
+        aria-label={t("breakdown.ariaLabel")}
       >
         <tbody>
           {ledger.rows.map((row) => {

@@ -5,9 +5,14 @@
 
 import { ChevronDown } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 as CURRENCY_FORMATTER } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0 as CURRENCY_FORMATTER,
+  formatNumber as formatLocaleNumber,
+  formatRate,
+} from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -51,6 +56,7 @@ function parseNumber(value: string): number {
 /** Default component. Property information section. */
 function PropertyInfoSection(props: IProps) {
   const { values, onChange, errors, className } = props
+  const { t } = useTranslation("evaluate")
   const [showFees, setShowFees] = useState(false)
 
   const handleNumberChange = (
@@ -90,35 +96,38 @@ function PropertyInfoSection(props: IProps) {
 
   return (
     <InputSection
-      title="The flat"
-      description="Usually listed in the exposé"
+      title={t("form.property.title")}
+      description={t("form.property.description")}
       className={className}
     >
-      <FormRow htmlFor="address" label="Address" optional>
+      <FormRow htmlFor="address" label={t("form.property.address")} optional>
         <Input
           id="address"
           type="text"
-          placeholder="Enter property address"
+          placeholder={t("form.property.addressPlaceholder")}
           value={values.address}
           onChange={(e) => onChange({ address: e.target.value })}
         />
       </FormRow>
       <FormRow
         htmlFor="stateCode"
-        label="State (Bundesland)"
-        tooltip="Sets the property transfer tax (Grunderwerbsteuer) and compares price and rent with the state average"
+        label={t("form.property.state")}
+        tooltip={t("form.property.stateTooltip")}
       >
         <Select
           value={values.stateCode ?? ""}
           onValueChange={handleStateChange}
         >
           <SelectTrigger id="stateCode" className="w-full">
-            <SelectValue placeholder="Select state" />
+            <SelectValue placeholder={t("form.property.statePlaceholder")} />
           </SelectTrigger>
           <SelectContent>
             {GERMAN_STATES.map((state) => (
               <SelectItem key={state.code} value={state.code}>
-                {state.name} ({state.transferTaxRate}% transfer tax)
+                {t("form.property.stateOption", {
+                  name: state.name,
+                  rate: formatRate(state.transferTaxRate),
+                })}
               </SelectItem>
             ))}
           </SelectContent>
@@ -126,8 +135,8 @@ function PropertyInfoSection(props: IProps) {
       </FormRow>
       <FormRow
         htmlFor="squareMeters"
-        label="Living space (m²)"
-        tooltip="Total usable living area in square meters, as listed in the property exposé (Wohnfläche)"
+        label={t("form.property.squareMeters")}
+        tooltip={t("form.property.squareMetersTooltip")}
         required
         error={errors?.squareMeters}
       >
@@ -137,14 +146,14 @@ function PropertyInfoSection(props: IProps) {
           type="number"
           step="0.1"
           min="0"
-          placeholder="e.g., 25.7"
+          placeholder={t("form.property.squareMetersPlaceholder")}
           value={values.squareMeters || ""}
           onChange={(e) => handlePercentChange("squareMeters", e.target.value)}
         />
       </FormRow>
       <FormRow
         htmlFor="purchasePrice"
-        label="Purchase price (€)"
+        label={t("form.property.purchasePrice")}
         required
         error={errors?.purchasePrice}
       >
@@ -153,7 +162,7 @@ function PropertyInfoSection(props: IProps) {
           aria-invalid={errors?.purchasePrice ? true : undefined}
           type="text"
           inputMode="numeric"
-          placeholder="e.g., 240,000"
+          placeholder={t("form.property.purchasePricePlaceholder")}
           value={formatNumber(values.purchasePrice)}
           onChange={(e) => handleNumberChange("purchasePrice", e.target.value)}
         />
@@ -164,7 +173,7 @@ function PropertyInfoSection(props: IProps) {
         <SummaryRows
           rows={[
             {
-              label: "Price per m²",
+              label: t("form.property.pricePerSqm"),
               value: CURRENCY_FORMATTER.format(pricePerSqm),
             },
           ]}
@@ -180,11 +189,14 @@ function PropertyInfoSection(props: IProps) {
         aria-controls="transaction-fees"
       >
         <span>
-          Purchase costs (Kaufnebenkosten)
+          {t("form.property.feesToggle")}
           <span className="block text-xs font-normal">
-            Broker {values.brokerFeePercent}% · notary {values.notaryFeePercent}
-            % · land registry {values.landRegistryFeePercent}% · transfer tax{" "}
-            {values.transferTaxPercent}%
+            {t("form.property.feesSummary", {
+              broker: formatRate(values.brokerFeePercent),
+              notary: formatRate(values.notaryFeePercent),
+              landRegistry: formatRate(values.landRegistryFeePercent),
+              transferTax: formatRate(values.transferTaxPercent),
+            })}
           </span>
         </span>
         <ChevronDown
@@ -197,8 +209,8 @@ function PropertyInfoSection(props: IProps) {
       <div id="transaction-fees" hidden={!showFees} className="space-y-3">
         <FormRow
           htmlFor="brokerFee"
-          label="Broker fee (%)"
-          tooltip="Maklergebühr — agent commission, typically 3-7% split between buyer and seller"
+          label={t("form.property.brokerFee")}
+          tooltip={t("form.property.brokerFeeTooltip")}
         >
           <Input
             id="brokerFee"
@@ -214,8 +226,8 @@ function PropertyInfoSection(props: IProps) {
         </FormRow>
         <FormRow
           htmlFor="notaryFee"
-          label="Notary fee (%)"
-          tooltip="Notargebühren — legally required for property transfer, typically ~1.5% of purchase price"
+          label={t("form.property.notaryFee")}
+          tooltip={t("form.property.notaryFeeTooltip")}
         >
           <Input
             id="notaryFee"
@@ -231,8 +243,8 @@ function PropertyInfoSection(props: IProps) {
         </FormRow>
         <FormRow
           htmlFor="landRegistryFee"
-          label="Land registry fee (%)"
-          tooltip="Grundbuchgebühren — fee for registering ownership in the Grundbuch, typically ~0.5%"
+          label={t("form.property.landRegistryFee")}
+          tooltip={t("form.property.landRegistryFeeTooltip")}
         >
           <Input
             id="landRegistryFee"
@@ -248,8 +260,8 @@ function PropertyInfoSection(props: IProps) {
         </FormRow>
         <FormRow
           htmlFor="transferTax"
-          label="Transfer tax (%)"
-          tooltip="Grunderwerbsteuer — varies by state (Bundesland), from 3.5% to 6.5% of purchase price"
+          label={t("form.property.transferTax")}
+          tooltip={t("form.property.transferTaxTooltip")}
         >
           <Input
             id="transferTax"
@@ -270,7 +282,9 @@ function PropertyInfoSection(props: IProps) {
         <SummaryRows
           rows={[
             {
-              label: `Buying costs in total (${totalIncidentalPercent.toFixed(2)}%)`,
+              label: t("form.property.buyingCostsTotal", {
+                percent: formatLocaleNumber(totalIncidentalPercent, 2),
+              }),
               value: CURRENCY_FORMATTER.format(totalIncidentalCosts),
             },
           ]}

@@ -14,6 +14,7 @@ import {
   type FlagSeverity,
   severityTag,
 } from "@/components/Calculators/PropertyEvaluationCalculator/result/severity"
+import type { EvaluateT } from "@/components/Calculators/PropertyEvaluationCalculator/result/translate"
 import {
   buildVerdict,
   cashNeededNote,
@@ -56,14 +57,17 @@ const SAMPLE = {
 } as const
 
 /** Built at render time so the amounts follow the active language. */
-function sampleVerdict(): IVerdict {
-  return buildVerdict({
-    purpose: "rent_out",
-    monthlyAfterTax: SAMPLE.monthlyAfterTax,
-    monthlyBeforeTax: SAMPLE.monthlyBeforeTax,
-    monthlyOwnerCost: 0,
-    monthlyRepayment: 0,
-  })
+function sampleVerdict(t: EvaluateT): IVerdict {
+  return buildVerdict(
+    {
+      purpose: "rent_out",
+      monthlyAfterTax: SAMPLE.monthlyAfterTax,
+      monthlyBeforeTax: SAMPLE.monthlyBeforeTax,
+      monthlyOwnerCost: 0,
+      monthlyRepayment: 0,
+    },
+    t,
+  )
 }
 
 /******************************************************************************
@@ -95,11 +99,12 @@ function Verdict(props: { verdict: IVerdict }) {
 /** Three numbers in a hairline row, as under the real verdict. */
 function KeyNumbers() {
   const { t } = useTranslation("landing")
+  const { t: te } = useTranslation("evaluate")
   const keyNumbers = [
     {
       label: t("preview.cashNeeded"),
       value: formatMoney(SAMPLE.cashNeeded),
-      note: cashNeededNote(SAMPLE.loanPercent, false),
+      note: cashNeededNote(SAMPLE.loanPercent, false, te),
       isLoss: false,
     },
     {
@@ -154,6 +159,7 @@ function KeyNumbers() {
  */
 function ThingsToAsk() {
   const { t } = useTranslation("landing")
+  const { t: te } = useTranslation("evaluate")
 
   return (
     <div className="mt-6">
@@ -162,7 +168,7 @@ function ThingsToAsk() {
       </p>
       <ol className="mt-3">
         {SAMPLE.flags.map((flag, i) => {
-          const tag = severityTag(flag.severity)
+          const tag = severityTag(flag.severity, te)
           return (
             <li
               key={flag.code}
@@ -203,7 +209,8 @@ function ThingsToAsk() {
 /** Default component. The example result, framed like the app. */
 function EvaluationPreview() {
   const { t } = useTranslation("landing")
-  const verdict = sampleVerdict()
+  const { t: te } = useTranslation("evaluate")
+  const verdict = sampleVerdict(te)
   const meta = `${SAMPLE.area} · ${SAMPLE.squareMeters} m² · ${formatMoney(SAMPLE.purchasePrice)}`
 
   return (

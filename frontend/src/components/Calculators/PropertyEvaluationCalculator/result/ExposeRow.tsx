@@ -5,6 +5,7 @@
  */
 
 import { useId, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { ExposeRequestCard } from "../sections"
@@ -22,6 +23,7 @@ interface IProps {
 /** Default component. Secondary action under the result. */
 function ExposeRow(props: IProps) {
   const { address, defaultListing, defaultAgentName } = props
+  const { t } = useTranslation("evaluate")
   const [open, setOpen] = useState(false)
   const panelId = useId()
 
@@ -29,10 +31,9 @@ function ExposeRow(props: IProps) {
     <section className="mt-12 border-y py-5 sm:mt-14">
       <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div>
-          <h2 className="font-semibold">Ask the agent for the documents</h2>
+          <h2 className="font-semibold">{t("email.heading")}</h2>
           <p className="text-sm text-muted-foreground">
-            A ready-to-send email in German for the exposé, Teilungserklärung
-            and the last three owners' meeting minutes.
+            {t("email.description")}
           </p>
         </div>
         <Button
@@ -44,7 +45,7 @@ function ExposeRow(props: IProps) {
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? "Hide the email" : "Write the email"}
+          {open ? t("email.hide") : t("email.show")}
         </Button>
       </div>
       <div id={panelId} hidden={!open} className="mt-5">
