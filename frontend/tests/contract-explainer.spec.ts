@@ -65,11 +65,12 @@ const EMPTY_ANALYSIS = {
 async function mockApi(
   page: Page,
   analyse: (path: string) => { status: number; json: unknown },
+  user: typeof USER = USER,
 ) {
   const hits: string[] = []
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname
-    if (path.endsWith("/users/me")) return route.fulfill({ json: USER })
+    if (path.endsWith("/users/me")) return route.fulfill({ json: user })
     if (path.includes("/contracts/analyze")) {
       hits.push(path)
       const { status, json } = analyse(path)
@@ -162,4 +163,84 @@ test("an analysis with no clauses shows an explanatory empty state", async ({
     "This analysis has no clauses. The analysis service may have failed; run it again.",
   )
   await expect(page.getByText("0 clauses analyzed")).toHaveCount(0)
+})
+
+test.describe("German", () => {
+  test.skip(!isFlagOn("GERMAN"), "German version is off in this build")
+
+  // A mocked account that saved German; the shared superuser is never touched.
+  const GERMAN_USER = { ...USER, preferred_language: "de" }
+
+  const ANALYSIS = {
+    ...EMPTY_ANALYSIS,
+    summary: "A standard purchase contract.",
+    analyzed_clauses: [
+      {
+        section_name: "Kaufpreis",
+        section_name_en: "Purchase price",
+        original_text: "Der Kaufpreis beträgt 350.000 EUR.",
+        plain_english_explanation: "The price is EUR 350,000.",
+        risk_level: "high",
+        risk_reason: "Payment is due before the Grundbuch entry.",
+        is_unusual: true,
+        unusual_terms: [],
+        page_number: null,
+      },
+    ],
+    overall_risk_assessment: "medium",
+    purchase_price: 350000,
+    clause_count: 4,
+    is_truncated: true,
+  }
+
+  test("a 503 shows the German alert and retry", async ({ page }) => {
+    await mockApi(page, () => ({ status: 503, json: UNAVAILABLE }), GERMAN_USER)
+    await signIn(page)
+    await page.goto("/contract-explainer")
+
+    await expect(
+      page.getByRole("heading", { name: "Vertragserklärung" }),
+    ).toBeVisible()
+    // The route title is set on load, so check it once German is the
+    // starting language (the account language is now saved on the device).
+    await page.reload()
+    await expect(page).toHaveTitle("Vertragserklärung - HeimPath")
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "kaufvertrag.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+    })
+
+    await expect(page.getByTestId("contract-analysis-error")).toContainText(
+      "Es wurde nichts gespeichert",
+    )
+    await expect(
+      page.getByRole("button", { name: "Erneut versuchen" }),
+    ).toBeVisible()
+  })
+
+  test("the analysis view uses German labels and formats", async ({ page }) => {
+    await mockApi(page, () => ({ status: 201, json: ANALYSIS }), GERMAN_USER)
+    await signIn(page)
+    await page.goto("/contract-explainer")
+
+    await page.getByRole("tab", { name: "Text einfügen" }).click()
+    await page.getByPlaceholder(/Text des Kaufvertrags/).fill(CONTRACT_TEXT)
+    await page.getByRole("button", { name: "Text analysieren" }).click()
+
+    await expect(page.getByText("4 Klauseln analysiert")).toBeVisible()
+    await expect(page.getByText("Gesamt: mittleres Risiko")).toBeVisible()
+    await expect(page.getByText("Erkannter Kaufpreis: 350.000 €")).toBeVisible()
+    await expect(page.getByText("1. Kaufpreis")).toBeVisible()
+    await expect(page.getByText("Hohes Risiko")).toBeVisible()
+    await expect(
+      page.getByText("3 weitere Klauseln mit dem HeimPath Pass verfügbar"),
+    ).toBeVisible()
+    await expect(page.getByText(/automatisch gelöscht$/).first()).toContainText(
+      "9. Jan. 2027",
+    )
+    await expect(
+      page.getByRole("button", { name: /Weiteren Vertrag analysieren/ }),
+    ).toBeVisible()
+  })
 })

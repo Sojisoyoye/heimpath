@@ -3,6 +3,7 @@
  * Confirms permanent deletion of a contract analysis
  */
 
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,6 +29,7 @@ interface IProps {
 /** Default component. Confirmation dialog for contract analysis deletion. */
 function DeleteContractAnalysisDialog(props: Readonly<IProps>) {
   const { open, onOpenChange, onConfirm, isPending = false } = props
+  const { t } = useTranslation("contract")
 
   // Keep the dialog open while the delete is in flight (no Escape/overlay close).
   const handleOpenChange = (nextOpen: boolean) => {
@@ -39,17 +41,14 @@ function DeleteContractAnalysisDialog(props: Readonly<IProps>) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete analysis</DialogTitle>
-          <DialogDescription>
-            This permanently deletes the analysis and disables any share link
-            you created for it. You will not be able to undo this action.
-          </DialogDescription>
+          <DialogTitle>{t("delete.title")}</DialogTitle>
+          <DialogDescription>{t("delete.description")}</DialogDescription>
         </DialogHeader>
 
         <DialogFooter className="mt-4">
           <DialogClose asChild>
             <Button variant="outline" disabled={isPending}>
-              Cancel
+              {t("delete.cancel")}
             </Button>
           </DialogClose>
           <Button
@@ -57,7 +56,7 @@ function DeleteContractAnalysisDialog(props: Readonly<IProps>) {
             onClick={onConfirm}
             disabled={isPending}
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending ? t("delete.deleting") : t("delete.button")}
           </Button>
         </DialogFooter>
       </DialogContent>

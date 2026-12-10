@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Contract Explainer - HeimPath",
+  "header": {
+    "title": "Contract Explainer",
+    "description": "Upload a German Kaufvertrag (purchase contract) PDF and receive a clause-by-clause plain-English analysis with risk ratings."
+  },
+  "freeNotice": {
+    "label": "Without a pass: ",
+    "body": "You can analyze a contract, but only the first 3 clauses are visible. Get the HeimPath Pass for the full analysis."
+  },
+  "tabs": {
+    "upload": "Upload PDF",
+    "paste": "Paste text"
+  },
+  "notices": {
+    "retention": "The PDF or pasted text is not stored after the analysis. The analysis itself is deleted automatically about {{days}} days after it is created.",
+    "aiOutput": "AI-generated translations and analyses may contain errors or omissions. The original German document is legally binding."
+  },
+  "upload": {
+    "drop": "Drop your Kaufvertrag PDF here",
+    "browse": "or click to browse — PDF only, max {{mb}} MB",
+    "onlyPdf": "Only PDF files can be analysed. Choose a .pdf file.",
+    "tooLarge": "This file is larger than {{mb}} MB. Choose a smaller PDF or paste the text instead.",
+    "tryAgain": "Try again"
+  },
+  "paste": {
+    "placeholder": "Paste the German Kaufvertrag text here…",
+    "characters": "{{n}} characters",
+    "empty": "Paste contract text above",
+    "submit": "Analyze text"
+  },
+  "analyzing": {
+    "title": "Analyzing your contract with AI…",
+    "subtitleLarge": "This may take up to 60 seconds for large contracts.",
+    "subtitle": "This may take up to 60 seconds."
+  },
+  "errors": {
+    "fallback": "The analysis didn't finish. Nothing was saved. Please try again.",
+    "passthrough": "{{detail}}",
+    "rateLimited": "{{detail}}",
+    "analysis_unavailable": "The contract analysis service is unavailable right now. Nothing was saved. Please try again in a few minutes.",
+    "analysis_empty": "We couldn't find any clauses to explain. Nothing was saved. Check that this is the text of a German purchase contract and try again.",
+    "no_text_found": "We couldn't read any text in this PDF. Nothing was saved. If it is a scan, paste the contract text instead."
+  },
+  "results": {
+    "analyzeAnother": "← Analyze another contract",
+    "clausesAnalyzed_one": "{{count}} clause analyzed",
+    "clausesAnalyzed_other": "{{count}} clauses analyzed",
+    "autoDelete": "Deleted automatically within 24 hours after {{date}}",
+    "overallRisk": {
+      "high": "Overall: High Risk",
+      "medium": "Overall: Medium Risk",
+      "low": "Overall: Low Risk"
+    },
+    "summary": "Summary",
+    "priceDetected": "Purchase price detected: {{price}}",
+    "priceHint": "See this property's monthly cashflow and yield.",
+    "evaluate": "Evaluate this property",
+    "empty": "This analysis has no clauses. The analysis service may have failed; run it again.",
+    "clauses": "Clauses",
+    "passNotice": "Get the HeimPath Pass to unlock the notary checklist and all clause explanations."
+  },
+  "upgrade": {
+    "more_one": "{{count}} more clause available with the HeimPath Pass",
+    "more_other": "{{count}} more clauses available with the HeimPath Pass",
+    "body": "Get the pass to see the full analysis, notary checklist, and detailed risk explanations for all clauses.",
+    "cta": "Get the HeimPath Pass"
+  },
+  "share": {
+    "share": "Share",
+    "copy": "Copy Link",
+    "copied": "Link copied to clipboard!",
+    "generated": "Shareable link generated.",
+    "failed": "Could not generate share link. Please try again."
+  },
+  "delete": {
+    "button": "Delete",
+    "deleting": "Deleting...",
+    "cancel": "Cancel",
+    "title": "Delete analysis",
+    "description": "This permanently deletes the analysis and disables any share link you created for it. You will not be able to undo this action.",
+    "deleted": "Contract analysis deleted.",
+    "failed": "Could not delete the analysis. Please try again."
+  },
+  "checklist": {
+    "title": "What to Ask Your Notary",
+    "priority": {
+      "essential": "essential",
+      "recommended": "recommended",
+      "optional": "optional"
+    }
+  },
+  "clause": {
+    "risk": {
+      "high": "High Risk",
+      "medium": "Medium Risk",
+      "low": "Low Risk"
+    },
+    "unusual": "Unusual",
+    "original": "Original (German)",
+    "explanation": "Plain English"
+  }
+}

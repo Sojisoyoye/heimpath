@@ -5,6 +5,7 @@
 
 import { AlertTriangle, ChevronDown, ChevronRight, Tag } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -26,12 +27,6 @@ const RISK_STYLES: Record<string, string> = {
   low: "",
 }
 
-const RISK_LABELS: Record<string, string> = {
-  high: "High Risk",
-  medium: "Medium Risk",
-  low: "Low Risk",
-}
-
 /******************************************************************************
                               Components
 ******************************************************************************/
@@ -39,6 +34,10 @@ const RISK_LABELS: Record<string, string> = {
 /** Single expandable clause card. */
 function ClauseCard(props: Readonly<IProps>) {
   const { clause, index } = props
+  const { t, i18n } = useTranslation("contract")
+  // German readers get the German section name; English keeps the
+  // translated name with the German one beside it.
+  const isGerman = i18n.resolvedLanguage === "de"
   const [expanded, setExpanded] = useState(index === 0)
 
   return (
@@ -46,7 +45,7 @@ function ClauseCard(props: Readonly<IProps>) {
       <CardHeader className="py-3 px-4">
         <button
           type="button"
-          className="w-full text-left cursor-pointer select-none"
+          className="w-full min-w-0 text-left cursor-pointer select-none"
           onClick={() => setExpanded((v) => !v)}
         >
           <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -56,25 +55,28 @@ function ClauseCard(props: Readonly<IProps>) {
               ) : (
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
               )}
-              <span className="text-sm font-medium truncate">
-                {index + 1}. {clause.sectionNameEn}
+              <span className="min-w-0 text-sm font-medium truncate">
+                {index + 1}.{" "}
+                {isGerman ? clause.sectionName : clause.sectionNameEn}
               </span>
-              <span className="text-xs text-muted-foreground hidden sm:inline truncate">
-                ({clause.sectionName})
-              </span>
+              {!isGerman && (
+                <span className="text-xs text-muted-foreground hidden sm:inline truncate">
+                  ({clause.sectionName})
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {clause.isUnusual && (
                 <Badge variant="outline" className="text-xs">
                   <AlertTriangle className="h-3 w-3 mr-1" />
-                  Unusual
+                  {t("clause.unusual")}
                 </Badge>
               )}
               <Badge
                 variant="outline"
                 className={cn("text-xs", RISK_STYLES[clause.riskLevel])}
               >
-                {RISK_LABELS[clause.riskLevel]}
+                {t(`clause.risk.${clause.riskLevel}`)}
               </Badge>
             </div>
           </div>
@@ -87,7 +89,7 @@ function ClauseCard(props: Readonly<IProps>) {
             {/* Original German */}
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Original (German)
+                {t("clause.original")}
               </p>
               <div className="text-sm text-muted-foreground leading-relaxed">
                 {clause.originalText}
@@ -97,7 +99,7 @@ function ClauseCard(props: Readonly<IProps>) {
             {/* English explanation */}
             <div className="space-y-1">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Plain English
+                {t("clause.explanation")}
               </p>
               <div className="text-sm leading-relaxed">
                 {clause.plainEnglishExplanation}
