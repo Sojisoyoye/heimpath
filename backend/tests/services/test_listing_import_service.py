@@ -88,3 +88,21 @@ def test_pdf_without_text_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(svc, "extract_pdf_text", lambda _b: "   ")
     with pytest.raises(ValueError):
         asyncio.run(svc.extract_listing_from_pdf(b"%PDF-1.4"))
+
+
+def test_call_claude_uses_auto_tool_choice_and_current_model() -> None:
+    """Current models reject a forced tool_choice; the call must use auto."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    block = SimpleNamespace(type="tool_use", input={"living_area_sqm": 62})
+    client = MagicMock()
+    client.messages.create.return_value = SimpleNamespace(content=[block])
+
+    result = svc._call_claude.__wrapped__(client, "listing text")
+
+    kwargs = client.messages.create.call_args.kwargs
+    assert kwargs["tool_choice"] == {"type": "auto"}
+    assert kwargs["model"] == svc.settings.LLM_MODEL
+    assert kwargs["max_tokens"] >= 4096
+    assert result == {"living_area_sqm": 62}

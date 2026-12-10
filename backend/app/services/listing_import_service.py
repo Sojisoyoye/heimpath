@@ -142,14 +142,29 @@ def extract_pdf_text(file_bytes: bytes) -> str:
 
 @anthropic_retry
 def _call_claude(client: anthropic.Anthropic, text: str) -> dict[str, Any]:
-    """Ask Claude for the structured listing facts via a forced tool call."""
+    """Ask Claude for the structured listing facts via the record_listing tool.
+
+    Current models reject a forced tool_choice, so the tool is offered with
+    "auto" and the prompt tells the model to always answer through it.
+    """
     message = client.messages.create(
         model=settings.LLM_MODEL,
-        max_tokens=1024,
+        # Room for the model's thinking plus the tool call; extraction is
+        # simple, so low effort keeps it fast and cheap.
+        max_tokens=8000,
+        output_config={"effort": "low"},
         system=_SYSTEM_PROMPT,
         tools=[_TOOL],
-        tool_choice={"type": "tool", "name": "record_listing"},
-        messages=[{"role": "user", "content": f"Listing text:\n\n{text}"}],
+        tool_choice={"type": "auto"},
+        messages=[
+            {
+                "role": "user",
+                "content": (
+                    "Call record_listing once with the facts from this listing."
+                    f"\n\nListing text:\n\n{text}"
+                ),
+            }
+        ],
     )
     for block in message.content:
         if getattr(block, "type", None) == "tool_use":

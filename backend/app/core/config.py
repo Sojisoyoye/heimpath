@@ -203,7 +203,7 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("LLM_API_KEY", "ANTHROPIC_API_KEY"),
     )
     LLM_MODEL: str = Field(
-        default="claude-sonnet-4-20250514",
+        default="claude-sonnet-5-5",
         validation_alias=AliasChoices("LLM_MODEL", "ANTHROPIC_MODEL"),
     )
     LLM_MAX_TOKENS: int = Field(
