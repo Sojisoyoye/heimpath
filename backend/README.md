@@ -342,7 +342,7 @@ The email templates are in `./backend/app/email-templates/`. Here, there are two
 
 Edit the `.mjml` sources, never the HTML in `build`. Shared pieces live in `src/partials/`
 and are pulled in with `<mj-include>`: `head.mjml` (black text on white, the teal `#009688`
-button) and `footer.mjml` (one-liner, legal address from the `LEGAL_ENTITY_*` settings, Imprint
+button with a 19px bold label: white on that teal is 3.7:1, which passes only as large text) and `footer.mjml` (one-liner, legal address from the `LEGAL_ENTITY_*` settings, Imprint
 link and, when the template gets an `unsubscribe_url`, the unsubscribe link).
 `render_email_template()` fills in the footer values for every email.
 
