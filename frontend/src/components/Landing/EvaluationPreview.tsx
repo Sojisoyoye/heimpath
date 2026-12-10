@@ -7,15 +7,19 @@
  * so the text matches what the product shows for the same inputs.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { cn, formatMoney } from "@/common/utils"
 import {
   type FlagSeverity,
   severityTag,
 } from "@/components/Calculators/PropertyEvaluationCalculator/result/severity"
+import type { EvaluateT } from "@/components/Calculators/PropertyEvaluationCalculator/result/translate"
 import {
   buildVerdict,
   cashNeededNote,
   formatPercent,
+  type IVerdict,
 } from "@/components/Calculators/PropertyEvaluationCalculator/result/verdict"
 import { Logo } from "@/components/Common/Logo"
 import { Badge } from "@/components/ui/badge"
@@ -44,79 +48,86 @@ const SAMPLE = {
     {
       code: "negative_cashflow",
       severity: "warning" as FlagSeverity,
-      title: "You pay in every month",
-      ask: "Can the price come down, can you put in more equity, or is the rent below market and likely to rise?",
     },
     {
       code: "high_price_factor",
       severity: "warning" as FlagSeverity,
-      title: "Expensive compared with the rent",
-      ask: "What justifies the price: location, condition, or expected rent rises?",
     },
   ],
 } as const
 
-const VERDICT = buildVerdict({
-  purpose: "rent_out",
-  monthlyAfterTax: SAMPLE.monthlyAfterTax,
-  monthlyBeforeTax: SAMPLE.monthlyBeforeTax,
-  monthlyOwnerCost: 0,
-  monthlyRepayment: 0,
-})
-
-const META = `${SAMPLE.area} · ${SAMPLE.squareMeters} m² · ${formatMoney(SAMPLE.purchasePrice)}`
-
-const KEY_NUMBERS = [
-  {
-    label: "Cash you need",
-    value: formatMoney(SAMPLE.cashNeeded),
-    note: cashNeededNote(SAMPLE.loanPercent, false),
-    isLoss: false,
-  },
-  {
-    label: "Per month, after tax",
-    value: formatMoney(SAMPLE.monthlyAfterTax, { signed: true }),
-    note: `${formatMoney(SAMPLE.monthlyBeforeTax, { signed: true })} before tax`,
-    isLoss: true,
-  },
-  {
-    label: "Gross yield",
-    value: formatPercent(SAMPLE.grossYield),
-    note: `Net ${formatPercent(SAMPLE.netYield)} incl. buying costs`,
-    isLoss: false,
-  },
-] as const
+/** Built at render time so the amounts follow the active language. */
+function sampleVerdict(t: EvaluateT): IVerdict {
+  return buildVerdict(
+    {
+      purpose: "rent_out",
+      monthlyAfterTax: SAMPLE.monthlyAfterTax,
+      monthlyBeforeTax: SAMPLE.monthlyBeforeTax,
+      monthlyOwnerCost: 0,
+      monthlyRepayment: 0,
+    },
+    t,
+  )
+}
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
 /** The verdict sentence, with the amount in muted red for a loss. */
-function Verdict() {
+function Verdict(props: Readonly<{ verdict: IVerdict }>) {
+  const { verdict } = props
   return (
     <p
       className="mt-1.5 text-[26px] font-semibold leading-[1.12] tracking-[-0.025em] sm:text-[30px]"
       data-testid="preview-verdict"
     >
-      {VERDICT.lead}
+      {verdict.lead}
       <span
         className={cn(
           "tabular-nums",
-          VERDICT.tone === "loss" && "text-destructive",
+          verdict.tone === "loss" && "text-destructive",
         )}
       >
-        {VERDICT.amount}
+        {verdict.amount}
       </span>
-      <span className="whitespace-nowrap">{VERDICT.tail}</span>
+      <span className="whitespace-nowrap">{verdict.tail}</span>
     </p>
   )
 }
 
 /** Three numbers in a hairline row, as under the real verdict. */
 function KeyNumbers() {
+  const { t } = useTranslation("landing")
+  const { t: te } = useTranslation("evaluate")
+  const keyNumbers = [
+    {
+      label: t("preview.cashNeeded"),
+      value: formatMoney(SAMPLE.cashNeeded),
+      note: cashNeededNote(SAMPLE.loanPercent, false, te),
+      isLoss: false,
+    },
+    {
+      label: t("preview.monthlyAfterTax"),
+      value: formatMoney(SAMPLE.monthlyAfterTax, { signed: true }),
+      note: t("preview.beforeTax", {
+        amount: formatMoney(SAMPLE.monthlyBeforeTax, { signed: true }),
+      }),
+      isLoss: true,
+    },
+    {
+      label: t("preview.grossYield"),
+      value: formatPercent(SAMPLE.grossYield),
+      note: t("preview.netYield", {
+        percent: formatPercent(SAMPLE.netYield),
+      }),
+      isLoss: false,
+    },
+  ]
+
   return (
     <dl className="mt-6 grid grid-cols-3 border-y">
-      {KEY_NUMBERS.map((n, i) => (
+      {keyNumbers.map((n, i) => (
         <div
           key={n.label}
           className={cn(
@@ -147,14 +158,17 @@ function KeyNumbers() {
  * the one the pass unlocks, so the count in the heading matches the list.
  */
 function ThingsToAsk() {
+  const { t } = useTranslation("landing")
+  const { t: te } = useTranslation("evaluate")
+
   return (
     <div className="mt-6">
       <p className="text-[15px] font-semibold tracking-[-0.01em]">
-        {SAMPLE.flagCount} things to ask before you make an offer
+        {t("preview.thingsToAsk", { n: SAMPLE.flagCount })}
       </p>
       <ol className="mt-3">
         {SAMPLE.flags.map((flag, i) => {
-          const tag = severityTag(flag.severity)
+          const tag = severityTag(flag.severity, te)
           return (
             <li
               key={flag.code}
@@ -162,12 +176,14 @@ function ThingsToAsk() {
             >
               <span className="tabular-nums text-ink-3">{i + 1}</span>
               <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-medium">
-                {flag.title}
+                {t(`preview.flags.${flag.code}.title`)}
                 <Badge variant={tag.variant}>{tag.label}</Badge>
               </p>
               <p className="col-start-2 mt-1 text-[13px] leading-snug text-muted-foreground">
-                <span className="font-medium text-foreground">Ask:</span>{" "}
-                {flag.ask}
+                <span className="font-medium text-foreground">
+                  {t("preview.ask")}
+                </span>{" "}
+                {t(`preview.flags.${flag.code}.ask`)}
               </p>
             </li>
           )
@@ -180,8 +196,9 @@ function ThingsToAsk() {
             {SAMPLE.flags.length + 1}
           </span>
           <p>
-            + {SAMPLE.flagCount - SAMPLE.flags.length} more with the HeimPath
-            Pass
+            {t("preview.moreWithPass", {
+              n: SAMPLE.flagCount - SAMPLE.flags.length,
+            })}
           </p>
         </li>
       </ol>
@@ -191,6 +208,11 @@ function ThingsToAsk() {
 
 /** Default component. The example result, framed like the app. */
 function EvaluationPreview() {
+  const { t } = useTranslation("landing")
+  const { t: te } = useTranslation("evaluate")
+  const verdict = sampleVerdict(te)
+  const meta = `${SAMPLE.area} · ${SAMPLE.squareMeters} m² · ${formatMoney(SAMPLE.purchasePrice)}`
+
   return (
     <figure className="w-full" data-testid="hero-evaluation-preview">
       <div className="overflow-hidden rounded-lg border bg-card text-card-foreground">
@@ -198,20 +220,20 @@ function EvaluationPreview() {
           <span aria-hidden="true">
             <Logo variant="app" asLink={false} />
           </span>
-          <Badge variant="outline">Example</Badge>
+          <Badge variant="outline">{t("preview.example")}</Badge>
         </div>
         <div className="px-5 pt-5 pb-2 sm:px-7 sm:pt-7">
-          <p className="text-sm text-muted-foreground">{META}</p>
-          <Verdict />
+          <p className="text-sm text-muted-foreground">{meta}</p>
+          <Verdict verdict={verdict} />
           <p className="mt-3 text-sm leading-normal text-muted-foreground">
-            {VERDICT.support}
+            {verdict.support}
           </p>
           <KeyNumbers />
           <ThingsToAsk />
         </div>
       </div>
       <figcaption className="mt-3 text-xs text-ink-3">
-        Example result with sample figures. Yours uses the numbers you enter.
+        {t("preview.caption")}
       </figcaption>
     </figure>
   )

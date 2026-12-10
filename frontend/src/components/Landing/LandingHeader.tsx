@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { Appearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -14,6 +15,7 @@ import { LandingMobileMenu } from "./LandingMobileMenu"
 
 /** Default component. Sticky header for the landing page. */
 function LandingHeader() {
+  const { t } = useTranslation("landing")
   const authenticated = isLoggedIn()
 
   return (
@@ -36,7 +38,7 @@ function LandingHeader() {
             asChild
             className="hidden px-2 sm:inline-flex sm:px-3"
           >
-            <Link to="/pricing">Pricing</Link>
+            <Link to="/pricing">{t("header.pricing")}</Link>
           </Button>
           <div className="hidden sm:block">
             <Appearance />
@@ -44,7 +46,7 @@ function LandingHeader() {
           {authenticated ? (
             <>
               <Button variant="outline" size="sm" asChild>
-                <Link to="/dashboard">Go to Dashboard</Link>
+                <Link to="/dashboard">{t("header.dashboard")}</Link>
               </Button>
               <NavUserMenu />
             </>
@@ -56,14 +58,12 @@ function LandingHeader() {
                 asChild
                 className="hidden sm:inline-flex"
               >
-                <Link to="/login">Log in</Link>
+                <Link to="/login">{t("actions.logIn")}</Link>
               </Button>
               {/* The free evaluation: try before buying (audit §3.4). */}
               {/* Outline: the page's own hero or CTA is the one teal action. */}
               <Button size="sm" variant="outline" asChild>
-                <Link to="/tools/roi-calculator">
-                  Check a property for free
-                </Link>
+                <Link to="/tools/roi-calculator">{t("actions.checkFree")}</Link>
               </Button>
             </>
           )}

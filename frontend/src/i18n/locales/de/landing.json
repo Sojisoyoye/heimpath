@@ -1,0 +1,230 @@
+{
+  "meta": {
+    "title": "Immobilie vor dem Kauf prüfen – HeimPath | Kaufnebenkosten, Finanzierung & Rendite",
+    "description": "Prüfen Sie ein Exposé vor der Besichtigung: Kaufnebenkosten je Bundesland, Finanzierung, Mietrendite und Warnsignale. Mit kostenlosen Rechnern."
+  },
+  "actions": {
+    "checkFree": "Immobilie kostenlos prüfen",
+    "seeHow": "So funktioniert’s",
+    "logIn": "Anmelden"
+  },
+  "header": {
+    "pricing": "Preise",
+    "dashboard": "Zum Dashboard"
+  },
+  "menu": {
+    "open": "Menü öffnen",
+    "home": "Startseite",
+    "tools": "Kostenlose Rechner",
+    "guides": "Städteführer (auf Englisch)",
+    "laws": "Gesetze (auf Englisch)",
+    "glossary": "Glossar (auf Englisch)",
+    "pricing": "Preise",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "hero": {
+    "title": "Lohnt sich die Immobilie? Finden Sie es vor der Besichtigung heraus.",
+    "subtitle": "Geben Sie Kaufpreis und Miete aus dem Exposé ein und sehen Sie Gesamtkosten, nötiges Eigenkapital, Mietrendite und Warnsignale.",
+    "offer": "Kostenlose Rechner · HeimPath Pass {{price}} für {{months}} Monate, {{vat}}",
+    "vat": {
+      "inclusive": "inkl. MwSt.",
+      "kleinunternehmer": "gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmer)"
+    }
+  },
+  "preview": {
+    "example": "Beispiel",
+    "caption": "Beispielergebnis mit Musterzahlen. Ihr Ergebnis beruht auf Ihren eigenen Angaben.",
+    "cashNeeded": "Nötiges Eigenkapital",
+    "monthlyAfterTax": "Pro Monat, nach Steuern",
+    "beforeTax": "{{amount}} vor Steuern",
+    "grossYield": "Bruttomietrendite",
+    "netYield": "Netto {{percent}} inkl. Kaufnebenkosten",
+    "thingsToAsk": "{{n}} Fragen, die Sie vor einem Angebot klären sollten",
+    "ask": "Fragen Sie:",
+    "moreWithPass": "+ {{n}} weitere mit dem HeimPath Pass",
+    "flags": {
+      "negative_cashflow": {
+        "title": "Sie zahlen jeden Monat drauf",
+        "ask": "Ist beim Preis noch Spielraum, können Sie mehr Eigenkapital einbringen, oder liegt die Miete unter dem Marktniveau und dürfte steigen?"
+      },
+      "high_price_factor": {
+        "title": "Teuer im Verhältnis zur Miete",
+        "ask": "Was rechtfertigt den Preis: Lage, Zustand oder erwartete Mietsteigerungen?"
+      }
+    }
+  },
+  "calculators": {
+    "free": "Kostenlos, ohne Anmeldung",
+    "tabs": {
+      "mortgage": {
+        "label": "Finanzierung",
+        "headline": "Berechnen Sie Ihre monatliche Rate, bevor Sie etwas unterschreiben.",
+        "sub": "Sehen Sie den vollständigen Tilgungsplan und vergleichen Sie Zinssätze für Ihre Baufinanzierung direkt nebeneinander.",
+        "learnMore": "Zum vollständigen Finanzierungsrechner"
+      },
+      "purchase-cost": {
+        "label": "Kaufkosten",
+        "headline": "Kennen Sie Ihre tatsächlichen Kaufkosten, bevor Sie ein Angebot machen.",
+        "sub": "Grunderwerbsteuer, Notar- und Grundbuchkosten und Maklerprovision – alle Kaufnebenkosten auf einen Blick.",
+        "learnMore": "Zum vollständigen Kaufnebenkostenrechner"
+      },
+      "property-evaluation": {
+        "label": "Bewertung",
+        "headline": "Bewerten Sie eine Immobilie in wenigen Minuten.",
+        "sub": "Sie haben ein interessantes Exposé gefunden? Schätzen Sie monatliche Kosten, Cashflow und Rendite ab, bevor Sie sich festlegen. Die Immobilienbewertung zeigt Ihnen in wenigen Minuten, ob sich der Kauf rechnet.",
+        "learnMore": "Ein paar Angaben genügen für den Start"
+      }
+    },
+    "propertyPrice": "Kaufpreis",
+    "state": "Bundesland",
+    "mortgage": {
+      "interestRate": "Sollzins in %",
+      "downPayment": "Eigenkapital in %",
+      "fixedRatePeriod": "Zinsbindung",
+      "years": "{{n}} Jahre",
+      "monthlyPayment": "Monatliche Rate",
+      "totalInterest": "Zinskosten",
+      "ltv": "Beleihungsauslauf",
+      "submit": "Meine Monatsrate berechnen"
+    },
+    "purchaseCost": {
+      "transferTax": "Grunderwerbsteuer",
+      "notaryLand": "Notar + Grundbuch",
+      "total": "Nebenkosten gesamt",
+      "submit": "Alle Kaufnebenkosten ansehen"
+    },
+    "evaluation": {
+      "intro": "Geben Sie ein paar Eckdaten ein – die vollständige Bewertung sehen Sie im nächsten Schritt.",
+      "livingSpace": "Wohnfläche (m²)",
+      "monthlyRent": "Kaltmiete pro Monat",
+      "submit": "Meine Bewertung ansehen"
+    }
+  },
+  "features": {
+    "heading": "Vom Exposé bis zum Notartermin",
+    "intro": "Monatliche Belastung, Kaufnebenkosten, Warnsignale und ein Kaufplan für Ihren Immobilienkauf.",
+    "items": {
+      "evaluation": {
+        "title": "Immobilienbewertung",
+        "description": "Cashflow, Mietrendite und Warnsignale für jedes Exposé, das Sie finden."
+      },
+      "plan": {
+        "title": "Ein Kaufplan",
+        "description": "Was als Nächstes zu tun ist – von der ersten Suche bis zur Schlüsselübergabe."
+      },
+      "rentOrBuy": {
+        "title": "Mieten oder kaufen",
+        "description": "Sehen Sie, ab wann sich Kaufen in Ihrer Region mehr lohnt als Mieten."
+      },
+      "costs": {
+        "title": "Alle Kaufnebenkosten",
+        "description": "Grunderwerbsteuer, Notar, Grundbuch und Maklerprovision."
+      },
+      "law": {
+        "title": "Deutsches Immobilienrecht",
+        "description": "Verständliche Leitfäden (auf Englisch) zu den Gesetzen, die für Käufer wichtig sind."
+      }
+    }
+  },
+  "howItWorks": {
+    "heading": "So funktioniert’s",
+    "intro": "{{steps}} Schritte von der ersten Suche bis zur Schlüsselübergabe. Ihr Kaufplan sagt Ihnen, was als Nächstes zu tun ist und warum.",
+    "numbers": {
+      "5": "Fünf",
+      "6": "Sechs",
+      "7": "Sieben",
+      "8": "Acht"
+    },
+    "step": "Schritt {{n}}",
+    "steps": {
+      "costs": {
+        "title": "Gesamtkosten kennen",
+        "description": "Kaufpreis plus Grunderwerbsteuer, Notar, Grundbuch und Makler für Ihr Bundesland."
+      },
+      "financing": {
+        "title": "Finanzierung vorbereiten",
+        "description": "Eigenkapital prüfen, Finanzierungsangebote vergleichen und eine Finanzierungsbestätigung einholen."
+      },
+      "evaluate": {
+        "title": "Immobilie finden und bewerten",
+        "description": "Jedes Exposé durchrechnen: monatliche Kosten, nötiges Eigenkapital und Warnsignale."
+      },
+      "offer": {
+        "title": "Unterlagen prüfen und ein Angebot machen",
+        "description": "Grundbuchauszug, Energieausweis und Bauunterlagen prüfen, bevor Sie ein Angebot abgeben."
+      },
+      "contract": {
+        "title": "Kaufvertrag prüfen und beim Notar unterschreiben",
+        "description": "Den Entwurf des Kaufvertrags vorab lesen und verstehen, was Sie beim Notar unterschreiben."
+      },
+      "payment": {
+        "title": "Grunderwerbsteuer und Kaufpreis zahlen",
+        "description": "Erst die Grunderwerbsteuer, dann den Kaufpreis, sobald der Notar die Fälligkeit mitteilt."
+      },
+      "keys": {
+        "title": "Schlüssel übernehmen und ummelden",
+        "description": "Übergabe, Eintragung ins Grundbuch, Versicherung und Ummeldung Ihrer Adresse."
+      }
+    }
+  },
+  "compare": {
+    "heading": "HeimPath im Vergleich",
+    "intro": "Was Sie bekommen, wenn Sie eine Immobilie selbst prüfen – oder mit HeimPath.",
+    "diy": "Ohne HeimPath",
+    "yes": "Ja",
+    "no": "Nein",
+    "rows": {
+      "taxComparison": "Grunderwerbsteuer im Ländervergleich",
+      "transferTax": "Grunderwerbsteuer für jedes Bundesland",
+      "allStates": "Alle {{states}} Bundesländer",
+      "legal": "Rechtliche Erklärungen",
+      "laws": "{{laws}} Gesetze verständlich erklärt (auf Englisch)",
+      "evaluation": "Immobilienbewertung",
+      "evaluationValue": "Cashflow, Rendite & Kosten",
+      "plan": "Kaufplan Schritt für Schritt",
+      "steps": "{{range}} Schritte",
+      "afa": "AfA-Abschreibung im vollständigen Bericht",
+      "available": "Rund um die Uhr verfügbar"
+    }
+  },
+  "cta": {
+    "loggedInHeading": "Machen Sie mit Ihrem Kaufplan weiter.",
+    "loggedInText": "Machen Sie dort weiter, wo Sie aufgehört haben, und gehen Sie den nächsten Schritt zur eigenen Immobilie.",
+    "openPlan": "Kaufplan öffnen",
+    "heading": "Rechnen Sie Ihre nächste Immobilie durch.",
+    "text": "Sehen Sie monatliche Kosten, nötiges Eigenkapital und Warnsignale einer Immobilie, bevor Sie ein Angebot machen.",
+    "haveAccount": "Sie haben schon ein Konto? <login>Anmelden</login>",
+    "imageAlt": "Ein helles, modernes Wohnzimmer – ein Zuhause, wie Sie es mit HeimPath kaufen können",
+    "detail": "Von der ersten Suche bis zum Notartermin begleitet Sie HeimPath bei jedem Schritt – mit Immobilienbewertung, Rechnern und Kaufplan."
+  },
+  "footer": {
+    "tagline": "Wissen, ob sich eine Immobilie lohnt.",
+    "columns": {
+      "product": "Produkt",
+      "tools": "Kostenlose Rechner",
+      "learn": "Wissen",
+      "company": "Unternehmen",
+      "legal": "Rechtliches"
+    },
+    "links": {
+      "features": "Funktionen",
+      "howItWorks": "So funktioniert’s",
+      "pricing": "Preise",
+      "portfolio": "Portfolio",
+      "costCalculator": "Kaufnebenkostenrechner",
+      "mortgageCalculator": "Finanzierungsrechner",
+      "roiCalculator": "Renditerechner",
+      "guides": "Städteführer (auf Englisch)",
+      "laws": "Gesetze (auf Englisch)",
+      "glossary": "Glossar (auf Englisch)",
+      "contact": "Kontakt",
+      "terms": "AGB",
+      "privacy": "Datenschutz",
+      "imprint": "Impressum"
+    },
+    "language": "Sprache",
+    "copyright": "© {{year}} HeimPath. Alle Rechte vorbehalten."
+  }
+}

@@ -1,52 +1,78 @@
 import { Link } from "@tanstack/react-router"
+import type { MouseEvent } from "react"
+import { Fragment } from "react"
+import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
+import { cn } from "@/common/utils"
 import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
 import { Separator } from "@/components/ui/separator"
+import { changeLocale, getLocale, type Locale } from "@/i18n"
+import type enLanding from "@/i18n/locales/en/landing.json"
+import { publicPath } from "@/i18n/routing"
+
+type FooterColumnKey = keyof typeof enLanding.footer.columns
+type FooterLinkKey = keyof typeof enLanding.footer.links
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-/** [title, [label, href][]] */
-const FOOTER_COLUMNS: readonly [string, readonly [string, string][]][] = [
+/** [title key, [label key, href][]]; copy under footer.columns / footer.links. */
+const FOOTER_COLUMNS: readonly [
+  FooterColumnKey,
+  readonly [FooterLinkKey, string][],
+][] = [
   [
-    "Product",
+    "product",
     [
-      ["Features", "/#features"],
-      ["How It Works", "/#how-it-works"],
-      ["Pricing", "/pricing"],
+      ["features", "/#features"],
+      ["howItWorks", "/#how-it-works"],
+      ["pricing", "/pricing"],
       ...(FEATURES.portfolio
-        ? [["Portfolio", "/portfolio"] as [string, string]]
+        ? [["portfolio", "/portfolio"] as [FooterLinkKey, string]]
         : []),
     ],
   ],
   [
-    "Free Tools",
+    "tools",
     [
-      ["Cost Calculator", "/tools/property-cost-calculator"],
-      ["Mortgage Calculator", "/tools/mortgage-calculator"],
-      ["ROI Calculator", "/tools/roi-calculator"],
+      ["costCalculator", "/tools/property-cost-calculator"],
+      ["mortgageCalculator", "/tools/mortgage-calculator"],
+      ["roiCalculator", "/tools/roi-calculator"],
     ],
   ],
   [
-    "Learn",
+    "learn",
     [
-      ["City Guides", "/guides"],
-      ["Laws", "/laws"],
-      ["Glossary", "/glossary"],
+      ["guides", "/guides"],
+      ["laws", "/laws"],
+      ["glossary", "/glossary"],
     ],
   ],
-  ["Company", [["Contact", "mailto:support@heimpath.com"]]],
+  ["company", [["contact", "mailto:support@heimpath.com"]]],
   [
-    "Legal",
+    "legal",
     [
-      ["Terms of Service", "/terms"],
-      ["Privacy Policy", "/privacy"],
-      ["Imprint", "/imprint"],
+      ["terms", "/terms"],
+      ["privacy", "/privacy"],
+      ["imprint", "/imprint"],
     ],
   ],
 ]
+
+/** The landing page in each language, as plain links crawlers can follow. */
+const LANGUAGE_LINKS: readonly {
+  locale: Locale
+  href: string
+  label: string
+}[] = [
+  { locale: "en", href: "/", label: "English" },
+  { locale: "de", href: "/de", label: "Deutsch" },
+]
+
+const LINK_CLASS =
+  "text-sm text-muted-foreground transition-colors hover:text-foreground"
 
 /** Check if href is an internal route (starts with / but not a hash anchor or mailto:). */
 function isInternalRoute(href: string): boolean {
@@ -59,29 +85,83 @@ function isInternalRoute(href: string): boolean {
                               Components
 ******************************************************************************/
 
-/** Footer link — uses TanStack Link for internal routes, plain <a> otherwise. */
+/** Footer link — uses TanStack Link for internal routes, plain <a> otherwise.
+ * Links to a section of the landing page stay in the current language. */
 function FooterLink(props: { href: string; children: React.ReactNode }) {
   const { href, children } = props
-  const className =
-    "text-sm text-muted-foreground transition-colors hover:text-foreground"
 
   if (isInternalRoute(href)) {
     return (
-      <Link to={href} className={className}>
+      <Link to={href} className={LINK_CLASS}>
         {children}
       </Link>
     )
   }
 
+  const resolved = href.startsWith("/#")
+    ? `${publicPath("/", getLocale())}${href.slice(1)}`
+    : href
   return (
-    <a href={href} className={className}>
+    <a href={resolved} className={LINK_CLASS}>
       {children}
     </a>
   )
 }
 
+/** Switch language on a plain click; modified clicks open the URL. */
+function switchLanguage(event: MouseEvent<HTMLAnchorElement>, locale: Locale) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
+    return
+  event.preventDefault()
+  void changeLocale(locale)
+}
+
+/** "English · Deutsch": switches language and remembers it on this device;
+ * main.tsx then moves the address bar between / and /de. */
+function LanguageLinks() {
+  const { t, i18n } = useTranslation("landing")
+
+  return (
+    <nav
+      aria-label={t("footer.language")}
+      className="flex items-center justify-center gap-2"
+      data-testid="footer-language"
+    >
+      {LANGUAGE_LINKS.map(({ locale, href, label }, i) => {
+        const current = i18n.language === locale
+        return (
+          <Fragment key={locale}>
+            {i > 0 && (
+              <span
+                aria-hidden="true"
+                className="text-sm text-muted-foreground"
+              >
+                ·
+              </span>
+            )}
+            <a
+              href={href}
+              lang={locale}
+              hrefLang={locale}
+              aria-current={current ? "true" : undefined}
+              onClick={(event) => switchLanguage(event, locale)}
+              className={cn(
+                LINK_CLASS,
+                current && "font-medium text-foreground",
+              )}
+            >
+              {label}
+            </a>
+          </Fragment>
+        )
+      })}
+    </nav>
+  )
+}
+
 /** Default component. Landing page footer with navigation columns. */
 function LandingFooter() {
+  const { t } = useTranslation("landing")
   const currentYear = new Date().getFullYear()
 
   return (
@@ -92,18 +172,22 @@ function LandingFooter() {
           <div className="space-y-4">
             <Logo variant="full" asLink={false} />
             <p className="max-w-xs text-sm text-muted-foreground">
-              Know if a German property is worth buying.
+              {t("footer.tagline")}
             </p>
           </div>
 
           {/* Navigation columns */}
           {FOOTER_COLUMNS.map(([title, links]) => (
             <div key={title}>
-              <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+              <h3 className="mb-3 text-sm font-semibold">
+                {t(`footer.columns.${title}`)}
+              </h3>
               <ul className="space-y-2">
                 {links.map(([label, href]) => (
                   <li key={label}>
-                    <FooterLink href={href}>{label}</FooterLink>
+                    <FooterLink href={href}>
+                      {t(`footer.links.${label}`)}
+                    </FooterLink>
                   </li>
                 ))}
               </ul>
@@ -117,8 +201,14 @@ function LandingFooter() {
 
         <Separator className="my-8" />
 
+        {FEATURES.germanLanguage && (
+          <div className="mb-4">
+            <LanguageLinks />
+          </div>
+        )}
+
         <p className="text-center text-xs text-muted-foreground">
-          &copy; {currentYear} HeimPath. All rights reserved.
+          {t("footer.copyright", { year: currentYear })}
         </p>
       </div>
     </footer>

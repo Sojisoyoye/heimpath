@@ -70,13 +70,9 @@ export const INVESTOR_ONLY_PHASE_LABELS = MARKETING_JOURNEY_PHASES.filter(
 export const LAWS_LABEL = `${LAW_COUNT} German real estate laws`
 export const GLOSSARY_LABEL = `${GLOSSARY_TERM_MINIMUM}+ German property terms`
 export const ARTICLES_LABEL = `${ARTICLE_MINIMUM}+ in-depth guides`
-export const STATES_LABEL = `All ${STATE_COUNT} German states`
-/** "7" when min and max match, otherwise "5–7". */
-function formatRange(range: { min: number; max: number }): string {
+/** "7" when min and max match, otherwise "5–7" (buying plan steps). */
+export function formatRange(range: { min: number; max: number }): string {
   return range.min === range.max
     ? String(range.min)
     : `${range.min}–${range.max}`
 }
-
-/** Buying plans now show steps only, e.g. "7 steps". */
-export const JOURNEY_SUMMARY = `${formatRange(JOURNEY_STEP_RANGE)} steps`

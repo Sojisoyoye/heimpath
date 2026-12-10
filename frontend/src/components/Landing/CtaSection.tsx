@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
+import { Trans, useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -13,6 +14,7 @@ import { AnimateIn } from "./AnimateIn"
 /** Default component. Call-to-action banner section — headline + CTA on the
  * left, a large lifestyle photo with a supporting detail row on the right. */
 function CtaSection() {
+  const { t } = useTranslation("landing")
   const loggedIn = isLoggedIn()
 
   return (
@@ -21,20 +23,16 @@ function CtaSection() {
         <div className="grid gap-10 md:grid-cols-[0.85fr_1.4fr] md:items-center md:gap-12">
           <AnimateIn>
             <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
-              {loggedIn
-                ? "Pick up your buying plan."
-                : "Run the numbers on your next property."}
+              {loggedIn ? t("cta.loggedInHeading") : t("cta.heading")}
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground">
-              {loggedIn
-                ? "Pick up where you left off and take the next step toward owning property in Germany."
-                : "See the monthly cost, the cash you need and the red flags of a German property before you make an offer."}
+              {loggedIn ? t("cta.loggedInText") : t("cta.text")}
             </p>
             <div className="mt-8 flex flex-col items-start gap-4">
               {loggedIn ? (
                 <Button size="lg" className="gap-2" asChild>
                   <Link to="/dashboard">
-                    Open your buying plan
+                    {t("cta.openPlan")}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -42,18 +40,23 @@ function CtaSection() {
                 <>
                   <Button size="lg" className="gap-2" asChild>
                     <Link to="/tools/roi-calculator">
-                      Check a property for free
+                      {t("actions.checkFree")}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Already have an account?{" "}
-                    <Link
-                      to="/login"
-                      className="rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      Log in
-                    </Link>
+                    <Trans
+                      t={t}
+                      i18nKey="cta.haveAccount"
+                      components={{
+                        login: (
+                          <Link
+                            to="/login"
+                            className="rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          />
+                        ),
+                      }}
+                    />
                   </p>
                 </>
               )}
@@ -64,7 +67,7 @@ function CtaSection() {
             <div className="overflow-hidden rounded-lg">
               <img
                 src="/images/cta-living-room.jpg"
-                alt="A bright, modern living room — the kind of home HeimPath helps you own"
+                alt={t("cta.imageAlt")}
                 className="h-full w-full object-cover"
                 loading="lazy"
               />
@@ -79,15 +82,13 @@ function CtaSection() {
                 loading="lazy"
               />
               <p className="flex-1 text-sm text-muted-foreground">
-                From your first search to closing day, HeimPath supports every
-                step — property evaluation, calculators and legal guidance
-                included.
+                {t("cta.detail")}
               </p>
               <a
                 href="#features"
                 className="hidden shrink-0 items-center gap-1 text-sm rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex"
               >
-                See how it works
+                {t("actions.seeHow")}
                 <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </div>

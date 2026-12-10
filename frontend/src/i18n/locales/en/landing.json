@@ -1,0 +1,230 @@
+{
+  "meta": {
+    "title": "Buy Property in Germany as a Foreigner — HeimPath | English Guide & Calculators",
+    "description": "Estimate the full cost of buying property in Germany as a foreigner — Grunderwerbsteuer, notary, mortgage. In English."
+  },
+  "actions": {
+    "checkFree": "Check a property for free",
+    "seeHow": "See how it works",
+    "logIn": "Log in"
+  },
+  "header": {
+    "pricing": "Pricing",
+    "dashboard": "Go to Dashboard"
+  },
+  "menu": {
+    "open": "Open menu",
+    "home": "Home",
+    "tools": "Free tools",
+    "guides": "City guides",
+    "laws": "Laws",
+    "glossary": "Glossary",
+    "pricing": "Pricing",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "hero": {
+    "title": "Know if a German property is worth buying.",
+    "subtitle": "Enter the price and rent. See cost, cash and red flags.",
+    "offer": "Free calculators · HeimPath Pass {{offer}}",
+    "vat": {
+      "inclusive": "incl. VAT",
+      "kleinunternehmer": "no VAT is charged under §19 UStG (small business)"
+    }
+  },
+  "preview": {
+    "example": "Example",
+    "caption": "Example result with sample figures. Yours uses the numbers you enter.",
+    "cashNeeded": "Cash you need",
+    "monthlyAfterTax": "Per month, after tax",
+    "beforeTax": "{{amount}} before tax",
+    "grossYield": "Gross yield",
+    "netYield": "Net {{percent}} incl. buying costs",
+    "thingsToAsk": "{{n}} things to ask before you make an offer",
+    "ask": "Ask:",
+    "moreWithPass": "+ {{n}} more with the HeimPath Pass",
+    "flags": {
+      "negative_cashflow": {
+        "title": "You pay in every month",
+        "ask": "Can the price come down, can you put in more equity, or is the rent below market and likely to rise?"
+      },
+      "high_price_factor": {
+        "title": "Expensive compared with the rent",
+        "ask": "What justifies the price: location, condition, or expected rent rises?"
+      }
+    }
+  },
+  "calculators": {
+    "free": "Free, no sign-up required",
+    "tabs": {
+      "mortgage": {
+        "label": "Mortgage",
+        "headline": "Calculate your monthly mortgage payment before you sign anything.",
+        "sub": "See a full amortisation schedule and compare interest rates side by side for property financing in Germany.",
+        "learnMore": "Try the full mortgage calculator"
+      },
+      "purchase-cost": {
+        "label": "Purchase cost",
+        "headline": "See your true purchase cost before you make an offer.",
+        "sub": "Grunderwerbsteuer, notary, land registry, and agent commission — every hidden cost accounted for.",
+        "learnMore": "Try the full cost calculator"
+      },
+      "property-evaluation": {
+        "label": "Evaluation",
+        "headline": "Evaluate a property in minutes.",
+        "sub": "Found a listing? Estimate your monthly costs, cashflow, and return on investment before you commit. The property evaluation gives you a clear picture in minutes.",
+        "learnMore": "Fill in a few details to get started"
+      }
+    },
+    "propertyPrice": "Property price",
+    "state": "State",
+    "mortgage": {
+      "interestRate": "Interest rate %",
+      "downPayment": "Down payment %",
+      "fixedRatePeriod": "Fixed-rate period",
+      "years": "{{n}} years",
+      "monthlyPayment": "Monthly payment",
+      "totalInterest": "Total interest",
+      "ltv": "LTV ratio",
+      "submit": "See my monthly payment"
+    },
+    "purchaseCost": {
+      "transferTax": "Transfer tax",
+      "notaryLand": "Notary + land",
+      "total": "Total additional",
+      "submit": "See all purchase costs"
+    },
+    "evaluation": {
+      "intro": "Enter a few basics — see your full evaluation on the next screen.",
+      "livingSpace": "Living space (m²)",
+      "monthlyRent": "Monthly rent",
+      "submit": "See my evaluation"
+    }
+  },
+  "features": {
+    "heading": "From listing to signing, in plain English",
+    "intro": "Monthly cost, purchase costs, red flags and a buying plan for international buyers in the German property market.",
+    "items": {
+      "evaluation": {
+        "title": "Property evaluation",
+        "description": "Cashflow, yield and red flags for any listing you find."
+      },
+      "plan": {
+        "title": "A buying plan",
+        "description": "What to do next, from first search to the keys."
+      },
+      "rentOrBuy": {
+        "title": "Rent or buy",
+        "description": "See when buying beats renting in your market."
+      },
+      "costs": {
+        "title": "Full purchase costs",
+        "description": "Transfer tax, notary, land registry and agent fees."
+      },
+      "law": {
+        "title": "German property law",
+        "description": "Plain-English guides to the laws that affect buyers."
+      }
+    }
+  },
+  "howItWorks": {
+    "heading": "How it works",
+    "intro": "{{steps}} steps from first search to the keys. Your buying plan tells you what to do next and why.",
+    "numbers": {
+      "5": "Five",
+      "6": "Six",
+      "7": "Seven",
+      "8": "Eight"
+    },
+    "step": "Step {{n}}",
+    "steps": {
+      "costs": {
+        "title": "Know your total cost",
+        "description": "Price plus transfer tax, notary, land registry and agent fees for your state."
+      },
+      "financing": {
+        "title": "Get your financing ready",
+        "description": "Check your savings, compare mortgage offers and get a financing confirmation."
+      },
+      "evaluate": {
+        "title": "Find and evaluate a property",
+        "description": "Run the numbers on each listing: monthly cost, cash needed and red flags."
+      },
+      "offer": {
+        "title": "Check the paperwork and make an offer",
+        "description": "Land registry extract, energy certificate and building documents before you offer."
+      },
+      "contract": {
+        "title": "Review the contract and sign at the notary",
+        "description": "Read the draft contract in plain English and know what you are signing."
+      },
+      "payment": {
+        "title": "Pay the tax and the purchase price",
+        "description": "Transfer tax first, then the purchase price once the notary says it is due."
+      },
+      "keys": {
+        "title": "Get the keys and register",
+        "description": "Handover, land registry entry, insurance and registering your address."
+      }
+    }
+  },
+  "compare": {
+    "heading": "How HeimPath compares",
+    "intro": "What you get when you check a German property yourself, or with HeimPath.",
+    "diy": "DIY",
+    "yes": "Yes",
+    "no": "No",
+    "rows": {
+      "taxComparison": "State-by-state tax comparison",
+      "transferTax": "Transfer tax for every state",
+      "allStates": "All {{states}} German states",
+      "legal": "Legal explanations",
+      "laws": "{{laws}} laws in plain English",
+      "evaluation": "Property evaluation",
+      "evaluationValue": "Cashflow, yield & costs",
+      "plan": "Step-by-step buying plan",
+      "steps": "{{range}} steps",
+      "afa": "AfA depreciation in the full report",
+      "available": "Available 24/7"
+    }
+  },
+  "cta": {
+    "loggedInHeading": "Pick up your buying plan.",
+    "loggedInText": "Pick up where you left off and take the next step toward owning property in Germany.",
+    "openPlan": "Open your buying plan",
+    "heading": "Run the numbers on your next property.",
+    "text": "See the monthly cost, the cash you need and the red flags of a German property before you make an offer.",
+    "haveAccount": "Already have an account? <login>Log in</login>",
+    "imageAlt": "A bright, modern living room — the kind of home HeimPath helps you own",
+    "detail": "From your first search to closing day, HeimPath supports every step — property evaluation, calculators and legal guidance included."
+  },
+  "footer": {
+    "tagline": "Know if a German property is worth buying.",
+    "columns": {
+      "product": "Product",
+      "tools": "Free Tools",
+      "learn": "Learn",
+      "company": "Company",
+      "legal": "Legal"
+    },
+    "links": {
+      "features": "Features",
+      "howItWorks": "How It Works",
+      "pricing": "Pricing",
+      "portfolio": "Portfolio",
+      "costCalculator": "Cost Calculator",
+      "mortgageCalculator": "Mortgage Calculator",
+      "roiCalculator": "ROI Calculator",
+      "guides": "City Guides",
+      "laws": "Laws",
+      "glossary": "Glossary",
+      "contact": "Contact",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "imprint": "Imprint"
+    },
+    "language": "Language",
+    "copyright": "© {{year}} HeimPath. All rights reserved."
+  }
+}

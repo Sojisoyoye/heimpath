@@ -11,19 +11,17 @@
 import { useRouterState } from "@tanstack/react-router"
 import { Check, Link as LinkIcon, Mail, MessageCircle } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { footerShareUrl } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
+import { getLocale } from "@/i18n"
+import { publicPath } from "@/i18n/routing"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-const SHARE_LINE =
-  "Know someone buying property in Germany? Send them HeimPath."
-const SHARE_TEXT =
-  "HeimPath helps you check if a property in Germany is worth buying:"
-const EMAIL_SUBJECT = "Buying property in Germany? Have a look at HeimPath"
 const COPIED_RESET_MS = 2000
 const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
@@ -34,6 +32,7 @@ const LINK_CLASS =
 
 /** Copy-link button with a short "Link copied" confirmation. */
 function CopyLinkButton(props: { url: string }) {
+  const { t } = useTranslation()
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
   const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -55,10 +54,10 @@ function CopyLinkButton(props: { url: string }) {
 
   const label =
     state === "copied"
-      ? "Link copied"
+      ? t("share.copied")
       : state === "failed"
-        ? "Could not copy"
-        : "Copy link"
+        ? t("share.copyFailed")
+        : t("share.copy")
   const Icon = state === "copied" ? Check : LinkIcon
 
   return (
@@ -75,10 +74,16 @@ function CopyLinkButton(props: { url: string }) {
 
 /** Default component. Share line and links for the public footer. */
 function FooterShareLinks() {
+  const { t } = useTranslation()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const url = footerShareUrl(pathname)
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${url}`)}`
-  const emailHref = `mailto:?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(`${SHARE_TEXT}\n${url}`)}`
+  // The router path has no /de prefix: share the page in its current language.
+  const url = footerShareUrl(publicPath(pathname, getLocale()))
+  const shareText = t("share.text")
+  const whatsappText = encodeURIComponent(`${shareText} ${url}`)
+  const emailSubject = encodeURIComponent(t("share.emailSubject"))
+  const emailBody = encodeURIComponent(`${shareText}\n${url}`)
+  const whatsappHref = `https://wa.me/?text=${whatsappText}`
+  const emailHref = `mailto:?subject=${emailSubject}&body=${emailBody}`
 
   return (
     <section
@@ -87,7 +92,7 @@ function FooterShareLinks() {
       data-testid="footer-share"
     >
       <p id="footer-share-heading" className="text-sm font-medium">
-        {SHARE_LINE}
+        {t("share.line")}
       </p>
       <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
         <li>
@@ -107,7 +112,7 @@ function FooterShareLinks() {
         <li>
           <a className={LINK_CLASS} href={emailHref}>
             <Mail aria-hidden="true" className="h-4 w-4" />
-            Email
+            {t("share.email")}
           </a>
         </li>
       </ul>

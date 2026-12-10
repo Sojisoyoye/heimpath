@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { LogIn, Menu, Monitor, Moon, Sun } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
@@ -21,12 +22,12 @@ interface IProps {
 
 /** Site links: on mobile the header has room for the CTA only. */
 const SITE_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "Free tools", to: "/tools" },
-  { label: "City guides", to: "/guides" },
-  { label: "Laws", to: "/laws" },
-  { label: "Glossary", to: "/glossary" },
-  { label: "Pricing", to: "/pricing" },
+  { key: "home", to: "/" },
+  { key: "tools", to: "/tools" },
+  { key: "guides", to: "/guides" },
+  { key: "laws", to: "/laws" },
+  { key: "glossary", to: "/glossary" },
+  { key: "pricing", to: "/pricing" },
 ] as const
 
 /******************************************************************************
@@ -38,6 +39,7 @@ const SITE_LINKS = [
 function LandingMobileMenu(props: IProps) {
   const { showLogIn } = props
   const { setTheme } = useTheme()
+  const { t } = useTranslation("landing")
 
   return (
     <DropdownMenu modal={false}>
@@ -49,13 +51,13 @@ function LandingMobileMenu(props: IProps) {
           data-testid="landing-mobile-menu"
         >
           <Menu />
-          <span className="sr-only">Open menu</span>
+          <span className="sr-only">{t("menu.open")}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
         {SITE_LINKS.map((link) => (
           <DropdownMenuItem key={link.to} asChild>
-            <Link to={link.to}>{link.label}</Link>
+            <Link to={link.to}>{t(`menu.${link.key}`)}</Link>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
@@ -64,7 +66,7 @@ function LandingMobileMenu(props: IProps) {
             <DropdownMenuItem asChild>
               <Link to="/login">
                 <LogIn className="mr-2 h-4 w-4" />
-                Log in
+                {t("actions.logIn")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -72,15 +74,15 @@ function LandingMobileMenu(props: IProps) {
         )}
         <DropdownMenuItem onClick={() => setTheme("light")}>
           <Sun className="mr-2 h-4 w-4" />
-          Light
+          {t("menu.light")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
           <Moon className="mr-2 h-4 w-4" />
-          Dark
+          {t("menu.dark")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
           <Monitor className="mr-2 h-4 w-4" />
-          System
+          {t("menu.system")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

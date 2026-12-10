@@ -6,5 +6,14 @@
     "description": "The language for HeimPath and our emails to you."
   },
   "notSet": "Not set",
-  "notSpecified": "Not specified"
+  "notSpecified": "Not specified",
+  "share": {
+    "line": "Know someone buying property in Germany? Send them HeimPath.",
+    "text": "HeimPath helps you check if a property in Germany is worth buying:",
+    "emailSubject": "Buying property in Germany? Have a look at HeimPath",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy",
+    "email": "Email"
+  }
 }

@@ -9,6 +9,7 @@
 
 import {
   formatMoney,
+  PERCENT_FORMATTER,
   wholeEuros as roundWholeEuros,
 } from "../../../../common/utils/formatters"
 import { type EvaluateT, englishT } from "./translate"
@@ -163,9 +164,9 @@ export function formatMonthlyShort(
   })
 }
 
-/** Percent with one decimal, English style: "3.7%". */
+/** Percent with one decimal in the active language: "3.7%", "3,7 %". */
 export function formatPercent(fraction: number): string {
-  return `${(fraction * 100).toFixed(1)}%`
+  return PERCENT_FORMATTER.format(fraction)
 }
 
 /**
