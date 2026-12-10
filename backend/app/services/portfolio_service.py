@@ -687,6 +687,16 @@ def calculate_cost_summary(
 
     total_var = total_actual - total_estimated if has_any_estimated else None
 
+    period_start = min((t.date for t in transactions), default=None)
+    period_end = max((t.date for t in transactions), default=None)
+    months_covered = (
+        (period_end.year - period_start.year) * 12
+        + (period_end.month - period_start.month)
+        + 1
+        if period_start and period_end
+        else 0
+    )
+
     return {
         "categories": categories,
         "total_actual": total_actual,
@@ -694,6 +704,9 @@ def calculate_cost_summary(
         "total_variance": total_var,
         "highest_category": highest_category,
         "alert_categories": alert_categories,
+        "period_start": period_start,
+        "period_end": period_end,
+        "months_covered": months_covered,
     }
 
 

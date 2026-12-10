@@ -213,6 +213,12 @@ class CostSummaryResponse(BaseModel):
     total_variance: float | None
     highest_category: str | None
     alert_categories: list[str]
+    # Date of the earliest and latest cost transaction, and the calendar months
+    # they span inclusively (Sep to Nov = 3; 0 when there are no costs). Used to
+    # show an average per month rather than the raw total.
+    period_start: date | None = None
+    period_end: date | None = None
+    months_covered: int = 0
 
 
 # ---------------------------------------------------------------------------

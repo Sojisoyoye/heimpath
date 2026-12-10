@@ -210,3 +210,57 @@ test.describe("portfolio overview", () => {
     )
   })
 })
+
+test.describe("property detail", () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test("running costs show the monthly average and the period", async ({
+    page,
+    baseURL,
+  }) => {
+    await logIn(page, baseURL)
+    await mockApi(page)
+    await page.goto(`/portfolio/${PROPERTY_ID}`)
+    await page.getByRole("tab", { name: "Running costs" }).click()
+
+    const card = page.getByTestId("running-costs-average")
+    await expect(card).toContainText("Average monthly running costs")
+    await expect(card).toContainText("€290")
+    await expect(card).toContainText(
+      "€870 recorded over 3 months (Sep–Nov 2026)",
+    )
+    await expect(page.getByText("Total Monthly Nebenkosten")).toHaveCount(0)
+  })
+
+  test("running costs with a single month", async ({ page, baseURL }) => {
+    await logIn(page, baseURL)
+    await mockApi(page, {
+      [`/portfolio/properties/${PROPERTY_ID}/cost-summary`]: {
+        categories: [
+          {
+            category: "hausgeld",
+            actual_total: 290,
+            estimated_total: null,
+            variance: null,
+            variance_percent: null,
+            is_over_threshold: false,
+          },
+        ],
+        total_actual: 290,
+        total_estimated: null,
+        total_variance: null,
+        highest_category: "hausgeld",
+        alert_categories: [],
+        period_start: "2026-11-01",
+        period_end: "2026-11-01",
+        months_covered: 1,
+      },
+    })
+    await page.goto(`/portfolio/${PROPERTY_ID}`)
+    await page.getByRole("tab", { name: "Running costs" }).click()
+
+    const card = page.getByTestId("running-costs-average")
+    await expect(card).toContainText("€290")
+    await expect(card).toContainText("€290 recorded in Nov 2026")
+  })
+})

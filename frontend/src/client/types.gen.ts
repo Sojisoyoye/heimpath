@@ -609,6 +609,9 @@ export type CostSummaryResponse = {
     total_variance: (number | null);
     highest_category: (string | null);
     alert_categories: Array<(string)>;
+    period_start?: (string | null);
+    period_end?: (string | null);
+    months_covered?: number;
 };
 
 /**
