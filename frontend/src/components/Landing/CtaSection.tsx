@@ -49,13 +49,13 @@ function CtaSection() {
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="mt-2 text-sm text-muted-foreground">
                     Already have an account?{" "}
                     <Link
                       to="/login"
-                      className="font-medium text-primary underline underline-offset-4"
+                      className="rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
-                      Sign in
+                      Log in
                     </Link>
                   </p>
                 </>

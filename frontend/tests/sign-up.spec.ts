@@ -33,18 +33,18 @@ test("Inputs are visible, empty and editable", async ({ page }) => {
   await verifyInput(page, "confirm-password-input")
 })
 
-test("Create Account button is visible", async ({ page }) => {
+test("Create account button is visible", async ({ page }) => {
   await page.goto("/signup")
 
   await expect(
-    page.getByRole("button", { name: "Create Account" }),
+    page.getByRole("button", { name: "Create account" }),
   ).toBeVisible()
 })
 
-test("Sign in link is visible", async ({ page }) => {
+test("Log in link is visible", async ({ page }) => {
   await page.goto("/signup")
 
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Log in" })).toBeVisible()
 })
 
 test("Residency status is not asked at signup", async ({ page }) => {
@@ -66,7 +66,7 @@ test("Sign up with valid name, email, and password", async ({ page }) => {
   const registerRequest = page.waitForRequest(
     (req) => req.url().includes("/auth/register") && req.method() === "POST",
   )
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   const body = (await registerRequest).postDataJSON()
   expect(body).not.toHaveProperty("citizenship")
@@ -85,7 +85,7 @@ test("Sign up with invalid email", async ({ page }) => {
     "changethis",
     "changethis",
   )
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(
     page.getByText("Please enter a valid email address"),
@@ -100,14 +100,14 @@ test("Sign up with existing email", async ({ page }) => {
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(page.getByText("Check your email")).toBeVisible()
 
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(
     page.getByText("A user with this email already exists"),
@@ -122,7 +122,7 @@ test("Sign up with weak password", async ({ page }) => {
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(
     page.getByText("Password must be at least 8 characters"),
@@ -138,7 +138,7 @@ test("Sign up with mismatched passwords", async ({ page }) => {
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password2)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(page.getByText("Passwords don't match")).toBeVisible()
 })
@@ -151,7 +151,7 @@ test("Sign up with missing full name", async ({ page }) => {
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(page.getByText("Full name is required")).toBeVisible()
 })
@@ -164,7 +164,7 @@ test("Sign up with missing email", async ({ page }) => {
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(page.getByText("Email is required")).toBeVisible()
 })
@@ -177,7 +177,7 @@ test("Sign up with missing password", async ({ page }) => {
   await page.goto("/signup")
 
   await fillForm(page, fullName, email, password, password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(page.getByText("Password is required")).toBeVisible()
 })

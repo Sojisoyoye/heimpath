@@ -4,7 +4,7 @@
  * `?redirect=` only accepts same-origin paths, so a crafted link cannot send
  * someone to another site after login. Signup keeps the target through
  * email verification (the verification link cannot carry it) and passes it
- * on its "Sign in" links.
+ * on its "Log in" links.
  */
 
 import { expect, type Page, test } from "@playwright/test"
@@ -17,7 +17,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 async function logIn(page: Page) {
   await page.getByTestId("email-input").fill(firstSuperuser)
   await page.getByTestId("password-input").fill(firstSuperuserPassword)
-  await page.getByRole("button", { name: "Sign In" }).click()
+  await page.getByRole("button", { name: "Log in" }).click()
 }
 
 test.describe("safeRedirectPath", () => {
@@ -78,9 +78,9 @@ test.describe("login redirect", () => {
   })
 })
 
-test("signup passes the redirect on to sign in", async ({ page }) => {
+test("signup passes the redirect on to log in", async ({ page }) => {
   await page.goto("/signup?redirect=%2Fevaluate")
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Log in" })).toHaveAttribute(
     "href",
     "/login?redirect=%2Fevaluate",
   )
