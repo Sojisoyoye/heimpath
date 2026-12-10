@@ -56,7 +56,7 @@ function OwnershipInsurance(_props: Readonly<IProps>) {
           },
           {
             icon: Umbrella,
-            label: "WEG building insurance (flats)",
+            label: "WEG building insurance (apartments)",
             detail:
               "If you own an apartment, the WEG (owners' association) typically has a joint building insurance policy. Verify your unit is covered.",
           },

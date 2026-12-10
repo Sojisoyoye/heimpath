@@ -204,7 +204,7 @@ test.describe("quick-plan buying journey", () => {
 
     await expect(
       page.getByTestId("plan-step-card").getByRole("link", {
-        name: /^Evaluate a flat/,
+        name: /^Evaluate an apartment/,
       }),
     ).toHaveAttribute("href", /\/journeys\/[0-9a-f-]{36}\/property-evaluation$/)
   })

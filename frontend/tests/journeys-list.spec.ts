@@ -40,7 +40,7 @@ test.describe("buying plans list", () => {
   }) => {
     const id = await createPlan(page)
     await expect(page.getByTestId("plan-meta")).toHaveText(
-      "Niedersachsen · Flat · €200,000",
+      "Niedersachsen · Apartment · €200,000",
     )
 
     await page.goto("/journeys")
@@ -54,7 +54,7 @@ test.describe("buying plans list", () => {
 
     const row = rowFor(page, id)
     await expect(row).toContainText("My Property Journey")
-    await expect(row).toContainText("Niedersachsen · Flat · €200,000")
+    await expect(row).toContainText("Niedersachsen · Apartment · €200,000")
     await expect(row).toContainText("Step 1 of 7")
     await expect(row).toContainText("Next: Know your total cost")
     await expect(row.getByRole("progressbar")).toHaveAttribute(

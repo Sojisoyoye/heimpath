@@ -43,11 +43,11 @@ interface IStepGuide {
                               Functions
 ******************************************************************************/
 
-/** "flat" for apartments, "property" for other types (matches the backend). */
+/** "an apartment" for apartments, "a property" otherwise (matches the backend). */
 function propertyNoun(journey: JourneyPublic): string {
   return !journey.property_type || journey.property_type === "apartment"
-    ? "flat"
-    : "property"
+    ? "an apartment"
+    : "a property"
 }
 
 function isMortgage(journey: JourneyPublic): boolean {
@@ -88,7 +88,7 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
   },
   find_and_evaluate: {
     cta: (journey) => ({
-      label: `Evaluate a ${propertyNoun(journey)}`,
+      label: `Evaluate ${propertyNoun(journey)}`,
       to: "/journeys/$journeyId/property-evaluation",
       params: { journeyId: journey.id },
     }),

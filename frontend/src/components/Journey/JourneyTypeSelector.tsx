@@ -25,7 +25,7 @@ const JOURNEY_TYPE_OPTIONS = [
   },
   {
     value: "rental" as const,
-    label: "Rent a flat",
+    label: "Rent an apartment",
     description:
       "From the search and your application to the lease and moving in.",
   },

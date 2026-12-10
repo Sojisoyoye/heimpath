@@ -397,7 +397,7 @@ def test_create_journey_with_three_quick_start_answers(
     assert [s["title"] for s in data["steps"]] == [
         "Know your total cost",
         "Get your financing ready",
-        "Find and evaluate a flat",
+        "Find and evaluate an apartment",
         "Check the paperwork and make an offer",
         "Review the contract and sign at the notary",
         "Pay the tax and the purchase price",
