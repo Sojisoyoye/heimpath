@@ -4,16 +4,14 @@
  */
 
 import {
-  AlertTriangle,
-  Building,
+  BookOpen,
   Calendar,
   FileText,
   Gavel,
-  Home,
+  Languages,
   Link2,
   MapPin,
   Scale,
-  User,
   Users,
 } from "lucide-react"
 import { GERMAN_STATES, LAW_CATEGORIES } from "@/common/constants"
@@ -29,7 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { LawDetail as LawDetailType } from "@/models/legal"
@@ -49,7 +46,7 @@ interface IProps {
 /** Loading skeleton for law detail. */
 function LawDetailSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-8">
       <div className="flex items-center gap-4">
         <Skeleton className="h-10 w-10" />
         <div className="space-y-2 flex-1">
@@ -75,52 +72,41 @@ function CourtRulingsSection(props: {
 
   if (rulings.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground">
         No court rulings recorded for this law.
       </p>
     )
   }
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y">
       {rulings.map((ruling) => (
-        <Card key={ruling.id}>
-          <CardHeader className="pb-2">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Gavel className="h-4 w-4 text-muted-foreground" />
-                  {ruling.courtName}
-                </CardTitle>
-                <CardDescription className="flex items-center gap-2 mt-1">
-                  <span className="font-mono">{ruling.caseNumber}</span>
-                  <span>•</span>
-                  <span>
-                    {new Date(ruling.rulingDate).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </span>
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm">{ruling.summary}</p>
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                  Significance
-                </p>
-                <p className="text-sm text-amber-800 dark:text-amber-200">
-                  {ruling.significance}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <section key={ruling.id} className="space-y-3 py-6 first:pt-0">
+          <div className="space-y-1">
+            <h3 className="flex items-center gap-2 text-lg font-semibold">
+              <Gavel className="h-5 w-5 text-primary" aria-hidden />
+              {ruling.courtName}
+            </h3>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="font-mono">{ruling.caseNumber}</span>
+              <span>•</span>
+              <span>
+                {new Date(ruling.rulingDate).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </span>
+            </p>
+          </div>
+          <div className="space-y-3 text-muted-foreground">
+            <p>{ruling.summary}</p>
+            <p>
+              <span className="font-medium text-foreground">Significance:</span>{" "}
+              {ruling.significance}
+            </p>
+          </div>
+        </section>
       ))}
     </div>
   )
@@ -134,7 +120,7 @@ function StateVariationsSection(props: {
 
   if (variations.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground">
         This law applies uniformly across all German states.
       </p>
     )
@@ -148,20 +134,22 @@ function StateVariationsSection(props: {
         return (
           <Card key={variation.id}>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                <MapPin className="h-5 w-5 text-primary" aria-hidden />
                 {state?.name || variation.stateName}
               </CardTitle>
               {variation.effectiveDate && (
-                <CardDescription className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
+                <CardDescription className="flex items-center gap-1 text-sm">
+                  <Calendar className="h-4 w-4" aria-hidden />
                   Effective:{" "}
                   {new Date(variation.effectiveDate).toLocaleDateString()}
                 </CardDescription>
               )}
             </CardHeader>
             <CardContent>
-              <p className="text-sm">{variation.variationDescription}</p>
+              <p className="text-sm text-muted-foreground">
+                {variation.variationDescription}
+              </p>
             </CardContent>
           </Card>
         )
@@ -175,10 +163,10 @@ function ImplicationsSection(props: { law: LawDetailType }) {
   const { law } = props
 
   const implications = [
-    { icon: User, label: "Buyers", text: law.buyerImplications },
-    { icon: Users, label: "Sellers", text: law.sellerImplications },
-    { icon: Building, label: "Landlords", text: law.landlordImplications },
-    { icon: Home, label: "Tenants", text: law.tenantImplications },
+    { label: "Buyers", text: law.buyerImplications },
+    { label: "Sellers", text: law.sellerImplications },
+    { label: "Landlords", text: law.landlordImplications },
+    { label: "Tenants", text: law.tenantImplications },
   ].filter((item) => item.text)
 
   if (implications.length === 0) {
@@ -186,24 +174,20 @@ function ImplicationsSection(props: { law: LawDetailType }) {
   }
 
   return (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold">Who This Affects</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {implications.map(({ icon: Icon, label, text }) => (
-          <Card key={label}>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Icon className="h-4 w-4 text-blue-600" />
-                {label}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{text}</p>
-            </CardContent>
-          </Card>
+    <section className="space-y-3">
+      <h2 className="flex items-center gap-2 text-2xl font-semibold">
+        <Users className="h-5 w-5 text-primary" aria-hidden />
+        Who this affects
+      </h2>
+      <ul className="space-y-2">
+        {implications.map(({ label, text }) => (
+          <li key={label}>
+            <span className="font-medium">{label}:</span>{" "}
+            <span className="text-muted-foreground">{text}</span>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }
 
@@ -219,7 +203,7 @@ function LawDetail(props: IProps) {
     LAW_CATEGORIES.find((c) => c.key === law.category)?.label || law.category
 
   return (
-    <div className={cn("space-y-6", className)}>
+    <article className={cn("mx-auto max-w-4xl space-y-8", className)}>
       <LearnBreadcrumb
         items={[
           { label: "Laws", to: "/laws" },
@@ -228,13 +212,9 @@ function LawDetail(props: IProps) {
         ]}
       />
 
-      {/* Header */}
-      <div className="space-y-2">
+      <header className="space-y-3">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">{law.titleEn}</h1>
-            <p className="text-muted-foreground">{law.titleDe}</p>
-          </div>
+          <h1 className="text-3xl font-bold tracking-tight">{law.titleEn}</h1>
           <BookmarkButton
             lawId={law.id}
             isBookmarked={law.isBookmarked ?? false}
@@ -243,38 +223,36 @@ function LawDetail(props: IProps) {
             showLabel
           />
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <p className="text-lg text-muted-foreground">{law.titleDe}</p>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="outline">{law.citation}</Badge>
-          <Badge variant="secondary">{categoryLabel}</Badge>
+          <Badge variant="outline">{categoryLabel}</Badge>
           {law.lastAmended && (
-            <span className="text-xs text-muted-foreground">
+            <span>
               Last amended: {new Date(law.lastAmended).toLocaleDateString()}
             </span>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Lead-gen CTA for anonymous visitors */}
       <LeadGenBanner message="Create an account to bookmark laws and customize your feed." />
 
-      {/* Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Scale className="h-5 w-5" />
-            Summary
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-lg font-medium">{law.oneLineSummary}</p>
-          <p className="text-muted-foreground">{law.shortSummary}</p>
-        </CardContent>
-      </Card>
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <Scale className="h-5 w-5 text-primary" aria-hidden />
+          Summary
+        </h2>
+        <div className="space-y-3 text-muted-foreground">
+          <p className="font-medium text-foreground">{law.oneLineSummary}</p>
+          <p>{law.shortSummary}</p>
+        </div>
+      </section>
 
       <LegalDisclaimer variant="legal" layout="compact" />
 
       {/* Main content tabs */}
-      <Tabs defaultValue="explanation" className="space-y-4">
+      <Tabs defaultValue="explanation" className="space-y-6">
         <TabsList>
           <TabsTrigger value="explanation">Explanation</TabsTrigger>
           <TabsTrigger value="example">Real-World Example</TabsTrigger>
@@ -289,38 +267,33 @@ function LawDetail(props: IProps) {
           )}
         </TabsList>
 
-        <TabsContent value="explanation" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Detailed Explanation</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="prose prose-sm dark:prose-invert max-w-none">
-                <p className="whitespace-pre-wrap">{law.detailedExplanation}</p>
-              </div>
-            </CardContent>
-          </Card>
+        <TabsContent value="explanation" className="space-y-8">
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-2xl font-semibold">
+              <BookOpen className="h-5 w-5 text-primary" aria-hidden />
+              Detailed explanation
+            </h2>
+            <p className="whitespace-pre-wrap text-muted-foreground">
+              {law.detailedExplanation}
+            </p>
+          </section>
 
           <ImplicationsSection law={law} />
         </TabsContent>
 
         <TabsContent value="example">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Real-World Example
-              </CardTitle>
-              <CardDescription>
-                How this law applies in practice
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="prose prose-sm dark:prose-invert max-w-none">
-                <p className="whitespace-pre-wrap">{law.realWorldExample}</p>
-              </div>
-            </CardContent>
-          </Card>
+          <section className="space-y-3">
+            <h2 className="flex items-center gap-2 text-2xl font-semibold">
+              <FileText className="h-5 w-5 text-primary" aria-hidden />
+              Real-world example
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              How this law applies in practice
+            </p>
+            <p className="whitespace-pre-wrap text-muted-foreground">
+              {law.realWorldExample}
+            </p>
+          </section>
         </TabsContent>
 
         <TabsContent value="rulings">
@@ -333,40 +306,37 @@ function LawDetail(props: IProps) {
 
         {law.originalTextDe && (
           <TabsContent value="original">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Original German Text</CardTitle>
-                <CardDescription>
-                  Original law text in German (Originaltext)
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="rounded-lg bg-muted p-4 font-mono text-sm whitespace-pre-wrap">
-                  {law.originalTextDe}
-                </div>
-              </CardContent>
-            </Card>
+            <section className="space-y-3">
+              <h2 className="flex items-center gap-2 text-2xl font-semibold">
+                <Languages className="h-5 w-5 text-primary" aria-hidden />
+                Original German text
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Original law text in German (Originaltext)
+              </p>
+              <div className="whitespace-pre-wrap rounded-lg bg-muted p-4 font-mono text-sm">
+                {law.originalTextDe}
+              </div>
+            </section>
           </TabsContent>
         )}
       </Tabs>
 
-      <Separator />
-
       {/* Related laws */}
       {law.relatedLaws.length > 0 && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold flex items-center gap-2">
-            <Link2 className="h-5 w-5" />
-            Related Laws
-          </h3>
+        <section className="space-y-3 border-t pt-8">
+          <h2 className="flex items-center gap-2 text-2xl font-semibold">
+            <Link2 className="h-5 w-5 text-primary" aria-hidden />
+            Related laws
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {law.relatedLaws.map((relatedLaw) => (
               <LawCard key={relatedLaw.id} law={relatedLaw} />
             ))}
           </div>
-        </div>
+        </section>
       )}
-    </div>
+    </article>
   )
 }
 

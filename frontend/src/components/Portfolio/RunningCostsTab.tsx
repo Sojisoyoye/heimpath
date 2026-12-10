@@ -82,9 +82,7 @@ function RunningCostsTab(props: Readonly<IProps>) {
   let varianceColor = "text-muted-foreground"
   if (data.totalVariance !== null) {
     varianceColor =
-      data.totalVariance > 0
-        ? "text-red-600 dark:text-red-400"
-        : "text-emerald-600 dark:text-emerald-400"
+      data.totalVariance > 0 ? "text-destructive" : "text-foreground"
   }
 
   return (

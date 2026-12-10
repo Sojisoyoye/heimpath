@@ -40,18 +40,14 @@ function ArticlesPage() {
     useTabQueryNavigation("/articles", { tab, q })
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <LearnBreadcrumb items={[{ label: "Articles" }]} />
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <BookOpen className="h-6 w-6" />
-          Content Library
-        </h1>
-        <p className="text-muted-foreground">
+    <div className="mx-auto max-w-4xl space-y-8">
+      <LearnBreadcrumb items={[{ label: "Articles" }]} />
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight">Content Library</h1>
+        <p className="text-lg text-muted-foreground">
           In-depth guides to buying property in Germany
         </p>
-      </div>
+      </header>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>

@@ -59,18 +59,16 @@ function NextStepWidget(props: IProps) {
   const totalSteps = progress?.total_steps ?? journey.total_steps
 
   return (
-    <Card className="sticky top-16 z-10 border-l-[3px] border-l-primary shadow-sm">
+    <Card className="sticky top-16 z-10">
       <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
         {/* Phase icon */}
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-          <Target className="h-5 w-5 text-primary" />
-        </div>
+        <Target aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
 
         {/* Step info */}
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge
-              variant="secondary"
+              variant="outline"
               className={cn("shrink-0 text-xs", PHASE_COLORS[activeStep.phase])}
             >
               {phaseLabel}

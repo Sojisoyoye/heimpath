@@ -161,6 +161,15 @@
   }
   html {
     overflow-x: hidden;
+    /* Keep the scrollbar's space so opening a dropdown or dialog doesn't
+       shift the page sideways. */
+    scrollbar-gutter: stable;
+  }
+  /* Radix locks scroll by adding the scrollbar width as a body margin; with
+     the gutter reserved above, that margin would move the page instead. */
+  html body[data-scroll-locked] {
+    /* biome-ignore lint/complexity/noImportantStyles: overrides Radix's injected !important margin */
+    margin-right: 0 !important;
   }
   body {
     @apply bg-background text-foreground;

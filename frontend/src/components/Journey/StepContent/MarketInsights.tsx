@@ -56,12 +56,6 @@ const TREND_ICONS = {
   falling: TrendingDown,
 }
 
-const TREND_COLORS = {
-  rising: "text-green-600",
-  stable: "text-yellow-600",
-  falling: "text-red-600",
-}
-
 const TREND_LABELS = {
   rising: "Prices Rising",
   stable: "Prices Stable",
@@ -86,7 +80,7 @@ function StatCard(props: {
     <div
       className={cn(
         "rounded-lg border p-4",
-        highlight && "border-blue-300 bg-blue-50 dark:bg-blue-950/30",
+        highlight && "border-foreground/30",
       )}
     >
       <div className="flex items-start justify-between">
@@ -97,7 +91,7 @@ function StatCard(props: {
             <p className="text-xs text-muted-foreground">{sublabel}</p>
           )}
         </div>
-        <Icon className="h-5 w-5 text-muted-foreground" />
+        <Icon className="h-5 w-5 text-primary" />
       </div>
     </div>
   )
@@ -118,9 +112,9 @@ function StatCardSkeleton() {
 function GeneratingInsights(props: { className?: string }) {
   return (
     <Card className={cn("overflow-hidden", props.className)}>
-      <CardHeader className="bg-green-50 dark:bg-green-950/30">
+      <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2 text-base">
-          <BarChart3 className="h-4 w-4" />
+          <BarChart3 className="h-4 w-4 text-primary" />
           Market Insights
           <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />
         </CardTitle>
@@ -149,13 +143,11 @@ function GeneratingInsights(props: { className?: string }) {
 /** No goals warning. */
 function NoGoalsWarning() {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-yellow-300 bg-yellow-50 p-4 dark:bg-yellow-950/30">
-      <AlertCircle className="h-5 w-5 text-yellow-600" />
+    <div className="flex items-center gap-3">
+      <AlertCircle className="h-5 w-5 text-primary" />
       <div>
-        <p className="font-medium text-yellow-800 dark:text-yellow-400">
-          Complete Step 1 first
-        </p>
-        <p className="text-sm text-yellow-700 dark:text-yellow-500">
+        <p className="font-medium">Complete Step 1 first</p>
+        <p className="text-sm text-muted-foreground">
           Define your property goals to get personalized market insights.
         </p>
       </div>
@@ -235,7 +227,7 @@ function MarketInsights(props: IProps) {
       <Card className={className}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <BarChart3 className="h-4 w-4" />
+            <BarChart3 className="h-4 w-4 text-primary" />
             Market Insights
           </CardTitle>
         </CardHeader>
@@ -252,9 +244,9 @@ function MarketInsights(props: IProps) {
 
   return (
     <Card className={cn("overflow-hidden", className)}>
-      <CardHeader className="bg-green-50 dark:bg-green-950/30">
+      <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2 text-base">
-          <BarChart3 className="h-4 w-4" />
+          <BarChart3 className="h-4 w-4 text-primary" />
           Market Insights: {stateInfo.name}
           {marketInsights?.preferred_area && (
             <span className="font-normal">
@@ -274,9 +266,7 @@ function MarketInsights(props: IProps) {
         {/* Market Trend */}
         <div className="flex items-center justify-between rounded-lg border p-4">
           <div className="flex items-center gap-3">
-            <TrendIcon
-              className={cn("h-6 w-6", TREND_COLORS[marketData.trend])}
-            />
+            <TrendIcon className="h-5 w-5 text-primary" />
             <div>
               <p className="font-medium">{TREND_LABELS[marketData.trend]}</p>
               <p className="text-sm text-muted-foreground">
@@ -284,17 +274,7 @@ function MarketInsights(props: IProps) {
               </p>
             </div>
           </div>
-          <Badge
-            variant="outline"
-            className={cn(
-              marketData.trend === "rising" &&
-                "border-green-300 bg-green-50 text-green-700",
-              marketData.trend === "stable" &&
-                "border-yellow-300 bg-yellow-50 text-yellow-700",
-              marketData.trend === "falling" &&
-                "border-red-300 bg-red-50 text-red-700",
-            )}
-          >
+          <Badge variant="outline">
             {marketData.trend.charAt(0).toUpperCase() +
               marketData.trend.slice(1)}
           </Badge>
@@ -343,10 +323,10 @@ function MarketInsights(props: IProps) {
             <Separator />
             <div className="space-y-3">
               <h4 className="font-medium flex items-center gap-2">
-                <Info className="h-4 w-4" />
+                <Info className="h-4 w-4 text-primary" />
                 Based on Your Budget
               </h4>
-              <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+              <div className="space-y-2">
                 {(() => {
                   const agentFee =
                     marketInsights?.agent_fee_percent ??
@@ -434,7 +414,7 @@ function MarketInsights(props: IProps) {
         <Separator />
         <div className="space-y-3">
           <h4 className="font-medium flex items-center gap-2">
-            <MapPin className="h-4 w-4" />
+            <MapPin className="h-4 w-4 text-primary" />
             Popular Areas in {stateInfo.name}
           </h4>
           <div className="flex flex-wrap gap-2">
@@ -458,11 +438,9 @@ function MarketInsights(props: IProps) {
         {(() => {
           const effectiveTrend = marketInsights?.trend ?? marketData.trend
           return (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:bg-blue-950/30">
-              <h4 className="font-medium text-blue-800 dark:text-blue-400 mb-2">
-                Tips for {stateInfo.name}
-              </h4>
-              <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+            <div className="border-t pt-4">
+              <h4 className="font-medium mb-2">Tips for {stateInfo.name}</h4>
+              <ul className="text-sm text-muted-foreground space-y-1">
                 <li>
                   • Agent fees are typically split 50/50 between buyer and
                   seller

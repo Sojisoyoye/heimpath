@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Calculator, CheckCircle2 } from "lucide-react"
+import { Calculator, Check } from "lucide-react"
 
 import {
   type IMortgageLandingPage,
@@ -41,7 +41,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
 
   return (
     <article
-      className="mx-auto max-w-3xl space-y-8"
+      className="mx-auto max-w-4xl space-y-8"
       data-testid="mortgage-landing-page"
     >
       <JsonLd
@@ -81,7 +81,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
           <ul className="space-y-2" data-testid="mortgage-key-points">
             {page.keyPoints.map((point) => (
               <li key={point} className="flex items-start gap-2">
-                <CheckCircle2
+                <Check
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden
                 />
@@ -101,7 +101,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
             </p>
           ))}
           {section.bullets && (
-            <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
+            <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
               {section.bullets.map((b) => (
                 <li key={b}>{b}</li>
               ))}
@@ -130,7 +130,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Frequently asked questions</h2>
         {page.faqs.map((faq) => (
           <div key={faq.question} className="space-y-1">
@@ -141,15 +141,15 @@ function MortgageLandingPage(props: Readonly<IProps>) {
       </section>
 
       {others.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-xl font-semibold">Related</h2>
-          <ul className="space-y-1">
+        <section className="space-y-3">
+          <h2 className="text-2xl font-semibold">Related</h2>
+          <ul className="space-y-2">
             {others.map((p) => (
               <li key={p.slug}>
                 <Link
                   to="/mortgages/$slug"
                   params={{ slug: p.slug }}
-                  className="underline underline-offset-4 hover:text-muted-foreground"
+                  className="text-primary hover:underline"
                 >
                   {p.title}
                 </Link>
@@ -159,7 +159,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
               <Link
                 to="/glossary/$slug"
                 params={{ slug: "vorfaelligkeitsentschaedigung" }}
-                className="underline underline-offset-4 hover:text-muted-foreground"
+                className="text-primary hover:underline"
               >
                 Prepayment penalty (Vorfälligkeitsentschädigung) explained
               </Link>
@@ -176,14 +176,14 @@ function MortgageLandingPage(props: Readonly<IProps>) {
 /** Index of the mortgage landing pages. */
 function MortgageLandingIndex() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6" data-testid="mortgages-index">
+    <div className="mx-auto max-w-4xl space-y-8" data-testid="mortgages-index">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Mortgages", path: "/mortgages" },
         ])}
       />
-      <header className="space-y-2">
-        <LearnBreadcrumb items={[{ label: "Mortgages" }]} />
+      <LearnBreadcrumb items={[{ label: "Mortgages" }]} />
+      <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">
           German mortgages for expats
         </h1>

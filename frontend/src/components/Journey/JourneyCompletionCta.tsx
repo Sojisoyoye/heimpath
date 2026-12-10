@@ -46,16 +46,17 @@ function JourneyCompletionCta(props: Readonly<IProps>) {
   }
 
   return (
-    <Card className="border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30">
+    <Card>
       <CardContent className="flex flex-col items-center gap-4 py-6 text-center sm:flex-row sm:text-left">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50">
-          <PartyPopper className="h-6 w-6 text-green-600 dark:text-green-400" />
-        </div>
+        <PartyPopper
+          aria-hidden="true"
+          className="h-5 w-5 shrink-0 text-primary"
+        />
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-semibold text-green-900 dark:text-green-100">
+          <h3 className="text-lg font-semibold">
             Your property journey is complete!
           </h3>
-          <p className="mt-1 text-sm text-green-700 dark:text-green-300">
+          <p className="mt-1 text-sm text-muted-foreground">
             Congratulations on your purchase! Track your property's performance,
             rental income, and expenses in your portfolio.
           </p>

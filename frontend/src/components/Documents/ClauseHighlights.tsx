@@ -35,17 +35,11 @@ const CLAUSE_TYPE_LABELS: Record<string, string> = {
   financial_term: "Financial Term",
 }
 
+// Outline badges stay neutral; only a high risk takes the destructive token.
 const RISK_BADGE_STYLES: Record<string, string> = {
-  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  medium:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-}
-
-const RISK_BORDER_STYLES: Record<string, string> = {
-  high: "border-l-4 border-l-red-500",
-  medium: "border-l-4 border-l-yellow-500",
-  low: "border-l-4 border-l-green-500",
+  high: "text-destructive",
+  medium: "",
+  low: "",
 }
 
 /******************************************************************************
@@ -100,17 +94,22 @@ function RiskSummaryBanner(props: Readonly<IRiskSummaryProps>) {
   return (
     <div className={showRisk && showConfidence ? "space-y-2" : undefined}>
       {showRisk && (
-        <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 dark:border-red-900 dark:bg-red-950/30">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
-          <p className="text-sm text-red-800 dark:text-red-300">
+        <div className="flex items-center gap-2">
+          <AlertTriangle
+            className={cn(
+              "h-4 w-4 shrink-0",
+              highCount > 0 ? "text-destructive" : "text-primary",
+            )}
+          />
+          <p className="text-sm">
             {highCount > 0 && (
-              <span className="font-semibold">
+              <span className="font-semibold text-destructive">
                 {highCount} high-risk clause{highCount === 1 ? "" : "s"} found
                 {" — "}review before signing
               </span>
             )}
             {highCount > 0 && mediumCount > 0 && (
-              <span className="text-red-600 dark:text-red-400"> · </span>
+              <span className="text-muted-foreground"> · </span>
             )}
             {mediumCount > 0 && (
               <span>
@@ -122,9 +121,9 @@ function RiskSummaryBanner(props: Readonly<IRiskSummaryProps>) {
         </div>
       )}
       {showConfidence && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-900 dark:bg-amber-950/30">
-          <HelpCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <p className="text-sm text-amber-800 dark:text-amber-300">
+        <div className="flex items-center gap-2">
+          <HelpCircle className="h-4 w-4 shrink-0 text-primary" />
+          <p className="text-sm">
             <span className="font-semibold">
               {lowConfidenceCount} clause
               {lowConfidenceCount === 1 ? "" : "s"} contain complex legal
@@ -172,7 +171,7 @@ function ConfidenceBadge(props: Readonly<IConfidenceBadgeProps>) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400 cursor-help">
+        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground cursor-help">
           <AlertTriangle className="h-3 w-3 shrink-0" />
           Complex legal language
         </span>
@@ -192,16 +191,14 @@ interface IClauseItemProps {
   clause: DetectedClause
 }
 
-/** Single clause card with coloured left border and expandable risk reason. */
+/** Single plain bordered clause card with an expandable risk reason. */
 function ClauseItem(props: Readonly<IClauseItemProps>) {
   const { clause } = props
   const [expanded, setExpanded] = useState(false)
   const hasReason = clause.riskReason.trim().length > 0
-  const borderStyle =
-    RISK_BORDER_STYLES[clause.riskLevel] ?? RISK_BORDER_STYLES.low
 
   return (
-    <div className={cn("rounded-md border p-3 space-y-2", borderStyle)}>
+    <div className="rounded-md border p-3 space-y-2">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs text-muted-foreground">
           Page {clause.pageNumber}
@@ -249,7 +246,7 @@ function ClauseItem(props: Readonly<IClauseItemProps>) {
         )}
       </div>
       {expanded && hasReason && (
-        <div className="rounded bg-muted/50 px-2 py-1.5">
+        <div className="border-t pt-2">
           <p className="text-xs font-medium text-muted-foreground mb-0.5">
             Why this risk level?
           </p>

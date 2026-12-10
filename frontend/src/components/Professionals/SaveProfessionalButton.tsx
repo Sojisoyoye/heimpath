@@ -45,17 +45,14 @@ function SaveProfessionalButton({ professionalId, isSaved }: Readonly<IProps>) {
       aria-label={isSaved ? "Remove from saved" : "Save professional"}
       className={cn(
         "absolute top-3 right-3 z-10 rounded-full p-1.5 transition-colors",
-        "bg-white/80 hover:bg-white dark:bg-gray-900/80 dark:hover:bg-gray-900",
-        "shadow-sm",
+        "hover:bg-muted",
         isPending && "opacity-50 cursor-not-allowed",
       )}
     >
       <Heart
         className={cn(
           "h-4 w-4 transition-colors",
-          isSaved
-            ? "fill-rose-500 text-rose-500"
-            : "text-muted-foreground hover:text-rose-400",
+          isSaved ? "fill-primary text-primary" : "text-primary",
         )}
       />
     </button>

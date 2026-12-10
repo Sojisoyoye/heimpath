@@ -56,25 +56,22 @@ const STATUS_CONFIG: Record<
   uploaded: {
     label: "Uploaded",
     icon: Clock,
-    className:
-      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+    className: "",
   },
   processing: {
     label: "Processing",
     icon: Loader2,
-    className:
-      "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    className: "",
   },
   completed: {
     label: "Completed",
     icon: CheckCircle,
-    className:
-      "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    className: "",
   },
   failed: {
     label: "Failed",
     icon: AlertCircle,
-    className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+    className: "text-destructive",
   },
 }
 
@@ -104,13 +101,13 @@ function DocumentCard(props: IProps) {
       className="block"
     >
       <Card
-        className={cn("transition-shadow hover:shadow-md group", className)}
+        className={cn("transition-colors hover:bg-muted/50 group", className)}
       >
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <FileText className="h-5 w-5 text-muted-foreground shrink-0" />
-              <CardTitle className="text-sm font-semibold group-hover:text-blue-600 transition-colors truncate">
+              <FileText className="h-5 w-5 text-primary shrink-0" />
+              <CardTitle className="text-sm font-semibold group-hover:underline truncate">
                 {doc.originalFilename}
               </CardTitle>
             </div>

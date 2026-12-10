@@ -66,7 +66,7 @@ function SupportedDocumentTypes() {
       </h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {DOCUMENT_TYPE_META.map((type) => (
-          <Card key={type.title} className="bg-muted/40">
+          <Card key={type.title}>
             <CardContent className="p-4 space-y-1">
               <p className="text-sm font-medium leading-snug">{type.title}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">

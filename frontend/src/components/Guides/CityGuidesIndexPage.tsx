@@ -19,15 +19,16 @@ import {
 function CityGuidesIndexPage() {
   return (
     <div
-      className="mx-auto max-w-5xl space-y-8"
+      className="mx-auto max-w-4xl space-y-8"
       data-testid="city-guides-index"
     >
       <JsonLd
         data={buildBreadcrumbJsonLd([{ name: "City guides", path: "/guides" }])}
       />
 
+      <LearnBreadcrumb items={[{ label: "City guides" }]} />
+
       <header className="space-y-3">
-        <LearnBreadcrumb items={[{ label: "City guides" }]} />
         <h1 className="text-3xl font-bold tracking-tight">
           City guides: buying property in Germany's biggest cities
         </h1>

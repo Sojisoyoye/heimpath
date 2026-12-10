@@ -58,8 +58,8 @@ function StarRating(props: Readonly<IProps>) {
             className={cn(
               SIZE_CLASSES[size],
               isFilled
-                ? "fill-amber-400 text-amber-400"
-                : "fill-none text-gray-300 dark:text-gray-600",
+                ? "fill-primary text-primary"
+                : "fill-none text-muted-foreground/40",
             )}
           />
         )

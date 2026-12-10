@@ -43,9 +43,7 @@ function BookmarksListSkeleton() {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-        <Bookmark className="h-8 w-8 text-muted-foreground" />
-      </div>
+      <Bookmark className="h-5 w-5 text-primary" />
       <h2 className="mt-4 text-lg font-semibold">No saved laws yet</h2>
       <p className="mt-2 text-sm text-muted-foreground max-w-sm">
         Save laws you want to reference later by clicking the bookmark icon on

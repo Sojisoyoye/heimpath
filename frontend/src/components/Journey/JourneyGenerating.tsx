@@ -3,7 +3,7 @@
  * Post-wizard screen showing generation animation and completion summary
  */
 
-import { CheckCircle2, Sparkles } from "lucide-react"
+import { Check, Sparkles } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -95,7 +95,7 @@ function JourneyGenerating(props: IProps) {
   if (phase === "generating") {
     return (
       <div className="flex flex-col items-center justify-center space-y-6 py-16">
-        <Sparkles className="h-12 w-12 text-blue-500 animate-pulse" />
+        <Sparkles className="h-5 w-5 text-primary animate-pulse" />
         <div className="space-y-2 text-center">
           <h2 className="text-2xl font-bold">
             Generating your personalized journey...
@@ -111,7 +111,7 @@ function JourneyGenerating(props: IProps) {
 
   return (
     <div className="flex flex-col items-center justify-center space-y-6 py-16">
-      <CheckCircle2 className="h-12 w-12 text-amber-500" />
+      <Check className="h-5 w-5 text-primary" />
       <div className="space-y-2 text-center">
         <h2 className="text-2xl font-bold">Your journey is ready!</h2>
         <p className="text-muted-foreground">

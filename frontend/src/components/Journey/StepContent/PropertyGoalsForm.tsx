@@ -97,7 +97,7 @@ function SelectionButton(props: {
       className={cn(
         "flex items-center justify-center rounded-md border-2 px-3 py-2 text-sm font-medium transition-all",
         selected
-          ? "border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400"
+          ? "border-primary text-foreground"
           : "border-muted-foreground/20 hover:border-muted-foreground/40 hover:bg-muted/50",
         className,
       )}
@@ -123,12 +123,12 @@ function FeatureCheckbox(props: {
       className={cn(
         "flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 transition-all",
         checked
-          ? "border-blue-600 bg-blue-50 dark:bg-blue-950/30"
+          ? "border-primary"
           : "border-muted-foreground/20 hover:border-muted-foreground/40",
       )}
     >
       <Checkbox id={checkboxId} checked={checked} onCheckedChange={onChange} />
-      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+      <Icon className="h-4 w-4 shrink-0 text-primary" />
       <span className="truncate text-xs font-medium">{feature.label}</span>
     </label>
   )
@@ -224,13 +224,13 @@ function PropertyGoalsForm(props: IProps) {
 
   return (
     <div className={cn("min-w-0 space-y-4", className)}>
-      <div className="flex items-center gap-2 rounded-md bg-blue-50 p-3 dark:bg-blue-950/30">
-        <Home className="h-4 w-4 shrink-0" />
+      <div className="flex items-center gap-2 border-b pb-3">
+        <Home className="h-4 w-4 shrink-0 text-primary" />
         <span className="text-sm font-semibold">
           Define Your Property Goals
         </span>
         {goals.is_completed && (
-          <Check className="ml-auto h-5 w-5 shrink-0 text-green-600" />
+          <Check className="ml-auto h-5 w-5 shrink-0 text-primary" />
         )}
       </div>
       {/* Property Use */}
@@ -475,7 +475,7 @@ function PropertyGoalsForm(props: IProps) {
       </Button>
 
       {goals.is_completed && (
-        <p className="text-center text-sm text-green-600">
+        <p className="text-center text-sm text-muted-foreground">
           Your property goals have been saved. You can update them anytime.
         </p>
       )}

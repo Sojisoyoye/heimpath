@@ -33,12 +33,10 @@ const MAX_FILE_SIZE_MB = 20
 const ACCEPTED_TYPE = "application/pdf"
 
 const STATUS_BADGE_STYLES: Record<string, string> = {
-  uploaded: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  processing:
-    "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  completed:
-    "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-  failed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  uploaded: "",
+  processing: "",
+  completed: "",
+  failed: "text-destructive",
 }
 
 /******************************************************************************
@@ -95,7 +93,7 @@ function DocumentCard(props: { doc: DocumentSummary; stepId: string }) {
           <Link
             to="/documents/$documentId"
             params={{ documentId: doc.id }}
-            className="flex shrink-0 items-center gap-1 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+            className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             View Translation
             <ExternalLink className="h-3 w-3" />
@@ -160,7 +158,7 @@ function StepUploadZone(props: {
         className={cn(
           "relative flex items-center gap-3 rounded-lg border-2 border-dashed p-4 transition-colors",
           isDragging
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
+            ? "border-primary"
             : "border-muted-foreground/25 hover:border-muted-foreground/50",
           isPending && "pointer-events-none opacity-60",
         )}
@@ -175,12 +173,12 @@ function StepUploadZone(props: {
 
         {isPending ? (
           <>
-            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-blue-500" />
+            <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
             <span className="text-sm">Uploading...</span>
           </>
         ) : (
           <>
-            <Upload className="h-5 w-5 shrink-0 text-muted-foreground" />
+            <Upload className="h-5 w-5 shrink-0 text-primary" />
             <div>
               <p className="text-sm font-medium">
                 Upload a German PDF for translation
