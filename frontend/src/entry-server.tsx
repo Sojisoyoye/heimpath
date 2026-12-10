@@ -7,6 +7,7 @@ import {
 import { renderToString } from "react-dom/server"
 
 import { OpenAPI } from "./client"
+import { initI18n, localeFromPath } from "./i18n"
 import { routeTree } from "./routeTree.gen"
 
 export interface IRenderOptions {
@@ -28,6 +29,7 @@ export async function renderPage(
   options: IRenderOptions = {},
 ): Promise<IRenderResult> {
   if (options.apiBase !== undefined) OpenAPI.BASE = options.apiBase
+  initI18n(localeFromPath(url) ?? "en")
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
