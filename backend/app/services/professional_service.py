@@ -442,7 +442,7 @@ def _send_inquiry_email(
                     f"({sender_email}):\n\n{message}"
                 ),
                 "action_url": settings.FRONTEND_HOST,
-                "action_text": "View HeimPath",
+                "action_text": "Open HeimPath",
                 "unsubscribe_url": None,
             },
         )
