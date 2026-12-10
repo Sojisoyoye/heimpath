@@ -202,7 +202,7 @@ function MortgageLandingIndex() {
           German mortgages for expats
         </h1>
         <p className="text-lg text-muted-foreground">
-          Plain-English answers to the financing questions expats ask most.
+          Plain-English answers to common financing questions from expats.
         </p>
       </header>
       <div className="grid gap-4">
