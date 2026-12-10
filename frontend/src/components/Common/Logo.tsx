@@ -13,27 +13,31 @@ interface IProps {
                               Components
 ******************************************************************************/
 
-/** HeimPath logo icon. */
+/** HeimPath logo icon: an ink tile with a house and a teal base bar. */
 function LogoIcon(props: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-lg bg-blue-600 text-white",
+        "relative flex items-center justify-center overflow-hidden rounded-md bg-foreground text-background",
         props.className,
       )}
     >
       <Home className="h-4 w-4" />
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-1 bg-primary"
+      />
     </div>
   )
 }
 
-/** HeimPath full logo with text. */
+/** HeimPath full logo: a teal bar and the wordmark in ink. */
 function LogoFull(props: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2", props.className)}>
-      <LogoIcon className="h-8 w-8" />
-      <span className="text-xl font-bold tracking-tight">
-        Heim<span className="text-blue-600">Path</span>
+      <span aria-hidden="true" className="h-6 w-1.5 rounded-sm bg-primary" />
+      <span className="text-xl font-semibold tracking-tight text-foreground">
+        HeimPath
       </span>
     </div>
   )
