@@ -4439,7 +4439,7 @@
         "description": "Capture calculator visitors (6–12 month research cycle) with a downloadable checklist.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Content: write the checklist (founder/content) and produce a branded PDF (static asset in frontend/public or generated). \n- Backend: Lead model (email, source, calculator, consent_text, consent_at, confirmed_at, unsubscribed_at, utm) + migration; POST /api/v1/leads (rate limited, honeypot) with GDPR double opt-in: send confirmation email, deliver PDF link after confirmation; link existing user on signup.\n- Frontend: <LeadMagnetOffer /> inline block shown after Rent vs Buy, Grunderwerbsteuer/property cost and AfA results, plus optional modal; explicit consent checkbox text; success state.\n- Fire lead_magnet_downloaded event (task 313).\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pytest: create lead, duplicate email idempotent, confirmation token flow, unsubscribe, rate limit.\n- Vitest: offer renders after results; validation; consent required.\n- Manual: receive confirmation + PDF on staging.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "313"
         ],
@@ -4450,7 +4450,7 @@
             "title": "Write checklist content + produce PDF",
             "description": "Founder/content task.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 315
           },
@@ -4459,7 +4459,7 @@
             "title": "Lead model, migration, double opt-in endpoints",
             "description": "TDD.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 315
           },
@@ -4468,7 +4468,7 @@
             "title": "LeadMagnetOffer UI after calculator results",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],
@@ -4479,7 +4479,7 @@
             "title": "Confirmation + delivery email templates",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],

@@ -15,6 +15,7 @@ from app.api.routes import (
     glossary,
     journeys,
     laws,
+    leads,
     login,
     market,
     notifications,
@@ -63,3 +64,4 @@ api_router.include_router(feedback.router)
 api_router.include_router(viewings.router)
 api_router.include_router(og.router)
 api_router.include_router(testimonials.router)
+api_router.include_router(leads.router)

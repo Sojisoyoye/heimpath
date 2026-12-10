@@ -439,7 +439,42 @@ function PrivacyPage() {
               </ul>
             </LegalSection>
 
-            <LegalSection title="8. Your Rights (GDPR)">
+            <LegalSection title="8. Checklist and Email Tips">
+              <p>
+                If you request our buying checklist, we store your email
+                address, the page you signed up on, any campaign parameters in
+                the link you followed (utm_source, utm_medium, utm_campaign),
+                the consent wording you agreed to and the times you agreed and
+                confirmed.
+              </p>
+              <ul className="list-disc space-y-1 pl-6">
+                <li>
+                  Purpose: to send you the checklist and occasional emails with
+                  tips for buying property in Germany.
+                </li>
+                <li>
+                  Legal basis: your consent (Art. 6(1)(a) GDPR), confirmed by
+                  the link in our confirmation email (double opt-in). We send
+                  nothing else until you confirm.
+                </li>
+                <li>
+                  Every email has a one-click unsubscribe link. After you
+                  unsubscribe we keep only your address, the consent record and
+                  the unsubscribe date, as proof of consent and so we do not
+                  email you again by mistake.
+                </li>
+                <li>
+                  If you later create a HeimPath account with the same address,
+                  we link the two so we know you already have the checklist.
+                </li>
+                <li>
+                  Emails are sent through the email provider listed in section
+                  4. You can ask us to delete your data at any time (section 9).
+                </li>
+              </ul>
+            </LegalSection>
+
+            <LegalSection title="9. Your Rights (GDPR)">
               <p>
                 Under the General Data Protection Regulation, you have the
                 following rights:
@@ -501,7 +536,7 @@ function PrivacyPage() {
               </p>
             </LegalSection>
 
-            <LegalSection title="9. Right to Lodge a Complaint">
+            <LegalSection title="10. Right to Lodge a Complaint">
               <p>
                 You have the right to lodge a complaint with a data protection
                 supervisory authority. In Germany, you can contact:
@@ -522,7 +557,7 @@ function PrivacyPage() {
               </p>
             </LegalSection>
 
-            <LegalSection title="10. Changes to This Policy">
+            <LegalSection title="11. Changes to This Policy">
               <p>
                 We may update this Privacy Policy from time to time. We will
                 notify registered users of material changes via email at least
@@ -532,7 +567,7 @@ function PrivacyPage() {
               </p>
             </LegalSection>
 
-            <LegalSection title="11. Contact">
+            <LegalSection title="12. Contact">
               <p>
                 For privacy-related inquiries, please contact us at{" "}
                 <a

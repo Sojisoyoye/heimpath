@@ -1,0 +1,246 @@
+"""Checklist lead magnet with double opt-in (task #315).
+
+Flow:
+1. POST /leads stores the email with the consent wording and sends a
+   confirmation link. Nothing else is sent until the link is used.
+2. The link confirms the lead and sends the checklist download email, which
+   carries an unsubscribe link (and a List-Unsubscribe header).
+3. Unsubscribing records ``unsubscribed_at``; no further emails go out.
+
+Tokens are signed JWTs with a ``purpose`` claim, like the notification
+unsubscribe tokens, so no token column is needed.
+"""
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+import jwt
+from jwt.exceptions import InvalidTokenError
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session
+
+from app.core import security
+from app.core.config import settings
+from app.models import Lead
+from app.utils import EmailData, render_email_template, send_email
+
+logger = logging.getLogger(__name__)
+
+CHECKLIST_TITLE = "2026 Expat Checklist for Buying Property in Germany"
+CHECKLIST_FILE = "heimpath-expat-buying-checklist-2026.pdf"
+CONFIRM_VALID_DAYS = 7
+UNSUBSCRIBE_VALID_DAYS = 730
+
+# Shown next to the checkbox and stored with every lead as proof of consent.
+# Change it only together with the frontend form and the privacy policy.
+CONSENT_TEXT = (
+    "Send me the checklist and occasional emails with tips for buying property "
+    "in Germany. I can unsubscribe at any time with one click."
+)
+
+_PURPOSE_CONFIRM = "lead_confirm"
+_PURPOSE_UNSUBSCRIBE = "lead_unsubscribe"
+
+
+@dataclass
+class ConfirmResult:
+    download_url: str
+    newly_confirmed: bool
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def normalise_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def download_url() -> str:
+    return f"{settings.FRONTEND_HOST.rstrip('/')}/downloads/{CHECKLIST_FILE}"
+
+
+# ---------------------------------------------------------------------------
+# Tokens
+# ---------------------------------------------------------------------------
+
+
+def _token(lead_id: uuid.UUID, purpose: str, days: int) -> str:
+    now = _utcnow()
+    payload = {
+        "sub": str(lead_id),
+        "purpose": purpose,
+        "nbf": now,
+        "exp": now + timedelta(days=days),
+    }
+    return jwt.encode(payload, settings.SECRET_KEY, algorithm=security.ALGORITHM)
+
+
+def _read_token(token: str, purpose: str) -> uuid.UUID | None:
+    try:
+        claims = jwt.decode(token, settings.SECRET_KEY, algorithms=[security.ALGORITHM])
+        if claims.get("purpose") != purpose:
+            return None
+        return uuid.UUID(claims["sub"])
+    except (InvalidTokenError, KeyError, ValueError):
+        return None
+
+
+def confirm_token(lead_id: uuid.UUID) -> str:
+    return _token(lead_id, _PURPOSE_CONFIRM, CONFIRM_VALID_DAYS)
+
+
+def unsubscribe_token(lead_id: uuid.UUID) -> str:
+    return _token(lead_id, _PURPOSE_UNSUBSCRIBE, UNSUBSCRIBE_VALID_DAYS)
+
+
+def unsubscribe_links(lead_id: uuid.UUID) -> tuple[str, str]:
+    """(page link for the email footer, one-click URL for List-Unsubscribe)."""
+    token = unsubscribe_token(lead_id)
+    page = f"{settings.FRONTEND_HOST.rstrip('/')}/checklist/unsubscribe?token={token}"
+    one_click = (
+        f"{settings.backend_url.rstrip('/')}{settings.API_V1_STR}"
+        f"/leads/unsubscribe/one-click?token={token}"
+    )
+    return page, one_click
+
+
+# ---------------------------------------------------------------------------
+# Emails
+# ---------------------------------------------------------------------------
+
+
+def build_confirm_email(lead: Lead) -> EmailData:
+    link = (
+        f"{settings.FRONTEND_HOST.rstrip('/')}/checklist/confirm"
+        f"?token={confirm_token(lead.id)}"
+    )
+    html = render_email_template(
+        template_name="lead_confirm.html",
+        context={
+            "checklist_title": CHECKLIST_TITLE,
+            "email": lead.email,
+            "link": link,
+            "valid_days": CONFIRM_VALID_DAYS,
+        },
+    )
+    return EmailData(html_content=html, subject="Confirm to get your checklist")
+
+
+def build_checklist_email(lead: Lead) -> tuple[EmailData, str]:
+    """The download email and its one-click unsubscribe URL."""
+    page, one_click = unsubscribe_links(lead.id)
+    html = render_email_template(
+        template_name="lead_checklist.html",
+        context={
+            "checklist_title": CHECKLIST_TITLE,
+            "download_url": download_url(),
+            "evaluate_url": f"{settings.FRONTEND_HOST.rstrip('/')}/evaluate",
+            "unsubscribe_url": page,
+            "unsubscribe_text": "Unsubscribe from HeimPath tips",
+        },
+    )
+    return EmailData(html_content=html, subject=f"Your {CHECKLIST_TITLE}"), one_click
+
+
+def _send(email_to: str, data: EmailData, unsubscribe_url: str | None = None) -> None:
+    if not settings.emails_enabled:
+        logger.info("emails disabled; not sending %r to a lead", data.subject)
+        return
+    try:
+        send_email(
+            email_to=email_to,
+            subject=data.subject,
+            html_content=data.html_content,
+            unsubscribe_url=unsubscribe_url,
+        )
+    except Exception:
+        logger.exception("failed to send %r to a lead", data.subject)
+
+
+# ---------------------------------------------------------------------------
+# Lifecycle
+# ---------------------------------------------------------------------------
+
+
+def request_checklist(
+    session: Session,
+    *,
+    email: str,
+    source: str,
+    utm: dict[str, Any] | None = None,
+) -> Lead:
+    """Store or refresh the lead and send the right email. Commits.
+
+    - New, unconfirmed or previously unsubscribed: (re)record consent and
+      send a confirmation link. An unsubscribed lead must confirm again.
+    - Already confirmed and subscribed: send the checklist again.
+    """
+    email = normalise_email(email)
+    now = _utcnow()
+    lead = session.execute(select(Lead).where(Lead.email == email)).scalar_one_or_none()
+
+    if lead is not None and lead.confirmed_at and not lead.unsubscribed_at:
+        data, one_click = build_checklist_email(lead)
+        _send(lead.email, data, one_click)
+        return lead
+
+    if lead is None:
+        lead = Lead(id=uuid.uuid4(), email=email)
+        session.add(lead)
+    lead.source = source[:50]
+    lead.consent_text = CONSENT_TEXT
+    lead.consent_at = now
+    lead.confirmed_at = None
+    lead.unsubscribed_at = None
+    lead.utm = utm or None
+    session.commit()
+    session.refresh(lead)
+    _send(lead.email, build_confirm_email(lead))
+    return lead
+
+
+def confirm(session: Session, token: str) -> ConfirmResult | None:
+    """Confirm a lead from its emailed link. None if the token is invalid."""
+    lead_id = _read_token(token, _PURPOSE_CONFIRM)
+    if lead_id is None:
+        return None
+    lead = session.get(Lead, lead_id)
+    if lead is None:
+        return None
+    newly_confirmed = lead.confirmed_at is None
+    if newly_confirmed:
+        lead.confirmed_at = _utcnow()
+        lead.unsubscribed_at = None
+        session.add(lead)
+        session.commit()
+        data, one_click = build_checklist_email(lead)
+        _send(lead.email, data, one_click)
+    return ConfirmResult(download_url=download_url(), newly_confirmed=newly_confirmed)
+
+
+def unsubscribe(session: Session, token: str) -> bool:
+    """Record an unsubscribe. False if the token is invalid. Idempotent."""
+    lead_id = _read_token(token, _PURPOSE_UNSUBSCRIBE)
+    if lead_id is None:
+        return False
+    lead = session.get(Lead, lead_id)
+    if lead is None:
+        return False
+    if lead.unsubscribed_at is None:
+        lead.unsubscribed_at = _utcnow()
+        session.add(lead)
+        session.commit()
+    return True
+
+
+def link_user(session: Session, *, user_id: uuid.UUID, email: str) -> None:
+    """Attach an account to its lead, if one exists. Does not commit."""
+    session.execute(
+        update(Lead)
+        .where(func.lower(Lead.email) == normalise_email(email))
+        .values(user_id=user_id)
+    )

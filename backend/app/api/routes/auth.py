@@ -33,7 +33,7 @@ from app.schemas.auth import (
     VerifyEmailRequest,
     VerifyEmailResponse,
 )
-from app.services import auth_service, rate_limit_service
+from app.services import auth_service, lead_service, rate_limit_service
 from app.services.auth_service import TokenRefreshConflictError
 from app.services.email_verification_service import (
     TOKEN_EXPIRY_HOURS as EMAIL_VERIFICATION_TOKEN_EXPIRY_HOURS,
@@ -128,6 +128,10 @@ async def register(
     session.add(user)
     session.commit()
     session.refresh(user)
+
+    # Attach an earlier checklist signup to the new account (#315).
+    lead_service.link_user(session, user_id=user.id, email=user.email)
+    session.commit()
 
     # Post-commit operations: rate limiting, verification email.
     # These must not fail the registration — the user is already persisted.

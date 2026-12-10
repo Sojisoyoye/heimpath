@@ -1459,6 +1459,22 @@ export const ComparisonResponseSchema = {
     description: 'Response for the area comparison endpoint.'
 } as const;
 
+export const ConfirmResponseSchema = {
+    properties: {
+        download_url: {
+            type: 'string',
+            title: 'Download Url'
+        },
+        checklist_title: {
+            type: 'string',
+            title: 'Checklist Title'
+        }
+    },
+    type: 'object',
+    required: ['download_url', 'checklist_title'],
+    title: 'ConfirmResponse'
+} as const;
+
 export const ContactInquiryCreateRequestSchema = {
     properties: {
         sender_name: {
@@ -5973,6 +5989,105 @@ export const LawUpdateSchema = {
     type: 'object',
     title: 'LawUpdate',
     description: 'Request schema for updating a law.'
+} as const;
+
+export const LeadAcceptedSchema = {
+    properties: {
+        message: {
+            type: 'string',
+            title: 'Message'
+        }
+    },
+    type: 'object',
+    required: ['message'],
+    title: 'LeadAccepted'
+} as const;
+
+export const LeadConsentTextSchema = {
+    properties: {
+        consent_text: {
+            type: 'string',
+            title: 'Consent Text'
+        },
+        checklist_title: {
+            type: 'string',
+            title: 'Checklist Title'
+        }
+    },
+    type: 'object',
+    required: ['consent_text', 'checklist_title'],
+    title: 'LeadConsentText'
+} as const;
+
+export const LeadRequestSchema = {
+    properties: {
+        email: {
+            type: 'string',
+            format: 'email',
+            title: 'Email'
+        },
+        consent: {
+            type: 'boolean',
+            title: 'Consent'
+        },
+        source: {
+            type: 'string',
+            maxLength: 50,
+            title: 'Source',
+            default: 'checklist_page'
+        },
+        utm_source: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Utm Source'
+        },
+        utm_medium: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Utm Medium'
+        },
+        utm_campaign: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Utm Campaign'
+        },
+        website: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 200
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Website'
+        }
+    },
+    type: 'object',
+    required: ['email', 'consent'],
+    title: 'LeadRequest'
 } as const;
 
 export const LegalTermWarningSchema = {
@@ -11966,6 +12081,19 @@ export const TokenSchema = {
     title: 'Token'
 } as const;
 
+export const TokenRequestSchema = {
+    properties: {
+        token: {
+            type: 'string',
+            maxLength: 2000,
+            title: 'Token'
+        }
+    },
+    type: 'object',
+    required: ['token'],
+    title: 'TokenRequest'
+} as const;
+
 export const TransactionTypeSchema = {
     type: 'string',
     enum: ['rent_income', 'operating_expense', 'maintenance', 'insurance', 'hausgeld', 'mortgage_interest', 'tax_payment', 'other_income', 'other_expense'],
@@ -12179,23 +12307,6 @@ export const UnsubscribeRequestSchema = {
     required: ['token'],
     title: 'UnsubscribeRequest',
     description: 'Request body for email unsubscribe.'
-} as const;
-
-export const UnsubscribeResponseSchema = {
-    properties: {
-        message: {
-            type: 'string',
-            title: 'Message'
-        },
-        notification_type: {
-            type: 'string',
-            title: 'Notification Type'
-        }
-    },
-    type: 'object',
-    required: ['message', 'notification_type'],
-    title: 'UnsubscribeResponse',
-    description: 'Response for email unsubscribe.'
 } as const;
 
 export const UpdatePasswordSchema = {
@@ -12848,6 +12959,18 @@ export const YearProjectionSchema = {
     description: 'Single year projection for one ownership scenario.'
 } as const;
 
+export const app__api__routes__leads__UnsubscribeResponseSchema = {
+    properties: {
+        unsubscribed: {
+            type: 'boolean',
+            title: 'Unsubscribed'
+        }
+    },
+    type: 'object',
+    required: ['unsubscribed'],
+    title: 'UnsubscribeResponse'
+} as const;
+
 export const app__schemas__contract__NotaryQuestionSchema = {
     properties: {
         question: {
@@ -12890,4 +13013,21 @@ export const app__schemas__document__NotaryQuestionSchema = {
     required: ['question', 'related_clause', 'priority'],
     title: 'NotaryQuestion',
     description: 'Question to ask a notary about a contract clause.'
+} as const;
+
+export const app__schemas__notification__UnsubscribeResponseSchema = {
+    properties: {
+        message: {
+            type: 'string',
+            title: 'Message'
+        },
+        notification_type: {
+            type: 'string',
+            title: 'Notification Type'
+        }
+    },
+    type: 'object',
+    required: ['message', 'notification_type'],
+    title: 'UnsubscribeResponse',
+    description: 'Response for email unsubscribe.'
 } as const;
