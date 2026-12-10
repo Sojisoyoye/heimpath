@@ -647,11 +647,11 @@ function DetailedAssessment(props: Readonly<IDetailedAssessmentProps>) {
         <FormRow
           htmlFor="da-employmentYears"
           label={t("eligibility.detailed.yearsLabel")}
-          hint={t("eligibility.detailed.yearsHint")}
         >
           <Input
             id="da-employmentYears"
             type="number"
+            placeholder={t("eligibility.detailed.yearsPlaceholder")}
             min="0"
             max="50"
             value={inputs.employmentYears}
@@ -666,12 +666,12 @@ function DetailedAssessment(props: Readonly<IDetailedAssessmentProps>) {
         <FormRow
           htmlFor="da-monthlyNetIncome"
           label={t("eligibility.detailed.incomeLabel")}
-          hint={t("eligibility.detailed.incomeHint")}
         >
           <Input
             id="da-monthlyNetIncome"
             type="text"
             inputMode="numeric"
+            placeholder={t("eligibility.detailed.incomePlaceholder")}
             value={formatAmount(inputs.monthlyNetIncome)}
             onChange={(e) => handlePriceInput("monthlyNetIncome", e)}
           />
@@ -692,12 +692,12 @@ function DetailedAssessment(props: Readonly<IDetailedAssessmentProps>) {
         <FormRow
           htmlFor="da-availableDownPayment"
           label={t("eligibility.detailed.downPaymentLabel")}
-          hint={t("eligibility.detailed.downPaymentHint")}
         >
           <Input
             id="da-availableDownPayment"
             type="text"
             inputMode="numeric"
+            placeholder={t("eligibility.detailed.downPaymentPlaceholder")}
             value={formatAmount(inputs.availableDownPayment)}
             onChange={(e) => handlePriceInput("availableDownPayment", e)}
           />
@@ -715,7 +715,9 @@ function DetailedAssessment(props: Readonly<IDetailedAssessmentProps>) {
             placeholder={t("eligibility.detailed.schufaPlaceholder")}
           />
         </FormRow>
-        <div>
+        {/* Results update as you type, so there is no submit; the ghost
+            button's padding is pulled back to line up with the labels. */}
+        <div className="-ml-4">
           <StartAgainButton onClick={handleReset} />
         </div>
       </div>
