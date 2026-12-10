@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url"
 process.env.IS_REACT_ACT_ENVIRONMENT = "false"
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
-const { render } = await import("./dist/server/entry-server.js")
+const { renderPage } = await import("./dist/server/entry-server.js")
 
 const template = readFileSync(resolve(scriptDir, "dist/index.html"), "utf-8")
 
@@ -28,6 +28,23 @@ const TRANSFER_TAX_SLUGS = JSON.parse(
     "utf-8",
   ),
 ).map((s) => s.slug)
+
+// Same backend as generate-sitemap.mjs: content pages load their data in
+// route loaders while they are rendered here.
+const API_BASE =
+  process.env.SITEMAP_API_URL ??
+  process.env.VITE_API_URL ??
+  "http://localhost:8000"
+
+// Article, glossary and law detail pages (task #305). The URLs come from the
+// sitemap that generate-sitemap.mjs writes from the backend before the build.
+// A page whose data cannot be loaded is skipped (it falls back to the SPA
+// shell) instead of failing the build, so a build without a backend works.
+const CONTENT_ROUTES = [
+  ...readFileSync(resolve(scriptDir, "public/sitemap.xml"), "utf-8").matchAll(
+    /<loc>https:\/\/[^/<]+(\/(?:articles|glossary|laws)\/[^<]+)<\/loc>/g,
+  ),
+].map((m) => decodeURI(m[1].replaceAll("&amp;", "&")))
 
 const ROUTES = [
   "/",
@@ -90,9 +107,37 @@ function checkContent(url, html) {
   }
 }
 
-for (const url of ROUTES) {
+/** True when the backend answers, so content pages are worth rendering. */
+async function backendReachable() {
   try {
-    const appHtml = await render(url)
+    const res = await fetch(`${API_BASE}/api/v1/utils/health-check/`, {
+      signal: AbortSignal.timeout(5000),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+const contentRoutes = (await backendReachable()) ? CONTENT_ROUTES : []
+if (CONTENT_ROUTES.length > 0 && contentRoutes.length === 0) {
+  console.warn(
+    `  - backend at ${API_BASE} is unreachable; skipping ${CONTENT_ROUTES.length} content pages`,
+  )
+}
+let skipped = CONTENT_ROUTES.length - contentRoutes.length
+
+for (const url of [...ROUTES, ...contentRoutes]) {
+  const isContent = CONTENT_ROUTES.includes(url)
+  try {
+    const { html: appHtml, hasData } = await renderPage(url, {
+      apiBase: API_BASE,
+    })
+    if (isContent && !hasData) {
+      skipped += 1
+      console.warn(`  - skipped ${url} (no data from ${API_BASE})`)
+      continue
+    }
 
     // TanStack Router renders head tags (<title>, <meta>, <link>) as part of
     // the renderToString output. Extract them and place them in <head> where
@@ -147,9 +192,16 @@ for (const url of ROUTES) {
     writeFileSync(outPath, html)
     console.log(`  ✓ pre-rendered ${url}`)
   } catch (err) {
+    if (isContent) {
+      skipped += 1
+      console.warn(`  - skipped ${url}: ${err.message}`)
+      continue
+    }
     console.error(`  ✗ failed to pre-render ${url}:`, err.message)
     process.exitCode = 1
   }
 }
 
-console.log(`\nSSG complete — ${ROUTES.length} routes attempted.`)
+console.log(
+  `\nSSG complete — ${ROUTES.length} static and ${CONTENT_ROUTES.length} content routes attempted, ${skipped} content routes skipped.`,
+)
