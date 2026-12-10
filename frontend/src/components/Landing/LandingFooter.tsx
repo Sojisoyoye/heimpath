@@ -29,6 +29,14 @@ const FOOTER_COLUMNS: readonly [string, readonly [string, string][]][] = [
       ["ROI Calculator", "/tools/roi-calculator"],
     ],
   ],
+  [
+    "Learn",
+    [
+      ["City Guides", "/guides"],
+      ["Laws", "/laws"],
+      ["Glossary", "/glossary"],
+    ],
+  ],
   ["Company", [["Contact", "mailto:support@heimpath.com"]]],
   [
     "Legal",
@@ -79,7 +87,7 @@ function LandingFooter() {
   return (
     <footer className="border-t bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-6">
           {/* Brand column */}
           <div className="space-y-4">
             <Logo variant="full" asLink={false} />
