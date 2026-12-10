@@ -39,11 +39,7 @@ interface IDestination {
 interface IMenuLink {
   /** Translation key under shell:more */
   key: "portfolio" | "documents" | "contractExplainer" | "professionals"
-  path:
-    | "/portfolio"
-    | "/documents"
-    | "/contract-explainer"
-    | "/professionals"
+  path: "/portfolio" | "/documents" | "/contract-explainer" | "/professionals"
 }
 
 /******************************************************************************
