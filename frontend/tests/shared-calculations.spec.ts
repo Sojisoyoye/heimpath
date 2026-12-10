@@ -113,7 +113,7 @@ test.describe("creating, opening and revoking a share link", () => {
 
     await page.goto("/calculators?tab=costs")
     await page.locator("#propertyPrice").fill("400000")
-    await page.getByRole("button", { name: "Show my total cost" }).click()
+    await page.getByRole("button", { name: "Calculate" }).click()
     await expect(page.getByText("Total Cost of Ownership")).toBeVisible()
 
     await page.getByLabel("Calculation name").fill(name)
@@ -156,7 +156,7 @@ test.describe("creating, opening and revoking a share link", () => {
         "tax",
       )
       await expect(
-        visitor.getByRole("link", { name: "Create an account" }),
+        visitor.getByRole("link", { name: "Check your own flat for free" }),
       ).toBeVisible()
       await expect(
         visitor.getByRole("button", { name: "Save Calculation" }),

@@ -8,6 +8,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { FEATURES } from "@/common/constants/features"
+import { sharedResultHead } from "@/components/Calculators/Shared"
 import {
   SharedOwnershipContent,
   SharedOwnershipUnavailable,
@@ -19,9 +20,19 @@ import {
 
 export const Route = createFileRoute("/shared/ownership/$shareId")({
   component: SharedOwnershipPage,
-  head: () => ({
-    meta: [{ title: "Shared GmbH vs. Private Comparison - HeimPath" }],
-  }),
+  head: ({ params }) =>
+    sharedResultHead({
+      title: "Shared GmbH vs. Private Comparison - HeimPath",
+      description:
+        "A GmbH vs. private ownership comparison shared on HeimPath: relative results only.",
+      image: FEATURES.advancedCalculators
+        ? {
+            kind: "ownership",
+            shareId: params.shareId,
+            alt: "HeimPath GmbH vs. private ownership comparison result",
+          }
+        : undefined,
+    }),
 })
 
 /******************************************************************************

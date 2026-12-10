@@ -11,6 +11,7 @@ import {
   getSharedStatus,
   SharedResultCta,
   SharedResultPage,
+  sharedResultHead,
 } from "@/components/Calculators/Shared"
 import { SharedAssessmentView } from "@/components/Calculators/Shared/Financing"
 import { useFinancingByShareId } from "@/hooks/queries/useCalculatorQueries"
@@ -21,9 +22,17 @@ import { useFinancingByShareId } from "@/hooks/queries/useCalculatorQueries"
 
 export const Route = createFileRoute("/shared/financing/$shareId")({
   component: SharedFinancingPage,
-  head: () => ({
-    meta: [{ title: "Shared Mortgage Eligibility Assessment - HeimPath" }],
-  }),
+  head: ({ params }) =>
+    sharedResultHead({
+      title: "Shared Mortgage Eligibility Assessment - HeimPath",
+      description:
+        "A mortgage eligibility check shared on HeimPath: score, likelihood and a loan range.",
+      image: {
+        kind: "financing",
+        shareId: params.shareId,
+        alt: "HeimPath mortgage eligibility check: likelihood and score",
+      },
+    }),
 })
 
 /******************************************************************************
@@ -45,13 +54,7 @@ function SharedFinancingPage() {
       createdAt={data?.createdAt}
       disclaimerVariant="financial"
       onRetry={() => query.refetch()}
-      cta={
-        <SharedResultCta
-          heading="Check your own mortgage eligibility on HeimPath"
-          description="Get a numeric eligibility score, loan estimates and a document checklist for buying in Germany as a foreigner."
-          calculatorTab="eligibility"
-        />
-      }
+      cta={<SharedResultCta />}
     >
       {data && <SharedAssessmentView assessment={data} />}
     </SharedResultPage>

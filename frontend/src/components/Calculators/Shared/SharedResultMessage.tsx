@@ -46,7 +46,7 @@ function SharedResultMessage(props: Readonly<IProps>) {
             </Button>
           )}
           <Button variant="outline" asChild>
-            <Link to="/">Go to Home</Link>
+            <Link to="/">Go to the homepage</Link>
           </Button>
         </div>
       </div>

@@ -7,7 +7,6 @@
 
 import { Building2, Scale, User } from "lucide-react"
 
-import { cn } from "@/common/utils"
 import { Card, CardContent } from "@/components/ui/card"
 import type { OwnershipComparisonPublic } from "@/models/ownershipComparison"
 import { SharedFieldGrid } from "../SharedFieldGrid"
@@ -52,14 +51,7 @@ function SharedOwnershipView(props: Readonly<IProps>) {
     <>
       <Card>
         <CardContent className="pt-6">
-          <div
-            className={cn(
-              "flex items-center gap-2 rounded-lg p-3 text-sm font-medium",
-              structure === "gmbh"
-                ? "bg-purple-50 text-purple-800 dark:bg-purple-950/20 dark:text-purple-300"
-                : "bg-blue-50 text-blue-800 dark:bg-blue-950/20 dark:text-blue-300",
-            )}
-          >
+          <div className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm font-medium">
             <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span>{comparison.recommendation}</span>
           </div>

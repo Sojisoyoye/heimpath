@@ -38,7 +38,15 @@ const MESSAGES = {
 
 /** Default component. Loading, message or the shared result. */
 function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
-  const { status, title, kindLabel, createdAt, disclaimerVariant, cta } = props
+  const {
+    status,
+    title,
+    kindLabel,
+    createdAt,
+    disclaimerVariant,
+    cta,
+    summary,
+  } = props
 
   if (status === "loading") {
     return (
@@ -73,9 +81,11 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
           {createdAt && ` · Saved ${formatDate(createdAt)}`}
         </p>
       </div>
+      {summary}
+      {summary && cta}
       {props.children}
       <LegalDisclaimer variant={disclaimerVariant} />
-      {cta}
+      {!summary && cta}
     </div>
   )
 }
