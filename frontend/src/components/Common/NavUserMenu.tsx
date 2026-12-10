@@ -1,92 +1,160 @@
+/**
+ * Account menu behind the avatar: settings, pass and billing, notifications,
+ * the sections without a top-level slot, appearance, feedback, admin
+ * (superusers only) and log out. Used by the app shell and the landing header.
+ */
+
 import { Link } from "@tanstack/react-router"
-import { LogOut, MessageSquare, Settings } from "lucide-react"
 import { useRef, useState } from "react"
+import { visibleMoreLinks } from "@/components/AppShell/navigation"
 import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
+import { type Theme, useTheme } from "@/components/theme-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import useAuth from "@/hooks/useAuth"
 import { getInitials } from "@/utils"
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+const THEMES: ReadonlyArray<{ value: Theme; label: string; testId?: string }> =
+  [
+    { value: "light", label: "Light", testId: "light-mode" },
+    { value: "dark", label: "Dark", testId: "dark-mode" },
+    { value: "system", label: "System" },
+  ]
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Compact profile avatar dropdown for navigation bars. Renders the user's
- * initials and a dropdown with User Settings, Send feedback and Log Out.
- * Callers are responsible for only rendering this component when the user is
- * authenticated. */
+/** Appearance submenu: light, dark or system. */
+function AppearanceSubmenu() {
+  const { theme, setTheme } = useTheme()
+
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger data-testid="theme-button">
+        Appearance
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(v) => setTheme(v as Theme)}
+        >
+          {THEMES.map((option) => (
+            <DropdownMenuRadioItem
+              key={option.value}
+              value={option.value}
+              data-testid={option.testId}
+            >
+              {option.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
+}
+
+/** Default component. Avatar button with the account menu. Callers render it
+ * only for authenticated users. */
 function NavUserMenu() {
   const { user, logout } = useAuth()
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
+  // The feedback item unmounts with the menu: return focus to the avatar.
   const triggerRef = useRef<HTMLButtonElement>(null)
-
-  // text-xs on the fallback is intentional: the compact nav avatar (size-8)
-  // reads better with smaller text than the default size used in the sidebar.
-  const handleLogout = () => {
-    logout()
-  }
+  const moreLinks = visibleMoreLinks()
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            ref={triggerRef}
-            variant="ghost"
-            size="icon"
-            className="rounded-full"
-            data-testid="nav-user-menu"
-          >
-            <Avatar className="size-8">
-              {user?.avatar_url && (
-                <AvatarImage
-                  src={user.avatar_url}
-                  alt={user.full_name || "User"}
-                />
-              )}
-              <AvatarFallback className="bg-zinc-600 text-xs text-white">
-                {getInitials(user?.full_name || "User")}
-              </AvatarFallback>
-            </Avatar>
-          </Button>
+        <DropdownMenuTrigger
+          ref={triggerRef}
+          className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label="Account menu"
+          data-testid="user-menu"
+        >
+          <Avatar className="size-7 border border-border">
+            {user?.avatar_url && (
+              <AvatarImage
+                src={user.avatar_url}
+                alt={user.full_name || "User"}
+              />
+            )}
+            <AvatarFallback className="bg-muted text-xs font-semibold text-foreground">
+              {getInitials(user?.full_name || user?.email || "User")}
+            </AvatarFallback>
+          </Avatar>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuLabel className="font-normal">
-            <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">
-                {user?.full_name}
-              </p>
-              <p className="text-muted-foreground text-xs leading-none">
+            <div className="flex flex-col gap-1">
+              {user?.full_name && (
+                <p className="text-sm font-medium leading-none">
+                  {user.full_name}
+                </p>
+              )}
+              <p className="truncate text-xs leading-none text-muted-foreground">
                 {user?.email}
               </p>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <Link to="/settings">
-            <DropdownMenuItem>
-              <Settings />
-              User Settings
+          <DropdownMenuGroup>
+            <DropdownMenuItem asChild>
+              <Link to="/settings">Settings</Link>
             </DropdownMenuItem>
-          </Link>
+            <DropdownMenuItem asChild>
+              <Link to="/settings" search={{ tab: "plan" }}>
+                Pass &amp; billing
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/notifications">Notifications</Link>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          {moreLinks.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {moreLinks.map((link) => (
+                  <DropdownMenuItem key={link.path} asChild>
+                    <Link to={link.path}>{link.title}</Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            </>
+          )}
+          <DropdownMenuSeparator />
+          <AppearanceSubmenu />
           <DropdownMenuItem
             data-testid="send-feedback"
             onSelect={() => setIsFeedbackOpen(true)}
           >
-            <MessageSquare />
             Send feedback
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleLogout}>
-            <LogOut />
-            Log Out
-          </DropdownMenuItem>
+          {user?.is_superuser && (
+            <DropdownMenuItem asChild>
+              <Link to="/admin">Admin</Link>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => logout()}>Log out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <FeedbackDialog

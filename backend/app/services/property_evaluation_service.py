@@ -5,6 +5,7 @@ and auto-completion of journey tasks.
 """
 
 import dataclasses
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -26,6 +27,8 @@ from app.services.property_evaluation_calculator import (
 )
 from app.services.property_red_flags import compute_red_flags
 from app.services.share_link_service import shared_not_found
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Calculation
@@ -273,6 +276,87 @@ def limit_results_dict_to_free(results: dict) -> dict:
     flags = limited.get("red_flags") or []
     limited["red_flags"] = flags[:1]
     return limited
+
+
+#: Stored-result keys the list needs. Rows saved before these were stored
+#: get them on first read (backfill on read).
+LIST_RESULT_KEYS = ("equity", "red_flags")
+
+
+def _backfill_list_results(evaluation: PropertyEvaluation) -> bool:
+    """Add missing list keys to a row's stored results; True if it changed.
+
+    Recomputes from the stored inputs with the same calculation code and adds
+    only the missing keys, so figures the user already saw never change.
+    """
+    results = dict(evaluation.results or {})
+    missing = [key for key in LIST_RESULT_KEYS if key not in results]
+    if not missing:
+        return False
+    fresh = calculate_results(evaluation.inputs or {})
+    for key in missing:
+        results[key] = fresh[key]
+    evaluation.results = results
+    return True
+
+
+def _empty_summary(address: str | None) -> dict:
+    """List-row figures for a row whose figures can't be computed."""
+    return {
+        "address": address,
+        "cash_needed": None,
+        "red_flags_high": None,
+        "red_flags_total": None,
+        "red_flags_hidden": None,
+    }
+
+
+def summarize_evaluations(
+    session: Session,
+    evaluations: list[PropertyEvaluation],
+    full: bool,
+) -> list[dict]:
+    """List-row figures for the "Your properties" table, one dict per row.
+
+    Without the pass (``full`` false) only the free part is counted: the top
+    red flag (flags are stored most severe first), plus how many more the pass
+    shows. Cash needed and monthly cashflow are free.
+
+    Rows saved before equity or red flags were stored are backfilled on first
+    read and committed. A row that fails gets None figures (logged), never an
+    error for the whole list.
+    """
+    summaries: list[dict] = []
+    changed = False
+    for evaluation in evaluations:
+        property_info = (evaluation.inputs or {}).get("property_info", {})
+        address = property_info.get("address") or None
+        try:
+            changed = _backfill_list_results(evaluation) or changed
+            results = evaluation.results
+            flags = list(results["red_flags"] or [])
+            cash_needed = float(results["equity"])
+        except Exception:
+            logger.exception(
+                "Could not compute list figures for evaluation %s", evaluation.id
+            )
+            summaries.append(_empty_summary(address))
+            continue
+        visible = flags if full else flags[:1]
+        summaries.append(
+            {
+                "address": address,
+                "cash_needed": cash_needed,
+                "red_flags_high": sum(
+                    1 for f in visible if f.get("severity") == "high"
+                ),
+                "red_flags_total": len(visible),
+                "red_flags_hidden": len(flags) - len(visible),
+            }
+        )
+    if changed:
+        session.commit()
+    return summaries
 
 
 def save_evaluation(

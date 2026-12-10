@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 import { firstSuperuser, firstSuperuserPassword } from "./config.ts"
 import { createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
-import { logInUser, logOutUser } from "./utils/user"
+import { logInUser, logOutUser, openUserMenu } from "./utils/user"
 
 const tabs = ["Profile", "Plan", "Security"]
 
@@ -202,22 +202,29 @@ test.describe("Change password validation", () => {
   })
 })
 
-test("Appearance button is visible in sidebar", async ({ page }) => {
+/** Open Appearance in the account menu. */
+async function openAppearance(page: Page) {
+  await openUserMenu(page)
+  await page.getByTestId("theme-button").click()
+}
+
+test("Appearance is in the account menu", async ({ page }) => {
   await page.goto("/settings")
+  await page.getByTestId("user-menu").click()
   await expect(page.getByTestId("theme-button")).toBeVisible()
 })
 
 test("User can switch between theme modes", async ({ page }) => {
   await page.goto("/settings")
 
-  await page.getByTestId("theme-button").click()
+  await openAppearance(page)
   await expect(page.getByTestId("dark-mode")).toBeVisible()
   await page.getByTestId("dark-mode").click()
   await expect(page.locator("html")).toHaveClass(/dark/)
 
   await expect(page.getByTestId("dark-mode")).not.toBeVisible()
 
-  await page.getByTestId("theme-button").click()
+  await openAppearance(page)
   await expect(page.getByTestId("light-mode")).toBeVisible()
   await page.getByTestId("light-mode").click()
   await expect(page.locator("html")).toHaveClass(/light/)
@@ -227,7 +234,7 @@ test("Selected mode is preserved across sessions", async ({ page }) => {
   await page.goto("/settings")
 
   // Force light mode first to have a known starting state
-  await page.getByTestId("theme-button").click()
+  await openAppearance(page)
   await expect(page.getByTestId("light-mode")).toBeVisible()
   await page.getByTestId("light-mode").click()
   await expect(page.locator("html")).toHaveClass(/light/)
@@ -236,7 +243,7 @@ test("Selected mode is preserved across sessions", async ({ page }) => {
   await expect(page.getByTestId("light-mode")).not.toBeVisible()
 
   // Now switch to dark mode
-  await page.getByTestId("theme-button").click()
+  await openAppearance(page)
   await expect(page.getByTestId("dark-mode")).toBeVisible()
   await page.getByTestId("dark-mode").click()
   await expect(page.locator("html")).toHaveClass(/dark/)
@@ -323,7 +330,7 @@ test("Feedback is sent from the account menu, not a floating button", async ({
     0,
   )
 
-  await page.getByTestId("nav-user-menu").click()
+  await page.getByTestId("user-menu").click()
   await page.getByTestId("send-feedback").click()
   const dialog = page.getByRole("dialog", { name: "Send Feedback" })
   await expect(dialog).toBeVisible()
@@ -332,5 +339,5 @@ test("Feedback is sent from the account menu, not a floating button", async ({
   ).toBeDisabled()
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
-  await expect(page.getByTestId("nav-user-menu")).toBeFocused()
+  await expect(page.getByTestId("user-menu")).toBeFocused()
 })

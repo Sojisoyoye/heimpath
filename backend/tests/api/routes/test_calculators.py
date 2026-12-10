@@ -1,5 +1,6 @@
 """Tests for Property Evaluation /calculate endpoint."""
 
+import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
@@ -7,7 +8,8 @@ from sqlmodel import Session
 
 from app import crud
 from app.core.config import settings
-from app.models import SubscriptionTier, UserCreate
+from app.models import SubscriptionTier, User, UserCreate
+from app.models.property_evaluation import PropertyEvaluation
 from tests.utils.utils import random_email, random_lower_string
 
 BASE = f"{settings.API_V1_STR}/calculators/property-evaluations"
@@ -584,6 +586,243 @@ class TestSavedEvaluationLimit:
         r = client.get(BASE, headers=headers)
         assert r.json()["limit"] is None
         assert r.json()["remaining"] is None
+
+
+def _flagged_save_body(name: str = "Berlin-Neukölln, 2 rooms") -> dict:
+    """A saved evaluation that trips several red flags (see _FLAGGED)."""
+    return {
+        "name": name,
+        "inputs": {
+            "property_info": {
+                "address": "Sonnenallee 100, Berlin",
+                "square_meters": 62.0,
+                "purchase_price": 299_000.0,
+                "state_code": "BE",
+            },
+            "rent": {"rent_per_sqm": 13.5, "personal_taxable_income": 100_000.0},
+            "operating_costs": {"reserves_portion": 0.0},
+            "financing": {"loan_percent": 110.0},
+        },
+    }
+
+
+def _user_and_headers(
+    client: TestClient, db: Session, pass_days: int | None = 30
+) -> tuple[User, dict[str, str]]:
+    """A verified user with an active pass, and its auth headers."""
+    email = random_email()
+    password = random_lower_string()
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=email, password=password)
+    )
+    user.pass_code = "buyer"
+    user.pass_expires_at = (
+        None
+        if pass_days is None
+        else datetime.now(timezone.utc) + timedelta(days=pass_days)
+    )
+    user.email_verified = True
+    db.add(user)
+    db.commit()
+    token = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": password},
+    ).json()["access_token"]
+    return user, {"Authorization": f"Bearer {token}"}
+
+
+def _end_pass(db: Session, user: User) -> None:
+    user.pass_expires_at = datetime.now(timezone.utc) - timedelta(days=1)
+    db.add(user)
+    db.commit()
+
+
+def _strip_list_results(db: Session, eval_id: str, *keys: str) -> None:
+    """Make a saved row look like one saved before ``keys`` were stored."""
+    evaluation = db.get(PropertyEvaluation, uuid.UUID(eval_id))
+    assert evaluation is not None
+    results = dict(evaluation.results)
+    for key in keys:
+        results.pop(key)
+    evaluation.results = results
+    db.add(evaluation)
+    db.commit()
+
+
+def _row(client: TestClient, headers: dict[str, str], eval_id: str) -> dict:
+    r = client.get(BASE, headers=headers)
+    assert r.status_code == 200
+    rows = {row["id"]: row for row in r.json()["data"]}
+    return rows[eval_id]
+
+
+class TestSavedEvaluationList:
+    """GET /property-evaluations: the figures the "Your properties" table needs."""
+
+    def test_pass_holder_gets_cash_needed_and_all_flag_counts(
+        self, client: TestClient, db: Session
+    ) -> None:
+        _, headers = _user_and_headers(client, db)
+        saved = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+        flags = saved["results"]["red_flags"]
+        assert len(flags) >= 2
+
+        row = _row(client, headers, saved["id"])
+        assert row["cash_needed"] == saved["results"]["equity"]
+        assert (
+            row["cashflow_after_tax"] == saved["results"]["monthly_cashflow_after_tax"]
+        )
+        assert row["square_meters"] == 62.0
+        assert row["state_code"] == "BE"
+        assert row["address"] == "Sonnenallee 100, Berlin"
+        assert row["red_flags_total"] == len(flags)
+        assert row["red_flags_high"] == sum(f["severity"] == "high" for f in flags)
+        assert row["red_flags_hidden"] == 0
+        # The list stays a summary: no inputs, results or flag texts.
+        assert "results" not in row and "inputs" not in row
+        assert "red_flags" not in row
+
+    def test_lapsed_pass_sees_only_the_top_flag(
+        self, client: TestClient, db: Session
+    ) -> None:
+        """Free tier: the top red flag only, plus how many more the pass shows
+        (the same count /calculate returns as hidden_red_flags)."""
+        user, headers = _user_and_headers(client, db)
+        saved = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+        flags = saved["results"]["red_flags"]
+        _end_pass(db, user)
+
+        row = _row(client, headers, saved["id"])
+        assert row["cash_needed"] == saved["results"]["equity"]
+        assert (
+            row["cashflow_after_tax"] == saved["results"]["monthly_cashflow_after_tax"]
+        )
+        assert row["red_flags_total"] == 1
+        assert row["red_flags_high"] == (1 if flags[0]["severity"] == "high" else 0)
+        assert row["red_flags_hidden"] == len(flags) - 1
+
+    def test_free_user_who_never_paid_sees_only_the_top_flag(
+        self, client: TestClient, db: Session, monkeypatch
+    ) -> None:
+        monkeypatch.setattr(settings, "FREE_SAVED_EVALUATION_LIMIT", 1)
+        headers = _new_user_headers(client, db)
+        saved = client.post(BASE, headers=headers, json=_flagged_save_body())
+        assert saved.status_code == 201
+        # The same flat saved with a pass, for the full flag count.
+        _, paid = _user_and_headers(client, db)
+        flags = client.post(BASE, headers=paid, json=_flagged_save_body()).json()[
+            "results"
+        ]["red_flags"]
+
+        row = _row(client, headers, saved.json()["id"])
+        assert row["red_flags_total"] == 1
+        assert row["red_flags_high"] == (1 if flags[0]["severity"] == "high" else 0)
+        assert row["red_flags_hidden"] == len(flags) - 1 > 0
+
+    def test_journey_step_list_follows_the_same_split(
+        self, client: TestClient, db: Session
+    ) -> None:
+        user, headers = _user_and_headers(client, db)
+        journey = client.post(
+            f"{settings.API_V1_STR}/journeys/",
+            headers=headers,
+            json={"title": "Flat", "questionnaire": {"property_use": "rent_out"}},
+        )
+        assert journey.status_code == 201
+        step_id = journey.json()["steps"][0]["id"]
+        body = _flagged_save_body() | {"journey_step_id": step_id}
+        saved = client.post(BASE, headers=headers, json=body).json()
+        flags = saved["results"]["red_flags"]
+
+        def step_row() -> dict:
+            r = client.get(f"{BASE}/step/{step_id}", headers=headers)
+            assert r.status_code == 200
+            return r.json()["data"][0]
+
+        assert step_row()["red_flags_total"] == len(flags)
+        _end_pass(db, user)
+        row = step_row()
+        assert row["red_flags_total"] == 1
+        assert row["red_flags_hidden"] == len(flags) - 1
+        assert row["cash_needed"] == saved["results"]["equity"]
+
+    def test_superuser_and_legacy_subscriber_get_all_flags(
+        self, client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+    ) -> None:
+        legacy = _new_user_headers(client, db, tier=SubscriptionTier.PREMIUM)
+        for headers in (superuser_token_headers, legacy):
+            saved = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+            row = _row(client, headers, saved["id"])
+            assert row["red_flags_total"] == len(saved["results"]["red_flags"]) >= 2
+            assert row["red_flags_hidden"] == 0
+
+    def test_old_row_is_recomputed_and_backfilled(
+        self, client: TestClient, db: Session
+    ) -> None:
+        """Rows saved before red flags or equity were stored get them from the
+        stored inputs on first read, written back to the row."""
+        _, headers = _user_and_headers(client, db)
+        saved = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+        _strip_list_results(db, saved["id"], "red_flags", "equity")
+
+        row = _row(client, headers, saved["id"])
+        assert row["cash_needed"] == saved["results"]["equity"]
+        assert row["red_flags_total"] == len(saved["results"]["red_flags"])
+
+        db.expire_all()
+        stored = db.get(PropertyEvaluation, uuid.UUID(saved["id"])).results
+        assert stored["equity"] == saved["results"]["equity"]
+        assert stored["red_flags"] == saved["results"]["red_flags"]
+        # Figures the user already saw are kept as stored.
+        assert (
+            stored["monthly_cashflow_after_tax"]
+            == (saved["results"]["monthly_cashflow_after_tax"])
+        )
+
+    def test_old_row_seen_by_a_free_user(self, client: TestClient, db: Session) -> None:
+        user, headers = _user_and_headers(client, db)
+        saved = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+        _strip_list_results(db, saved["id"], "red_flags")
+        _end_pass(db, user)
+
+        row = _row(client, headers, saved["id"])
+        assert row["red_flags_total"] == 1
+        assert row["red_flags_hidden"] == len(saved["results"]["red_flags"]) - 1 > 0
+
+    def test_broken_row_gets_empty_figures_not_an_error(
+        self, client: TestClient, db: Session
+    ) -> None:
+        _, headers = _user_and_headers(client, db)
+        good = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+        broken = client.post(BASE, headers=headers, json=_save_body()).json()
+        evaluation = db.get(PropertyEvaluation, uuid.UUID(broken["id"]))
+        assert evaluation is not None
+        # Unusable inputs and no stored figures: nothing to recompute from.
+        evaluation.inputs = {"property_info": {"purchase_price": 0}}
+        evaluation.results = {"monthly_cashflow_after_tax": 0.0}
+        db.add(evaluation)
+        db.commit()
+
+        row = _row(client, headers, broken["id"])
+        for key in (
+            "cash_needed",
+            "red_flags_high",
+            "red_flags_total",
+            "red_flags_hidden",
+        ):
+            assert row[key] is None
+        assert _row(client, headers, good["id"])["red_flags_total"] >= 2
+
+    def test_no_flags_counts_zero(self, client: TestClient, db: Session) -> None:
+        _, headers = _user_and_headers(client, db)
+        body = _save_body()
+        body["inputs"]["rent"]["rent_per_sqm"] = 30.0
+        body["inputs"]["property_info"]["state_code"] = "BE"
+        saved = client.post(BASE, headers=headers, json=body).json()
+        row = _row(client, headers, saved["id"])
+        assert row["red_flags_total"] == len(saved["results"]["red_flags"])
+        assert row["red_flags_high"] == 0
+        assert row["red_flags_hidden"] == 0
 
 
 def _new_user_headers(

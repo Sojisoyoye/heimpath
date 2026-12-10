@@ -7,7 +7,7 @@
 // Money
 // ---------------------------------------------------------------------------
 
-/** The app shows money in English format: "€189,000", "−€89.17". */
+/** The app shows money in English format: "€189,000", "−€89.17", "+€2". */
 const MONEY_LOCALE = "en-IE"
 /** A real minus sign (U+2212), not a hyphen. */
 const MINUS_SIGN = "\u2212"
@@ -28,23 +28,26 @@ const EUR_CENTS = new Intl.NumberFormat(MONEY_LOCALE, {
 interface IFormatMoneyOptions {
   /** Show cents. Only for the monthly breakdown; headline amounts have none. */
   cents?: boolean
+  /** Prefix positive amounts with "+", for a monthly result after tax. */
+  signed?: boolean
 }
 
 /**
  * Format an amount in EUR the one way the app shows money: "€189,000", no cents
- * unless asked and a real minus sign ("−€89"). Amounts that round to zero
- * carry no sign.
+ * unless asked, a real minus sign ("−€89") and, with `signed`, an explicit
+ * "+" ("+€2"). Amounts that round to zero carry no sign.
  */
 export function formatMoney(
   amount: number,
   options: IFormatMoneyOptions = {},
 ): string {
-  const { cents = false } = options
+  const { cents = false, signed = false } = options
   const formatter = cents ? EUR_CENTS : EUR_WHOLE
   const body = formatter.format(Math.abs(amount))
   const roundsToZero = Math.round(Math.abs(amount) * (cents ? 100 : 1)) === 0
   if (roundsToZero || Number.isNaN(amount)) return body
-  return amount < 0 ? `${MINUS_SIGN}${body}` : body
+  if (amount < 0) return `${MINUS_SIGN}${body}`
+  return signed ? `+${body}` : body
 }
 
 /** EUR formatter with no decimals ("€189,000"), for `.format()` call sites. */
