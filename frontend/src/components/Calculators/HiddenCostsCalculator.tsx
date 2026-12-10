@@ -303,7 +303,7 @@ function HiddenCostsCalculator(props: IProps) {
             placeholder="e.g. 400,000"
             value={
               inputs.propertyPrice
-                ? parseInt(inputs.propertyPrice, 10).toLocaleString("en-GB")
+                ? Number.parseInt(inputs.propertyPrice, 10).toLocaleString("en-GB")
                 : ""
             }
             onChange={handlePriceChange}
