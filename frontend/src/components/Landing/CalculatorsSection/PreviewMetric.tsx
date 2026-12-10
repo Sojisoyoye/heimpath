@@ -2,15 +2,13 @@
  * Shared bits for the calculator mini-previews
  */
 
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY_FORMATTER = EUR_FORMATTER_0
 
 /******************************************************************************
                               Components

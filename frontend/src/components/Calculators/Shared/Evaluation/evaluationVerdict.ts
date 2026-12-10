@@ -3,6 +3,8 @@
  * public, before-tax figures only. The headline uses the same wording and
  * rounding (half up) as `evaluation_verdict` in
  * backend/app/services/og_image_service.py, so page and share image agree.
+ * Only the money format differs: the page uses the app's English format
+ * ("+€85"), the image keeps the backend's German one ("+85 €").
  * The figures differ on purpose: the page leads with the cashflow, the image
  * leaves it to the headline and shows the price per m² instead.
  */
@@ -38,7 +40,7 @@ const MINUS = "−"
                               Functions
 ******************************************************************************/
 
-/** Whole euros with an explicit sign: "+85 €", "−240 €", "0 €". */
+/** Whole euros with an explicit sign: "+€85", "−€240", "€0". */
 export function formatSignedEur(amount: number): string {
   const rounded = Math.round(amount)
   const sign = rounded > 0 ? "+" : rounded < 0 ? MINUS : ""

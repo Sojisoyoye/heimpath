@@ -12,6 +12,8 @@ type ThemeProviderProps = {
   children: React.ReactNode
   defaultTheme?: Theme
   storageKey?: string
+  /** Key used before `storageKey`; read once to carry over an explicit choice. */
+  legacyStorageKey?: string
 }
 
 type ThemeProviderState = {
@@ -28,17 +30,61 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
+const THEMES: readonly Theme[] = ["dark", "light", "system"]
+
+function isTheme(value: string | null): value is Theme {
+  return value !== null && (THEMES as readonly string[]).includes(value)
+}
+
+/**
+ * Read the stored theme. On first load under `storageKey`, an explicit "dark"
+ * or "system" saved under the legacy key is carried over; anything else falls
+ * back to `defaultTheme` and is not written. The legacy key is then removed.
+ * Storage errors (blocked or full storage) fall back to `defaultTheme`.
+ * public/theme-init.js mirrors this to set the class before first paint.
+ */
+function readStoredTheme(
+  storageKey: string,
+  defaultTheme: Theme,
+  legacyStorageKey?: string,
+): Theme {
+  if (typeof globalThis.window === "undefined") return defaultTheme
+  try {
+    const stored = localStorage.getItem(storageKey)
+    if (isTheme(stored)) return stored
+    if (!legacyStorageKey) return defaultTheme
+
+    const legacy = localStorage.getItem(legacyStorageKey)
+    localStorage.removeItem(legacyStorageKey)
+    if (legacy === "dark" || legacy === "system") {
+      localStorage.setItem(storageKey, legacy)
+      return legacy
+    }
+  } catch {
+    // Storage unavailable: use the default.
+  }
+  return defaultTheme
+}
+
+/** Save the theme; a storage error only loses persistence. */
+function writeStoredTheme(storageKey: string, theme: Theme) {
+  if (typeof globalThis.window === "undefined") return
+  try {
+    localStorage.setItem(storageKey, theme)
+  } catch {
+    // Storage unavailable: the choice lasts for this page only.
+  }
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
   storageKey = "vite-ui-theme",
+  legacyStorageKey,
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () =>
-      (typeof globalThis.window === "undefined"
-        ? null
-        : (localStorage.getItem(storageKey) as Theme)) || defaultTheme,
+  const [theme, setTheme] = useState<Theme>(() =>
+    readStoredTheme(storageKey, defaultTheme, legacyStorageKey),
   )
 
   const getResolvedTheme = useCallback((theme: Theme): "dark" | "light" => {
@@ -102,8 +148,7 @@ export function ThemeProvider({
     theme,
     resolvedTheme,
     setTheme: (theme: Theme) => {
-      if (typeof globalThis.window !== "undefined")
-        localStorage.setItem(storageKey, theme)
+      writeStoredTheme(storageKey, theme)
       setTheme(theme)
     },
   }

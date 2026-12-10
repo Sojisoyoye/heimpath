@@ -17,6 +17,7 @@ import {
 } from "recharts"
 import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Button } from "@/components/ui/button"
 import {
@@ -79,20 +80,11 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY_FORMATTER = EUR_FORMATTER_0
 
-const CURRENCY_DECIMAL_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+const CURRENCY_DECIMAL_FORMATTER = EUR_FORMATTER_2
 
-const PERCENT_FORMATTER = new Intl.NumberFormat("de-DE", {
+const PERCENT_FORMATTER = new Intl.NumberFormat("en-IE", {
   style: "percent",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,

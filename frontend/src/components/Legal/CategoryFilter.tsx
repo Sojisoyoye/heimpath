@@ -48,17 +48,18 @@ function CategoryButton(props: {
     <Button
       variant={isSelected ? "default" : "outline"}
       onClick={onClick}
-      className={cn(
-        "justify-start gap-2",
-        isSelected && "bg-blue-600 hover:bg-blue-700",
-      )}
+      className="justify-start gap-2"
     >
       <Icon className="h-4 w-4" />
       <span className="flex-1 text-left">{category.label}</span>
       {count !== undefined && (
         <Badge
           variant={isSelected ? "secondary" : "outline"}
-          className="ml-auto"
+          className={cn(
+            "ml-auto",
+            isSelected &&
+              "border-primary-foreground/40 text-primary-foreground",
+          )}
         >
           {count}
         </Badge>
@@ -97,7 +98,6 @@ function CategoryFilter(props: IProps) {
         <Button
           variant={!selectedCategory ? "default" : "outline"}
           onClick={() => onCategoryChange(undefined)}
-          className={cn(!selectedCategory && "bg-blue-600 hover:bg-blue-700")}
         >
           All Categories
         </Button>

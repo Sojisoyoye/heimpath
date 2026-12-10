@@ -1,7 +1,7 @@
 /**
  * App Shell
  * Authenticated layout: sidebar, header (search, activity, notifications,
- * user menu), email-verification banner, footer and feedback button.
+ * user menu with feedback), email-verification banner and footer.
  * Used by the `_layout` routes and by `_public` pages for logged-in users.
  */
 
@@ -23,7 +23,6 @@ import { AuthService, type UserPublic, UsersService } from "@/client"
 import { cn } from "@/common/utils"
 import { Footer } from "@/components/Common/Footer"
 import { NavUserMenu } from "@/components/Common/NavUserMenu"
-import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
 import NotificationBell from "@/components/Notifications/NotificationBell"
 import { SearchTrigger } from "@/components/Search"
 import AppSidebar from "@/components/Sidebar/AppSidebar"
@@ -336,7 +335,6 @@ function AppShell({ children }: Readonly<{ children: ReactNode }>) {
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
         <Footer />
-        <FeedbackDialog />
       </SidebarInset>
     </SidebarProvider>
   )

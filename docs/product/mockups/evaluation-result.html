@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leipzig-Gohlis, 2 rooms – HeimPath (mockup, calm direction)</title>
+<!-- Static mockup for docs/product/in-app-ux-redesign.md, direction A "calm editorial".
+     Numbers are the app's own result for: Gohlis-Süd, Leipzig, 62 m², €189,000, €9.40/m² cold rent,
+     €50 parking, Hausgeld €160 allocable + €75 not, 80% loan at 3.6% interest and 2% repayment. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111113; --ink-2: #5b5b63; --ink-3: #8b8b93;
+    --line: #e8e8eb; --bg: #ffffff; --bg-2: #f6f6f7;
+    --teal: #0b7a6e; --teal-ink: #ffffff; --teal-hover: #096a60;
+    --red: #b4432f;
+    --radius: 8px;
+    --font: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.55; }
+  a { color: inherit; text-decoration: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .neg { color: var(--red); }
+  .muted { color: var(--ink-2); }
+  .faint { color: var(--ink-3); }
+
+  .topbar { height: 56px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 32px; gap: 32px; position: sticky; top: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .logo-mark { width: 20px; height: 20px; border-radius: 5px; background: var(--ink); position: relative; }
+  .logo-mark::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 3px; background: var(--teal); border-radius: 1px; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { padding: 6px 10px; border-radius: 6px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+  .nav a[aria-current="page"] { color: var(--ink); background: var(--bg-2); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--ink-2); }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+  main { max-width: 760px; margin: 0 auto; padding: 40px 32px 120px; }
+  .crumb { font-size: 14px; color: var(--ink-3); }
+  .crumb a:hover { color: var(--ink); }
+  .meta { margin-top: 28px; font-size: 14px; color: var(--ink-2); }
+  h1 { margin-top: 8px; font-size: 44px; line-height: 1.08; font-weight: 600; letter-spacing: -0.025em; max-width: 22ch; }
+  .lede { margin-top: 16px; font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 56ch; }
+
+  .actions { margin-top: 28px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius); font: 500 14px/1 var(--font); border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--bg-2); }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+  .btn-primary:hover { background: var(--teal-hover); }
+  .btn-text { border-color: transparent; padding: 0 10px; color: var(--ink-2); }
+
+  .kpis { margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kpi { padding: 18px 16px 18px 0; }
+  .kpi + .kpi { padding-left: 16px; border-left: 1px solid var(--line); }
+  .kpi-label { font-size: 13px; color: var(--ink-3); }
+  .kpi-value { margin-top: 4px; font-size: 24px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .kpi-note { font-size: 13px; color: var(--ink-3); }
+
+  h2 { margin-top: 56px; font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+  .h2-sub { margin-top: 4px; color: var(--ink-2); font-size: 14px; }
+
+  .flags { margin-top: 20px; list-style: none; counter-reset: f; }
+  .flag { display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .flag:last-child { border-bottom: 1px solid var(--line); }
+  .flag::before { counter-increment: f; content: counter(f); font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .flag-title { font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .tag { font-size: 12px; font-weight: 500; color: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; line-height: 20px; }
+  .tag-risk { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, white); }
+  .flag p { grid-column: 2; color: var(--ink-2); }
+  .flag .ask { grid-column: 2; font-size: 14px; color: var(--ink); margin-top: 4px; }
+  .flag .ask b { font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+  td { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+  tr.sum td { font-weight: 600; border-top: 1px solid var(--ink); }
+  tr.total td { font-weight: 600; font-size: 17px; border-bottom: none; padding-top: 14px; }
+  .hint { font-size: 13px; color: var(--ink-3); }
+
+  details { margin-top: 56px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 18px 0; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-weight: 400; font-size: 22px; color: var(--ink-3); }
+  details[open] summary::after { content: "−"; }
+  .details-body { padding-bottom: 24px; }
+  .chart { margin-top: 8px; width: 100%; height: 120px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+
+  .expose { margin-top: 56px; display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .expose-title { font-weight: 600; }
+
+  .disclaimer { margin-top: 48px; background: var(--bg-2); border-radius: var(--radius); padding: 16px 18px; font-size: 13px; color: var(--ink-2); display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+  .disclaimer b { color: var(--ink); font-weight: 600; }
+  .disclaimer svg { margin-top: 2px; }
+
+  .sticky-save { display: none; }
+
+  @media (max-width: 760px) {
+    .topbar { padding: 0 16px; height: 52px; }
+    .nav, .topbar-right span.pass { display: none; }
+    main { padding: 20px 16px 120px; }
+    .meta { margin-top: 20px; }
+    h1 { font-size: 34px; }
+    .lede { font-size: 16px; }
+    .actions .btn-primary { display: none; }   /* moves to the sticky bar */
+    .kpis { grid-template-columns: 1fr 1fr; margin-top: 28px; }
+    .kpi { padding: 14px 12px 14px 0; }
+    .kpi + .kpi { padding-left: 0; border-left: none; }
+    .kpi:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
+    .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .kpi-value { font-size: 22px; }
+    h2 { margin-top: 44px; }
+    .row3 { grid-template-columns: 1fr; gap: 8px; }
+    .expose { flex-direction: column; align-items: stretch; }
+    .sticky-save { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); align-items: center; }
+    .sticky-save .res { flex: 1; font-size: 13px; color: var(--ink-3); line-height: 1.3; }
+    .sticky-save .res b { display: block; font-size: 16px; font-weight: 600; color: var(--red); font-variant-numeric: tabular-nums; }
+    .sticky-save .btn { height: 48px; padding: 0 20px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"></span>HeimPath</a>
+  <nav class="nav" aria-label="Main">
+    <a href="dashboard.html" aria-current="page">Properties</a>
+    <a href="#">Buying plan</a>
+    <a href="#">Calculators</a>
+    <a href="#">Learn</a>
+  </nav>
+  <div class="topbar-right"><span class="pass">Pass active until 9 Dec 2027</span><span class="avatar" aria-label="Account">AB</span></div>
+</header>
+
+<main>
+  <p class="crumb"><a href="dashboard.html">Your properties</a> &nbsp;/&nbsp; Leipzig-Gohlis</p>
+
+  <!-- 1. The verdict: one sentence, in the buyer's words, with the number in it -->
+  <p class="meta">Leipzig-Gohlis · 2 rooms · 62 m² · €189,000 · to rent out</p>
+  <h1>This flat costs you <span class="neg num">€89</span> <span style="white-space:nowrap">a month.</span></h1>
+  <p class="lede">After tax, the rent doesn't cover the loan and the running costs. You'd top up about €1,070 a year from your own pocket.</p>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="button">Save this property</button>
+    <button class="btn" type="button">Change the numbers</button>
+    <button class="btn btn-text" type="button">Download PDF</button>
+    <button class="btn btn-text" type="button">Share link</button>
+  </div>
+
+  <!-- 2. Four numbers, hairlines instead of cards -->
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Cash you need</div><div class="kpi-value">€57,777</div><div class="kpi-note">20% deposit + buying costs</div></div>
+    <div class="kpi"><div class="kpi-label">Per month, after tax</div><div class="kpi-value neg">−€89</div><div class="kpi-note">−€148 before tax</div></div>
+    <div class="kpi"><div class="kpi-label">Gross yield</div><div class="kpi-value">3.7%</div><div class="kpi-note">Net 3.5%</div></div>
+    <div class="kpi"><div class="kpi-label">Price vs. yearly rent</div><div class="kpi-value">27×</div><div class="kpi-note">Cold rent €6,994/yr</div></div>
+  </div>
+
+  <!-- 3. What to do about it: questions, not alarms -->
+  <h2>3 things to ask before you make an offer</h2>
+  <p class="h2-sub">Checked against the numbers you entered and state averages.</p>
+  <ol class="flags">
+    <li class="flag">
+      <div class="flag-title">You pay in every month <span class="tag tag-risk">High risk</span></div>
+      <p>After tax you'd top up about €89 a month (€1,070 a year) from your own pocket.</p>
+      <p class="ask"><b>Ask:</b> Can the price come down? Can you put in more equity? Is the rent below the local Mietspiegel and likely to rise?</p>
+    </li>
+    <li class="flag">
+      <div class="flag-title">Expensive for the rent <span class="tag">Check</span></div>
+      <p>The price is 27× the yearly cold rent. Above 25×, a rental seldom pays for itself.</p>
+      <p class="ask"><b>Ask:</b> What justifies the price: location, condition, or expected rent rises?</p>
+    </li>
+    <li class="flag">
+      <div class="flag-title">No repair fund entered <span class="tag">Ask</span></div>
+      <p>A thin Erhaltungsrücklage often leads to a special levy (Sonderumlage) later.</p>
+      <p class="ask"><b>Ask:</b> How big is the Erhaltungsrücklage, and were any Sonderumlagen decided in the last three owners' meetings?</p>
+    </li>
+  </ol>
+
+  <!-- 4. The working, for people who want it -->
+  <h2>How the €89 adds up</h2>
+  <table aria-label="Monthly cashflow">
+    <tr><td>Warm rent you receive</td><td>€792.80</td></tr>
+    <tr><td>Hausgeld and running costs</td><td>−€235.00</td></tr>
+    <tr><td>Loan interest <span class="hint">3.6% on €151,200</span></td><td>−€453.60</td></tr>
+    <tr><td>Loan repayment <span class="hint">goes into your equity</span></td><td>−€252.00</td></tr>
+    <tr class="sum"><td>Before tax</td><td class="neg">−€147.80</td></tr>
+    <tr><td>Tax you save <span class="hint">depreciation (AfA) and interest, at 42%</span></td><td>+€58.63</td></tr>
+    <tr class="total"><td>Per month, after tax</td><td class="neg">−€89.17</td></tr>
+  </table>
+
+  <details>
+    <summary>Over 11 years</summary>
+    <div class="details-body">
+      <svg class="chart" viewBox="0 0 700 120" preserveAspectRatio="none" aria-label="Your equity in the flat over 11 years (black) and your cumulative top-ups (red)">
+        <line x1="0" y1="80" x2="700" y2="80" stroke="#e8e8eb"/>
+        <polyline fill="none" stroke="#111113" stroke-width="2" points="0,62 70,58 140,54 210,50 280,45 350,41 420,36 490,31 560,26 630,21 700,15"/>
+        <polyline fill="none" stroke="#b4432f" stroke-width="2" points="0,80 70,82 140,84 210,86 280,88 350,90 420,91 490,93 560,94 630,96 700,97"/>
+      </svg>
+      <div class="row3">
+        <div><div class="kpi-label">You put in</div><div class="kpi-value">€57,777</div></div>
+        <div><div class="kpi-label">Monthly top-ups, 11 years</div><div class="kpi-value neg">−€11,054</div></div>
+        <div><div class="kpi-label">Left after selling in year 11</div><div class="kpi-value">€107,767</div><div class="kpi-note">projected value minus the loan, before selling costs and tax</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Uses your forecast assumptions: rent rises 2% a year, 42% tax rate, sale in year 11. <a href="#" style="text-decoration:underline">Change assumptions</a></p>
+    </div>
+  </details>
+
+  <!-- 5. Secondary action -->
+  <div class="expose">
+    <div><div class="expose-title">Ask the agent for the documents</div><div class="muted" style="font-size:14px">A ready-to-send email in German for the exposé, Teilungserklärung and the last three owners' meeting minutes.</div></div>
+    <button class="btn" type="button">Write the email</button>
+  </div>
+
+  <!-- RDG/StBerG disclaimer: restyled grey, text unchanged, not dismissible -->
+  <div class="disclaimer">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <div><b>Estimates only, not tax advice.</b> Figures are estimates for general educational purposes only. They are not assistance in tax matters (Hilfeleistung in Steuersachen, StBerG) and do not replace a Steuerberater. Consult a qualified tax advisor for your individual situation.</div>
+  </div>
+</main>
+
+<!-- Mobile: result + the one primary action stay in reach -->
+<div class="sticky-save">
+  <div class="res"><b>−€89/mo</b>after tax</div>
+  <button class="btn btn-primary" type="button">Save this property</button>
+</div>
+
+</body>
+</html>

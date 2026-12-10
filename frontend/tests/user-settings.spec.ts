@@ -250,3 +250,87 @@ test("Selected mode is preserved across sessions", async ({ page }) => {
   )
   expect(isDarkMode).toBe(true)
 })
+
+test.describe("default theme", () => {
+  test("is light when no theme was chosen", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.removeItem("heimpath-theme")
+      localStorage.removeItem("vite-ui-theme")
+    })
+    await page.goto("/settings")
+    await expect(page.locator("html")).toHaveClass(/light/)
+  })
+
+  test("is light for a stored light choice from before, without saving it", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("seeded")) return
+      sessionStorage.setItem("seeded", "1")
+      localStorage.removeItem("heimpath-theme")
+      localStorage.setItem("vite-ui-theme", "light")
+    })
+    await page.goto("/settings")
+    await expect(page.locator("html")).toHaveClass(/light/)
+    const stored = await page.evaluate(() => [
+      localStorage.getItem("heimpath-theme"),
+      localStorage.getItem("vite-ui-theme"),
+    ])
+    expect(stored).toEqual([null, null])
+  })
+
+  test("carries over a stored system choice from before", async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("seeded")) return
+      sessionStorage.setItem("seeded", "1")
+      localStorage.removeItem("heimpath-theme")
+      localStorage.setItem("vite-ui-theme", "system")
+    })
+    await page.emulateMedia({ colorScheme: "dark" })
+    await page.goto("/settings")
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    expect(
+      await page.evaluate(() => localStorage.getItem("heimpath-theme")),
+    ).toBe("system")
+  })
+
+  test("keeps an explicit dark choice from before", async ({ page }) => {
+    await page.addInitScript(() => {
+      // Only before the first load: the app then migrates the choice.
+      if (sessionStorage.getItem("seeded")) return
+      sessionStorage.setItem("seeded", "1")
+      localStorage.removeItem("heimpath-theme")
+      localStorage.setItem("vite-ui-theme", "dark")
+    })
+    await page.goto("/settings")
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    // theme-init.js applies the saved dark theme before the app loads
+    await page.reload({ waitUntil: "commit" })
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    await page.reload()
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    expect(
+      await page.evaluate(() => localStorage.getItem("vite-ui-theme")),
+    ).toBeNull()
+  })
+})
+
+test("Feedback is sent from the account menu, not a floating button", async ({
+  page,
+}) => {
+  await page.goto("/dashboard")
+  await expect(page.getByRole("button", { name: "Send feedback" })).toHaveCount(
+    0,
+  )
+
+  await page.getByTestId("nav-user-menu").click()
+  await page.getByTestId("send-feedback").click()
+  const dialog = page.getByRole("dialog", { name: "Send Feedback" })
+  await expect(dialog).toBeVisible()
+  await expect(
+    dialog.getByRole("button", { name: "Submit Feedback" }),
+  ).toBeDisabled()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(page.getByTestId("nav-user-menu")).toBeFocused()
+})

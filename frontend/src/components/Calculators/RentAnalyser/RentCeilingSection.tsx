@@ -16,6 +16,7 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -59,11 +60,7 @@ interface IProps {
 //                              Constants
 // ***************************************************************************
 
-const EUR = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const EUR = EUR_FORMATTER_0
 
 const CITIES: { value: RentCeilingCity; label: string }[] = [
   { value: "berlin", label: "Berlin" },

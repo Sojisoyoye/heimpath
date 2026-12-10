@@ -6,6 +6,7 @@
 import { ArrowDown, ChevronDown, Plus, Trophy, X } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -31,11 +32,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY = EUR_FORMATTER_0
 
 function genId(): string {
   return crypto.randomUUID()

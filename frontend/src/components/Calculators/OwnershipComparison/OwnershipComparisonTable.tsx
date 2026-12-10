@@ -3,6 +3,7 @@
  * Year-by-year projection table for both scenarios
  */
 
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Separator } from "@/components/ui/separator"
 import type { OwnershipComparisonResult } from "@/models/ownershipComparison"
 
@@ -14,11 +15,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY = EUR_FORMATTER_0
 
 /******************************************************************************
                               Components

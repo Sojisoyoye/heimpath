@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts"
 import Colors from "@/common/styles/Colors"
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useIsMobile } from "@/hooks/useMobile"
 import type { PortfolioPerformance } from "@/models/portfolio"
@@ -27,11 +28,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY = EUR_FORMATTER_0
 
 const SHORT_MONTH = new Intl.DateTimeFormat("en", { month: "short" })
 
