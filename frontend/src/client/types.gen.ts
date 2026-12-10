@@ -1934,7 +1934,20 @@ export type OwnershipComparisonRequest = {
     gewerbesteuer_hebesatz?: number;
     gmbh_setup_cost?: number;
     annual_accounting_cost?: number;
+    /**
+     * How the GmbH sells at exit: asset_deal (the property GmbH sells the property) or share_deal (a holding GmbH sells the shares of the property GmbH, §8b KStG)
+     */
+    exit_structure?: 'asset_deal' | 'share_deal';
+    /**
+     * Erweiterte Grundstückskürzung (§9 Nr. 1 S. 2 GewStG): a purely property-managing GmbH pays no Gewerbesteuer on rental profit
+     */
+    extended_trade_tax_reduction?: boolean;
 };
+
+/**
+ * How the GmbH sells at exit: asset_deal (the property GmbH sells the property) or share_deal (a holding GmbH sells the shares of the property GmbH, §8b KStG)
+ */
+export type exit_structure = 'asset_deal' | 'share_deal';
 
 /**
  * Pure calculation result for GmbH vs. private comparison.
@@ -1945,6 +1958,8 @@ export type OwnershipComparisonResponse = {
     breakeven_year: (number | null);
     gmbh_advantage_at_exit: number;
     recommendation: string;
+    exit_structure?: 'asset_deal' | 'share_deal';
+    extended_trade_tax_reduction?: boolean;
 };
 
 /**
@@ -2994,6 +3009,7 @@ export type ScenarioResult = {
     exit_property_value: number;
     capital_gains: number;
     capital_gains_tax: number;
+    distribution_tax?: number;
     net_exit_proceeds: number;
     total_wealth: number;
     projections: Array<YearProjection>;

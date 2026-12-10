@@ -61,6 +61,9 @@ function inputsFromSaved(
     gewerbesteuerHebesatz: saved.gewerbesteuerHebesatz,
     gmbhSetupCost: saved.gmbhSetupCost,
     annualAccountingCost: saved.annualAccountingCost,
+    // Kept in the results; older comparisons fall back to the form defaults
+    exitStructure: saved.results.exitStructure,
+    extendedTradeTaxReduction: saved.results.extendedTradeTaxReduction,
   }
 }
 
@@ -179,8 +182,8 @@ function OwnershipComparison(props: Readonly<IProps>) {
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Scale className="h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  Enter property details and click Calculate to compare
-                  ownership structures
+                  Enter property details and select Compare ownership structures
+                  to see the results
                 </p>
               </div>
             )}

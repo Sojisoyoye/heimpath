@@ -79,14 +79,18 @@ function EducationalSection() {
             </h4>
             <div className="rounded-lg bg-purple-50/50 dark:bg-purple-950/20 p-4 space-y-2">
               <p>
-                <strong>Rental income</strong> is taxed at the corporate rate:
-                15% Körperschaftsteuer + 5.5% Soli + ~14% Gewerbesteuer = ~29.8%
-                total. Annual accounting costs apply (~4,000/yr).
+                <strong>Rental income</strong> is taxed at 15%
+                Körperschaftsteuer + 5.5% Soli = 15.825%. A GmbH that only rents
+                out its own property can claim the erweiterte Grundstückskürzung
+                and pays no Gewerbesteuer; otherwise ~14% Gewerbesteuer is added
+                (~29.8% total). Annual accounting costs apply (~4,000/yr).
               </p>
               <p>
-                <strong>Capital gains</strong> benefit from §8b KStG: only 5% of
-                gains are taxable, resulting in an effective rate of ~1.5%. No
-                10-year waiting period.
+                <strong>Selling</strong> has no 10-year waiting period. If the
+                GmbH sells the property itself (asset deal), the gain is taxed
+                at the same corporate rate. Only if a holding GmbH sells the
+                shares of the property GmbH (share deal) does §8b KStG apply: 5%
+                of the gain is taxable, about 1.5% effective.
               </p>
               <p>
                 <strong>Distributions</strong> to shareholders are subject to

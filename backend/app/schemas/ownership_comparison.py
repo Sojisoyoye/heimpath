@@ -10,6 +10,9 @@ if TYPE_CHECKING:
     from app.models.ownership_comparison import OwnershipComparison
 
 
+ExitStructure = Literal["asset_deal", "share_deal"]
+
+
 class OwnershipComparisonRequest(BaseModel):
     """Request to calculate or save a GmbH vs. private ownership comparison."""
 
@@ -28,6 +31,22 @@ class OwnershipComparisonRequest(BaseModel):
     gewerbesteuer_hebesatz: float = Field(default=400.0, ge=200, le=900)
     gmbh_setup_cost: float = Field(default=3500.0, ge=0)
     annual_accounting_cost: float = Field(default=4000.0, ge=0)
+    # GmbH tax assumptions (optional, so older clients keep working)
+    exit_structure: ExitStructure = Field(
+        default="asset_deal",
+        description=(
+            "How the GmbH sells at exit: asset_deal (the property GmbH sells "
+            "the property) or share_deal (a holding GmbH sells the shares of "
+            "the property GmbH, §8b KStG)"
+        ),
+    )
+    extended_trade_tax_reduction: bool = Field(
+        default=True,
+        description=(
+            "Erweiterte Grundstückskürzung (§9 Nr. 1 S. 2 GewStG): a purely "
+            "property-managing GmbH pays no Gewerbesteuer on rental profit"
+        ),
+    )
 
 
 class YearProjection(BaseModel):
@@ -51,6 +70,8 @@ class ScenarioResult(BaseModel):
     exit_property_value: float
     capital_gains: float
     capital_gains_tax: float
+    # Tax on paying the exit proceeds out to the shareholder (GmbH only)
+    distribution_tax: float = 0.0
     net_exit_proceeds: float
     total_wealth: float
     projections: list[YearProjection]
@@ -64,6 +85,9 @@ class OwnershipComparisonResponse(BaseModel):
     breakeven_year: int | None
     gmbh_advantage_at_exit: float
     recommendation: str
+    # GmbH assumptions the result was calculated with
+    exit_structure: ExitStructure = "asset_deal"
+    extended_trade_tax_reduction: bool = True
 
 
 class OwnershipComparisonSavedResponse(BaseModel):

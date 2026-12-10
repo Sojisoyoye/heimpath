@@ -4,10 +4,12 @@ import pytest
 
 from app.schemas.ownership_comparison import OwnershipComparisonRequest
 from app.services.ownership_comparison_service import (
+    CORPORATE_TAX_RATE,
     DISTRIBUTION_TAX_RATE,
     GMBH_CAPITAL_GAINS_TAXABLE_SHARE,
     _calculate_gewerbesteuer_rate,
     _calculate_gmbh_exit_tax,
+    _calculate_gmbh_income_tax_rate,
     _calculate_gmbh_total_tax_rate,
     _calculate_private_exit_tax,
     _calculate_private_tax_rate,
@@ -139,28 +141,77 @@ class TestPrivateExitTax:
 
 
 # ---------------------------------------------------------------------------
-# GmbH exit tax (§8b KStG)
+# GmbH ongoing tax rate (erweiterte Grundstückskürzung)
+# ---------------------------------------------------------------------------
+
+
+class TestGmbHIncomeTaxRate:
+    def test_corporate_rate_is_kst_plus_soli(self) -> None:
+        """KSt 15% + 5.5% Soli on it = 15.825%."""
+        assert CORPORATE_TAX_RATE == pytest.approx(0.15825, rel=1e-6)
+
+    def test_extended_reduction_drops_trade_tax(self) -> None:
+        """§9 Nr. 1 S. 2 GewStG: pure rental GmbH pays no Gewerbesteuer."""
+        rate = _calculate_gmbh_income_tax_rate(400.0, extended_trade_tax_reduction=True)
+        assert rate == pytest.approx(0.15825, rel=1e-6)
+
+    def test_without_reduction_adds_trade_tax(self) -> None:
+        rate = _calculate_gmbh_income_tax_rate(
+            400.0, extended_trade_tax_reduction=False
+        )
+        assert rate == pytest.approx(0.29825, rel=1e-6)
+
+
+# ---------------------------------------------------------------------------
+# GmbH exit tax: asset deal vs. share deal (§8b KStG)
 # ---------------------------------------------------------------------------
 
 
 class TestGmbHExitTax:
-    def test_only_5_percent_taxable(self) -> None:
-        """§8b KStG: 5% of gains are taxable."""
+    def test_asset_deal_with_reduction_taxed_at_corporate_rate(self) -> None:
+        """Direct sale by the property GmbH: full gain at KSt + Soli."""
+        tax = _calculate_gmbh_exit_tax(
+            500_000.0,
+            400.0,
+            exit_structure="asset_deal",
+            extended_trade_tax_reduction=True,
+        )
+        assert tax == pytest.approx(500_000.0 * 0.15825, rel=1e-6)
+
+    def test_asset_deal_without_reduction_adds_trade_tax(self) -> None:
+        tax = _calculate_gmbh_exit_tax(
+            500_000.0,
+            400.0,
+            exit_structure="asset_deal",
+            extended_trade_tax_reduction=False,
+        )
+        assert tax == pytest.approx(500_000.0 * 0.29825, rel=1e-6)
+
+    def test_asset_deal_is_the_default(self) -> None:
+        assert _calculate_gmbh_exit_tax(500_000.0, 400.0) == pytest.approx(
+            500_000.0 * 0.15825, rel=1e-6
+        )
+
+    def test_share_deal_only_5_percent_taxable(self) -> None:
+        """§8b KStG: 5% of the gain is taxable at the holding."""
         gains = 500_000.0
-        tax = _calculate_gmbh_exit_tax(gains, 400.0)
+        tax = _calculate_gmbh_exit_tax(gains, 400.0, exit_structure="share_deal")
         taxable = gains * GMBH_CAPITAL_GAINS_TAXABLE_SHARE
         expected = taxable * _calculate_gmbh_total_tax_rate(400.0)
         assert tax == pytest.approx(expected, rel=1e-4)
 
-    def test_effective_rate_about_1_5_percent(self) -> None:
-        """Effective rate on gains should be ~1.49%."""
+    def test_share_deal_effective_rate_about_1_5_percent(self) -> None:
         gains = 1_000_000.0
-        tax = _calculate_gmbh_exit_tax(gains, 400.0)
-        effective_rate = tax / gains
-        assert effective_rate == pytest.approx(0.0149, rel=0.01)
+        tax = _calculate_gmbh_exit_tax(gains, 400.0, exit_structure="share_deal")
+        assert tax / gains == pytest.approx(0.0149, rel=0.01)
 
-    def test_no_tax_on_loss(self) -> None:
-        tax = _calculate_gmbh_exit_tax(-100_000.0, 400.0)
+    @pytest.mark.parametrize("exit_structure", ["asset_deal", "share_deal"])
+    def test_no_tax_on_loss(self, exit_structure: str) -> None:
+        tax = _calculate_gmbh_exit_tax(
+            -100_000.0,
+            400.0,
+            exit_structure=exit_structure,  # type: ignore[arg-type]
+        )
         assert tax == 0.0
 
 
@@ -227,11 +278,21 @@ class TestCalculateComparison:
         if result["breakeven_year"] is not None:
             assert 1 <= result["breakeven_year"] <= 8
 
-    def test_gmbh_effective_tax_rate_below_30(
+    def test_gmbh_effective_tax_rate_defaults_to_corporate_rate(
         self, high_income_inputs: OwnershipComparisonRequest
     ) -> None:
+        """Default: pure rental GmbH with erweiterte Grundstückskürzung."""
         result = calculate_comparison(high_income_inputs)
-        assert result["gmbh"]["effective_tax_rate"] < 0.30
+        assert result["gmbh"]["effective_tax_rate"] == pytest.approx(0.15825, abs=1e-4)
+
+    def test_gmbh_effective_tax_rate_without_reduction(
+        self, high_income_inputs: OwnershipComparisonRequest
+    ) -> None:
+        inputs = high_income_inputs.model_copy(
+            update={"extended_trade_tax_reduction": False}
+        )
+        result = calculate_comparison(inputs)
+        assert result["gmbh"]["effective_tax_rate"] == pytest.approx(0.29825, abs=1e-4)
 
     def test_private_effective_tax_rate_matches_input(
         self, high_income_inputs: OwnershipComparisonRequest
@@ -247,14 +308,23 @@ class TestCalculateComparison:
         result = calculate_comparison(short_hold_inputs)
         assert result["private"]["capital_gains_tax"] > 0
 
-    def test_short_hold_gmbh_capital_gains_much_lower(
+    def test_short_hold_gmbh_capital_gains_lower(
         self, short_hold_inputs: OwnershipComparisonRequest
     ) -> None:
-        """GmbH CG tax should be much lower than private (§8b)."""
+        """Asset deal at 15.825% still beats the private 44.31% under 10 years."""
         result = calculate_comparison(short_hold_inputs)
         assert (
             result["gmbh"]["capital_gains_tax"] < result["private"]["capital_gains_tax"]
         )
+
+    def test_share_deal_capital_gains_lower_than_asset_deal(
+        self, short_hold_inputs: OwnershipComparisonRequest
+    ) -> None:
+        asset = calculate_comparison(short_hold_inputs)
+        share = calculate_comparison(
+            short_hold_inputs.model_copy(update={"exit_structure": "share_deal"})
+        )
+        assert share["gmbh"]["capital_gains_tax"] < asset["gmbh"]["capital_gains_tax"]
 
     def test_gmbh_setup_cost_reduces_year1(
         self, high_income_inputs: OwnershipComparisonRequest
@@ -290,3 +360,98 @@ class TestCalculateComparison:
         result = calculate_comparison(high_income_inputs)
         assert result["private"]["total_wealth"] > 0
         assert result["gmbh"]["total_wealth"] > 0
+
+
+# ---------------------------------------------------------------------------
+# Exit breakdown reconciles
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def audit_inputs() -> OwnershipComparisonRequest:
+    """Audit scenario: 3 properties, EUR 1M, EUR 50k rent, 42%, 3%, 15 years."""
+    return OwnershipComparisonRequest(
+        num_properties=3,
+        annual_rental_income=50_000.0,
+        personal_marginal_tax_rate=42.0,
+        annual_appreciation=3.0,
+        holding_period=15,
+        total_property_value=1_000_000.0,
+    )
+
+
+class TestExitBreakdown:
+    @pytest.mark.parametrize("exit_structure", ["asset_deal", "share_deal"])
+    @pytest.mark.parametrize("extended_trade_tax_reduction", [True, False])
+    def test_exit_value_minus_taxes_equals_net_proceeds(
+        self,
+        audit_inputs: OwnershipComparisonRequest,
+        exit_structure: str,
+        extended_trade_tax_reduction: bool,
+    ) -> None:
+        """Exit value - capital gains tax - distribution tax = net exit proceeds."""
+        inputs = audit_inputs.model_copy(
+            update={
+                "exit_structure": exit_structure,
+                "extended_trade_tax_reduction": extended_trade_tax_reduction,
+            }
+        )
+        result = calculate_comparison(inputs)
+        for key in ("private", "gmbh"):
+            scenario = result[key]
+            assert scenario["exit_property_value"] - scenario[
+                "capital_gains_tax"
+            ] - scenario["distribution_tax"] == pytest.approx(
+                scenario["net_exit_proceeds"], abs=0.005
+            )
+            assert scenario["total_net_rental_income"] + scenario[
+                "net_exit_proceeds"
+            ] == pytest.approx(scenario["total_wealth"], abs=0.01)
+
+    def test_private_has_no_distribution_tax(
+        self, audit_inputs: OwnershipComparisonRequest
+    ) -> None:
+        result = calculate_comparison(audit_inputs)
+        assert result["private"]["distribution_tax"] == 0.0
+
+    def test_gmbh_distribution_tax_on_gain_after_corporate_tax(
+        self, audit_inputs: OwnershipComparisonRequest
+    ) -> None:
+        """26.375% on what is paid out above the original investment."""
+        gmbh = calculate_comparison(audit_inputs)["gmbh"]
+        gain_after_corp = gmbh["capital_gains"] - gmbh["capital_gains_tax"]
+        assert gmbh["distribution_tax"] == pytest.approx(
+            gain_after_corp * DISTRIBUTION_TAX_RATE, abs=0.01
+        )
+
+    def test_audit_scenario_asset_deal_figures(
+        self, audit_inputs: OwnershipComparisonRequest
+    ) -> None:
+        """Asset deal, erweiterte Kürzung: gain taxed at 15.825%."""
+        gmbh = calculate_comparison(audit_inputs)["gmbh"]
+        assert gmbh["exit_property_value"] == pytest.approx(1_557_967.42, abs=0.01)
+        assert gmbh["capital_gains_tax"] == pytest.approx(
+            557_967.42 * 0.15825, abs=0.01
+        )
+        assert gmbh["distribution_tax"] == pytest.approx(
+            557_967.42 * (1 - 0.15825) * 0.26375, abs=0.01
+        )
+
+    def test_response_echoes_exit_assumptions(
+        self, audit_inputs: OwnershipComparisonRequest
+    ) -> None:
+        result = calculate_comparison(audit_inputs)
+        assert result["exit_structure"] == "asset_deal"
+        assert result["extended_trade_tax_reduction"] is True
+
+    def test_request_defaults(self) -> None:
+        request = OwnershipComparisonRequest(
+            num_properties=1,
+            annual_rental_income=10_000.0,
+            personal_marginal_tax_rate=30.0,
+            annual_appreciation=2.0,
+            holding_period=10,
+            total_property_value=200_000.0,
+        )
+        assert request.exit_structure == "asset_deal"
+        assert request.extended_trade_tax_reduction is True

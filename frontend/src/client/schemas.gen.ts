@@ -6883,6 +6883,19 @@ export const OwnershipComparisonRequestSchema = {
             minimum: 0,
             title: 'Annual Accounting Cost',
             default: 4000
+        },
+        exit_structure: {
+            type: 'string',
+            enum: ['asset_deal', 'share_deal'],
+            title: 'Exit Structure',
+            description: 'How the GmbH sells at exit: asset_deal (the property GmbH sells the property) or share_deal (a holding GmbH sells the shares of the property GmbH, §8b KStG)',
+            default: 'asset_deal'
+        },
+        extended_trade_tax_reduction: {
+            type: 'boolean',
+            title: 'Extended Trade Tax Reduction',
+            description: 'Erweiterte Grundstückskürzung (§9 Nr. 1 S. 2 GewStG): a purely property-managing GmbH pays no Gewerbesteuer on rental profit',
+            default: true
         }
     },
     type: 'object',
@@ -6917,6 +6930,17 @@ export const OwnershipComparisonResponseSchema = {
         recommendation: {
             type: 'string',
             title: 'Recommendation'
+        },
+        exit_structure: {
+            type: 'string',
+            enum: ['asset_deal', 'share_deal'],
+            title: 'Exit Structure',
+            default: 'asset_deal'
+        },
+        extended_trade_tax_reduction: {
+            type: 'boolean',
+            title: 'Extended Trade Tax Reduction',
+            default: true
         }
     },
     type: 'object',
@@ -11525,6 +11549,11 @@ export const ScenarioResultSchema = {
         capital_gains_tax: {
             type: 'number',
             title: 'Capital Gains Tax'
+        },
+        distribution_tax: {
+            type: 'number',
+            title: 'Distribution Tax',
+            default: 0
         },
         net_exit_proceeds: {
             type: 'number',

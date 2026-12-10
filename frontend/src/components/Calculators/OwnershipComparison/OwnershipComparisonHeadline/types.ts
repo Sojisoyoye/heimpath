@@ -5,7 +5,10 @@
 export interface IHeadlineScenario {
   effectiveTaxRate: number
   totalNetRentalIncome: number
+  exitPropertyValue: number
   capitalGainsTax: number
+  /** Absent in comparisons saved before the API returned it. */
+  distributionTax?: number
   netExitProceeds: number
   totalWealth: number
 }
