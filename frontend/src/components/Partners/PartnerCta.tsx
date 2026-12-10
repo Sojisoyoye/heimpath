@@ -24,6 +24,7 @@ import {
   partnerFor,
   partnerHeading,
 } from "@/common/constants/partners"
+import { Button } from "@/components/ui/button"
 import { track } from "@/lib/analytics"
 
 /******************************************************************************
@@ -82,7 +83,7 @@ function PartnerCta(props: Readonly<IProps>) {
       aria-label={`Ad: ${partner.name}`}
       data-testid="partner-cta"
       data-partner={partner.id}
-      className="rounded-lg border border-border bg-muted/40 p-4 text-sm"
+      className="rounded-lg border border-border bg-background p-4 text-sm text-foreground"
     >
       <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Anzeige · Partner
@@ -91,17 +92,18 @@ function PartnerCta(props: Readonly<IProps>) {
         {partnerHeading(category, amount)}
       </p>
       <p className="mt-1 text-muted-foreground">{partner.pitch}</p>
-      <a
-        href={href}
-        target="_blank"
-        rel="sponsored noopener noreferrer"
-        onClick={() => logClick(partner, calculator)}
-        className="mt-3 inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
-      >
-        Check with {partner.name}
-        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-        <span className="sr-only">(opens in a new tab)</span>
-      </a>
+      <Button asChild variant="outline" size="sm" className="mt-3">
+        <a
+          href={href}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          onClick={() => logClick(partner, calculator)}
+        >
+          Check with {partner.name}
+          <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </Button>
       <p className="mt-2 text-xs text-muted-foreground">
         HeimPath may receive a commission if you use this partner. The figures
         above are calculated the same way either way.
