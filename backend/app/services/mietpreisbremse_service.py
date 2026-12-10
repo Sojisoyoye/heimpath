@@ -12,6 +12,7 @@ from fastapi import HTTPException, status
 from sqlmodel import Session, or_, select
 
 from app.models.mietpreisbremse import MietspiegelEntry
+from app.services.rent_estimate_service import building_year_adjustment
 
 CEILING_MULTIPLIER = 1.10
 
@@ -75,9 +76,14 @@ def calculate(
     entry: MietspiegelEntry,
     size_sqm: float,
     current_rent: float,
+    age_adjustment: float = 0.0,
 ) -> dict:
-    """Compute ceiling, status, and delta amounts from a Mietspiegel entry."""
-    ceiling = entry.base_rent_per_sqm * size_sqm * CEILING_MULTIPLIER
+    """Compute ceiling, status, and delta amounts from a Mietspiegel entry.
+
+    `age_adjustment` (€/m²) moves the reference rent for the building's age.
+    """
+    reference = round(entry.base_rent_per_sqm + age_adjustment, 2)
+    ceiling = reference * size_sqm * CEILING_MULTIPLIER
 
     if current_rent > ceiling:
         rent_status = "OVER_LIMIT"
@@ -89,7 +95,7 @@ def calculate(
         rent_status = "ROOM_TO_INCREASE"
 
     return {
-        "reference_rent_per_sqm": entry.base_rent_per_sqm,
+        "reference_rent_per_sqm": reference,
         "ceiling_rent": ceiling,
         "status": rent_status,
         "overpayment_eur": max(0.0, current_rent - ceiling),
@@ -106,14 +112,14 @@ def check_rent_ceiling(
     postcode: str,
     size_sqm: float,
     current_rent: float,
-    building_year: int
-    | None = None,  # accepted; reserved for future Mietspiegel age adjustments
+    building_year: int | None = None,
 ) -> dict:
     """Full rent ceiling check: DB lookup + calculation.
 
-    building_year is accepted for API compatibility but not used in MVP —
-    real Mietspiegel age-bracket adjustments are a future data-ops task.
+    The reference rent is adjusted for the building's age with the same age
+    classes as the market rent estimate, so the two agree (audit P1-14).
     """
-    _ = building_year  # intentionally unused in MVP; hook for future age-bracket adjustments
     entry = lookup_reference_rent(session, city, postcode)
-    return calculate(entry, size_sqm, current_rent)
+    return calculate(
+        entry, size_sqm, current_rent, building_year_adjustment(city, building_year)
+    )

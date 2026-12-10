@@ -284,6 +284,24 @@ def _get_building_year_bracket(year: int) -> str:
     return "post_2014"
 
 
+def building_year_adjustment(city: str, building_year: int | None) -> float:
+    """€/m² added to a city's Mietspiegel figure for the building's age.
+
+    `city` is the city name as in CITY_MIETSPIEGEL ("Berlin"), case-insensitive.
+    Shared with the Mietpreisbremse check so both use the same age classes.
+    """
+    if building_year is None:
+        return 0.0
+    data = next(
+        (v for k, v in CITY_MIETSPIEGEL.items() if k.lower() == city.lower()),
+        None,
+    )
+    if data is None:
+        return 0.0
+    bracket = _get_building_year_bracket(building_year)
+    return float(data["building_year_adjustments"].get(bracket, 0.0))
+
+
 def _find_city(postcode: str) -> str | None:
     """Return city name if postcode falls within a known city range."""
     postcode_int = int(postcode)
@@ -325,11 +343,7 @@ def estimate_rent(
         source = f"Mietspiegel {city}"
         confidence = "high"
 
-        # Apply building year adjustment
-        adjustment = 0.0
-        if building_year is not None:
-            bracket = _get_building_year_bracket(building_year)
-            adjustment = data["building_year_adjustments"].get(bracket, 0.0)
+        adjustment = building_year_adjustment(city, building_year)
 
         estimated_rent = round(base_rent + adjustment, 2)
     elif state_code and state_code in MARKET_DATA_BY_STATE:

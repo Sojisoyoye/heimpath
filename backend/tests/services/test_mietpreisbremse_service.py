@@ -212,3 +212,41 @@ class TestCheckRentCeiling:
         assert result["status"] == "OVER_LIMIT"
         assert result["ceiling_rent"] == pytest.approx(12.50 * 65 * 1.10)
         assert result["overpayment_eur"] > 0
+
+
+# ---------------------------------------------------------------------------
+# Building age (audit P1-14): the cap uses the same age adjustment as the
+# market rent estimate, so both sections agree for the same flat.
+# ---------------------------------------------------------------------------
+
+
+class TestBuildingAgeAdjustment:
+    def test_old_building_lowers_reference_rent(self) -> None:
+        entry = _make_entry(city="berlin", postcode_prefix="10", base_rent_per_sqm=13.5)
+        session = _make_session_returning(entry)
+
+        result = check_rent_ceiling(
+            session, "berlin", "10435", 78, 1350, building_year=1910
+        )
+
+        assert result["reference_rent_per_sqm"] == pytest.approx(12.7)
+        assert result["ceiling_rent"] == pytest.approx(12.7 * 78 * CEILING_MULTIPLIER)
+
+    def test_matches_market_rent_estimate(self) -> None:
+        from app.services.rent_estimate_service import estimate_rent
+
+        entry = _make_entry(city="berlin", postcode_prefix="10", base_rent_per_sqm=13.5)
+        result = check_rent_ceiling(
+            _make_session_returning(entry), "berlin", "10435", 78, 1350, 1910
+        )
+        market = estimate_rent("10435", 78, 1910)
+
+        assert result["reference_rent_per_sqm"] == market["estimated_rent_per_sqm"]
+
+    def test_without_building_year_uses_base(self) -> None:
+        entry = _make_entry(city="berlin", postcode_prefix="10", base_rent_per_sqm=13.5)
+        result = check_rent_ceiling(
+            _make_session_returning(entry), "berlin", "10435", 78, 1350
+        )
+
+        assert result["reference_rent_per_sqm"] == pytest.approx(13.5)
