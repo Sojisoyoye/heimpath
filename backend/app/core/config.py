@@ -1,3 +1,4 @@
+import logging
 import warnings
 from typing import Annotated, Any, Literal
 
@@ -14,6 +15,8 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing_extensions import Self
+
+logger = logging.getLogger(__name__)
 
 
 def parse_cors(v: Any) -> list[str] | str:
@@ -283,6 +286,25 @@ class Settings(BaseSettings):
             else:
                 raise ValueError(message)
 
+    def _check_legal_entity(self) -> None:
+        """Log an error outside local while the seller details are placeholders.
+
+        They appear in every email footer and the order confirmation. Not
+        raised, so deploys are not blocked until the founder fills them in.
+        """
+        if self.ENVIRONMENT == "local":
+            return
+        for var_name in ("LEGAL_ENTITY_NAME", "LEGAL_ENTITY_ADDRESS"):
+            value = getattr(self, var_name).strip()
+            if not value or value.startswith("["):
+                logger.error(
+                    "%s is not set (%r) in %s: emails and the order "
+                    "confirmation show a placeholder instead of the seller.",
+                    var_name,
+                    value,
+                    self.ENVIRONMENT,
+                )
+
     @model_validator(mode="after")
     def _enforce_non_default_secrets(self) -> Self:
         self._check_default_secret("SECRET_KEY", self.SECRET_KEY)
@@ -290,6 +312,7 @@ class Settings(BaseSettings):
         self._check_default_secret(
             "FIRST_SUPERUSER_PASSWORD", self.FIRST_SUPERUSER_PASSWORD
         )
+        self._check_legal_entity()
 
         return self
 
