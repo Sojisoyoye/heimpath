@@ -3,8 +3,8 @@
     "projectName": "HeimPath - German Real Estate Navigator",
     "version": "1.0.0",
     "createdAt": "2026-01-30T12:00:00.000Z",
-    "updatedAt": "2026-12-09T18:42:36.249827Z",
-    "totalTasks": 321,
+    "updatedAt": "2026-12-10T12:00:00.000000Z",
+    "totalTasks": 322,
     "sourceFile": "scripts/prd.txt"
   },
   "master": {
@@ -4828,12 +4828,144 @@
             "parentTaskId": 322
           }
         ]
+      },
+      {
+        "id": "323",
+        "title": "[i18n] German language version with an EN/DE language switcher",
+        "description": "Let users switch the whole product between English and German: app UI, public pages, emails and legal texts. English stays the default, and the language choice is remembered per user.",
+        "details": "Requested by the founder 2026-12-10: users can switch the whole product between English and German. English stays the default.\n\nCURRENT STATE (checked 2026-12-10)\n- Frontend has no i18n library. About 390 .tsx files hold hardcoded English strings. index.html is lang=\"en\".\n- Number and currency formatting is inconsistent: about 32 formatters use \"de-DE\" and the SEO pages use \"en-GB\". This needs one locale-aware helper.\n- Public SEO content is static English TS/JSON: state transfer tax pages (transferTaxStates.json, grunderwerbsteuer.ts), city guides (cityGuides.json), mortgage landing pages (mortgageLandingPages.ts), legal disclaimers (legalDisclaimer.ts, English only).\n- Backend content is English only: glossary (term_de exists, definitions are English), glossary deep dives (seed_glossary_deep_dives.py), laws (seed_laws.py), articles, journey steps (journey_service.py), red flags. The expose request email is already German.\n- Emails are English MJML (backend/app/email-templates/src): verify_email, reset_password, new_account, pass_purchase_confirmation, pass_payment_failed, weekly_digest, notification.\n- Positioning today is \"in English for expats\" (seo.ts DEFAULT_DESCRIPTION, landing copy).\n\nDECISIONS NEEDED BEFORE BUILD (founder)\n1. Audience: German for expats who prefer it, or also German-speaking buyers? This decides whether the landing and pricing copy is rewritten or just translated.\n2. URL strategy: /de/... prefix (recommended, indexable, hreflang) or a cookie-only switch (simpler, but the German pages are not indexed).\n3. v1 scope: (a) app UI, auth, pricing, legal texts and emails; (b) plus public SEO pages; (c) plus long-form content (laws, glossary, articles, journeys). Recommendation: a then b, with c later.\n4. Translation process: professional translator, or an AI draft plus native-speaker review. Legal, tax and financial texts always get a human review.\n5. Legal: whether the German Terms, Privacy and withdrawal texts are authoritative (lawyer).\n\nAPPROACH\n1. Library: react-i18next with namespaces per area (common, nav, auth, landing, pricing, tools, evaluate, journeys, settings, legal, emails). English JSON is the source, German JSON is the translation. Typed keys (i18next TS augmentation) so a missing or typoed key fails tsc. ICU plurals and interpolation.\n2. Locale resolution, in order: URL prefix, then user.preferred_language (logged in), then cookie, then Accept-Language, then en. One useLocale() hook. Set html lang on every render, and in prerender.mjs per page.\n3. Language switcher: EN | DE toggle in LandingHeader, in the app shell user menu and sidebar footer, and as a Language select in Settings > Profile. The choice persists to the cookie and, when logged in, to the profile (PATCH /users/me).\n4. Routing and SEO (if /de chosen): a TanStack Router optional locale segment or a /de layout that mirrors public routes. seoMeta gains locale: per-locale title and description, canonical, hreflang alternates (en, de, x-default). The sitemap and prerender list emit both locales. German slugs can stay the same for v1.\n5. Formatting: one helper for currency, numbers, dates and percentages driven by the active locale. Replace the ad-hoc de-DE/en-GB formatters. Keep EUR everywhere.\n6. String extraction, area by area so each PR stays small: app shell, nav and auth, then landing and pricing, then tools and calculators, then evaluate (paywall, import, red flags, expose card), then journeys and viewing checklist, then settings and billing, then errors and toasts. Admin can stay English.\n7. Backend:\n   - user.preferred_language column (en|de, default en) plus migration, exposed on UserPublic and updatable.\n   - Emails per locale: language variants of each MJML template, or i18n keys rendered at send time. The sender picks the recipient's preferred_language. This includes the §312f order confirmation.\n   - User-facing API errors return stable codes; the frontend maps codes to translated messages, so no English strings come from the API.\n   - Stripe Checkout gets locale from the user's language.\n   - Long-form content (scope c): add *_de fields or per-locale rows for glossary definitions, deep dives, laws, articles and journey step content, with English fallback when German is missing.\n8. German terms: real-estate terms already shown in German (Grunderwerbsteuer, Hausgeld, Erbbaurecht) stay as-is. In German the English explanations in parentheses are dropped.\n9. Legal texts: German Impressum, Datenschutzerklärung, AGB/Terms, withdrawal information, LegalDisclaimer variants (RDG/StBerG wording is German-native), the cookie/analytics note.\n10. Analytics: send locale as an event property; track switcher usage and the German share of signups and purchases.\n11. Layout: German strings run about 30% longer. Check buttons, nav, tables and cards on mobile (375px) and desktop for overflow and truncation.\n\nOUT OF SCOPE (v1)\nLanguages other than EN/DE (the structure must allow adding more), admin UI, auto-translating user-generated content.\n\nWorkflow: follow .claude/skills/ship/SKILL.md, one PR per subtask area. Run pre-commit and tests.",
+        "testStrategy": "- tsc fails on a missing or misspelled translation key (typed keys).\n- CI check: every key in en/*.json exists in de/*.json (script or i18next-parser in pre-commit).\n- Playwright: switch EN to DE on landing, pricing, tools, evaluate paywall and settings; text changes, html lang changes, the choice survives reload and login.\n- Logged-in user with preferred_language=de gets German emails (backend test renders each template in both locales).\n- SEO (if /de): /de pages prerendered with German title, canonical and hreflang pairs; sitemap lists both locales.\n- Formatting: the same amount renders as €1,234.56 (en) and 1.234,56 € (de) via the shared helper.\n- Visual check at 375px and desktop for overflow in German.",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "medium",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Founder decisions: audience, URL strategy, v1 scope, translation process, legal authority",
+            "description": "Record answers to the five decisions in docs/product/i18n-decisions.md before any build work.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          },
+          {
+            "id": 2,
+            "title": "i18n foundation: react-i18next, typed keys, locale resolution, html lang",
+            "description": "Install and configure react-i18next with namespaces and English source JSON. Add useLocale() and the resolution order (URL, profile, cookie, Accept-Language, en). Set html lang. Add the CI check for missing German keys.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          },
+          {
+            "id": 3,
+            "title": "Language switcher UI and persistence",
+            "description": "EN | DE toggle in LandingHeader, the app shell user menu and Settings > Profile. Persist to the cookie, and to the profile when logged in.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              2
+            ],
+            "parentTaskId": 323
+          },
+          {
+            "id": 4,
+            "title": "Backend preferred_language + API error codes",
+            "description": "user.preferred_language column (migration), on UserPublic and updatable via /users/me. User-facing API errors return stable codes the frontend translates.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          },
+          {
+            "id": 5,
+            "title": "Locale-aware formatting helper",
+            "description": "One helper for currency, number, date and percent formatting by active locale. Replace the about 32 ad-hoc de-DE/en-GB formatters.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          },
+          {
+            "id": 6,
+            "title": "Extract and translate: shell, nav, auth, landing, pricing",
+            "description": "Move strings to the common, nav, auth, landing and pricing namespaces and add the German translations.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1,
+              2
+            ],
+            "parentTaskId": 323
+          },
+          {
+            "id": 7,
+            "title": "Extract and translate: tools, calculators, evaluate, journeys, settings, toasts",
+            "description": "The remaining app areas, one PR each. Admin stays English.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1,
+              2
+            ],
+            "parentTaskId": 323
+          },
+          {
+            "id": 8,
+            "title": "German emails incl. order confirmation",
+            "description": "Locale variants of all MJML templates, picked by the recipient's preferred_language. Includes the §12f order confirmation and pass emails.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          },
+          {
+            "id": 9,
+            "title": "German legal texts and disclaimers (lawyer review)",
+            "description": "German Impressum, Datenschutz, AGB/Terms, withdrawal information and LegalDisclaimer variants. Lawyer confirms which language is authoritative.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          },
+          {
+            "id": 10,
+            "title": "SEO: /de routes, hreflang, sitemap, prerender (if URL prefix chosen)",
+            "description": "/de mirror of public routes, seoMeta locale support with hreflang, both locales in the sitemap and prerender list, German meta for state, city and mortgage pages.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 323
+          },
+          {
+            "id": 11,
+            "title": "Long-form content in German (phase 2)",
+            "description": "*_de fields or per-locale rows for glossary definitions and deep dives, laws, articles and journey steps, with English fallback.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [
+              1
+            ],
+            "parentTaskId": 323
+          },
+          {
+            "id": 12,
+            "title": "QA pass: Playwright in both locales, layout overflow, Stripe checkout locale, analytics locale property",
+            "description": "End-to-end tests in DE, a 375px visual check, Stripe Checkout in German, and locale sent with analytics events.",
+            "details": "",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 323
+          }
+        ]
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-09T18:42:36.249827Z",
-      "taskCount": 321,
+      "lastModified": "2026-12-10T12:00:00.000000Z",
+      "taskCount": 322,
       "completedCount": 303,
       "tags": [
         "master"
