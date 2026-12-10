@@ -4036,6 +4036,12 @@ export type NotificationsUnsubscribeData = {
 
 export type NotificationsUnsubscribeResponse = (UnsubscribeResponse);
 
+export type NotificationsUnsubscribeOneClickData = {
+    token: string;
+};
+
+export type NotificationsUnsubscribeOneClickResponse = (UnsubscribeResponse);
+
 export type PortfolioListPropertiesResponse = (PortfolioPropertyListResponse);
 
 export type PortfolioCreatePropertyData = {

@@ -340,3 +340,40 @@ def test_unsubscribe_no_auth_required(client: TestClient, db: Session) -> None:
     )
 
     assert r.status_code == 200
+
+
+def test_one_click_unsubscribe_accepts_the_rfc8058_post(
+    client: TestClient, db: Session
+) -> None:
+    """Mail providers POST a form body to the List-Unsubscribe URL (RFC 8058)."""
+    from app.utils import unsubscribe_links
+
+    headers, user_id = get_auth_headers(client, db)
+    _, one_click_url = unsubscribe_links(user_id, "weekly_digest")
+    path = one_click_url.split(settings.API_V1_STR, 1)[1]
+
+    r = client.post(
+        f"{settings.API_V1_STR}{path}",
+        content="List-Unsubscribe=One-Click",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+
+    assert r.status_code == 200
+    assert r.json()["notification_type"] == "weekly_digest"
+    prefs = client.get(
+        f"{settings.API_V1_STR}/notifications/preferences", headers=headers
+    ).json()
+    digest = next(
+        p for p in prefs["preferences"] if p["notification_type"] == "weekly_digest"
+    )
+    assert digest["is_email_enabled"] is False
+
+
+def test_one_click_unsubscribe_rejects_a_bad_token(client: TestClient) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/notifications/unsubscribe/one-click",
+        params={"token": "bad.token.value"},
+        content="List-Unsubscribe=One-Click",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert r.status_code == 400

@@ -33,7 +33,7 @@ _jinja_env = Environment(
 EMAIL_FOOTER_ONE_LINER = "Know if a German flat is worth buying."
 
 
-def email_footer_context() -> dict[str, str]:
+def email_footer_context() -> dict[str, str | None]:
     """Values for the shared email footer: one-liner, legal address, Imprint.
 
     The address comes from the LEGAL_ENTITY_* settings via seller_details(),
@@ -48,6 +48,8 @@ def email_footer_context() -> dict[str, str]:
         "legal_name": seller["name"],
         "legal_address": seller["address"],
         "imprint_url": f"{settings.FRONTEND_HOST.rstrip('/')}/imprint",
+        # Transactional emails have no unsubscribe link; callers override it.
+        "unsubscribe_url": None,
     }
 
 
@@ -69,6 +71,8 @@ def send_email(
     html_content: str = "",
     unsubscribe_url: str | None = None,
 ) -> None:
+    """Send an email. ``unsubscribe_url`` becomes the List-Unsubscribe header
+    and must accept the RFC 8058 one-click POST (see unsubscribe_links)."""
     assert settings.emails_enabled, "no provided configuration for email variables"
 
     if settings.resend_enabled:
@@ -256,6 +260,21 @@ def generate_unsubscribe_token(user_id: uuid.UUID, notification_type: str) -> st
         "purpose": "unsubscribe",
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=security.ALGORITHM)
+
+
+def unsubscribe_links(user_id: uuid.UUID, notification_type: str) -> tuple[str, str]:
+    """(page link for the email footer, one-click URL for List-Unsubscribe).
+
+    The footer link opens the /unsubscribe page. The List-Unsubscribe header
+    points at the backend endpoint, which accepts the RFC 8058 one-click POST.
+    """
+    token = generate_unsubscribe_token(user_id, notification_type)
+    page = f"{settings.FRONTEND_HOST.rstrip('/')}/unsubscribe?token={token}"
+    one_click = (
+        f"{settings.backend_url.rstrip('/')}{settings.API_V1_STR}"
+        f"/notifications/unsubscribe/one-click?token={token}"
+    )
+    return page, one_click
 
 
 def verify_unsubscribe_token(token: str) -> dict[str, str] | None:

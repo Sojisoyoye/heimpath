@@ -316,10 +316,16 @@ def _extend_pass_label() -> str:
 
 
 def _absolute_url(action_url: str | None) -> str | None:
-    """Notifications store app paths ("/evaluate"); emails need full links."""
-    if not action_url or not action_url.startswith("/"):
+    """Notifications store app paths ("/evaluate"); emails need full links.
+
+    Absolute http(s) URLs pass through; any other value is joined to
+    FRONTEND_HOST as a path, with or without its leading slash.
+    """
+    if not action_url:
         return action_url
-    return f"{settings.FRONTEND_HOST.rstrip('/')}{action_url}"
+    if urlsplit(action_url).scheme in ("http", "https"):
+        return action_url
+    return f"{settings.FRONTEND_HOST.rstrip('/')}/{action_url.lstrip('/')}"
 
 
 def _send_notification_email(
@@ -343,14 +349,11 @@ def _send_notification_email(
         if not user or not user.email:
             return
 
-        from app.utils import (
-            generate_unsubscribe_token,
-            render_email_template,
-            send_email,
-        )
+        from app.utils import render_email_template, send_email, unsubscribe_links
 
-        token = generate_unsubscribe_token(user_id, notification_type.value)
-        unsubscribe_url = f"{settings.FRONTEND_HOST}/unsubscribe?token={token}"
+        unsubscribe_url, one_click_url = unsubscribe_links(
+            user_id, notification_type.value
+        )
 
         html_content = render_email_template(
             template_name="notification.html",
@@ -368,7 +371,7 @@ def _send_notification_email(
             email_to=user.email,
             subject=f"{settings.PROJECT_NAME}: {title}",
             html_content=html_content,
-            unsubscribe_url=unsubscribe_url,
+            unsubscribe_url=one_click_url,
         )
     except Exception:
         logger.exception("Failed to send notification email to user %s", user_id)

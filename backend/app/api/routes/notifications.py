@@ -121,9 +121,26 @@ async def unsubscribe(
     session: SessionDep,
 ) -> UnsubscribeResponse:
     """Unsubscribe from email notifications via token (no auth required)."""
+    return _unsubscribe_with_token(session, body.token)
+
+
+@router.post("/unsubscribe/one-click")
+async def unsubscribe_one_click(
+    token: Annotated[str, Query()],
+    session: SessionDep,
+) -> UnsubscribeResponse:
+    """RFC 8058 one-click unsubscribe, the target of the List-Unsubscribe header.
+
+    Mail providers POST ``List-Unsubscribe=One-Click`` (form body, ignored) to
+    the URL from the header; the token is in the query string.
+    """
+    return _unsubscribe_with_token(session, token)
+
+
+def _unsubscribe_with_token(session: SessionDep, token: str) -> UnsubscribeResponse:
     from app.utils import verify_unsubscribe_token
 
-    claims = verify_unsubscribe_token(body.token)
+    claims = verify_unsubscribe_token(token)
     if not claims:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
