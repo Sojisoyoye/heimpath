@@ -64,8 +64,8 @@ export const EUR_FORMATTER_2 = {
 // Percentages
 // ---------------------------------------------------------------------------
 
-/** Percent formatter with 1 decimal place (Intl.NumberFormat style: "percent"). */
-export const PERCENT_FORMATTER = new Intl.NumberFormat("de-DE", {
+/** Percent formatter with 1 decimal place, English format ("3.7%"). */
+export const PERCENT_FORMATTER = new Intl.NumberFormat("en-IE", {
   style: "percent",
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -101,14 +101,14 @@ export function formatEur2(amount: number): string {
   return formatMoney(amount, { cents: true })
 }
 
-/** Format a whole-number percentage string (e.g. 3.57 -> "3.57 %"). */
+/** Format a whole-number percentage string (e.g. 3.57 -> "3.57%"). */
 export function formatPct(value: number): string {
-  return `${value.toFixed(2)} %`
+  return `${value.toFixed(2)}%`
 }
 
-/** Format a decimal as percentage string (e.g. 0.042 -> "4.20 %"). */
+/** Format a decimal as percentage string (e.g. 0.042 -> "4.20%"). */
 export function formatPctFromDecimal(value: number): string {
-  return `${(value * 100).toFixed(2)} %`
+  return `${(value * 100).toFixed(2)}%`
 }
 
 /** Format a number as a factor display (e.g. 33.2 -> "33.2x"). */

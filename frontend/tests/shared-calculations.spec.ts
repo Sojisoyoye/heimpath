@@ -279,7 +279,7 @@ test.describe("property evaluation share", () => {
           "12045",
           "87.654",
           "87,654",
-          "42.00 %",
+          "42.00%",
         ]) {
           expect(text, needle).not.toContain(needle)
         }
