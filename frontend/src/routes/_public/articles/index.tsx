@@ -8,6 +8,7 @@ import { BookOpen, Search } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
 import { ArticleList, ArticleSearch } from "@/components/Articles"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
 
@@ -42,6 +43,7 @@ function ArticlesPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
+        <LearnBreadcrumb items={[{ label: "Articles" }]} />
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <BookOpen className="h-6 w-6" />
           Content Library

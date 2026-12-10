@@ -3,7 +3,6 @@
  * Full law view with court rulings, state variations, and related laws
  */
 
-import { Link } from "@tanstack/react-router"
 import {
   AlertTriangle,
   Building,
@@ -20,16 +19,9 @@ import {
 import { GERMAN_STATES, LAW_CATEGORIES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import {
   Card,
   CardContent,
@@ -228,24 +220,13 @@ function LawDetail(props: IProps) {
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Breadcrumb */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link to="/laws">Laws</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>{categoryLabel}</BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="max-w-[200px] truncate sm:max-w-none">
-              {law.titleEn}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <LearnBreadcrumb
+        items={[
+          { label: "Laws", to: "/laws" },
+          { label: categoryLabel },
+          { label: law.titleEn },
+        ]}
+      />
 
       {/* Header */}
       <div className="space-y-2">
@@ -263,9 +244,7 @@ function LawDetail(props: IProps) {
           />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="font-mono">
-            {law.citation}
-          </Badge>
+          <Badge variant="outline">{law.citation}</Badge>
           <Badge variant="secondary">{categoryLabel}</Badge>
           {law.lastAmended && (
             <span className="text-xs text-muted-foreground">

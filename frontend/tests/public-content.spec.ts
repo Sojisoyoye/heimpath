@@ -53,10 +53,12 @@ test("Anonymous user can browse the laws list", async ({ page }) => {
     page.getByRole("heading", { name: "Legal Knowledge Base" }),
   ).toBeVisible()
 
-  // The bookmarks CTA is a logged-in-only feature and must not be shown.
+  // The saved laws CTA is a logged-in-only feature and must not be shown.
+  await expect(page.getByRole("link", { name: "Saved laws" })).not.toBeVisible()
+  // "Learn" leads only logged-in users; a lone crumb is not shown.
   await expect(
-    page.getByRole("link", { name: "My Bookmarks" }),
-  ).not.toBeVisible()
+    page.getByRole("navigation", { name: "Breadcrumb" }),
+  ).toHaveCount(0)
 })
 
 test("Anonymous user can view a law detail page", async ({ page }) => {
@@ -128,4 +130,17 @@ test("Glossary deep dive shows for key terms only (#319)", async ({ page }) => {
     "Kaufvertrag",
   )
   await expect(page.getByTestId("glossary-deep-dive")).toHaveCount(0)
+})
+
+test("Glossary term breadcrumb leads back to the glossary, not to Learn", async ({
+  page,
+}) => {
+  await page.goto("/glossary/hausgeld")
+  const crumb = page.getByRole("navigation", { name: "Breadcrumb" })
+  await expect(crumb.getByRole("link", { name: "Glossary" })).toHaveAttribute(
+    "href",
+    "/glossary",
+  )
+  await expect(crumb.getByRole("link", { name: "Learn" })).toHaveCount(0)
+  await expect(crumb.locator('[aria-current="page"]')).toHaveText("Hausgeld")
 })

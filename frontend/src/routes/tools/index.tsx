@@ -1,13 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { BarChart2, Calculator, Home, Landmark, TrendingUp } from "lucide-react"
-
+import { NavCard } from "@/components/Common/NavCard"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 
 export const Route = createFileRoute("/tools/")({
   component: ToolsIndexPage,
@@ -27,35 +21,35 @@ export const Route = createFileRoute("/tools/")({
 
 const TOOLS = [
   {
-    title: "Property Cost Calculator",
+    title: "Property cost calculator",
     description:
       "Estimate the true cost of buying property in Germany — transfer tax, notary fees, agent commission, and more.",
     href: "/tools/property-cost-calculator",
     icon: Calculator,
   },
   {
-    title: "Mortgage Calculator",
+    title: "Mortgage calculator",
     description:
       "Calculate monthly payments, view an amortisation schedule, and compare interest rates for German mortgages.",
     href: "/tools/mortgage-calculator",
     icon: Home,
   },
   {
-    title: "ROI Calculator",
+    title: "ROI calculator",
     description:
       "Free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model.",
     href: "/tools/roi-calculator",
     icon: TrendingUp,
   },
   {
-    title: "Rent vs. Buy Calculator",
+    title: "Rent vs. buy calculator",
     description:
       "Compare the net long-term cost of renting versus buying in Germany — including closing costs, equity, and investment opportunity cost.",
     href: "/tools/rent-vs-buy-calculator",
     icon: BarChart2,
   },
   {
-    title: "Transfer Tax by State",
+    title: "Transfer tax by state",
     description:
       "Grunderwerbsteuer rates in all 16 German states, from 3.5% to 6.5%, with worked examples for each state.",
     href: "/tools/grunderwerbsteuer",
@@ -80,17 +74,16 @@ function ToolsIndexPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((tool) => (
-          <Link key={tool.href} to={tool.href} className="group">
-            <Card className="h-full transition-shadow group-hover:shadow-md">
-              <CardHeader>
-                <tool.icon className="mb-2 h-8 w-8 text-primary" />
-                <CardTitle className="text-lg">{tool.title}</CardTitle>
-                <CardDescription>{tool.description}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+          <NavCard
+            key={tool.href}
+            title={tool.title}
+            description={tool.description}
+            to={tool.href}
+            icon={tool.icon}
+            headingLevel="h2"
+          />
         ))}
       </div>
     </div>

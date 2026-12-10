@@ -67,11 +67,11 @@ export const PHASE_COLORS: Record<string, string> = {
 
 // Law categories
 export const LAW_CATEGORIES = [
-  { key: "buying_process", label: "Buying Process", icon: "FileText" },
-  { key: "costs_and_taxes", label: "Costs & Taxes", icon: "Calculator" },
-  { key: "rental_law", label: "Rental & Landlord Law", icon: "Home" },
-  { key: "condominium", label: "Condominium Ownership", icon: "Building" },
-  { key: "agent_regulations", label: "Agent Regulations", icon: "Users" },
+  { key: "buying_process", label: "Buying process", icon: "FileText" },
+  { key: "costs_and_taxes", label: "Costs and taxes", icon: "Calculator" },
+  { key: "rental_law", label: "Rental and landlord law", icon: "Home" },
+  { key: "condominium", label: "Condominium ownership", icon: "Building" },
+  { key: "agent_regulations", label: "Agent regulations", icon: "Users" },
 ] as const
 
 // Cost calculation constants

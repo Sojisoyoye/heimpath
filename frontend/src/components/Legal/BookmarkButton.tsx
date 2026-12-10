@@ -37,6 +37,7 @@ function BookmarkButton(props: IProps) {
   } = props
 
   const { toggle, isPending } = useToggleBookmark()
+  const label = isBookmarked ? "Remove bookmark" : "Add bookmark"
   const { requireAuth } = useRequireAuth()
 
   const handleClick = (e: React.MouseEvent) => {
@@ -55,10 +56,12 @@ function BookmarkButton(props: IProps) {
       onClick={handleClick}
       disabled={isPending}
       className={cn(
-        isBookmarked && "text-yellow-600 hover:text-yellow-700",
+        isBookmarked && "text-foreground",
+        !isBookmarked && !showLabel && "text-ink-3 hover:text-foreground",
         className,
       )}
-      title={isBookmarked ? "Remove bookmark" : "Add bookmark"}
+      title={label}
+      aria-label={showLabel ? undefined : label}
     >
       {isPending ? (
         <Loader2 className="h-4 w-4 animate-spin" />

@@ -20,16 +20,9 @@ import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -37,13 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useRateArticle } from "@/hooks/mutations"
 import useRequireAuth from "@/hooks/useRequireAuth"
 import type { ArticleDetail as ArticleDetailType } from "@/models/article"
-import {
-  ArticleCard,
-  CATEGORY_COLORS,
-  CATEGORY_LABELS,
-  DIFFICULTY_COLORS,
-  DIFFICULTY_LABELS,
-} from "./ArticleCard"
+import { ArticleCard, CATEGORY_LABELS, DIFFICULTY_LABELS } from "./ArticleCard"
 
 interface IProps {
   article: ArticleDetailType
@@ -277,39 +264,18 @@ function ArticleDetail(props: IProps) {
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Breadcrumb */}
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link to="/articles">Articles</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="max-w-[200px] truncate sm:max-w-none">
-              {article.title}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <LearnBreadcrumb
+        items={[
+          { label: "Articles", to: "/articles" },
+          { label: article.title },
+        ]}
+      />
 
       {/* Header */}
       <div className="space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge
-            variant="outline"
-            className={cn("text-xs", CATEGORY_COLORS[article.category])}
-          >
-            {CATEGORY_LABELS[article.category]}
-          </Badge>
-          <Badge
-            variant="outline"
-            className={cn(
-              "text-xs",
-              DIFFICULTY_COLORS[article.difficultyLevel],
-            )}
-          >
+          <Badge variant="outline">{CATEGORY_LABELS[article.category]}</Badge>
+          <Badge variant="outline">
             {DIFFICULTY_LABELS[article.difficultyLevel]}
           </Badge>
         </div>
@@ -416,7 +382,7 @@ function ArticleDetail(props: IProps) {
                     key={lawId}
                     to="/laws/$lawId"
                     params={{ lawId }}
-                    className="block text-sm text-blue-600 hover:text-blue-700"
+                    className="block text-sm underline underline-offset-4 hover:text-muted-foreground"
                   >
                     View law →
                   </Link>

@@ -5,11 +5,12 @@
  * switched-off guides drop out.
  */
 
-import { createFileRoute, Link } from "@tanstack/react-router"
-import { ChevronRight, Search } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
+import { Search } from "lucide-react"
 import { useState } from "react"
 
 import { isPathEnabled } from "@/common/constants/features"
+import { NavCard } from "@/components/Common/NavCard"
 import { GlobalSearchDialog } from "@/components/Search"
 
 /******************************************************************************
@@ -120,22 +121,14 @@ function LearnPage() {
         <LearnSearch />
         <ul className="mt-6 border-t" data-testid="learn-links">
           {links.map((link) => (
-            <li key={link.to} className="border-b">
-              <Link
+            <li key={link.to}>
+              <NavCard
+                layout="row"
+                title={link.title}
+                description={link.description}
                 to={link.to}
-                className="flex items-center gap-4 py-4 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{link.title}</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">
-                    {link.description}
-                  </span>
-                </span>
-                <ChevronRight
-                  className="size-4 shrink-0 text-ink-3"
-                  aria-hidden
-                />
-              </Link>
+                headingLevel="h2"
+              />
             </li>
           ))}
         </ul>

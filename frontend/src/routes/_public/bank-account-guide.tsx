@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { requireFeature } from "@/common/utils/featureGuard"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -361,6 +362,7 @@ function BankAccountGuidePage() {
   return (
     <div className="space-y-10">
       <div>
+        <LearnBreadcrumb items={[{ label: "Bank account guide" }]} />
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <Building2 className="h-6 w-6" />
           German Bank Account for Foreign Buyers

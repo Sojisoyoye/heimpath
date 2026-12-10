@@ -7,6 +7,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { Languages, Search } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { GlossaryList, GlossarySearch } from "@/components/Glossary"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTabQueryNavigation } from "@/hooks"
@@ -42,6 +43,7 @@ function GlossaryPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
+        <LearnBreadcrumb items={[{ label: "Glossary" }]} />
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Languages className="h-6 w-6" />
           German Real Estate Glossary

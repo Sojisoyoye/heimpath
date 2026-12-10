@@ -7,7 +7,7 @@ import { BookOpen, Loader2 } from "lucide-react"
 import { useState } from "react"
 
 import { cn } from "@/common/utils"
-import { Badge } from "@/components/ui/badge"
+import { FilterPill } from "@/components/Common/FilterPill"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useArticleCategories, useArticles } from "@/hooks/queries"
@@ -86,30 +86,20 @@ function CategoryFilterBar(props: {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        variant={!selected ? "default" : "outline"}
-        size="sm"
-        onClick={() => onChange(undefined)}
-      >
+      <FilterPill selected={!selected} onClick={() => onChange(undefined)}>
         All
-      </Button>
+      </FilterPill>
       {allCategories.map((cat) => {
         const count = categories?.find((c) => c.key === cat)?.articleCount
         return (
-          <Button
+          <FilterPill
             key={cat}
-            variant={selected === cat ? "default" : "outline"}
-            size="sm"
+            selected={selected === cat}
+            count={count}
             onClick={() => onChange(cat)}
-            className="gap-1"
           >
             {CATEGORY_LABELS[cat]}
-            {count !== undefined && (
-              <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
-                {count}
-              </Badge>
-            )}
-          </Button>
+          </FilterPill>
         )
       })}
     </div>
@@ -126,22 +116,17 @@ function DifficultyFilterBar(props: {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        variant={!selected ? "default" : "outline"}
-        size="sm"
-        onClick={() => onChange(undefined)}
-      >
-        All Levels
-      </Button>
+      <FilterPill selected={!selected} onClick={() => onChange(undefined)}>
+        All levels
+      </FilterPill>
       {levels.map((level) => (
-        <Button
+        <FilterPill
           key={level}
-          variant={selected === level ? "default" : "outline"}
-          size="sm"
+          selected={selected === level}
           onClick={() => onChange(level)}
         >
           {DIFFICULTY_LABELS[level]}
-        </Button>
+        </FilterPill>
       ))}
     </div>
   )

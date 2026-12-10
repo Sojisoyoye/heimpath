@@ -3,10 +3,8 @@
  * Full glossary term view with definition, example, and related terms
  */
 
-import { Link } from "@tanstack/react-router"
 import {
   AlertTriangle,
-  ArrowLeft,
   BookOpen,
   HelpCircle,
   Lightbulb,
@@ -17,8 +15,8 @@ import { buildDefinedTermJsonLd } from "@/common/structuredData"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
 import { JsonLd } from "@/components/Common/JsonLd"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -26,7 +24,7 @@ import type {
   GlossaryDeepDive,
   GlossaryTermDetail as GlossaryTermDetailType,
 } from "@/models/glossary"
-import { CATEGORY_COLORS, CATEGORY_LABELS, GlossaryCard } from "./GlossaryCard"
+import { CATEGORY_LABELS, GlossaryCard } from "./GlossaryCard"
 
 interface IProps {
   term?: GlossaryTermDetailType
@@ -133,22 +131,13 @@ function GlossaryDetail(props: Readonly<IProps>) {
         })}
       />
 
-      {/* Back button */}
-      <Button variant="ghost" size="sm" asChild>
-        <Link to="/glossary">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Glossary
-        </Link>
-      </Button>
+      <LearnBreadcrumb
+        items={[{ label: "Glossary", to: "/glossary" }, { label: term.termDe }]}
+      />
 
       {/* Header */}
       <div className="space-y-3">
-        <Badge
-          variant="outline"
-          className={cn("text-xs", CATEGORY_COLORS[term.category])}
-        >
-          {CATEGORY_LABELS[term.category]}
-        </Badge>
+        <Badge variant="outline">{CATEGORY_LABELS[term.category]}</Badge>
 
         <h1 className="text-3xl font-bold">{term.termDe}</h1>
         <p className="text-lg text-muted-foreground">{term.termEn}</p>

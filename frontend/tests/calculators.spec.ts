@@ -13,23 +13,23 @@ const ADVANCED_ENABLED =
   process.env.VITE_FEATURE_ADVANCED_CALCULATORS_ENABLED === "true"
 
 const MVP_CALCULATORS = [
-  { tab: "costs", label: "Hidden Costs" },
-  { tab: "property-evaluation", label: "Property Evaluation" },
-  { tab: "eligibility", label: "Mortgage Eligibility Checker" },
-  { tab: "mortgage", label: "Mortgage Amortisation" },
-  { tab: "rent-analyser", label: "Rent Analyser" },
+  { tab: "costs", label: "Hidden costs" },
+  { tab: "property-evaluation", label: "Property evaluation" },
+  { tab: "eligibility", label: "Mortgage eligibility checker" },
+  { tab: "mortgage", label: "Mortgage amortisation" },
+  { tab: "rent-analyser", label: "Rent analyser" },
 ] as const
 
 const ADVANCED_CALCULATORS = [
-  { tab: "compare", label: "State Comparison" },
-  { tab: "cities", label: "City Compare" },
+  { tab: "compare", label: "State comparison" },
+  { tab: "cities", label: "City compare" },
   { tab: "afa", label: "Depreciation (AfA)" },
-  { tab: "ownership", label: "GmbH vs. Private" },
-  { tab: "speculation-tax", label: "Exit Tax" },
-  { tab: "tax-guide", label: "Cross-Border Tax" },
-  { tab: "grundsteuer", label: "Property Tax" },
-  { tab: "tenant-trap", label: "Tenant Risk" },
-  { tab: "geg-retrofit", label: "Energy Retrofit" },
+  { tab: "ownership", label: "GmbH vs. private" },
+  { tab: "speculation-tax", label: "Exit tax" },
+  { tab: "tax-guide", label: "Cross-border tax" },
+  { tab: "grundsteuer", label: "Property tax" },
+  { tab: "tenant-trap", label: "Tenant risk" },
+  { tab: "geg-retrofit", label: "Energy retrofit" },
 ] as const
 
 /** Hub card button for a calculator (its accessible name is the label). */
@@ -46,7 +46,7 @@ async function expectActiveCalculator(page: Page, label: string) {
 
 async function expectHub(page: Page) {
   await expect(
-    page.getByRole("heading", { name: "Buying & Evaluating" }),
+    page.getByRole("heading", { name: "Buying and evaluating" }),
   ).toBeVisible()
   await expect(
     page.getByRole("button", { name: "All Calculators" }),
@@ -59,7 +59,7 @@ test.describe("calculators hub (MVP set)", () => {
 
     await expectHub(page)
     await expect(
-      page.getByRole("heading", { name: "Financing & Renting" }),
+      page.getByRole("heading", { name: "Financing and renting" }),
     ).toBeVisible()
     for (const calc of MVP_CALCULATORS) {
       await expect(calculatorCard(page, calc.label)).toBeVisible()
@@ -71,9 +71,9 @@ test.describe("calculators hub (MVP set)", () => {
   }) => {
     await page.goto("/calculators")
 
-    await calculatorCard(page, "Mortgage Amortisation").click()
+    await calculatorCard(page, "Mortgage amortisation").click()
     await expect(page).toHaveURL(/tab=mortgage/)
-    await expectActiveCalculator(page, "Mortgage Amortisation")
+    await expectActiveCalculator(page, "Mortgage amortisation")
 
     await page.getByRole("button", { name: "All Calculators" }).click()
     await expectHub(page)
@@ -90,7 +90,7 @@ test.describe("calculators hub (MVP set)", () => {
     page,
   }) => {
     await page.goto("/calculators?tab=financing")
-    await expectActiveCalculator(page, "Mortgage Eligibility Checker")
+    await expectActiveCalculator(page, "Mortgage eligibility checker")
   })
 
   test("unknown ?tab=search falls back to the hub", async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe("advanced calculators (flag off)", () => {
       await expect(calculatorCard(page, calc.label)).toHaveCount(0)
     }
     await expect(
-      page.getByRole("heading", { name: "Tax & Ownership" }),
+      page.getByRole("heading", { name: "Tax and ownership" }),
     ).toHaveCount(0)
   })
 
@@ -138,9 +138,9 @@ test.describe("advanced calculators (flag on)", () => {
       await expect(calculatorCard(page, calc.label)).toBeVisible()
     }
 
-    await page.getByRole("button", { name: "Tax & Ownership" }).click()
-    await expect(calculatorCard(page, "Exit Tax")).toBeVisible()
-    await expect(calculatorCard(page, "Hidden Costs")).toHaveCount(0)
+    await page.getByRole("button", { name: "Tax and ownership" }).click()
+    await expect(calculatorCard(page, "Exit tax")).toBeVisible()
+    await expect(calculatorCard(page, "Hidden costs")).toHaveCount(0)
   })
 
   for (const calc of ADVANCED_CALCULATORS) {

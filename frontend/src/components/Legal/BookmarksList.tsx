@@ -4,7 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import { Bookmark, Loader2, Plus } from "lucide-react"
+import { Bookmark, Loader2 } from "lucide-react"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -46,16 +46,13 @@ function EmptyState() {
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
         <Bookmark className="h-8 w-8 text-muted-foreground" />
       </div>
-      <h3 className="mt-4 text-lg font-semibold">No bookmarks yet</h3>
+      <h2 className="mt-4 text-lg font-semibold">No saved laws yet</h2>
       <p className="mt-2 text-sm text-muted-foreground max-w-sm">
         Save laws you want to reference later by clicking the bookmark icon on
         any law.
       </p>
       <Button asChild className="mt-4">
-        <Link to="/laws">
-          <Plus className="mr-2 h-4 w-4" />
-          Browse Laws
-        </Link>
+        <Link to="/laws">Browse laws</Link>
       </Button>
     </div>
   )
@@ -69,21 +66,6 @@ function BookmarksList(props: IProps) {
 
   return (
     <div className={cn("space-y-6", className)}>
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Bookmark className="h-5 w-5" />
-            My Bookmarks
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Laws you've saved for quick reference
-          </p>
-        </div>
-        {isFetching && !isLoading && (
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        )}
-      </div>
-
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
           <p className="text-sm text-destructive">
@@ -102,7 +84,10 @@ function BookmarksList(props: IProps) {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              {data.count} bookmarked law{data.count !== 1 ? "s" : ""}
+              {data.count} saved law{data.count === 1 ? "" : "s"}
+              {isFetching && (
+                <Loader2 className="ml-2 inline h-4 w-4 animate-spin" />
+              )}
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

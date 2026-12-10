@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { requireFeature } from "@/common/utils/featureGuard"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import AffordabilityCalculator from "@/components/MortgageGuide/AffordabilityCalculator"
 import { Badge } from "@/components/ui/badge"
@@ -316,6 +317,7 @@ function MortgageGuidePage() {
   return (
     <div className="space-y-10">
       <div>
+        <LearnBreadcrumb items={[{ label: "Mortgage guide" }]} />
         <h1 className="flex items-center gap-2 text-2xl font-bold">
           <Landmark className="h-6 w-6" />
           German Mortgage Guide for Foreign Buyers

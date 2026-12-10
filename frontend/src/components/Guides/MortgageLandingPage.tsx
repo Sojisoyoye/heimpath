@@ -11,19 +11,13 @@ import {
   buildBreadcrumbJsonLd,
 } from "@/common/structuredData"
 import { JsonLd } from "@/components/Common/JsonLd"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
+import { NavCard } from "@/components/Common/NavCard"
 import {
   buildFaqJsonLd,
   formatSince,
 } from "@/components/Tools/Grunderwerbsteuer/stateFaqs"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 
@@ -66,21 +60,12 @@ function MortgageLandingPage(props: Readonly<IProps>) {
         ])}
       />
 
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link to="/mortgages">Mortgages</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage className="max-w-[220px] truncate sm:max-w-none">
-              {page.title}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <LearnBreadcrumb
+        items={[
+          { label: "Mortgages", to: "/mortgages" },
+          { label: page.title },
+        ]}
+      />
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">{page.title}</h1>
@@ -164,7 +149,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
                 <Link
                   to="/mortgages/$slug"
                   params={{ slug: p.slug }}
-                  className="text-primary hover:underline"
+                  className="underline underline-offset-4 hover:text-muted-foreground"
                 >
                   {p.title}
                 </Link>
@@ -174,7 +159,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
               <Link
                 to="/glossary/$slug"
                 params={{ slug: "vorfaelligkeitsentschaedigung" }}
-                className="text-primary hover:underline"
+                className="underline underline-offset-4 hover:text-muted-foreground"
               >
                 Prepayment penalty (Vorfälligkeitsentschädigung) explained
               </Link>
@@ -198,6 +183,7 @@ function MortgageLandingIndex() {
         ])}
       />
       <header className="space-y-2">
+        <LearnBreadcrumb items={[{ label: "Mortgages" }]} />
         <h1 className="text-3xl font-bold tracking-tight">
           German mortgages for expats
         </h1>
@@ -205,25 +191,20 @@ function MortgageLandingIndex() {
           Plain-English answers to common financing questions from expats.
         </p>
       </header>
-      <div className="grid gap-4">
+      <ul className="border-t">
         {MORTGAGE_LANDING_PAGES.map((p) => (
-          <Link
-            key={p.slug}
-            to="/mortgages/$slug"
-            params={{ slug: p.slug }}
-            className="group"
-          >
-            <Card className="transition-shadow group-hover:shadow-md">
-              <CardContent className="space-y-1 pt-6">
-                <h2 className="text-lg font-semibold">{p.title}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {p.metaDescription}
-                </p>
-              </CardContent>
-            </Card>
-          </Link>
+          <li key={p.slug}>
+            <NavCard
+              layout="row"
+              title={p.title}
+              to="/mortgages/$slug"
+              params={{ slug: p.slug }}
+              description={p.metaDescription}
+              headingLevel="h2"
+            />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

@@ -4,9 +4,10 @@
  */
 
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { Bookmark, Scale, Search } from "lucide-react"
+import { Scale, Search } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { validateSearchTabQuery } from "@/common/utils"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LawList, LawSearch } from "@/components/Legal"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -43,8 +44,9 @@ function LawsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
+          <LearnBreadcrumb items={[{ label: "Laws" }]} />
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Scale className="h-6 w-6" />
             Legal Knowledge Base
@@ -55,10 +57,7 @@ function LawsPage() {
         </div>
         {isLoggedIn() && (
           <Button variant="outline" asChild className="self-start shrink-0">
-            <Link to="/laws/bookmarks">
-              <Bookmark className="mr-2 h-4 w-4" />
-              My Bookmarks
-            </Link>
+            <Link to="/laws/bookmarks">Saved laws</Link>
           </Button>
         )}
       </div>
