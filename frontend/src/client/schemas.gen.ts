@@ -2001,6 +2001,35 @@ export const CostSummaryResponseSchema = {
             },
             type: 'array',
             title: 'Alert Categories'
+        },
+        period_start: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Period Start'
+        },
+        period_end: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Period End'
+        },
+        months_covered: {
+            type: 'integer',
+            title: 'Months Covered',
+            default: 0
         }
     },
     type: 'object',
