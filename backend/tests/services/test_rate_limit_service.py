@@ -26,6 +26,7 @@ from app.services.rate_limit_service import (
     record_register_attempt,
     record_successful_login,
     record_translation_request,
+    release_contract_analysis,
     reset,
     retry_after_seconds,
 )
@@ -311,6 +312,27 @@ class TestContractAnalysisRateLimit:
         info = record_contract_analysis(user)
         assert info.is_locked is True
         assert info.lockout_expires_at is not None
+
+    def test_release_returns_the_slot_of_a_failed_analysis(self) -> None:
+        user = "user-c-release"
+        record_contract_analysis(user)
+        record_contract_analysis(user)
+        release_contract_analysis(user)
+        info = record_contract_analysis(user)
+        # Two recorded, one released, one more recorded: two slots in use.
+        assert info.attempts_remaining == CONTRACT_ANALYSIS_HOURLY_MAX - 2
+
+    def test_release_with_nothing_recorded_is_a_no_op(self) -> None:
+        release_contract_analysis("user-c-release-empty")
+        info = record_contract_analysis("user-c-release-empty")
+        assert info.attempts_remaining == CONTRACT_ANALYSIS_HOURLY_MAX - 1
+
+    def test_release_fails_open_when_redis_is_down(self) -> None:
+        with patch(
+            "app.services.rate_limit_service.redis_breaker.call",
+            side_effect=pybreaker.CircuitBreakerError("open"),
+        ):
+            release_contract_analysis("user-c-release-down")  # must not raise
 
     def test_contract_and_translation_limits_independent(self) -> None:
         user = "user-c-indep"

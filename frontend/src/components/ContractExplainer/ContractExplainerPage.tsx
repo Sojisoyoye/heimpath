@@ -13,12 +13,14 @@ import {
   Copy,
   FileText,
   Lock,
+  RotateCcw,
   Share2,
   Square,
   Trash2,
   Upload,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { ApiError } from "@/client"
 import {
   CONTRACT_ANALYSIS_RETENTION_NOTICE,
   formatAutoDeleteLabel,
@@ -60,9 +62,44 @@ const RISK_BADGE_STYLES: Record<string, string> = {
 /** Matches the backend limit in api/routes/contracts.py. */
 const MAX_CONTRACT_FILE_MB = 20
 
+const ANALYSIS_ERROR_FALLBACK =
+  "The analysis didn't finish. Nothing was saved. Please try again."
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** Turn an analyse error into a short, user-safe message. */
+function analysisErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    const detail = (err.body as { detail?: unknown } | undefined)?.detail
+    if (typeof detail === "string" && detail) return detail
+    if (detail && typeof detail === "object" && "message" in detail) {
+      const { message } = detail as { message?: unknown }
+      if (typeof message === "string" && message) return message
+    }
+  }
+  return ANALYSIS_ERROR_FALLBACK
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
+
+/** Inline error shown next to the analyse control. */
+function AnalysisError(props: Readonly<{ error: unknown }>) {
+  const { error } = props
+  return (
+    <p
+      role="alert"
+      className="flex items-start gap-2 text-sm text-destructive"
+      data-testid="contract-analysis-error"
+    >
+      <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5" />
+      {analysisErrorMessage(error)}
+    </p>
+  )
+}
 
 interface INotaryChecklistProps {
   questions: NotaryQuestion[]
@@ -267,6 +304,8 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
   const clauses = analysis.analyzedClauses ?? []
   const checklist = analysis.notaryChecklist ?? []
   const hiddenCount = analysis.clauseCount - clauses.length
+  // Older saved analyses can be empty when the AI service failed.
+  const isEmpty = analysis.clauseCount === 0 && clauses.length === 0
 
   return (
     <div className="space-y-6">
@@ -274,10 +313,12 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-lg font-semibold">{analysis.filename}</h2>
-          <p className="text-sm text-muted-foreground">
-            {analysis.clauseCount} clause{analysis.clauseCount !== 1 ? "s" : ""}{" "}
-            analyzed
-          </p>
+          {!isEmpty && (
+            <p className="text-sm text-muted-foreground">
+              {analysis.clauseCount} clause
+              {analysis.clauseCount !== 1 ? "s" : ""} analyzed
+            </p>
+          )}
           <p className="text-xs text-muted-foreground mt-1">
             {formatAutoDeleteLabel(analysis.expiresAt)}
           </p>
@@ -363,17 +404,30 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
       )}
 
       {/* Clauses */}
-      <div>
-        <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
-          Clauses
-        </h3>
-        <div className="space-y-3">
-          {clauses.map((clause, i) => (
-            <ClauseCard key={i} clause={clause} index={i} />
-          ))}
-          {analysis.isTruncated && <UpgradeCta hiddenCount={hiddenCount} />}
+      {isEmpty ? (
+        <div
+          className="flex items-start gap-2 text-sm text-muted-foreground"
+          data-testid="contract-analysis-empty"
+        >
+          <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5" />
+          <p>
+            This analysis has no clauses. The analysis service may have failed;
+            run it again.
+          </p>
         </div>
-      </div>
+      ) : (
+        <div>
+          <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
+            Clauses
+          </h3>
+          <div className="space-y-3">
+            {clauses.map((clause, i) => (
+              <ClauseCard key={i} clause={clause} index={i} />
+            ))}
+            {analysis.isTruncated && <UpgradeCta hiddenCount={hiddenCount} />}
+          </div>
+        </div>
+      )}
 
       {/* Notary checklist (premium only) */}
       {isPremium && checklist.length > 0 && (
@@ -417,9 +471,11 @@ function AnalyzingIndicator(props: Readonly<{ subtitle: string }>) {
 /** File upload form with drag-and-drop. */
 function UploadForm(props: Readonly<IUploadProps>) {
   const { onAnalyzed } = props
-  const { mutate: analyze, isPending } = useAnalyzeContract()
+  const { mutate: analyze, isPending, error } = useAnalyzeContract()
   const [isDragging, setIsDragging] = useState(false)
   const [fileError, setFileError] = useState<string | null>(null)
+  // Kept after a failure so the user can retry without choosing it again.
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   function processFile(file: File) {
     if (!file.name.toLowerCase().endsWith(".pdf")) {
@@ -433,11 +489,14 @@ function UploadForm(props: Readonly<IUploadProps>) {
       return
     }
     setFileError(null)
+    setSelectedFile(file)
     analyze(file, { onSuccess: onAnalyzed })
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    // Clear the input so choosing the same file again still fires onChange.
+    e.target.value = ""
     if (file) processFile(file)
   }
 
@@ -455,7 +514,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
   }
 
   return (
-    <div>
+    <div className="space-y-3">
       <label
         className={cn(
           "block border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer",
@@ -487,12 +546,32 @@ function UploadForm(props: Readonly<IUploadProps>) {
       {fileError && (
         <p
           role="alert"
-          className="mt-3 flex items-center gap-2 text-sm text-destructive"
+          className="flex items-center gap-2 text-sm text-destructive"
           data-testid="contract-file-error"
         >
           <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
           {fileError}
         </p>
+      )}
+      {error && (
+        <div className="space-y-2">
+          <AnalysisError error={error} />
+          {selectedFile && (
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <p className="text-xs text-muted-foreground truncate">
+                {selectedFile.name}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => processFile(selectedFile)}
+              >
+                <RotateCcw aria-hidden="true" className="h-4 w-4 mr-1.5" />
+                Try again
+              </Button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )
@@ -501,7 +580,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
 /** Paste text form for pasting raw contract text. */
 function PasteForm(props: Readonly<IUploadProps>) {
   const { onAnalyzed } = props
-  const { mutate: analyzeText, isPending } = useAnalyzeContractText()
+  const { mutate: analyzeText, isPending, error } = useAnalyzeContractText()
   const [text, setText] = useState("")
 
   function handleSubmit(e: React.FormEvent) {
@@ -532,6 +611,7 @@ function PasteForm(props: Readonly<IUploadProps>) {
           Analyze text
         </Button>
       </div>
+      {error && <AnalysisError error={error} />}
     </form>
   )
 }

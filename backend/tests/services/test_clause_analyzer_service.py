@@ -3,12 +3,17 @@
 import json
 from unittest.mock import MagicMock, patch
 
+import pybreaker
 import pytest
 
 from app.services.clause_analyzer_service import (
+    ClauseAnalysisEmptyError,
+    ClauseAnalysisNoTextError,
+    ClauseAnalysisUnavailableError,
     _build_contract_text,
     _parse_analysis_response,
     analyze_kaufvertrag,
+    request_kaufvertrag_analysis,
 )
 
 # --- Sample data ---
@@ -181,3 +186,81 @@ class TestAnalyzeKaufvertrag:
         ):
             result = await analyze_kaufvertrag(SAMPLE_PAGES, "kaufvertrag")
             assert result is None
+
+
+# --- request_kaufvertrag_analysis (raises instead of returning None) ---
+
+
+def _client_returning(text: str) -> MagicMock:
+    client = MagicMock()
+    message = MagicMock()
+    message.content = [MagicMock(text=text)]
+    client.messages.create.return_value = message
+    return client
+
+
+class TestRequestKaufvertragAnalysis:
+    @pytest.mark.asyncio
+    async def test_raises_unavailable_when_not_configured(self) -> None:
+        with patch(
+            "app.services.clause_analyzer_service._get_anthropic_client",
+            return_value=None,
+        ):
+            with pytest.raises(ClauseAnalysisUnavailableError):
+                await request_kaufvertrag_analysis(SAMPLE_PAGES)
+
+    @pytest.mark.asyncio
+    async def test_raises_unavailable_on_provider_error(self) -> None:
+        client = MagicMock()
+        client.messages.create.side_effect = RuntimeError("provider exploded")
+        with patch(
+            "app.services.clause_analyzer_service._get_anthropic_client",
+            return_value=client,
+        ):
+            with pytest.raises(ClauseAnalysisUnavailableError):
+                await request_kaufvertrag_analysis(SAMPLE_PAGES)
+
+    @pytest.mark.asyncio
+    async def test_raises_unavailable_when_circuit_open(self) -> None:
+        with (
+            patch(
+                "app.services.clause_analyzer_service._get_anthropic_client",
+                return_value=MagicMock(),
+            ),
+            patch(
+                "app.services.clause_analyzer_service._breaker_async_call",
+                side_effect=pybreaker.CircuitBreakerError("open"),
+            ),
+        ):
+            with pytest.raises(ClauseAnalysisUnavailableError):
+                await request_kaufvertrag_analysis(SAMPLE_PAGES)
+
+    @pytest.mark.asyncio
+    async def test_raises_no_text_for_empty_pages(self) -> None:
+        with patch(
+            "app.services.clause_analyzer_service._get_anthropic_client",
+            return_value=MagicMock(),
+        ):
+            with pytest.raises(ClauseAnalysisNoTextError):
+                await request_kaufvertrag_analysis(
+                    [{"page_number": 1, "original_text": "  "}]
+                )
+
+    @pytest.mark.asyncio
+    async def test_raises_empty_on_unparseable_response(self) -> None:
+        with patch(
+            "app.services.clause_analyzer_service._get_anthropic_client",
+            return_value=_client_returning("not json"),
+        ):
+            with pytest.raises(ClauseAnalysisEmptyError):
+                await request_kaufvertrag_analysis(SAMPLE_PAGES)
+
+    @pytest.mark.asyncio
+    async def test_returns_parsed_analysis(self) -> None:
+        with patch(
+            "app.services.clause_analyzer_service._get_anthropic_client",
+            return_value=_client_returning(json.dumps(VALID_ANALYSIS)),
+        ):
+            result = await request_kaufvertrag_analysis(SAMPLE_PAGES)
+        assert len(result["analyzed_clauses"]) == 1
+        assert result["is_ai_generated"] is True
