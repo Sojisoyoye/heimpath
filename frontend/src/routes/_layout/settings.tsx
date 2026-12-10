@@ -283,20 +283,36 @@ function SettingsPage() {
 
       <Tabs value={activeTab} onValueChange={selectTab}>
         <TabsList className="grid w-full grid-cols-4 max-w-lg">
-          <TabsTrigger value="profile" className="gap-2">
-            <User className="h-4 w-4" />
+          <TabsTrigger
+            value="profile"
+            className="gap-2"
+            aria-label={t("tabs.profile")}
+          >
+            <User className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">{t("tabs.profile")}</span>
           </TabsTrigger>
-          <TabsTrigger value="plan" className="gap-2">
-            <Ticket className="h-4 w-4" />
+          <TabsTrigger
+            value="plan"
+            className="gap-2"
+            aria-label={t("tabs.plan")}
+          >
+            <Ticket className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">{t("tabs.plan")}</span>
           </TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2">
-            <Bell className="h-4 w-4" />
+          <TabsTrigger
+            value="notifications"
+            className="gap-2"
+            aria-label={t("tabs.notifications")}
+          >
+            <Bell className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">{t("tabs.notifications")}</span>
           </TabsTrigger>
-          <TabsTrigger value="security" className="gap-2">
-            <Shield className="h-4 w-4" />
+          <TabsTrigger
+            value="security"
+            className="gap-2"
+            aria-label={t("tabs.security")}
+          >
+            <Shield className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">{t("tabs.security")}</span>
           </TabsTrigger>
         </TabsList>

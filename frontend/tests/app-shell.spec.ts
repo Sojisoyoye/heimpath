@@ -276,6 +276,26 @@ test.describe("bottom tabs (mobile, 393px)", () => {
     await expect(page).toHaveURL(/\/glossary$/)
   })
 
+  test("settings tabs are labelled and focus clears the tab bar", async ({
+    page,
+  }) => {
+    // Audit P1-18: icon-only tabs on mobile need names, and a focused
+    // control must not end up behind the fixed tab bar.
+    await page.goto("/settings")
+    for (const name of ["Profile", "Plan", "Notifications", "Security"]) {
+      await expect(page.getByRole("tab", { name })).toBeVisible()
+    }
+    const footerLink = page.getByRole("link", { name: "Imprint" })
+    await footerLink.focus()
+    const barTop = await page
+      .getByTestId("bottom-tab-bar")
+      .evaluate((el) => el.getBoundingClientRect().top)
+    const linkBottom = await footerLink.evaluate(
+      (el) => el.getBoundingClientRect().bottom,
+    )
+    expect(linkBottom).toBeLessThanOrEqual(barTop)
+  })
+
   test("the tools sit in the account menu on mobile", async ({ page }) => {
     test.skip(!FLAG_ON("VITE_FEATURE_PORTFOLIO_ENABLED"), "portfolio is off")
     await page.goto("/dashboard")

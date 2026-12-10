@@ -164,6 +164,9 @@
     /* Keep the scrollbar's space so opening a dropdown or dialog doesn't
        shift the page sideways. */
     scrollbar-gutter: stable;
+    /* A control scrolled into view (focus, find) stays above the mobile tab
+       bar; --app-tab-bar-height is 0 from md and outside the app shell. */
+    scroll-padding-bottom: calc(var(--app-tab-bar-height, 0px) + 1rem);
   }
   /* Radix locks scroll by adding the scrollbar width as a body margin; with
      the gutter reserved above, that margin would move the page instead. */
