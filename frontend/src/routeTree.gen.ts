@@ -29,6 +29,7 @@ import { Route as LayoutCalculatorsRouteImport } from './routes/_layout/calculat
 import { Route as LayoutContractExplainerRouteImport } from './routes/_layout/contract-explainer'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
 import { Route as LayoutEvaluateRouteImport } from './routes/_layout/evaluate'
+import { Route as LayoutLearnRouteImport } from './routes/_layout/learn'
 import { Route as LayoutNotificationsRouteImport } from './routes/_layout/notifications'
 import { Route as LayoutSearchRouteImport } from './routes/_layout/search'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
@@ -165,6 +166,11 @@ const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
 const LayoutEvaluateRoute = LayoutEvaluateRouteImport.update({
   id: '/evaluate',
   path: '/evaluate',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutLearnRoute = LayoutLearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutNotificationsRoute = LayoutNotificationsRouteImport.update({
@@ -393,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/contract-explainer': typeof LayoutContractExplainerRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/evaluate': typeof LayoutEvaluateRoute
+  '/learn': typeof LayoutLearnRoute
   '/notifications': typeof LayoutNotificationsRoute
   '/search': typeof LayoutSearchRoute
   '/settings': typeof LayoutSettingsRoute
@@ -451,6 +458,7 @@ export interface FileRoutesByTo {
   '/contract-explainer': typeof LayoutContractExplainerRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/evaluate': typeof LayoutEvaluateRoute
+  '/learn': typeof LayoutLearnRoute
   '/notifications': typeof LayoutNotificationsRoute
   '/search': typeof LayoutSearchRoute
   '/settings': typeof LayoutSettingsRoute
@@ -512,6 +520,7 @@ export interface FileRoutesById {
   '/_layout/contract-explainer': typeof LayoutContractExplainerRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/evaluate': typeof LayoutEvaluateRoute
+  '/_layout/learn': typeof LayoutLearnRoute
   '/_layout/notifications': typeof LayoutNotificationsRoute
   '/_layout/search': typeof LayoutSearchRoute
   '/_layout/settings': typeof LayoutSettingsRoute
@@ -573,6 +582,7 @@ export interface FileRouteTypes {
     | '/contract-explainer'
     | '/dashboard'
     | '/evaluate'
+    | '/learn'
     | '/notifications'
     | '/search'
     | '/settings'
@@ -631,6 +641,7 @@ export interface FileRouteTypes {
     | '/contract-explainer'
     | '/dashboard'
     | '/evaluate'
+    | '/learn'
     | '/notifications'
     | '/search'
     | '/settings'
@@ -691,6 +702,7 @@ export interface FileRouteTypes {
     | '/_layout/contract-explainer'
     | '/_layout/dashboard'
     | '/_layout/evaluate'
+    | '/_layout/learn'
     | '/_layout/notifications'
     | '/_layout/search'
     | '/_layout/settings'
@@ -890,6 +902,13 @@ declare module '@tanstack/react-router' {
       path: '/evaluate'
       fullPath: '/evaluate'
       preLoaderRoute: typeof LayoutEvaluateRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/learn': {
+      id: '/_layout/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LayoutLearnRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/notifications': {
@@ -1191,6 +1210,7 @@ interface LayoutRouteChildren {
   LayoutContractExplainerRoute: typeof LayoutContractExplainerRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
   LayoutEvaluateRoute: typeof LayoutEvaluateRoute
+  LayoutLearnRoute: typeof LayoutLearnRoute
   LayoutNotificationsRoute: typeof LayoutNotificationsRoute
   LayoutSearchRoute: typeof LayoutSearchRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
@@ -1213,6 +1233,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutContractExplainerRoute: LayoutContractExplainerRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
   LayoutEvaluateRoute: LayoutEvaluateRoute,
+  LayoutLearnRoute: LayoutLearnRoute,
   LayoutNotificationsRoute: LayoutNotificationsRoute,
   LayoutSearchRoute: LayoutSearchRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,

@@ -1,0 +1,282 @@
+import { expect, type Page, test } from "@playwright/test"
+
+// Feature flags as built into the app under test (same env as the dev server).
+const FLAG_ON = (name: string, defaultOn = false) => {
+  const value = process.env[name]
+  return value === undefined || value === "" ? defaultOn : value === "true"
+}
+
+const DESTINATIONS = ["Properties", "Buying plan", "Calculators", "Learn"]
+const TABS = ["Properties", "Plan", "Calculators", "Learn"]
+
+/** Main navigation landmark that is currently rendered. */
+const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" })
+
+test.describe("top bar (desktop)", () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test("shows the four destinations and marks the current one", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard")
+    const nav = mainNav(page)
+    await expect(nav).toHaveCount(1)
+    await expect(nav.getByRole("link")).toHaveText(DESTINATIONS)
+    await expect(nav.getByRole("link", { name: "Properties" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    )
+
+    await nav.getByRole("link", { name: "Calculators" }).click()
+    await expect(page).toHaveURL(/\/calculators/)
+    await expect(
+      nav.getByRole("link", { name: "Calculators" }),
+    ).toHaveAttribute("aria-current", "page")
+    await expect(
+      nav.getByRole("link", { name: "Properties" }),
+    ).not.toHaveAttribute("aria-current")
+
+    await nav.getByRole("link", { name: "Learn" }).click()
+    await expect(page).toHaveURL(/\/learn$/)
+    await nav.getByRole("link", { name: "Buying plan" }).click()
+    await expect(page).toHaveURL(/\/journeys/)
+  })
+
+  test("evaluate and the reading pages sit under their destination", async ({
+    page,
+  }) => {
+    // "true" under a destination; "page" only on the destination itself.
+    await page.goto("/evaluate")
+    await expect(
+      mainNav(page).getByRole("link", { name: "Properties" }),
+    ).toHaveAttribute("aria-current", "true")
+    await page.goto("/glossary")
+    await expect(
+      mainNav(page).getByRole("link", { name: "Learn" }),
+    ).toHaveAttribute("aria-current", "true")
+  })
+
+  test("has no sidebar, search, activity or notification badges", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard")
+    const header = page.getByTestId("app-top-bar")
+    await expect(header).toBeVisible()
+    await expect(page.locator("[data-sidebar]")).toHaveCount(0)
+    await expect(header.getByRole("button", { name: /search/i })).toHaveCount(0)
+    await expect(
+      page.getByRole("button", { name: "Recent activity" }),
+    ).toHaveCount(0)
+    await expect(
+      header.getByRole("button", { name: /notification/i }),
+    ).toHaveCount(0)
+    await expect(page.getByTestId("bottom-tab-bar")).toBeHidden()
+    // The old sidebar shortcut (Ctrl/Cmd+B) and cookie are gone.
+    await page.keyboard.press("Control+b")
+    const cookies = await page.context().cookies()
+    expect(cookies.some((c) => c.name === "sidebar_state")).toBe(false)
+  })
+
+  test("account menu holds settings, appearance, feedback, admin and log out", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard")
+    await page.getByTestId("user-menu").click()
+    const menu = page.getByRole("menu")
+    for (const item of [
+      "Settings",
+      "Pass & billing",
+      "Notifications",
+      "Appearance",
+      "Send feedback",
+      "Admin",
+      "Log out",
+    ]) {
+      await expect(
+        menu.getByRole("menuitem", { name: item, exact: true }),
+      ).toBeVisible()
+    }
+    await menu.getByRole("menuitem", { name: "Notifications" }).click()
+    await expect(page).toHaveURL(/\/notifications$/)
+  })
+
+  test("account menu lists only sections whose feature is on", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard")
+    await page.getByTestId("user-menu").click()
+    const menu = page.getByRole("menu")
+    await expect(
+      menu.getByRole("menuitem", { name: "Viewing checklist" }),
+    ).toBeVisible()
+    const flagged: Array<[string, string]> = [
+      ["Portfolio", "VITE_FEATURE_PORTFOLIO_ENABLED"],
+      ["Documents", "VITE_FEATURE_DOCUMENTS_ENABLED"],
+      ["Contract explainer", "VITE_FEATURE_CONTRACT_EXPLAINER_ENABLED"],
+      ["Professionals", "VITE_FEATURE_PROFESSIONALS_ENABLED"],
+    ]
+    for (const [name, flag] of flagged) {
+      await expect(menu.getByRole("menuitem", { name })).toHaveCount(
+        FLAG_ON(flag) ? 1 : 0,
+      )
+    }
+  })
+
+  test("shows the pass end date for pass holders", async ({ page }) => {
+    await page.route("**/api/v1/users/me", async (route) => {
+      const response = await route.fetch()
+      const user = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...user,
+          is_superuser: false,
+          subscription_tier: "premium",
+          pass_code: "buyer",
+          pass_expires_at: "2027-12-09T12:00:00Z",
+        },
+      })
+    })
+    await page.goto("/dashboard")
+    await expect(page.getByTestId("pass-status")).toHaveText(
+      "Pass active until 9 Dec 2027",
+    )
+    await expect(page.getByTestId("get-pass-link")).toHaveCount(0)
+  })
+
+  test("skip link moves focus to the content", async ({ page }) => {
+    await page.goto("/learn")
+    // Tab only once the page has rendered, or the key press goes nowhere.
+    await expect(page.getByTestId("learn-search")).toBeVisible()
+    await page.keyboard.press("Tab")
+    const skip = page.getByRole("link", { name: "Skip to content" })
+    await expect(skip).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(page.locator("#main-content")).toBeFocused()
+  })
+
+  test("footer has the legal links and feedback", async ({ page }) => {
+    await page.goto("/dashboard")
+    const footer = page.getByTestId("app-footer")
+    await expect(footer).toContainText(`© ${new Date().getFullYear()} HeimPath`)
+    for (const name of ["Imprint", "Privacy", "Terms"]) {
+      await expect(footer.getByRole("link", { name })).toBeVisible()
+    }
+    await footer.getByRole("button", { name: "Feedback" }).click()
+    await expect(
+      page.getByRole("dialog", { name: "Send Feedback" }),
+    ).toBeVisible()
+  })
+})
+
+test.describe("bottom tabs (mobile, 393px)", () => {
+  test.use({ viewport: { width: 393, height: 852 } })
+
+  test("show four labelled tabs and a slim top bar", async ({ page }) => {
+    await page.goto("/dashboard")
+    const tabs = page.getByTestId("bottom-tab-bar")
+    await expect(tabs).toBeVisible()
+    await expect(mainNav(page)).toHaveCount(1)
+    await expect(tabs.getByRole("link")).toHaveText(TABS)
+    await expect(
+      tabs.getByRole("link", { name: "Properties" }),
+    ).toHaveAttribute("aria-current", "page")
+
+    // Slim top bar: wordmark and avatar, no destinations or pass status.
+    const header = page.getByTestId("app-top-bar")
+    await expect(header.getByRole("link", { name: "Learn" })).toBeHidden()
+    await expect(page.getByTestId("user-menu")).toBeVisible()
+    await expect(
+      page.getByRole("button", { name: /toggle sidebar/i }),
+    ).toHaveCount(0)
+
+    await tabs.getByRole("link", { name: "Learn" }).click()
+    await expect(page).toHaveURL(/\/learn$/)
+    await expect(tabs.getByRole("link", { name: "Learn" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    )
+  })
+
+  test("the shell pads by the measured tab bar height", async ({ page }) => {
+    await page.goto("/dashboard")
+    const bar = page.getByTestId("bottom-tab-bar")
+    await expect(bar).toBeVisible()
+    const { barHeight, variable, padding } = await bar.evaluate((el) => {
+      const shell = document.getElementById("main-content")
+        ?.parentElement as HTMLElement
+      const probe = document.createElement("div")
+      probe.style.height = "var(--app-tab-bar-height)"
+      shell.appendChild(probe)
+      const variable = probe.getBoundingClientRect().height
+      probe.remove()
+      return {
+        barHeight: el.getBoundingClientRect().height,
+        variable,
+        padding: Number.parseFloat(getComputedStyle(shell).paddingBottom),
+      }
+    })
+    expect(variable).toBeCloseTo(barHeight, 0)
+    expect(padding).toBeCloseTo(barHeight, 0)
+  })
+
+  test("every former sidebar section is reachable in two taps", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard")
+    await page.getByTestId("user-menu").click()
+    await page.getByRole("menuitem", { name: "Viewing checklist" }).click()
+    await expect(page).toHaveURL(/\/viewing-checklist$/)
+    await expect(
+      page.getByTestId("bottom-tab-bar").getByRole("link", { name: "Plan" }),
+    ).toHaveAttribute("aria-current", "true")
+
+    await page
+      .getByTestId("bottom-tab-bar")
+      .getByRole("link", { name: "Learn" })
+      .click()
+    await page.getByRole("link", { name: /^Glossary/ }).click()
+    await expect(page).toHaveURL(/\/glossary$/)
+  })
+})
+
+test.describe("learn hub", () => {
+  test("links the reading sections that are switched on", async ({ page }) => {
+    await page.goto("/learn")
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Learn" }),
+    ).toBeVisible()
+    const links = page.getByTestId("learn-links")
+    for (const name of [
+      "Laws",
+      "Glossary",
+      "Articles",
+      "City guides",
+      "Saved laws",
+    ]) {
+      await expect(
+        links.getByRole("link", { name: new RegExp(`^${name}`) }),
+      ).toBeVisible()
+    }
+    await expect(
+      links.getByRole("link", { name: /^Mortgage guide/ }),
+    ).toHaveCount(FLAG_ON("VITE_FEATURE_MORTGAGE_GUIDE_ENABLED", true) ? 1 : 0)
+    await expect(
+      links.getByRole("link", { name: /^Bank account guide/ }),
+    ).toHaveCount(
+      FLAG_ON("VITE_FEATURE_BANK_ACCOUNT_GUIDE_ENABLED", true) ? 1 : 0,
+    )
+
+    await links.getByRole("link", { name: /^Laws/ }).click()
+    await expect(page).toHaveURL(/\/laws$/)
+  })
+
+  test("search finds laws and articles", async ({ page }) => {
+    await page.goto("/learn")
+    await page.getByTestId("learn-search").click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole("textbox").fill("Grunderwerbsteuer")
+    await expect(dialog.getByText(/Grunderwerbsteuer/i).first()).toBeVisible()
+  })
+})

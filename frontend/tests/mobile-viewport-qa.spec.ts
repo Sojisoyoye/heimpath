@@ -39,7 +39,7 @@ async function firstOverflow(page: Page): Promise<string | null> {
 }
 
 test.describe("Mobile viewport QA (393×852)", () => {
-  test("dashboard: h1 greets with 'Welcome back'", async ({ page }) => {
+  test("dashboard: h1 names the page, no greeting", async ({ page }) => {
     await page.goto("/dashboard")
     await page.waitForLoadState("networkidle")
 
@@ -48,7 +48,9 @@ test.describe("Mobile viewport QA (393×852)", () => {
     // which removes the heading from the accessibility tree).
     const heading = page.locator("h1").first()
     await expect(heading).toBeVisible({ timeout: 10_000 })
-    await expect(heading).toContainText(/welcome back/i)
+    await expect(heading).toHaveText(
+      /^(Your properties|Check your first flat)$/,
+    )
   })
 
   test("laws: h1 says 'Legal Knowledge Base' with no horizontal overflow", async ({

@@ -563,81 +563,16 @@ test.describe("TEST 8: search results", () => {
   test("searching Grunderwerbsteuer returns at least one result", async ({
     page,
   }) => {
-    await page.goto("/dashboard")
-    await page
-      .getByRole("heading")
-      .first()
-      .waitFor({ state: "visible", timeout: 10000 })
-      .catch(() => {})
+    // Search lives in the Learn hub (the header has no search any more).
+    await page.goto("/learn")
+    await page.getByTestId("learn-search").click()
 
-    // Try triggering search via search icon in header or keyboard shortcut /
-    const searchIcon = page
-      .locator('[data-testid="search-icon"], [data-testid="search-button"]')
-      .or(
-        page.locator(
-          '[aria-label*="search" i], button[class*="search"], [class*="SearchIcon"]',
-        ),
-      )
-      .first()
-
-    const searchIconVisible = await searchIcon.isVisible().catch(() => false)
-
-    if (searchIconVisible) {
-      await searchIcon.click()
-      await page.waitForTimeout(400)
-    } else {
-      // Try keyboard shortcut /
-      await page.keyboard.press("/")
-      await page.waitForTimeout(400)
-    }
-
-    // Find the search input
-    const searchInput = page
-      .locator('[data-testid="search-input"]')
-      .or(
-        page.locator(
-          'input[placeholder*="search" i], input[type="search"], input[role="searchbox"]',
-        ),
-      )
-      .or(page.getByRole("searchbox"))
-      .first()
-
-    const searchInputVisible = await searchInput.isVisible().catch(() => false)
-    if (!searchInputVisible) {
-      // Try pressing / again in case focus landed elsewhere
-      await page.keyboard.press("Escape")
-      await page.keyboard.press("/")
-      await page.waitForTimeout(400)
-    }
-
-    const searchInputVisible2 = await searchInput.isVisible().catch(() => false)
-    if (!searchInputVisible2) {
-      // Search input not found — skip gracefully
-      test.skip()
-      return
-    }
-
+    const dialog = page.getByRole("dialog")
+    const searchInput = dialog.getByPlaceholder(/search laws and articles/i)
+    await expect(searchInput).toBeVisible()
     await searchInput.fill("Grunderwerbsteuer")
 
-    await page.waitForTimeout(800)
-
-    // Verify at least one result appears
-    const searchResults = page
-      .locator('[data-testid="search-result"], [data-testid="search-results"]')
-      .or(
-        page.locator(
-          '[class*="search-result"], [class*="SearchResult"], [role="listbox"] [role="option"]',
-        ),
-      )
-
-    const resultsCount = await searchResults.count()
-    expect.soft(resultsCount).toBeGreaterThanOrEqual(1)
-
-    // Alternatively check for any visible text matching the query
-    if (resultsCount === 0) {
-      const resultText = page.getByText("Grunderwerbsteuer", { exact: false })
-      expect.soft(await resultText.isVisible().catch(() => false)).toBe(true)
-    }
+    await expect(dialog.getByText(/Grunderwerbsteuer/i).first()).toBeVisible()
   })
 })
 
