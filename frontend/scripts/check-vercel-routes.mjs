@@ -50,6 +50,29 @@ if (!existsSync(join(root, "dist/404.html"))) {
   console.error("dist/404.html is missing (written by prerender.mjs)")
   process.exit(1)
 }
+// Staging must never be indexed: Google listed staging.heimpath.com pages
+// alongside the live site before this header existed.
+const stagingNoindex = vercel.headers?.some(
+  (rule) =>
+    rule.source === "/(.*)" &&
+    rule.has?.some(
+      (h) => h.type === "host" && h.value === "staging.heimpath.com",
+    ) &&
+    rule.headers.some(
+      (h) => h.key === "X-Robots-Tag" && h.value.includes("noindex"),
+    ),
+)
+if (!stagingNoindex) {
+  console.error("vercel.json: staging.heimpath.com has no noindex header")
+  process.exit(1)
+}
+// Crawlers and chat apps ask for these fixed paths, whatever index.html says.
+for (const icon of ["favicon.ico", "apple-touch-icon.png"]) {
+  if (!existsSync(join(root, "dist", icon))) {
+    console.error(`dist/${icon} is missing (expected from public/)`)
+    process.exit(1)
+  }
+}
 console.log(
   `Vercel routes check: ${rewritten.size} rewritten, rest static, 404 page OK`,
 )
