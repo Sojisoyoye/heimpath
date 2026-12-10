@@ -68,9 +68,7 @@ function ReviewItem(props: Readonly<{ review: ProfessionalReviewType }>) {
           </Badge>
         )}
         {review.wouldRecommend != null && (
-          <span
-            className={`flex items-center gap-1 text-xs ${review.wouldRecommend ? "text-amber-600" : "text-red-500"}`}
-          >
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <ThumbsUp
               className={`h-3 w-3 ${review.wouldRecommend ? "" : "rotate-180"}`}
             />
@@ -123,8 +121,8 @@ function ProfessionalDetail(props: Readonly<IProps>) {
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-2xl font-bold">{professional.name}</h1>
           {professional.isVerified && (
-            <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
-              <BadgeCheck className="h-3.5 w-3.5 mr-1" />
+            <Badge variant="outline">
+              <BadgeCheck className="h-3.5 w-3.5 mr-1 text-primary" />
               Verified
             </Badge>
           )}
@@ -172,7 +170,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                 <div className="flex flex-wrap gap-6">
                   {professional.recommendationRate != null && (
                     <div className="flex items-center gap-2">
-                      <ThumbsUp className="h-5 w-5 text-amber-600" />
+                      <ThumbsUp className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm font-medium">
                           {Math.round(professional.recommendationRate)}%
@@ -189,7 +187,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                   )}
                   {professional.reviewHighlights?.avgResponseTime != null && (
                     <div className="flex items-center gap-2">
-                      <Clock className="h-5 w-5 text-blue-600" />
+                      <Clock className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm font-medium">
                           {professional.reviewHighlights.avgResponseTime.toFixed(
@@ -272,7 +270,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                   <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
                   <a
                     href={`mailto:${professional.email}`}
-                    className="text-blue-600 hover:underline"
+                    className="text-primary hover:underline"
                   >
                     {professional.email}
                   </a>
@@ -283,7 +281,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                   <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
                   <a
                     href={`tel:${professional.phone}`}
-                    className="text-blue-600 hover:underline"
+                    className="text-primary hover:underline"
                   >
                     {professional.phone}
                   </a>
@@ -296,7 +294,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                     href={professional.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline truncate"
+                    className="text-primary hover:underline truncate"
                   >
                     {professional.website.replace(/^https?:\/\//, "")}
                   </a>

@@ -28,18 +28,11 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+// Outline badges stay neutral; only a high risk takes the destructive token.
 const RISK_LEVEL_STYLES: Record<string, string> = {
-  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  medium:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-}
-
-const PRIORITY_STYLES: Record<string, string> = {
-  essential: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  recommended:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  optional: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+  high: "text-destructive",
+  medium: "",
+  low: "",
 }
 
 /******************************************************************************
@@ -104,10 +97,7 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
                   {item.question}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  <Badge
-                    variant="outline"
-                    className={cn("text-xs", PRIORITY_STYLES[item.priority])}
-                  >
+                  <Badge variant="outline" className="text-xs">
                     {item.priority}
                   </Badge>
                   <span className="text-xs text-muted-foreground">
@@ -220,7 +210,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                       </span>
                     )}
                     {clause.isUnusual && (
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                      <AlertTriangle className="h-4 w-4 text-primary" />
                     )}
                     <Badge
                       variant="outline"
@@ -240,9 +230,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                       <p className="text-xs text-muted-foreground mb-1">
                         Original German
                       </p>
-                      <p className="text-sm bg-muted/50 rounded p-2">
-                        {clause.originalText}
-                      </p>
+                      <p className="text-sm">{clause.originalText}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">
@@ -268,7 +256,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                             <Badge
                               key={term}
                               variant="outline"
-                              className="text-xs bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-400"
+                              className="text-xs"
                             >
                               {term}
                             </Badge>

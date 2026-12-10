@@ -51,25 +51,13 @@ function PropertyUseOption(props: {
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex flex-col items-start gap-3 rounded-lg border-2 p-6 transition-all hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-left",
-        isSelected
-          ? "border-blue-600 bg-blue-50 dark:bg-blue-950/30"
-          : "border-muted",
+        "flex flex-col items-start gap-3 rounded-lg border-2 p-6 transition-all hover:border-foreground/30 text-left",
+        isSelected ? "border-primary" : "border-muted",
       )}
     >
       <div className="flex items-center gap-3">
-        <Icon
-          className={cn(
-            "h-8 w-8",
-            isSelected ? "text-blue-600" : "text-muted-foreground",
-          )}
-        />
-        <span
-          className={cn(
-            "text-lg font-medium",
-            isSelected ? "text-blue-600" : "text-foreground",
-          )}
-        >
+        <Icon className={cn("h-5 w-5", "text-primary")} />
+        <span className={cn("text-lg font-medium", "text-foreground")}>
           {option.label}
         </span>
       </div>

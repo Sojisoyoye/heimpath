@@ -168,17 +168,11 @@ function PropertyDetailPage(props: Readonly<IProps>) {
             <MapPin className="h-4 w-4" />
             {property.postcode} {property.city}
             {property.isVacant ? (
-              <Badge
-                variant="outline"
-                className="ml-2 bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-              >
+              <Badge variant="outline" className="ml-2">
                 Vacant
               </Badge>
             ) : (
-              <Badge
-                variant="outline"
-                className="ml-2 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
-              >
+              <Badge variant="outline" className="ml-2">
                 Occupied
               </Badge>
             )}
@@ -276,17 +270,13 @@ function PropertyDetailPage(props: Readonly<IProps>) {
             <Card>
               <CardContent className="pt-6">
                 <p className="text-sm text-muted-foreground">Total Income</p>
-                <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
-                  +{formatEur(totalIncome)}
-                </p>
+                <p className="text-xl font-bold">+{formatEur(totalIncome)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
                 <p className="text-sm text-muted-foreground">Total Expenses</p>
-                <p className="text-xl font-bold text-red-600 dark:text-red-400">
-                  -{formatEur(totalExpenses)}
-                </p>
+                <p className="text-xl font-bold">-{formatEur(totalExpenses)}</p>
               </CardContent>
             </Card>
             <Card>
@@ -295,8 +285,8 @@ function PropertyDetailPage(props: Readonly<IProps>) {
                 <p
                   className={`text-xl font-bold ${
                     totalIncome - totalExpenses >= 0
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-red-600 dark:text-red-400"
+                      ? "text-foreground"
+                      : "text-destructive"
                   }`}
                 >
                   {formatEur(totalIncome - totalExpenses)}

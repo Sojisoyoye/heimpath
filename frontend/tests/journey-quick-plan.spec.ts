@@ -204,7 +204,7 @@ test.describe("quick-plan buying journey", () => {
 
     await expect(
       page.getByTestId("plan-step-card").getByRole("link", {
-        name: /^Evaluate a flat/,
+        name: /^Evaluate an apartment/,
       }),
     ).toHaveAttribute("href", /\/journeys\/[0-9a-f-]{36}\/property-evaluation$/)
   })
@@ -268,5 +268,45 @@ test.describe("quick-plan buying journey on mobile", () => {
     await expect(title).toHaveText("Review the contract and sign at the notary")
     await expect(title).toBeFocused()
     await expect(title).toBeInViewport()
+  })
+})
+
+test.describe("finishing the buying plan", () => {
+  test("the last step offers Done once every step is done", async ({
+    page,
+  }) => {
+    await createPlan(page)
+    const plan = page.getByRole("list", { name: "Your plan" })
+
+    // Not finished yet: the last step has no way out
+    await plan.getByText("Get the keys and register").click()
+    await expect(page.getByTestId("plan-finish")).toHaveCount(0)
+    await plan.getByText("Know your total cost").click()
+
+    for (let step = 1; step <= 7; step++) {
+      const card = page.getByTestId("plan-step-card")
+      await expect(card).toBeVisible()
+      const boxes = card.getByRole("checkbox")
+      const count = await boxes.count()
+      for (let i = 0; i < count; i++) {
+        const box = boxes.nth(i)
+        if ((await box.getAttribute("aria-checked")) !== "true") {
+          await box.click()
+          await expect(box).toHaveAttribute("aria-checked", "true")
+        }
+      }
+      if (step < 7) {
+        await card.getByRole("button", { name: "Next step" }).click()
+      }
+    }
+
+    await expect(page.getByTestId("plan-complete")).toBeVisible()
+    const finish = page.getByTestId("plan-finish")
+    await expect(finish).toHaveText("Done")
+    await finish.click()
+    await page.waitForURL(/\/journeys$/)
+    await expect(
+      page.getByRole("heading", { name: "Your plans", level: 1 }),
+    ).toBeVisible()
   })
 })

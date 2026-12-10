@@ -8,7 +8,7 @@
 import type { LucideIcon } from "lucide-react"
 import {
   BookOpen,
-  CheckCircle2,
+  Check,
   ClipboardList,
   DoorOpen,
   FileCheck,
@@ -83,14 +83,14 @@ function PhaseIconNav(props: IProps) {
                       "border-current/20 font-medium",
                     )
                   : isComplete
-                    ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-400"
+                    ? "border-transparent text-foreground hover:bg-muted"
                     : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span>{phase.label}</span>
               {isComplete ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
+                <Check className="h-4 w-4 shrink-0 text-primary" />
               ) : phase.completedSteps > 0 ? (
                 <span className="text-xs opacity-60">
                   {phase.completedSteps}/{phase.stepCount}

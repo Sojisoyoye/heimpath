@@ -140,13 +140,11 @@ function JourneySummary(props: Readonly<IProps>) {
         </div>
       </div>
 
-      <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-950/30">
-        <Sparkles className="h-5 w-5 shrink-0 text-green-600" />
+      <div className="flex items-start gap-2">
+        <Sparkles className="h-5 w-5 shrink-0 text-primary" />
         <div className="text-sm">
-          <p className="font-medium text-green-900 dark:text-green-100">
-            Ready to create your journey!
-          </p>
-          <p className="text-green-800 dark:text-green-200">
+          <p className="font-medium">Ready to create your journey!</p>
+          <p className="text-muted-foreground">
             We'll generate a personalized step-by-step guide based on your
             profile. You can always update your preferences later.
           </p>

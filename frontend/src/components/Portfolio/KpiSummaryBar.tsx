@@ -31,49 +31,34 @@ function KpiSummaryBar(props: Readonly<IProps>) {
       title: "Properties",
       value: String(summary.totalProperties),
       icon: Building2,
-      iconColor: "text-blue-600 dark:text-blue-400",
-      accent: "border-l-blue-500",
     },
     {
       title: "Net Cash Flow",
       value: formatEur(summary.netCashFlow),
       icon: DollarSign,
-      iconColor:
-        summary.netCashFlow >= 0
-          ? "text-emerald-600 dark:text-emerald-400"
-          : "text-red-600 dark:text-red-400",
-      accent:
-        summary.netCashFlow >= 0 ? "border-l-emerald-500" : "border-l-red-500",
-      valueClassName:
-        summary.netCashFlow >= 0
-          ? "text-emerald-600 dark:text-emerald-400"
-          : "text-red-600 dark:text-red-400",
+      valueClassName: summary.netCashFlow < 0 ? "text-destructive" : undefined,
     },
     {
       title: "Vacancy Rate",
       value: formatPercent(summary.vacancyRate),
       icon: Home,
-      iconColor: "text-amber-600 dark:text-amber-400",
-      accent: "border-l-amber-500",
     },
     {
       title: "Avg. Gross Yield",
       value: formatPercent(summary.averageGrossYield),
       icon: TrendingUp,
-      iconColor: "text-teal-600 dark:text-teal-400",
-      accent: "border-l-teal-500",
     },
   ]
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card) => (
-        <Card key={card.title} className={cn("border-l-4", card.accent)}>
+        <Card key={card.title}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               {card.title}
             </CardTitle>
-            <card.icon className={cn("h-4 w-4", card.iconColor)} />
+            <card.icon className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className={cn("text-2xl font-bold", card.valueClassName)}>

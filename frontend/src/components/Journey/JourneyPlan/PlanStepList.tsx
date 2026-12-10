@@ -7,6 +7,7 @@ import { Check } from "lucide-react"
 import { cn } from "@/common/utils"
 import type { JourneyPublic, JourneyStep } from "@/models/journey"
 import { PlanStepCard } from "./PlanStepCard"
+import { planPosition } from "./planSummary"
 
 interface IProps {
   journey: JourneyPublic
@@ -59,6 +60,7 @@ function PlanStepList(props: Readonly<IProps>) {
   } = props
   const { steps } = journey
   const lastIndex = steps.length - 1
+  const isPlanComplete = planPosition(journey).isComplete
 
   return (
     <ol aria-label="Your plan" className={cn("border-t", className)}>
@@ -84,6 +86,7 @@ function PlanStepList(props: Readonly<IProps>) {
                     ? () => onSelect(steps[index + 1].id)
                     : undefined
                 }
+                showFinish={isPlanComplete && index === lastIndex}
               />
             </li>
           )

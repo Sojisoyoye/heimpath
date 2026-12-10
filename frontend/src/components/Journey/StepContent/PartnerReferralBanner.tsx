@@ -16,7 +16,7 @@ interface IProps {
                               Components
 ******************************************************************************/
 
-/** Inline blue banner that contextually recommends a partner service. */
+/** Plain bordered row that contextually recommends a partner service. */
 function PartnerReferralBanner({
   partnerName,
   description,
@@ -24,19 +24,20 @@ function PartnerReferralBanner({
   href,
 }: Readonly<IProps>) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 dark:border-blue-800/40 dark:bg-blue-950/20">
-      <p className="text-sm text-blue-800 dark:text-blue-300">
-        <span className="font-medium">Partner tip:</span> {description}
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Partner tip:</span>{" "}
+        {description}
       </p>
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Visit ${partnerName} (opens in new tab)`}
-        className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-blue-700 hover:underline dark:text-blue-400"
+        className="inline-flex shrink-0 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
       >
         {ctaLabel}
-        <ExternalLink className="h-3 w-3" />
+        <ExternalLink aria-hidden="true" className="h-4 w-4 text-primary" />
       </a>
     </div>
   )

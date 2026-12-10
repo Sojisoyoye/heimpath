@@ -55,13 +55,13 @@ const DESTINATIONS: readonly IDestination[] = [
     key: "properties",
     path: "/dashboard",
     icon: Home,
-    matches: ["/dashboard", "/evaluate", "/portfolio"],
+    matches: ["/dashboard", "/evaluate", "/portfolio", "/viewing-checklist"],
   },
   {
     key: "plan",
     path: "/journeys",
     icon: ListChecks,
-    matches: ["/journeys", "/viewing-checklist"],
+    matches: ["/journeys"],
   },
   {
     key: "calculators",

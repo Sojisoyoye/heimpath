@@ -79,7 +79,7 @@ function UnsubscribePage() {
       <div className="flex flex-col items-center gap-4 text-center">
         {mutation.isPending && (
           <>
-            <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">
               Processing your unsubscribe request...
             </p>
@@ -88,9 +88,7 @@ function UnsubscribePage() {
 
         {mutation.isSuccess && (
           <>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/30">
-              <CheckCircle className="h-6 w-6" />
-            </div>
+            <CheckCircle className="h-5 w-5 text-primary" />
             <div className="space-y-2">
               <h2 className="text-xl font-semibold">Unsubscribed</h2>
               <p className="text-sm text-muted-foreground">
@@ -104,7 +102,7 @@ function UnsubscribePage() {
             <div className="mt-2 flex gap-3">
               <RouterLink
                 to="/settings"
-                className="inline-flex h-10 items-center justify-center rounded-md bg-blue-600 px-6 text-sm font-medium text-white hover:bg-blue-700"
+                className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
                 Go to Settings
               </RouterLink>
@@ -120,9 +118,7 @@ function UnsubscribePage() {
 
         {mutation.isError && (
           <>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30">
-              <AlertCircle className="h-6 w-6" />
-            </div>
+            <AlertCircle className="h-5 w-5 text-destructive" />
             <div className="space-y-2">
               <h2 className="text-xl font-semibold">Unsubscribe failed</h2>
               <p className="text-sm text-muted-foreground">

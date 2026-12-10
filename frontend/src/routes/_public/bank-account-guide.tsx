@@ -6,11 +6,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import {
   BarChart2,
-  Building2,
-  CheckCircle2,
+  Check,
   Clock,
   ExternalLink,
+  FileText,
   Landmark,
+  ListOrdered,
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { requireFeature } from "@/common/utils/featureGuard"
@@ -184,34 +185,34 @@ interface IBankCardProps {
 function BankCard({ bank }: Readonly<IBankCardProps>) {
   return (
     <Card className="flex flex-col">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-base">{bank.name}</CardTitle>
-          <Badge variant="outline" className="shrink-0 text-xs">
+          <CardTitle className="text-lg font-semibold">{bank.name}</CardTitle>
+          <Badge variant="outline" className="shrink-0">
             {bank.badge}
           </Badge>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="text-xs text-muted-foreground">Accepts</p>
+            <p className="text-sm text-muted-foreground">Accepts</p>
             <p className="font-medium">{bank.accepts}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Account fee</p>
+            <p className="text-sm text-muted-foreground">Account fee</p>
             <p className="font-medium">{bank.accountFee}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Time to open</p>
+            <p className="text-sm text-muted-foreground">Time to open</p>
             <p className="font-medium">{bank.timeToOpen}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">English support</p>
+            <p className="text-sm text-muted-foreground">English support</p>
             <p className="font-medium">{bank.englishSupport}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-xs text-muted-foreground">Process</p>
+            <p className="text-sm text-muted-foreground">Process</p>
             <p className="font-medium">{bank.process}</p>
           </div>
         </div>
@@ -228,25 +229,25 @@ interface IDocumentCardProps {
 function DocumentCard({ requirement }: Readonly<IDocumentCardProps>) {
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-base">
+          <CardTitle className="text-lg font-semibold">
             {requirement.citizenshipType}
           </CardTitle>
-          <Badge variant="outline" className="shrink-0 text-xs">
+          <Badge variant="outline" className="shrink-0">
             {requirement.badge}
           </Badge>
         </div>
       </CardHeader>
       <CardContent>
-        <ul className="space-y-1.5">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {requirement.documents.map((doc) => (
             <li key={doc} className="flex items-start gap-2 text-sm">
-              <CheckCircle2
+              <Check
                 aria-hidden="true"
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
               />
-              <span>{doc}</span>
+              <span className="text-muted-foreground">{doc}</span>
             </li>
           ))}
         </ul>
@@ -263,7 +264,9 @@ function BankAccountGuideCtas() {
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
             <Landmark aria-hidden="true" className="h-5 w-5 text-primary" />
-            <p className="font-semibold">Mortgage guide for foreign buyers</p>
+            <p className="text-lg font-semibold">
+              Mortgage guide for foreign buyers
+            </p>
           </div>
           <p className="text-sm text-muted-foreground">
             Understand mortgage eligibility, LTV limits, and required documents
@@ -279,7 +282,7 @@ function BankAccountGuideCtas() {
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
             <ExternalLink aria-hidden="true" className="h-5 w-5 text-primary" />
-            <p className="font-semibold">Pre-qualify for a mortgage</p>
+            <p className="text-lg font-semibold">Pre-qualify for a mortgage</p>
           </div>
           <p className="text-sm text-muted-foreground">
             Hypofriend specialises in German mortgages for international buyers
@@ -303,7 +306,7 @@ function BankAccountGuideCtas() {
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
               <BarChart2 aria-hidden="true" className="h-5 w-5 text-primary" />
-              <p className="font-semibold">
+              <p className="text-lg font-semibold">
                 Still deciding whether to buy or rent?
               </p>
             </div>
@@ -331,44 +334,42 @@ function BankAccountGuideCtas() {
 /** Default component. German bank account guide for foreign buyers. */
 function BankAccountGuidePage() {
   return (
-    <div className="space-y-10">
-      <div>
-        <LearnBreadcrumb items={[{ label: "Bank account guide" }]} />
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Building2 className="h-6 w-6" />
-          German Bank Account for Foreign Buyers
+    <article className="mx-auto max-w-4xl space-y-8">
+      <LearnBreadcrumb items={[{ label: "Bank account guide" }]} />
+
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight">
+          German bank account for foreign buyers
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="text-lg text-muted-foreground">
           A German IBAN is required to receive mortgage disbursements, pay
           notary fees, and set up property-related direct debits. This guide
           explains which banks accept non-residents and how to open an account
           before your purchase.
         </p>
-      </div>
+      </header>
 
       <LegalDisclaimer variant="financial" />
 
-      <section className="flex items-start gap-3 rounded-lg bg-muted p-4">
-        <Clock
-          aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
-        />
-        <div>
-          <p className="text-sm font-medium text-foreground">
-            Start early — allow 4–8 weeks
-          </p>
-          <p className="mt-1 text-sm text-foreground">
-            Non-EU non-residents should begin the bank account process as soon
-            as they decide to buy. Banks require a German tax ID (2–6 weeks to
-            obtain) and KYC checks add further time. Running this in parallel
-            with your property search avoids delays at the notary appointment.
-          </p>
-        </div>
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <Clock className="h-5 w-5 text-primary" aria-hidden />
+          Start early — allow 4–8 weeks
+        </h2>
+        <p className="text-muted-foreground">
+          Non-EU non-residents should begin the bank account process as soon as
+          they decide to buy. Banks require a German tax ID (2–6 weeks to
+          obtain) and KYC checks add further time. Running this in parallel with
+          your property search avoids delays at the notary appointment.
+        </p>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Bank comparison</h2>
-        <p className="text-sm text-muted-foreground">
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <Landmark className="h-5 w-5 text-primary" aria-hidden />
+          Bank comparison
+        </h2>
+        <p className="text-muted-foreground">
           German banks usually require a registered address (Anmeldung). The
           four banks below differ in who they accept, so check the
           &quot;Accepts&quot; line first.
@@ -380,35 +381,37 @@ function BankAccountGuidePage() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Required documents</h2>
-        <div className="grid gap-4 lg:grid-cols-3">
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <FileText className="h-5 w-5 text-primary" aria-hidden />
+          Required documents
+        </h2>
+        <div className="grid gap-4">
           {DOCUMENT_REQUIREMENTS.map((req) => (
             <DocumentCard key={req.citizenshipType} requirement={req} />
           ))}
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Opening process</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <ListOrdered className="h-5 w-5 text-primary" aria-hidden />
+          Opening process
+        </h2>
+        <ul className="space-y-2">
           {PROCESS_STEPS.map((s) => (
-            <div key={s.step} className="rounded-lg border p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="text-sm font-semibold tabular-nums text-ink-3">
-                  {s.step}
-                </span>
-                <p className="font-medium">{s.title}</p>
-              </div>
-              <p className="mb-2 text-xs text-muted-foreground">{s.duration}</p>
-              <p className="text-sm text-muted-foreground">{s.description}</p>
-            </div>
+            <li key={s.step}>
+              <span className="font-medium">
+                {s.step}. {s.title} ({s.duration}):
+              </span>{" "}
+              <span className="text-muted-foreground">{s.description}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <BankAccountGuideCtas />
-    </div>
+    </article>
   )
 }
 

@@ -51,9 +51,5 @@
     "sending": "Wird gesendet…",
     "sent": "Bestätigungs-E-Mail gesendet. Bitte sehen Sie in Ihrem Postfach nach.",
     "dismiss": "Schließen"
-  },
-  "pass": {
-    "lifetime": "Pass ohne Ablaufdatum",
-    "activeUntil": "Pass aktiv bis {{date}}"
   }
 }

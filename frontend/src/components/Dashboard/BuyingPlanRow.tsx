@@ -1,13 +1,13 @@
 /**
- * "Your buying plan": one quiet row below the properties with the plan's
- * progress, the next step and an outline button. Journeys are a pass
- * feature: without paid access the button leads to the pass (#312).
+ * One quiet line below the properties pointing to the next step of the
+ * buying plan. The plan itself lives on the Buying plan tab, so this only
+ * shows while there is a next step. Journeys are a pass feature: without
+ * paid access the line leads to the pass (#312).
  */
 
 import { Link } from "@tanstack/react-router"
+import { ArrowRight } from "lucide-react"
 
-import { cn } from "@/common/utils"
-import { Button } from "@/components/ui/button"
 import type { JourneyOverview } from "@/models/dashboard"
 
 interface IProps {
@@ -16,78 +16,47 @@ interface IProps {
 }
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+const LINK =
+  "inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring"
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Thin segments, one per step, filled up to the current step. */
-function PlanSegments(props: Readonly<{ filled: number; total: number }>) {
-  const { filled, total } = props
-
-  return (
-    <div
-      role="progressbar"
-      aria-label="Buying plan progress"
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={filled}
-      aria-valuetext={`Step ${filled} of ${total}`}
-      className="flex w-full gap-1 md:w-auto"
-    >
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={cn(
-            "h-1 flex-1 rounded-sm md:w-5 md:flex-none",
-            i < filled ? "bg-foreground" : "bg-border",
-          )}
-        />
-      ))}
-    </div>
-  )
-}
-
-/** Default component. Buying plan row with "Open next step". */
+/** Default component. "Next in your plan: …" while the plan is open. */
 function BuyingPlanRow(props: Readonly<IProps>) {
   const { journey, locked } = props
-  const total = Math.max(journey.totalSteps, 1)
-  const done = !journey.nextStepTitle
-  const step = done ? total : Math.min(journey.currentStepNumber, total)
+  if (!journey.nextStepTitle) return null
 
   return (
-    <section aria-labelledby="buying-plan-label" data-testid="buying-plan">
-      <h2
-        id="buying-plan-label"
-        className="mt-10 mb-3 text-[13px] font-normal text-ink-3 md:mt-14"
-      >
-        Your buying plan
-      </h2>
-      <div className="flex flex-wrap items-center gap-3 border-y py-5 md:flex-nowrap md:gap-6">
-        <PlanSegments filled={step} total={total} />
-        <div className="min-w-0 flex-1 basis-full md:basis-auto">
-          <p className="font-medium">
-            {done ? "All steps done" : `Next: ${journey.nextStepTitle}`}
-          </p>
-          <p className="text-[13px] text-ink-3">
-            Step {step} of {total} · {journey.title}
-          </p>
-        </div>
-        <Button variant="outline" className="h-10 w-full md:w-auto" asChild>
-          {locked ? (
-            <Link to="/settings" search={{ tab: "plan" }}>
-              Get the pass
-            </Link>
-          ) : (
-            <Link
-              to="/journeys/$journeyId"
-              params={{ journeyId: journey.id }}
-              search={{ phase: undefined }}
-            >
-              {done ? "Open the plan" : "Open next step"}
-            </Link>
-          )}
-        </Button>
-      </div>
-    </section>
+    <p
+      data-testid="buying-plan"
+      className="mt-10 text-[15px] text-muted-foreground md:mt-14"
+    >
+      Next in your plan:{" "}
+      {locked ? (
+        <>
+          {journey.nextStepTitle}.{" "}
+          <Link to="/settings" search={{ tab: "plan" }} className={LINK}>
+            Get the pass
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </>
+      ) : (
+        <Link
+          to="/journeys/$journeyId"
+          params={{ journeyId: journey.id }}
+          search={{ phase: undefined }}
+          className={LINK}
+        >
+          {journey.nextStepTitle}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      )}
+    </p>
   )
 }
 

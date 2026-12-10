@@ -40,7 +40,7 @@ const RENTAL_PORTALS: readonly IPlatformLink[] = [
   {
     name: "WG-Gesucht",
     url: "https://www.wg-gesucht.de",
-    description: "Platform for shared flats (WGs)",
+    description: "Platform for shared apartments (WGs)",
     analyticsId: "wg-gesucht",
   },
 ]

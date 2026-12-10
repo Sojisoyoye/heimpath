@@ -40,18 +40,16 @@ function GlossaryPage() {
     useTabQueryNavigation("/glossary", { tab, q })
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <LearnBreadcrumb items={[{ label: "Glossary" }]} />
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Languages className="h-6 w-6" />
+    <div className="mx-auto max-w-4xl space-y-8">
+      <LearnBreadcrumb items={[{ label: "Glossary" }]} />
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight">
           German Real Estate Glossary
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-lg text-muted-foreground">
           Key German terms every property buyer should know
         </p>
-      </div>
+      </header>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>

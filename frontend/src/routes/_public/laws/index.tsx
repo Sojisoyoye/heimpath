@@ -42,19 +42,17 @@ function LawsPage() {
     useTabQueryNavigation("/laws", { tab, q })
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="mx-auto max-w-4xl space-y-8">
+      <LearnBreadcrumb items={[{ label: "Laws" }]} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-        <div>
-          <LearnBreadcrumb items={[{ label: "Laws" }]} />
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Scale className="h-6 w-6" />
+        <header className="space-y-3">
+          <h1 className="text-3xl font-bold tracking-tight">
             Legal Knowledge Base
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-lg text-muted-foreground">
             German property laws explained in plain English
           </p>
-        </div>
+        </header>
         {isLoggedIn() && (
           <Button variant="outline" asChild className="self-start shrink-0">
             <Link to="/laws/bookmarks">Saved laws</Link>

@@ -178,9 +178,9 @@ CASES: list[tuple[str, Callable[[], str], str | None, bool]] = [
     *[
         (
             f"lead_drip_{step + 1}",
-            lambda step=step: lead_drip_service.build_email(uuid.uuid4(), step)[
-                0
-            ].html_content,
+            lambda step=step: (
+                lead_drip_service.build_email(uuid.uuid4(), step)[0].html_content
+            ),
             label,
             True,
         )

@@ -51,9 +51,5 @@
     "sending": "Sending…",
     "sent": "Verification email sent. Check your inbox.",
     "dismiss": "Dismiss"
-  },
-  "pass": {
-    "lifetime": "Lifetime pass",
-    "activeUntil": "Pass active until {{date}}"
   }
 }

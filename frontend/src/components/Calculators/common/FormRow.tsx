@@ -29,7 +29,13 @@ function FormRow(props: IProps) {
     props
   return (
     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-      <Label htmlFor={htmlFor} className="leading-tight sm:w-48 sm:shrink-0">
+      {/* Block, not the Label's default flex: the text, "(optional)" and the
+          info icon wrap as one line of text, so the icon always sits right
+          after the last word, also when the label breaks onto two lines. */}
+      <Label
+        htmlFor={htmlFor}
+        className="block leading-snug sm:w-48 sm:shrink-0"
+      >
         {label}
         {required && <span className="text-destructive ml-0.5">*</span>}
         {optional && (

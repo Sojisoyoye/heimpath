@@ -1,6 +1,6 @@
 /**
  * Plan summary helpers shared by the plan page and the plans list:
- * the quiet meta line ("Niedersachsen · Flat · €200,000 · target 9 Mar 2027")
+ * the quiet meta line ("Niedersachsen · Apartment · €200,000 · target 9 Mar 2027")
  * and where the user is in the plan ("Step 2 of 7", next step).
  */
 
@@ -27,7 +27,7 @@ interface IPlanPosition {
 ******************************************************************************/
 
 const PROPERTY_NOUNS: Record<PropertyType, string> = {
-  apartment: "Flat",
+  apartment: "Apartment",
   house: "House",
   multi_family: "Multi-family house",
   commercial: "Commercial property",

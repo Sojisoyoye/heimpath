@@ -64,7 +64,7 @@ function FindContent() {
             icon: Building2,
             label: "Property types to compare",
             detail:
-              "Compare Eigentumswohnung (flat), Reihenhaus (terraced house), and Einfamilienhaus (detached). Each has different cost structures and maintenance obligations.",
+              "Compare Eigentumswohnung (apartment), Reihenhaus (terraced house), and Einfamilienhaus (detached). Each has different cost structures and maintenance obligations.",
           },
         ]}
         tip="Set up email alerts on each portal for your target location and budget — new listings in popular areas can go quickly."

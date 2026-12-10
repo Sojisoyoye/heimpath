@@ -193,11 +193,11 @@ function DocumentDetailPage() {
         <>
           <LegalDisclaimer variant="legal">{AI_OUTPUT_NOTICE}</LegalDisclaimer>
           {translation.requiresManualReview && (
-            <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+            <div className="flex items-start gap-3 text-sm">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-primary mt-0.5" />
               <div>
                 <p className="font-semibold">Manual review recommended</p>
-                <p className="mt-1 text-amber-800">
+                <p className="mt-1 text-muted-foreground">
                   The translation confidence for this document is below our
                   quality threshold. Key clauses may not be accurately
                   translated. We recommend having a qualified translator or

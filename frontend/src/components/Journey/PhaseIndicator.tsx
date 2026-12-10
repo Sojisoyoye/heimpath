@@ -42,10 +42,8 @@ function PhaseStep(props: {
         <div
           className={cn(
             "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-medium transition-colors",
-            isCompleted && "border-amber-600 bg-amber-600 text-white",
-            isCurrent &&
-              !isCompleted &&
-              "border-blue-600 bg-blue-600 text-white",
+            isCompleted && "border-foreground text-primary",
+            isCurrent && !isCompleted && "border-primary text-foreground",
             !isCurrent &&
               !isCompleted &&
               "border-muted-foreground/30 text-muted-foreground",
@@ -57,7 +55,7 @@ function PhaseStep(props: {
           className={cn(
             "whitespace-nowrap text-xs font-medium",
             isCurrent && "text-foreground",
-            isCompleted && "text-amber-600",
+            isCompleted && "text-foreground",
             !isCurrent && !isCompleted && "text-muted-foreground",
           )}
         >
@@ -69,7 +67,7 @@ function PhaseStep(props: {
         <div
           className={cn(
             "mx-2 h-0.5 w-8 shrink-0",
-            isCompleted ? "bg-amber-600" : "bg-muted-foreground/30",
+            isCompleted ? "bg-foreground" : "bg-muted-foreground/30",
           )}
         />
       )}
@@ -78,7 +76,7 @@ function PhaseStep(props: {
         <div
           className={cn(
             "mb-2 ml-4 mt-2 h-8 w-0.5",
-            isCompleted ? "bg-amber-600" : "bg-muted-foreground/30",
+            isCompleted ? "bg-foreground" : "bg-muted-foreground/30",
           )}
         />
       )}

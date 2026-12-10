@@ -2,6 +2,7 @@
  * Plan Step Card
  * The open step in the plan: why it matters, up to three tasks, one primary
  * CTA, a collapsed "Learn more" guide and quiet Back / Next step buttons.
+ * On the last step of a finished plan, "Done" takes Next's place.
  */
 
 import { Link } from "@tanstack/react-router"
@@ -26,6 +27,8 @@ interface IProps {
   focusOnMount?: boolean
   /** The step's number marker, shown beside the title. */
   marker?: ReactNode
+  /** The plan is finished and this is its last step: offer a way out. */
+  showFinish?: boolean
 }
 
 /******************************************************************************
@@ -75,8 +78,16 @@ function LearnMore(props: Readonly<{ children: ReactNode }>) {
 
 /** Default component. Focused card for the selected step. */
 function PlanStepCard(props: Readonly<IProps>) {
-  const { journey, step, onTaskToggle, onBack, onNext, focusOnMount, marker } =
-    props
+  const {
+    journey,
+    step,
+    onTaskToggle,
+    onBack,
+    onNext,
+    focusOnMount,
+    marker,
+    showFinish,
+  } = props
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -178,6 +189,16 @@ function PlanStepCard(props: Readonly<IProps>) {
             >
               Next step
               <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
+          {!onNext && showFinish && (
+            <Button
+              asChild
+              variant={showCta ? "outline" : "default"}
+              data-testid="plan-finish"
+              {...(showCta ? {} : { "data-primary-cta": true })}
+            >
+              <Link to="/journeys">Done</Link>
             </Button>
           )}
         </div>

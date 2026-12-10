@@ -14,7 +14,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useIsMobile } from "@/hooks/useMobile"
@@ -72,21 +71,21 @@ function ChartLegend() {
       <span className="flex items-center gap-1.5">
         <span
           className="inline-block h-2.5 w-2.5 rounded-full"
-          style={{ backgroundColor: Colors.Chart.Green }}
+          style={{ backgroundColor: "var(--chart-1)" }}
         />
         Income
       </span>
       <span className="flex items-center gap-1.5">
         <span
           className="inline-block h-2.5 w-2.5 rounded-full"
-          style={{ backgroundColor: Colors.Chart.Amber }}
+          style={{ backgroundColor: "var(--chart-2)" }}
         />
         Expenses
       </span>
       <span className="flex items-center gap-1.5">
         <span
           className="inline-block h-2.5 w-2.5 rounded-full"
-          style={{ backgroundColor: Colors.Chart.Blue }}
+          style={{ backgroundColor: "var(--chart-4)" }}
         />
         Net Cash Flow
       </span>
@@ -166,8 +165,8 @@ function PerformanceChart(props: Readonly<IProps>) {
                   type="monotone"
                   dataKey="income"
                   name="income"
-                  stroke={Colors.Chart.Green}
-                  fill={Colors.Chart.Green}
+                  stroke="var(--chart-1)"
+                  fill="var(--chart-1)"
                   fillOpacity={0.08}
                   strokeWidth={2}
                 />
@@ -175,8 +174,8 @@ function PerformanceChart(props: Readonly<IProps>) {
                   type="monotone"
                   dataKey="expenses"
                   name="expenses"
-                  stroke={Colors.Chart.Amber}
-                  fill={Colors.Chart.Amber}
+                  stroke="var(--chart-2)"
+                  fill="var(--chart-2)"
                   fillOpacity={0.08}
                   strokeWidth={2}
                 />
@@ -184,8 +183,8 @@ function PerformanceChart(props: Readonly<IProps>) {
                   type="monotone"
                   dataKey="netCashFlow"
                   name="netCashFlow"
-                  stroke={Colors.Chart.Blue}
-                  fill={Colors.Chart.Blue}
+                  stroke="var(--chart-4)"
+                  fill="var(--chart-4)"
                   fillOpacity={0.1}
                   strokeWidth={2}
                   strokeDasharray="6 3"

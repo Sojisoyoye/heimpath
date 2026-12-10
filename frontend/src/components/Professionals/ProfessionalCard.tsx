@@ -9,7 +9,7 @@ import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useTrackClick } from "@/hooks/mutations"
-import type { Professional, ProfessionalType } from "@/models/professional"
+import type { Professional } from "@/models/professional"
 import { PROFESSIONAL_TYPE_LABELS } from "@/models/professional"
 import { SaveProfessionalButton } from "./SaveProfessionalButton"
 import { StarRating } from "./StarRating"
@@ -23,18 +23,6 @@ interface IProps {
 /******************************************************************************
                               Constants
 ******************************************************************************/
-
-const TYPE_COLORS: Record<ProfessionalType, string> = {
-  lawyer: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  notary:
-    "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
-  tax_advisor:
-    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  mortgage_broker:
-    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-  real_estate_agent:
-    "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400",
-}
 
 /******************************************************************************
                               Components
@@ -54,7 +42,7 @@ function ProfessionalCard(props: Readonly<IProps>) {
     >
       <Card
         className={cn(
-          "relative cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 group h-full",
+          "relative cursor-pointer transition-colors hover:bg-muted/50 group h-full",
           className,
         )}
       >
@@ -65,23 +53,17 @@ function ProfessionalCard(props: Readonly<IProps>) {
         <CardHeader className="pb-2">
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge
-                variant="outline"
-                className={cn("text-xs", TYPE_COLORS[professional.type])}
-              >
+              <Badge variant="outline" className="text-xs">
                 {PROFESSIONAL_TYPE_LABELS[professional.type]}
               </Badge>
               {professional.isVerified && (
-                <Badge
-                  variant="outline"
-                  className="text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-                >
-                  <BadgeCheck className="h-3 w-3 mr-1" />
+                <Badge variant="outline" className="text-xs">
+                  <BadgeCheck className="h-3 w-3 mr-1 text-primary" />
                   Verified
                 </Badge>
               )}
             </div>
-            <CardTitle className="text-base font-semibold group-hover:text-blue-600 transition-colors">
+            <CardTitle className="text-base font-semibold group-hover:underline">
               {professional.name}
             </CardTitle>
             <div className="flex items-center gap-2">
@@ -95,11 +77,8 @@ function ProfessionalCard(props: Readonly<IProps>) {
             {professional.recommendationRate != null &&
               professional.recommendationRate > 80 &&
               professional.reviewCount >= 3 && (
-                <Badge
-                  variant="outline"
-                  className="text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-                >
-                  <ThumbsUp className="h-3 w-3 mr-1" />
+                <Badge variant="outline" className="text-xs">
+                  <ThumbsUp className="h-3 w-3 mr-1 text-primary" />
                   Recommended by {Math.round(professional.recommendationRate)}%
                 </Badge>
               )}
@@ -133,7 +112,7 @@ function ProfessionalCard(props: Readonly<IProps>) {
               {professional.description}
             </p>
           )}
-          <span className="inline-block text-sm font-medium text-blue-600 group-hover:text-blue-700">
+          <span className="inline-block text-sm font-medium text-primary group-hover:underline">
             View profile →
           </span>
         </CardContent>

@@ -82,10 +82,7 @@ function TransactionList(props: Readonly<IProps>) {
                 <div className="flex flex-wrap items-center gap-1">
                   <span>{TYPE_LABELS[txn.type] ?? txn.type}</span>
                   {txn.isRecurring && txn.recurrenceInterval && (
-                    <Badge
-                      variant="outline"
-                      className="border-amber-400 bg-amber-50 text-amber-700 text-xs dark:bg-amber-950 dark:text-amber-300"
-                    >
+                    <Badge variant="outline" className="text-xs">
                       {txn.recurrenceInterval === "monthly"
                         ? "Monthly"
                         : "Annual"}
@@ -94,7 +91,7 @@ function TransactionList(props: Readonly<IProps>) {
                   {txn.isGenerated && (
                     <Badge
                       variant="outline"
-                      className="border-gray-300 bg-gray-50 text-gray-500 text-xs dark:bg-gray-800 dark:text-gray-400"
+                      className="text-xs text-muted-foreground"
                     >
                       Auto
                     </Badge>
@@ -104,13 +101,7 @@ function TransactionList(props: Readonly<IProps>) {
               <TableCell className="text-muted-foreground">
                 {txn.category ?? "-"}
               </TableCell>
-              <TableCell
-                className={`text-right font-medium ${
-                  isIncome
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-red-600 dark:text-red-400"
-                }`}
-              >
+              <TableCell className="text-right font-medium">
                 {isIncome ? "+" : "-"}
                 {formatEur2(txn.amount)}
               </TableCell>

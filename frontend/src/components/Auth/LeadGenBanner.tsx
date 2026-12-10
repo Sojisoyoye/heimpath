@@ -39,7 +39,7 @@ function LeadGenBanner(props: IProps) {
     <Card className="border-dashed" role="region" aria-label="Sign up prompt">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-blue-600" />
+          <Sparkles className="h-4 w-4 text-primary" />
           Get more from HeimPath
         </CardTitle>
       </CardHeader>
