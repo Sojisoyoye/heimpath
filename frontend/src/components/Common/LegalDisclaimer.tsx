@@ -6,11 +6,9 @@
 
 import { Info } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
-import {
-  LEGAL_DISCLAIMER_COPY,
-  type LegalDisclaimerVariant,
-} from "@/common/constants/legalDisclaimer"
+import type { LegalDisclaimerVariant } from "@/common/constants/legalDisclaimer"
 import { cn } from "@/lib/utils"
 
 /******************************************************************************
@@ -32,7 +30,11 @@ interface IProps {
 /** Default component. Non-dismissible legal/tax advice disclaimer. */
 function LegalDisclaimer(props: Readonly<IProps>) {
   const { variant, layout = "full", className, children } = props
-  const copy = LEGAL_DISCLAIMER_COPY[variant]
+  const { t } = useTranslation("disclaimer")
+  const copy = {
+    title: t(`variants.${variant}.title`),
+    body: t(`variants.${variant}.body`),
+  }
   const isCompact = layout === "compact"
 
   return (

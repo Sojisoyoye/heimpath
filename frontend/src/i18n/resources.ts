@@ -13,6 +13,7 @@ import deCalculators from "./locales/de/calculators.json"
 import deCommon from "./locales/de/common.json"
 import deContract from "./locales/de/contract.json"
 import deDashboard from "./locales/de/dashboard.json"
+import deDisclaimer from "./locales/de/disclaimer.json"
 import deErrors from "./locales/de/errors.json"
 import deEvaluate from "./locales/de/evaluate.json"
 import deLanding from "./locales/de/landing.json"
@@ -30,6 +31,7 @@ import enCalculators from "./locales/en/calculators.json"
 import enCommon from "./locales/en/common.json"
 import enContract from "./locales/en/contract.json"
 import enDashboard from "./locales/en/dashboard.json"
+import enDisclaimer from "./locales/en/disclaimer.json"
 import enErrors from "./locales/en/errors.json"
 import enEvaluate from "./locales/en/evaluate.json"
 import enLanding from "./locales/en/landing.json"
@@ -52,6 +54,7 @@ export const resources = {
     common: enCommon,
     contract: enContract,
     dashboard: enDashboard,
+    disclaimer: enDisclaimer,
     errors: enErrors,
     evaluate: enEvaluate,
     landing: enLanding,
@@ -71,6 +74,7 @@ export const resources = {
     common: deCommon,
     contract: deContract,
     dashboard: deDashboard,
+    disclaimer: deDisclaimer,
     errors: deErrors,
     evaluate: deEvaluate,
     landing: deLanding,

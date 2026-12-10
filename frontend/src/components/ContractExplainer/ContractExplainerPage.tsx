@@ -356,6 +356,7 @@ interface IResultsProps {
 function AnalysisResults(props: Readonly<IResultsProps>) {
   const { analysis, isPremium, onDeleted } = props
   const { t } = useTranslation("contract")
+  const { t: tDisclaimer } = useTranslation("disclaimer")
 
   const clauses = analysis.analyzedClauses ?? []
   const checklist = analysis.notaryChecklist ?? []
@@ -400,7 +401,9 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
         </div>
       </div>
 
-      <LegalDisclaimer variant="legal">{t("notices.aiOutput")}</LegalDisclaimer>
+      <LegalDisclaimer variant="legal">
+        {tDisclaimer("aiOutput")}
+      </LegalDisclaimer>
 
       {/* Summary */}
       {analysis.summary && (

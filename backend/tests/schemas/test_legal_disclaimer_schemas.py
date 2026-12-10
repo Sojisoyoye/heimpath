@@ -79,7 +79,7 @@ class TestDisclaimerCannotBeOverridden:
 
 _FRONTEND_COPY = (
     Path(__file__).resolve().parents[3]
-    / "frontend/src/common/constants/legalDisclaimer.ts"
+    / "frontend/src/i18n/locales/en/disclaimer.json"
 )
 
 

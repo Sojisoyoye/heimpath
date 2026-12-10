@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "legal": {
+      "title": "Allgemeine Informationen, keine Rechtsberatung",
+      "body": "HeimPath stellt ausschließlich allgemeine Informationen zu Bildungszwecken bereit. Es handelt sich nicht um eine Rechtsdienstleistung im Sinne von § 2 RDG, und HeimPath ersetzt weder einen Notar noch einen Rechtsanwalt. Lassen Sie Verträge und Rechtsfragen stets von einer qualifizierten Fachperson prüfen."
+    },
+    "tax": {
+      "title": "Nur Schätzwerte, keine Steuerberatung",
+      "body": "Die Zahlen sind Schätzwerte und dienen ausschließlich allgemeinen Bildungszwecken. Sie sind keine Hilfeleistung in Steuersachen im Sinne des StBerG und ersetzen keinen Steuerberater. Wenden Sie sich für Ihre individuelle Situation an einen qualifizierten Steuerberater."
+    },
+    "financial": {
+      "title": "Nur Schätzwerte, keine Finanzierungsberatung",
+      "body": "Die Zahlen sind Schätzwerte und dienen ausschließlich allgemeinen Bildungszwecken. Sie sind keine Anlage- oder Finanzierungsberatung und ersetzen weder eine Bank noch einen unabhängigen Baufinanzierungsberater. Die tatsächlichen Konditionen hängen von Ihrem Kreditgeber und Ihrer individuellen Situation ab."
+    },
+    "combined": {
+      "title": "Allgemeine Informationen, keine Rechts- oder Steuerberatung",
+      "body": "HeimPath stellt ausschließlich allgemeine Informationen zu Bildungszwecken bereit. Es handelt sich weder um eine Rechtsdienstleistung im Sinne von § 2 RDG noch um eine Hilfeleistung in Steuersachen im Sinne des StBerG, und HeimPath ersetzt keinen Notar, Rechtsanwalt oder Steuerberater. Die Zahlen sind Schätzwerte. Wenden Sie sich für Ihre individuelle Situation an eine qualifizierte Fachperson."
+    }
+  },
+  "aiOutput": "KI-generierte Übersetzungen und Analysen können Fehler oder Lücken enthalten. Rechtlich verbindlich ist allein das deutsche Originaldokument.",
+  "aiProcessing": "Der Text wird ausschließlich zur Erstellung Ihrer Übersetzung bzw. Analyse an unseren KI-Auftragsverarbeiter (Anthropic) übermittelt.",
+  "privacyLink": "Datenschutzerklärung"
+}

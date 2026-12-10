@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "legal": {
+      "title": "General information, not legal advice",
+      "body": "HeimPath provides general educational information only. It is not a legal service (Rechtsdienstleistung, §2 RDG) and does not replace a Notar or Rechtsanwalt. Always have contracts and legal questions reviewed by a qualified professional."
+    },
+    "tax": {
+      "title": "Estimates only, not tax advice",
+      "body": "Figures are estimates for general educational purposes only. They are not assistance in tax matters (Hilfeleistung in Steuersachen, StBerG) and do not replace a Steuerberater. Consult a qualified tax advisor for your individual situation."
+    },
+    "financial": {
+      "title": "Estimates only, not financing advice",
+      "body": "Figures are estimates for general educational purposes only. They are not investment or financing advice and do not replace a bank or an independent mortgage adviser. Actual terms depend on your lender and individual situation."
+    },
+    "combined": {
+      "title": "General information, not legal or tax advice",
+      "body": "HeimPath provides general educational information only. It is not a legal service (Rechtsdienstleistung, §2 RDG) or assistance in tax matters (Hilfeleistung in Steuersachen, StBerG) and does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates. Consult a qualified professional for your individual situation."
+    }
+  },
+  "aiOutput": "AI-generated translations and analyses may contain errors or omissions. The original German document is legally binding.",
+  "aiProcessing": "The text is sent to our AI processor (Anthropic) only to produce your translation or analysis.",
+  "privacyLink": "Privacy policy"
+}
