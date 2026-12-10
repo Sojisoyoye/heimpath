@@ -114,7 +114,9 @@ async def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
 
     user = crud.create_user(session=session, user_create=user_in)
     if settings.emails_enabled and user_in.email:
-        _send_new_account_email(user_id=str(user.id), email=user_in.email)
+        await asyncio.to_thread(
+            _send_new_account_email, user_id=str(user.id), email=user_in.email
+        )
     return user
 
 
@@ -185,7 +187,19 @@ async def update_password_me(
     current_user.hashed_password = hashed_password
     session.add(current_user)
     session.commit()
+    _invalidate_reset_tokens(str(current_user.id))
     return Message(message="Password updated successfully")
+
+
+def _invalidate_reset_tokens(user_id: str) -> None:
+    """A changed password voids any open reset or set-password link.
+
+    If Redis is down the link cannot be redeemed either, so log and go on.
+    """
+    try:
+        password_reset_service.invalidate_user_tokens(user_id)
+    except Exception:
+        logger.exception("Failed to invalidate reset tokens for user %s", user_id)
 
 
 @router.get("/me", response_model=UserPublic)

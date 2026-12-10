@@ -16,7 +16,7 @@ from app.core.security import verify_password
 from app.models import User, UserCreate
 from app.models.document import Document
 from app.services import password_reset_service
-from tests.utils.user import create_random_user
+from tests.utils.user import create_random_user, user_authentication_headers
 from tests.utils.utils import random_email, random_lower_string
 
 
@@ -1129,3 +1129,76 @@ def test_delete_user_removes_stored_document_files(
 
     assert r.status_code == 204
     assert not stored.exists()
+
+
+def _create_user_and_capture_token(
+    client: TestClient, superuser_token_headers: dict[str, str], email: str
+) -> str:
+    with (
+        patch("app.api.routes.users.send_email") as send,
+        patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
+        patch("app.core.config.settings.EMAILS_FROM_EMAIL", "info@example.com"),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/users/",
+            headers=superuser_token_headers,
+            json={"email": email, "password": random_lower_string()},
+        )
+    assert r.status_code == 200
+    html = send.call_args.kwargs["html_content"]
+    match = re.search(r"/reset-password\?token=([0-9a-f]{64})", html)
+    assert match
+    return match.group(1)
+
+
+def test_new_account_link_sets_the_password_once(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    """The 7-day link works once via /auth/reset-password, then is rejected.
+
+    Redeeming it proves the address, so email_verified becomes true.
+    """
+    fake = fakeredis.FakeRedis(decode_responses=True)
+    email = random_email()
+    new_password = "NewPassw0rd!"
+    with patch("app.services.password_reset_service._redis_client", fake):
+        token = _create_user_and_capture_token(client, superuser_token_headers, email)
+        user = crud.get_user_by_email(session=db, email=email)
+        assert user
+        user.email_verified = False
+        db.add(user)
+        db.commit()
+
+        body = {"token": token, "new_password": new_password}
+        first = client.post(f"{settings.API_V1_STR}/auth/reset-password", json=body)
+        again = client.post(f"{settings.API_V1_STR}/auth/reset-password", json=body)
+
+    assert first.status_code == 200, first.text
+    assert again.status_code == 400
+    db.refresh(user)
+    assert user.email_verified is True
+    verified, _ = verify_password(new_password, user.hashed_password)
+    assert verified
+
+
+def test_changing_the_password_voids_open_reset_links(
+    client: TestClient, db: Session
+) -> None:
+    fake = fakeredis.FakeRedis(decode_responses=True)
+    email = random_email()
+    password = random_lower_string()
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=email, password=password)
+    )
+    with patch("app.services.password_reset_service._redis_client", fake):
+        token = password_reset_service.generate_token(str(user.id), email)
+        headers = user_authentication_headers(
+            client=client, email=email, password=password
+        )
+        r = client.patch(
+            f"{settings.API_V1_STR}/users/me/password",
+            headers=headers,
+            json={"current_password": password, "new_password": random_lower_string()},
+        )
+        assert r.status_code == 200
+        assert password_reset_service.verify_token(token.token) is None

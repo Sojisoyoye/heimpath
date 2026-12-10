@@ -1,8 +1,9 @@
 """Password reset token service.
 
 Handles generation, storage, and validation of password reset tokens.
-Tokens expire after 1 hour (new-account set-password links: 7 days) and are stored in Redis so they survive
-container restarts and work across horizontally-scaled instances.
+Tokens expire after 1 hour (new-account set-password links: 7 days) and are
+stored in Redis so they survive container restarts and work across
+horizontally-scaled instances.
 """
 
 import json
@@ -143,7 +144,8 @@ def verify_token(token: str) -> PasswordResetToken | None:
 def consume_token(token: str) -> PasswordResetToken | None:
     """Verify and consume a password reset token.
 
-    The token is invalidated after successful verification.
+    GETDEL reads and deletes the token in one atomic step, so two concurrent
+    requests cannot both redeem it.
 
     Args:
         token: The reset token to consume.
@@ -151,11 +153,19 @@ def consume_token(token: str) -> PasswordResetToken | None:
     Returns:
         PasswordResetToken if valid, None if invalid or expired.
     """
-    reset_token = verify_token(token)
-    if reset_token is None:
+    r = _redis()
+    data = r.getdel(f"{_TOKEN_PREFIX}{token}")
+    if data is None:
         return None
 
-    _cleanup_token(token)
+    reset_token = _deserialize_token(data)
+    user_key = f"{_USER_PREFIX}{reset_token.user_id}"
+    # Drop the user -> token mapping only if it still points at this token.
+    if r.get(user_key) == token:
+        r.delete(user_key)
+
+    if datetime.now(timezone.utc) >= reset_token.expires_at:
+        return None
     return reset_token
 
 
