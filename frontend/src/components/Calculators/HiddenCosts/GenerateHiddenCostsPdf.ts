@@ -4,7 +4,7 @@
  */
 
 import jsPDF from "jspdf"
-
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import {
   addFooter,
   addHeader,
@@ -14,6 +14,7 @@ import {
   CONTENT_WIDTH,
   PAGE_MARGIN,
   TEXT_MUTED,
+  toPdfText,
 } from "../common/PdfHelpers"
 
 /******************************************************************************
@@ -45,11 +46,10 @@ interface HiddenCostsInputs {
                               Constants
 ******************************************************************************/
 
-const EUR = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+/** Money in the app format, made safe for the PDF's built-in font. */
+const EUR = {
+  format: (amount: number) => toPdfText(EUR_FORMATTER_0.format(amount)),
+}
 
 const RENOVATION_LABELS: Record<string, string> = {
   none: "None",

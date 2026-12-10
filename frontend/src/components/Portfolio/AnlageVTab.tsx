@@ -16,7 +16,7 @@ import {
 } from "recharts"
 
 import Colors from "@/common/styles/Colors"
-import { formatEur } from "@/common/utils"
+import { formatEur, formatMoney } from "@/common/utils"
 import { Logo } from "@/components/Common/Logo"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -51,23 +51,17 @@ const AVAILABLE_YEARS = Array.from(
   (_, i) => CURRENT_YEAR - 1 - i,
 )
 
-// Intentionally rounds to whole euros (no cents) — used only in the chart axis
-// via formatEurShort. The KPI cards and table use formatEur from utils (with cents).
-const EUR_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
-
 /******************************************************************************
                               Functions
 ******************************************************************************/
 
+/** Chart axis label in whole euros, thousands as "€5k" (with a real minus sign). */
 function formatEurShort(v: number): string {
   if (Math.abs(v) >= 1000) {
-    return `€${Math.round(v / 1000)}k`
+    const sign = v < 0 ? "\u2212" : ""
+    return `${sign}€${Math.round(Math.abs(v) / 1000)}k`
   }
-  return EUR_FORMATTER.format(v)
+  return formatMoney(v)
 }
 
 /******************************************************************************
@@ -215,7 +209,7 @@ function AnlageVTab(props: Readonly<IProps>) {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-              -{formatEur(data.totalWerbungskosten)}
+              {formatMoney(-data.totalWerbungskosten)}
             </p>
             <p className="text-xs text-muted-foreground">
               incl. AfA {formatEur(data.afaDeduction)}

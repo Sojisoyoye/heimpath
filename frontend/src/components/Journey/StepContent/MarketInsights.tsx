@@ -22,6 +22,7 @@ import {
   PROPERTY_TYPES,
 } from "@/common/constants"
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -47,11 +48,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY_FORMATTER = EUR_FORMATTER_0
 
 const TREND_ICONS = {
   rising: TrendingUp,

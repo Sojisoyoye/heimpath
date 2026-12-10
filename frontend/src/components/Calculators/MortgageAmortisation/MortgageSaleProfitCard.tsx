@@ -6,6 +6,7 @@
 import { TrendingDown, TrendingUp } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import {
   Card,
   CardContent,
@@ -29,11 +30,7 @@ interface IProps {
 const SALE_YEAR = 10
 const AGENT_COMMISSION_RATE = 0.0357 // ~3.57% incl. VAT (typical German Maklercourtage)
 
-const CURRENCY = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY = EUR_FORMATTER_0
 
 /******************************************************************************
                               Functions

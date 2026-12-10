@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts"
 import Colors from "@/common/styles/Colors"
+import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import type { MortgageResult } from "@/models/mortgageAmortisation"
 
 interface IProps {
@@ -26,11 +27,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY = EUR_FORMATTER_0
 
 /******************************************************************************
                               Functions
