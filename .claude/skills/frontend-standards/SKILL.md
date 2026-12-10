@@ -173,6 +173,14 @@ const [state, setState, resetState] = useSetState({
 - Color tokens in `src/common/styles/Colors.ts`, never hardcode hex
 - Mobile-first responsive: `sm:`, `md:`, `lg:` prefixes
 
+**Calm palette (in-app redesign, `docs/product/in-app-ux-redesign.md` §4.3):** the theme
+tokens in `src/index.css` are white, near-black ink (`foreground`), greys (`muted-foreground`,
+`ink-3`, `border`), one teal (`primary`) and one muted red (`destructive`). Teal is only for
+the one primary action per screen, active progress and focus. Red is the one exception to
+"no colour" and means loss, high risk, error or delete, nothing else. Light is the default
+theme; dark is an opt-in under Appearance. Use `tabular-nums` on money and figures, and
+format money with `formatMoney` from `@/common/utils` ("€189,000").
+
 **Color Token Pattern:**
 
 ```typescript

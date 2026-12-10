@@ -99,9 +99,9 @@ test.describe("shared property evaluation", () => {
           verdict.getByRole("heading", { name: /a month before tax$/ }),
         ).toBeVisible()
         await expect(verdict.getByText("Gross rental yield")).toBeVisible()
-        await expect(verdict.getByText("300.000 €")).toBeVisible()
+        await expect(verdict.getByText("€300,000")).toBeVisible()
         // Sign and words, not colour alone
-        await expect(verdict.getByRole("heading")).toHaveText(/[+−]\d/)
+        await expect(verdict.getByRole("heading")).toHaveText(/[+−]€\d/)
 
         // Exactly one call to action, and the old ones are gone
         const cta = main.getByRole("link", { name: CTA })

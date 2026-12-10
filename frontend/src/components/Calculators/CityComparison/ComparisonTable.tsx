@@ -6,6 +6,7 @@
 import { TrendingUp } from "lucide-react"
 
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import type { ComparisonMetrics } from "@/models/marketComparison"
@@ -18,18 +19,9 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY_FORMATTER = EUR_FORMATTER_0
 
-const RENT_FORMATTER = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+const RENT_FORMATTER = EUR_FORMATTER_2
 
 /******************************************************************************
                               Components

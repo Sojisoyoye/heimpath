@@ -19,6 +19,7 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
+import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -50,18 +51,9 @@ interface IProps {
 //                              Constants
 // ***************************************************************************
 
-const CURRENCY_PER_SQM = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+const CURRENCY_PER_SQM = EUR_FORMATTER_2
 
-const CURRENCY_0 = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
+const CURRENCY_0 = EUR_FORMATTER_0
 
 const CONFIDENCE_CONFIG = {
   high: {

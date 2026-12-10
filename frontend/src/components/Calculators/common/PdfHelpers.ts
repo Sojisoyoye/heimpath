@@ -11,7 +11,10 @@ import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
                               Constants
 ******************************************************************************/
 
-export const BRAND_BLUE = [21, 93, 252] as const // #155DFC — same blue-600 used by the in-app logo
+/** Accent for PDF section rules and totals; to be replaced by the calm palette (phase 3). */
+export const BRAND_BLUE = [21, 93, 252] as const // #155DFC
+const BRAND_INK = [17, 17, 19] as const // #111113 — the in-app logo tile and wordmark
+const BRAND_TEAL = [0, 125, 112] as const // #007d70 — the in-app logo bar (--primary)
 export const TEXT_DARK = [17, 24, 39] as const // #111827
 export const TEXT_MUTED = [107, 114, 128] as const // #6b7280
 export const PAGE_MARGIN = 20
@@ -23,6 +26,14 @@ export const FOOTER_RESERVED_HEIGHT = 25
                               Functions
 ******************************************************************************/
 
+/**
+ * Make app-formatted text safe for jsPDF's built-in fonts, which only cover
+ * WinAnsi: the U+2212 minus sign used by `formatMoney` becomes a hyphen.
+ */
+export function toPdfText(text: string): string {
+  return text.replace(/\u2212/g, "-")
+}
+
 /** Add branded header to the PDF. */
 export function addHeader(
   doc: jsPDF,
@@ -32,22 +43,21 @@ export function addHeader(
 ): number {
   let y = PAGE_MARGIN
 
-  // Rounded blue square logo with a house glyph, matching the in-app Logo
-  doc.setFillColor(...BRAND_BLUE)
+  // Ink tile with a house glyph and a teal base bar, matching the in-app Logo
+  doc.setFillColor(...BRAND_INK)
   doc.roundedRect(PAGE_MARGIN, y, 12, 12, 2, 2, "F")
+  doc.setFillColor(...BRAND_TEAL)
+  doc.rect(PAGE_MARGIN + 2, y + 10.4, 8, 0.8, "F")
   doc.setFillColor(255, 255, 255)
   const cx = PAGE_MARGIN + 6
   doc.triangle(cx, y + 3, cx - 3, y + 7, cx + 3, y + 7, "F")
   doc.rect(cx - 2.2, y + 7, 4.4, 3, "F")
 
-  // Title — "Heim" in dark text, "Path" in brand blue, matching the in-app logo
-  doc.setTextColor(...TEXT_DARK)
+  // Wordmark in ink, matching the in-app logo
+  doc.setTextColor(...BRAND_INK)
   doc.setFontSize(18)
   doc.setFont("helvetica", "bold")
-  doc.text("Heim", PAGE_MARGIN + 16, y + 5)
-  const heimWidth = doc.getTextWidth("Heim")
-  doc.setTextColor(...BRAND_BLUE)
-  doc.text("Path", PAGE_MARGIN + 16 + heimWidth, y + 5)
+  doc.text("HeimPath", PAGE_MARGIN + 16, y + 5)
 
   // Subtitle
   doc.setFontSize(11)

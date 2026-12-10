@@ -30,5 +30,7 @@ export async function logInUser(page: Page, email: string, password: string) {
 export async function logOutUser(page: Page) {
   await page.getByTestId("user-menu").click()
   await page.getByRole("menuitem", { name: "Log out" }).click()
-  await page.goto("/login")
+  // Logout calls the API, then navigates to /login itself. Navigating away
+  // before that can abort the request and leave the session logged in.
+  await page.waitForURL("/login")
 }

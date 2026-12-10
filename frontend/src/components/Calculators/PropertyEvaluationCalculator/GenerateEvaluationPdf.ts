@@ -6,9 +6,9 @@
 import jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
 import {
-  formatEur as eur,
-  formatEur2 as eur2,
   formatFactor as factor,
+  formatEur,
+  formatEur2,
   formatPct as pct,
   formatPctFromDecimal as pctFromDecimal,
 } from "@/common/utils/formatters"
@@ -29,11 +29,16 @@ import {
   PAGE_MARGIN,
   TEXT_DARK,
   TEXT_MUTED,
+  toPdfText,
 } from "../common/PdfHelpers"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
+
+/** Money in the app format, made safe for the PDF's built-in font. */
+const eur = (amount?: number) => toPdfText(formatEur(amount))
+const eur2 = (amount: number) => toPdfText(formatEur2(amount))
 
 const GREEN = [22, 163, 74] as const // #16a34a
 const RED = [220, 38, 38] as const // #dc2626
