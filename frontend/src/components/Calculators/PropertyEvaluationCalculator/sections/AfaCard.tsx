@@ -1,9 +1,9 @@
 /**
  * AfA Card — Depreciation (§7 EStG) breakdown
- * Collapsible card showing annual AfA deduction and 10-year tax saving chart
+ * Collapsible hairline section with the annual AfA deduction and the yearly
+ * tax saving chart
  */
 
-import { ChevronDown, ChevronUp, TrendingDown } from "lucide-react"
 import { useMemo, useState } from "react"
 import {
   Bar,
@@ -14,9 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { EUR_FORMATTER_0 as EUR_FORMATTER } from "@/common/utils/formatters"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { AnnualCashflowRow } from "../types"
@@ -92,28 +90,21 @@ function AfaCard(props: Readonly<IProps>) {
   }
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="py-3">
-        <button
-          type="button"
-          className="flex w-full cursor-pointer select-none items-center gap-2 text-base font-semibold"
-          onClick={handleToggle}
-          aria-expanded={isOpen}
-        >
-          <TrendingDown className="h-4 w-4" />
-          <CardTitle className="text-base">Depreciation (AfA)</CardTitle>
-          <span className="ml-auto">
-            {isOpen ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            )}
-          </span>
-        </button>
-      </CardHeader>
+    <section className="border-t pt-4">
+      <button
+        type="button"
+        className="flex w-full items-center justify-between text-left font-semibold"
+        onClick={handleToggle}
+        aria-expanded={isOpen}
+      >
+        Depreciation (AfA)
+        <span aria-hidden="true" className="text-xl font-normal text-ink-3">
+          {isOpen ? "\u2212" : "+"}
+        </span>
+      </button>
 
       {isOpen && (
-        <CardContent className="space-y-4 pt-0">
+        <div className="mt-4 space-y-4">
           {/* Completion year helper */}
           <div className="space-y-1">
             <Label
@@ -142,7 +133,7 @@ function AfaCard(props: Readonly<IProps>) {
                   </span>
                 )}
                 {Number(completionYear) >= 2023 && (
-                  <span className="ml-1 text-amber-600">
+                  <span className="ml-1">
                     — 3% applies to new-builds completed from 1 Jan 2023 (§7
                     Abs. 4 EStG, JStG 2022)
                   </span>
@@ -152,9 +143,9 @@ function AfaCard(props: Readonly<IProps>) {
           </div>
 
           {/* Key metrics */}
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-md border p-3">
-              <p className="text-xs text-muted-foreground">Building Value</p>
+          <div className="tabular-nums grid grid-cols-2 border-y text-sm">
+            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
+              <p className="text-xs text-muted-foreground">Building value</p>
               <p className="font-semibold">
                 {EUR_FORMATTER.format(buildingValue)}
               </p>
@@ -162,27 +153,29 @@ function AfaCard(props: Readonly<IProps>) {
                 {buildingSharePercent}% of purchase price
               </p>
             </div>
-            <div className="rounded-md border p-3">
-              <p className="text-xs text-muted-foreground">Annual AfA</p>
+            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
+              <p className="text-xs text-muted-foreground">AfA per year</p>
               <p className="font-semibold">{EUR_FORMATTER.format(annualAfa)}</p>
               <p className="text-xs text-muted-foreground">
                 {depreciationRatePercent}% × building value
               </p>
             </div>
-            <div className="rounded-md border p-3">
-              <p className="text-xs text-muted-foreground">Tax Saving / yr</p>
-              <p className="font-semibold text-green-600">
+            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
+              <p className="text-xs text-muted-foreground">
+                Tax saving per year
+              </p>
+              <p className="font-semibold">
                 {EUR_FORMATTER.format(afaTaxSaving)}
               </p>
               <p className="text-xs text-muted-foreground">
                 at {marginalTaxRatePercent}% marginal rate
               </p>
             </div>
-            <div className="rounded-md border p-3">
+            <div className="border-b py-3 pr-3 odd:pr-3 even:border-l even:pl-3 [&:nth-last-child(-n+2)]:border-b-0">
               <p className="text-xs text-muted-foreground">
-                Total Tax Saving ({annualRows.length} yr)
+                Tax saving, {annualRows.length} years
               </p>
-              <p className="font-semibold text-green-600">
+              <p className="font-semibold">
                 {EUR_FORMATTER.format(totalTaxSaving)}
               </p>
             </div>
@@ -199,7 +192,7 @@ function AfaCard(props: Readonly<IProps>) {
                   data={chartData}
                   margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
                   <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                   <YAxis
                     tick={{ fontSize: 10 }}
@@ -220,17 +213,16 @@ function AfaCard(props: Readonly<IProps>) {
                   />
                   <Bar
                     dataKey="taxSaving"
-                    fill={Colors.Chart.Green}
-                    fillOpacity={0.8}
+                    fill="var(--chart-2)"
                     radius={[2, 2, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
-        </CardContent>
+        </div>
       )}
-    </Card>
+    </section>
   )
 }
 

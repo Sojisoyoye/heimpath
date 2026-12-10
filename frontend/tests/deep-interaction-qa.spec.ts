@@ -765,9 +765,10 @@ test.describe("TEST 12: ROI calculator inputs and result", () => {
       await sqmInput.fill("80")
       await priceInput.fill("240000")
       await rentInput.fill("12")
+      await page.getByRole("button", { name: "See the result" }).click()
 
       // Wait for result (debounce 500ms + API call) instead of arbitrary timeout
-      const grossYield = page.getByText(/gross rental yield/i, { exact: false })
+      const grossYield = page.getByText(/gross yield/i, { exact: false })
       await expect.soft(grossYield.first()).toBeVisible({ timeout: 10000 })
     }
   })

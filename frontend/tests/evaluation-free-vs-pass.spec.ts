@@ -1,8 +1,9 @@
 /**
  * Evaluation free vs. pass E2E Test (task #312, audit §5 Q2)
  *
- * Free for everyone (public ROI calculator and /evaluate): monthly cashflow,
- * cash needed, gross/net yield and the top red flag, with one unlock panel.
+ * Free for everyone (public ROI calculator and /evaluate): the verdict, the
+ * four numbers (monthly cashflow, cash needed, gross/net yield, price vs.
+ * rent) and the top red flag, with one unlock section.
  * With paid access (here the superuser): the full report, PDF, save, exposé
  * email and AI import, and no unlock panel.
  */
@@ -20,41 +21,73 @@ async function fillListing(page: Page) {
   await page.locator("#rentPerSqm").fill("10")
 }
 
-async function expectFreeView(page: Page) {
-  await expect(page.getByTestId("evaluation-free")).toBeVisible({
+async function seeResult(page: Page) {
+  await page.getByRole("button", { name: "See the result" }).click()
+  await expect(page.getByTestId("evaluation-verdict")).toBeVisible({
     timeout: 15000,
   })
-  await expect(page.getByTestId("evaluation-cashflow")).toBeVisible()
-  const free = page.getByTestId("evaluation-free")
-  await expect(free).toContainText("Cash needed")
-  await expect(free).toContainText("Gross Rental Yield")
-  await expect(free).toContainText("Net Rental Yield")
-  await expect(page.getByTestId("evaluation-full")).toHaveCount(0)
+}
 
-  // Top red flag only, the rest counted.
+async function expectFreeView(page: Page) {
+  // AI import needs the pass: not offered on the inputs step.
+  await expect(page.getByTestId("import-listing-button")).toHaveCount(0)
+  await seeResult(page)
+
+  const result = page.getByTestId("evaluation-result")
+  await expect(result).toHaveAttribute("data-report", "free")
+  // The verdict and the four numbers are free. Whatever the verdict says, its
+  // amount is the monthly number shown under it.
+  const verdict = page.getByTestId("evaluation-verdict")
+  await expect(verdict).toHaveText(
+    /^This flat (costs you|pays you) €[\d,]+ a month\.$|^This flat roughly pays for itself\.$/,
+  )
+  const numbers = page.getByTestId("evaluation-key-numbers")
+  const amount = (await verdict.textContent())?.match(/€[\d,]+/)?.[0]
+  if (amount) await expect(numbers).toContainText(amount)
+  await expect(numbers).toContainText("Cash you need")
+  await expect(numbers).toContainText("Per month, after tax")
+  await expect(numbers).toContainText("Gross yield")
+  await expect(numbers).toContainText("Net ")
+  await expect(numbers).toContainText("Price vs. yearly rent")
+
+  // Top red flag only; the rest are listed as locked.
   await expect(
     page.getByTestId("red-flags-card").locator("[data-testid^='red-flag-']"),
   ).toHaveCount(1)
   await expect(page.getByTestId("hidden-red-flags")).toContainText(
-    "with the HeimPath Pass",
+    /\d+ more things? to ask/,
   )
 
-  // One call to action, with the full price wording.
+  // One calm unlock section in place of the pass-only parts, and it holds
+  // the screen's only primary button, with the full price wording.
   const panel = page.getByTestId("pass-unlock-panel")
   await expect(panel).toHaveCount(1)
-  await expect(panel).toContainText(
-    "Unlock with the HeimPath Pass – €89 for 12 months, incl. VAT",
+  await expect(panel).toContainText("In the full report")
+  await expect(panel).toContainText("€89 for 12 months, incl. VAT")
+  await expect(page.locator("[data-primary-cta]:visible")).toHaveCount(1)
+  await expect(page.locator("[data-primary-cta]:visible")).toHaveText(
+    "Unlock the full report – €89",
   )
 
-  // Pass features are not offered.
+  // Pass-only parts are not shown.
+  await expect(page.getByTestId("evaluation-breakdown")).toHaveCount(0)
+  await expect(page.getByTestId("multi-year-disclosure")).toHaveCount(0)
+  await expect(page.getByTestId("expose-request-card")).toHaveCount(0)
   await expect(
-    page.getByRole("button", { name: "Download as PDF" }),
+    page.getByRole("button", { name: "Write the email" }),
   ).toHaveCount(0)
-  await expect(page.getByTestId("import-listing-button")).toHaveCount(0)
-  await expect(
-    page.getByRole("button", { name: /Save Evaluation/ }),
-  ).toHaveCount(0)
-  await expect(page.getByText("Annual Cashflow")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Download PDF" })).toHaveCount(
+    0,
+  )
+  await expect(page.getByRole("button", { name: "Share link" })).toHaveCount(0)
+  // Save is outline and leads to the offer.
+  await expect(page.getByTestId("save-evaluation")).not.toHaveAttribute(
+    "data-primary-cta",
+  )
+  await expect(page.getByTestId("legal-disclaimer")).toHaveAttribute(
+    "data-variant",
+    "tax",
+  )
 }
 
 test.describe("free evaluation", () => {
@@ -69,6 +102,10 @@ test.describe("free evaluation", () => {
     await expect(
       page.getByTestId("pass-unlock-panel").getByRole("link"),
     ).toHaveAttribute("href", "/pricing")
+    // Without an account there is no free save: the button says what it does.
+    await expect(page.getByTestId("save-evaluation")).toHaveText(
+      "Unlock saving",
+    )
   })
 
   test("signed-in users without a pass get the free part on /evaluate", async ({
@@ -92,24 +129,32 @@ test.describe("free evaluation", () => {
 test.describe("full evaluation with paid access", () => {
   test("shows the full report and the pass features", async ({ page }) => {
     await page.goto("/evaluate")
+    await expect(page.getByTestId("import-listing-button")).toBeVisible()
     await fillListing(page)
-    await expect(page.getByTestId("evaluation-full")).toBeVisible({
-      timeout: 15000,
-    })
-    await expect(page.getByTestId("evaluation-full")).toContainText(
-      "KPI Summary",
+    await seeResult(page)
+    await expect(page.getByTestId("evaluation-result")).toHaveAttribute(
+      "data-report",
+      "full",
     )
+    await expect(page.getByTestId("evaluation-breakdown")).toBeVisible()
+    const multiYear = page.getByTestId("multi-year-disclosure")
+    await multiYear.getByText(/^Over \d+ years/).click()
+    await expect(multiYear).toContainText("Left after selling in year")
     await expect(
       page.getByTestId("red-flags-card").locator("[data-testid^='red-flag-']"),
     ).not.toHaveCount(1)
     await expect(page.getByTestId("hidden-red-flags")).toHaveCount(0)
     await expect(page.getByTestId("pass-unlock-panel")).toHaveCount(0)
     await expect(
-      page.getByRole("button", { name: "Download as PDF" }),
+      page.getByRole("button", { name: "Download PDF" }),
     ).toBeVisible()
-    await expect(page.getByTestId("import-listing-button")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Share link" })).toBeVisible()
     await expect(
-      page.getByRole("button", { name: /Save Evaluation/ }),
+      page.getByRole("button", { name: "Write the email" }),
     ).toBeVisible()
+    await expect(page.getByTestId("save-evaluation")).toHaveAttribute(
+      "data-primary-cta",
+      "",
+    )
   })
 })

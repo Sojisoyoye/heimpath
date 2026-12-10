@@ -6,7 +6,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import { FileUp, Loader2, Sparkles } from "lucide-react"
+import { FileUp, Loader2 } from "lucide-react"
 import { useState } from "react"
 
 import { ApiError } from "@/client"
@@ -94,12 +94,10 @@ function ImportListingDialog(props: IProps) {
       <DialogTrigger asChild>
         <Button
           type="button"
-          size="sm"
-          className="gap-2"
+          variant="outline"
           data-testid="import-listing-button"
         >
-          <Sparkles className="h-4 w-4" />
-          Import from listing
+          Fill in from a listing
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">

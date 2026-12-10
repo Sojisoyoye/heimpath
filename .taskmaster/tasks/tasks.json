@@ -4737,8 +4737,8 @@
             "id": 2,
             "title": "Positioning: one-line pitch, headline set, customer-language copy deck",
             "description": "<10-word description, 5 candidate headlines (test with 24h recall + #313 analytics), emotional/outcome copy, banned weak-word list, numbers-not-adjectives.",
-            "details": "Collect customer phrases from beta interviews (#320), Reddit/Toytown threads. Add a lint/check script that flags banned weak words in copy constants.",
-            "status": "pending",
+            "details": "Collect customer phrases from beta interviews (#320), Reddit/Toytown threads. Add a lint/check script that flags banned weak words in copy constants.\n\nDONE 2026-12-10 (#442): docs/product/copy-deck.md, marketing.json claims with sources, CTA 'Check a flat for free', weak-word lint (bun run check:copy, in pre-commit). Headline recall testing is a founder follow-up once #313 analytics has traffic.",
+            "status": "done",
             "dependencies": [
               1
             ],
@@ -4748,8 +4748,8 @@
             "id": 3,
             "title": "Design system: three-colour palette",
             "description": "Black text, white background, one action colour reserved for the primary/buy CTA; update index.css tokens, remove competing accents; document exceptions from decision (c).",
-            "details": "Audit components using secondary/accent/chart colours; screenshot diff of key pages.",
-            "status": "pending",
+            "details": "Audit components using secondary/accent/chart colours; screenshot diff of key pages.\n\n2026-12-10: tokens, Instrument Sans, flat components (#447), app shell + dashboard (#448) and the evaluation result (#451) follow the calm palette (docs/product/in-app-ux-redesign.md). Left: journeys, glossary/laws, calculators and the remaining screens; emails still use the old teal #009688.",
+            "status": "in-progress",
             "dependencies": [
               1
             ],
@@ -4759,8 +4759,8 @@
             "id": 4,
             "title": "One idea + one CTA per screen across the app",
             "description": "Refactor landing sections, dashboard, /evaluate, calculators, journey steps, settings so each screen has one message and one primary CTA whose label says what happens next.",
-            "details": "Covers principles 6, 10, 20, 22, 28. Includes hero rebuild so it sells on its own (show product demo above the fold).",
-            "status": "pending",
+            "details": "Covers principles 6, 10, 20, 22, 28. Includes hero rebuild so it sells on its own (show product demo above the fold).\n\n2026-12-10: landing CTAs (#442), dashboard (#448) and /evaluate result (#451) have one primary action. Left: calculators, journey steps and settings. The hero demo is subtask 6.",
+            "status": "in-progress",
             "dependencies": [
               2,
               3
@@ -4769,10 +4769,10 @@
           },
           {
             "id": 5,
-            "title": "Pricing model: single EUR 89 Buyer Pass (12 months), no free plan, hard paywall",
-            "description": "Implement decisions (a)(b) as updated by the founder: ONE one-time Buyer Pass, EUR 89 incl. VAT for 12 months, no tiers, no subscription (principle 12 Good/Better/Best consciously not applied). No free account tier (FREE_SAVED_EVALUATION_LIMIT=0): saving and /evaluate need a pass. Public /tools calculators, laws, glossary and articles stay free as the try-before-buy + SEO layer. Grandfather existing EUR 19/39 subscribers.",
-            "details": "Backend + checkout are COVERED BY #312 (in progress, not merged): one-time Stripe Checkout (mode=payment), buyer_pass_expires_at, stackable renewals, refund revoke, expiry email, BGB 312j button text and 356(5) withdrawal waiver at checkout. Remaining work here (after #312 merges), per docs/product/viral-principles-audit.md section 4 step 3: (1) paywall screen for users without a pass on /evaluate and save (402 -> buy CTA 'Buy now - EUR 89 for 12 months'); (2) rebuild /pricing as one card (remove beta, free tier, monthly/yearly, SLA hours, notary comparison, tools.heimpath.com); (3) replace the settings Subscription tab (Free/Premium EUR 19/Enterprise EUR 99 grid with a dead 'Upgrade' button) with a pass status/expiry card, billing portal only for grandfathered subscribers; (4) rewrite every 'free account' / 'Sign Up Free' / 'No credit card' / 'Free during beta' string (ToolsCta, LeadGenBanner, SignupGate, HiddenCosts PDF dialog, landing hero/CTA/library/comparison, signup meta) to pass copy; (5) Terms section 5, privacy payment wording and index.html JSON-LD offer to the one-time pass; (6) signup -> checkout flow; (7) 'Pricing' in the header on mobile; (8) price read from marketing.json buyerPass {priceEur: 89, months: 12}. Keep public calculators free; the free/paid split of the public evaluation result is an open founder question in the audit doc.",
-            "status": "pending",
+            "title": "Pricing model: single EUR 89 Buyer Pass (12 months), free verdict, pass unlocks the full report",
+            "description": "Implement decisions (a)(b) as updated by the founder: ONE one-time Buyer Pass, EUR 89 incl. VAT for 12 months, no tiers, no subscription (principle 12 Good/Better/Best consciously not applied). Free accounts can run an evaluation and see the verdict, the key numbers and the top red flag; the pass unlocks the full report (ledger, every red flag, multi-year view, PDF, sharing) and saving. Public /tools calculators, laws, glossary and articles stay free as the try-before-buy + SEO layer. Beta pass codes (#320) grant the pass without payment. Grandfather existing EUR 19/39 subscribers.",
+            "details": "Backend + checkout are COVERED BY #312 (in progress, not merged): one-time Stripe Checkout (mode=payment), buyer_pass_expires_at, stackable renewals, refund revoke, expiry email, BGB 312j button text and 356(5) withdrawal waiver at checkout. Remaining work here (after #312 merges), per docs/product/viral-principles-audit.md section 4 step 3: (1) paywall screen for users without a pass on /evaluate and save (402 -> buy CTA 'Buy now - EUR 89 for 12 months'); (2) rebuild /pricing as one card (remove beta, free tier, monthly/yearly, SLA hours, notary comparison, tools.heimpath.com); (3) replace the settings Subscription tab (Free/Premium EUR 19/Enterprise EUR 99 grid with a dead 'Upgrade' button) with a pass status/expiry card, billing portal only for grandfathered subscribers; (4) rewrite every 'free account' / 'Sign Up Free' / 'No credit card' / 'Free during beta' string (ToolsCta, LeadGenBanner, SignupGate, HiddenCosts PDF dialog, landing hero/CTA/library/comparison, signup meta) to pass copy; (5) Terms section 5, privacy payment wording and index.html JSON-LD offer to the one-time pass; (6) signup -> checkout flow; (7) 'Pricing' in the header on mobile; (8) price read from marketing.json buyerPass {priceEur: 89, months: 12}. Keep public calculators free; the free/paid split of the public evaluation result is an open founder question in the audit doc.\n\nDONE 2026-12-10: one-time pass checkout and gating (#312), free/pass split on the result with one unlock panel (#451), saved-list counts limited to the top flag for free users (#448). Stripe price id / VAT_MODE in production remain founder config.",
+            "status": "done",
             "dependencies": [
               1
             ],
@@ -4793,8 +4793,8 @@
             "id": 7,
             "title": "Shareability: shareable footer + dynamic OG images",
             "description": "Footer people want to share (memorable line + share links); per-page OG images (tools, laws, articles, shared evaluation verdict cards) designed like thumbnails.",
-            "details": "Generate OG images at build time (prerender) or via an image endpoint; update meta tags per route.",
-            "status": "pending",
+            "details": "Generate OG images at build time (prerender) or via an image endpoint; update meta tags per route.\n\n2026-12-10 (#444): shareable footer, 40 static OG images, dynamic verdict cards at /api/v1/og/{evaluation,financing,ownership}/{id}.png. Left: a Vercel crawler rewrite so share links show the dynamic card (founder decision).",
+            "status": "in-progress",
             "dependencies": [
               3
             ],
@@ -4816,8 +4816,8 @@
             "id": 9,
             "title": "QA + measurement",
             "description": "Playwright checks: one primary CTA per page, Pricing link in header, no banned weak words in rendered copy, OG tags present per route; funnel tracking via #313.",
-            "details": "",
-            "status": "pending",
+            "details": "2026-12-10: weak-word lint in pre-commit, prerender meta check (OG tags per route), one-primary-CTA assertions in dashboard and evaluation-result specs. Left: a site-wide one-CTA check and the Pricing link check.",
+            "status": "in-progress",
             "dependencies": [
               4,
               5,
