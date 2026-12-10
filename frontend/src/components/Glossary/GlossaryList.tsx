@@ -7,7 +7,7 @@ import { Languages, Loader2 } from "lucide-react"
 import { useState } from "react"
 
 import { cn } from "@/common/utils"
-import { Badge } from "@/components/ui/badge"
+import { FilterPill } from "@/components/Common/FilterPill"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useGlossaryCategories, useGlossaryTerms } from "@/hooks/queries"
@@ -83,30 +83,20 @@ function CategoryFilterBar(
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Button
-        variant={selected ? "outline" : "default"}
-        size="sm"
-        onClick={() => onChange(undefined)}
-      >
+      <FilterPill selected={!selected} onClick={() => onChange(undefined)}>
         All
-      </Button>
+      </FilterPill>
       {allCategories.map((cat) => {
         const count = categories?.find((c) => c.id === cat)?.count
         return (
-          <Button
+          <FilterPill
             key={cat}
-            variant={selected === cat ? "default" : "outline"}
-            size="sm"
+            selected={selected === cat}
+            count={count}
             onClick={() => onChange(cat)}
-            className="gap-1"
           >
             {CATEGORY_LABELS[cat]}
-            {count !== undefined && (
-              <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs">
-                {count}
-              </Badge>
-            )}
-          </Button>
+          </FilterPill>
         )
       })}
     </div>

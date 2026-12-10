@@ -3,11 +3,9 @@
  * Filter laws by category
  */
 
-import { Building, Calculator, FileText, Home, Users } from "lucide-react"
 import { LAW_CATEGORIES } from "@/common/constants"
 import { cn } from "@/common/utils"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { FilterPill } from "@/components/Common/FilterPill"
 import type { LawCategoryType } from "@/models/legal"
 
 interface IProps {
@@ -19,57 +17,11 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const CATEGORY_ICONS: Record<string, typeof FileText> = {
-  FileText: FileText,
-  Calculator: Calculator,
-  Home: Home,
-  Building: Building,
-  Users: Users,
-}
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Single category button. */
-function CategoryButton(props: {
-  category: (typeof LAW_CATEGORIES)[number]
-  isSelected: boolean
-  count?: number
-  onClick: () => void
-}) {
-  const { category, isSelected, count, onClick } = props
-  const Icon = CATEGORY_ICONS[category.icon] || FileText
-
-  return (
-    <Button
-      variant={isSelected ? "default" : "outline"}
-      onClick={onClick}
-      className="justify-start gap-2"
-    >
-      <Icon className="h-4 w-4" />
-      <span className="flex-1 text-left">{category.label}</span>
-      {count !== undefined && (
-        <Badge
-          variant={isSelected ? "secondary" : "outline"}
-          className={cn(
-            "ml-auto",
-            isSelected &&
-              "border-primary-foreground/40 text-primary-foreground",
-          )}
-        >
-          {count}
-        </Badge>
-      )}
-    </Button>
-  )
-}
-
-/** Default component. Category filter buttons. */
-function CategoryFilter(props: IProps) {
+/** Default component. Category filter pills. */
+function CategoryFilter(props: Readonly<IProps>) {
   const {
     selectedCategory,
     onCategoryChange,
@@ -78,39 +30,36 @@ function CategoryFilter(props: IProps) {
     className,
   } = props
 
-  const handleCategoryClick = (categoryKey: string) => {
-    if (selectedCategory === categoryKey) {
-      onCategoryChange(undefined)
-    } else {
-      onCategoryChange(categoryKey as LawCategoryType)
-    }
+  const handleCategoryClick = (categoryKey: LawCategoryType) => {
+    onCategoryChange(selectedCategory === categoryKey ? undefined : categoryKey)
   }
 
   return (
     <div
       className={cn(
         "flex gap-2",
-        variant === "vertical" ? "flex-col" : "flex-wrap",
+        variant === "vertical" ? "flex-col items-start" : "flex-wrap",
         className,
       )}
     >
       {variant === "horizontal" && (
-        <Button
-          variant={!selectedCategory ? "default" : "outline"}
+        <FilterPill
+          selected={!selectedCategory}
           onClick={() => onCategoryChange(undefined)}
         >
-          All Categories
-        </Button>
+          All
+        </FilterPill>
       )}
 
       {LAW_CATEGORIES.map((category) => (
-        <CategoryButton
+        <FilterPill
           key={category.key}
-          category={category}
-          isSelected={selectedCategory === category.key}
+          selected={selectedCategory === category.key}
           count={categoryCounts?.[category.key]}
           onClick={() => handleCategoryClick(category.key)}
-        />
+        >
+          {category.label}
+        </FilterPill>
       ))}
     </div>
   )

@@ -10,11 +10,11 @@ import {
   Building2,
   Calculator,
   CalendarClock,
-  ChevronRight,
   ClipboardList,
   Euro,
   Globe,
   Home,
+  type LucideIcon,
   MapPin,
   Scale,
   ShieldAlert,
@@ -22,7 +22,6 @@ import {
   TrendingDown,
   Zap,
 } from "lucide-react"
-import type { ElementType } from "react"
 import { useEffect, useRef, useState } from "react"
 import { GERMAN_STATES } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
@@ -43,9 +42,10 @@ import {
   StateComparison,
   TenantTrapCalculator,
 } from "@/components/Calculators"
+import { FilterPill } from "@/components/Common/FilterPill"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
+import { NavCard } from "@/components/Common/NavCard"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 
 /******************************************************************************
                               Route
@@ -83,7 +83,7 @@ interface ICalculatorItem {
   tab: string
   label: string
   description: string
-  icon: ElementType
+  icon: LucideIcon
   /** RDG/StBerG disclaimer flavour shown below this calculator's results. */
   disclaimerVariant: LegalDisclaimerVariant
   /** Beyond the MVP set — shown only with `FEATURES.advancedCalculators`. */
@@ -99,19 +99,19 @@ interface ICategory {
 const ALL_CATEGORIES: ICategory[] = [
   {
     id: "buying",
-    label: "Buying & Evaluating",
+    label: "Buying and evaluating",
     items: [
       {
         tab: "costs",
         disclaimerVariant: "tax",
-        label: "Hidden Costs",
+        label: "Hidden costs",
         description: "Calculate purchase fees, taxes and notary costs",
         icon: Euro,
       },
       {
         tab: "property-evaluation",
         disclaimerVariant: "tax",
-        label: "Property Evaluation",
+        label: "Property evaluation",
         description:
           "Yield, cashflow, AfA depreciation and multi-year investment model",
         icon: ClipboardList,
@@ -119,7 +119,7 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "compare",
         disclaimerVariant: "tax",
-        label: "State Comparison",
+        label: "State comparison",
         description:
           "Compare Grunderwerbsteuer (Property Transfer Tax) rates across German states",
         icon: ArrowUpDown,
@@ -128,7 +128,7 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "cities",
         disclaimerVariant: "financial",
-        label: "City Compare",
+        label: "City compare",
         description: "Side-by-side investment comparison across cities",
         icon: Building2,
         advanced: true,
@@ -145,12 +145,12 @@ const ALL_CATEGORIES: ICategory[] = [
   },
   {
     id: "financing",
-    label: "Financing & Renting",
+    label: "Financing and renting",
     items: [
       {
         tab: "eligibility",
         disclaimerVariant: "financial",
-        label: "Mortgage Eligibility Checker",
+        label: "Mortgage eligibility checker",
         description:
           "Lender access overview and numeric eligibility score for foreign buyers",
         icon: ShieldCheck,
@@ -158,14 +158,14 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "mortgage",
         disclaimerVariant: "financial",
-        label: "Mortgage Amortisation",
+        label: "Mortgage amortisation",
         description: "Monthly repayment schedule and interest breakdown",
         icon: CalendarClock,
       },
       {
         tab: "rent-analyser",
         disclaimerVariant: "combined",
-        label: "Rent Analyser",
+        label: "Rent analyser",
         description:
           "Market rent estimate (Mietspiegel) and Mietpreisbremse compliance check in one tool",
         icon: MapPin,
@@ -174,12 +174,12 @@ const ALL_CATEGORIES: ICategory[] = [
   },
   {
     id: "tax",
-    label: "Tax & Ownership",
+    label: "Tax and ownership",
     items: [
       {
         tab: "ownership",
         disclaimerVariant: "tax",
-        label: "GmbH vs. Private",
+        label: "GmbH vs. private",
         description: "Tax comparison for corporate vs. personal ownership",
         icon: Scale,
         advanced: true,
@@ -187,7 +187,7 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "speculation-tax",
         disclaimerVariant: "tax",
-        label: "Exit Tax",
+        label: "Exit tax",
         description:
           "Spekulationssteuer (Speculation Tax) on property sale within 10 years",
         icon: TrendingDown,
@@ -196,7 +196,7 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "tax-guide",
         disclaimerVariant: "tax",
-        label: "Cross-Border Tax",
+        label: "Cross-border tax",
         description: "Double taxation treaty guidance for non-residents",
         icon: Globe,
         advanced: true,
@@ -204,7 +204,7 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "grundsteuer",
         disclaimerVariant: "tax",
-        label: "Property Tax",
+        label: "Property tax",
         description:
           "Annual Grundsteuer (Property Tax) estimate for any German property",
         icon: Home,
@@ -214,12 +214,12 @@ const ALL_CATEGORIES: ICategory[] = [
   },
   {
     id: "landlord",
-    label: "Landlord & Compliance",
+    label: "Landlord and compliance",
     items: [
       {
         tab: "tenant-trap",
         disclaimerVariant: "combined",
-        label: "Tenant Risk",
+        label: "Tenant risk",
         description: "Identify red flags in rental applications",
         icon: ShieldAlert,
         advanced: true,
@@ -227,7 +227,7 @@ const ALL_CATEGORIES: ICategory[] = [
       {
         tab: "geg-retrofit",
         disclaimerVariant: "combined",
-        label: "Energy Retrofit",
+        label: "Energy retrofit",
         description: "GEG compliance cost estimate and savings projection",
         icon: Zap,
         advanced: true,
@@ -273,7 +273,9 @@ function CalculatorGrid({
   useEffect(() => {
     if (!focusTab) return
     gridRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-calculator-tab="${focusTab}"]`)
+      ?.querySelector<HTMLButtonElement>(
+        `[data-testid="calculator-card-${focusTab}"] [data-slot="navcard-action"]`,
+      )
       ?.focus()
   }, [focusTab])
 
@@ -287,34 +289,22 @@ function CalculatorGrid({
       {/* Category filter pills */}
       {SHOW_CATEGORY_FILTER && (
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
+          <FilterPill
+            selected={activeFilter == null}
             onClick={() => setActiveFilter(null)}
-            aria-pressed={activeFilter == null}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              activeFilter == null
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-            }`}
           >
             All
-          </button>
+          </FilterPill>
           {CATEGORIES.map((cat) => (
-            <button
+            <FilterPill
               key={cat.id}
-              type="button"
+              selected={activeFilter === cat.id}
               onClick={() =>
                 setActiveFilter(activeFilter === cat.id ? null : cat.id)
               }
-              aria-pressed={activeFilter === cat.id}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                activeFilter === cat.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-              }`}
             >
               {cat.label}
-            </button>
+            </FilterPill>
           ))}
         </div>
       )}
@@ -323,54 +313,20 @@ function CalculatorGrid({
       <div className="space-y-8">
         {visibleCategories.map((category) => (
           <div key={category.id}>
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h2 className="mb-3 text-sm font-medium text-muted-foreground">
               {category.label}
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {category.items.map((item) => {
-                const Icon = item.icon
-                return (
-                  <Card
-                    key={item.tab}
-                    className="relative border transition-shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 hover:border-primary/40 hover:shadow-md"
-                  >
-                    <CardContent className="flex items-start gap-3 p-4">
-                      <div className="mt-0.5 shrink-0 rounded-md bg-primary/10 p-2">
-                        <Icon
-                          aria-hidden="true"
-                          className="h-4 w-4 text-primary"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <p className="text-sm font-medium leading-snug">
-                            {/* Stretched button: the whole card is clickable */}
-                            <button
-                              type="button"
-                              data-calculator-tab={item.tab}
-                              onClick={() => onSelect(item.tab)}
-                              aria-describedby={`calculator-desc-${item.tab}`}
-                              className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
-                            >
-                              {item.label}
-                            </button>
-                          </p>
-                          <ChevronRight
-                            aria-hidden="true"
-                            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                          />
-                        </div>
-                        <p
-                          id={`calculator-desc-${item.tab}`}
-                          className="mt-0.5 text-xs leading-snug text-muted-foreground"
-                        >
-                          {item.description}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )
-              })}
+              {category.items.map((item) => (
+                <NavCard
+                  key={item.tab}
+                  title={item.label}
+                  description={item.description}
+                  icon={item.icon}
+                  onClick={() => onSelect(item.tab)}
+                  data-testid={`calculator-card-${item.tab}`}
+                />
+              ))}
             </div>
           </div>
         ))}

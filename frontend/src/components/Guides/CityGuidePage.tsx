@@ -15,20 +15,13 @@ import {
   buildBreadcrumbJsonLd,
 } from "@/common/structuredData"
 import { JsonLd } from "@/components/Common/JsonLd"
+import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
   formatEuro,
   formatRate,
   formatSince,
 } from "@/components/Tools/Grunderwerbsteuer/stateFaqs"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -148,19 +141,9 @@ function CityGuidePage(props: Readonly<IProps>) {
         ])}
       />
 
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link to="/guides">City guides</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{guide.name}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <LearnBreadcrumb
+        items={[{ label: "City guides", to: "/guides" }, { label: guide.name }]}
+      />
 
       <header className="space-y-3">
         <h1 className="text-3xl font-bold tracking-tight">{headline}</h1>

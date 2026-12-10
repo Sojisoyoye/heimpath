@@ -19,7 +19,7 @@ test.describe("anonymous sign-up gating", () => {
     page,
   }) => {
     await page.goto("/articles")
-    await page.getByRole("link", { name: "Read more →" }).first().click()
+    await page.locator('a[href^="/articles/"]').first().click()
     await page.waitForURL(/\/articles\/.+/)
 
     // Scoped to the banner region — the page also has an unrelated
@@ -36,7 +36,10 @@ test.describe("anonymous sign-up gating", () => {
     page,
   }) => {
     await page.goto("/laws")
-    await page.getByRole("link", { name: "Read more →" }).first().click()
+    await page
+      .locator('a[href^="/laws/"]:not([href="/laws/bookmarks"])')
+      .first()
+      .click()
     await page.waitForURL(/\/laws\/.+/)
 
     await expect(
@@ -48,7 +51,7 @@ test.describe("anonymous sign-up gating", () => {
     page,
   }) => {
     await page.goto("/glossary")
-    await page.getByRole("link", { name: "Learn more →" }).first().click()
+    await page.locator('a[href^="/glossary/"]').first().click()
     await page.waitForURL(/\/glossary\/.+/)
 
     await expect(
@@ -62,7 +65,7 @@ test.describe("logged-in users do not see the sign-up CTA", () => {
     page,
   }) => {
     await page.goto("/articles")
-    await page.getByRole("link", { name: "Read more →" }).first().click()
+    await page.locator('a[href^="/articles/"]').first().click()
     await page.waitForURL(/\/articles\/.+/)
 
     await expect(
@@ -74,7 +77,10 @@ test.describe("logged-in users do not see the sign-up CTA", () => {
     page,
   }) => {
     await page.goto("/laws")
-    await page.getByRole("link", { name: "Read more →" }).first().click()
+    await page
+      .locator('a[href^="/laws/"]:not([href="/laws/bookmarks"])')
+      .first()
+      .click()
     await page.waitForURL(/\/laws\/.+/)
 
     await expect(
@@ -86,7 +92,7 @@ test.describe("logged-in users do not see the sign-up CTA", () => {
     page,
   }) => {
     await page.goto("/glossary")
-    await page.getByRole("link", { name: "Learn more →" }).first().click()
+    await page.locator('a[href^="/glossary/"]').first().click()
     await page.waitForURL(/\/glossary\/.+/)
 
     await expect(

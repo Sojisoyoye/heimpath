@@ -271,6 +271,16 @@ test.describe("learn hub", () => {
     await expect(page).toHaveURL(/\/laws$/)
   })
 
+  test("reading pages start their breadcrumb at Learn", async ({ page }) => {
+    await page.goto("/glossary/hausgeld")
+    const crumb = page.getByRole("navigation", { name: "Breadcrumb" })
+    await expect(crumb.getByRole("link")).toHaveText(["Learn", "Glossary"])
+    await expect(crumb.locator('[aria-current="page"]')).toHaveText("Hausgeld")
+
+    await crumb.getByRole("link", { name: "Learn" }).click()
+    await expect(page).toHaveURL(/\/learn$/)
+  })
+
   test("search finds laws and articles", async ({ page }) => {
     await page.goto("/learn")
     await page.getByTestId("learn-search").click()

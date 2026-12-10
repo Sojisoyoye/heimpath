@@ -1,13 +1,9 @@
 /**
  * Article Card Component
- * Displays an article summary in a card format
+ * Displays an article summary as a nav card
  */
 
-import { Link } from "@tanstack/react-router"
-import { Clock, Eye } from "lucide-react"
-import { cn } from "@/common/utils"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { NavCard } from "@/components/Common/NavCard"
 import type {
   ArticleCategory,
   ArticleSummary,
@@ -25,21 +21,10 @@ interface IProps {
 ******************************************************************************/
 
 const CATEGORY_LABELS: Record<ArticleCategory, string> = {
-  buying_process: "Buying Process",
-  costs_and_taxes: "Costs & Taxes",
+  buying_process: "Buying process",
+  costs_and_taxes: "Costs and taxes",
   regulations: "Regulations",
-  common_pitfalls: "Common Pitfalls",
-}
-
-const CATEGORY_COLORS: Record<ArticleCategory, string> = {
-  buying_process:
-    "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  costs_and_taxes:
-    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  regulations:
-    "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
-  common_pitfalls:
-    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+  common_pitfalls: "Common pitfalls",
 }
 
 const DIFFICULTY_LABELS: Record<DifficultyLevel, string> = {
@@ -48,12 +33,20 @@ const DIFFICULTY_LABELS: Record<DifficultyLevel, string> = {
   advanced: "Advanced",
 }
 
-const DIFFICULTY_COLORS: Record<DifficultyLevel, string> = {
-  beginner:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
-  intermediate:
-    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-  advanced: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+/** View counts below this are noise, not a signal. */
+const MIN_VIEWS_SHOWN = 10
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** "8 min read · 1,234 views" */
+function articleMeta(article: ArticleSummary): string {
+  const parts = [`${article.readingTimeMinutes} min read`]
+  if (article.viewCount > MIN_VIEWS_SHOWN) {
+    parts.push(`${article.viewCount.toLocaleString("en-GB")} views`)
+  }
+  return parts.join(" · ")
 }
 
 /******************************************************************************
@@ -61,68 +54,23 @@ const DIFFICULTY_COLORS: Record<DifficultyLevel, string> = {
 ******************************************************************************/
 
 /** Default component. Article summary card. */
-function ArticleCard(props: IProps) {
+function ArticleCard(props: Readonly<IProps>) {
   const { article, showCategory = true, className } = props
+  const tags = [
+    ...(showCategory ? [{ label: CATEGORY_LABELS[article.category] }] : []),
+    { label: DIFFICULTY_LABELS[article.difficultyLevel] },
+  ]
 
   return (
-    <Card className={cn("transition-shadow hover:shadow-md group", className)}>
-      <CardHeader className="pb-2">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            {showCategory && (
-              <Badge
-                variant="outline"
-                className={cn("text-xs", CATEGORY_COLORS[article.category])}
-              >
-                {CATEGORY_LABELS[article.category]}
-              </Badge>
-            )}
-            <Badge
-              variant="outline"
-              className={cn(
-                "text-xs",
-                DIFFICULTY_COLORS[article.difficultyLevel],
-              )}
-            >
-              {DIFFICULTY_LABELS[article.difficultyLevel]}
-            </Badge>
-          </div>
-          <Link
-            to="/articles/$slug"
-            params={{ slug: article.slug }}
-            className="block"
-          >
-            <CardTitle className="text-base font-semibold group-hover:text-blue-600 transition-colors line-clamp-2">
-              {article.title}
-            </CardTitle>
-          </Link>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />
-              {article.readingTimeMinutes} min read
-            </span>
-            {article.viewCount > 10 && (
-              <span className="flex items-center gap-1">
-                <Eye className="h-3 w-3" />
-                {article.viewCount.toLocaleString()} views
-              </span>
-            )}
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground line-clamp-2">
-          {article.excerpt}
-        </p>
-        <Link
-          to="/articles/$slug"
-          params={{ slug: article.slug }}
-          className="inline-block mt-3 text-sm font-medium text-blue-600 hover:text-blue-700"
-        >
-          Read more →
-        </Link>
-      </CardContent>
-    </Card>
+    <NavCard
+      title={article.title}
+      to="/articles/$slug"
+      params={{ slug: article.slug }}
+      meta={articleMeta(article)}
+      description={article.excerpt}
+      tags={tags}
+      className={className}
+    />
   )
 }
 
@@ -130,10 +78,4 @@ function ArticleCard(props: IProps) {
                               Export
 ******************************************************************************/
 
-export {
-  ArticleCard,
-  CATEGORY_COLORS,
-  CATEGORY_LABELS,
-  DIFFICULTY_COLORS,
-  DIFFICULTY_LABELS,
-}
+export { ArticleCard, CATEGORY_LABELS, DIFFICULTY_LABELS }
