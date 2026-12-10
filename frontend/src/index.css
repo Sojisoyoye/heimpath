@@ -75,6 +75,7 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-ink-3: var(--ink-3);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -97,72 +98,79 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.5982 0.10687 182.4689);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.5982 0.10687 182.4689);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Calm palette (docs/product/in-app-ux-redesign.md §4.3): white page, near-black ink,
+     greys, one teal for the primary action and one muted red for loss, risk, errors and
+     delete. White on --primary is 5.0:1, red text on white 5.2:1 (WCAG AA). */
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #111113; /* ink */
+  --card: #ffffff;
+  --card-foreground: #111113;
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+  --primary: oklch(0.53 0.095 182.5); /* ≈ #007d70 */
+  --primary-foreground: #ffffff;
+  --secondary: #f6f6f7;
+  --secondary-foreground: #111113;
+  --muted: #f6f6f7;
+  --muted-foreground: #5b5b63; /* ink-2 */
+  --ink-3: #71717a; /* ink-3: labels and metadata */
+  --accent: #f6f6f7;
+  --accent-foreground: #111113;
+  --destructive: oklch(0.55 0.15 27); /* ≈ #b9463f */
+  --border: #e8e8eb; /* hairlines */
+  --input: #d4d4d8; /* form field outlines */
+  --ring: oklch(0.53 0.095 182.5);
+  --chart-1: #111113; /* ink */
+  --chart-2: #a1a1aa;
+  --chart-3: #d4d4d8;
+  --chart-4: oklch(0.53 0.095 182.5); /* teal: the user's own series */
+  --chart-5: oklch(0.55 0.15 27); /* muted red: losses only */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #111113;
+  --sidebar-primary: oklch(0.53 0.095 182.5);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f6f6f7;
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: #e8e8eb;
+  --sidebar-ring: oklch(0.53 0.095 182.5);
 }
 
+/* Dark stays an opt-in under Appearance: the same mapping, desaturated. The teal and red
+   are lighter so they read on the dark page; the primary carries ink-coloured text. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.65 0.10687 182.4689);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.17 0.004 286);
+  --foreground: oklch(0.96 0.003 286);
+  --card: oklch(0.17 0.004 286);
+  --card-foreground: oklch(0.96 0.003 286);
+  --popover: oklch(0.21 0.005 286);
+  --popover-foreground: oklch(0.96 0.003 286);
+  --primary: oklch(0.72 0.1 182.5);
+  --primary-foreground: oklch(0.17 0.004 286);
+  --secondary: oklch(0.24 0.005 286);
+  --secondary-foreground: oklch(0.96 0.003 286);
+  --muted: oklch(0.24 0.005 286);
+  --muted-foreground: oklch(0.74 0.006 286);
+  --ink-3: oklch(0.64 0.006 286);
+  --accent: oklch(0.24 0.005 286);
+  --accent-foreground: oklch(0.96 0.003 286);
+  --destructive: oklch(0.7 0.13 27);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.65 0.10687 182.4689);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.72 0.1 182.5);
+  --chart-1: oklch(0.96 0.003 286);
+  --chart-2: oklch(0.6 0.008 286);
+  --chart-3: oklch(0.4 0.006 286);
+  --chart-4: oklch(0.72 0.1 182.5);
+  --chart-5: oklch(0.7 0.13 27);
+  --sidebar: oklch(0.17 0.004 286);
+  --sidebar-foreground: oklch(0.96 0.003 286);
+  --sidebar-primary: oklch(0.72 0.1 182.5);
+  --sidebar-primary-foreground: oklch(0.17 0.004 286);
+  --sidebar-accent: oklch(0.24 0.005 286);
+  --sidebar-accent-foreground: oklch(0.96 0.003 286);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.72 0.1 182.5);
 }
 
 @layer base {
