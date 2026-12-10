@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "Preise – HeimPath | HeimPath Pass für Ihren Immobilienkauf",
+    "description": "HeimPath Pass: {{offer}}, kein Abo. Vollständige Immobilienbewertung, Kaufplan und KI-Import von Exposés. Die Rechner sind kostenlos und ohne Anmeldung nutzbar."
+  },
+  "offer": {
+    "full": "{{price}} {{term}}, {{vat}}",
+    "term_one": "für {{count}} Monat",
+    "term_other": "für {{count}} Monate",
+    "termLifetime": "mit lebenslangem Zugang",
+    "duration_one": "{{count}} Monat Zugang",
+    "duration_other": "{{count}} Monate Zugang",
+    "durationLifetime": "lebenslanger Zugang"
+  },
+  "hero": {
+    "eyebrow": "{{offer}} · kein Abo",
+    "title": "Ein Pass für Ihren gesamten Immobilienkauf.",
+    "text": "Vollständige Bewertung für jedes Exposé, das Sie prüfen, Bewertungen speichern und teilen, Exposés per KI importieren und ein Kaufplan, der zu Ihnen passt. Ein Pass, {{duration}}."
+  },
+  "free": {
+    "heading": "Kostenlos, ohne Anmeldung",
+    "tools": [
+      "Rechner für Mieten oder Kaufen, Finanzierung, Kaufnebenkosten und Rendite",
+      "Glossar mit Immobilienbegriffen (auf Englisch)",
+      "{{count}} Immobiliengesetze verständlich erklärt (auf Englisch)",
+      "Artikel und Kaufratgeber (auf Englisch)"
+    ],
+    "link": "Zu den kostenlosen Rechnern"
+  },
+  "faq": {
+    "heading": "Häufige Fragen",
+    "subscription": {
+      "q": "Ist das ein Abo?",
+      "a": "Nein. Der Pass ({{offer}}) verlängert sich nicht automatisch, und wir berechnen Ihnen nichts weiter, solange Sie ihn nicht erneut kaufen."
+    },
+    "lifetime": {
+      "q": "Was bedeutet lebenslanger Zugang?",
+      "a": "Sie behalten den Zugang zu allen Funktionen, die der Pass freischaltet, ohne etwas verlängern zu müssen."
+    },
+    "ends": {
+      "q": "Was passiert, wenn mein Pass abläuft?",
+      "a": "Wir erinnern Sie zwei Wochen vorher. Danach bleiben Ihre gespeicherten Bewertungen in Ihrem Konto, und Sie sehen weiterhin die kostenlosen Ergebnisse (monatlicher Cashflow, nötiges Eigenkapital, Renditen und das wichtigste Warnsignal). Für den vollständigen Bericht, das Speichern und das Teilen brauchen Sie den Pass erneut. Sie können jederzeit wieder kaufen: Der neue Zeitraum beginnt, wenn Ihr aktueller endet, Sie verlieren also keinen Tag."
+    },
+    "withdraw": {
+      "q": "Kann ich nach dem Kauf widerrufen?",
+      "a": "Ja, innerhalb von 14 Tagen. Der Pass startet sofort nach der Zahlung, weil Sie das beim Kauf ausdrücklich verlangen. Widerrufen Sie innerhalb der 14 Tage, erstatten wir den Preis abzüglich eines anteiligen Betrags für die genutzten Tage. Die Einzelheiten und ein Widerrufsformular finden Sie in unseren AGB."
+    },
+    "monthly": {
+      "q": "Ich habe schon ein Monatsabo. Was ändert sich?",
+      "a": "Nichts. Monatsabos aus der Zeit vor dem Pass laufen mit denselben Funktionen und zum selben Preis weiter, bis Sie sie kündigen. Wenn Sie stattdessen den Pass möchten, kündigen Sie Ihr Abo und kaufen Sie den Pass, sobald es abgelaufen ist."
+    },
+    "abroad": {
+      "q": "Brauche ich ein Konto oder muss ich vor Ort sein?",
+      "a": "Nein. Sie können Exposés von überall aus recherchieren und bewerten. Die kostenlosen Rechner funktionieren ganz ohne Konto."
+    }
+  },
+  "card": {
+    "tagline": "Vollständige Bewertungen und ein Kaufplan für Ihren gesamten Immobilienkauf.",
+    "features": {
+      "evaluation": "Vollständige Bewertung: mehrjährige Prognose, alle Warnsignale, PDF und Exposé per E-Mail",
+      "save": "Bewertungen speichern und teilen",
+      "import": "KI-Import von Exposés",
+      "plan": "Persönlicher Kaufplan mit Checklisten",
+      "contract": "Vollständige Kaufvertragserklärung: jede Klausel",
+      "documents": "Dokumentübersetzung bis 20 Seiten",
+      "access_one": "{{count}} Monat Zugang, keine automatische Verlängerung",
+      "access_other": "{{count}} Monate Zugang, keine automatische Verlängerung",
+      "accessLifetime": "Lebenslanger Zugang, keine Verlängerung"
+    },
+    "buy_one": "Jetzt kaufen – {{price}} für {{count}} Monat",
+    "buy_other": "Jetzt kaufen – {{price}} für {{count}} Monate",
+    "buyMore_one": "Jetzt kaufen – {{price}} für {{count}} weiteren Monat",
+    "buyMore_other": "Jetzt kaufen – {{price}} für {{count}} weitere Monate",
+    "buyLifetime": "Jetzt kaufen – {{price}}, lebenslanger Zugang",
+    "opening": "Kasse wird geöffnet …",
+    "availableSoon": "Bald verfügbar",
+    "createAccount": "Konto erstellen und kaufen",
+    "noRenewal": "Kein Abo und keine automatische Verlängerung.",
+    "extends": "Kaufen Sie erneut, während Ihr Pass noch läuft, beginnt der neue Zeitraum, wenn der aktuelle endet.",
+    "withdrawal": "Ihr 14-tägiges Widerrufsrecht erklären wir in unseren <terms>AGB</terms>."
+  }
+}

@@ -16,8 +16,10 @@ import deErrors from "./locales/de/errors.json"
 import deEvaluate from "./locales/de/evaluate.json"
 import deLanding from "./locales/de/landing.json"
 import deLearn from "./locales/de/learn.json"
+import deLegal from "./locales/de/legal.json"
 import deNotifications from "./locales/de/notifications.json"
 import dePlan from "./locales/de/plan.json"
+import dePricing from "./locales/de/pricing.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
 import enAuth from "./locales/en/auth.json"
@@ -28,8 +30,10 @@ import enErrors from "./locales/en/errors.json"
 import enEvaluate from "./locales/en/evaluate.json"
 import enLanding from "./locales/en/landing.json"
 import enLearn from "./locales/en/learn.json"
+import enLegal from "./locales/en/legal.json"
 import enNotifications from "./locales/en/notifications.json"
 import enPlan from "./locales/en/plan.json"
+import enPricing from "./locales/en/pricing.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
 
@@ -45,8 +49,10 @@ export const resources = {
     evaluate: enEvaluate,
     landing: enLanding,
     learn: enLearn,
+    legal: enLegal,
     notifications: enNotifications,
     plan: enPlan,
+    pricing: enPricing,
     settings: enSettings,
     shell: enShell,
   },
@@ -59,8 +65,10 @@ export const resources = {
     evaluate: deEvaluate,
     landing: deLanding,
     learn: deLearn,
+    legal: deLegal,
     notifications: deNotifications,
     plan: dePlan,
+    pricing: dePricing,
     settings: deSettings,
     shell: deShell,
   },

@@ -1616,25 +1616,25 @@ def test_vat_notes_match_the_frontend() -> None:
 
 def test_terms_snapshot_matches_frontend() -> None:
     """The emailed terms are exactly the /terms page sections (body text)."""
-    from app.legal.terms_snapshot import SNAPSHOT, TERMS_TSX, render_snapshot
+    from app.legal.terms_snapshot import SNAPSHOT, TERMS_SOURCE, render_snapshot
 
-    if not TERMS_TSX.exists():
+    if not TERMS_SOURCE.exists():
         pytest.skip("frontend sources not available")
-    expected = render_snapshot(TERMS_TSX.read_text(encoding="utf-8"))
+    expected = render_snapshot(TERMS_SOURCE.read_text(encoding="utf-8"))
     assert SNAPSHOT.read_text(encoding="utf-8") == expected, (
-        "terms.tsx changed: run python scripts/sync_terms_snapshot.py"
+        "terms text changed: run python scripts/sync_terms_snapshot.py"
     )
 
 
 def test_terms_snapshot_rejects_unknown_expressions() -> None:
     """A new value on the terms page needs an email placeholder first."""
-    from app.legal.terms_snapshot import jsx_to_email_html
+    from app.legal.terms_snapshot import sections_to_email_html
 
-    source = '<LegalSection title="1. X"><p>Price {secretPrice}</p></LegalSection>'
+    bad = [{"title": "1. X", "blocks": ["Price {{secretPrice}}"]}]
     with pytest.raises(ValueError, match="secretPrice"):
-        jsx_to_email_html(source)
-    ok = '<LegalSection title="1. X"><p>Only {offer}, {vatNote}</p></LegalSection>'
-    assert "{{ offer }}, {{ vat_note }}" in jsx_to_email_html(ok)
+        sections_to_email_html(bad)
+    ok = [{"title": "1. X", "blocks": ["Only {{offer}}, {{vatNote}}"]}]
+    assert "{{ offer }}, {{ vat_note }}" in sections_to_email_html(ok)
 
 
 def test_emailed_terms_use_the_configured_seller_and_vat(

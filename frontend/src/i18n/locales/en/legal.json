@@ -1,0 +1,392 @@
+{
+  "lastUpdated": "Last updated: {{date}}",
+  "privacy": {
+    "meta": {
+      "title": "Privacy Policy - HeimPath",
+      "description": "HeimPath privacy policy. Learn how we collect, use, and protect your personal data in compliance with GDPR."
+    },
+    "title": "Privacy Policy",
+    "controller": {
+      "title": "1. Data Controller",
+      "blocks": [
+        "The data controller responsible for processing your personal data is:",
+        "HeimPath<br/>Email: <mail>privacy@heimpath.com</mail>",
+        "For details about our company, please see our <imprint>Imprint</imprint>."
+      ]
+    },
+    "collected": {
+      "title": "2. What Data We Collect",
+      "blocks": [
+        "We collect and process the following categories of data:",
+        { "lead": "Account data" },
+        {
+          "list": [
+            "Email address, name, and password (hashed) when you create an account",
+            "Profile information you provide (e.g., citizenship, property preferences)"
+          ]
+        },
+        { "lead": "Usage data" },
+        {
+          "list": [
+            "Pages visited, features used, journey progress, and calculator inputs",
+            "Device information (browser type, operating system, screen resolution)",
+            "IP address and approximate location (country/region)"
+          ]
+        },
+        { "lead": "Uploaded documents" },
+        {
+          "list": [
+            "Documents you upload for translation (e.g., purchase agreements, rental contracts)",
+            "These may contain personal data of you and third parties (e.g., names, addresses, ID and bank details of buyer and seller) — please redact sensitive information before uploading if you wish",
+            "Documents and their translations are deleted automatically about {{days}} days after upload (see section 6)"
+          ]
+        },
+        { "lead": "Payment data" },
+        {
+          "list": [
+            "Payment processing is handled by Stripe. We do not store your credit card numbers",
+            "We receive transaction confirmations, pass and subscription status, and billing email from Stripe"
+          ]
+        }
+      ]
+    },
+    "basis": {
+      "title": "3. Legal Basis for Processing",
+      "blocks": [
+        "We process your data under the following legal bases (GDPR Art. 6):",
+        {
+          "list": [
+            "<label>Contract performance (Art. 6(1)(b)):</label> Processing necessary to provide our services (account management, journey tracking, calculations, document translation)",
+            "<label>Legitimate interest (Art. 6(1)(f)):</label> Analytics and error monitoring to improve our services, fraud prevention, and security",
+            "<label>Consent (Art. 6(1)(a)):</label> Marketing communications (you can withdraw consent at any time)",
+            "<label>Legal obligation (Art. 6(1)(c)):</label> Retention of billing records as required by German tax law"
+          ]
+        }
+      ]
+    },
+    "processors": {
+      "title": "4. Third-Party Services",
+      "intro": "We use the following third-party processors. Where required, we conclude data processing agreements (Auftragsverarbeitungsvertrag / AVV) under Art. 28 GDPR with them:",
+      "columns": ["Service", "Purpose", "Data shared"],
+      "rows": [
+        [
+          "Hetzner Online GmbH",
+          "Backend hosting (VPS)",
+          "All platform data, uploaded documents"
+        ],
+        [
+          "Vercel Inc.",
+          "Frontend hosting",
+          "Access logs (IP address, user-agent, request metadata)"
+        ],
+        [
+          "Anthropic PBC",
+          "AI translation and analysis of uploaded documents (Claude API)",
+          "Text extracted from uploaded documents"
+        ],
+        [
+          "Stripe",
+          "Payment processing",
+          "Email, subscription plan, payment details"
+        ],
+        ["Resend", "Transactional emails", "Email address, name"],
+        ["Sentry", "Error monitoring", "Error logs, device info, IP address"]
+      ],
+      "analyticsRow": [
+        "Umami Software, Inc.",
+        "Cookieless website analytics (Umami Cloud, EU region)",
+        "Page type, hostname, referring domain, browser and device details, IP address (used transiently, not stored; see section 5)"
+      ],
+      "anthropic": "Text extracted from uploaded documents is sent to Anthropic only to generate the translation and analysis you request, via Anthropic's commercial API.",
+      "hosting": "Our backend and your uploaded documents are hosted by Hetzner in the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and Resend) are based in the United States.",
+      "hostingAnalytics": "Umami Software, Inc. is also based in the United States, but our analytics data is hosted in its EU region.",
+      "transfers": "Transfers to them rely on the EU–US Data Privacy Framework adequacy decision where the provider is certified, and otherwise on Standard Contractual Clauses approved by the European Commission (Art. 45 and 46 GDPR)."
+    },
+    "cookies": {
+      "title": "5. Cookies and Tracking",
+      "essential": "We use essential cookies required for the platform to function (e.g., authentication tokens, session management). These do not require consent under the ePrivacy Directive.",
+      "analytics": [
+        "We use Umami, a cookieless web analytics service by Umami Software, Inc., to understand how our website is used. Our analytics data is hosted in Umami's EU region. Umami sets no cookies and does not store identifiers on your device. We therefore consider that no consent is required under §25 TDDDG (formerly TTDSG). Umami does not build a profile of you or follow you across other websites.",
+        "For each page view, Umami receives the page address and page title, both replaced in your browser by a generic page type (for example \"/journeys/$journeyId\"), so IDs, share links, tokens and query strings are never sent. It also receives our website's hostname, the domain of the referring website, your browser, operating system, device type, screen size and language. Your IP address is used, together with your browser's user agent and a regularly rotating salt, to compute an anonymous visitor hash, and to derive your approximate location (country, region and city). The IP address itself is not stored.",
+        "We also count a few anonymous actions, such as using a calculator or completing sign-up, without personal data such as your name, email address or account ID. If your browser sends a Do Not Track or Global Privacy Control signal, the analytics script is not loaded at all. The legal basis is our legitimate interest in improving our website (Art. 6(1)(f) GDPR)."
+      ],
+      "noTrackers": "We do not use advertising trackers or third-party analytics cookies. If this changes, we will ask for your consent first and update this policy."
+    },
+    "retention": {
+      "title": "6. Data Retention",
+      "blocks": [
+        {
+          "list": [
+            "<label>Account data:</label> Retained while your account is active. Deleted within 30 days of account deletion.",
+            "<label>Uploaded documents:</label> The file, extracted text and translation are deleted automatically within 24 hours after the {{days}}-day retention period ends. You can delete a document earlier at any time; account deletion also removes all documents and their stored files.",
+            "<label>Contract analyses:</label> The uploaded PDF or pasted text is not retained after the analysis, and the original filename is not stored. The resulting analysis (including quoted clause excerpts) is deleted automatically within 24 hours after the {{days}}-day retention period ends. You can delete an analysis earlier at any time, which also disables any share link you created for it.",
+            "<label>Billing records:</label> Retained for 10 years as required by German tax law (AO §147). Pass purchase records (date, amount and Stripe payment references) are kept for this period after account deletion, detached from your account.",
+            "<label>Error logs:</label> Retained for 90 days, then automatically purged."
+          ]
+        }
+      ]
+    },
+    "shareLinks": {
+      "title": "7. Calculation Share Links",
+      "blocks": [
+        "Saved calculations (hidden costs, mortgage eligibility, GmbH vs. private comparisons and property evaluations) are private. A share link exists only if you create one with the “Create share link” button; saving never creates one.",
+        {
+          "list": [
+            "Anyone with the link can open a read-only page without an account. It shows the calculation’s name and results, never your name, email or other account details. For mortgage eligibility it shows only the overall score, the likelihood and the maximum loan estimate as a €50k range, not your income, debts, SCHUFA rating, residency, employment, score breakdown or document checklist. For ownership comparisons it shows only relative results (the recommendation, the advantage in percent and the breakeven year), no euro amounts and none of your inputs. For property evaluations it shows the property’s figures before tax, not the address, your income, your tax rate or any after-tax result. The text next to the button lists what each link shows.",
+            "You can stop sharing at any time with “Stop sharing”. The old link stops working immediately.",
+            "Deleting the calculation (or your account) also removes its share link.",
+            "Shared pages are marked so that search engines do not index them."
+          ]
+        }
+      ]
+    },
+    "emails": {
+      "title": "8. Checklist and Email Tips",
+      "blocks": [
+        "If you request our buying checklist, we store your email address, the page you signed up on, any campaign parameters in the link you followed (utm_source, utm_medium, utm_campaign), the consent wording you agreed to and the times you agreed and confirmed.",
+        {
+          "list": [
+            "Purpose: to send you the checklist and occasional emails with tips for buying property in Germany. After you confirm, we send five tips emails over about three weeks (purchase costs, mortgages, the Notar appointment, hidden costs of a flat and what the HeimPath Pass includes). The series stops when you unsubscribe or once your account holds a HeimPath Pass.",
+            "Links in these emails carry campaign parameters (utm_source, utm_medium, utm_campaign, utm_content) so we can see which emails lead people to our site.",
+            "Legal basis: your consent (Art. 6(1)(a) GDPR), confirmed by the link in our confirmation email (double opt-in). We send nothing else until you confirm.",
+            "Every email has a one-click unsubscribe link. After you unsubscribe we keep only your address, the consent record and the unsubscribe date, as proof of consent and so we do not email you again by mistake.",
+            "If you later create a HeimPath account with the same address, we link the two so we know you already have the checklist.",
+            "Emails are sent through Resend, our email provider (section 4). You can ask us to delete your data at any time (section 9)."
+          ]
+        }
+      ]
+    },
+    "rights": {
+      "title": "9. Your Rights (GDPR)",
+      "blocks": [
+        "Under the General Data Protection Regulation, you have the following rights:",
+        {
+          "list": [
+            "<label>Right of access (Art. 15):</label> Request a copy of all personal data we hold about you",
+            "<label>Right to rectification (Art. 16):</label> Correct inaccurate personal data",
+            "<label>Right to erasure (Art. 17):</label> Request deletion of your personal data (\"right to be forgotten\")",
+            "<label>Right to restrict processing (Art. 18):</label> Limit how we use your data",
+            "<label>Right to data portability (Art. 20):</label> Receive your data in a machine-readable format",
+            "<label>Right to object (Art. 21):</label> Object to processing based on legitimate interest",
+            "<label>Right to withdraw consent (Art. 7(3)):</label> Withdraw consent for marketing communications at any time"
+          ]
+        },
+        "To exercise any of these rights, contact us at <mail>privacy@heimpath.com</mail>. We will respond within 30 days."
+      ]
+    },
+    "complaint": {
+      "title": "10. Right to Lodge a Complaint",
+      "blocks": [
+        "You have the right to lodge a complaint with a data protection supervisory authority. In Germany, you can contact:",
+        "Berliner Beauftragte für Datenschutz und Informationsfreiheit<br/>Friedrichstr. 219, 10969 Berlin<br/><site>www.datenschutz-berlin.de</site>"
+      ]
+    },
+    "changes": {
+      "title": "11. Changes to This Policy",
+      "blocks": [
+        "We may update this Privacy Policy from time to time. We will notify registered users of material changes via email at least 14 days before the changes take effect. The \"Last updated\" date at the top of this page indicates the most recent revision."
+      ]
+    },
+    "contact": {
+      "title": "12. Contact",
+      "blocks": [
+        "For privacy-related inquiries, please contact us at <mail>privacy@heimpath.com</mail>."
+      ]
+    }
+  },
+  "imprint": {
+    "meta": {
+      "title": "Imprint - HeimPath",
+      "description": "Impressum (Imprint) for HeimPath pursuant to §5 DDG. Company information, contact details, and legal notices."
+    },
+    "title": "Imprint (Impressum)",
+    "subtitle": "Information pursuant to §5 DDG (Digitale-Dienste-Gesetz)",
+    "company": {
+      "title": "Company Information",
+      "germany": "Germany"
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "Email:",
+      "phone": "Phone:"
+    },
+    "representative": "Represented by",
+    "register": {
+      "title": "Register Entry",
+      "court": "Registration court:",
+      "number": "Registration number:"
+    },
+    "vat": {
+      "title": "VAT Identification Number",
+      "label": "VAT ID pursuant to §27a Umsatzsteuergesetz:"
+    },
+    "editorial": {
+      "title": "Responsible for Content",
+      "label": "Responsible for content pursuant to §18 Abs. 2 MStV:"
+    },
+    "disputes": {
+      "title": "Consumer Dispute Resolution",
+      "blocks": [
+        "We are neither obligated nor willing to participate in dispute resolution proceedings before a consumer arbitration board (§36 VSBG)."
+      ]
+    },
+    "liabilityContent": {
+      "title": "Liability for Content",
+      "blocks": [
+        "As a service provider, we are responsible for our own content on these pages in accordance with general laws. Pursuant to Art. 8 of Regulation (EU) 2022/2065 (Digital Services Act), we are not obligated to monitor transmitted or stored third-party information or to investigate circumstances that indicate illegal activity; the liability exemptions of Art. 4 to 6 of the Digital Services Act apply to third-party information.",
+        "Obligations to remove or block the use of information under general law remain unaffected. However, liability in this regard is only possible from the point in time at which we become aware of a specific infringement. Upon becoming aware of such violations, we will remove the content immediately."
+      ]
+    },
+    "liabilityLinks": {
+      "title": "Liability for Links",
+      "blocks": [
+        "Our website contains links to external third-party websites over whose content we have no influence. We therefore cannot accept any liability for this third-party content. The respective provider or operator of the linked pages is always responsible for the content of the linked pages.",
+        "The linked pages were checked for possible legal violations at the time of linking. Illegal content was not recognizable at the time of linking. Permanent monitoring of the content of the linked pages is not reasonable without concrete evidence of an infringement. Upon becoming aware of legal violations, we will remove such links immediately."
+      ]
+    },
+    "copyright": {
+      "title": "Copyright",
+      "blocks": [
+        "The content and works on these pages created by the site operator are subject to German copyright law. Duplication, processing, distribution, and any form of commercialization of such material beyond the scope of copyright law require the prior written consent of the respective author or creator."
+      ]
+    }
+  },
+  "terms": {
+    "meta": {
+      "title": "Terms of Service - HeimPath",
+      "description": "Terms of Service for HeimPath, the German real estate navigator for foreign investors and immigrants."
+    },
+    "title": "Terms of Service",
+    "example": {
+      "pass": "the {{price}} pass {{term}}",
+      "period_one": "the {{count}} month",
+      "period_other": "the {{count}} months",
+      "periodLifetime": "the access period"
+    },
+    "sections": [
+      {
+        "title": "1. Scope of Services",
+        "blocks": [
+          "HeimPath (\"we\", \"us\", \"our\") provides an online platform that helps foreign investors and immigrants navigate the German real estate market. Our services include guided property journeys, financial calculators, a legal knowledge base, document translation tools, and a glossary of German real estate terminology.",
+          "By creating an account or using our services, you agree to these Terms of Service. If you do not agree, please do not use HeimPath."
+        ]
+      },
+      {
+        "title": "2. Important Disclaimers",
+        "blocks": [
+          {
+            "lead": "HeimPath is an informational and educational platform. We are not a law firm, tax advisory service, financial advisor, or licensed real estate broker."
+          },
+          "The content provided through our platform — including legal summaries, financial calculations, cost estimates, and document translations — is for general informational purposes only and does not constitute legal, tax, financial, or professional advice.",
+          "Our calculators provide estimates based on publicly available rates and user-provided inputs. Actual costs may vary. Always consult a qualified notary (Notar), tax advisor (Steuerberater), or legal professional before making property purchase decisions."
+        ]
+      },
+      {
+        "title": "3. User Accounts",
+        "blocks": [
+          "You must provide accurate and complete information when creating an account. You are responsible for maintaining the confidentiality of your login credentials and for all activities under your account.",
+          "You must be at least 18 years old to create an account. We reserve the right to suspend or terminate accounts that violate these terms."
+        ]
+      },
+      {
+        "title": "4. Acceptable Use",
+        "blocks": [
+          "You agree not to:",
+          {
+            "list": [
+              "Use the platform for any unlawful purpose or in violation of applicable laws",
+              "Upload documents you do not have the legal right to share",
+              "Attempt to gain unauthorized access to other users' accounts or data",
+              "Reverse-engineer, decompile, or attempt to extract source code from our platform",
+              "Use automated tools to scrape or collect data from the platform"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "5. The HeimPath Pass and Payments",
+        "blocks": [
+          "HeimPath sells one product, the HeimPath Pass, for a single payment (currently {{offer}}). The pass unlocks the paid features of the app for the period of access shown on the pricing page and at checkout. Payment is taken once through our payment processor (Stripe). The pass does not renew automatically and we do not charge you again unless you buy it again. Prices are shown in EUR, {{vatNote}}.",
+          "If you buy the pass again while it is active, the new period starts when the current one ends. When a pass ends, your account and saved data remain available under our data-retention rules, but paid features are locked until you buy the pass again.",
+          "<b>Right of withdrawal.</b> As a consumer you may withdraw from the purchase within 14 days of buying the pass, without giving a reason. To withdraw, send a clear statement (for example by email to <sellerMail>{{sellerEmail}}</sellerMail> or by post to {{sellerName}}, {{sellerAddress}}). You may use the model withdrawal form below, but you do not have to. Sending your statement before the 14 days end is enough. We refund you to your original payment method within 14 days of receiving it and end the pass.",
+          {
+            "testId": "withdrawal-expiry",
+            "text": "<b>Immediate start and pro-rata refund.</b> The pass is a digital service that starts as soon as payment is confirmed, because before checkout you tick a box asking us to start immediately (§356(4) BGB). You keep your 14-day right of withdrawal. If you withdraw after the pass has started, you pay for the days you used: we refund the price minus a pro-rata amount for those days (§357a(2) BGB). For example, with {{examplePass}}, withdrawing after 3 days means paying for 3 days of {{examplePeriod}}. Your right of withdrawal ends early only if the service has been fully performed within the 14 days. We store your request and its time with your order and repeat it in your order confirmation email."
+          },
+          {
+            "form": {
+              "testId": "withdrawal-form",
+              "title": "Model withdrawal form (Muster-Widerrufsformular)",
+              "paragraphs": [
+                "(Complete and return this form only if you wish to withdraw from the contract.)",
+                "To {{sellerName}}, {{sellerAddress}}, {{sellerEmail}}:",
+                "I/We (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the purchase of the following service: the HeimPath Pass."
+              ],
+              "fields": [
+                "Ordered on (*)/received on (*):",
+                "Name of consumer(s):",
+                "Address of consumer(s):",
+                "Signature of consumer(s) (only if this form is notified on paper):",
+                "Date:"
+              ],
+              "note": "(*) Delete as appropriate."
+            }
+          },
+          "Members who started a monthly subscription before the pass was introduced keep it on its existing terms and can cancel it at any time in their account settings; cancellation takes effect at the end of the current billing period. A pass can be bought once that subscription has ended."
+        ]
+      },
+      {
+        "title": "6. Document Translation",
+        "blocks": [
+          "Our document translation feature uses automated translation technology. Translations are provided as-is and may contain inaccuracies, particularly for legal and financial terminology.",
+          "Translated documents should be reviewed by a qualified professional before being relied upon for legal or financial decisions. We flag terms that may require expert review, but this flagging is not exhaustive.",
+          "Documents you upload are processed in accordance with our Privacy Policy. We do not claim ownership of your uploaded documents."
+        ]
+      },
+      {
+        "title": "7. Intellectual Property",
+        "blocks": [
+          "All content on HeimPath — including text, graphics, logos, and software — is owned by HeimPath or its licensors and protected by applicable intellectual property laws.",
+          "You retain ownership of any documents you upload. By using our translation and analysis features, you grant us a limited license to process your documents solely for the purpose of providing the requested services."
+        ]
+      },
+      {
+        "title": "8. Limitation of Liability",
+        "blocks": [
+          "We are liable without limitation for damage caused intentionally or by gross negligence, for injury to life, body or health, and under the German Product Liability Act (Produkthaftungsgesetz).",
+          "For slight negligence we are liable only if we breach an essential contractual obligation (a cardinal obligation: one whose fulfilment makes the proper performance of the contract possible in the first place and on whose fulfilment you may regularly rely), and then only for the foreseeable damage typical for this kind of contract. Otherwise we are not liable for slight negligence.",
+          "These limits also apply to our employees, representatives and agents. Mandatory statutory liability is not affected.",
+          "We do not guarantee the accuracy, completeness, or timeliness of any information provided through the platform, including but not limited to tax rates, legal summaries, cost calculations, and market data."
+        ]
+      },
+      {
+        "title": "9. Termination",
+        "blocks": [
+          "You may delete your account at any time through your account settings. We may suspend or terminate your account if you violate these terms.",
+          "Upon termination, your right to use the platform ceases immediately. We may retain certain data as required by law or for legitimate business purposes, as described in our Privacy Policy."
+        ]
+      },
+      {
+        "title": "10. Changes to These Terms",
+        "blocks": [
+          "We may update these Terms of Service from time to time. We will notify registered users of material changes via email or an in-app notification at least 14 days before the changes take effect.",
+          "Continued use of the platform after changes take effect constitutes acceptance of the updated terms."
+        ]
+      },
+      {
+        "title": "11. Governing Law and Jurisdiction",
+        "blocks": [
+          "These terms are governed by the laws of the Federal Republic of Germany. If you are a consumer, this choice of law does not take away the protection of the mandatory consumer law of the country where you habitually reside.",
+          "If you are a merchant (Kaufmann), a legal entity under public law or a special fund under public law, the exclusive place of jurisdiction for all disputes arising from these terms is Berlin, Germany. Consumers may sue and be sued at the courts that have jurisdiction by law.",
+          "Consumer dispute resolution: we are neither obligated nor willing to participate in dispute resolution proceedings before a consumer arbitration board (§36 VSBG)."
+        ]
+      },
+      {
+        "title": "12. Contact",
+        "blocks": [
+          "If you have questions about these Terms of Service, please contact us at <mail>legal@heimpath.com</mail>."
+        ]
+      }
+    ]
+  }
+}
