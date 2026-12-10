@@ -19,6 +19,20 @@ interface IProps {
 }
 
 /******************************************************************************
+                              Functions
+******************************************************************************/
+
+/**
+ * Break-even note under the advantage. The break-even year only compares
+ * rental cash flow, so it is shown only when the GmbH also wins on total
+ * wealth at exit, and says it is before exit tax.
+ */
+function breakEvenNote(results: IHeadlineResult): string | null {
+  if (results.gmbhAdvantageAtExit <= 0 || !results.breakevenYear) return null
+  return `GmbH rental cash flow breaks even in year ${results.breakevenYear} (before exit tax)`
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
@@ -27,6 +41,7 @@ function OwnershipComparisonHeadline(props: Readonly<IProps>) {
   const { results } = props
   const gmbhWins = results.gmbhAdvantageAtExit > 0
   const advantage = Math.abs(results.gmbhAdvantageAtExit)
+  const breakEven = breakEvenNote(results)
 
   return (
     <div className="space-y-6">
@@ -63,10 +78,8 @@ function OwnershipComparisonHeadline(props: Readonly<IProps>) {
           )}
           {formatEur(advantage)}
         </p>
-        {results.breakevenYear && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            GmbH breaks even at year {results.breakevenYear}
-          </p>
+        {breakEven && (
+          <p className="mt-1 text-xs text-muted-foreground">{breakEven}</p>
         )}
       </div>
 

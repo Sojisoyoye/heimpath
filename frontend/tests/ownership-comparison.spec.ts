@@ -60,6 +60,19 @@ const PRIVATE_WINS = {
   extended_trade_tax_reduction: true,
 }
 
+const GMBH_WINS = {
+  ...PRIVATE_WINS,
+  private: scenario({
+    effective_tax_rate: 0.4431,
+    total_net_rental_income: 574586.19,
+    capital_gains_tax: 247237.36,
+    net_exit_proceeds: 1310730.06,
+    total_wealth: 1885316.25,
+  }),
+  gmbh_advantage_at_exit: 167541.79,
+  recommendation: "GmbH structure is more tax-efficient for your scenario",
+}
+
 /** Open the calculator and answer calculate requests with `response`. */
 async function openWithResponse(page: Page, response: object) {
   const bodies: Record<string, unknown>[] = []
@@ -98,6 +111,27 @@ test.describe("ownership comparison", () => {
 
     await expect(page.getByLabel("Total property value (€)")).toBeVisible()
     await expect(page.getByLabel("Annual rental income (€)")).toBeVisible()
+  })
+
+  test("when private wins, no break-even note is shown", async ({ page }) => {
+    await openWithResponse(page, PRIVATE_WINS)
+    await compare(page)
+
+    await expect(page.getByText("Private advantage")).toBeVisible()
+    await expect(page.getByText(/breaks even/)).toHaveCount(0)
+  })
+
+  test("when the GmbH wins, the note is about rental cash flow", async ({
+    page,
+  }) => {
+    await openWithResponse(page, GMBH_WINS)
+    await compare(page)
+
+    await expect(
+      page.getByText(
+        "GmbH rental cash flow breaks even in year 2 (before exit tax)",
+      ),
+    ).toBeVisible()
   })
 
   test("the exit breakdown adds up to the net exit proceeds", async ({
