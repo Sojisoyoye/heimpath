@@ -216,7 +216,6 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         <FormRow
           htmlFor="propertyPrice"
           label={t("mortgage.form.priceLabel")}
-          hint={t("mortgage.form.priceHint")}
           error={
             showErrors && errors.propertyPrice
               ? t("mortgage.form.priceError")
@@ -227,6 +226,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
             id="propertyPrice"
             type="text"
             inputMode="numeric"
+            placeholder={t("mortgage.form.pricePlaceholder")}
             value={formatPrice(fields.propertyPrice)}
             onChange={handlePropertyPriceChange}
             aria-invalid={showErrors && errors.propertyPrice ? true : undefined}

@@ -133,6 +133,21 @@ test.describe("calculators hub (MVP set)", () => {
     await expect(page.locator("#purchasePrice")).toHaveValue("250.000")
   })
 
+  test("example values sit inside the fields, not under them", async ({
+    page,
+  }) => {
+    const examples: [string, string, string][] = [
+      ["costs", "#propertyPrice", "e.g. 400,000"],
+      ["mortgage", "#propertyPrice", "e.g. 400,000"],
+      ["eligibility", "#da-monthlyNetIncome", "e.g. 4,000"],
+    ]
+    for (const [tab, field, example] of examples) {
+      await page.goto(`/calculators?tab=${tab}`)
+      await expect(page.locator(field)).toHaveAttribute("placeholder", example)
+      await expect(page.getByText(example, { exact: true })).toHaveCount(0)
+    }
+  })
+
   test("unknown ?tab=search falls back to the hub", async ({ page }) => {
     await page.goto("/calculators?tab=search")
     await expectHub(page)

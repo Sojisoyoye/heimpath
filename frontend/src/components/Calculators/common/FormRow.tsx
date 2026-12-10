@@ -15,7 +15,7 @@ interface IProps {
   required?: boolean
   optional?: boolean
   error?: string
-  /** Muted help line under the input, e.g. "e.g. 400,000". */
+  /** Muted help line under the input. Example values go in the input's placeholder. */
   hint?: string
   children: ReactNode
 }

@@ -258,11 +258,12 @@ function NumberRow(
     value: string
     onChange: (value: string) => void
     hint?: string
+    placeholder?: string
     min?: number
     max?: number
   }>,
 ) {
-  const { id, label, value, onChange, hint, min, max } = props
+  const { id, label, value, onChange, hint, placeholder, min, max } = props
   return (
     <FormRow htmlFor={id} label={label} hint={hint}>
       <Input
@@ -270,6 +271,7 @@ function NumberRow(
         type="number"
         min={min}
         max={max}
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -284,7 +286,7 @@ function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
         <NumberRow
           id="rvb-price"
           label="Property price (€)"
-          hint="e.g. 450,000"
+          placeholder="e.g. 450,000"
           min={0}
           value={form.propertyPrice}
           onChange={(v) => onChange({ propertyPrice: v })}
@@ -292,7 +294,7 @@ function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
         <NumberRow
           id="rvb-rent"
           label="Rent for a similar flat (€/month)"
-          hint="e.g. 1,800"
+          placeholder="e.g. 1,800"
           min={0}
           value={form.monthlyRent}
           onChange={(v) => onChange({ monthlyRent: v })}
