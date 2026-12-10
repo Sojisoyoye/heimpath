@@ -31,7 +31,11 @@ const useAuth = (redirectTo?: string) => {
   const navigate = useNavigate()
   const { showErrorToast } = useCustomToast()
 
-  const { data: user } = useQuery<UserPublic | null, Error>({
+  const {
+    data: user,
+    error: userError,
+    refetch: refetchUser,
+  } = useQuery<UserPublic | null, Error>({
     queryKey: ["currentUser"],
     queryFn: UsersService.readUserMe,
     enabled: isLoggedIn(),
@@ -94,6 +98,9 @@ const useAuth = (redirectTo?: string) => {
     loginMutation,
     logout,
     user,
+    /** Set when the current user could not be loaded (gates show an error). */
+    userError,
+    refetchUser,
   }
 }
 

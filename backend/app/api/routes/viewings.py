@@ -2,9 +2,9 @@
 
 import uuid
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, require_pass_for_changes
 from app.schemas.viewing import (
     PropertyViewingCreate,
     PropertyViewingListResponse,
@@ -13,7 +13,12 @@ from app.schemas.viewing import (
 )
 from app.services import viewing_service
 
-router = APIRouter(prefix="/viewings", tags=["viewings"])
+# A pass feature (#312): DELETE stays open so anyone can remove their data.
+router = APIRouter(
+    prefix="/viewings",
+    tags=["viewings"],
+    dependencies=[Depends(require_pass_for_changes)],
+)
 
 
 @router.get("", response_model=PropertyViewingListResponse)

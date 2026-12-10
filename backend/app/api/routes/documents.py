@@ -21,7 +21,6 @@ from sqlalchemy.exc import IntegrityError
 from app.api.deps import AsyncSessionDep, CurrentUser
 from app.core.config import settings
 from app.core.data_retention import get_document_expiry
-from app.models import SubscriptionTier
 from app.models.document import Document, DocumentStatus, DocumentType
 from app.schemas.document import (
     DocumentDetailResponse,
@@ -34,6 +33,8 @@ from app.schemas.document import (
     DocumentUsageResponse,
 )
 from app.services import document_service, rate_limit_service
+from app.services.entitlements import has_paid_access
+from app.services.pass_service import effective_tier
 from app.tasks.document_tasks import process_document_task
 
 logger = logging.getLogger(__name__)
@@ -151,10 +152,7 @@ async def upload_document(
             detail="Uploaded file is empty",
         )
 
-    is_premium = current_user.subscription_tier in (
-        SubscriptionTier.PREMIUM,
-        SubscriptionTier.ENTERPRISE,
-    )
+    is_premium = has_paid_access(current_user)
 
     try:
         document = await document_service.save_upload(
@@ -217,17 +215,14 @@ async def get_usage(
         session=session, user_id=current_user.id
     )
 
-    is_premium = current_user.subscription_tier in (
-        SubscriptionTier.PREMIUM,
-        SubscriptionTier.ENTERPRISE,
-    )
+    is_premium = has_paid_access(current_user)
 
     return DocumentUsageResponse(
         documents_used=count,
         page_limit=settings.MAX_PAGES_PREMIUM
         if is_premium
         else settings.MAX_PAGES_FREE,
-        subscription_tier=current_user.subscription_tier.value,
+        subscription_tier=effective_tier(current_user).value,
     )
 
 

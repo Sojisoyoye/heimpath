@@ -70,12 +70,6 @@ const ROWS = [
     broker: "Works for seller",
     heimpath: true,
   },
-  {
-    feature: "Cost",
-    diy: "Your time (weeks)",
-    broker: "€10k–€25k commission",
-    heimpath: "Free during beta",
-  },
 ] as const
 
 const COLUMNS = [

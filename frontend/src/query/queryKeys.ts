@@ -53,6 +53,7 @@ export const queryKeys = {
   subscriptions: {
     all: ["subscriptions"] as const,
     current: () => [...queryKeys.subscriptions.all, "current"] as const,
+    passes: () => [...queryKeys.subscriptions.all, "passes"] as const,
   },
 
   // Calculator queries

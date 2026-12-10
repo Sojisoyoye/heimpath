@@ -1,9 +1,9 @@
 /**
  * Evaluation Section
- * Displays calculated results: yields, cashflow, tax, and return on equity
+ * Displays calculated results: yields, cashflow, tax, and return on equity.
+ * Without the pass only the free part is shown (task #312).
  */
 
-import { Link } from "@tanstack/react-router"
 import {
   Calculator,
   Home,
@@ -18,10 +18,8 @@ import {
   EUR_FORMATTER_2 as CURRENCY_FORMATTER,
   PERCENT_FORMATTER,
 } from "@/common/utils/formatters"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { isLoggedIn } from "@/hooks/useAuth"
 import type { EvaluationResults } from "../types"
 
 interface IProps {
@@ -49,12 +47,6 @@ const GRADE_COLORS: Record<string, string> = {
                               Functions
 ******************************************************************************/
 
-/** Current path + query, for post-auth redirects. SSR-safe (no window on the server). */
-function getRedirectPath(): string {
-  if (typeof window === "undefined") return "/tools/roi-calculator"
-  return window.location.pathname + window.location.search
-}
-
 /** Format tax impact: positive = benefit ("+"), negative = tax ("-"). */
 function formatTaxImpact(value: number): {
   label: string
@@ -70,6 +62,17 @@ function formatTaxImpact(value: number): {
     label: "Taxes",
     formatted: `- ${CURRENCY_FORMATTER.format(Math.abs(value))}`,
   }
+}
+
+/** Net yield in percent: annual rent minus non-recoverable costs / price. */
+function netYieldPercent(results: EvaluationResults): number {
+  const purchasePrice =
+    results.grossRentalYield > 0
+      ? results.netColdRentAnnual / results.grossRentalYield
+      : 0
+  const annualNOI =
+    (results.monthlyCashflowPretax + results.monthlyDebtService) * 12
+  return purchasePrice > 0 ? (annualNOI / purchasePrice) * 100 : 0
 }
 
 /** Score gross rental yield (0–10). */
@@ -179,13 +182,7 @@ function InvestmentScore(props: { results: EvaluationResults }) {
   const { results } = props
 
   const grossYieldPct = results.grossRentalYield * 100
-  const purchasePrice =
-    results.grossRentalYield > 0
-      ? results.netColdRentAnnual / results.grossRentalYield
-      : 0
-  const annualNOI =
-    (results.monthlyCashflowPretax + results.monthlyDebtService) * 12
-  const netYieldPct = purchasePrice > 0 ? (annualNOI / purchasePrice) * 100 : 0
+  const netYieldPct = netYieldPercent(results)
   const cocPct =
     results.equity > 0
       ? ((results.monthlyCashflowAfterTax * 12) / results.equity) * 100
@@ -289,14 +286,85 @@ function OwnerOccupierView(props: { results: EvaluationResults }) {
   )
 }
 
-/** Investment results view. */
+/** Cashflow after tax, the headline number (free). */
+function CashflowHero(props: { results: EvaluationResults }) {
+  const { results } = props
+  const isPositive = results.monthlyCashflowAfterTax >= 0
+  const CashflowIcon = isPositive ? TrendingUp : TrendingDown
+
+  return (
+    <div
+      className={cn(
+        "rounded-lg p-4 border-2",
+        isPositive
+          ? "bg-green-50 border-green-300 dark:bg-green-950/30 dark:border-green-700"
+          : "bg-red-50 border-red-300 dark:bg-red-950/30 dark:border-red-700",
+      )}
+      data-testid="evaluation-cashflow"
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <CashflowIcon
+          className={cn(
+            "h-5 w-5",
+            isPositive ? "text-green-600" : "text-red-600",
+          )}
+        />
+        <span className="text-sm font-medium">Cashflow after Taxes</span>
+      </div>
+      <span
+        className={cn(
+          "text-2xl font-bold",
+          isPositive
+            ? "text-green-600 dark:text-green-400"
+            : "text-red-600 dark:text-red-400",
+        )}
+      >
+        {CURRENCY_FORMATTER.format(results.monthlyCashflowAfterTax)} / month
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Free result (task #312, audit §5 Q2): monthly cashflow, cash needed and
+ * gross/net yield. The top red flag is shown by the red flags card.
+ */
+function FreeInvestorView(props: { results: EvaluationResults }) {
+  const { results } = props
+
+  return (
+    <CardContent className="space-y-4 pt-4" data-testid="evaluation-free">
+      <CashflowHero results={results} />
+      <div className="space-y-1">
+        <ResultLine
+          label="Cash needed"
+          value={CURRENCY_FORMATTER.format(Math.max(0, results.equity))}
+          highlight
+          info="Your own money: purchase price plus buying costs, minus the loan"
+        />
+        <ResultLine
+          label="Gross Rental Yield"
+          value={PERCENT_FORMATTER.format(results.grossRentalYield)}
+          info="Annual cold rent / Purchase price"
+        />
+        <ResultLine
+          label="Net Rental Yield"
+          value={PERCENT_FORMATTER.format(netYieldPercent(results) / 100)}
+          info="Annual cold rent minus non-recoverable costs / Purchase price"
+        />
+      </div>
+    </CardContent>
+  )
+}
+
+/** Investment results view (full report). */
 function InvestorView(props: { results: EvaluationResults }) {
   const { results } = props
   const isPositive = results.monthlyCashflowAfterTax >= 0
   const CashflowIcon = isPositive ? TrendingUp : TrendingDown
 
   return (
-    <CardContent className="space-y-4 pt-4">
+    <CardContent className="space-y-4 pt-4" data-testid="evaluation-full">
       {/* Main cashflow display */}
       <div
         className={cn(
@@ -481,45 +549,6 @@ function InvestorView(props: { results: EvaluationResults }) {
   )
 }
 
-/**
- * Blurs the full result for anonymous visitors and shows a sign-up/log-in
- * CTA. Applies to every anonymous visit to this page, not just ones
- * arriving from the landing page — the calculator itself stays free to
- * use, only the detailed result requires an account.
- */
-function SignupGate(props: { children: React.ReactNode }) {
-  const { children } = props
-
-  return (
-    <div className="relative">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none blur-md"
-      >
-        {children}
-      </div>
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/70 px-6 text-center backdrop-blur-sm">
-        <p className="max-w-xs text-sm text-muted-foreground">
-          Sign up free (or log in) to see your full evaluation — yield,
-          cashflow, tax impact, and multi-year projections.
-        </p>
-        <div className="flex gap-2">
-          <Button size="sm" asChild>
-            <Link to="/signup" search={{ redirect: getRedirectPath() }}>
-              Sign Up Free
-            </Link>
-          </Button>
-          <Button size="sm" variant="outline" asChild>
-            <Link to="/login" search={{ redirect: getRedirectPath() }}>
-              Log In
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 /** Default component. Evaluation results section. */
 function EvaluationSection(props: IProps) {
   const { results, isOwnerOccupier, isLoading, className } = props
@@ -542,6 +571,8 @@ function EvaluationSection(props: IProps) {
 
   const resultView = isOwnerOccupier ? (
     <OwnerOccupierView results={results} />
+  ) : results.fullReport === false ? (
+    <FreeInvestorView results={results} />
   ) : (
     <InvestorView results={results} />
   )
@@ -557,7 +588,7 @@ function EvaluationSection(props: IProps) {
           )}
         </CardTitle>
       </CardHeader>
-      {isLoggedIn() ? resultView : <SignupGate>{resultView}</SignupGate>}
+      {resultView}
     </Card>
   )
 }

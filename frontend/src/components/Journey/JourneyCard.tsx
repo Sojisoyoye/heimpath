@@ -34,6 +34,8 @@ interface IProps {
   journey: JourneyPublic
   progress?: JourneyProgress
   onDelete?: (id: string) => void
+  /** Without a pass the journey can only be viewed (#312). */
+  readOnly?: boolean
   className?: string
 }
 
@@ -47,7 +49,7 @@ interface IProps {
 
 /** Default component. Journey summary card. */
 function JourneyCard(props: IProps) {
-  const { journey, progress, onDelete, className } = props
+  const { journey, progress, onDelete, readOnly, className } = props
 
   const stateName =
     GERMAN_STATES.find((s) => s.code === journey.property_location)?.name ||
@@ -153,7 +155,9 @@ function JourneyCard(props: IProps) {
             params={{ journeyId: journey.id }}
             search={{ phase: undefined }}
           >
-            {journey.completed_at ? "View Journey" : "Continue Journey"}
+            {journey.completed_at || readOnly
+              ? "View Journey"
+              : "Continue Journey"}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>

@@ -1,4 +1,10 @@
-import { AuthService, OpenAPI, UsersService } from "../../src/client"
+import {
+  AuthService,
+  JourneysService,
+  OpenAPI,
+  UsersService,
+  ViewingsService,
+} from "../../src/client"
 import { firstSuperuser, firstSuperuserPassword } from "../config"
 
 // Node.js direct backend calls (not through the Vite proxy). BACKEND_URL is a
@@ -33,4 +39,63 @@ export const createUser = async ({
   } finally {
     OpenAPI.TOKEN = previousToken
   }
+}
+
+const asUser = async <T>(
+  email: string,
+  password: string,
+  run: () => Promise<T>,
+): Promise<T> => {
+  const { access_token } = await AuthService.login({
+    requestBody: { email, password },
+  })
+  const previousToken = OpenAPI.TOKEN
+  OpenAPI.TOKEN = access_token
+  try {
+    return await run()
+  } finally {
+    OpenAPI.TOKEN = previousToken
+  }
+}
+
+/**
+ * A user without paid access who still has a journey and a viewing, as after
+ * a pass ends (#312). Paid access comes from a temporary superuser flag.
+ */
+export const createLapsedUserWithData = async ({
+  email,
+  password,
+}: {
+  email: string
+  password: string
+}) => {
+  const user = await asUser(firstSuperuser, firstSuperuserPassword, () =>
+    UsersService.createUser({
+      requestBody: {
+        email,
+        password,
+        email_verified: true,
+        is_superuser: true,
+        full_name: "Lapsed Pass Holder",
+      },
+    }),
+  )
+  const { journey, viewing } = await asUser(email, password, async () => ({
+    journey: await JourneysService.createJourney({
+      requestBody: {
+        title: "Flat in Leipzig",
+        questionnaire: { property_use: "live_in", budget_euros: 250000 },
+      },
+    }),
+    viewing: await ViewingsService.createViewing({
+      requestBody: { address: "Karl-Liebknecht-Str. 1, Leipzig" },
+    }),
+  }))
+  await asUser(firstSuperuser, firstSuperuserPassword, () =>
+    UsersService.updateUser({
+      userId: user.id,
+      requestBody: { is_superuser: false },
+    }),
+  )
+  return { user, journey, viewing }
 }

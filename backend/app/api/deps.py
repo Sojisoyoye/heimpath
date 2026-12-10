@@ -181,6 +181,43 @@ def get_optional_current_user(
 OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]
 
 
+def get_optional_current_user_or_401(
+    request: Request,
+    session: SessionDep,
+    token: Annotated[str | None, Depends(_resolve_token)] = None,
+) -> User | None:
+    """None for anonymous visitors; 401 when a signed-in session needs a refresh.
+
+    For public endpoints whose answer depends on the plan (the evaluation's
+    free part vs. the full report): a pass holder whose access token expired
+    must get a 401, so the client refreshes the token, instead of a silently
+    reduced anonymous answer. That covers an invalid or expired token, and
+    no access token at all while a refresh_token cookie is present: the
+    access_token cookie expires with the token, so the browser drops it.
+    """
+    if not token:
+        if request.cookies.get("refresh_token"):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Access token expired",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return None
+    user = get_optional_current_user(session, token)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+
+OptionalCurrentUserOr401 = Annotated[
+    User | None, Depends(get_optional_current_user_or_401)
+]
+
+
 def get_current_active_superuser(current_user: CurrentUser) -> User:
     if not current_user.is_superuser:
         raise HTTPException(
@@ -197,3 +234,27 @@ def public_share_headers(response: Response) -> None:
     index them.
     """
     response.headers.update(PUBLIC_SHARE_HEADERS)
+
+
+_ALWAYS_ALLOWED_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "DELETE"})
+
+
+def require_pass_for_changes(request: Request, current_user: CurrentUser) -> None:
+    """Router dependency: changes need the HeimPath Pass (task #312).
+
+    Superusers and legacy subscribers pass via ``has_paid_access``. Reading
+    (GET/HEAD) and DELETE are always allowed, so people without a pass can
+    still see, export and remove their own data (GDPR Art. 15, 17, 20).
+    Raises 402 with ``code="pass_required"``.
+    """
+    from app.services.entitlements import has_paid_access  # avoid import cycle
+
+    if request.method in _ALWAYS_ALLOWED_METHODS or has_paid_access(current_user):
+        return
+    raise HTTPException(
+        status_code=status.HTTP_402_PAYMENT_REQUIRED,
+        detail={
+            "code": "pass_required",
+            "message": "This feature needs the HeimPath Pass.",
+        },
+    )

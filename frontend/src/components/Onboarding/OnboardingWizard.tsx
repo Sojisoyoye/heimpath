@@ -96,7 +96,7 @@ const PRIORITIES: ReadonlyArray<{
   {
     id: "start_journey",
     label: "Start My Journey",
-    description: "Get a personalized step-by-step buying guide",
+    description: "A personalised buying guide, with the HeimPath Pass",
     icon: MapIcon,
   },
   {
@@ -134,13 +134,13 @@ const PRIORITY_CONFIG: Record<
     route: "/journeys/new",
     cta: "Start My Journey",
     detail:
-      "Get a personalised step-by-step guide tailored to your citizenship and situation. We'll walk you through every phase from research to closing.",
+      "With the HeimPath Pass you get a personalised step-by-step guide tailored to your citizenship and situation. We'll walk you through every phase from research to closing.",
   },
   evaluate_property: {
     route: "/evaluate",
     cta: "Evaluate a Property",
     detail:
-      "Found a listing? Enter the details and we'll calculate your monthly costs, cashflow projections, and expected return on investment.",
+      "Found a listing? Enter the details to see the monthly cashflow, the cash you need, the yield and the top red flag for free. The HeimPath Pass adds the multi-year model and every red flag.",
   },
 }
 

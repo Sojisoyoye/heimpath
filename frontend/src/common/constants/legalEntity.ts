@@ -54,3 +54,14 @@ export const LEGAL_ENTITY: ILegalEntity = {
   editorialResponsibleName: "[Name]",
   editorialResponsibleAddress: "[Address]",
 }
+
+/**
+ * Seller details as printed in the terms and the order confirmation. The API
+ * (/subscriptions/passes, from the backend LEGAL_ENTITY_* settings) is the
+ * source; this is the prerender fallback.
+ */
+export const SELLER_FALLBACK = {
+  name: LEGAL_ENTITY.legalName,
+  address: `${LEGAL_ENTITY.street}, ${LEGAL_ENTITY.postalCodeCity}, ${LEGAL_ENTITY.country}`,
+  email: LEGAL_ENTITY.email,
+}

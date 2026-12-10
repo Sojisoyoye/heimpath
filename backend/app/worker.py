@@ -11,7 +11,11 @@ celery_app = Celery(
     "heimpath",
     broker=settings.REDIS_URL,
     backend=settings.REDIS_URL,
-    include=["app.tasks.document_tasks", "app.tasks.scheduled_tasks"],
+    include=[
+        "app.tasks.document_tasks",
+        "app.tasks.email_tasks",
+        "app.tasks.scheduled_tasks",
+    ],
 )
 celery_app.conf.update(
     task_serializer="json",
@@ -40,6 +44,11 @@ celery_app.conf.update(
         "purge-expired-documents": {
             "task": "app.tasks.scheduled_tasks.purge_expired_documents",
             "schedule": crontab(hour=3, minute=15),  # daily 03:15 UTC (GDPR retention)
+        },
+        "process-pass-expiries": {
+            "task": "app.tasks.scheduled_tasks.process_pass_expiries",
+            # Hourly: roll finished pass windows, send reminders (#312)
+            "schedule": crontab(minute=40),
         },
     },
 )

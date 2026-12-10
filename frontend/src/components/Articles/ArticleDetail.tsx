@@ -337,7 +337,7 @@ function ArticleDetail(props: IProps) {
       <Separator />
 
       {/* Lead-gen CTA for anonymous visitors */}
-      <LeadGenBanner message="Sign up for a free account to rate articles, bookmark content, and customize your feed." />
+      <LeadGenBanner message="Create an account to rate articles, bookmark content, and customize your feed." />
 
       {/* Key Takeaways */}
       <KeyTakeaways takeaways={article.keyTakeaways} />

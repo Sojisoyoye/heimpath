@@ -10,8 +10,6 @@ from app import crud
 from app.core.config import settings
 from app.models import ProcessedWebhookEvent, SubscriptionTier, User, UserCreate
 from app.services.payment_service import (
-    CheckoutSessionError,
-    CheckoutSessionResult,
     CustomerNotFoundError,
     SubscriptionError,
     WebhookEvent,
@@ -64,81 +62,27 @@ def test_get_current_subscription_free_user(
     assert data["status"] is None
 
 
+def test_legacy_subscription_checkout_is_retired(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """#312: new subscriptions are no longer sold; the endpoint answers 410."""
+    r = client.post(
+        f"{settings.API_V1_STR}/subscriptions/checkout",
+        headers=normal_user_token_headers,
+        json={
+            "tier": "premium",
+            "success_url": "https://example.com/success",
+            "cancel_url": "https://example.com/cancel",
+        },
+    )
+    assert r.status_code == 410
+    assert "one-time pass" in r.json()["detail"]
+
+
 def test_get_current_subscription_unauthenticated(client: TestClient) -> None:
     """Test that unauthenticated users cannot get subscription status."""
     r = client.get(f"{settings.API_V1_STR}/subscriptions/current")
     assert r.status_code == 401
-
-
-def test_create_checkout_session_stripe_not_configured(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Test checkout fails when Stripe is not configured."""
-    with patch("app.api.routes.subscriptions.get_payment_service", return_value=None):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 503
-        assert "not configured" in r.json()["detail"]
-
-
-def test_create_checkout_session_for_free_tier_fails(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Test checkout for free tier returns error."""
-    mock_service = MagicMock()
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "free",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 400
-        assert "Cannot checkout for free tier" in r.json()["detail"]
-
-
-def test_create_checkout_session_success(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Test successful checkout session creation."""
-    mock_service = MagicMock()
-    # Use AsyncMock for async method
-    mock_service.create_checkout_session = AsyncMock(
-        return_value=CheckoutSessionResult(
-            session_id="cs_test_123",
-            url="https://checkout.stripe.com/test",
-        )
-    )
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 200
-        data = r.json()
-        assert data["session_id"] == "cs_test_123"
-        assert data["url"] == "https://checkout.stripe.com/test"
 
 
 def test_create_portal_session_no_subscription(
@@ -287,43 +231,6 @@ def test_get_current_subscription_premium_user(client: TestClient, db: Session) 
     data = r.json()
     assert data["tier"] == "premium"
     assert data["status"] == "active"
-
-
-def test_checkout_already_subscribed_to_same_tier(
-    client: TestClient, db: Session
-) -> None:
-    """Test checkout fails when already subscribed to same tier."""
-    # Create a user with premium subscription
-    username = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
-    user = crud.create_user(session=db, user_create=user_in)
-    user.subscription_tier = SubscriptionTier.PREMIUM
-    db.add(user)
-    db.commit()
-
-    # Login
-    login_data = {"username": username, "password": password}
-    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
-    tokens = r.json()
-    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
-
-    mock_service = MagicMock()
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 400
-        assert "Already subscribed" in r.json()["detail"]
 
 
 # ── Webhook: M1 — tier derived from price_id ──────────────────────────────────
@@ -537,31 +444,6 @@ def test_webhook_subscription_updated_changes_tier(
 
 
 # ── Additional coverage: error paths ─────────────────────────────────────────
-
-
-def test_create_checkout_session_stripe_error(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    """Checkout returns 500 when Stripe raises CheckoutSessionError."""
-    mock_service = MagicMock()
-    mock_service.create_checkout_session = AsyncMock(
-        side_effect=CheckoutSessionError("Stripe API error")
-    )
-
-    with patch(
-        "app.api.routes.subscriptions.get_payment_service", return_value=mock_service
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/subscriptions/checkout",
-            headers=normal_user_token_headers,
-            json={
-                "tier": "premium",
-                "success_url": "https://example.com/success",
-                "cancel_url": "https://example.com/cancel",
-            },
-        )
-        assert r.status_code == 500
-        assert "Stripe API error" in r.json()["detail"]
 
 
 def test_create_portal_session_stripe_not_configured(

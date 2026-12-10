@@ -16,6 +16,8 @@ interface IProps {
   journeys: JourneyPublic[]
   isLoading?: boolean
   onDelete?: (id: string) => void
+  /** Without a pass the journeys can only be viewed and deleted (#312). */
+  readOnly?: boolean
   className?: string
 }
 
@@ -70,7 +72,7 @@ function JourneyCardSkeleton() {
 
 /** Default component. List of journey cards. */
 function JourneyList(props: IProps) {
-  const { journeys, isLoading = false, onDelete, className } = props
+  const { journeys, isLoading = false, onDelete, readOnly, className } = props
 
   if (isLoading) {
     return (
@@ -106,6 +108,7 @@ function JourneyList(props: IProps) {
             journey={journey}
             progress={progress}
             onDelete={onDelete}
+            readOnly={readOnly}
           />
         )
       })}

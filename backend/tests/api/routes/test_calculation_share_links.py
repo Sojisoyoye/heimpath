@@ -6,6 +6,7 @@ returns a minimal view and 404 once the link is revoked.
 """
 
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pytest
@@ -151,10 +152,23 @@ KIND_IDS = [k.name for k in KINDS]
 ALWAYS_PRIVATE = ("id", "share_id", "user_id")
 
 
-def _auth_headers(client: TestClient, db: Session) -> dict[str, str]:
-    """Create a fresh user and return bearer headers."""
+def _auth_headers(
+    client: TestClient, db: Session, *, with_pass: bool = False
+) -> dict[str, str]:
+    """Create a fresh user and return bearer headers.
+
+    ``with_pass``: the user holds an active HeimPath Pass, which saving and
+    sharing property evaluations need (#312).
+    """
     email, password = random_email(), random_lower_string()
-    crud.create_user(session=db, user_create=UserCreate(email=email, password=password))
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=email, password=password)
+    )
+    if with_pass:
+        user.pass_code = "buyer"
+        user.pass_expires_at = datetime.now(timezone.utc) + timedelta(days=30)
+        db.add(user)
+        db.commit()
     r = client.post(
         f"{API}/login/access-token", data={"username": email, "password": password}
     )
@@ -177,7 +191,7 @@ def _share(
 
 @pytest.fixture
 def owner(client: TestClient, db: Session) -> dict[str, str]:
-    return _auth_headers(client, db)
+    return _auth_headers(client, db, with_pass=True)
 
 
 @pytest.fixture
@@ -398,10 +412,10 @@ def test_public_evaluation_view_has_exactly_the_property_figures(
         assert needle not in response.text, needle
 
 
-def test_sharing_does_not_count_against_the_free_evaluation_limit(
+def test_sharing_does_not_add_saved_evaluations(
     client: TestClient, owner: dict[str, str]
 ) -> None:
-    """Free accounts keep their saved-evaluation allowance when sharing."""
+    """Creating, revoking and re-creating a link keeps one saved evaluation."""
     kind = KINDS[3]
     collection = kind.collection
     before = client.get(collection, headers=owner).json()
@@ -412,8 +426,20 @@ def test_sharing_does_not_count_against_the_free_evaluation_limit(
 
     after = client.get(collection, headers=owner).json()
     assert after["count"] == before["count"] + 1
-    assert after["limit"] == before["limit"] == 3
-    assert after["remaining"] == before["remaining"] - 1
+
+
+def test_free_user_shares_calculations_but_not_evaluations(
+    client: TestClient, db: Session
+) -> None:
+    """Sharing a calculation is free; sharing an evaluation needs the pass."""
+    free = _auth_headers(client, db)
+    hidden_costs = KINDS[0]
+    saved = _save(client, free, hidden_costs)
+    assert _share(client, free, hidden_costs, saved["id"])
+
+    evaluations = KINDS[3]
+    r = client.post(evaluations.collection, json=evaluations.payload, headers=free)
+    assert r.status_code == 402  # saving needs the pass by default
 
 
 def test_public_ownership_view_is_relative_only(

@@ -19,7 +19,7 @@ interface IProps {
 ******************************************************************************/
 
 const DEFAULT_MESSAGE =
-  "Sign up for a free account to bookmark articles and customize your feed."
+  "Create an account to bookmark articles and customize your feed."
 
 /******************************************************************************
                               Components
@@ -47,7 +47,7 @@ function LeadGenBanner(props: IProps) {
         <p className="text-sm text-muted-foreground">{message}</p>
         <div className="flex shrink-0 gap-2">
           <Button asChild size="sm">
-            <Link to="/signup">Sign Up Free</Link>
+            <Link to="/signup">Sign Up</Link>
           </Button>
           <Button variant="outline" asChild size="sm">
             <Link to="/login">Log In</Link>

@@ -5,6 +5,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { ApiError, AuthService } from "@/client"
+import { isLoggedIn } from "@/hooks/useAuth"
+import { attemptRefresh, forceLogout } from "@/query/client"
 import { CalculatorService } from "@/services/CalculatorService"
 import type { EvaluationResults, PropertyEvaluationState } from "./types"
 
@@ -23,6 +26,38 @@ interface UsePropertyEvaluationResult {
   isValid: boolean
   isLoading: boolean
   error: Error | null
+}
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/**
+ * The API answers 401 when the access token has expired (rather than the
+ * free part), so a pass holder never silently gets a reduced report: refresh
+ * the token once and calculate again (task #312).
+ */
+async function calculateWithRefresh(
+  input: PropertyEvaluationState,
+): Promise<EvaluationResults> {
+  try {
+    return await CalculatorService.calculatePropertyEvaluation(input)
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 401) throw err
+    try {
+      await attemptRefresh()
+    } catch {
+      if (isLoggedIn()) {
+        forceLogout()
+        throw err
+      }
+      // The session ended (the refresh token is invalid too): clear its
+      // cookies so the API treats the visitor as anonymous, then calculate
+      // the free part.
+      await AuthService.logout({ requestBody: {} }).catch(() => undefined)
+    }
+    return CalculatorService.calculatePropertyEvaluation(input)
+  }
 }
 
 /******************************************************************************
@@ -46,7 +81,7 @@ function usePropertyEvaluation(
     abortRef.current = false
     setIsLoading(true)
     try {
-      const data = await CalculatorService.calculatePropertyEvaluation(input)
+      const data = await calculateWithRefresh(input)
       if (!abortRef.current) {
         setResults(data)
         setError(null)

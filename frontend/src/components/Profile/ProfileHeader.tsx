@@ -17,6 +17,8 @@ interface IProps {
   email: string
   citizenship?: string
   subscriptionTier: SubscriptionTier
+  /** Set when access comes from a HeimPath Pass rather than a legacy plan. */
+  hasPass?: boolean
   emailVerified: boolean
   createdAt: string
   avatarUrl?: string | null
@@ -27,12 +29,13 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+/** Labels for subscriptions from before the pass (kept as they were). */
 const TIER_CONFIG: Record<
   SubscriptionTier,
   { label: string; icon: typeof Crown; color: string }
 > = {
   free: {
-    label: "Free",
+    label: "No pass",
     icon: Zap,
     color: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-400",
   },
@@ -47,6 +50,12 @@ const TIER_CONFIG: Record<
     color:
       "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-400",
   },
+}
+
+const PASS_CONFIG = {
+  label: "HeimPath Pass",
+  icon: Crown,
+  color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-400",
 }
 
 /******************************************************************************
@@ -77,13 +86,14 @@ function ProfileHeader(props: IProps) {
     email,
     citizenship,
     subscriptionTier,
+    hasPass = false,
     emailVerified,
     createdAt,
     avatarUrl,
     className,
   } = props
 
-  const tierConfig = TIER_CONFIG[subscriptionTier]
+  const tierConfig = hasPass ? PASS_CONFIG : TIER_CONFIG[subscriptionTier]
   const TierIcon = tierConfig.icon
 
   return (

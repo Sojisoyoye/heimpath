@@ -27,9 +27,13 @@ export const Route = createFileRoute("/_layout/evaluate")({
                               Components
 ******************************************************************************/
 
-/** Default component. Standalone property evaluation page. */
+/**
+ * Default component. Standalone property evaluation page. Free for everyone:
+ * without the pass it shows the free result and one unlock panel (#312).
+ */
 function EvaluatePropertyPage() {
   const { price } = Route.useSearch()
+
   return (
     <div className="space-y-4">
       <PropertyEvaluationCalculator initialPurchasePrice={price} />

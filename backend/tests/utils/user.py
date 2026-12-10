@@ -57,3 +57,13 @@ def authentication_token_from_email(
     db.commit()
 
     return user_authentication_headers(client=client, email=email, password=password)
+
+
+def set_test_pass(db: Session, email: str, *, active: bool) -> None:
+    """Give (or take away) lifetime HeimPath Pass access for a test user (#312)."""
+    user = crud.get_user_by_email(session=db, email=email)
+    assert user is not None
+    user.pass_code = "buyer" if active else None
+    user.pass_expires_at = None
+    db.add(user)
+    db.commit()

@@ -56,7 +56,7 @@ const NOTIFICATION_CATEGORIES: CategoryGroup[] = [
     label: "Payments",
     types: [
       { type: "payment_reminder", label: "Payment Reminder" },
-      { type: "subscription_expiring", label: "Subscription Expiring" },
+      { type: "subscription_expiring", label: "Pass expiring" },
     ],
   },
   {

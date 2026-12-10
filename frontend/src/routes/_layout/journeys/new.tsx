@@ -7,6 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { FEATURES } from "@/common/constants/features"
 import { JourneyWizard } from "@/components/Journey"
+import { PassGate } from "@/components/Pricing"
 import { Button } from "@/components/ui/button"
 
 /******************************************************************************
@@ -14,7 +15,7 @@ import { Button } from "@/components/ui/button"
 ******************************************************************************/
 
 export const Route = createFileRoute("/_layout/journeys/new")({
-  component: NewJourneyPage,
+  component: GatedNewJourneyPage,
   head: () => ({
     meta: [{ title: "Create Journey - HeimPath" }],
   }),
@@ -53,6 +54,18 @@ function NewJourneyPage() {
 
       <JourneyWizard className="mx-auto max-w-4xl" />
     </div>
+  )
+}
+
+/** NewJourneyPage behind the pass paywall (#312). */
+function GatedNewJourneyPage() {
+  return (
+    <PassGate
+      title="Your buying journey comes with the HeimPath Pass"
+      description="Get personalised steps, checklists and deadlines for your purchase, from first viewing to the keys."
+    >
+      <NewJourneyPage />
+    </PassGate>
   )
 }
 

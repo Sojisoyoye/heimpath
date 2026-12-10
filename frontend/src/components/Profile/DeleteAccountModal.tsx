@@ -42,7 +42,8 @@ const DELETION_CONSEQUENCES = [
   "Your bookmarked laws and saved articles will be removed",
   "All calculation history will be erased",
   "Your account cannot be recovered after deletion",
-  "Any active subscription will be cancelled",
+  "Any active subscription will be cancelled and remaining pass time is forfeited",
+  "Deleting your account does not refund the pass. If you are still within the 14-day withdrawal period (see our terms), withdraw first to get your pro-rata refund",
 ]
 
 /******************************************************************************

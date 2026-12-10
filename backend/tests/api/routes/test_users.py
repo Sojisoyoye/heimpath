@@ -674,7 +674,7 @@ def test_export_user_data(
 
     # Verify export metadata
     assert "export_date" in export_data
-    assert export_data["export_format_version"] == "1.0"
+    assert export_data["export_format_version"] == "1.1"
 
     # Verify user profile data
     assert "id" in export_data

@@ -5,7 +5,7 @@ including saving, sharing, and comparing scenarios.
 """
 
 import uuid
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import (
     APIRouter,
@@ -17,8 +17,14 @@ from fastapi import (
     status,
 )
 
-from app.api.deps import CurrentUser, SessionDep, public_share_headers
+from app.api.deps import (
+    CurrentUser,
+    OptionalCurrentUserOr401,
+    SessionDep,
+    public_share_headers,
+)
 from app.models.notification import NotificationType
+from app.models.property_evaluation import PropertyEvaluation
 from app.schemas.calculator import (
     HiddenCostCalculationCreate,
     HiddenCostCalculationListResponse,
@@ -69,7 +75,7 @@ from app.services import (
     share_link_service,
 )
 from app.services.document_service import validate_pdf_bytes
-from app.services.entitlements import saved_evaluation_limit
+from app.services.entitlements import has_paid_access, saved_evaluation_limit
 
 router = APIRouter(prefix="/calculators", tags=["calculators"])
 
@@ -253,9 +259,12 @@ async def compare_roi_scenarios(
     request: ROICompareRequest,
 ) -> ROICompareResponse:
     """
-    Compare 2-4 ROI scenarios side by side.
+    Compare 2-4 simple ROI scenarios side by side.
 
-    No authentication required. Pure calculation, no persistence.
+    No authentication required. Pure calculation, no persistence. A simple
+    public projection (gross yield, cashflow, appreciation): not the
+    multi-year evaluation model with tax, equity and sale, which is part of
+    the HeimPath Pass (POST /property-evaluations/calculate).
     """
     results = roi_service.compare_scenarios(request.scenarios)
     items = [ROICompareResultItem(**r) for r in results]
@@ -350,6 +359,22 @@ async def delete_roi_calculation(
 # ---------------------------------------------------------------------------
 
 
+def _evaluation_for(
+    user: Any, evaluation: PropertyEvaluation
+) -> PropertyEvaluationResponse:
+    """Saved evaluation as the user may see it (free part without a pass)."""
+    response = PropertyEvaluationResponse.model_validate(evaluation)
+    if has_paid_access(user):
+        return response
+    return response.model_copy(
+        update={
+            "results": property_evaluation_service.limit_results_dict_to_free(
+                response.results
+            ),
+        }
+    )
+
+
 @router.get(
     "/property-evaluations/share/{share_id}",
     dependencies=[Depends(public_share_headers)],
@@ -396,11 +421,16 @@ async def list_step_property_evaluations(
 )
 async def calculate_property_evaluation(
     request: PropertyEvaluationCalculateRequest,
+    current_user: OptionalCurrentUserOr401 = None,
 ) -> PropertyEvaluationCalculateResponse:
     """
     Run property evaluation calculation without saving.
 
-    No authentication required. Pure calculation, no persistence.
+    No authentication required. Without a pass (or anonymously) only the free
+    part is returned: monthly cashflow, cash needed, yields and the top red
+    flag (``full_report`` false). The multi-year model and all red flags need
+    the HeimPath Pass. An invalid or expired token answers 401 (refresh it),
+    never the free part.
     """
     if request.purchase_price <= 0 or request.square_meters <= 0:
         raise HTTPException(
@@ -408,12 +438,27 @@ async def calculate_property_evaluation(
             detail="purchase_price and square_meters must be positive",
         )
     result = property_evaluation_service.calculate_from_request(request)
-    return PropertyEvaluationCalculateResponse.model_validate(
+    full = current_user is not None and has_paid_access(current_user)
+    hidden = 0 if full else property_evaluation_service.limit_to_free(result)
+    response = PropertyEvaluationCalculateResponse.model_validate(
         result, from_attributes=True
     )
+    return response.model_copy(update={"full_report": full, "hidden_red_flags": hidden})
 
 
 MAX_EXPOSE_PDF_BYTES = 10 * 1024 * 1024
+
+
+def _require_pass_for_import(user: CurrentUser) -> None:  # type: ignore[valid-type]
+    """AI listing import is part of in-app data entry, which needs a pass (#312)."""
+    if not has_paid_access(user):
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail={
+                "code": "pass_required",
+                "message": "Importing listings needs a HeimPath pass.",
+            },
+        )
 
 
 def _enforce_listing_import_rate_limit(user_id: str) -> None:
@@ -459,8 +504,9 @@ async def import_listing_from_text(
     Extract evaluation inputs from pasted listing text.
 
     The user pastes the listing themselves; HeimPath does not fetch portal
-    pages. Text is processed in memory and not stored. Requires authentication.
+    pages. Text is processed in memory and not stored. Requires a pass.
     """
+    _require_pass_for_import(current_user)
     _enforce_listing_import_rate_limit(str(current_user.id))
     return await _run_listing_import(
         listing_import_service.extract_listing(request.text)
@@ -479,8 +525,9 @@ async def import_listing_from_pdf(
     Extract evaluation inputs from an uploaded exposé PDF.
 
     The file is read in memory and discarded; it is not stored.
-    Requires authentication.
+    Requires authentication and a pass.
     """
+    _require_pass_for_import(current_user)
     content = await file.read(MAX_EXPOSE_PDF_BYTES + 1)
     if len(content) > MAX_EXPOSE_PDF_BYTES:
         raise HTTPException(
@@ -512,9 +559,10 @@ async def save_property_evaluation(
     """
     Calculate and save a property evaluation.
 
-    Requires authentication. Free accounts can keep a limited number of
-    saved evaluations (FREE_SAVED_EVALUATION_LIMIT); paid plans are unlimited.
-    Returns 402 with ``code="evaluation_limit_reached"`` when the limit is hit.
+    Requires authentication. Free accounts can keep FREE_SAVED_EVALUATION_LIMIT
+    saved evaluations (0 by default: saving needs a pass); passes are unlimited.
+    Returns 402 with ``code="pass_required"`` (no free allowance) or
+    ``code="evaluation_limit_reached"`` when a free allowance is used up.
     """
     limit = saved_evaluation_limit(current_user)
     if limit is not None:
@@ -525,11 +573,18 @@ async def save_property_evaluation(
             raise HTTPException(
                 status_code=status.HTTP_402_PAYMENT_REQUIRED,
                 detail={
-                    "code": "evaluation_limit_reached",
+                    # Same code as every other pass feature when saving is
+                    # pass-only; the limit code only for a free allowance.
+                    "code": "pass_required"
+                    if limit == 0
+                    else "evaluation_limit_reached",
                     "limit": limit,
                     "message": (
-                        f"Free accounts can save up to {limit} properties. "
-                        "Upgrade to save more, or delete one you no longer need."
+                        "Saving evaluations needs a HeimPath pass. "
+                        "You can still run the calculator for free."
+                        if limit == 0
+                        else f"Free accounts can save up to {limit} properties. "
+                        "Get the HeimPath Pass to save more, or delete one."
                     ),
                 },
             )
@@ -549,7 +604,7 @@ async def save_property_evaluation(
         action_url="/evaluate",
     )
 
-    return PropertyEvaluationResponse.model_validate(evaluation)
+    return _evaluation_for(current_user, evaluation)
 
 
 @router.get(
@@ -589,14 +644,15 @@ async def get_property_evaluation(
     """
     Get a specific saved property evaluation by ID.
 
-    Requires authentication and ownership.
+    Requires authentication and ownership. Without a pass only the free part
+    of the stored results is returned.
     """
     evaluation = property_evaluation_service.get_evaluation(
         session,
         eval_id,
         current_user.id,
     )
-    return PropertyEvaluationResponse.model_validate(evaluation)
+    return _evaluation_for(current_user, evaluation)
 
 
 @router.post("/property-evaluations/{eval_id}/share", response_model=ShareLinkResponse)
@@ -613,6 +669,16 @@ async def share_property_evaluation(
     evaluation = property_evaluation_service.get_evaluation(
         session, eval_id, current_user.id
     )
+    if not has_paid_access(current_user):
+        # Sharing an evaluation is a pass feature; revoking stays open so a
+        # link made while the pass was active can always be taken down.
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail={
+                "code": "pass_required",
+                "message": "Sharing evaluations needs the HeimPath Pass.",
+            },
+        )
     return ShareLinkResponse(
         share_id=share_link_service.enable_share(session, evaluation)
     )

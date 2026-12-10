@@ -1,4 +1,5 @@
 import { Building2, Calendar, CheckSquare, Plus, Trash2 } from "lucide-react"
+import type { ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,8 +30,11 @@ interface IProps {
   viewings: PropertyViewing[]
   isDeleting: boolean
   onSelect: (id: string) => void
-  onCreate: () => void
+  /** Omit for the read-only list (no pass): viewings can still be deleted. */
+  onCreate?: () => void
   onDelete: (id: string) => void
+  /** Shown under the header, e.g. the pass unlock panel. */
+  notice?: ReactNode
 }
 
 function ViewingCard(
@@ -62,6 +66,7 @@ function ViewingCard(
             size="sm"
             className="shrink-0 text-destructive hover:text-destructive"
             disabled={isDeleting}
+            aria-label="Delete viewing"
             onClick={(e) => {
               e.stopPropagation()
               onDelete(viewing.id)
@@ -106,7 +111,7 @@ function ViewingCard(
 
 /** List of all property viewings with create button. */
 function ViewingList(props: Readonly<IProps>) {
-  const { viewings, isDeleting, onSelect, onCreate, onDelete } = props
+  const { viewings, isDeleting, onSelect, onCreate, onDelete, notice } = props
 
   return (
     <div className="space-y-6">
@@ -117,11 +122,15 @@ function ViewingList(props: Readonly<IProps>) {
             Track and assess every property you visit.
           </p>
         </div>
-        <Button onClick={onCreate} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Viewing
-        </Button>
+        {onCreate && (
+          <Button onClick={onCreate} className="gap-2">
+            <Plus className="h-4 w-4" />
+            New Viewing
+          </Button>
+        )}
       </div>
+
+      {notice}
 
       {viewings.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -130,10 +139,12 @@ function ViewingList(props: Readonly<IProps>) {
           <p className="text-muted-foreground mt-1">
             Add your first property viewing to start tracking.
           </p>
-          <Button onClick={onCreate} className="mt-4 gap-2">
-            <Plus className="h-4 w-4" />
-            Add First Viewing
-          </Button>
+          {onCreate && (
+            <Button onClick={onCreate} className="mt-4 gap-2">
+              <Plus className="h-4 w-4" />
+              Add First Viewing
+            </Button>
+          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

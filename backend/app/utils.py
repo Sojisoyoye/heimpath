@@ -35,6 +35,11 @@ def render_email_template(*, template_name: str, context: dict[str, Any]) -> str
     return template.render(context)
 
 
+def render_email_template_string(source: str, context: dict[str, Any]) -> str:
+    """Render a template given as a string (values are HTML-escaped)."""
+    return _jinja_env.from_string(source).render(context)
+
+
 def send_email(
     *,
     email_to: str,

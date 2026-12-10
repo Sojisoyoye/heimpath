@@ -8,7 +8,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
 
-from app.api.deps import CurrentUser, get_db
+from app.api.deps import CurrentUser, get_db, require_pass_for_changes
 from app.api.feature_flags import is_feature_enabled
 from app.models.journey import (
     Journey,
@@ -45,7 +45,12 @@ from app.services.journey_service import (
 )
 from app.services.market_data import compute_market_insights
 
-router = APIRouter(prefix="/journeys", tags=["journeys"])
+# A pass feature (#312): DELETE stays open so anyone can remove their data.
+router = APIRouter(
+    prefix="/journeys",
+    tags=["journeys"],
+    dependencies=[Depends(require_pass_for_changes)],
+)
 
 
 def _build_step_summary(step: JourneyStep) -> JourneyStepSummary:

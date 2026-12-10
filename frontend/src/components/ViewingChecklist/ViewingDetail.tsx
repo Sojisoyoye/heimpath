@@ -5,7 +5,7 @@ import {
   ChevronUp,
   Printer,
 } from "lucide-react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -41,15 +41,20 @@ function overallPercent(categories: ChecklistCategory[]): number {
 
 /** Controlled notes input that only fires onSave on blur, not on every keystroke. */
 function ItemNotesInput(
-  props: Readonly<{ notes: string; onSave: (notes: string) => void }>,
+  props: Readonly<{
+    notes: string
+    readOnly?: boolean
+    onSave: (notes: string) => void
+  }>,
 ) {
-  const { notes: savedNotes, onSave } = props
+  const { notes: savedNotes, readOnly, onSave } = props
   const [localValue, setLocalValue] = useState(savedNotes)
 
   return (
     <Input
-      placeholder="Add note..."
+      placeholder={readOnly ? "" : "Add note..."}
       value={localValue}
+      readOnly={readOnly}
       onChange={(e) => setLocalValue(e.target.value)}
       onBlur={() => {
         if (localValue !== savedNotes) onSave(localValue)
@@ -62,6 +67,7 @@ function ItemNotesInput(
 function CategoryAccordion(
   props: Readonly<{
     category: ChecklistCategory
+    readOnly?: boolean
     onItemChange: (
       categoryId: string,
       itemId: string,
@@ -69,7 +75,7 @@ function CategoryAccordion(
     ) => void
   }>,
 ) {
-  const { category, onItemChange } = props
+  const { category, readOnly, onItemChange } = props
   const [open, setOpen] = useState(true)
   const pct = categoryPercent(category)
 
@@ -104,6 +110,7 @@ function CategoryAccordion(
                 <Checkbox
                   id={`${category.id}-${item.id}`}
                   checked={item.checked}
+                  disabled={readOnly}
                   onCheckedChange={(checked) =>
                     onItemChange(category.id, item.id, { checked: !!checked })
                   }
@@ -116,12 +123,15 @@ function CategoryAccordion(
                   {item.label}
                 </Label>
               </div>
-              <ItemNotesInput
-                notes={item.notes}
-                onSave={(notes) =>
-                  onItemChange(category.id, item.id, { notes })
-                }
-              />
+              {(!readOnly || item.notes) && (
+                <ItemNotesInput
+                  notes={item.notes}
+                  readOnly={readOnly}
+                  onSave={(notes) =>
+                    onItemChange(category.id, item.id, { notes })
+                  }
+                />
+              )}
             </div>
           ))}
         </div>
@@ -135,11 +145,15 @@ interface IProps {
   isSaving: boolean
   onBack: () => void
   onUpdate: (updates: PropertyViewingUpdate) => void
+  /** Without a pass: show the checklist, but nothing can be changed (#312). */
+  readOnly?: boolean
+  /** Shown under the header, e.g. the pass unlock panel. */
+  notice?: ReactNode
 }
 
 /** Detailed checklist view for a single property viewing. */
 function ViewingDetail(props: Readonly<IProps>) {
-  const { viewing, isSaving, onBack, onUpdate } = props
+  const { viewing, isSaving, onBack, onUpdate, readOnly, notice } = props
   const [localNotes, setLocalNotes] = useState(viewing.notes ?? "")
   const pct = overallPercent(viewing.checklistData)
 
@@ -218,6 +232,8 @@ function ViewingDetail(props: Readonly<IProps>) {
         </div>
       </div>
 
+      {notice}
+
       {/* Overall progress bar */}
       <div className="flex items-center gap-3">
         <div className="flex-1 bg-muted rounded-full h-2">
@@ -237,6 +253,7 @@ function ViewingDetail(props: Readonly<IProps>) {
           <CategoryAccordion
             key={cat.id}
             category={cat}
+            readOnly={readOnly}
             onItemChange={handleItemChange}
           />
         ))}
@@ -250,6 +267,7 @@ function ViewingDetail(props: Readonly<IProps>) {
           value={localNotes}
           onChange={(e) => setLocalNotes(e.target.value)}
           onBlur={handleNotesBlur}
+          readOnly={readOnly}
           rows={4}
         />
       </div>

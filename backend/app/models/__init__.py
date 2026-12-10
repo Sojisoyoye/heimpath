@@ -77,6 +77,7 @@ from app.models.notification import (
     NotificationType,
 )
 from app.models.ownership_comparison import OwnershipComparison
+from app.models.pass_purchase import PassPurchase
 from app.models.portfolio import (
     PortfolioProperty,
     PortfolioTransaction,
@@ -132,6 +133,7 @@ __all__ = [
     "OwnershipComparison",
     "PortfolioProperty",
     "PortfolioTransaction",
+    "PassPurchase",
     "ProcessedWebhookEvent",
     "TransactionType",
     "ContractAnalysis",

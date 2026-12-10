@@ -297,7 +297,7 @@ async def save_upload(
         if page_count > max_pages:
             raise ValueError(
                 f"Document has {page_count} pages, exceeding the {max_pages}-page limit. "
-                f"{'Upgrade to premium for more pages.' if not is_premium else 'Maximum pages exceeded.'}"
+                f"{'Get a HeimPath pass for more pages.' if not is_premium else 'Maximum pages exceeded.'}"
             )
 
         # Quick type detection from first pages

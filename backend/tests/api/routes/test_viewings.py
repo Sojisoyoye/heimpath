@@ -1,8 +1,20 @@
 """Tests for /viewings endpoints."""
 
+import pytest
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
 from app.core.config import settings
+from tests.utils.user import set_test_pass
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _normal_user_has_pass(db: Session, normal_user_token_headers: dict):  # noqa: ARG001
+    """Journeys and viewings are pass features (#312)."""
+    set_test_pass(db, settings.EMAIL_TEST_USER, active=True)
+    yield
+    set_test_pass(db, settings.EMAIL_TEST_USER, active=False)
+
 
 BASE = f"{settings.API_V1_STR}/viewings"
 

@@ -1,5 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { hasPaidAccess } from "@/common/constants/passes"
+import {
+  AccessCheckError,
+  PassPaywall,
+  PassUnlockPanel,
+} from "@/components/Pricing"
 import { CreateViewingDialog } from "@/components/ViewingChecklist/CreateViewingDialog"
 import { DEFAULT_CHECKLIST } from "@/components/ViewingChecklist/checklistTemplate"
 import { ViewingDetail } from "@/components/ViewingChecklist/ViewingDetail"
@@ -10,6 +16,7 @@ import {
   useUpdateViewing,
 } from "@/hooks/mutations/useViewingMutations"
 import { useViewing, useViewings } from "@/hooks/queries/useViewingQueries"
+import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
 import type { PropertyViewingUpdate } from "@/models/viewing"
 
@@ -18,7 +25,7 @@ import type { PropertyViewingUpdate } from "@/models/viewing"
 ******************************************************************************/
 
 export const Route = createFileRoute("/_layout/viewing-checklist")({
-  component: ViewingChecklistPage,
+  component: GatedViewingChecklistPage,
   validateSearch: (search: Record<string, unknown>) => ({
     viewingId:
       typeof search.viewingId === "string" ? search.viewingId : undefined,
@@ -29,10 +36,28 @@ export const Route = createFileRoute("/_layout/viewing-checklist")({
                               Components
 ******************************************************************************/
 
+const UNLOCK_FEATURES = [
+  "Tick off checklist items and add notes",
+  "Record new viewings",
+]
+
+/** Without a pass, saved viewings stay readable and deletable (#312). */
+function ReadOnlyNotice() {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        Your viewings are read-only without the HeimPath Pass. You can still
+        open, print and delete them.
+      </p>
+      <PassUnlockPanel features={UNLOCK_FEATURES} />
+    </div>
+  )
+}
+
 function DetailView(
-  props: Readonly<{ viewingId: string; onBack: () => void }>,
+  props: Readonly<{ viewingId: string; onBack: () => void; readOnly: boolean }>,
 ) {
-  const { viewingId, onBack } = props
+  const { viewingId, onBack, readOnly } = props
   const { data: viewing, isLoading, isError } = useViewing(viewingId)
   const updateViewing = useUpdateViewing()
 
@@ -66,6 +91,8 @@ function DetailView(
       viewing={viewing}
       isSaving={updateViewing.isPending}
       onBack={onBack}
+      readOnly={readOnly}
+      notice={readOnly ? <ReadOnlyNotice /> : undefined}
       onUpdate={(updates: PropertyViewingUpdate) =>
         updateViewing.mutate({ id: viewingId, updates })
       }
@@ -74,7 +101,8 @@ function DetailView(
 }
 
 /** Default component. Property viewing checklist page — list or detail view. */
-function ViewingChecklistPage() {
+function ViewingChecklistPage(props: Readonly<{ readOnly?: boolean }>) {
+  const { readOnly = false } = props
   const navigate = useNavigate()
   const { viewingId } = Route.useSearch()
   const { showSuccessToast, showErrorToast } = useCustomToast()
@@ -134,7 +162,12 @@ function ViewingChecklistPage() {
     // key={viewingId} forces remount when navigating between viewings so that
     // localNotes in ViewingDetail resets to the new viewing's notes.
     return (
-      <DetailView key={viewingId} viewingId={viewingId} onBack={goToList} />
+      <DetailView
+        key={viewingId}
+        viewingId={viewingId}
+        onBack={goToList}
+        readOnly={readOnly}
+      />
     )
   }
 
@@ -146,13 +179,17 @@ function ViewingChecklistPage() {
     )
   }
 
+  const viewings = list?.data ?? []
+  if (readOnly && viewings.length === 0) return <Paywall />
+
   return (
     <>
       <ViewingList
-        viewings={list?.data ?? []}
+        notice={readOnly ? <ReadOnlyNotice /> : undefined}
+        viewings={viewings}
         isDeleting={deleteViewing.isPending}
         onSelect={goToDetail}
-        onCreate={() => setDialogOpen(true)}
+        onCreate={readOnly ? undefined : () => setDialogOpen(true)}
         onDelete={handleDelete}
       />
       <CreateViewingDialog
@@ -163,4 +200,25 @@ function ViewingChecklistPage() {
       />
     </>
   )
+}
+
+function Paywall() {
+  return (
+    <PassPaywall
+      title="The viewing checklist comes with the HeimPath Pass"
+      description="Check every property you visit with the same list and keep your notes in one place."
+    />
+  )
+}
+
+/**
+ * ViewingChecklistPage for pass holders; without a pass, saved viewings are
+ * read-only (view, print, delete) and new users see the paywall (#312).
+ */
+function GatedViewingChecklistPage() {
+  const { user, userError } = useAuth()
+  if (user === undefined && userError) return <AccessCheckError />
+  // Wait for the user so pass holders never see the read-only view flash.
+  if (user === undefined) return null
+  return <ViewingChecklistPage readOnly={!hasPaidAccess(user)} />
 }

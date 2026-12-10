@@ -20,6 +20,7 @@ import {
 import { useCallback, useState } from "react"
 import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
+import { hasPaidAccess } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
@@ -131,7 +132,7 @@ interface IUpgradeCtaProps {
   hiddenCount: number
 }
 
-/** Premium upgrade CTA shown when clauses are truncated. */
+/** Pass CTA shown when clauses are truncated. */
 function UpgradeCta(props: Readonly<IUpgradeCtaProps>) {
   const { hiddenCount } = props
   const navigate = useNavigate()
@@ -143,18 +144,18 @@ function UpgradeCta(props: Readonly<IUpgradeCtaProps>) {
         <Lock className="h-8 w-8 text-amber-600" />
         <p className="text-sm font-medium">
           {hiddenCount} more clause{hiddenCount !== 1 ? "s" : ""} available with
-          Premium
+          the HeimPath Pass
         </p>
         <p className="text-xs text-muted-foreground max-w-xs">
-          Upgrade to see the full analysis, notary checklist, and detailed risk
-          explanations for all clauses.
+          Get the pass to see the full analysis, notary checklist, and detailed
+          risk explanations for all clauses.
         </p>
         <Button
           size="sm"
           className="bg-amber-600 hover:bg-amber-700 text-white"
-          onClick={() => navigate({ to: "/settings" })}
+          onClick={() => navigate({ to: "/settings", search: { tab: "plan" } })}
         >
-          Upgrade to Premium
+          Get the HeimPath Pass
         </Button>
       </div>
       {/* Blurred placeholder clause */}
@@ -382,8 +383,8 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           <CardContent className="pt-4 flex items-center gap-3">
             <Lock className="h-5 w-5 text-amber-600 shrink-0" />
             <p className="text-sm text-muted-foreground">
-              Upgrade to Premium to unlock the notary checklist and all clause
-              explanations.
+              Get the HeimPath Pass to unlock the notary checklist and all
+              clause explanations.
             </p>
           </CardContent>
         </Card>
@@ -520,10 +521,7 @@ function ContractExplainerPage() {
   const { user } = useAuth()
   const [analysis, setAnalysis] = useState<ContractAnalysis | null>(null)
 
-  const isPremium =
-    user?.subscription_tier === "premium" ||
-    user?.subscription_tier === "enterprise" ||
-    user?.is_superuser === true
+  const isPremium = hasPaidAccess(user)
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -541,10 +539,10 @@ function ContractExplainerPage() {
           <CardContent className="pt-4 flex items-center gap-3">
             <Lock className="h-5 w-5 text-amber-600 shrink-0" />
             <p className="text-sm">
-              <span className="font-medium">Free plan: </span>
+              <span className="font-medium">Without a pass: </span>
               <span className="text-muted-foreground">
                 You can analyze a contract, but only the first 3 clauses are
-                visible. Upgrade to Premium for the full analysis.
+                visible. Get the HeimPath Pass for the full analysis.
               </span>
             </p>
           </CardContent>

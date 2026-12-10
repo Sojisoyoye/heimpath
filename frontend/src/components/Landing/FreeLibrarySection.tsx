@@ -82,7 +82,7 @@ function FreeLibrarySection() {
                 to="/signup"
                 className="font-medium text-primary hover:underline"
               >
-                Create a free account
+                Create an account
               </Link>{" "}
               to bookmark laws, track articles you've read, and personalize your
               feed.

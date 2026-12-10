@@ -1,6 +1,7 @@
 """Tests for the Payment Service."""
 
 import uuid
+from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
 import pybreaker
@@ -382,17 +383,284 @@ class TestGetCheckoutPriceId:
             result = payment_service.get_checkout_price_id("cs_empty")
         assert result is None
 
-    def test_returns_none_on_stripe_error(
-        self, payment_service: PaymentService
-    ) -> None:
-        """Test None returned when Stripe API raises an error."""
+    def test_raises_on_stripe_error(self, payment_service: PaymentService) -> None:
+        """#312: a lookup failure must raise so the webhook is retried, not dropped."""
         with patch.object(
             stripe.checkout.Session,
             "list_line_items",
             side_effect=stripe.StripeError("API error"),
         ):
-            result = payment_service.get_checkout_price_id("cs_error")
-        assert result is None
+            with pytest.raises(PaymentError):
+                payment_service.get_checkout_price_id("cs_error")
+
+
+def _event(event_type: str, obj: dict) -> stripe.Event:
+    return stripe.Event.construct_from(
+        {"id": "evt_1", "object": "event", "type": event_type, "data": {"object": obj}},
+        "sk_test",
+    )
+
+
+class TestParsePassEvents:
+    """parse_webhook_event with realistic Stripe payloads (one-time passes)."""
+
+    def test_paid_one_time_checkout(self, payment_service: PaymentService) -> None:
+        parsed = payment_service.parse_webhook_event(
+            _event(
+                "checkout.session.completed",
+                {
+                    "id": "cs_test_a1",
+                    "object": "checkout.session",
+                    "mode": "payment",
+                    "payment_status": "paid",
+                    "status": "complete",
+                    "customer": "cus_123",
+                    "subscription": None,
+                    "payment_intent": "pi_123",
+                    "amount_total": 8900,
+                    "currency": "eur",
+                    "client_reference_id": "6c1f0a7e-0000-4000-8000-000000000001",
+                    "metadata": {
+                        "user_id": "6c1f0a7e-0000-4000-8000-000000000001",
+                        "pass_code": "buyer",
+                    },
+                },
+            )
+        )
+        assert parsed.mode == "payment"
+        assert parsed.payment_status == "paid"
+        assert parsed.payment_intent_id == "pi_123"
+        assert parsed.amount_total == 8900
+        assert parsed.currency == "eur"
+        assert parsed.customer_id == "cus_123"
+        assert parsed.metadata["user_id"].endswith("0001")
+
+    def test_round3_fields(self, payment_service: PaymentService) -> None:
+        """Order time, invoice (legacy refunds), dispute.updated, async failure."""
+        from datetime import datetime, timezone
+
+        parsed = payment_service.parse_webhook_event(
+            _event(
+                "checkout.session.async_payment_failed",
+                {"id": "cs_f", "mode": "payment", "created": 1764583200},
+            )
+        )
+        assert parsed.event_type == "checkout.session.async_payment_failed"
+        assert parsed.created_at == datetime(2025, 12, 1, 10, 0, tzinfo=timezone.utc)
+
+        refund = payment_service.parse_webhook_event(
+            _event(
+                "charge.refunded",
+                {"id": "ch_1", "payment_intent": "pi_1", "invoice": "in_1"},
+            )
+        )
+        assert refund.invoice_id == "in_1"
+
+        updated = payment_service.parse_webhook_event(
+            _event(
+                "charge.dispute.updated",
+                {"id": "dp_1", "payment_intent": "pi_1", "status": "needs_response"},
+            )
+        )
+        assert updated.dispute_status == "needs_response"
+
+    def test_async_payment_succeeded(self, payment_service: PaymentService) -> None:
+        parsed = payment_service.parse_webhook_event(
+            _event(
+                "checkout.session.async_payment_succeeded",
+                {
+                    "id": "cs_sepa",
+                    "mode": "payment",
+                    "payment_status": "paid",
+                    "payment_intent": "pi_sepa",
+                    "metadata": {"user_id": "u"},
+                },
+            )
+        )
+        assert parsed.payment_status == "paid"
+        assert parsed.payment_intent_id == "pi_sepa"
+
+    def test_full_and_partial_refund(self, payment_service: PaymentService) -> None:
+        full = payment_service.parse_webhook_event(
+            _event(
+                "charge.refunded",
+                {
+                    "id": "ch_1",
+                    "object": "charge",
+                    "amount": 8900,
+                    "amount_refunded": 8900,
+                    "refunded": True,
+                    "payment_intent": "pi_1",
+                    "customer": "cus_1",
+                },
+            )
+        )
+        partial = payment_service.parse_webhook_event(
+            _event(
+                "charge.refunded",
+                {
+                    "id": "ch_2",
+                    "amount": 8900,
+                    "amount_refunded": 1000,
+                    "refunded": False,
+                    "payment_intent": "pi_2",
+                },
+            )
+        )
+        assert full.fully_refunded and full.payment_intent_id == "pi_1"
+        assert not partial.fully_refunded
+
+    def test_dispute_events(self, payment_service: PaymentService) -> None:
+        created = payment_service.parse_webhook_event(
+            _event(
+                "charge.dispute.created",
+                {
+                    "id": "dp_1",
+                    "object": "dispute",
+                    "charge": "ch_1",
+                    "payment_intent": "pi_1",
+                    "status": "needs_response",
+                    "reason": "fraudulent",
+                },
+            )
+        )
+        closed = payment_service.parse_webhook_event(
+            _event(
+                "charge.dispute.closed",
+                {"id": "dp_1", "payment_intent": "pi_1", "status": "lost"},
+            )
+        )
+        assert created.payment_intent_id == "pi_1"
+        assert closed.dispute_status == "lost"
+
+
+class TestCreatePassCheckout:
+    """One-time pass checkout session parameters."""
+
+    @pytest.mark.asyncio
+    async def test_payment_mode_with_automatic_tax(
+        self, payment_service: PaymentService, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from app.core.config import settings
+
+        monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", True)
+        session = MagicMock(id="cs_1", url="https://stripe/x")
+        with (
+            patch.object(payment_service, "get_or_create_customer", return_value="cus"),
+            patch.object(
+                stripe.checkout.Session, "create", return_value=session
+            ) as create,
+        ):
+            result = await payment_service.create_pass_checkout_session(
+                user_id=uuid.uuid4(),
+                email="a@example.com",
+                price_id="price_pass",
+                pass_code="buyer",
+                success_url="https://app/s",
+                cancel_url="https://app/c",
+                immediate_start_consent_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+            )
+        kwargs = create.call_args.kwargs
+        assert result.session_id == "cs_1"
+        consent = "2026-12-01T00:00:00+00:00"
+        assert kwargs["metadata"]["immediate_start_consent_at"] == consent
+        assert kwargs["payment_intent_data"]["metadata"] == kwargs["metadata"]
+        assert kwargs["mode"] == "payment"
+        assert kwargs["automatic_tax"] == {"enabled": True}
+        assert kwargs["customer_update"]["address"] == "auto"
+        message = kwargs["custom_text"]["submit"]["message"]
+        assert "no automatic renewal" in message
+
+    @pytest.mark.asyncio
+    async def test_automatic_tax_can_be_disabled(
+        self, payment_service: PaymentService, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from app.core.config import settings
+
+        monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", False)
+        session = MagicMock(id="cs_1", url="https://stripe/x")
+        with (
+            patch.object(payment_service, "get_or_create_customer", return_value="cus"),
+            patch.object(
+                stripe.checkout.Session, "create", return_value=session
+            ) as create,
+        ):
+            await payment_service.create_pass_checkout_session(
+                user_id=uuid.uuid4(),
+                email="a@example.com",
+                price_id="price_pass",
+                pass_code="buyer",
+                success_url="https://app/s",
+                cancel_url="https://app/c",
+            )
+        assert "automatic_tax" not in create.call_args.kwargs
+
+
+class TestPassCheckoutExtras:
+    """Consent on the invoice, duration metadata, Stripe Tax errors."""
+
+    @pytest.mark.asyncio
+    async def test_invoice_footer_and_duration_metadata(
+        self, payment_service: PaymentService
+    ) -> None:
+        from app.core.passes import IMMEDIATE_START_CONSENT_TEXT
+
+        session = MagicMock(id="cs_1", url="https://stripe/x")
+        with (
+            patch.object(
+                payment_service, "get_or_create_customer", return_value="cus_9"
+            ),
+            patch.object(
+                stripe.checkout.Session, "create", return_value=session
+            ) as create,
+        ):
+            result = await payment_service.create_pass_checkout_session(
+                user_id=uuid.uuid4(),
+                email="a@example.com",
+                price_id="price_pass",
+                pass_code="buyer",
+                success_url="https://app/s",
+                cancel_url="https://app/c",
+                immediate_start_consent_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+                duration_months=None,
+            )
+        kwargs = create.call_args.kwargs
+        assert result.customer_id == "cus_9"
+        assert kwargs["metadata"]["duration_months"] == "lifetime"
+        invoice = kwargs["invoice_creation"]
+        assert invoice["enabled"] is True
+        assert IMMEDIATE_START_CONSENT_TEXT in invoice["invoice_data"]["footer"]
+        field = invoice["invoice_data"]["custom_fields"][0]
+        assert len(field["value"]) <= 30
+
+    @pytest.mark.asyncio
+    async def test_inactive_stripe_tax_raises_a_clear_error(
+        self,
+        payment_service: PaymentService,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        from app.core.config import settings
+        from app.services.payment_service import StripeTaxNotActiveError
+
+        monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", True)
+        error = stripe.InvalidRequestError(
+            "Stripe Tax has not been activated on your account.", param="automatic_tax"
+        )
+        with (
+            patch.object(payment_service, "get_or_create_customer", return_value="cus"),
+            patch.object(stripe.checkout.Session, "create", side_effect=error),
+            pytest.raises(StripeTaxNotActiveError),
+        ):
+            await payment_service.create_pass_checkout_session(
+                user_id=uuid.uuid4(),
+                email="a@example.com",
+                price_id="price_pass",
+                pass_code="buyer",
+                success_url="https://app/s",
+                cancel_url="https://app/c",
+            )
+        assert "STRIPE_AUTOMATIC_TAX=false" in caplog.text
 
 
 class TestReliability:

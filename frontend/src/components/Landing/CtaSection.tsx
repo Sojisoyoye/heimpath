@@ -45,7 +45,7 @@ function CtaSection() {
                 <>
                   <Button size="lg" className="gap-2" asChild>
                     <Link to="/signup">
-                      Create Free Account
+                      Create Your Account
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>

@@ -4,11 +4,17 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
-
+import { SELLER_FALLBACK } from "@/common/constants/legalEntity"
+import {
+  formatPassOffer,
+  PASS_FALLBACK,
+  VAT_NOTE,
+} from "@/common/constants/passes"
 import { seoMeta } from "@/common/seo"
 import { LegalSection } from "@/components/Common/LegalSection"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
 import { LandingHeader } from "@/components/Landing/LandingHeader"
+import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
@@ -32,8 +38,22 @@ const LAST_UPDATED = "December 9, 2026"
                               Components
 ******************************************************************************/
 
-/** Default component. Terms of Service page. */
+/**
+ * Default component. Terms of Service page.
+ *
+ * Sections 1–12 are also emailed with every pass purchase
+ * (backend/app/legal/terms.html, generated from this file by
+ * backend/scripts/sync_terms_snapshot.py; a backend test fails when they
+ * differ). Price, VAT wording and seller details come from the API, the
+ * same values the email uses; the constants are only the prerender fallback.
+ */
 function TermsPage() {
+  const { data } = usePasses()
+  const pass = data?.data[0] ?? PASS_FALLBACK
+  const offer = formatPassOffer(pass)
+  const vatNote = pass.vat_note ?? VAT_NOTE
+  const seller = data?.seller ?? SELLER_FALLBACK
+
   return (
     <div className="flex min-h-svh flex-col">
       <LandingHeader />
@@ -123,23 +143,91 @@ function TermsPage() {
               </ul>
             </LegalSection>
 
-            <LegalSection title="5. Subscriptions and Payments">
+            {/* TODO(legal-review): have a lawyer review this section and the
+                withdrawal form before launch. */}
+            <LegalSection title="5. The HeimPath Pass and Payments">
               <p>
-                HeimPath offers free and paid subscription tiers. Paid
-                subscriptions are billed through our payment processor (Stripe).
-                By subscribing to a paid plan, you authorize us to charge the
-                payment method on file.
+                HeimPath sells one product, the HeimPath Pass, for a single
+                payment (currently {offer}). The pass unlocks the paid features
+                of the app for the period of access shown on the pricing page
+                and at checkout. Payment is taken once through our payment
+                processor (Stripe). The pass does not renew automatically and we
+                do not charge you again unless you buy it again. Prices are
+                shown in EUR, {vatNote}.
               </p>
               <p>
-                Subscription fees are billed in advance on a monthly or annual
-                basis. You may cancel your subscription at any time through your
-                account settings. Cancellation takes effect at the end of the
-                current billing period.
+                If you buy the pass again while it is active, the new period
+                starts when the current one ends. When a pass ends, your account
+                and saved data remain available under our data-retention rules,
+                but paid features are locked until you buy the pass again.
               </p>
               <p>
-                We reserve the right to change subscription pricing with 30 days
-                advance notice. Existing subscribers will be notified before any
-                price change takes effect.
+                <strong>Right of withdrawal.</strong> As a consumer you may
+                withdraw from the purchase within 14 days of buying the pass,
+                without giving a reason. To withdraw, send a clear statement
+                (for example by email to{" "}
+                <a href={`mailto:${seller.email}`} className="underline">
+                  {seller.email}
+                </a>{" "}
+                or by post to {seller.name}, {seller.address}). You may use the
+                model withdrawal form below, but you do not have to. Sending
+                your statement before the 14 days end is enough. We refund you
+                to your original payment method within 14 days of receiving it
+                and end the pass.
+              </p>
+              <p data-testid="withdrawal-expiry">
+                <strong>Immediate start and pro-rata refund.</strong> The pass
+                is a digital service that starts as soon as payment is
+                confirmed, because before checkout you tick a box asking us to
+                start immediately (&sect;356(4) BGB). You keep your 14-day right
+                of withdrawal. If you withdraw after the pass has started, you
+                pay for the days you used: we refund the price minus a pro-rata
+                amount for those days (&sect;357a(2) BGB). For example, with{" "}
+                {offer}, withdrawing after 3 days means paying for 3 days of the
+                12 months. Your right of withdrawal ends early only if the
+                service has been fully performed within the 14 days. We store
+                your request and its time with your order and repeat it in your
+                order confirmation email.
+              </p>
+              <div
+                className="rounded-md border p-4 text-sm"
+                data-testid="withdrawal-form"
+              >
+                <p className="font-semibold">
+                  Model withdrawal form (Muster-Widerrufsformular)
+                </p>
+                <p className="mt-2">
+                  (Complete and return this form only if you wish to withdraw
+                  from the contract.)
+                </p>
+                <p className="mt-2">
+                  To {seller.name}, {seller.address}, {seller.email}:
+                </p>
+                <p className="mt-2">
+                  I/We (*) hereby give notice that I/we (*) withdraw from my/our
+                  (*) contract for the purchase of the following service: the
+                  HeimPath Pass.
+                </p>
+                <ul className="mt-2 list-none space-y-1">
+                  <li>Ordered on (*)/received on (*):</li>
+                  <li>Name of consumer(s):</li>
+                  <li>Address of consumer(s):</li>
+                  <li>
+                    Signature of consumer(s) (only if this form is notified on
+                    paper):
+                  </li>
+                  <li>Date:</li>
+                </ul>
+                <p className="mt-2 text-muted-foreground">
+                  (*) Delete as appropriate.
+                </p>
+              </div>
+              <p>
+                Members who started a monthly subscription before the pass was
+                introduced keep it on its existing terms and can cancel it at
+                any time in their account settings; cancellation takes effect at
+                the end of the current billing period. A pass can be bought once
+                that subscription has ended.
               </p>
             </LegalSection>
 
@@ -176,17 +264,25 @@ function TermsPage() {
               </p>
             </LegalSection>
 
+            {/* TODO(legal-review): §8 liability wording (consumer carve-outs). */}
             <LegalSection title="8. Limitation of Liability">
               <p>
-                To the maximum extent permitted by applicable law, HeimPath
-                shall not be liable for any indirect, incidental, special,
-                consequential, or punitive damages arising from your use of or
-                inability to use the platform.
+                We are liable without limitation for damage caused intentionally
+                or by gross negligence, for injury to life, body or health, and
+                under the German Product Liability Act (Produkthaftungsgesetz).
               </p>
               <p>
-                Our total liability for any claim arising from these terms or
-                your use of the platform shall not exceed the amount you paid to
-                us in the 12 months preceding the claim.
+                For slight negligence we are liable only if we breach an
+                essential contractual obligation (a cardinal obligation: one
+                whose fulfilment makes the proper performance of the contract
+                possible in the first place and on whose fulfilment you may
+                regularly rely), and then only for the foreseeable damage
+                typical for this kind of contract. Otherwise we are not liable
+                for slight negligence.
+              </p>
+              <p>
+                These limits also apply to our employees, representatives and
+                agents. Mandatory statutory liability is not affected.
               </p>
               <p>
                 We do not guarantee the accuracy, completeness, or timeliness of
@@ -223,12 +319,20 @@ function TermsPage() {
               </p>
             </LegalSection>
 
+            {/* TODO(legal-review): §11 venue limited to merchants. */}
             <LegalSection title="11. Governing Law and Jurisdiction">
               <p>
                 These terms are governed by the laws of the Federal Republic of
-                Germany. Any disputes arising from these terms or your use of
-                the platform shall be subject to the exclusive jurisdiction of
-                the courts of Berlin, Germany.
+                Germany. If you are a consumer, this choice of law does not take
+                away the protection of the mandatory consumer law of the country
+                where you habitually reside.
+              </p>
+              <p>
+                If you are a merchant (Kaufmann), a legal entity under public
+                law or a special fund under public law, the exclusive place of
+                jurisdiction for all disputes arising from these terms is
+                Berlin, Germany. Consumers may sue and be sued at the courts
+                that have jurisdiction by law.
               </p>
               <p>
                 Consumer dispute resolution: we are neither obligated nor

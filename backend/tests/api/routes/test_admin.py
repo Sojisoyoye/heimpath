@@ -152,6 +152,27 @@ class TestTriggerJob:
         assert body["count"] == "7"
         assert body["contract_analyses_deleted"] == "2"
 
+    def test_trigger_pass_expiries_returns_202(
+        self, client: TestClient, superuser_token_headers: dict
+    ) -> None:
+        """Triggering pass_expiries returns 202 with expired and reminded counts."""
+        with (
+            patch(
+                "app.api.routes.admin.process_pass_expiries",
+                return_value={"expired": 4, "reminded": 1},
+            ),
+            patch("app.api.routes.admin.record_job_run"),
+        ):
+            response = client.post(
+                f"{settings.API_V1_STR}/admin/jobs/pass_expiries/trigger",
+                headers=superuser_token_headers,
+            )
+
+        assert response.status_code == 202
+        body = response.json()
+        assert body["count"] == "4"
+        assert body["reminded"] == "1"
+
     def test_trigger_unknown_job_returns_404(
         self, client: TestClient, superuser_token_headers: dict
     ) -> None:

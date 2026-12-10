@@ -67,7 +67,8 @@ export const PATHS = {
   // Subscriptions
   SUBSCRIPTIONS: {
     CURRENT: `${API_V1}/subscriptions/current`,
-    CHECKOUT: `${API_V1}/subscriptions/checkout`,
+    PASSES: `${API_V1}/subscriptions/passes`,
+    PASS_CHECKOUT: `${API_V1}/subscriptions/passes/checkout`,
     PORTAL: `${API_V1}/subscriptions/portal`,
   },
 

@@ -149,6 +149,29 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET: str | None = None
     STRIPE_PREMIUM_PRICE_ID: str | None = None
     STRIPE_ENTERPRISE_PRICE_ID: str | None = None
+    # The HeimPath Pass (task #312): one one-time EUR price in Stripe.
+    # Legacy subscription price IDs above only serve grandfathered subscribers.
+    STRIPE_PASS_PRICE_ID: str | None = None
+    # Display price in EUR; must match the Stripe price (tax-inclusive).
+    PASS_PRICE_EUR: int = 89
+    # Months of access per purchase. 0 (or empty) = lifetime access.
+    PASS_DURATION_MONTHS: int | None = 12
+    # Days before a pass expires that the renewal reminder is sent.
+    PASS_EXPIRY_REMINDER_DAYS: int = 14
+    # The pass price must use tax_behavior="inclusive" (EUR price incl. VAT).
+    # Stripe Tax computes VAT at checkout. Must be activated in the Stripe
+    # dashboard; set False as a §19 UStG Kleinunternehmer (no VAT on invoices).
+    STRIPE_AUTOMATIC_TAX: bool = True
+    # How prices are labelled. "inclusive": "incl. VAT" (VAT-registered, the
+    # Stripe price must be tax_behavior=inclusive). "kleinunternehmer": no VAT
+    # under §19 UStG (then also set STRIPE_AUTOMATIC_TAX=false).
+    # TODO(founder): decide at launch. Frontend: VITE_VAT_MODE, same values.
+    VAT_MODE: Literal["inclusive", "kleinunternehmer"] = "inclusive"
+    # Seller details for the §312f(3) BGB order confirmation email.
+    # TODO(founder): fill in before launch (same data as the Impressum).
+    LEGAL_ENTITY_NAME: str = "[Company legal name to be added]"
+    LEGAL_ENTITY_ADDRESS: str = "[Street address, Postal code City, Germany]"
+    CONTACT_EMAIL: str = "support@heimpath.com"
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -192,8 +215,9 @@ class Settings(BaseSettings):
     FEATURE_CONTRACT_EXPLAINER_ENABLED: bool = False
     FEATURE_PROFESSIONALS_ENABLED: bool = False
 
-    # Free plan: saved property evaluations (Buyer Pass/paid = unlimited)
-    FREE_SAVED_EVALUATION_LIMIT: int = 3
+    # Free plan: saved property evaluations (any pass or paid plan = unlimited).
+    # 0 = free accounts can run the calculator but saving needs a pass (#312).
+    FREE_SAVED_EVALUATION_LIMIT: int = 0
 
     # Document upload settings
     UPLOAD_DIR: str = "./uploads/documents"

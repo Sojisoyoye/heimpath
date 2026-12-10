@@ -138,6 +138,12 @@ export interface EvaluationResults {
 
   // Rule-based warnings, most severe first
   redFlags: RedFlag[]
+
+  // Free vs. pass (task #312). Without a pass the API returns only the free
+  // part: multi-year fields are zero and only the top red flag is included.
+  // Optional: stored results from before #312 do not have them.
+  fullReport?: boolean
+  hiddenRedFlags?: number
 }
 
 /** Facts extracted from a pasted listing or exposé PDF (all optional). */

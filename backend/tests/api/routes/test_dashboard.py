@@ -17,7 +17,11 @@ def get_auth_headers(client: TestClient, db: Session) -> tuple[dict[str, str], s
     username = random_email()
     password = random_lower_string()
     user_in = UserCreate(email=username, password=password)
-    crud.create_user(session=db, user_create=user_in)
+    user = crud.create_user(session=db, user_create=user_in)
+    # Journeys are a pass feature (#312).
+    user.pass_code = "buyer"
+    db.add(user)
+    db.commit()
 
     login_data = {"username": username, "password": password}
     r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)

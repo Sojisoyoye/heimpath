@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
+import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useParallax } from "@/hooks/useParallax"
@@ -76,7 +77,7 @@ function HeroSection() {
               <Link to="/signup">Start My Journey</Link>
             </Button>
             <span className="text-xs text-white/70">
-              Free · No credit card · Takes 2 minutes
+              Free calculators · HeimPath Pass {formatPassOffer(PASS_FALLBACK)}
             </span>
           </div>
           <Button

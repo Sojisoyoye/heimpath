@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import Enum
 
-from pydantic import EmailStr
+from pydantic import EmailStr, model_validator
 from sqlalchemy import Column, DateTime
 from sqlalchemy import Enum as SAEnum
 from sqlmodel import Field, SQLModel
@@ -81,6 +81,19 @@ class User(UserBase, table=True):
         default=None, max_length=255, unique=True
     )
     avatar_url: str | None = Field(default=None)
+    # One-time pass (#312). Derived from the pass_purchase ledger; kept on the
+    # user row so entitlement checks need no join. pass_code set with
+    # pass_expires_at NULL = lifetime access. See app.services.pass_service.
+    pass_code: str | None = Field(default=None, max_length=20)
+    pass_expires_at: datetime | None = Field(
+        default=None,
+        index=True,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+    pass_reminder_sent_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
@@ -100,7 +113,20 @@ class UserPublic(UserBase):
     onboarding_persona: str | None = None
     avatar_url: str | None = None
     subscription_tier: SubscriptionTier = SubscriptionTier.FREE
+    pass_code: str | None = None
+    pass_expires_at: datetime | None = None
     created_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def _report_effective_tier(self) -> "UserPublic":
+        """Report the tier a one-time pass unlocks, so clients gate on one field."""
+        from app.services.pass_service import active_pass, effective_tier
+
+        self.subscription_tier = effective_tier(self)
+        if active_pass(self) is None:
+            # An expired pass is history, not a plan; keep the end date only.
+            self.pass_code = None
+        return self
 
 
 class UsersPublic(SQLModel):

@@ -12,8 +12,10 @@ import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
+import { hasPaidAccess } from "@/common/constants/passes"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import { cn, formatEur } from "@/common/utils"
+import { PassUnlockPanel } from "@/components/Pricing/PassUnlockPanel"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -23,6 +25,7 @@ import {
   useSavePropertyEvaluation,
 } from "@/hooks/mutations/useCalculatorMutations"
 import { useUserPropertyEvaluations } from "@/hooks/queries/useCalculatorQueries"
+import useAuth from "@/hooks/useAuth"
 import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
 import { track } from "@/lib/analytics"
 import type { ListingExtraction } from "@/models/propertyEvaluation"
@@ -58,6 +61,15 @@ import { usePropertyEvaluation } from "./usePropertyEvaluation"
 ******************************************************************************/
 
 const STORAGE_KEY_PREFIX = "property-evaluation-"
+
+/** What the pass adds to an evaluation (task #312, audit §5 Q2). */
+const PASS_EVALUATION_FEATURES = [
+  "Multi-year model with tax, equity and sale",
+  "All red flags with the questions to ask",
+  "PDF export and the exposé request email",
+  "Save and share evaluations",
+  "AI listing import",
+]
 
 /******************************************************************************
                               Functions
@@ -388,7 +400,12 @@ function PropertyEvaluationCalculator(
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const saveEvaluation = useSavePropertyEvaluation()
   const deleteEvaluation = useDeletePropertyEvaluation()
+  const { user } = useAuth()
   const { data: savedEvals } = useUserPropertyEvaluations()
+  const paid = hasPaidAccess(user)
+  // The API decides what the result contains; before the first result, go by
+  // the user's access.
+  const fullReport = results ? results.fullReport !== false : paid
 
   const storageKey = journeyId || "standalone"
   const saveLimit = savedEvals?.limit ?? null
@@ -476,9 +493,7 @@ function PropertyEvaluationCalculator(
         onError: (err) => {
           if (err instanceof ApiError && err.status === 402) {
             setLimitReached(true)
-            showErrorToast(
-              "You've used your free saved properties. Upgrade or delete one to save more.",
-            )
+            showErrorToast("Saving properties needs a HeimPath pass.")
             return
           }
           handleError.call(showErrorToast, err as Error)
@@ -580,20 +595,22 @@ function PropertyEvaluationCalculator(
           </div>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          <ImportListingDialog onImported={handleImported} />
+          {paid && <ImportListingDialog onImported={handleImported} />}
           <Button variant="outline" size="sm" onClick={handleReset}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Reset
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExport}
-            disabled={!results}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Download as PDF
-          </Button>
+          {fullReport && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExport}
+              disabled={!results}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Download as PDF
+            </Button>
+          )}
         </div>
       </div>
 
@@ -645,61 +662,98 @@ function PropertyEvaluationCalculator(
             isLoading={isLoading}
           />
 
-          {results && <RedFlagsCard flags={results.redFlags ?? []} />}
+          {results && (
+            <RedFlagsCard
+              flags={results.redFlags ?? []}
+              hiddenCount={fullReport ? 0 : (results.hiddenRedFlags ?? 0)}
+            />
+          )}
 
-          {/* Save Section */}
-          <Card>
-            <CardContent className="pt-6 space-y-2">
-              <Input
-                placeholder="Name this evaluation (optional)"
-                value={saveName}
-                onChange={(e) => setSaveName(e.target.value)}
-              />
-              <Button
-                onClick={handleSave}
-                disabled={saveEvaluation.isPending || !results || isAtSaveLimit}
-                className="w-full gap-2"
-              >
-                <Save className="h-4 w-4" />
-                {saveEvaluation.isPending ? "Saving..." : "Save Evaluation"}
-              </Button>
-              {saveLimit !== null && !isAtSaveLimit && (
-                <p
-                  className="text-center text-xs text-muted-foreground"
-                  data-testid="save-allowance"
-                >
-                  {savesRemaining} of {saveLimit} free saved properties left
-                </p>
-              )}
-              {isAtSaveLimit && (
-                <div
-                  className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
-                  data-testid="save-limit-reached"
-                >
-                  You've saved {saveLimit ?? 3} properties, the free limit. You
-                  can still evaluate as many as you like.{" "}
-                  <Link to="/pricing" className="font-medium underline">
-                    Upgrade to save more
-                  </Link>{" "}
-                  or delete one below.
-                </div>
-              )}
-              {saved && saved.inputs === state && (
-                <ShareLinkControl
-                  kind="evaluation"
-                  recordId={saved.id}
-                  shareId={saved.shareId}
+          {/* Without the pass: the screen's one call to action. */}
+          {!fullReport && (
+            <PassUnlockPanel features={PASS_EVALUATION_FEATURES} />
+          )}
+
+          {/* Save Section: pass, or a free allowance if one is configured */}
+          {(fullReport || (saveLimit ?? 0) > 0) && (
+            <Card>
+              <CardContent className="pt-6 space-y-2">
+                <Input
+                  placeholder="Name this evaluation (optional)"
+                  value={saveName}
+                  onChange={(e) => setSaveName(e.target.value)}
                 />
-              )}
-            </CardContent>
-          </Card>
+                <Button
+                  onClick={handleSave}
+                  disabled={
+                    saveEvaluation.isPending || !results || isAtSaveLimit
+                  }
+                  className="w-full gap-2"
+                >
+                  <Save className="h-4 w-4" />
+                  {saveEvaluation.isPending ? "Saving..." : "Save Evaluation"}
+                </Button>
+                {saveLimit !== null && !isAtSaveLimit && (
+                  <p
+                    className="text-center text-xs text-muted-foreground"
+                    data-testid="save-allowance"
+                  >
+                    {savesRemaining} of {saveLimit} free saved properties left
+                  </p>
+                )}
+                {isAtSaveLimit && (
+                  <div
+                    className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+                    data-testid="save-limit-reached"
+                  >
+                    {saveLimit ? (
+                      <>
+                        You've saved {saveLimit} properties, the free limit.{" "}
+                        <Link
+                          to="/settings"
+                          search={{ tab: "plan" }}
+                          className="font-medium underline"
+                        >
+                          Get the HeimPath Pass to save more
+                        </Link>{" "}
+                        or delete one below.
+                      </>
+                    ) : (
+                      <>
+                        Saving properties needs the HeimPath Pass.{" "}
+                        <Link
+                          to="/settings"
+                          search={{ tab: "plan" }}
+                          className="font-medium underline"
+                        >
+                          See the pass
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                )}
+                {saved &&
+                  saved.inputs === state &&
+                  (fullReport || saved.shareId) && (
+                    // Sharing needs the pass; an old link can still be revoked.
+                    <ShareLinkControl
+                      kind="evaluation"
+                      recordId={saved.id}
+                      shareId={saved.shareId}
+                    />
+                  )}
+              </CardContent>
+            </Card>
+          )}
 
-          <ExposeRequestCard
-            key={listingRef.key}
-            address={state.propertyInfo.address}
-            defaultListing={listingRef.url}
-            defaultAgentName={listingRef.agentName}
-          />
+          {fullReport && (
+            <ExposeRequestCard
+              key={listingRef.key}
+              address={state.propertyInfo.address}
+              defaultListing={listingRef.url}
+              defaultAgentName={listingRef.agentName}
+            />
+          )}
         </div>
       </div>
 
@@ -723,7 +777,10 @@ function PropertyEvaluationCalculator(
       {results && (
         <MobileResultBar
           cashflowAfterTax={results.monthlyCashflowAfterTax}
-          redFlagCount={(results.redFlags ?? []).length}
+          redFlagCount={
+            (results.redFlags ?? []).length +
+            (fullReport ? 0 : (results.hiddenRedFlags ?? 0))
+          }
           isOwnerOccupier={isOwnerOccupier}
         />
       )}

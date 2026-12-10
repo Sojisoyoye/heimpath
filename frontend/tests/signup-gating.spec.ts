@@ -23,12 +23,12 @@ test.describe("anonymous sign-up gating", () => {
     await page.waitForURL(/\/articles\/.+/)
 
     // Scoped to the banner region — the page also has an unrelated
-    // "Sign up free" link in the public layout's header CTA, so an
+    // "Sign up" link in the public layout's header CTA, so an
     // unscoped page-wide search matches both and fails a strict-mode check.
     const banner = page.getByRole("region", { name: "Sign up prompt" })
     await expect(banner).toBeVisible()
     await expect(
-      banner.getByRole("link", { name: "Sign Up Free" }),
+      banner.getByRole("link", { name: "Sign Up", exact: true }),
     ).toBeVisible()
   })
 

@@ -1,0 +1,18 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-text font-family="Arial, Helvetica, sans-serif" color="#333" font-size="15px" line-height="1.5" padding-left="25px" padding-right="25px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#fafbfc">
+    <mj-section background-color="#fff" padding="30px 20px">
+      <mj-column width="100%">
+        <mj-text font-size="20px" font-weight="bold">Your payment for the {{ product }} did not go through</mj-text>
+        <mj-text>Your bank or payment provider declined the payment for your {{ product }} order. We have not charged you, and your pass has not started.</mj-text>
+        <mj-text>You can try again with another payment method:</mj-text>
+        <mj-button align="left" background-color="#0f766e" color="#fff" href="{{ link }}" padding-left="25px">Try again</mj-button>
+        <mj-text font-size="13px" color="#777">Questions? Reply to this email or write to {{ seller_email }}.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
