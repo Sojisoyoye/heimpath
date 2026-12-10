@@ -9,7 +9,9 @@ import {
   TRANSFER_TAX_STATES,
   transferTaxFor,
 } from "@/common/constants/grunderwerbsteuer"
+import { buildBreadcrumbJsonLd } from "@/common/structuredData"
 import { HiddenCostsCalculator } from "@/components/Calculators"
+import { JsonLd } from "@/components/Common/JsonLd"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
   Breadcrumb,
@@ -28,9 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { JsonLd } from "./JsonLd"
 import {
-  buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildStateFaqs,
   EXAMPLE_PRICE,

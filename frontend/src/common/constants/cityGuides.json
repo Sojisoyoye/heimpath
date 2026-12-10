@@ -1,0 +1,294 @@
+[
+  {
+    "slug": "berlin",
+    "name": "Berlin",
+    "stateCode": "BE",
+    "pricePerSqm": { "min": 5000, "max": 5800 },
+    "newBuildNote": null,
+    "rentCap": {
+      "until": "2029-12-31",
+      "summary": "The Mietpreisbremse applies in all Berlin districts until 31 December 2029."
+    },
+    "overview": "Berlin is where most expats buy their first German flat. The market is dominated by condominiums (Eigentumswohnungen) in pre-war Altbau and post-war buildings, and many flats are sold with a sitting tenant. Prices rose fastest in the 2010s and are now more stable, with large differences between districts.",
+    "watchOut": [
+      "Many flats are sold tenanted (vermietet). You inherit the lease and the tenant's strong protection, so you cannot simply move in.",
+      "Converting rental buildings into condominiums needs a permit in large parts of the city, which limits the supply of newly split flats.",
+      "Check the building's maintenance reserve (Erhaltungsrücklage) and recent owners' meeting minutes. Older buildings often face large façade, roof or heating bills."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Mitte and Prenzlauer Berg",
+        "note": "Central, renovated Altbau, among the most expensive areas."
+      },
+      {
+        "name": "Friedrichshain-Kreuzberg",
+        "note": "Popular with younger buyers, lively, prices well above the city average."
+      },
+      {
+        "name": "Charlottenburg-Wilmersdorf",
+        "note": "Established West Berlin, large Altbau flats, stable values."
+      },
+      {
+        "name": "Neukölln",
+        "note": "Prices rose quickly; quality varies street by street."
+      },
+      {
+        "name": "Pankow, Lichtenberg, Treptow-Köpenick",
+        "note": "More affordable, greener, popular with families."
+      }
+    ],
+    "erbbaurecht": "Some land owned by the state of Berlin is granted on Erbbaurecht (ground lease), mostly for new builds. Check section II of the land register extract (Grundbuch) before you sign."
+  },
+  {
+    "slug": "muenchen",
+    "name": "Munich",
+    "stateCode": "BY",
+    "pricePerSqm": { "min": 7300, "max": 8500 },
+    "newBuildNote": "New builds in central areas are often well above €10,000/m².",
+    "rentCap": {
+      "until": "2029-12-31",
+      "summary": "Munich is covered by Bavaria's Mietpreisbremse regulation, which runs until 31 December 2029."
+    },
+    "overview": "Munich is Germany's most expensive property market. Bavaria has the lowest transfer tax (3.5%), but prices are so high that buying costs are still large in absolute terms. Demand is driven by a strong job market and limited building land.",
+    "watchOut": [
+      "Small flats sell fast. Have your financing confirmation (Finanzierungsbestätigung) ready before viewings.",
+      "Check whether a parking space (Tiefgaragenstellplatz) is part of the sale or a separate purchase; in Munich it can cost €30,000 or more.",
+      "Many owners' associations are planning energy upgrades. Ask about planned special levies (Sonderumlagen)."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Altstadt-Lehel and Maxvorstadt",
+        "note": "Central and most expensive."
+      },
+      {
+        "name": "Schwabing and Haidhausen",
+        "note": "Sought-after Altbau areas with high prices."
+      },
+      {
+        "name": "Sendling and Neuhausen",
+        "note": "Central but slightly cheaper than the top areas."
+      },
+      {
+        "name": "Pasing, Riem, Freiham",
+        "note": "Outer districts with more new builds and lower prices per m²."
+      }
+    ],
+    "erbbaurecht": "The city and church foundations grant some land on Erbbaurecht, including in subsidised new-build projects. Banks lend on leasehold flats less readily, so check the land register early."
+  },
+  {
+    "slug": "hamburg",
+    "name": "Hamburg",
+    "stateCode": "HH",
+    "pricePerSqm": { "min": 5750, "max": 6700 },
+    "newBuildNote": null,
+    "rentCap": {
+      "until": "2029-12-31",
+      "summary": "The Mietpreisbremse applies across the whole city of Hamburg until 31 December 2029."
+    },
+    "overview": "Hamburg is northern Germany's most expensive market, with a mix of Gründerzeit Altbau around the Alster, post-war buildings and large new-build districts. The transfer tax rose to 5.5% in 2023.",
+    "watchOut": [
+      "Hamburg increasingly grants city-owned land on Erbbaurecht instead of selling it, so some new-build flats are leasehold.",
+      "Flood risk varies by area. Ask about the flood zone and insurance (Elementarschadenversicherung), especially near the Elbe.",
+      "Ask how the building is heated. Many still run on old gas boilers that will need replacing under the Building Energy Act (GEG), usually paid from the reserve or a special levy."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Eppendorf, Winterhude, Harvestehude",
+        "note": "Classic Altbau near the Alster, top prices."
+      },
+      {
+        "name": "Ottensen and Eimsbüttel",
+        "note": "Popular, dense, prices above average."
+      },
+      {
+        "name": "HafenCity",
+        "note": "Modern new builds on the water, high prices and high service charges."
+      },
+      {
+        "name": "Barmbek, Wandsbek, Harburg, Wilhelmsburg",
+        "note": "More affordable options with good transport links."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht is more common in Hamburg than in most cities because the city prefers to lease its land. Compare the ground rent (Erbbauzins), the remaining term and the rules for renewal before buying."
+  },
+  {
+    "slug": "frankfurt",
+    "name": "Frankfurt am Main",
+    "stateCode": "HE",
+    "pricePerSqm": { "min": 4500, "max": 6300 },
+    "newBuildNote": "Published averages vary widely between sources, mainly because new builds and older flats are mixed differently.",
+    "rentCap": {
+      "until": null,
+      "summary": "Frankfurt is covered by Hesse's Mietpreisbremse. Hesse renewed its regulation in November 2026, after courts in Frankfurt questioned the previous extension. Check the current status before relying on it."
+    },
+    "overview": "Frankfurt's finance sector brings many international buyers. The city is compact, so location matters a lot: prices in the Westend and Nordend are far higher than in outer districts. Hesse's transfer tax is 6%.",
+    "watchOut": [
+      "The city and church foundations own a lot of land that is granted on Erbbaurecht. Check the land register for a ground lease.",
+      "Flight paths affect some southern districts. Check noise maps before you buy.",
+      "High-rise and new-build flats often carry high service charges (Hausgeld). Factor them into your monthly costs."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Westend and Nordend",
+        "note": "Prestigious Altbau areas with the highest prices."
+      },
+      {
+        "name": "Sachsenhausen and Bornheim",
+        "note": "Popular, lively, above-average prices."
+      },
+      {
+        "name": "Europaviertel and Gallus",
+        "note": "Large new-build areas close to the trade fair."
+      },
+      {
+        "name": "Höchst, Nied, Fechenheim",
+        "note": "Cheaper outer districts with more varied quality."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht is relatively common in Frankfurt. A low purchase price can hide a high ground rent, so compare the total monthly cost."
+  },
+  {
+    "slug": "koeln",
+    "name": "Cologne",
+    "stateCode": "NW",
+    "pricePerSqm": { "min": 4800, "max": 5200 },
+    "newBuildNote": null,
+    "rentCap": {
+      "until": "2029-12-31",
+      "summary": "Cologne is listed in North Rhine-Westphalia's tenant protection regulation; the Mietpreisbremse applies until 31 December 2029."
+    },
+    "overview": "Cologne is Germany's fourth-largest city and the largest market in North Rhine-Westphalia, which has one of the highest transfer tax rates (6.5%). Most purchases are flats in post-war buildings; Altbau is concentrated in the inner districts.",
+    "watchOut": [
+      "Parts of the city are in Rhine flood zones. Check the flood maps and insurance cover.",
+      "Post-war buildings from the 1950s to 1970s often need energy upgrades. Check the energy certificate and planned works.",
+      "Transfer tax at 6.5% plus notary and land registry adds roughly 8.5% before any agent fee."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Altstadt, Belgisches Viertel, Südstadt",
+        "note": "Central Altbau, highest prices."
+      },
+      {
+        "name": "Ehrenfeld and Nippes",
+        "note": "Popular, mixed buildings, above average."
+      },
+      {
+        "name": "Sülz and Lindenthal",
+        "note": "Sought-after near the university and city forest."
+      },
+      {
+        "name": "Deutz, Kalk, Mülheim",
+        "note": "Right bank of the Rhine, more affordable, changing quickly."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht is less common in Cologne than in Hamburg or Frankfurt, but church-owned land is sometimes leased. Check the land register."
+  },
+  {
+    "slug": "duesseldorf",
+    "name": "Düsseldorf",
+    "stateCode": "NW",
+    "pricePerSqm": { "min": 5000, "max": 5500 },
+    "newBuildNote": "New builds in prime areas can exceed €7,500/m².",
+    "rentCap": {
+      "until": "2029-12-31",
+      "summary": "Düsseldorf is listed in North Rhine-Westphalia's tenant protection regulation; the Mietpreisbremse applies until 31 December 2029."
+    },
+    "overview": "Düsseldorf is the state capital of North Rhine-Westphalia and home to many international companies and a large Japanese community. Prices are among the highest in the state, and the transfer tax is 6.5%.",
+    "watchOut": [
+      "Prime new builds are priced well above existing flats; compare like with like.",
+      "Check service charges in larger complexes, which can include concierge and lift costs.",
+      "Transfer tax at 6.5% plus notary and land registry adds roughly 8.5% before any agent fee."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Oberkassel",
+        "note": "Left bank of the Rhine, Altbau, among the most expensive."
+      },
+      {
+        "name": "Pempelfort and Derendorf",
+        "note": "Central, popular, mix of Altbau and new builds."
+      },
+      {
+        "name": "Bilk and Unterbilk",
+        "note": "Near the Medienhafen and university, above average."
+      },
+      {
+        "name": "Flingern and Gerresheim",
+        "note": "Eastern districts, more affordable."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht is not widespread in Düsseldorf, but check the land register as you would anywhere."
+  },
+  {
+    "slug": "stuttgart",
+    "name": "Stuttgart",
+    "stateCode": "BW",
+    "pricePerSqm": { "min": 4500, "max": 4700 },
+    "newBuildNote": "Hillside locations (Halbhöhe) with views cost considerably more than the city average.",
+    "rentCap": {
+      "until": "2029-12-31",
+      "summary": "Stuttgart is covered by Baden-Württemberg's Mietpreisbremse. The current regulation runs to the end of 2026 and a renewal until 31 December 2029 takes over from 1 January 2027."
+    },
+    "overview": "Stuttgart sits in a valley, which limits building land and makes location and slope important. The car industry dominates the local economy. Baden-Württemberg's transfer tax is 5%.",
+    "watchOut": [
+      "Steep hillside plots can mean expensive access and maintenance. Check stairs, parking and retaining walls.",
+      "Ask whether the owners' association has planned work on lifts or heating; many 1960s and 1970s buildings need upgrades.",
+      "Commutes depend heavily on the valley location; check public transport access."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Stuttgart-West and Süd",
+        "note": "Dense Altbau areas, popular and above average."
+      },
+      {
+        "name": "Halbhöhe locations (e.g. Killesberg)",
+        "note": "Views and large flats, the city's top prices."
+      },
+      {
+        "name": "Degerloch and Vaihingen",
+        "note": "On the plateau, quieter, good for families."
+      },
+      {
+        "name": "Bad Cannstatt and Feuerbach",
+        "note": "More affordable, good transport links."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht exists on some city and church land. Check the land register before you sign."
+  },
+  {
+    "slug": "leipzig",
+    "name": "Leipzig",
+    "stateCode": "SN",
+    "pricePerSqm": { "min": 3000, "max": 3500 },
+    "newBuildNote": "New builds and fully renovated listed buildings are often above €5,000/m².",
+    "rentCap": {
+      "until": "2027-06-30",
+      "summary": "Saxony's Mietpreisbremse covers Leipzig until 30 June 2027. Saxony chose a shorter term than the federal maximum of 2029."
+    },
+    "overview": "Leipzig is one of the fastest-growing cities in eastern Germany, with a large stock of Gründerzeit Altbau and prices still well below western cities. Saxony raised its transfer tax from 3.5% to 5.5% in 2023.",
+    "watchOut": [
+      "Many renovated Altbau flats are sold as listed-building investments (Denkmal-AfA). The tax benefit only helps if you let the flat and pay German income tax; check the numbers with a tax adviser.",
+      "Renovation quality varies a lot. Ask for the renovation documentation and the energy certificate.",
+      "Rents are lower than in western cities, so check that the rental yield still works after costs."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Südvorstadt and Connewitz",
+        "note": "Popular, lively, above-average prices."
+      },
+      {
+        "name": "Gohlis and Waldstraßenviertel",
+        "note": "Beautiful Altbau, among the most expensive areas."
+      },
+      {
+        "name": "Plagwitz and Schleußig",
+        "note": "Former industrial area by the canals, sought-after."
+      },
+      {
+        "name": "Reudnitz, Volkmarsdorf, Grünau",
+        "note": "More affordable; quality varies."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht is uncommon in Leipzig, but check the land register as you would anywhere."
+  }
+]

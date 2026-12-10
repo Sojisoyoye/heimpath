@@ -33,6 +33,14 @@ const TODAY = new Date().toISOString().slice(0, 10)
 // Static pages that exist today regardless of backend content. Kept in sync
 // with the previous hand-maintained sitemap.xml.
 // State transfer-tax pages share one slug list with the app and prerender.mjs.
+// City guide pages share one slug list with the app.
+const CITY_GUIDE_SLUGS = JSON.parse(
+  readFileSync(
+    resolve(scriptDir, "../src/common/constants/cityGuides.json"),
+    "utf-8",
+  ),
+).map((c) => c.slug)
+
 const TRANSFER_TAX_SLUGS = JSON.parse(
   readFileSync(
     resolve(scriptDir, "../src/common/constants/transferTaxStates.json"),
@@ -46,6 +54,12 @@ const STATIC_URLS = [
   { loc: "/mortgage-guide", changefreq: "monthly", priority: "0.9" },
   { loc: "/bank-account-guide", changefreq: "monthly", priority: "0.8" },
   { loc: "/articles", changefreq: "weekly", priority: "0.8" },
+  { loc: "/guides", changefreq: "monthly", priority: "0.8" },
+  ...CITY_GUIDE_SLUGS.map((slug) => ({
+    loc: `/guides/${slug}`,
+    changefreq: "monthly",
+    priority: "0.7",
+  })),
   { loc: "/laws", changefreq: "monthly", priority: "0.8" },
   { loc: "/glossary", changefreq: "monthly", priority: "0.7" },
   { loc: "/tools", changefreq: "monthly", priority: "0.9" },

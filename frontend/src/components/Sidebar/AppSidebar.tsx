@@ -9,6 +9,7 @@ import {
   Home,
   Landmark,
   Languages,
+  MapPin,
   Scale,
   ScrollText,
   TrendingUp,
@@ -79,6 +80,7 @@ const learnItems: NavItem[] = [
   { icon: Scale, title: "Laws", path: "/laws" },
   { icon: Languages, title: "Glossary", path: "/glossary" },
   { icon: BookOpen, title: "Articles", path: "/articles" },
+  { icon: MapPin, title: "City Guides", path: "/guides" },
   {
     icon: Landmark,
     title: "Mortgage Guide",

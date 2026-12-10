@@ -54,6 +54,8 @@ import { Route as PublicArticlesIndexRouteImport } from './routes/_public/articl
 import { Route as PublicArticlesSlugRouteImport } from './routes/_public/articles/$slug'
 import { Route as PublicGlossaryIndexRouteImport } from './routes/_public/glossary/index'
 import { Route as PublicGlossarySlugRouteImport } from './routes/_public/glossary/$slug'
+import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides/index'
+import { Route as PublicGuidesCityRouteImport } from './routes/_public/guides/$city'
 import { Route as PublicLawsIndexRouteImport } from './routes/_public/laws/index'
 import { Route as PublicLawsLawIdRouteImport } from './routes/_public/laws/$lawId'
 import { Route as SharedEvaluationShareIdRouteImport } from './routes/shared/evaluation.$shareId'
@@ -294,6 +296,16 @@ const PublicGlossarySlugRoute = PublicGlossarySlugRouteImport.update({
   path: '/glossary/$slug',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicGuidesIndexRoute = PublicGuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicGuidesCityRoute = PublicGuidesCityRouteImport.update({
+  id: '/guides/$city',
+  path: '/guides/$city',
+  getParentRoute: () => PublicRoute,
+} as any)
 const PublicLawsIndexRoute = PublicLawsIndexRouteImport.update({
   id: '/laws/',
   path: '/laws/',
@@ -388,6 +400,7 @@ export interface FileRoutesByFullPath {
   '/professionals/$professionalId': typeof LayoutProfessionalsProfessionalIdRoute
   '/articles/$slug': typeof PublicArticlesSlugRoute
   '/glossary/$slug': typeof PublicGlossarySlugRoute
+  '/guides/$city': typeof PublicGuidesCityRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
@@ -400,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/professionals/': typeof LayoutProfessionalsIndexRoute
   '/articles/': typeof PublicArticlesIndexRoute
   '/glossary/': typeof PublicGlossaryIndexRoute
+  '/guides/': typeof PublicGuidesIndexRoute
   '/laws/': typeof PublicLawsIndexRoute
   '/tools/grunderwerbsteuer/': typeof ToolsGrunderwerbsteuerIndexRoute
   '/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
@@ -441,6 +455,7 @@ export interface FileRoutesByTo {
   '/professionals/$professionalId': typeof LayoutProfessionalsProfessionalIdRoute
   '/articles/$slug': typeof PublicArticlesSlugRoute
   '/glossary/$slug': typeof PublicGlossarySlugRoute
+  '/guides/$city': typeof PublicGuidesCityRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
@@ -453,6 +468,7 @@ export interface FileRoutesByTo {
   '/professionals': typeof LayoutProfessionalsIndexRoute
   '/articles': typeof PublicArticlesIndexRoute
   '/glossary': typeof PublicGlossaryIndexRoute
+  '/guides': typeof PublicGuidesIndexRoute
   '/laws': typeof PublicLawsIndexRoute
   '/tools/grunderwerbsteuer': typeof ToolsGrunderwerbsteuerIndexRoute
   '/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
@@ -499,6 +515,7 @@ export interface FileRoutesById {
   '/_layout/professionals/$professionalId': typeof LayoutProfessionalsProfessionalIdRoute
   '/_public/articles/$slug': typeof PublicArticlesSlugRoute
   '/_public/glossary/$slug': typeof PublicGlossarySlugRoute
+  '/_public/guides/$city': typeof PublicGuidesCityRoute
   '/_public/laws/$lawId': typeof PublicLawsLawIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
@@ -511,6 +528,7 @@ export interface FileRoutesById {
   '/_layout/professionals/': typeof LayoutProfessionalsIndexRoute
   '/_public/articles/': typeof PublicArticlesIndexRoute
   '/_public/glossary/': typeof PublicGlossaryIndexRoute
+  '/_public/guides/': typeof PublicGuidesIndexRoute
   '/_public/laws/': typeof PublicLawsIndexRoute
   '/tools/grunderwerbsteuer/': typeof ToolsGrunderwerbsteuerIndexRoute
   '/_layout/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
@@ -556,6 +574,7 @@ export interface FileRouteTypes {
     | '/professionals/$professionalId'
     | '/articles/$slug'
     | '/glossary/$slug'
+    | '/guides/$city'
     | '/laws/$lawId'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
@@ -568,6 +587,7 @@ export interface FileRouteTypes {
     | '/professionals/'
     | '/articles/'
     | '/glossary/'
+    | '/guides/'
     | '/laws/'
     | '/tools/grunderwerbsteuer/'
     | '/journeys/$journeyId/property-evaluation'
@@ -609,6 +629,7 @@ export interface FileRouteTypes {
     | '/professionals/$professionalId'
     | '/articles/$slug'
     | '/glossary/$slug'
+    | '/guides/$city'
     | '/laws/$lawId'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
@@ -621,6 +642,7 @@ export interface FileRouteTypes {
     | '/professionals'
     | '/articles'
     | '/glossary'
+    | '/guides'
     | '/laws'
     | '/tools/grunderwerbsteuer'
     | '/journeys/$journeyId/property-evaluation'
@@ -666,6 +688,7 @@ export interface FileRouteTypes {
     | '/_layout/professionals/$professionalId'
     | '/_public/articles/$slug'
     | '/_public/glossary/$slug'
+    | '/_public/guides/$city'
     | '/_public/laws/$lawId'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
@@ -678,6 +701,7 @@ export interface FileRouteTypes {
     | '/_layout/professionals/'
     | '/_public/articles/'
     | '/_public/glossary/'
+    | '/_public/guides/'
     | '/_public/laws/'
     | '/tools/grunderwerbsteuer/'
     | '/_layout/journeys/$journeyId/property-evaluation'
@@ -1019,6 +1043,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicGlossarySlugRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/guides/': {
+      id: '/_public/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof PublicGuidesIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/guides/$city': {
+      id: '/_public/guides/$city'
+      path: '/guides/$city'
+      fullPath: '/guides/$city'
+      preLoaderRoute: typeof PublicGuidesCityRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/_public/laws/': {
       id: '/_public/laws/'
       path: '/laws'
@@ -1162,9 +1200,11 @@ interface PublicRouteChildren {
   PublicMortgageGuideRoute: typeof PublicMortgageGuideRoute
   PublicArticlesSlugRoute: typeof PublicArticlesSlugRoute
   PublicGlossarySlugRoute: typeof PublicGlossarySlugRoute
+  PublicGuidesCityRoute: typeof PublicGuidesCityRoute
   PublicLawsLawIdRoute: typeof PublicLawsLawIdRoute
   PublicArticlesIndexRoute: typeof PublicArticlesIndexRoute
   PublicGlossaryIndexRoute: typeof PublicGlossaryIndexRoute
+  PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
   PublicLawsIndexRoute: typeof PublicLawsIndexRoute
 }
 
@@ -1173,9 +1213,11 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicMortgageGuideRoute: PublicMortgageGuideRoute,
   PublicArticlesSlugRoute: PublicArticlesSlugRoute,
   PublicGlossarySlugRoute: PublicGlossarySlugRoute,
+  PublicGuidesCityRoute: PublicGuidesCityRoute,
   PublicLawsLawIdRoute: PublicLawsLawIdRoute,
   PublicArticlesIndexRoute: PublicArticlesIndexRoute,
   PublicGlossaryIndexRoute: PublicGlossaryIndexRoute,
+  PublicGuidesIndexRoute: PublicGuidesIndexRoute,
   PublicLawsIndexRoute: PublicLawsIndexRoute,
 }
 

@@ -6,6 +6,8 @@ import {
   TRANSFER_TAX_STATES,
   transferTaxFor,
 } from "@/common/constants/grunderwerbsteuer"
+import { buildBreadcrumbJsonLd } from "@/common/structuredData"
+import { JsonLd } from "@/components/Common/JsonLd"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
   Table,
@@ -15,14 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { JsonLd } from "./JsonLd"
-import {
-  buildBreadcrumbJsonLd,
-  EXAMPLE_PRICE,
-  formatEuro,
-  formatRate,
-  formatSince,
-} from "./stateFaqs"
+import { EXAMPLE_PRICE, formatEuro, formatRate, formatSince } from "./stateFaqs"
 
 /******************************************************************************
                               Constants
