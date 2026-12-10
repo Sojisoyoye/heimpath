@@ -1,8 +1,35 @@
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react-swc"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
+
+/**
+ * Fills %PASS_PRICE_EUR% and %PASS_DURATION_MONTHS% in index.html (JSON-LD
+ * offer) from marketing.json, so the pass price lives in one place.
+ */
+function passPriceHtml(): Plugin {
+  const marketing = JSON.parse(
+    readFileSync(
+      path.resolve(__dirname, "src/common/constants/marketing.json"),
+      "utf-8",
+    ),
+  )
+  return {
+    name: "heimpath-pass-price",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) =>
+        html
+          .replaceAll("%PASS_PRICE_EUR%", String(marketing.pass.priceEur))
+          .replaceAll(
+            "%PASS_DURATION_MONTHS%",
+            String(marketing.pass.durationMonths),
+          ),
+    },
+  }
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -46,5 +73,6 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
+    passPriceHtml(),
   ],
 })
