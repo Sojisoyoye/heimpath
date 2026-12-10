@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app._models_sqlmodel import PreferredLanguage
+
 
 class RegisterRequest(BaseModel):
     """Schema for user registration.
@@ -20,6 +22,8 @@ class RegisterRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     full_name: str | None = Field(default=None, max_length=255)
     citizenship: str | None = Field(default=None, max_length=50)
+    # The language the visitor signed up in (task #323).
+    preferred_language: PreferredLanguage = "en"
 
     @field_validator("password")
     @classmethod

@@ -1,11 +1,16 @@
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
+from typing import Literal
 
 from pydantic import EmailStr, model_validator
 from sqlalchemy import Column, DateTime
 from sqlalchemy import Enum as SAEnum
 from sqlmodel import Field, SQLModel
+
+# Languages the product is available in (task #323). Keep in sync with
+# SUPPORTED_LOCALES in frontend/src/i18n/locales.ts.
+PreferredLanguage = Literal["en", "de"]
 
 
 def get_datetime_utc() -> datetime:
@@ -53,6 +58,7 @@ class UserUpdateMe(SQLModel):
     citizenship: str | None = Field(default=None, max_length=50)
     onboarding_completed: bool | None = None
     onboarding_persona: str | None = Field(default=None, max_length=50)
+    preferred_language: PreferredLanguage | None = None
 
 
 class UpdatePassword(SQLModel):
@@ -67,6 +73,8 @@ class User(UserBase, table=True):
     email_verified: bool = Field(default=False)
     onboarding_completed: bool = Field(default=False)
     onboarding_persona: str | None = Field(default=None, max_length=50)
+    # Language for the app, emails and checkout (task #323).
+    preferred_language: str = Field(default="en", max_length=5)
     subscription_tier: SubscriptionTier = Field(
         default=SubscriptionTier.FREE,
         sa_column=Column(
@@ -111,6 +119,7 @@ class UserPublic(UserBase):
     email_verified: bool = False
     onboarding_completed: bool = False
     onboarding_persona: str | None = None
+    preferred_language: str = "en"
     avatar_url: str | None = None
     subscription_tier: SubscriptionTier = SubscriptionTier.FREE
     pass_code: str | None = None

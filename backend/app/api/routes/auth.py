@@ -120,6 +120,7 @@ async def register(
         hashed_password=hashed_password,
         full_name=request.full_name,
         citizenship=request.citizenship,
+        preferred_language=request.preferred_language,
         is_active=True,
         is_superuser=False,
         email_verified=False,

@@ -284,6 +284,31 @@ def test_update_user_me(
     assert user_db.full_name == full_name
 
 
+def test_update_user_me_language(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    url = f"{settings.API_V1_STR}/users/me"
+    assert client.get(url, headers=superuser_token_headers).json()[
+        "preferred_language"
+    ] in {"en", "de"}
+
+    r = client.patch(
+        url, headers=superuser_token_headers, json={"preferred_language": "de"}
+    )
+    assert r.status_code == 200
+    assert r.json()["preferred_language"] == "de"
+
+    bad = client.patch(
+        url, headers=superuser_token_headers, json={"preferred_language": "fr"}
+    )
+    assert bad.status_code == 422
+
+    r = client.patch(
+        url, headers=superuser_token_headers, json={"preferred_language": "en"}
+    )
+    assert r.json()["preferred_language"] == "en"
+
+
 def test_user_onboarding_defaults(client: TestClient, db: Session) -> None:
     """New users should have onboarding_completed=False by default."""
     username = random_email()

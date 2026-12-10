@@ -2698,7 +2698,10 @@ export type RegisterRequest = {
     password: string;
     full_name?: (string | null);
     citizenship?: (string | null);
+    preferred_language?: 'en' | 'de';
 };
+
+export type preferred_language = 'en' | 'de';
 
 /**
  * Schema for registration response.
@@ -3349,6 +3352,7 @@ export type UserPublic = {
     email_verified?: boolean;
     onboarding_completed?: boolean;
     onboarding_persona?: (string | null);
+    preferred_language?: string;
     avatar_url?: (string | null);
     subscription_tier?: SubscriptionTier;
     pass_code?: (string | null);
@@ -3382,6 +3386,7 @@ export type UserUpdateMe = {
     citizenship?: (string | null);
     onboarding_completed?: (boolean | null);
     onboarding_persona?: (string | null);
+    preferred_language?: ('en' | 'de' | null);
 };
 
 export type ValidationError = {
