@@ -1,8 +1,8 @@
 {
   "nav": {
     "properties": {
-      "title": "Properties",
-      "short": "Properties"
+      "title": "Evaluations",
+      "short": "Evaluations"
     },
     "viewings": {
       "title": "Viewing checklist",
@@ -27,7 +27,13 @@
     "contractExplainer": "Contract explainer",
     "professionals": "Professionals"
   },
-  "homeLink": "HeimPath, your properties",
+  "tools": {
+    "label": "Tools"
+  },
+  "search": {
+    "label": "Search laws and articles"
+  },
+  "homeLink": "HeimPath, your evaluations",
   "mainNav": "Main",
   "getPass": "Get the pass",
   "menu": {

@@ -4,11 +4,14 @@
  * (superusers only) and log out. Used by the app shell and the landing header.
  */
 
-import { Link } from "@tanstack/react-router"
+import { Link, useRouterState } from "@tanstack/react-router"
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
-import { visibleMoreLinks } from "@/components/AppShell/navigation"
+import {
+  activeMoreLink,
+  visibleMoreLinks,
+} from "@/components/AppShell/navigation"
 import { LanguageSubmenu } from "@/components/Common/LanguageSubmenu"
 import { FeedbackDialog } from "@/components/Feedback/FeedbackDialog"
 import { type Theme, useTheme } from "@/components/theme-provider"
@@ -88,6 +91,8 @@ function NavUserMenu() {
   // The feedback item unmounts with the menu: return focus to the avatar.
   const triggerRef = useRef<HTMLButtonElement>(null)
   const moreLinks = visibleMoreLinks()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const activeTool = activeMoreLink(pathname)
   useAccountLanguage(user)
 
   return (
@@ -139,16 +144,24 @@ function NavUserMenu() {
             </DropdownMenuItem>
           </DropdownMenuGroup>
           {moreLinks.length > 0 && (
-            <>
+            // Mobile only: on desktop the tools sit in the top-bar Tools menu.
+            <div className="md:hidden">
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {moreLinks.map((link) => (
                   <DropdownMenuItem key={link.path} asChild>
-                    <Link to={link.path}>{t(`more.${link.key}`)}</Link>
+                    <Link
+                      to={link.path}
+                      aria-current={
+                        activeTool?.path === link.path ? "page" : undefined
+                      }
+                    >
+                      {t(`more.${link.key}`)}
+                    </Link>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
-            </>
+            </div>
           )}
           <DropdownMenuSeparator />
           <AppearanceSubmenu />

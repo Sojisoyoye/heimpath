@@ -1,17 +1,33 @@
 /**
- * App top bar. Desktop: wordmark, the five destinations, pass status and the
- * account menu. Mobile: a slim bar with the wordmark and the avatar only; the
- * destinations move to the bottom tab bar.
+ * App top bar. Desktop: wordmark, the five destinations, the Tools menu,
+ * search, pass status and the account menu. Mobile: a slim bar with the
+ * wordmark, search and the avatar; the destinations move to the bottom tab
+ * bar and the tools to the account menu.
  */
 
 import { Link, useRouterState } from "@tanstack/react-router"
+import { ChevronDown, Search } from "lucide-react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Logo } from "@/components/Common/Logo"
 import { NavUserMenu } from "@/components/Common/NavUserMenu"
+import { GlobalSearchDialog } from "@/components/Search"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import useAuth from "@/hooks/useAuth"
-import { activeDestination, ariaCurrentFor, DESTINATIONS } from "./navigation"
+import {
+  activeDestination,
+  activeMoreLink,
+  ariaCurrentFor,
+  DESTINATIONS,
+  visibleMoreLinks,
+} from "./navigation"
 import { PassStatus } from "./PassStatus"
 
 /******************************************************************************
@@ -57,6 +73,79 @@ function DesktopNav() {
   )
 }
 
+/** Pass tools without a destination of their own (desktop only). */
+function ToolsMenu() {
+  const { t } = useTranslation("shell")
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const links = visibleMoreLinks()
+  const active = activeMoreLink(pathname)
+  if (links.length === 0) return null
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          "hidden items-center gap-1 rounded-md px-2.5 py-1.5 whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:flex",
+          active && "bg-muted text-foreground",
+          FOCUS_RING,
+        )}
+        data-active={active ? "true" : undefined}
+        data-testid="tools-menu-trigger"
+      >
+        {t("tools.label")}
+        <ChevronDown className="size-3.5" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-52">
+        {links.map((link) => (
+          <DropdownMenuItem key={link.path} asChild>
+            <Link
+              to={link.path}
+              aria-current={active?.path === link.path ? "page" : undefined}
+            >
+              {t(`more.${link.key}`)}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** Search button; also opens with Ctrl/Cmd+K (audit P1-17). */
+function SearchButton() {
+  const { t } = useTranslation("shell")
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        setOpen(true)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t("search.label")}
+        title={t("search.label")}
+        className={cn(
+          "flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+          FOCUS_RING,
+        )}
+      >
+        <Search className="size-4" aria-hidden />
+      </button>
+      <GlobalSearchDialog open={open} onOpenChange={setOpen} />
+    </>
+  )
+}
+
 /** Default component. Sticky top bar of the app. */
 function TopBar() {
   const { t } = useTranslation("shell")
@@ -75,8 +164,12 @@ function TopBar() {
         >
           <Logo variant="app" asLink={false} />
         </Link>
-        <DesktopNav />
-        <div className="ml-auto flex items-center gap-4">
+        <div className="hidden items-center gap-1 md:flex">
+          <DesktopNav />
+          <ToolsMenu />
+        </div>
+        <div className="ml-auto flex items-center gap-3 lg:gap-4">
+          <SearchButton />
           <PassStatus user={user} className="hidden lg:inline" />
           <NavUserMenu />
         </div>

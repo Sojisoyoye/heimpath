@@ -7,13 +7,13 @@ const FLAG_ON = (name: string, defaultOn = false) => {
 }
 
 const DESTINATIONS = [
-  "Properties",
+  "Evaluations",
   "Viewing checklist",
   "Buying plan",
   "Calculators",
   "Learn",
 ]
-const TABS = ["Properties", "Viewings", "Plan", "Calculators", "Learn"]
+const TABS = ["Evaluations", "Viewings", "Plan", "Calculators", "Learn"]
 
 /** Main navigation landmark that is currently rendered. */
 const mainNav = (page: Page) => page.getByRole("navigation", { name: "Main" })
@@ -28,10 +28,9 @@ test.describe("top bar (desktop)", () => {
     const nav = mainNav(page)
     await expect(nav).toHaveCount(1)
     await expect(nav.getByRole("link")).toHaveText(DESTINATIONS)
-    await expect(nav.getByRole("link", { name: "Properties" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    )
+    await expect(
+      nav.getByRole("link", { name: "Evaluations" }),
+    ).toHaveAttribute("aria-current", "page")
 
     await nav.getByRole("link", { name: "Calculators" }).click()
     await expect(page).toHaveURL(/\/calculators/)
@@ -39,7 +38,7 @@ test.describe("top bar (desktop)", () => {
       nav.getByRole("link", { name: "Calculators" }),
     ).toHaveAttribute("aria-current", "page")
     await expect(
-      nav.getByRole("link", { name: "Properties" }),
+      nav.getByRole("link", { name: "Evaluations" }),
     ).not.toHaveAttribute("aria-current")
 
     await nav.getByRole("link", { name: "Learn" }).click()
@@ -54,7 +53,7 @@ test.describe("top bar (desktop)", () => {
     // "true" under a destination; "page" only on the destination itself.
     await page.goto("/evaluate")
     await expect(
-      mainNav(page).getByRole("link", { name: "Properties" }),
+      mainNav(page).getByRole("link", { name: "Evaluations" }),
     ).toHaveAttribute("aria-current", "true")
     await page.goto("/glossary")
     await expect(
@@ -62,14 +61,41 @@ test.describe("top bar (desktop)", () => {
     ).toHaveAttribute("aria-current", "true")
   })
 
-  test("has no sidebar, search, activity or notification badges", async ({
+  test("portfolio sits under tools, not under evaluations", async ({
     page,
   }) => {
+    test.skip(!FLAG_ON("VITE_FEATURE_PORTFOLIO_ENABLED"), "portfolio is off")
+    await page.goto("/portfolio")
+    await expect(
+      mainNav(page).getByRole("link", { name: "Evaluations" }),
+    ).not.toHaveAttribute("aria-current")
+    const tools = page.getByTestId("tools-menu-trigger")
+    await expect(tools).toHaveAttribute("data-active", "true")
+    await tools.click()
+    await expect(
+      page.getByRole("menuitem", { name: "Portfolio" }),
+    ).toHaveAttribute("aria-current", "page")
+  })
+
+  test("search opens from the top bar and with Ctrl+K", async ({ page }) => {
+    await page.goto("/dashboard")
+    const header = page.getByTestId("app-top-bar")
+    await header
+      .getByRole("button", { name: "Search laws and articles" })
+      .click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+    await page.keyboard.press("Control+k")
+    await expect(page.getByRole("dialog")).toBeVisible()
+  })
+
+  test("has no sidebar, activity or notification badges", async ({ page }) => {
     await page.goto("/dashboard")
     const header = page.getByTestId("app-top-bar")
     await expect(header).toBeVisible()
     await expect(page.locator("[data-sidebar]")).toHaveCount(0)
-    await expect(header.getByRole("button", { name: /search/i })).toHaveCount(0)
     await expect(
       page.getByRole("button", { name: "Recent activity" }),
     ).toHaveCount(0)
@@ -106,11 +132,13 @@ test.describe("top bar (desktop)", () => {
     await expect(page).toHaveURL(/\/notifications$/)
   })
 
-  test("account menu lists only sections whose feature is on", async ({
+  test("tools menu lists only sections whose feature is on", async ({
     page,
   }) => {
     await page.goto("/dashboard")
-    await page.getByTestId("user-menu").click()
+    const trigger = page.getByTestId("tools-menu-trigger")
+    test.skip((await trigger.count()) === 0, "no tool is switched on")
+    await trigger.click()
     const menu = page.getByRole("menu")
     await expect(
       menu.getByRole("menuitem", { name: "Viewing checklist" }),
@@ -184,7 +212,7 @@ test.describe("bottom tabs (mobile, 393px)", () => {
     await expect(mainNav(page)).toHaveCount(1)
     await expect(tabs.getByRole("link")).toHaveText(TABS)
     await expect(
-      tabs.getByRole("link", { name: "Properties" }),
+      tabs.getByRole("link", { name: "Evaluations" }),
     ).toHaveAttribute("aria-current", "page")
 
     // Slim top bar: wordmark and avatar, no destinations or pass status.
@@ -246,6 +274,15 @@ test.describe("bottom tabs (mobile, 393px)", () => {
       .click()
     await page.getByRole("link", { name: /^Glossary/ }).click()
     await expect(page).toHaveURL(/\/glossary$/)
+  })
+
+  test("the tools sit in the account menu on mobile", async ({ page }) => {
+    test.skip(!FLAG_ON("VITE_FEATURE_PORTFOLIO_ENABLED"), "portfolio is off")
+    await page.goto("/dashboard")
+    await expect(page.getByTestId("tools-menu-trigger")).toBeHidden()
+    await page.getByTestId("user-menu").click()
+    await page.getByRole("menuitem", { name: "Portfolio" }).click()
+    await expect(page).toHaveURL(/\/portfolio$/)
   })
 })
 
