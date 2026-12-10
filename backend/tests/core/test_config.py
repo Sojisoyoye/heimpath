@@ -132,3 +132,37 @@ def test_llm_disabled_without_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     settings = Settings(_env_file=None, **_base_settings_kwargs())  # type: ignore[call-arg]
     assert settings.llm_enabled is False
+
+
+# ── LEGAL_ENTITY_* placeholders ───────────────────────────────────────────
+
+
+@pytest.mark.parametrize("environment", ["staging", "production"])
+def test_legal_entity_placeholder_logs_an_error_outside_local(
+    environment: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Placeholders log an error but never block startup (founder fills them in)."""
+    with caplog.at_level("ERROR", logger="app.core.config"):
+        Settings(**_base_settings_kwargs(), ENVIRONMENT=environment, _env_file=None)
+    messages = [r.getMessage() for r in caplog.records if r.levelname == "ERROR"]
+    assert any("LEGAL_ENTITY_NAME" in m for m in messages)
+    assert any("LEGAL_ENTITY_ADDRESS" in m for m in messages)
+
+
+def test_legal_entity_filled_in_logs_nothing(caplog: pytest.LogCaptureFixture) -> None:
+    kwargs = {
+        **_base_settings_kwargs(),
+        "LEGAL_ENTITY_NAME": "HeimPath GmbH",
+        "LEGAL_ENTITY_ADDRESS": "Musterstraße 1, 10115 Berlin, Germany",
+    }
+    with caplog.at_level("ERROR", logger="app.core.config"):
+        Settings(**kwargs, ENVIRONMENT="staging", _env_file=None)
+    assert not [r for r in caplog.records if "LEGAL_ENTITY" in r.getMessage()]
+
+
+def test_legal_entity_placeholder_is_quiet_in_local(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    with caplog.at_level("ERROR", logger="app.core.config"):
+        Settings(**_base_settings_kwargs(), ENVIRONMENT="local", _env_file=None)
+    assert not [r for r in caplog.records if "LEGAL_ENTITY" in r.getMessage()]

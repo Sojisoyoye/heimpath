@@ -1,11 +1,13 @@
 """Password reset token service.
 
 Handles generation, storage, and validation of password reset tokens.
-Tokens expire after 1 hour and are stored in Redis so they survive
-container restarts and work across horizontally-scaled instances.
+Tokens expire after 1 hour (new-account set-password links: 7 days) and are
+stored in Redis so they survive container restarts and work across
+horizontally-scaled instances.
 """
 
 import json
+import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple
@@ -13,6 +15,8 @@ from typing import NamedTuple
 import redis as redis_lib
 
 from app.services.redis_client import get_redis
+
+logger = logging.getLogger(__name__)
 
 
 class PasswordResetToken(NamedTuple):
@@ -67,7 +71,9 @@ def _deserialize_token(data: str) -> PasswordResetToken:
     )
 
 
-def generate_token(user_id: str, email: str) -> PasswordResetToken:
+def generate_token(
+    user_id: str, email: str, valid_hours: int = TOKEN_EXPIRY_HOURS
+) -> PasswordResetToken:
     """Generate a new password reset token.
 
     If a token already exists for the user, it is invalidated
@@ -76,6 +82,8 @@ def generate_token(user_id: str, email: str) -> PasswordResetToken:
     Args:
         user_id: The user's ID.
         email: The user's email address.
+        valid_hours: Token lifetime; longer for the new-account
+            set-password link than for a reset.
 
     Returns:
         PasswordResetToken with the generated token data.
@@ -90,8 +98,8 @@ def generate_token(user_id: str, email: str) -> PasswordResetToken:
     # Generate new token
     token = secrets.token_hex(_TOKEN_LENGTH)
     now = datetime.now(timezone.utc)
-    expires_at = now + timedelta(hours=TOKEN_EXPIRY_HOURS)
-    ttl_seconds = TOKEN_EXPIRY_HOURS * 3600
+    expires_at = now + timedelta(hours=valid_hours)
+    ttl_seconds = valid_hours * 3600
 
     reset_token = PasswordResetToken(
         token=token,
@@ -139,7 +147,8 @@ def verify_token(token: str) -> PasswordResetToken | None:
 def consume_token(token: str) -> PasswordResetToken | None:
     """Verify and consume a password reset token.
 
-    The token is invalidated after successful verification.
+    GETDEL reads and deletes the token in one atomic step, so two concurrent
+    requests cannot both redeem it.
 
     Args:
         token: The reset token to consume.
@@ -147,12 +156,37 @@ def consume_token(token: str) -> PasswordResetToken | None:
     Returns:
         PasswordResetToken if valid, None if invalid or expired.
     """
-    reset_token = verify_token(token)
-    if reset_token is None:
+    r = _redis()
+    data = r.getdel(f"{_TOKEN_PREFIX}{token}")
+    if data is None:
         return None
 
-    _cleanup_token(token)
+    reset_token = _deserialize_token(data)
+    _delete_if_equals(r, f"{_USER_PREFIX}{reset_token.user_id}", token)
+
+    if datetime.now(timezone.utc) >= reset_token.expires_at:
+        return None
     return reset_token
+
+
+def _delete_if_equals(r: redis_lib.Redis, key: str, expected: str) -> None:
+    """Delete ``key`` only if it still holds ``expected`` (compare-and-delete).
+
+    WATCH/MULTI makes the check and the delete atomic: if another request
+    stores a newer token for the user in between, the transaction aborts and
+    the newer mapping stays.
+    """
+    with r.pipeline() as pipe:
+        try:
+            pipe.watch(key)
+            if pipe.get(key) != expected:
+                pipe.unwatch()
+                return
+            pipe.multi()
+            pipe.delete(key)
+            pipe.execute()
+        except redis_lib.WatchError:
+            logger.debug("reset token mapping %s changed concurrently; kept", key)
 
 
 def invalidate_user_tokens(user_id: str) -> None:
@@ -189,8 +223,10 @@ class PasswordResetService:
 
     TOKEN_EXPIRY_HOURS: int = TOKEN_EXPIRY_HOURS
 
-    def generate_token(self, user_id: str, email: str) -> PasswordResetToken:
-        return generate_token(user_id, email)
+    def generate_token(
+        self, user_id: str, email: str, valid_hours: int = TOKEN_EXPIRY_HOURS
+    ) -> PasswordResetToken:
+        return generate_token(user_id, email, valid_hours)
 
     def verify_token(self, token: str) -> PasswordResetToken | None:
         return verify_token(token)

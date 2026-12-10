@@ -6434,24 +6434,6 @@ export const MonthlyPerformanceItemSchema = {
     description: 'Single month in the portfolio performance time series.'
 } as const;
 
-export const NewPasswordSchema = {
-    properties: {
-        token: {
-            type: 'string',
-            title: 'Token'
-        },
-        new_password: {
-            type: 'string',
-            maxLength: 128,
-            minLength: 8,
-            title: 'New Password'
-        }
-    },
-    type: 'object',
-    required: ['token', 'new_password'],
-    title: 'NewPassword'
-} as const;
-
 export const NextStepResponseSchema = {
     properties: {
         has_next: {
@@ -7192,19 +7174,6 @@ export const PassResponseSchema = {
     required: ['code', 'name', 'tagline', 'price_eur_cents', 'duration_months', 'lifetime', 'tier', 'features', 'available', 'vat_note'],
     title: 'PassResponse',
     description: 'One purchasable pass, as shown on the pricing page.'
-} as const;
-
-export const PasswordRecoveryRequestSchema = {
-    properties: {
-        email: {
-            type: 'string',
-            format: 'email',
-            title: 'Email'
-        }
-    },
-    type: 'object',
-    required: ['email'],
-    title: 'PasswordRecoveryRequest'
 } as const;
 
 export const PortalRequestSchema = {

@@ -340,9 +340,21 @@ Once the backend is running, you can access:
 
 The email templates are in `./backend/app/email-templates/`. Here, there are two directories: `build` and `src`. The `src` directory contains the source files that are used to build the final email templates. The `build` directory contains the final email templates that are used by the application.
 
-Before continuing, ensure you have the [MJML extension](https://github.com/mjmlio/vscode-mjml) installed in your VS Code.
+Edit the `.mjml` sources, never the HTML in `build`. Shared pieces live in `src/partials/`
+and are pulled in with `<mj-include>`: `head.mjml` (black text on white, the teal `#009688`
+button with a 19px bold label: white on that teal is 3.7:1, which passes only as large text) and `footer.mjml` (one-liner, legal address from the `LEGAL_ENTITY_*` settings, Imprint
+link and, when the template gets an `unsubscribe_url`, the unsubscribe link).
+`render_email_template()` fills in the footer values for every email.
 
-Once you have the MJML extension installed, you can create a new email template in the `src` directory. After creating the new email template and with the `.mjml` file open in your editor, open the command palette with `Ctrl+Shift+P` and search for `MJML: Export to HTML`. This will convert the `.mjml` file to a `.html` file and now you can save it in the build directory.
+After editing a source, rebuild all templates (needs Node; fetches MJML with `npx`) and commit
+both `src` and `build`:
+
+```bash
+bash scripts/build_email_templates.sh
+```
+
+`tests/test_email_templates.py` renders every email with sample data and checks the button label
+and colour, the footer and the unsubscribe link.
 
 ## Environment Variables
 

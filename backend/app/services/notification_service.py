@@ -2,6 +2,7 @@
 
 import logging
 import uuid
+from urllib.parse import urlsplit
 
 from sqlalchemy import func, select, update
 from sqlmodel import Session
@@ -276,6 +277,57 @@ def _get_preference(
     return session.execute(stmt).scalar_one_or_none()
 
 
+# Email button labels name the target (audit §3.4), by action_url path prefix.
+_ACTION_LABELS: tuple[tuple[str, str], ...] = (
+    ("/journeys/", "Open my buying plan"),
+    ("/evaluate", "See my evaluation"),
+    ("/calculators", "See my calculation"),
+    ("/laws/", "Read this law"),
+    ("/documents/", "See my document"),
+    ("/settings?tab=plan", "See my pass"),
+)
+_DEFAULT_ACTION_LABEL = "Open HeimPath"
+
+
+def action_label(
+    notification_type: NotificationType, action_url: str | None
+) -> str | None:
+    """The email button label for a notification, or None without a link."""
+    if not action_url:
+        return None
+    if notification_type == NotificationType.SUBSCRIPTION_EXPIRING:
+        return _extend_pass_label()
+    path = urlsplit(action_url)._replace(scheme="", netloc="").geturl()
+    for prefix, label in _ACTION_LABELS:
+        if path.startswith(prefix):
+            return label
+    return _DEFAULT_ACTION_LABEL
+
+
+def _extend_pass_label() -> str:
+    """'Extend 12 months – €89' for the pass expiry reminder (audit §2.9)."""
+    from app.core.passes import THE_PASS
+
+    price = f"€{THE_PASS.price_eur_cents // 100}"
+    months = THE_PASS.duration_months
+    if months is None:
+        return f"Buy the pass – {price}"
+    return f"Extend {months} months – {price}"
+
+
+def _absolute_url(action_url: str | None) -> str | None:
+    """Notifications store app paths ("/evaluate"); emails need full links.
+
+    Absolute http(s) URLs pass through; any other value is joined to
+    FRONTEND_HOST as a path, with or without its leading slash.
+    """
+    if not action_url:
+        return action_url
+    if urlsplit(action_url).scheme in ("http", "https"):
+        return action_url
+    return f"{settings.FRONTEND_HOST.rstrip('/')}/{action_url.lstrip('/')}"
+
+
 def _send_notification_email(
     session: Session,
     user_id: uuid.UUID,
@@ -297,16 +349,11 @@ def _send_notification_email(
         if not user or not user.email:
             return
 
-        from app.utils import (
-            generate_unsubscribe_token,
-            render_email_template,
-            send_email,
+        from app.utils import render_email_template, send_email, unsubscribe_links
+
+        unsubscribe_url, one_click_url = unsubscribe_links(
+            user_id, notification_type.value
         )
-
-        token = generate_unsubscribe_token(user_id, notification_type.value)
-        unsubscribe_url = f"{settings.FRONTEND_HOST}/unsubscribe?token={token}"
-
-        action_text = "View details" if action_url else None
 
         html_content = render_email_template(
             template_name="notification.html",
@@ -314,8 +361,8 @@ def _send_notification_email(
                 "project_name": settings.PROJECT_NAME,
                 "title": title,
                 "message": message,
-                "action_url": action_url,
-                "action_text": action_text,
+                "action_url": _absolute_url(action_url),
+                "action_text": action_label(notification_type, action_url),
                 "unsubscribe_url": unsubscribe_url,
             },
         )
@@ -324,7 +371,7 @@ def _send_notification_email(
             email_to=user.email,
             subject=f"{settings.PROJECT_NAME}: {title}",
             html_content=html_content,
-            unsubscribe_url=unsubscribe_url,
+            unsubscribe_url=one_click_url,
         )
     except Exception:
         logger.exception("Failed to send notification email to user %s", user_id)

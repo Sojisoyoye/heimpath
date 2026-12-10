@@ -246,3 +246,20 @@ def test_get_db_returns_503_on_pool_timeout_error(client: TestClient) -> None:
     assert response.headers.get("retry-after") == str(
         settings.POOL_EXHAUSTION_BACKOFF_SECONDS
     )
+
+
+def test_test_email_route_renders_and_sends(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    """The template was missing, so this route used to fail with a 500."""
+    with patch("app.api.routes.utils.send_email") as send:
+        r = client.post(
+            f"{settings.API_V1_STR}/utils/test-email/",
+            headers=superuser_token_headers,
+            params={"email_to": "admin@example.com"},
+        )
+    assert r.status_code == 201
+    assert r.json() == {"message": "Test email sent"}
+    send.assert_called_once()
+    assert send.call_args.kwargs["email_to"] == "admin@example.com"
+    assert "Test email" in send.call_args.kwargs["html_content"]

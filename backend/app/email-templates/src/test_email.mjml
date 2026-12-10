@@ -1,0 +1,15 @@
+<mjml>
+  <mj-head>
+    <mj-title>Test email</mj-title>
+    <mj-include path="./partials/head.mjml" />
+  </mj-head>
+  <mj-body background-color="#ffffff">
+    <mj-section background-color="#ffffff" padding="30px 20px 10px">
+      <mj-column>
+        <mj-text mj-class="heading">Test email</mj-text>
+        <mj-text>This is a test email from {{ project_name }} to {{ email }}. If you can read it, sending works.</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-include path="./partials/footer.mjml" />
+  </mj-body>
+</mjml>
