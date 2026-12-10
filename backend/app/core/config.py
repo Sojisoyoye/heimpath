@@ -121,6 +121,8 @@ class Settings(BaseSettings):
     SENDGRID_API_KEY: str | None = None
 
     EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 1
+    # Set-password link in the admin-created account email (no password sent).
+    EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS: int = 24 * 7
 
     @computed_field  # type: ignore[prop-decorator]
     @property

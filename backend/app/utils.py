@@ -207,19 +207,30 @@ def generate_reset_password_email(email_to: str, email: str, token: str) -> Emai
     return EmailData(html_content=html_content, subject=subject)
 
 
-def generate_new_account_email(
-    email_to: str, username: str, password: str
-) -> EmailData:
+def _duration_text(hours: int) -> str:
+    """'7 days' for whole days, else '5 hours'."""
+    if hours >= 24 and hours % 24 == 0:
+        days = hours // 24
+        return f"{days} day{'s' if days != 1 else ''}"
+    return f"{hours} hour{'s' if hours != 1 else ''}"
+
+
+def generate_new_account_email(email_to: str, username: str, token: str) -> EmailData:
+    """Email for an admin-created account: a set-password link, no password.
+
+    The token comes from password_reset_service, so the link opens the normal
+    /reset-password page.
+    """
     project_name = settings.PROJECT_NAME
-    subject = f"{project_name} - New account for user {username}"
+    subject = f"Your {project_name} account is ready: set your password"
     html_content = render_email_template(
         template_name="new_account.html",
         context={
-            "project_name": settings.PROJECT_NAME,
+            "project_name": project_name,
             "username": username,
-            "password": password,
             "email": email_to,
-            "link": f"{settings.FRONTEND_HOST.rstrip('/')}/login",
+            "valid_for": _duration_text(settings.EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS),
+            "link": f"{settings.FRONTEND_HOST.rstrip('/')}/reset-password?token={token}",
         },
     )
     return EmailData(html_content=html_content, subject=subject)

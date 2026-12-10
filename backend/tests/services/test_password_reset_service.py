@@ -72,6 +72,18 @@ class TestPasswordResetService:
         # Should be approximately 1 hour (with some tolerance)
         assert timedelta(minutes=59) < time_diff < timedelta(hours=1, minutes=1)
 
+    def test_generate_token_with_longer_validity(
+        self, user_id: str, _fake_redis: fakeredis.FakeRedis
+    ) -> None:
+        """The new-account set-password link lasts as long as asked (7 days)."""
+        token = generate_token(user_id, "test@example.com", valid_hours=168)
+        now = datetime.now(timezone.utc)
+
+        assert timedelta(days=7) - timedelta(minutes=1) < token.expires_at - now
+        assert token.expires_at - now <= timedelta(days=7)
+        assert _fake_redis.ttl(f"pwreset:token:{token.token}") > 167 * 3600
+        assert verify_token(token.token) is not None
+
     def test_generate_token_invalidates_previous(self, user_id: str) -> None:
         """Generating new token should invalidate previous one."""
         token1 = generate_token(user_id, "test@example.com")

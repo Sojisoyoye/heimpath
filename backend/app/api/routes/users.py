@@ -1,5 +1,6 @@
 import asyncio
 import io
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -39,12 +40,14 @@ from app.models import (
     UserUpdateMe,
 )
 from app.schemas.user import UserDataExport
-from app.services import auth_service, data_export
+from app.services import auth_service, data_export, password_reset_service
 from app.services.document_retention_service import (
     get_user_document_file_paths,
     remove_stored_files,
 )
 from app.utils import generate_new_account_email, send_email
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -111,15 +114,32 @@ async def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
 
     user = crud.create_user(session=session, user_create=user_in)
     if settings.emails_enabled and user_in.email:
+        _send_new_account_email(user_id=str(user.id), email=user_in.email)
+    return user
+
+
+def _send_new_account_email(*, user_id: str, email: str) -> None:
+    """Email a set-password link (never the password). Fails without raising.
+
+    The account already exists, so a Redis or email outage must not turn the
+    create into an error; the user can still use "Forgot password?".
+    """
+    try:
+        token = password_reset_service.generate_token(
+            user_id,
+            email,
+            valid_hours=settings.EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS,
+        )
         email_data = generate_new_account_email(
-            email_to=user_in.email, username=user_in.email, password=user_in.password
+            email_to=email, username=email, token=token.token
         )
         send_email(
-            email_to=user_in.email,
+            email_to=email,
             subject=email_data.subject,
             html_content=email_data.html_content,
         )
-    return user
+    except Exception:
+        logger.exception("Failed to send new account email for user %s", user_id)
 
 
 @router.patch("/me", response_model=UserPublic)

@@ -1,8 +1,11 @@
 import io
+import re
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import fakeredis
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlmodel import Session, select
@@ -12,6 +15,7 @@ from app.core.config import settings
 from app.core.security import verify_password
 from app.models import User, UserCreate
 from app.models.document import Document
+from app.services import password_reset_service
 from tests.utils.user import create_random_user
 from tests.utils.utils import random_email, random_lower_string
 
@@ -59,6 +63,60 @@ def test_create_user_new_email(
         user = crud.get_user_by_email(session=db, email=username)
         assert user
         assert user.email == created_user["email"]
+
+
+def test_create_user_emails_a_set_password_link_not_the_password(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    fake = fakeredis.FakeRedis(decode_responses=True)
+    username = random_email()
+    password = random_lower_string()
+    with (
+        patch("app.services.password_reset_service._redis_client", fake),
+        patch("app.api.routes.users.send_email") as send,
+        patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
+        patch("app.core.config.settings.EMAILS_FROM_EMAIL", "info@example.com"),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/users/",
+            headers=superuser_token_headers,
+            json={"email": username, "password": password},
+        )
+        assert r.status_code == 200
+        send.assert_called_once()
+        html = send.call_args.kwargs["html_content"]
+        assert password not in html
+        assert "Password:" not in html
+        assert "Set my password" in html
+        match = re.search(r"/reset-password\?token=([0-9a-f]{64})", html)
+        assert match
+        token = password_reset_service.verify_token(match.group(1))
+    assert token is not None
+    assert token.email == username
+    assert token.expires_at - datetime.now(timezone.utc) > timedelta(days=6)
+
+
+def test_create_user_succeeds_when_the_email_fails(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    username = random_email()
+    with (
+        patch(
+            "app.services.password_reset_service.generate_token",
+            side_effect=ConnectionError("redis down"),
+        ),
+        patch("app.api.routes.users.send_email") as send,
+        patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
+        patch("app.core.config.settings.EMAILS_FROM_EMAIL", "info@example.com"),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/users/",
+            headers=superuser_token_headers,
+            json={"email": username, "password": random_lower_string()},
+        )
+    assert r.status_code == 200
+    send.assert_not_called()
+    assert crud.get_user_by_email(session=db, email=username)
 
 
 def test_get_existing_user_as_superuser(

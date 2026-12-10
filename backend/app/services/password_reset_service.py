@@ -1,7 +1,7 @@
 """Password reset token service.
 
 Handles generation, storage, and validation of password reset tokens.
-Tokens expire after 1 hour and are stored in Redis so they survive
+Tokens expire after 1 hour (new-account set-password links: 7 days) and are stored in Redis so they survive
 container restarts and work across horizontally-scaled instances.
 """
 
@@ -67,7 +67,9 @@ def _deserialize_token(data: str) -> PasswordResetToken:
     )
 
 
-def generate_token(user_id: str, email: str) -> PasswordResetToken:
+def generate_token(
+    user_id: str, email: str, valid_hours: int = TOKEN_EXPIRY_HOURS
+) -> PasswordResetToken:
     """Generate a new password reset token.
 
     If a token already exists for the user, it is invalidated
@@ -76,6 +78,8 @@ def generate_token(user_id: str, email: str) -> PasswordResetToken:
     Args:
         user_id: The user's ID.
         email: The user's email address.
+        valid_hours: Token lifetime; longer for the new-account
+            set-password link than for a reset.
 
     Returns:
         PasswordResetToken with the generated token data.
@@ -90,8 +94,8 @@ def generate_token(user_id: str, email: str) -> PasswordResetToken:
     # Generate new token
     token = secrets.token_hex(_TOKEN_LENGTH)
     now = datetime.now(timezone.utc)
-    expires_at = now + timedelta(hours=TOKEN_EXPIRY_HOURS)
-    ttl_seconds = TOKEN_EXPIRY_HOURS * 3600
+    expires_at = now + timedelta(hours=valid_hours)
+    ttl_seconds = valid_hours * 3600
 
     reset_token = PasswordResetToken(
         token=token,
@@ -189,8 +193,10 @@ class PasswordResetService:
 
     TOKEN_EXPIRY_HOURS: int = TOKEN_EXPIRY_HOURS
 
-    def generate_token(self, user_id: str, email: str) -> PasswordResetToken:
-        return generate_token(user_id, email)
+    def generate_token(
+        self, user_id: str, email: str, valid_hours: int = TOKEN_EXPIRY_HOURS
+    ) -> PasswordResetToken:
+        return generate_token(user_id, email, valid_hours)
 
     def verify_token(self, token: str) -> PasswordResetToken | None:
         return verify_token(token)

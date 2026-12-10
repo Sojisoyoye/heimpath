@@ -1,15 +1,16 @@
 <mjml>
   <mj-head>
-    <mj-title>Your new account</mj-title>
+    <mj-title>Set your password</mj-title>
     <mj-include path="./partials/head.mjml" />
   </mj-head>
   <mj-body background-color="#ffffff">
     <mj-section background-color="#ffffff" padding="30px 20px 10px">
       <mj-column>
         <mj-text mj-class="heading">Your {{ project_name }} account is ready</mj-text>
-        <mj-text>Here are your account details:</mj-text>
-        <mj-text>Username: {{ username }}<br />Password: {{ password }}</mj-text>
-        <mj-button href="{{ link }}">Log in to {{ project_name }}</mj-button>
+        <mj-text>An account was created for {{ username }}. Set your password to log in.</mj-text>
+        <mj-button href="{{ link }}">Set my password</mj-button>
+        <mj-text>Or paste this link into your browser:<br /><a href="{{ link }}" style="color:#000000;word-break:break-all;">{{ link }}</a></mj-text>
+        <mj-text>The link expires in {{ valid_for }}. After that, use "Forgot password?" on the login page.</mj-text>
       </mj-column>
     </mj-section>
     <mj-include path="./partials/footer.mjml" />
