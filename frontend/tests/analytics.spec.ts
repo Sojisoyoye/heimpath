@@ -23,7 +23,7 @@ const FRONTEND_DIR = path.resolve(
 )
 const env = loadEnv("development", FRONTEND_DIR, "VITE_")
 const WEBSITE_ID = env.VITE_UMAMI_WEBSITE_ID?.trim() ?? ""
-const SCRIPT_URL = env.VITE_UMAMI_SCRIPT_URL ?? ""
+const SCRIPT_URL = env.VITE_UMAMI_SCRIPT_URL?.trim() ?? ""
 const DOMAINS = env.VITE_UMAMI_DOMAINS?.trim() || "heimpath.com"
 // Mirrors IS_ANALYTICS_CONFIGURED in src/lib/analytics.ts.
 const IS_CONFIGURED = !!WEBSITE_ID && isSafeAnalyticsScriptUrl(SCRIPT_URL)
@@ -102,6 +102,8 @@ test("analytics payloads only carry route templates", async ({ page }) => {
 })
 
 test("only a plain absolute https URL counts as a script URL", () => {
+  // Pure function, no browser: run it in one project only.
+  test.skip(test.info().project.name !== "chromium", "Pure unit test")
   const accepted = [
     "https://cloud.umami.is/script.js",
     "https://eu.umami.example/script.js?v=2",

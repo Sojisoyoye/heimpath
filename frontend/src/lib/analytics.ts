@@ -82,8 +82,9 @@ const WEBSITE_ID = import.meta.env.VITE_UMAMI_WEBSITE_ID?.trim() ?? ""
 // TODO(founder): the Umami Cloud EU script host could not be verified from
 // the docs, so there is no default. Copy the script URL from the tracking code
 // in the Umami dashboard (Settings > Websites > Tracking code).
-// Not trimmed: a value with any whitespace is rejected by the guard below.
-const SCRIPT_URL = import.meta.env.VITE_UMAMI_SCRIPT_URL ?? ""
+// Trimmed like the other env values; whitespace inside the URL is still
+// rejected by the guard below.
+const SCRIPT_URL = import.meta.env.VITE_UMAMI_SCRIPT_URL?.trim() ?? ""
 const PRODUCTION_HOST = "heimpath.com"
 const DOMAINS = import.meta.env.VITE_UMAMI_DOMAINS?.trim() || PRODUCTION_HOST
 
