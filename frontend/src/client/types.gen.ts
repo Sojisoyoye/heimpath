@@ -1969,6 +1969,26 @@ export type PassCatalogResponse = {
  */
 export type PassCode = 'buyer';
 
+export type PassCodeCreate = {
+    count?: number;
+    duration_months?: number;
+    source?: (string | null);
+    note?: (string | null);
+    expires_at?: (string | null);
+};
+
+export type PassCodeRow = {
+    id: string;
+    code: string;
+    duration_months: number;
+    source: (string | null);
+    note: (string | null);
+    expires_at: (string | null);
+    created_at: string;
+    redeemed_at: (string | null);
+    redeemed_by_id: (string | null);
+};
+
 /**
  * A pass purchase found by the withdrawal lookup.
  */
@@ -2575,6 +2595,21 @@ export type QuestionnaireAnswers = {
  */
 export type RecurrenceInterval = 'monthly' | 'annually';
 
+/**
+ * A pass redeem code as the user typed it.
+ */
+export type RedeemCodeRequest = {
+    code: string;
+};
+
+/**
+ * Result of a successful redemption.
+ */
+export type RedeemCodeResponse = {
+    duration_months: number;
+    pass_expires_at: (string | null);
+};
+
 export type RedFlag = {
     code: string;
     severity: 'high' | 'warning' | 'info';
@@ -3042,6 +3077,53 @@ export type SupportedLanguagesResponse = {
  */
 export type TaskCategory = 'action' | 'resource' | 'warning';
 
+export type TestimonialAdminRow = {
+    id: string;
+    user_id: (string | null);
+    quote: string;
+    display_name: string;
+    city: (string | null);
+    country: (string | null);
+    consent_text: string;
+    consent_at: string;
+    is_approved: boolean;
+    approved_at: (string | null);
+    created_at: string;
+};
+
+export type TestimonialApproval = {
+    is_approved: boolean;
+};
+
+export type TestimonialListResponse = {
+    data: Array<TestimonialPublic>;
+    consent_text: string;
+};
+
+/**
+ * An approved testimonial as shown on the site.
+ */
+export type TestimonialPublic = {
+    id: string;
+    quote: string;
+    display_name: string;
+    city: (string | null);
+    country: (string | null);
+};
+
+export type TestimonialSubmit = {
+    quote: string;
+    display_name: string;
+    city?: (string | null);
+    country?: (string | null);
+    consent: boolean;
+};
+
+export type TestimonialSubmitResponse = {
+    id: string;
+    is_approved: boolean;
+};
+
 export type Token = {
     access_token: string;
     token_type?: string;
@@ -3329,6 +3411,44 @@ export type AdminRecordPassWithdrawalData = {
 export type AdminRecordPassWithdrawalResponse = ({
     [key: string]: unknown;
 });
+
+export type AdminCreatePassCodesData = {
+    requestBody: PassCodeCreate;
+};
+
+export type AdminCreatePassCodesResponse = (Array<PassCodeRow>);
+
+export type AdminListPassCodesData = {
+    source?: (string | null);
+    state?: 'all' | 'unused' | 'redeemed';
+};
+
+export type AdminListPassCodesResponse = (Array<PassCodeRow>);
+
+export type AdminRevokePassCodeData = {
+    codeId: string;
+};
+
+export type AdminRevokePassCodeResponse = (void);
+
+export type AdminListAllTestimonialsData = {
+    state?: 'all' | 'pending' | 'approved';
+};
+
+export type AdminListAllTestimonialsResponse = (Array<TestimonialAdminRow>);
+
+export type AdminSetTestimonialApprovalData = {
+    requestBody: TestimonialApproval;
+    testimonialId: string;
+};
+
+export type AdminSetTestimonialApprovalResponse = (TestimonialAdminRow);
+
+export type AdminDeleteTestimonialData = {
+    testimonialId: string;
+};
+
+export type AdminDeleteTestimonialResponse = (void);
 
 export type ArticlesListArticlesData = {
     category?: (ArticleCategory | null);
@@ -4249,6 +4369,12 @@ export type SubscriptionsCreatePassCheckoutSessionData = {
 
 export type SubscriptionsCreatePassCheckoutSessionResponse = (CheckoutResponse);
 
+export type SubscriptionsRedeemPassCodeData = {
+    requestBody: RedeemCodeRequest;
+};
+
+export type SubscriptionsRedeemPassCodeResponse = (RedeemCodeResponse);
+
 export type SubscriptionsCreateCheckoutSessionData = {
     requestBody: CreateCheckoutRequest;
 };
@@ -4268,6 +4394,14 @@ export type SubscriptionsHandleWebhookData = {
 export type SubscriptionsHandleWebhookResponse = (WebhookResponse);
 
 export type SubscriptionsCancelSubscriptionResponse = (SubscriptionResponse);
+
+export type TestimonialsListTestimonialsResponse = (TestimonialListResponse);
+
+export type TestimonialsSubmitTestimonialData = {
+    requestBody: TestimonialSubmit;
+};
+
+export type TestimonialsSubmitTestimonialResponse = (TestimonialSubmitResponse);
 
 export type TranslationsTranslateTextData = {
     requestBody: TranslationRequest;

@@ -380,7 +380,7 @@ def due_confirmations(
 ) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
     """(purchases to re-queue, purchases that just ran out of attempts).
 
-    Matches purchases with an owner, not refunded, older than the grace
+    Matches paid purchases with an owner, not refunded, older than the grace
     period and without a sent confirmation. Each match costs one attempt;
     the purchase that uses up the last attempt is returned as given up (once)
     and logged as an error. Commits.
@@ -392,6 +392,9 @@ def due_confirmations(
             PassPurchase.confirmation_sent_at.is_(None),
             PassPurchase.refunded_at.is_(None),
             PassPurchase.user_id.is_not(None),
+            # Free passes from redeem codes (#320) are not orders: no §312f
+            # confirmation is owed for them.
+            PassPurchase.amount_cents > 0,
             PassPurchase.purchased_at <= now - CONFIRMATION_GRACE,
             PassPurchase.purchased_at > now - CONFIRMATION_SWEEP_WINDOW,
             PassPurchase.confirmation_attempts <= CONFIRMATION_MAX_SWEEPS,

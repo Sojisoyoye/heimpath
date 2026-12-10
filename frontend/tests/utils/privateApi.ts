@@ -1,4 +1,5 @@
 import {
+  AdminService,
   AuthService,
   CalculatorsService,
   JourneysService,
@@ -99,6 +100,23 @@ export const createLapsedUserWithData = async ({
     }),
   )
   return { user, journey, viewing }
+}
+
+/** Create single-use beta pass codes as the superuser (#320). */
+export async function createPassCodes(count = 1): Promise<string[]> {
+  const tokenResponse = await AuthService.login({
+    requestBody: { email: firstSuperuser, password: firstSuperuserPassword },
+  })
+  const previousToken = OpenAPI.TOKEN
+  OpenAPI.TOKEN = tokenResponse.access_token
+  try {
+    const rows = await AdminService.createPassCodes({
+      requestBody: { count, source: "playwright" },
+    })
+    return rows.map((row) => row.code)
+  } finally {
+    OpenAPI.TOKEN = previousToken
+  }
 }
 
 export interface ISeedEvaluation {

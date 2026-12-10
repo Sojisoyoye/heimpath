@@ -78,6 +78,7 @@ from app.models.notification import (
 )
 from app.models.ownership_comparison import OwnershipComparison
 from app.models.pass_purchase import PassPurchase
+from app.models.pass_redeem_code import PassRedeemCode
 from app.models.portfolio import (
     PortfolioProperty,
     PortfolioTransaction,
@@ -92,6 +93,7 @@ from app.models.professional import (
 )
 from app.models.property_evaluation import PropertyEvaluation
 from app.models.roi import ROICalculation
+from app.models.testimonial import Testimonial
 from app.models.user import User as UserV2
 from app.models.viewing import PropertyViewing
 
@@ -134,6 +136,8 @@ __all__ = [
     "PortfolioProperty",
     "PortfolioTransaction",
     "PassPurchase",
+    "PassRedeemCode",
+    "Testimonial",
     "ProcessedWebhookEvent",
     "TransactionType",
     "ContractAnalysis",

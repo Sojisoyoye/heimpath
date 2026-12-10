@@ -4537,7 +4537,7 @@
         "description": "/calculators/grunderwerbsteuer/[state] with preselected rate, unique copy and FAQ schema.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Single source of state rates (check existing data in common/constants/index.ts and PaymentAndTransferTaxGuide.tsx; consolidate into constants/grunderwerbsteuer.ts with rate + effective date per state).\n- Public route outside auth (pattern like routes/tools/*): /calculators/grunderwerbsteuer/$state with slug list (bayern, berlin, nordrhein-westfalen, baden-wuerttemberg, hamburg, …16), 404 on unknown slug; index page listing all states.\n- Per-state content file: intro, notary/land-registry cost context, 3–5 FAQs; FAQPage + BreadcrumbList JSON-LD; unique title/meta/canonical.\n- Prerendering: extend task 305 SSR/prerender approach and add URLs to frontend/scripts/generate-sitemap.mjs.\n- Include LegalDisclaimer (tax) and PartnerCta placements.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Vitest: each slug renders correct preselected rate; unknown slug → 404.\n- Sitemap contains 17 URLs; prerendered HTML contains title, rate and JSON-LD (Rich Results test on staging).",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "305",
           "308"
@@ -4549,7 +4549,7 @@
             "title": "Consolidate state rate constants",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 317
           },
@@ -4558,7 +4558,7 @@
             "title": "Dynamic state route + calculator preselection",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               1
             ],
@@ -4569,7 +4569,7 @@
             "title": "Per-state copy + FAQ JSON-LD + meta",
             "description": "Content-heavy.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],
@@ -4580,7 +4580,7 @@
             "title": "Sitemap + prerender integration",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],
@@ -4594,7 +4594,7 @@
         "description": "/guides/buy-apartment-[city]-foreigner for Berlin, Munich, Frankfurt, Hamburg, Leipzig, Düsseldorf, Stuttgart.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Decide storage: reuse Articles system (backend article_service, _public/articles) with a 'city-guide' category + custom slug route, or static MDX/TS content. Recommendation: reuse articles backend to stay CMS-driven, add route alias /guides/$slug.\n- Per city: market overview, price ranges, Grunderwerbsteuer for the state (link to task 317 page), Mietpreisbremse status, neighbourhood notes, Erbbaurecht prevalence, links to calculators.\n- Article JSON-LD, breadcrumbs, sitemap + prerender.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Route renders each city; unknown slug 404; sitemap entries; prerendered HTML check.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "305",
           "317"
@@ -4606,7 +4606,7 @@
             "title": "Route + storage decision and implementation",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 318
           },
@@ -4615,7 +4615,7 @@
             "title": "Write 7 city guides",
             "description": "Content task.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 318
           },
@@ -4624,7 +4624,7 @@
             "title": "Schema, sitemap, internal links",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               1
             ],
@@ -4638,7 +4638,7 @@
         "description": "Pages for 'German mortgage for EU Blue Card holders', '110% financing in Germany for expats', and deep-dive glossary pages for Erbbaurecht, Sonderumlage, Eigenbedarf, Vorfälligkeitsentschädigung, Hausgeld, Teilungserklärung.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Landing pages as articles with dedicated slugs, strong internal links to mortgage/affordability calculators and PartnerCta (mortgage).\n- Glossary: extend glossary term model/content with long-form 'deep dive' section (examples, risks, what to ask the seller/Verwalter) for the 6 terms; DefinedTerm JSON-LD.\n- Note: Mortgage Guide section is currently feature-flagged off (task 306) — keep these pages independent of it.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pages render publicly, appear in sitemap, have unique meta; glossary deep-dive renders only when content exists.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "305"
         ],
@@ -4649,7 +4649,7 @@
             "title": "Two mortgage long-tail landing pages",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 319
           },
@@ -4658,7 +4658,7 @@
             "title": "Glossary deep-dive field + 6 term write-ups",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 319
           }
@@ -4670,7 +4670,7 @@
         "description": "Support recruiting 15–20 beta users (Reddit, expat groups) in exchange for interviews and named testimonials.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Admin-issued redeem codes granting buyer_pass_expires_at = now + 180 days (single-use, expiry date, tracked by source) — or Stripe promotion codes at 100% off for the Buyer Pass price.\n- Testimonial submission: simple in-app form (quote, name/initials, city, consent to publish) stored with is_approved; admin approval feeds data/testimonials (isReal=true) used by TestimonialsSection (task 310).\n- Non-code GTM (Reddit/Toytown answering, relocation agency + creator partnerships with 30% affiliate cut, short-form 'hidden trap' content) tracked outside the codebase.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pytest: code redemption grants 180 days, single-use, expired code rejected.\n- Testimonial submit/approve flow tests; only approved testimonials render.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "312",
           "310"
@@ -4682,7 +4682,7 @@
             "title": "Beta redeem codes (or Stripe promo) for 6-month pass",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 320
           },
@@ -4691,7 +4691,7 @@
             "title": "Testimonial submission + approval flow",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 320
           }

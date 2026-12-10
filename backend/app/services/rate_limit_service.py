@@ -619,6 +619,26 @@ def record_listing_import(user_id: str) -> RateLimitInfo:
     )
 
 
+PASS_CODE_REDEEM_MAX: int = 10
+PASS_CODE_REDEEM_WINDOW: int = 3600  # 1 hour
+PASS_CODE_REDEEM_LOCKOUT: int = 3600  # 1 hour
+
+_PASS_CODE_ATTEMPTS_PREFIX = "api:ratelimit:pass_code:attempts:"
+_PASS_CODE_LOCKOUT_PREFIX = "api:ratelimit:pass_code:lockout:"
+
+
+def record_pass_code_attempt(user_id: str) -> RateLimitInfo:
+    """Record a redeem-code attempt (10 per hour per user, against guessing)."""
+    return _record_attempt(
+        user_id,
+        _PASS_CODE_ATTEMPTS_PREFIX,
+        _PASS_CODE_LOCKOUT_PREFIX,
+        PASS_CODE_REDEEM_MAX,
+        PASS_CODE_REDEEM_WINDOW,
+        PASS_CODE_REDEEM_LOCKOUT,
+    )
+
+
 # ── Shared helper ──────────────────────────────────────────────────────────────
 
 
