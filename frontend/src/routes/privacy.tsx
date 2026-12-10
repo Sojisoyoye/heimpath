@@ -235,10 +235,8 @@ function PrivacyPage() {
                         Email, subscription plan, payment details
                       </td>
                     </tr>
-                    {/* TODO(founder): confirm which email provider production
-                        uses (Resend, SendGrid or SMTP) and name only that one. */}
                     <tr>
-                      <td className="py-2 pr-4">Resend / SendGrid</td>
+                      <td className="py-2 pr-4">Resend</td>
                       <td className="py-2 pr-4">Transactional emails</td>
                       <td className="py-2">Email address, name</td>
                     </tr>
@@ -278,7 +276,7 @@ function PrivacyPage() {
               <p>
                 Our backend and your uploaded documents are hosted by Hetzner in
                 the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and
-                our email provider) are based in the United States.
+                Resend) are based in the United States.
                 {IS_ANALYTICS_CONFIGURED &&
                   " Umami Software, Inc. is also based in the United States, but our analytics data is hosted in its EU region."}{" "}
                 Transfers to them rely on the EU&ndash;US Data Privacy Framework
@@ -477,8 +475,9 @@ function PrivacyPage() {
                   we link the two so we know you already have the checklist.
                 </li>
                 <li>
-                  Emails are sent through the email provider listed in section
-                  4. You can ask us to delete your data at any time (section 9).
+                  Emails are sent through Resend, our email provider (section
+                  4). You can ask us to delete your data at any time (section
+                  9).
                 </li>
               </ul>
             </LegalSection>
