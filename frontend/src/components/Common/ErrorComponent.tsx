@@ -1,27 +1,24 @@
 import { Link } from "@tanstack/react-router"
+import { AlertCircle } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 
 function ErrorComponent() {
   return (
     <div
-      className="flex min-h-screen items-center justify-center flex-col p-4"
+      className="flex min-h-screen flex-col items-center justify-center p-4 text-center"
       data-testid="error-component"
     >
-      <div className="flex items-center z-10">
-        <div className="flex flex-col ml-4 items-center justify-center p-4">
-          <span className="text-6xl md:text-8xl font-bold leading-none mb-4">
-            Error
-          </span>
-          <span className="text-2xl font-bold mb-2">Oops!</span>
-        </div>
-      </div>
-
-      <p className="text-lg text-muted-foreground mb-4 text-center z-10">
-        Something went wrong. Please try again.
+      <AlertCircle aria-hidden="true" className="mb-6 h-10 w-10 text-primary" />
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+        Something went wrong
+      </h1>
+      <p className="mt-3 max-w-md text-muted-foreground">
+        Please try again. If it keeps happening, go back to the homepage.
       </p>
-      <Link to="/">
-        <Button>Go to the homepage</Button>
-      </Link>
+      <Button className="mt-8" asChild>
+        <Link to="/">Go to the homepage</Link>
+      </Button>
     </div>
   )
 }

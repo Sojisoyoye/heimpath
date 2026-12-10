@@ -61,17 +61,18 @@ function NotificationRow({ notification }: INotificationRowProps) {
   const innerContent = (
     <>
       {!notification.isRead && (
-        <span className="absolute left-1.5 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary" />
+        <span className="absolute left-1.5 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-foreground" />
       )}
       <Icon
-        className={`mt-0.5 size-5 shrink-0 ${
-          notification.isRead ? "text-muted-foreground" : "text-primary"
-        }`}
+        aria-hidden="true"
+        className="mt-0.5 size-5 shrink-0 text-muted-foreground"
       />
       <div className="min-w-0 flex-1">
         <p
           className={`text-sm leading-snug ${
-            notification.isRead ? "text-muted-foreground" : "font-medium"
+            notification.isRead
+              ? "text-muted-foreground"
+              : "font-medium text-foreground"
           }`}
         >
           {notification.title}
@@ -162,7 +163,7 @@ function NotificationCenter() {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-6 text-center">
+      <div className="rounded-lg border p-6 text-center">
         <p className="text-sm text-destructive">
           Failed to load notifications. Please try again later.
         </p>
@@ -179,7 +180,7 @@ function NotificationCenter() {
             <TabsTrigger value="unread">
               Unread
               {unreadCount > 0 && (
-                <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                <span className="ml-1.5 rounded-full border px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-foreground">
                   {unreadCount}
                 </span>
               )}
@@ -200,14 +201,14 @@ function NotificationCenter() {
 
       {notifications.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-center">
-          <Bell className="size-10 text-muted-foreground/40" />
+          <Bell aria-hidden="true" className="size-10 text-primary" />
           <div>
-            <p className="font-medium text-muted-foreground">
+            <p className="font-medium text-foreground">
               {unreadOnly ? "No unread notifications" : "No notifications yet"}
             </p>
             <p className="mt-1 text-sm text-muted-foreground/70">
               {unreadOnly
-                ? "You're all caught up!"
+                ? "You're all caught up."
                 : "Notifications will appear here as you use HeimPath."}
             </p>
           </div>

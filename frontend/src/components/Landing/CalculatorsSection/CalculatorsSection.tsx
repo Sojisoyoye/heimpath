@@ -37,42 +37,28 @@ const TAB_DISCLAIMER: Record<CalculatorTab, LegalDisclaimerVariant> = {
 const TAB_COPY: Record<
   CalculatorTab,
   {
-    headline: React.ReactNode
+    headline: string
     sub: string
     learnMore: string
     href: string
   }
 > = {
   mortgage: {
-    headline: (
-      <>
-        Calculate your{" "}
-        <span className="text-primary">monthly mortgage payment</span> before
-        you sign anything.
-      </>
-    ),
+    headline:
+      "Calculate your monthly mortgage payment before you sign anything.",
     sub: "See a full amortisation schedule and compare interest rates side by side for property financing in Germany.",
     learnMore: "Try the full mortgage calculator",
     href: "/tools/mortgage-calculator",
   },
   "purchase-cost": {
-    headline: (
-      <>
-        See your <span className="text-blue-600">true purchase cost</span>{" "}
-        before you make an offer.
-      </>
-    ),
+    headline: "See your true purchase cost before you make an offer.",
     sub: "Grunderwerbsteuer, notary, land registry, and agent commission — every hidden cost accounted for.",
     learnMore: "Try the full cost calculator",
     href: "/tools/property-cost-calculator",
   },
   "property-evaluation": {
-    headline: (
-      <>
-        Evaluate a property <span className="text-primary">instantly</span>.
-      </>
-    ),
-    sub: "Found a listing? Estimate your monthly costs, cashflow, and return on investment before you commit. Our Property Evaluation Calculator gives you a clear picture in minutes.",
+    headline: "Evaluate a property in minutes.",
+    sub: "Found a listing? Estimate your monthly costs, cashflow, and return on investment before you commit. The property evaluation gives you a clear picture in minutes.",
     learnMore: "Fill in a few details to get started",
     href: "/tools/roi-calculator",
   },
@@ -88,26 +74,26 @@ function CalculatorsSection() {
   const copy = TAB_COPY[tab]
 
   return (
-    <section id="calculators" className="border-y bg-muted/30 py-20 md:py-28">
+    <section id="calculators" className="border-y py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <AnimateIn>
-          <span className="mb-3 inline-block rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-            Free · No sign-up required
-          </span>
+          <p className="text-sm font-medium text-ink-3">
+            Free, no sign-up required
+          </p>
         </AnimateIn>
 
-        <div className="mt-6 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <div className="mt-4 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <AnimateIn>
-            <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
               {copy.headline}
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground">{copy.sub}</p>
             <Link
               to={copy.href}
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              className="mt-6 inline-flex items-center gap-2 rounded-sm text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               {copy.learnMore}
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </AnimateIn>
 
@@ -115,9 +101,9 @@ function CalculatorsSection() {
             <Tabs value={tab} onValueChange={(v) => setTab(v as CalculatorTab)}>
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="mortgage">Mortgage</TabsTrigger>
-                <TabsTrigger value="purchase-cost">Purchase Cost</TabsTrigger>
+                <TabsTrigger value="purchase-cost">Purchase cost</TabsTrigger>
                 <TabsTrigger value="property-evaluation">
-                  Property Evaluation
+                  Evaluation
                 </TabsTrigger>
               </TabsList>
               <div className="mt-4 flex min-h-[460px] flex-col rounded-xl border bg-card p-6">

@@ -45,9 +45,9 @@ function PropertyEvaluationPreview() {
         <div className="space-y-1.5">
           <Label
             htmlFor="pe-price"
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
-            Property Price
+            Property price
           </Label>
           <Input
             id="pe-price"
@@ -64,9 +64,9 @@ function PropertyEvaluationPreview() {
           <div className="space-y-1.5">
             <Label
               htmlFor="pe-size"
-              className="font-mono text-xs text-muted-foreground"
+              className="text-xs font-medium text-muted-foreground"
             >
-              Living Space (m²)
+              Living space (m²)
             </Label>
             <Input
               id="pe-size"
@@ -81,9 +81,9 @@ function PropertyEvaluationPreview() {
           <div className="space-y-1.5">
             <Label
               htmlFor="pe-rent"
-              className="font-mono text-xs text-muted-foreground"
+              className="text-xs font-medium text-muted-foreground"
             >
-              Monthly Rent
+              Monthly rent
             </Label>
             <Input
               id="pe-rent"
@@ -100,7 +100,7 @@ function PropertyEvaluationPreview() {
         <div className="space-y-1.5">
           <Label
             htmlFor="pe-state"
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
             State
           </Label>
@@ -119,7 +119,7 @@ function PropertyEvaluationPreview() {
         </div>
       </div>
 
-      <Button className="w-full gap-2" asChild>
+      <Button className="w-full gap-2" variant="outline" asChild>
         <Link
           to="/tools/roi-calculator"
           search={{
@@ -129,7 +129,7 @@ function PropertyEvaluationPreview() {
             monthlyRent: rent || undefined,
           }}
         >
-          See My Evaluation
+          See my evaluation
           <ArrowRight className="h-4 w-4" />
         </Link>
       </Button>

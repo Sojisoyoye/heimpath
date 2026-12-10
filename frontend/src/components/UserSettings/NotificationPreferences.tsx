@@ -31,41 +31,41 @@ interface CategoryGroup {
 
 const NOTIFICATION_CATEGORIES: CategoryGroup[] = [
   {
-    label: "Journey",
+    label: "Buying plan",
     types: [
-      { type: "step_completed", label: "Step Completed" },
-      { type: "journey_deadline", label: "Journey Deadline" },
+      { type: "step_completed", label: "Step completed" },
+      { type: "journey_deadline", label: "Step deadline" },
     ],
   },
   {
     label: "Documents",
     types: [
-      { type: "document_translated", label: "Document Translated" },
-      { type: "translation_failed", label: "Translation Failed" },
+      { type: "document_translated", label: "Document translated" },
+      { type: "translation_failed", label: "Translation failed" },
     ],
   },
   {
     label: "Calculators",
-    types: [{ type: "calculation_saved", label: "Calculation Saved" }],
+    types: [{ type: "calculation_saved", label: "Calculation saved" }],
   },
   {
     label: "Legal",
-    types: [{ type: "law_bookmarked", label: "Law Bookmarked" }],
+    types: [{ type: "law_bookmarked", label: "Law bookmarked" }],
   },
   {
     label: "Payments",
     types: [
-      { type: "payment_reminder", label: "Payment Reminder" },
+      { type: "payment_reminder", label: "Payment reminder" },
       { type: "subscription_expiring", label: "Pass expiring" },
     ],
   },
   {
     label: "System",
-    types: [{ type: "system_announcement", label: "System Announcement" }],
+    types: [{ type: "system_announcement", label: "System announcement" }],
   },
   {
     label: "Digest",
-    types: [{ type: "weekly_digest", label: "Weekly Digest" }],
+    types: [{ type: "weekly_digest", label: "Weekly digest" }],
   },
 ]
 
@@ -145,7 +145,7 @@ function NotificationPreferences() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Notification Preferences</CardTitle>
+          <CardTitle>Notification preferences</CardTitle>
           <CardDescription>Loading your preferences...</CardDescription>
         </CardHeader>
         <CardContent>
@@ -169,7 +169,7 @@ function NotificationPreferences() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Notification Preferences</CardTitle>
+          <CardTitle>Notification preferences</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-2 text-destructive">
@@ -188,7 +188,7 @@ function NotificationPreferences() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notification Preferences</CardTitle>
+        <CardTitle>Notification preferences</CardTitle>
         <CardDescription>
           Choose how you want to be notified for each event type.
         </CardDescription>

@@ -133,14 +133,13 @@ test.describe("Your properties (desktop)", () => {
     const password = randomPassword()
     await createUser({ email, password })
     await logInUser(page, email, password)
-    // New users get the onboarding dialog first.
-    await page.getByRole("button", { name: "Skip" }).click()
-    await expect(page.getByRole("dialog")).toHaveCount(0)
 
     const empty = page.getByTestId("dashboard-empty")
     await expect(
       empty.getByRole("heading", { level: 1, name: "Check your first flat" }),
     ).toBeVisible()
+    // No onboarding dialog: the first evaluation is the onboarding.
+    await expect(page.getByRole("dialog")).toHaveCount(0)
     await expect(
       empty.getByRole("link", { name: "Check a new flat" }),
     ).toBeVisible()

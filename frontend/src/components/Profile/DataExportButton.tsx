@@ -103,8 +103,8 @@ function DataExportButton(props: IProps) {
     <Card className={cn(className)}>
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
-          <Download className="h-5 w-5" />
-          Export Your Data
+          <Download aria-hidden="true" className="h-5 w-5 text-primary" />
+          Export your data
         </CardTitle>
         <CardDescription>
           Download a copy of all your data in accordance with GDPR
@@ -115,12 +115,12 @@ function DataExportButton(props: IProps) {
           <DialogTrigger asChild>
             <Button variant="outline">
               <FileJson className="mr-2 h-4 w-4" />
-              Request Data Export
+              Request data export
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Export Your Data</DialogTitle>
+              <DialogTitle>Export your data</DialogTitle>
               <DialogDescription>
                 We'll prepare a JSON file containing all your personal data
               </DialogDescription>
@@ -128,10 +128,8 @@ function DataExportButton(props: IProps) {
 
             {isComplete ? (
               <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-                  <Check className="h-6 w-6 text-green-600" />
-                </div>
-                <h4 className="mt-4 font-semibold">Export Complete!</h4>
+                <Check aria-hidden="true" className="h-8 w-8 text-primary" />
+                <h4 className="mt-4 font-semibold">Export complete</h4>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Your data has been downloaded. Check your downloads folder.
                 </p>
@@ -146,7 +144,7 @@ function DataExportButton(props: IProps) {
                     <ul className="space-y-2">
                       {EXPORTED_DATA_TYPES.map((type, index) => (
                         <li key={index} className="flex items-start gap-2">
-                          <Check className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
+                          <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                           <div>
                             <span className="text-sm font-medium">
                               {type.label}
@@ -160,9 +158,9 @@ function DataExportButton(props: IProps) {
                     </ul>
                   </div>
 
-                  <div className="flex items-start gap-2 rounded-lg bg-blue-50 p-3 dark:bg-blue-950/30">
-                    <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                    <p className="text-xs text-blue-800 dark:text-blue-200">
+                  <div className="flex items-start gap-2 rounded-lg bg-muted p-3">
+                    <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                    <p className="text-xs text-foreground">
                       Your data will be exported as a JSON file. This process
                       may take a few moments depending on the amount of data.
                     </p>
@@ -182,7 +180,7 @@ function DataExportButton(props: IProps) {
                     ) : (
                       <>
                         <Download className="mr-2 h-4 w-4" />
-                        Download Data
+                        Download data
                       </>
                     )}
                   </Button>

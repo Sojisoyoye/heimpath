@@ -50,13 +50,16 @@ function ViewingCard(
 
   return (
     <Card
-      className="cursor-pointer hover:shadow-md transition-shadow"
+      className="cursor-pointer transition-colors hover:bg-muted/30"
       onClick={() => onSelect(viewing.id)}
     >
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2 min-w-0">
-            <Building2 className="h-4 w-4 mt-1 shrink-0 text-muted-foreground" />
+            <Building2
+              aria-hidden="true"
+              className="h-4 w-4 mt-1 shrink-0 text-primary"
+            />
             <CardTitle className="text-base truncate">
               {viewing.address}
             </CardTitle>
@@ -96,11 +99,8 @@ function ViewingCard(
               style={{ width: `${pct}%` }}
             />
           </div>
-          <Badge
-            variant={pct === 100 ? "default" : "secondary"}
-            className="shrink-0"
-          >
-            <CheckSquare className="h-3 w-3 mr-1" />
+          <Badge variant="outline" className="shrink-0 tabular-nums">
+            <CheckSquare aria-hidden="true" className="h-3 w-3 mr-1" />
             {pct}%
           </Badge>
         </div>
@@ -117,7 +117,7 @@ function ViewingList(props: Readonly<IProps>) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Property Viewing Checklist</h1>
+          <h1 className="text-2xl font-bold">Property viewing checklist</h1>
           <p className="text-muted-foreground mt-1">
             Track and assess every property you visit.
           </p>
@@ -134,15 +134,18 @@ function ViewingList(props: Readonly<IProps>) {
 
       {viewings.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Building2 className="h-12 w-12 text-muted-foreground mb-4" />
+          <Building2
+            aria-hidden="true"
+            className="h-10 w-10 text-primary mb-4"
+          />
           <p className="text-lg font-medium">No viewings recorded yet</p>
           <p className="text-muted-foreground mt-1">
             Add your first property viewing to start tracking.
           </p>
           {onCreate && (
-            <Button onClick={onCreate} className="mt-4 gap-2">
+            <Button onClick={onCreate} variant="outline" className="mt-4 gap-2">
               <Plus className="h-4 w-4" />
-              Add First Viewing
+              Add your first viewing
             </Button>
           )}
         </div>

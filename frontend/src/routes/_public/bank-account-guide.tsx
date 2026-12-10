@@ -8,6 +8,7 @@ import {
   BarChart2,
   Building2,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Landmark,
 } from "lucide-react"
@@ -45,9 +46,7 @@ export const Route = createFileRoute("/_public/bank-account-guide")({
 interface IBankProfile {
   name: string
   badge: string
-  badgeVariant: "default" | "secondary" | "destructive" | "outline"
   accepts: string
-  acceptsColor: string
   accountFee: string
   timeToOpen: string
   englishSupport: string
@@ -59,9 +58,7 @@ const BANK_PROFILES: IBankProfile[] = [
   {
     name: "N26",
     badge: "EU only",
-    badgeVariant: "default",
     accepts: "EU / EEA residents",
-    acceptsColor: "text-green-600",
     accountFee: "€0 – €16.90/mo",
     timeToOpen: "5–10 min (VideoIdent)",
     englishSupport: "Full English app",
@@ -72,9 +69,7 @@ const BANK_PROFILES: IBankProfile[] = [
   {
     name: "DKB (Deutsche Kreditbank)",
     badge: "EU residents only",
-    badgeVariant: "default",
     accepts: "EU residents with Anmeldung",
-    acceptsColor: "text-green-600",
     accountFee: "€0 (free)",
     timeToOpen: "1–3 business days",
     englishSupport: "German only",
@@ -85,9 +80,7 @@ const BANK_PROFILES: IBankProfile[] = [
   {
     name: "Deutsche Bank",
     badge: "Non-EU accepted",
-    badgeVariant: "secondary",
     accepts: "EU and non-EU, residents and non-residents",
-    acceptsColor: "text-amber-600",
     accountFee: "€5.90 – €12.90/mo",
     timeToOpen: "1–2 weeks (branch appointment)",
     englishSupport: "English available in major cities",
@@ -98,9 +91,7 @@ const BANK_PROFILES: IBankProfile[] = [
   {
     name: "Commerzbank",
     badge: "Non-EU accepted",
-    badgeVariant: "secondary",
     accepts: "EU and non-EU, residents and non-residents",
-    acceptsColor: "text-amber-600",
     accountFee: "€0 – €12.90/mo",
     timeToOpen: "1–2 weeks (branch appointment)",
     englishSupport: "English available in major cities",
@@ -113,15 +104,13 @@ const BANK_PROFILES: IBankProfile[] = [
 interface IDocumentRequirement {
   citizenshipType: string
   badge: string
-  badgeVariant: "default" | "secondary" | "destructive" | "outline"
   documents: string[]
 }
 
 const DOCUMENT_REQUIREMENTS: IDocumentRequirement[] = [
   {
-    citizenshipType: "EU / EEA Citizen",
+    citizenshipType: "EU / EEA citizen",
     badge: "Easiest",
-    badgeVariant: "default",
     documents: [
       "Valid EU/EEA passport or national ID",
       "German address (Anmeldebestätigung) — for DKB, Volksbank, etc.",
@@ -129,9 +118,8 @@ const DOCUMENT_REQUIREMENTS: IDocumentRequirement[] = [
     ],
   },
   {
-    citizenshipType: "Non-EU Resident in Germany",
+    citizenshipType: "Non-EU resident in Germany",
     badge: "Moderate",
-    badgeVariant: "secondary",
     documents: [
       "Passport",
       "Valid Aufenthaltstitel (residence permit)",
@@ -141,9 +129,8 @@ const DOCUMENT_REQUIREMENTS: IDocumentRequirement[] = [
     ],
   },
   {
-    citizenshipType: "Non-EU Non-Resident (Foreign Buyer)",
+    citizenshipType: "Non-EU non-resident (foreign buyer)",
     badge: "Requires planning",
-    badgeVariant: "destructive",
     documents: [
       "Passport (certified copy may be required)",
       "German tax ID (Steueridentifikationsnummer) — apply via Finanzamt",
@@ -200,7 +187,7 @@ function BankCard({ bank }: Readonly<IBankCardProps>) {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-base">{bank.name}</CardTitle>
-          <Badge variant={bank.badgeVariant} className="shrink-0 text-xs">
+          <Badge variant="outline" className="shrink-0 text-xs">
             {bank.badge}
           </Badge>
         </div>
@@ -208,33 +195,23 @@ function BankCard({ bank }: Readonly<IBankCardProps>) {
       <CardContent className="flex flex-1 flex-col gap-4">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Accepts
-            </p>
-            <p className={`font-medium ${bank.acceptsColor}`}>{bank.accepts}</p>
+            <p className="text-xs text-muted-foreground">Accepts</p>
+            <p className="font-medium">{bank.accepts}</p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Account fee
-            </p>
+            <p className="text-xs text-muted-foreground">Account fee</p>
             <p className="font-medium">{bank.accountFee}</p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Time to open
-            </p>
+            <p className="text-xs text-muted-foreground">Time to open</p>
             <p className="font-medium">{bank.timeToOpen}</p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              English support
-            </p>
+            <p className="text-xs text-muted-foreground">English support</p>
             <p className="font-medium">{bank.englishSupport}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Process
-            </p>
+            <p className="text-xs text-muted-foreground">Process</p>
             <p className="font-medium">{bank.process}</p>
           </div>
         </div>
@@ -256,10 +233,7 @@ function DocumentCard({ requirement }: Readonly<IDocumentCardProps>) {
           <CardTitle className="text-base">
             {requirement.citizenshipType}
           </CardTitle>
-          <Badge
-            variant={requirement.badgeVariant}
-            className="shrink-0 text-xs"
-          >
+          <Badge variant="outline" className="shrink-0 text-xs">
             {requirement.badge}
           </Badge>
         </div>
@@ -268,7 +242,10 @@ function DocumentCard({ requirement }: Readonly<IDocumentCardProps>) {
         <ul className="space-y-1.5">
           {requirement.documents.map((doc) => (
             <li key={doc} className="flex items-start gap-2 text-sm">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-500" />
+              <CheckCircle2
+                aria-hidden="true"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+              />
               <span>{doc}</span>
             </li>
           ))}
@@ -282,10 +259,10 @@ function DocumentCard({ requirement }: Readonly<IDocumentCardProps>) {
 function BankAccountGuideCtas() {
   return (
     <section className="grid gap-4 sm:grid-cols-2">
-      <Card className="border-primary/30 bg-primary/5">
+      <Card>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
-            <Landmark className="h-5 w-5 text-primary" />
+            <Landmark aria-hidden="true" className="h-5 w-5 text-primary" />
             <p className="font-semibold">Mortgage guide for foreign buyers</p>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -298,22 +275,17 @@ function BankAccountGuideCtas() {
         </CardContent>
       </Card>
 
-      <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
+      <Card>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
-            <ExternalLink className="h-5 w-5 text-blue-600" />
+            <ExternalLink aria-hidden="true" className="h-5 w-5 text-primary" />
             <p className="font-semibold">Pre-qualify for a mortgage</p>
           </div>
           <p className="text-sm text-muted-foreground">
             Hypofriend specialises in German mortgages for international buyers
             and provides binding pre-approvals online.
           </p>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="mt-auto w-fit border-blue-300 bg-white dark:bg-transparent"
-          >
+          <Button asChild variant="outline" size="sm" className="mt-auto w-fit">
             <a
               href="https://www.hypofriend.de"
               target="_blank"
@@ -326,11 +298,11 @@ function BankAccountGuideCtas() {
         </CardContent>
       </Card>
 
-      <Card className="border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30 sm:col-span-2">
+      <Card className="sm:col-span-2">
         <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
-              <BarChart2 className="h-5 w-5 text-green-600" />
+              <BarChart2 aria-hidden="true" className="h-5 w-5 text-primary" />
               <p className="font-semibold">
                 Still deciding whether to buy or rent?
               </p>
@@ -344,11 +316,10 @@ function BankAccountGuideCtas() {
             asChild
             variant="outline"
             size="sm"
-            className="w-fit shrink-0 border-green-300 bg-white dark:bg-transparent"
+            className="w-fit shrink-0"
           >
             <Link to="/tools/rent-vs-buy-calculator">
-              <BarChart2 className="mr-1.5 h-4 w-4" />
-              Rent vs. Buy Calculator
+              Rent vs. buy calculator
             </Link>
           </Button>
         </CardContent>
@@ -377,20 +348,26 @@ function BankAccountGuidePage() {
 
       <LegalDisclaimer variant="financial" />
 
-      <section className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-        <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-          Start early — allow 4–8 weeks
-        </p>
-        <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">
-          Non-EU non-residents should begin the bank account process as soon as
-          they decide to buy. Banks require a German tax ID (2–6 weeks to
-          obtain) and KYC checks add further time. Running this in parallel with
-          your property search avoids delays at the notary appointment.
-        </p>
+      <section className="flex items-start gap-3 rounded-lg bg-muted p-4">
+        <Clock
+          aria-hidden="true"
+          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+        />
+        <div>
+          <p className="text-sm font-medium text-foreground">
+            Start early — allow 4–8 weeks
+          </p>
+          <p className="mt-1 text-sm text-foreground">
+            Non-EU non-residents should begin the bank account process as soon
+            as they decide to buy. Banks require a German tax ID (2–6 weeks to
+            obtain) and KYC checks add further time. Running this in parallel
+            with your property search avoids delays at the notary appointment.
+          </p>
+        </div>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Bank Comparison</h2>
+        <h2 className="text-lg font-semibold">Bank comparison</h2>
         <p className="text-sm text-muted-foreground">
           German banks usually require a registered address (Anmeldung). The
           four banks below differ in who they accept, so check the
@@ -404,7 +381,7 @@ function BankAccountGuidePage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Required Documents</h2>
+        <h2 className="text-lg font-semibold">Required documents</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           {DOCUMENT_REQUIREMENTS.map((req) => (
             <DocumentCard key={req.citizenshipType} requirement={req} />
@@ -413,12 +390,12 @@ function BankAccountGuidePage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Opening Process</h2>
+        <h2 className="text-lg font-semibold">Opening process</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PROCESS_STEPS.map((s) => (
             <div key={s.step} className="rounded-lg border p-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                <span className="text-sm font-semibold tabular-nums text-ink-3">
                   {s.step}
                 </span>
                 <p className="font-medium">{s.title}</p>

@@ -60,9 +60,9 @@ function MortgagePreview() {
         <div className="space-y-1.5">
           <Label
             htmlFor="mp-price"
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
-            Property Price
+            Property price
           </Label>
           <Input
             id="mp-price"
@@ -77,9 +77,9 @@ function MortgagePreview() {
         <div className="space-y-1.5">
           <Label
             htmlFor="mp-rate"
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
-            Interest Rate %
+            Interest rate %
           </Label>
           <Input
             id="mp-rate"
@@ -93,9 +93,9 @@ function MortgagePreview() {
           <div className="space-y-1.5">
             <Label
               htmlFor="mp-down"
-              className="font-mono text-xs text-muted-foreground"
+              className="text-xs font-medium text-muted-foreground"
             >
-              Down Payment %
+              Down payment %
             </Label>
             <Input
               id="mp-down"
@@ -108,9 +108,9 @@ function MortgagePreview() {
           <div className="space-y-1.5">
             <Label
               htmlFor="mp-fixed"
-              className="font-mono text-xs text-muted-foreground"
+              className="text-xs font-medium text-muted-foreground"
             >
-              Fixed-Rate Period
+              Fixed-rate period
             </Label>
             <Select value={fixedRatePeriod} onValueChange={setFixedRatePeriod}>
               <SelectTrigger id="mp-fixed" className="h-11 w-full">
@@ -130,15 +130,15 @@ function MortgagePreview() {
         {result && (
           <div className="grid grid-cols-3 gap-2">
             <PreviewMetric
-              label="Monthly Payment"
+              label="Monthly payment"
               value={CURRENCY_FORMATTER.format(result.monthlyPayment)}
             />
             <PreviewMetric
-              label="Total Interest"
+              label="Total interest"
               value={CURRENCY_FORMATTER.format(result.totalInterestDuringFixed)}
             />
             <PreviewMetric
-              label="LTV Ratio"
+              label="LTV ratio"
               value={`${result.ltvRatio.toFixed(0)}%`}
             />
           </div>

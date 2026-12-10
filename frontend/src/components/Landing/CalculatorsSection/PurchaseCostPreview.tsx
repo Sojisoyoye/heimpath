@@ -54,9 +54,9 @@ function PurchaseCostPreview() {
         <div className="space-y-1.5">
           <Label
             htmlFor="pc-price"
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
-            Property Price
+            Property price
           </Label>
           <Input
             id="pc-price"
@@ -71,7 +71,7 @@ function PurchaseCostPreview() {
         <div className="space-y-1.5">
           <Label
             htmlFor="pc-state"
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
             State
           </Label>
@@ -92,15 +92,15 @@ function PurchaseCostPreview() {
         {costs && (
           <div className="grid grid-cols-3 gap-2">
             <PreviewMetric
-              label="Transfer Tax"
+              label="Transfer tax"
               value={CURRENCY_FORMATTER.format(costs.transferTax)}
             />
             <PreviewMetric
-              label="Notary + Land"
+              label="Notary + land"
               value={CURRENCY_FORMATTER.format(costs.notaryPlusLand)}
             />
             <PreviewMetric
-              label="Total Additional"
+              label="Total additional"
               value={CURRENCY_FORMATTER.format(costs.totalAdditional)}
             />
           </div>
