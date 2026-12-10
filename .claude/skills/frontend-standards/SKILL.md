@@ -178,8 +178,8 @@ tokens in `src/index.css` are white, near-black ink (`foreground`), greys (`mute
 `ink-3`, `border`), one teal (`primary`) and one muted red (`destructive`). Teal is only for
 the one primary action per screen, active progress and focus. Red is the one exception to
 "no colour" and means loss, high risk, error or delete, nothing else. Light is the default
-theme; dark is an opt-in under Appearance. Use `tabular-nums` (or the `num` utility) on
-money and figures, and format money with `formatMoney` from `@/common/utils` ("€189,000").
+theme; dark is an opt-in under Appearance. Use `tabular-nums` on money and figures, and
+format money with `formatMoney` from `@/common/utils` ("€189,000").
 
 **Color Token Pattern:**
 

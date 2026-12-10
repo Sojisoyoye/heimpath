@@ -196,11 +196,6 @@
   }
 }
 
-/* Tabular figures for money, percentages and other figures in columns. */
-@utility num {
-  font-variant-numeric: tabular-nums;
-}
-
 /* Checkbox micro-interaction keyframes */
 @keyframes checkmark-draw {
   from {
