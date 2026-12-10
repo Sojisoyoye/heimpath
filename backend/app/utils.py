@@ -1,4 +1,3 @@
-import html
 import logging
 import uuid
 from dataclasses import dataclass
@@ -30,9 +29,32 @@ _jinja_env = Environment(
 )
 
 
+# Shareable one-liner shown in every email footer (audit §1, principle 30).
+EMAIL_FOOTER_ONE_LINER = "Know if a German flat is worth buying."
+
+
+def email_footer_context() -> dict[str, str]:
+    """Values for the shared email footer: one-liner, legal address, Imprint.
+
+    The address comes from the LEGAL_ENTITY_* settings via seller_details(),
+    the same source as the /terms page and the pass order confirmation.
+    """
+    from app.core.passes import seller_details
+
+    seller = seller_details()
+    return {
+        "footer_brand": settings.PROJECT_NAME,
+        "footer_one_liner": EMAIL_FOOTER_ONE_LINER,
+        "legal_name": seller["name"],
+        "legal_address": seller["address"],
+        "imprint_url": f"{settings.FRONTEND_HOST.rstrip('/')}/imprint",
+    }
+
+
 def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
+    """Render a compiled email template; the footer values are filled in."""
     template = _jinja_env.get_template(template_name)
-    return template.render(context)
+    return template.render({**email_footer_context(), **context})
 
 
 def render_email_template_string(source: str, context: dict[str, Any]) -> str:
@@ -170,8 +192,7 @@ def generate_test_email(email_to: str) -> EmailData:
 
 
 def generate_reset_password_email(email_to: str, email: str, token: str) -> EmailData:
-    project_name = settings.PROJECT_NAME
-    subject = f"{project_name} - Password recovery for user {email}"
+    subject = f"Choose a new {settings.PROJECT_NAME} password"
     link = f"{settings.FRONTEND_HOST}/reset-password?token={token}"
     html_content = render_email_template(
         template_name="reset_password.html",
@@ -198,7 +219,7 @@ def generate_new_account_email(
             "username": username,
             "password": password,
             "email": email_to,
-            "link": settings.FRONTEND_HOST,
+            "link": f"{settings.FRONTEND_HOST.rstrip('/')}/login",
         },
     )
     return EmailData(html_content=html_content, subject=subject)
@@ -284,98 +305,17 @@ def generate_email_verification_email(
     Returns:
         EmailData with subject and HTML content.
     """
-    project_name = settings.PROJECT_NAME
-    subject = f"{project_name} - Verify your email address"
     link = f"{settings.FRONTEND_HOST}/verify-email?token={token}"
-    safe_email = html.escape(email_to)
-
-    # Simple HTML template for verification email
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Email Verification</title>
-    </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h1 style="color: #2c3e50;">Welcome to {project_name}!</h1>
-            <p>Please verify your email address ({safe_email}) by clicking the button below:</p>
-            <p style="text-align: center; margin: 30px 0;">
-                <a href="{link}"
-                   style="background-color: #3498db; color: white; padding: 12px 30px;
-                          text-decoration: none; border-radius: 5px; display: inline-block;">
-                    Verify Email
-                </a>
-            </p>
-            <p>Or copy and paste this link into your browser:</p>
-            <p style="word-break: break-all; color: #3498db;">{link}</p>
-            <p style="color: #666; font-size: 14px;">
-                This link will expire in {valid_hours} hours.
-            </p>
-            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
-            <p style="color: #999; font-size: 12px;">
-                If you didn't create an account with {project_name}, please ignore this email.
-            </p>
-        </div>
-    </body>
-    </html>
-    """
-
-    return EmailData(html_content=html_content, subject=subject)
-
-
-def generate_password_reset_email_v2(
-    email_to: str,
-    token: str,
-    valid_hours: int = 1,
-) -> EmailData:
-    """Generate password reset email content for new auth system.
-
-    Args:
-        email_to: Recipient email address.
-        token: Password reset token.
-        valid_hours: Hours until token expires (default 1).
-
-    Returns:
-        EmailData with subject and HTML content.
-    """
-    project_name = settings.PROJECT_NAME
-    subject = f"{project_name} - Reset your password"
-    link = f"{settings.FRONTEND_HOST}/reset-password?token={token}"
-    safe_email = html.escape(email_to)
-
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Password Reset</title>
-    </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-        <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h1 style="color: #2c3e50;">{project_name} - Password Reset</h1>
-            <p>We received a request to reset the password for {safe_email}. Click the button below to create a new password:</p>
-            <p style="text-align: center; margin: 30px 0;">
-                <a href="{link}"
-                   style="background-color: #e74c3c; color: white; padding: 12px 30px;
-                          text-decoration: none; border-radius: 5px; display: inline-block;">
-                    Reset Password
-                </a>
-            </p>
-            <p>Or copy and paste this link into your browser:</p>
-            <p style="word-break: break-all; color: #3498db;">{link}</p>
-            <p style="color: #e74c3c; font-size: 14px; font-weight: bold;">
-                This link will expire in {valid_hours} hour{"s" if valid_hours != 1 else ""}.
-            </p>
-            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
-            <p style="color: #999; font-size: 12px;">
-                If you didn't request a password reset, please ignore this email.
-                Your password will remain unchanged.
-            </p>
-        </div>
-    </body>
-    </html>
-    """
-
-    return EmailData(html_content=html_content, subject=subject)
+    html_content = render_email_template(
+        template_name="verify_email.html",
+        context={
+            "project_name": settings.PROJECT_NAME,
+            "email": email_to,
+            "valid_hours": valid_hours,
+            "link": link,
+        },
+    )
+    return EmailData(
+        html_content=html_content,
+        subject="Confirm your email to start checking flats",
+    )
