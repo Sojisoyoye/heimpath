@@ -228,7 +228,9 @@ test.describe("bottom tabs (mobile, 393px)", () => {
     await page.getByRole("menuitem", { name: "Viewing checklist" }).click()
     await expect(page).toHaveURL(/\/viewing-checklist$/)
     await expect(
-      page.getByTestId("bottom-tab-bar").getByRole("link", { name: "Plan" }),
+      page
+        .getByTestId("bottom-tab-bar")
+        .getByRole("link", { name: "Properties" }),
     ).toHaveAttribute("aria-current", "true")
 
     await page
