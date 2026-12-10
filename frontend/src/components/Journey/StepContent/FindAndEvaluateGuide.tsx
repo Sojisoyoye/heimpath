@@ -25,7 +25,7 @@ const BUYING_PORTALS: readonly IPlatformLink[] = [
   {
     name: "ImmoScout24",
     url: "https://www.immobilienscout24.de",
-    description: "Germany's largest property portal",
+    description: "One of Germany's main property portals",
     analyticsId: "immoscout24",
   },
   {
