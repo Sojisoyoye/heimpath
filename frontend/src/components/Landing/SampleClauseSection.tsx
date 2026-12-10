@@ -3,7 +3,6 @@ import { AlertTriangle, FileText, Languages } from "lucide-react"
 import { FEATURES } from "@/common/constants/features"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { type ISampleClause, sampleClause } from "@/data/sampleClause"
 import { AnimateIn } from "./AnimateIn"
@@ -89,8 +88,11 @@ function SampleClauseCard(props: Readonly<IClauseProps>) {
   )
 }
 
-/** Landing section previewing the contract explainer with a sample clause. */
+/** Landing section previewing the contract explainer with a sample clause.
+ * Hidden while the contract explainer is switched off (no hidden features). */
 function SampleClauseSection() {
+  if (!FEATURES.contractExplainer) return null
+
   return (
     <section className="py-20 md:py-28" id="sample-clause">
       <div className="mx-auto max-w-4xl px-4 md:px-6">
@@ -110,17 +112,14 @@ function SampleClauseSection() {
           <SampleClauseCard clause={sampleClause} />
         </AnimateIn>
 
+        {/* Secondary text link: the page's primary CTA is the free check. */}
         <div className="mt-8 text-center">
-          <Button asChild>
-            {FEATURES.contractExplainer ? (
-              <Link to="/signup">Explain my contract</Link>
-            ) : (
-              // Free part of the evaluation, no account needed (#312).
-              <Link to="/tools/roi-calculator">
-                Check a listing's cashflow free
-              </Link>
-            )}
-          </Button>
+          <Link
+            to="/signup"
+            className="text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Explain my contract
+          </Link>
         </div>
       </div>
     </section>

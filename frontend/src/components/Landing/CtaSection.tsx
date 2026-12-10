@@ -21,7 +21,7 @@ function CtaSection() {
         <div className="grid gap-10 md:grid-cols-[0.85fr_1.4fr] md:items-center md:gap-12">
           <AnimateIn>
             <span className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
-              / Get Started
+              / Try It Now
             </span>
             <h2 className="mt-3 text-4xl font-extrabold tracking-tight text-balance md:text-5xl">
               {loggedIn
@@ -44,8 +44,8 @@ function CtaSection() {
               ) : (
                 <>
                   <Button size="lg" className="gap-2" asChild>
-                    <Link to="/signup">
-                      Create Your Account
+                    <Link to="/tools/roi-calculator">
+                      Check a flat for free
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>

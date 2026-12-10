@@ -73,21 +73,20 @@ function HeroSection() {
 
         <div className="mt-10 flex animate-in fade-in slide-in-from-bottom-3 fill-mode-backwards flex-col items-center gap-4 delay-300 duration-500 motion-reduce:animate-none sm:flex-row sm:items-start">
           <div className="flex flex-col items-center gap-1.5 sm:items-start">
+            {/* The page's one primary action (copy deck §4). */}
             <Button size="lg" asChild>
-              <Link to="/signup">Start My Journey</Link>
+              <Link to="/tools/roi-calculator">Check a flat for free</Link>
             </Button>
             <span className="text-xs text-white/70">
               Free calculators · HeimPath Pass {formatPassOffer(PASS_FALLBACK)}
             </span>
           </div>
-          <Button
-            size="lg"
-            variant="outline"
-            className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            asChild
+          <a
+            href="#features"
+            className="text-sm font-medium text-white underline underline-offset-4 hover:text-white/80 sm:mt-3"
           >
-            <a href="#features">See How It Works</a>
-          </Button>
+            See How It Works
+          </a>
         </div>
 
         <div className="mt-16 flex animate-in fade-in slide-in-from-bottom-3 fill-mode-backwards flex-wrap items-center justify-center gap-3 delay-300 duration-700 motion-reduce:animate-none md:justify-start">
