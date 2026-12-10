@@ -287,3 +287,41 @@ test.describe("property detail", () => {
     await expect(description.locator(":scope > p strong")).toHaveCount(3)
   })
 })
+
+test.describe("transactions on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test("render as cards without horizontal overflow", async ({
+    page,
+    baseURL,
+  }) => {
+    await logIn(page, baseURL)
+    await mockApi(page)
+    await page.goto(`/portfolio/${PROPERTY_ID}`)
+
+    const cards = page.getByTestId("transaction-card")
+    await expect(cards).toHaveCount(TRANSACTIONS.length)
+    await expect(cards.first()).toContainText("1.11.2026")
+    await expect(cards.first()).toContainText("Rent income")
+    await expect(cards.first()).toContainText("+€1,350.00")
+    await expect(
+      cards.nth(1).getByRole("button", { name: "Delete transaction" }),
+    ).toBeVisible()
+    await expect(page.getByTestId("transaction-table")).toBeHidden()
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+
+  test("show the table from the sm breakpoint", async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 800, height: 900 })
+    await logIn(page, baseURL)
+    await mockApi(page)
+    await page.goto(`/portfolio/${PROPERTY_ID}`)
+
+    await expect(page.getByTestId("transaction-table")).toBeVisible()
+    await expect(page.getByTestId("transaction-card").first()).toBeHidden()
+  })
+})
