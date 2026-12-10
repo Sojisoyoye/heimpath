@@ -103,10 +103,13 @@ test.describe("saved data without a pass", () => {
     await expect(
       page.getByRole("link", { name: "Start a buying plan" }),
     ).toHaveCount(0)
-    await expect(page.getByRole("link", { name: "View Journey" })).toBeVisible()
+    // One quiet row per plan, no primary button on the row.
+    const row = page.getByTestId("journey-card")
     await expect(
-      page.getByRole("link", { name: "Continue Journey" }),
-    ).toHaveCount(0)
+      row.getByRole("link", { name: "Flat in Leipzig" }),
+    ).toBeVisible()
+    await expect(row).toContainText("Step 1 of 7")
+    await expect(row.locator("[data-primary-cta]")).toHaveCount(0)
 
     // Detail: steps readable, nothing to tick, delete works.
     await page.goto(`/journeys/${journey.id}`)
@@ -114,7 +117,8 @@ test.describe("saved data without a pass", () => {
     await expect(detail).toContainText("Flat in Leipzig")
     await expect(detail).toContainText("Step 1")
     await expect(detail.getByRole("checkbox")).toHaveCount(0)
-    await detail.getByRole("button", { name: "Delete journey" }).click()
+    await detail.getByRole("button", { name: "Plan options" }).click()
+    await page.getByRole("menuitem", { name: "Delete plan" }).click()
     await page
       .getByRole("dialog")
       .getByRole("button", { name: /delete/i })

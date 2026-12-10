@@ -1,23 +1,18 @@
 /**
  * Guidance Card Component
- * Reusable informational card for journey step content
+ * A plain reading section for journey step content: a heading, a sentence,
+ * a list of terms with explanations and an optional tip, without a box.
  */
 
 import { Link } from "@tanstack/react-router"
 import type { LucideIcon } from "lucide-react"
-import { ArrowRight, Lightbulb } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { isPathEnabled } from "@/common/constants/features"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { useShowGuideActions } from "./GuideActionsContext"
 
 interface IGuidanceItem {
-  icon: LucideIcon
+  /** Kept for existing call sites; icons are no longer shown. */
+  icon?: LucideIcon
   label: string
   detail: string
 }
@@ -41,39 +36,38 @@ function GuidanceCard(props: Readonly<IProps>) {
   const showActions = useShowGuideActions()
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {items.map((item) => (
-          <div key={item.label} className="flex items-start gap-3">
-            <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <div className="min-w-0">
-              <p className="text-sm font-medium">{item.label}</p>
-              <p className="text-xs text-muted-foreground">{item.detail}</p>
+    <section className="space-y-3">
+      <div className="space-y-1">
+        <h3 className="text-[15px] font-semibold">{title}</h3>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {items.length > 0 && (
+        <dl className="space-y-3 border-l pl-4">
+          {items.map((item) => (
+            <div key={item.label}>
+              <dt className="text-sm font-medium">{item.label}</dt>
+              <dd className="text-sm text-muted-foreground">{item.detail}</dd>
             </div>
-          </div>
-        ))}
-        {tip && (
-          <div className="flex items-start gap-2 rounded-md bg-amber-50 p-3 dark:bg-amber-950/30">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-            <p className="text-xs text-amber-800 dark:text-amber-200">{tip}</p>
-          </div>
-        )}
-        {showActions && ctaLabel && ctaHref && isPathEnabled(ctaHref) && (
-          <Link
-            to={ctaHref}
-            search={ctaSearch}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-          >
-            {ctaLabel}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        )}
-      </CardContent>
-    </Card>
+          ))}
+        </dl>
+      )}
+      {tip && (
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">Tip: </span>
+          {tip}
+        </p>
+      )}
+      {showActions && ctaLabel && ctaHref && isPathEnabled(ctaHref) && (
+        <Link
+          to={ctaHref}
+          search={ctaSearch}
+          className="inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+        >
+          {ctaLabel}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      )}
+    </section>
   )
 }
 

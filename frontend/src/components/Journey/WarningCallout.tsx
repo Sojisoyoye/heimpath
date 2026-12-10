@@ -1,7 +1,7 @@
 /**
  * Warning Callout Component
- * Renders journey tasks categorised as "warning" — amber callout blocks
- * that surface important caveats or risks. Not interactive (no checkbox).
+ * Renders journey tasks categorised as "warning": a quiet "Important"
+ * block that surfaces caveats or risks. Not interactive (no checkbox).
  */
 
 import { AlertTriangle } from "lucide-react"
@@ -18,7 +18,7 @@ interface IProps {
                               Components
 ******************************************************************************/
 
-/** Default component. Amber callout block listing warning tasks for a step. */
+/** Default component. Quiet risk block listing warning tasks for a step. */
 function WarningCallout(props: Readonly<IProps>) {
   const { tasks, className } = props
 
@@ -26,25 +26,21 @@ function WarningCallout(props: Readonly<IProps>) {
 
   return (
     <div
-      className={cn(
-        "rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30",
-        className,
-      )}
+      className={cn("border-l-2 border-destructive/60 py-1 pl-4", className)}
     >
       <div className="mb-2 flex items-center gap-2">
-        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <span className="text-sm font-medium text-amber-800 dark:text-amber-300">
-          Important
-        </span>
+        <AlertTriangle
+          className="h-4 w-4 shrink-0 text-destructive"
+          aria-hidden="true"
+        />
+        <span className="text-sm font-medium text-foreground">Important</span>
       </div>
       <ul className="space-y-1.5">
         {tasks.map((task) => (
           <li key={task.id}>
-            <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
-              {task.title}
-            </p>
+            <p className="text-sm font-medium">{task.title}</p>
             {task.description && (
-              <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {task.description}
               </p>
             )}

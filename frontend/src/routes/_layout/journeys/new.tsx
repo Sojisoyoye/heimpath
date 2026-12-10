@@ -8,7 +8,6 @@ import { ArrowLeft } from "lucide-react"
 import { FEATURES } from "@/common/constants/features"
 import { JourneyWizard } from "@/components/Journey"
 import { PassGate } from "@/components/Pricing"
-import { Button } from "@/components/ui/button"
 
 /******************************************************************************
                               Route
@@ -17,7 +16,7 @@ import { Button } from "@/components/ui/button"
 export const Route = createFileRoute("/_layout/journeys/new")({
   component: GatedNewJourneyPage,
   head: () => ({
-    meta: [{ title: "Create Journey - HeimPath" }],
+    meta: [{ title: "Create a buying plan - HeimPath" }],
   }),
 })
 
@@ -28,31 +27,26 @@ export const Route = createFileRoute("/_layout/journeys/new")({
 /** Default component. New journey page with wizard. */
 function NewJourneyPage() {
   return (
-    <div className="space-y-6">
-      <div className="relative text-center">
-        <Button
-          variant="ghost"
-          size="icon"
-          asChild
-          className="absolute left-0 top-0"
-        >
-          <Link to="/journeys" aria-label="Back to my journeys">
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-bold">
-          {FEATURES.rentalJourney
-            ? "Start your journey"
-            : "Create your buying plan"}
-        </h1>
-        <p className="text-muted-foreground">
-          {FEATURES.rentalJourney
-            ? "Choose buying or renting. Your step-by-step plan appears next."
-            : "Answer up to 3 questions. Your step-by-step plan appears next."}
-        </p>
-      </div>
+    <div className="mx-auto max-w-[760px]">
+      <Link
+        to="/journeys"
+        className="-ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Buying plans
+      </Link>
+      <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
+        {FEATURES.rentalJourney
+          ? "Start your journey"
+          : "Create your buying plan"}
+      </h1>
+      <p className="mt-1.5 text-muted-foreground">
+        {FEATURES.rentalJourney
+          ? "Choose buying or renting. Your step-by-step plan appears next."
+          : "Answer up to 3 questions. Your seven-step plan appears next."}
+      </p>
 
-      <JourneyWizard className="mx-auto max-w-4xl" />
+      <JourneyWizard className="mt-8" />
     </div>
   )
 }

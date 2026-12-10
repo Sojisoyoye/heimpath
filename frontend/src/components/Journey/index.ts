@@ -5,12 +5,11 @@
 export { BudgetInput } from "./BudgetInput"
 export { DeleteJourneyDialog } from "./DeleteJourneyDialog"
 export { FinancingSelector } from "./FinancingSelector"
-// Dashboard components
-export { JourneyCard } from "./JourneyCard"
 export { JourneyCompletionCta } from "./JourneyCompletionCta"
 export { JourneyDetail } from "./JourneyDetail"
 export { JourneyGenerating } from "./JourneyGenerating"
 export { JourneyList } from "./JourneyList"
+export { JourneyRow } from "./JourneyRow"
 export { JourneySummary } from "./JourneySummary"
 // Wizard components
 export { JourneyWizard } from "./JourneyWizard"

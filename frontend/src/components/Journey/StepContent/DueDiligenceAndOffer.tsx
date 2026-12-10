@@ -25,24 +25,24 @@ function DueDiligenceAndOffer(props: Readonly<IProps>) {
   return (
     <div className="space-y-4">
       <GuidanceCard
-        title="Key Checks Before Making an Offer"
+        title="Checks before you make an offer"
         description="Carry out these checks on any property you are seriously considering."
         items={[
           {
             icon: FileSearch,
-            label: "Grundbuch Extract",
+            label: "Grundbuch extract",
             detail:
               "Request a current Grundbuchauszug from the seller or via your notary. Check for Grundschulden (land charges), easements (Dienstbarkeiten), or third-party rights that could affect your ownership.",
           },
           {
             icon: Scale,
-            label: "Teilungserklärung for Condos (ETW)",
+            label: "Teilungserklärung for flats (ETW)",
             detail:
               "For apartments, review the Teilungserklärung and Gemeinschaftsordnung. These set the rules for shared costs, parking, and structural changes. Check the Instandhaltungsrücklage balance.",
           },
           {
             icon: ShieldCheck,
-            label: "Building Permits and Alterations",
+            label: "Building permits and alterations",
             detail:
               "Ask the seller for all Baugenehmigungen. Unpermitted alterations (Schwarzbauten) transfer liability to the buyer. Request a Baulastenauskunft from the local building authority.",
           },

@@ -35,7 +35,7 @@ function PlatformLinksGrid(props: Readonly<IProps>) {
           rel="noopener noreferrer"
           data-analytics="outbound-portal-click"
           data-portal={platform.analyticsId}
-          className="flex items-start gap-3 rounded-lg border p-4 transition-colors hover:border-primary hover:bg-primary/5"
+          className="flex items-start gap-3 rounded-md border p-4 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
         >
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{platform.name}</p>

@@ -3,7 +3,7 @@
  * Displays a single journey with all steps
  */
 
-import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { JOURNEY_PHASES } from "@/common/constants"
 import { DeleteJourneyDialog, JourneyDetail } from "@/components/Journey"
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_layout/journeys/$journeyId/")({
       : undefined,
   }),
   head: () => ({
-    meta: [{ title: "Journey Details - HeimPath" }],
+    meta: [{ title: "Buying plan - HeimPath" }],
   }),
 })
 
@@ -74,26 +74,25 @@ function JourneyDetailPage() {
   const handleDeleteConfirm = () => {
     deleteJourney.mutate(journeyId, {
       onSuccess: () => {
-        showSuccessToast("Journey deleted successfully")
+        showSuccessToast("Plan deleted")
         navigate({ to: "/journeys" })
       },
       onError: () => {
-        showErrorToast("Failed to delete journey. Please try again.")
+        showErrorToast("We couldn't delete the plan. Try again.")
       },
     })
   }
 
   if (journeyError) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
-          <h2 className="text-lg font-semibold text-destructive">
-            Failed to load journey
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            The journey could not be found or you don&apos;t have access to it.
-          </p>
-        </div>
+      <div className="mx-auto max-w-[760px] py-12">
+        <h1 className="text-xl font-semibold">This plan didn&apos;t load</h1>
+        <p className="mt-2 text-muted-foreground">
+          It may have been deleted, or it belongs to another account.{" "}
+          <Link to="/journeys" className="underline">
+            Back to your plans
+          </Link>
+        </p>
       </div>
     )
   }

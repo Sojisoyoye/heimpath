@@ -1,23 +1,20 @@
 /**
  * Journey Plan
- * Quick-plan (v3) journey view: one step at a time with "Step 2 of 7"
- * progress, a compact step list and no phase tabs.
+ * The buying plan (v3): one reading column with the plan's facts in one
+ * line, "Step 2 of 7" over a thin progress bar, and the steps as quiet rows
+ * with the selected step open (docs/product/in-app-ux-redesign.md §4.6).
  */
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, PartyPopper, Trash2 } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useState } from "react"
-import { GERMAN_STATES } from "@/common/constants"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import type { JourneyPublic } from "@/models/journey"
 import { JourneyProvider } from "../JourneyContext"
-import { ProgressBar } from "../ProgressBar"
-import { PlanStepCard } from "./PlanStepCard"
+import { PlanMenu } from "./PlanMenu"
+import { PlanSegments } from "./PlanSegments"
 import { PlanStepList } from "./PlanStepList"
-import { formatDuration, stepReadingSeconds } from "./readingTime"
-import { STEP_GUIDES } from "./stepGuides"
+import { planMetaLine, planPosition } from "./planSummary"
 
 interface IProps {
   journey: JourneyPublic
@@ -26,66 +23,29 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Functions
+                              Constants
 ******************************************************************************/
 
-/** e.g. "Flat in Leipzig, Sachsen · to live in". */
-function describeJourney(journey: JourneyPublic): string {
-  const noun =
-    !journey.property_type || journey.property_type === "apartment"
-      ? "Flat"
-      : "Property"
-  const stateName = GERMAN_STATES.find(
-    (s) => s.code === journey.property_location,
-  )?.name
-  const place = [journey.property_goals?.preferred_area, stateName]
-    .filter(Boolean)
-    .join(", ")
-  const use =
-    journey.property_use === "rent_out"
-      ? "to rent out"
-      : journey.property_use === "live_in"
-        ? "to live in"
-        : undefined
-  return [`${noun}${place ? ` in ${place}` : ""}`, use]
-    .filter(Boolean)
-    .join(" · ")
-}
-
-/** Total reading time for every step, as shown by default. */
-function totalReadingSeconds(journey: JourneyPublic): number {
-  return journey.steps.reduce((sum, step) => {
-    const guide = step.content_key ? STEP_GUIDES[step.content_key] : undefined
-    return sum + stepReadingSeconds(step, guide?.cta?.(journey).label)
-  }, 0)
-}
+const H1 =
+  "text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]"
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Focused seven-step plan. */
+/** Default component. The buying plan, one step open at a time. */
 function JourneyPlan(props: Readonly<IProps>) {
   const { journey, onTaskToggle, onDelete } = props
   const { steps } = journey
+  const position = planPosition(journey)
 
   const [selectedId, setSelectedId] = useState<string | undefined>(
-    () =>
-      (
-        steps.find((s) => s.step_number === journey.current_step_number) ??
-        steps[0]
-      )?.id,
+    () => (position.nextStep ?? steps[steps.length - 1])?.id,
   )
-
   const selectedIndex = Math.max(
     0,
     steps.findIndex((s) => s.id === selectedId),
   )
-  const selectedStep = steps[selectedIndex]
-  const completedCount = steps.filter((s) => s.status === "completed").length
-  const isComplete = steps.length > 0 && completedCount === steps.length
-  const progressPercent =
-    steps.length > 0 ? (completedCount / steps.length) * 100 : 0
 
   // Only move focus after the user navigates, not on first render
   const [hasNavigated, setHasNavigated] = useState(false)
@@ -93,92 +53,58 @@ function JourneyPlan(props: Readonly<IProps>) {
     setHasNavigated(true)
     setSelectedId(stepId)
   }
-  const goTo = (index: number) => {
-    const target = steps[index]
-    if (target) selectStep(target.id)
-  }
 
   return (
     <JourneyProvider journey={journey}>
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="flex items-start gap-2">
-          <Button variant="ghost" size="icon" className="shrink-0" asChild>
-            <Link to="/journeys" aria-label="Back to my journeys">
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-          </Button>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold sm:text-2xl">{journey.title}</h1>
-            <p className="text-sm text-muted-foreground">
-              {describeJourney(journey)} · {steps.length} steps, about{" "}
-              {formatDuration(totalReadingSeconds(journey))} to read
+      <div className="mx-auto max-w-[760px]">
+        <Link
+          to="/journeys"
+          className="-ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Buying plans
+        </Link>
+
+        <div className="mt-2 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className={H1}>{journey.title}</h1>
+            <p
+              className="mt-1.5 text-sm text-muted-foreground"
+              data-testid="plan-meta"
+            >
+              {planMetaLine(journey)}
             </p>
           </div>
-          {onDelete && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Delete journey"
-              className="shrink-0 text-muted-foreground hover:text-destructive"
-              onClick={onDelete}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          )}
+          {onDelete && <PlanMenu onDelete={onDelete} />}
         </div>
 
-        <div className="space-y-2" data-testid="plan-progress">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium" aria-live="polite">
-              Step {selectedIndex + 1} of {steps.length}
-            </span>
-            <span className="text-muted-foreground">
-              {completedCount} of {steps.length} done
-            </span>
-          </div>
-          <ProgressBar value={progressPercent} size="sm" />
+        <div className="mt-8 space-y-2.5" data-testid="plan-progress">
+          <p className="text-sm font-medium" aria-live="polite">
+            Step {selectedIndex + 1} of {steps.length}
+          </p>
+          <PlanSegments completed={position.completed} total={steps.length} />
         </div>
 
-        {isComplete && (
-          <Card>
-            <CardContent className="flex items-center gap-3 py-4">
-              <PartyPopper className="h-5 w-5 shrink-0 text-primary" />
-              <p className="text-sm font-medium">
-                You have finished every step. Congratulations on your purchase.
-              </p>
-            </CardContent>
-          </Card>
+        {position.isComplete && (
+          <p className="mt-6 text-[15px]" data-testid="plan-complete">
+            You have finished every step. Congratulations on your purchase.
+          </p>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-          {/* Card first on mobile so the current step is above the fold */}
-          <div className="order-last lg:order-first">
-            <PlanStepList
-              steps={steps}
-              selectedId={selectedStep?.id}
-              onSelect={selectStep}
-            />
-          </div>
-          {selectedStep && (
-            <PlanStepCard
-              key={selectedStep.id}
-              journey={journey}
-              step={selectedStep}
-              focusOnMount={hasNavigated}
-              onTaskToggle={onTaskToggle}
-              onBack={
-                selectedIndex > 0 ? () => goTo(selectedIndex - 1) : undefined
-              }
-              onNext={
-                selectedIndex < steps.length - 1
-                  ? () => goTo(selectedIndex + 1)
-                  : undefined
-              }
-            />
-          )}
-        </div>
+        <PlanStepList
+          className="mt-8"
+          journey={journey}
+          selectedId={steps[selectedIndex]?.id}
+          focusOnSelect={hasNavigated}
+          onSelect={selectStep}
+          onTaskToggle={onTaskToggle}
+        />
 
-        <LegalDisclaimer variant="combined" layout="compact" />
+        <LegalDisclaimer
+          variant="combined"
+          layout="compact"
+          className="mt-10"
+        />
       </div>
     </JourneyProvider>
   )

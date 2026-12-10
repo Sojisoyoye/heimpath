@@ -20,24 +20,24 @@ function BuyingCostsGuide(_props: Readonly<IProps>) {
   return (
     <div className="space-y-4">
       <GuidanceCard
-        title="Purchase Cost Breakdown"
+        title="What you pay on top of the price"
         description="German property purchases carry significant mandatory costs on top of the asking price."
         items={[
           {
             icon: Receipt,
-            label: "Grunderwerbsteuer (Transfer Tax)",
+            label: "Grunderwerbsteuer (transfer tax)",
             detail:
               "Ranges from 3.5% to 6.5% of the purchase price depending on the federal state (Bundesland). Due about a month after the tax office's notice (Grunderwerbsteuerbescheid) and paid before the Grundbuch entry: the tax office then issues the Unbedenklichkeitsbescheinigung the land registry needs.",
           },
           {
             icon: Scale,
-            label: "Notar und Grundbuch (Notary & Registry)",
+            label: "Notar und Grundbuch (notary and land registry)",
             detail:
               "Typically 1.5–2% of the purchase price. Covers notary fees for the Kaufvertrag and the Grundbuch entry registration.",
           },
           {
             icon: Euro,
-            label: "Maklerprovision (Agent Commission)",
+            label: "Maklerprovision (agent commission)",
             detail:
               "Since 2020 the buyer pays at most the same share as the seller (§656c BGB); usually up to 3.57% incl. VAT.",
           },
@@ -45,17 +45,17 @@ function BuyingCostsGuide(_props: Readonly<IProps>) {
         tip="Budget about 6–12% of the purchase price for total Kaufnebenkosten (ancillary purchase costs, incl. agent commission if any) in addition to the property price."
       />
       <GuidanceCard
-        title="Plan Your Full Budget"
+        title="Plan your full budget"
         description="Account for all costs before committing to a purchase."
         items={[
           {
             icon: PiggyBank,
-            label: "Equity Requirement",
+            label: "Equity you need",
             detail:
               "German banks typically require 20–30% equity. The Kaufnebenkosten must usually be covered entirely from equity — they cannot be financed.",
           },
         ]}
-        ctaLabel="Open Cost Calculator"
+        ctaLabel="Open the cost calculator"
         ctaHref="/calculators"
         ctaSearch={{ tab: "costs" }}
       />

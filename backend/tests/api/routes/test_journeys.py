@@ -522,8 +522,8 @@ def test_v3_required_tasks_complete_step_and_advance_next_step(
     assert progress["current_step_number"] == 2
 
 
-def test_v2_journey_still_renders(client: TestClient, db: Session) -> None:
-    """Journeys created on v2 keep their steps and report journey_version=2."""
+def test_opening_v2_journey_moves_it_onto_v3(client: TestClient, db: Session) -> None:
+    """A journey created on v2 is moved onto the v3 plan when it is opened."""
     from app.schemas.journey import QuestionnaireAnswers
     from app.services.journey_service import generate_journey
 
@@ -543,15 +543,21 @@ def test_v2_journey_still_renders(client: TestClient, db: Session) -> None:
         journey_version=2,
     )
 
+    listed = client.get(f"{settings.API_V1_STR}/journeys/", headers=headers)
     r = client.get(f"{settings.API_V1_STR}/journeys/{journey.id}", headers=headers)
 
+    assert listed.status_code == 200
+    row = next(j for j in listed.json()["data"] if j["id"] == str(journey.id))
+    assert row["journey_version"] == 3
+    assert row["total_steps"] == 7
     assert r.status_code == 200
     data = r.json()
-    assert data["journey_version"] == 2
+    assert data["journey_version"] == 3
+    assert data["title"] == "Legacy Journey"
     titles = [s["title"] for s in data["steps"]]
-    assert "Set Your Goals & Explore the Market" in titles
-    assert "Prepare Required Documents" in titles
-    assert len(titles) > 7
+    assert titles[0] == "Know your total cost"
+    assert len(titles) == 7
+    assert all(len(s["tasks"]) <= 3 for s in data["steps"])
 
 
 def test_update_property_goals_first_save(client: TestClient, db: Session) -> None:

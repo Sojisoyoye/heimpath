@@ -20,24 +20,24 @@ function OwnershipInsurance(_props: Readonly<IProps>) {
   return (
     <div className="space-y-4">
       <GuidanceCard
-        title="Essential Insurance"
+        title="Insurance you need"
         description="Protect your investment with the right insurance policies."
         items={[
           {
             icon: Building2,
-            label: "Wohngebaudeversicherung (Building Insurance)",
+            label: "Wohngebäudeversicherung (building insurance)",
             detail:
               "Covers the structure against fire, storm, water damage, and hail. Your mortgage lender usually requires this policy.",
           },
           {
             icon: Shield,
-            label: "Haus- und Grundbesitzerhaftpflicht (Property Liability)",
+            label: "Haus- und Grundbesitzerhaftpflicht (property liability)",
             detail:
               "Covers third-party injury or damage on your property (e.g. someone slips on icy walkway). Essential for landlords.",
           },
           {
             icon: Home,
-            label: "Hausratversicherung (Contents Insurance)",
+            label: "Hausratversicherung (contents insurance)",
             detail:
               "Covers your personal belongings inside the property against theft, fire, and water damage. Relevant if you live in the property.",
           },
@@ -45,18 +45,18 @@ function OwnershipInsurance(_props: Readonly<IProps>) {
         tip="Compare at least 3 quotes before choosing. Annual premiums for building insurance typically range from 150-500 EUR depending on location and property size."
       />
       <GuidanceCard
-        title="Optional Coverage"
+        title="Optional cover"
         description="Consider additional protection based on your property's location and type."
         items={[
           {
             icon: CloudRain,
-            label: "Elementarschadenversicherung (Natural Disaster)",
+            label: "Elementarschadenversicherung (natural hazards)",
             detail:
               "Covers flooding, earthquakes, landslides, and heavy snowfall. Increasingly important due to climate change — check your region's risk level.",
           },
           {
             icon: Umbrella,
-            label: "WEG Building Insurance (Apartments)",
+            label: "WEG building insurance (flats)",
             detail:
               "If you own an apartment, the WEG (owners' association) typically has a joint building insurance policy. Verify your unit is covered.",
           },

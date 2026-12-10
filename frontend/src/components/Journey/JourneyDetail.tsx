@@ -12,7 +12,6 @@ import {
   Calendar,
   Home,
   MapPin,
-  Trash2,
   Wallet,
 } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
@@ -21,12 +20,10 @@ import {
   FINANCING_TYPES,
   GERMAN_STATES,
   JOURNEY_PHASES,
-  PHASE_COLORS,
   PROPERTY_TYPES,
 } from "@/common/constants"
 import { FEATURES } from "@/common/constants/features"
 import { cn, formatDate, formatEur } from "@/common/utils"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -43,6 +40,8 @@ import {
 import { JourneyCompletionCta } from "./JourneyCompletionCta"
 import { JourneyProvider } from "./JourneyContext"
 import { JourneyPlan } from "./JourneyPlan"
+import { PlanMenu } from "./JourneyPlan/PlanMenu"
+import { planMetaLine } from "./JourneyPlan/planSummary"
 import { NextStepWidget } from "./NextStepWidget"
 import { ProgressBar } from "./ProgressBar"
 import { StepTabView } from "./StepTabView"
@@ -374,44 +373,21 @@ function JourneyDetail(props: IProps) {
           className="absolute left-0 top-0 shrink-0 sm:static"
           asChild
         >
-          <Link to="/journeys">
+          <Link to="/journeys" aria-label="Back to your plans">
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-            <h1 className="text-xl font-bold sm:text-2xl">
+            <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
               {journey.journey_type === "rental"
-                ? `Apartment search in ${stateName}`
+                ? `Flat search in ${stateName}`
                 : `${propertyLabel || "Property"} in ${stateName}`}
             </h1>
-            <div className="flex shrink-0 items-center gap-1">
-              {onDelete && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Delete journey"
-                  className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                  onClick={onDelete}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
-              <Badge
-                variant="secondary"
-                className={cn(
-                  "shrink-0 text-sm",
-                  PHASE_COLORS[journey.current_phase],
-                )}
-              >
-                {JOURNEY_PHASES.find((p) => p.key === journey.current_phase)
-                  ?.label ?? journey.current_phase}{" "}
-                Phase
-              </Badge>
-            </div>
+            {onDelete && <PlanMenu onDelete={onDelete} />}
           </div>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            Your personalized real estate journey
+          <p className="text-sm text-muted-foreground">
+            {planMetaLine(journey)}
           </p>
         </div>
       </div>

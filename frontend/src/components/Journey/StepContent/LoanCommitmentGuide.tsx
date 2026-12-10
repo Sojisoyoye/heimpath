@@ -20,18 +20,18 @@ function LoanCommitmentGuide(_props: Readonly<IProps>) {
   return (
     <div className="space-y-4">
       <GuidanceCard
-        title="From Confirmation to Binding Offer"
+        title="From confirmation to binding offer"
         description="A Finanzierungsbestätigung is not a legally binding commitment — get the full Darlehenszusage before signing."
         items={[
           {
             icon: FileCheck,
-            label: "Submit the Final Loan Application",
+            label: "Submit the final loan application",
             detail:
               "Provide the signed Kaufvertragsentwurf, current property Exposé, Grundbuchauszug, and your income documents. The bank will commission a property valuation (Beleihungswertermittlung).",
           },
           {
             icon: BadgeEuro,
-            label: "Darlehenszusage (Binding Offer)",
+            label: "Darlehenszusage (binding offer)",
             detail:
               "Once approved, you'll receive the loan agreement. You have a 14-day statutory withdrawal period (Widerrufsrecht) after signing — use this time for a final legal review.",
           },
@@ -39,18 +39,18 @@ function LoanCommitmentGuide(_props: Readonly<IProps>) {
         tip="Lock in your interest rate with a Zinsbindungsfrist. Rates fixed for 10–15 years offer planning security; shorter terms have lower rates but expose you to refinancing risk."
       />
       <GuidanceCard
-        title="Rate and Repayment Choices"
+        title="Rate and repayment choices"
         description="Your rate, fixed period and repayment rate set what the loan costs you in total."
         items={[
           {
             icon: Percent,
-            label: "Fixed vs. Variable Rate",
+            label: "Fixed or variable rate",
             detail:
               "Fixed rates (Festzins) dominate the German market. Variable rates (variable Zinsen) are rare and risky. A 10-year fixed period is common; you reassess at Anschlussfinanzierung.",
           },
           {
             icon: TrendingDown,
-            label: "Tilgung (Repayment Rate)",
+            label: "Tilgung (repayment rate)",
             detail:
               "A minimum 2–3% Tilgung is recommended. At 1% you'd take ~40 years to repay. Higher Tilgung reduces total interest significantly — model scenarios with your bank before signing.",
           },

@@ -44,7 +44,7 @@ function ProgressBar(props: IProps) {
       )}
       <div
         className={cn(
-          "w-full overflow-hidden rounded-full bg-secondary",
+          "w-full overflow-hidden rounded-full bg-border",
           SIZE_CLASSES[size],
         )}
         role="progressbar"
@@ -53,10 +53,7 @@ function ProgressBar(props: IProps) {
         aria-valuemax={100}
       >
         <div
-          className={cn(
-            "h-full rounded-full bg-blue-600 transition-all duration-300 motion-reduce:transition-none",
-            percentage === 100 && "bg-amber-600",
-          )}
+          className="h-full rounded-full bg-primary transition-all duration-300 motion-reduce:transition-none"
           style={{ width: `${animatedPercentage}%` }}
         />
       </div>

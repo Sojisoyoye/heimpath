@@ -166,8 +166,9 @@ class Journey(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Market insights (generated after Step 1 completion)
     market_insights = Column(MutableDict.as_mutable(JSONB), nullable=True)
 
-    # Step template version — v1 uses STEP_TEMPLATES, v2 uses BUYING_STEP_TEMPLATES_V2.
-    # Existing journeys remain on v1; new buying journeys are created at v2.
+    # Buying step template version (1, 2 or 3). New buying journeys start on
+    # v3; v1/v2 journeys are moved onto v3 when next opened (see
+    # journey_service.upgrade_legacy_buying_journey). Rental journeys keep 1.
     journey_version = Column(Integer, default=1, nullable=False, server_default="1")
 
     # Progress tracking

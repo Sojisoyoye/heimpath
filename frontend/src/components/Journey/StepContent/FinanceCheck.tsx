@@ -19,36 +19,36 @@ interface IProps {
 function FinanceCheck(_props: Readonly<IProps>) {
   return (
     <GuidanceCard
-      title="Assess Your Financial Position"
+      title="Check your finances"
       description="Understanding your financial situation is the foundation for a successful property purchase."
       items={[
         {
           icon: PiggyBank,
-          label: "Equity & Savings",
+          label: "Equity and savings",
           detail:
             "German banks typically require 20–30% of the purchase price as equity (including closing costs). Add up all liquid savings, investments, and gifts you can use.",
         },
         {
           icon: FileText,
-          label: "Income Documentation",
+          label: "Income documents",
           detail:
             "Gather your last 3 salary slips, tax returns, and employment contract. Self-employed buyers need 2–3 years of profit-and-loss statements.",
         },
         {
           icon: BadgeCheck,
-          label: "SCHUFA Credit Score",
+          label: "SCHUFA credit score",
           detail:
             "Request a free SCHUFA self-disclosure once per year at schufa.de. The new score runs from 100–999 pts — lenders typically want 776+ (Excellent) or 709+ (Good) for competitive mortgage terms.",
         },
         {
           icon: CreditCard,
-          label: "Borrowing Capacity",
+          label: "How much you can borrow",
           detail:
             "A rough rule: banks lend up to 4–5x your annual gross income. Monthly repayments should stay below 35% of your net income.",
         },
       ]}
       tip="Use the Financing Eligibility calculator to get a personalised estimate of how much you may be able to borrow before approaching lenders."
-      ctaLabel="Check Financing Eligibility"
+      ctaLabel="Check what you can borrow"
       ctaHref="/calculators"
       ctaSearch={{ tab: "financing" }}
     />

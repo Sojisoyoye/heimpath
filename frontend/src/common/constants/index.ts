@@ -48,27 +48,21 @@ export const JOURNEY_PHASES = [
   { key: "rental_move_in", label: "Move-In", order: 10 },
 ] as const
 
-// Journey phase colors (used for phase badges across components)
+// Journey phase tags: one quiet style for every phase (calm palette, no
+// colour per phase; docs/product/in-app-ux-redesign.md §4.3-4.4).
+const PHASE_TAG = "border border-border bg-transparent text-muted-foreground"
+
 export const PHASE_COLORS: Record<string, string> = {
-  research: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  preparation:
-    "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
-  buying:
-    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
-  closing:
-    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  ownership:
-    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-  rental_setup:
-    "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400",
-  rental_search:
-    "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
-  rental_application:
-    "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400",
-  rental_contract:
-    "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400",
-  rental_move_in:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
+  research: PHASE_TAG,
+  preparation: PHASE_TAG,
+  buying: PHASE_TAG,
+  closing: PHASE_TAG,
+  ownership: PHASE_TAG,
+  rental_setup: PHASE_TAG,
+  rental_search: PHASE_TAG,
+  rental_application: PHASE_TAG,
+  rental_contract: PHASE_TAG,
+  rental_move_in: PHASE_TAG,
 }
 
 // Law categories
@@ -90,8 +84,8 @@ export const COST_DEFAULTS = {
 
 // Journey type display labels — single source of truth used by card, summary, and selector
 export const JOURNEY_TYPE_LABELS: Record<"buying" | "rental", string> = {
-  buying: "Buy Property",
-  rental: "Rent Apartment",
+  buying: "Buy a property",
+  rental: "Rent a flat",
 } as const
 
 // Contact

@@ -51,18 +51,18 @@ function FindContent() {
   return (
     <>
       <GuidanceCard
-        title="Finding Properties in Germany"
+        title="Finding properties in Germany"
         description="Use the right platforms and criteria to narrow your search efficiently."
         items={[
           {
             icon: MapPin,
-            label: "Location Research",
+            label: "Location research",
             detail:
               "Evaluate the Lage (location) carefully — proximity to transport, schools, amenities, and future development plans all affect value and rental demand.",
           },
           {
             icon: Building2,
-            label: "Property Types to Compare",
+            label: "Property types to compare",
             detail:
               "Compare Eigentumswohnung (flat), Reihenhaus (terraced house), and Einfamilienhaus (detached). Each has different cost structures and maintenance obligations.",
           },
@@ -78,12 +78,12 @@ function FindContent() {
       </div>
 
       <GuidanceCard
-        title="Evaluating Properties"
+        title="Evaluating properties"
         description="Assess each property beyond the asking price before committing."
         items={[
           {
             icon: BarChart2,
-            label: "Price Per Square Metre",
+            label: "Price per square metre",
             detail:
               "Compare the €/m² against recent sales in the same postcode using the Kaufpreissammlung or local Gutachterausschuss reports.",
           },
@@ -108,8 +108,8 @@ function FindAndEvaluateGuide(props: Readonly<IProps>) {
   return (
     <Tabs defaultValue="find">
       <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="find">Find Properties</TabsTrigger>
-        <TabsTrigger value="evaluate">Evaluate & Calculate</TabsTrigger>
+        <TabsTrigger value="find">Find properties</TabsTrigger>
+        <TabsTrigger value="evaluate">Evaluate and calculate</TabsTrigger>
       </TabsList>
       <TabsContent value="find" className="mt-4 space-y-4">
         <FindContent />

@@ -4,6 +4,7 @@ Provides journey generation, progression, and management for the
 guided property buying process.
 """
 
+import logging
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
@@ -12,6 +13,7 @@ from typing import Any
 from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
+from app.models.document import Document
 from app.models.journey import (
     FinancingType,
     Journey,
@@ -23,8 +25,15 @@ from app.models.journey import (
     StepStatus,
     TaskCategory,
 )
-from app.schemas.journey import QuestionnaireAnswers
+from app.models.property_evaluation import PropertyEvaluation
+from app.schemas.journey import (
+    GERMAN_STATE_CODES,
+    MAX_BUDGET_EUROS,
+    QuestionnaireAnswers,
+)
 from app.services.calculator_service import COST_DEFAULTS, STATE_RATES
+
+logger = logging.getLogger(__name__)
 
 
 class JourneyError(Exception):
@@ -2328,6 +2337,119 @@ def _resolve_buying_version(journey_version: int | None) -> int:
     return version
 
 
+def _add_steps(
+    session: Session,
+    journey: Journey,
+    templates: list[StepTemplate],
+    answers: QuestionnaireAnswers,
+    *,
+    is_rental: bool,
+    is_v3: bool,
+) -> list[JourneyStep]:
+    """Create the journey's steps and tasks from templates, without committing.
+
+    Steps and tasks are filtered by the answers (buying journeys only) and v3
+    wording and cost personalisation are applied. Returns the created steps.
+    """
+    created: list[JourneyStep] = []
+    step_number_map: dict[int, int] = {}  # Original -> New step number
+    current_step = 0
+
+    for template in templates:
+        if not is_rental and not _should_include_step(template, answers):
+            continue
+
+        current_step += 1
+        assert template.step_number not in step_number_map, (
+            f"Duplicate template step_number {template.step_number} — "
+            "only one branch should be included per journey"
+        )
+        step_number_map[template.step_number] = current_step
+
+        # Map prerequisites to new step numbers
+        prerequisites: list[int] | None = None
+        if template.prerequisites:
+            mapped_prereqs = [
+                step_number_map.get(p)
+                for p in template.prerequisites
+                if p in step_number_map
+            ]
+            if mapped_prereqs:
+                prerequisites = [p for p in mapped_prereqs if p is not None]
+
+        # Personalize buying costs step with user's budget and state
+        tasks_data = template.tasks
+        step_estimated_costs = template.estimated_costs
+        if not is_rental and template.content_key == "buying_costs":
+            tasks_data, step_estimated_costs = _personalize_buying_costs(
+                template, answers
+            )
+        elif is_v3 and template.content_key == "total_cost":
+            tasks_data, step_estimated_costs = _personalize_total_cost(
+                template, answers
+            )
+
+        step_title = template.title
+        step_description: str | None = template.description
+        if is_v3:
+            step_title = _v3_wording(step_title, answers) or step_title
+            step_description = _v3_wording(step_description, answers)
+
+        step = JourneyStep(
+            journey_id=journey.id,
+            step_number=current_step,
+            phase=template.phase,
+            title=step_title,
+            description=step_description,
+            estimated_duration_days=template.estimated_duration_days,
+            content_key=template.content_key,
+            prerequisites=prerequisites,
+            related_laws=template.related_laws,
+            estimated_costs=step_estimated_costs,
+            is_personalised=template.conditions is not None,
+        )
+        session.add(step)
+        session.flush()
+        created.append(step)
+
+        # Create tasks for this step, filtering by task-level conditions
+        task_order = 0
+        for task_data in tasks_data:
+            if not is_rental and not _matches_conditions(
+                task_data.get("conditions"), answers
+            ):
+                continue
+            # Resolve task_category: explicit template value takes precedence,
+            # then resource_url presence implies resource, otherwise action.
+            explicit_category = task_data.get("task_category")
+            if explicit_category:
+                resolved_category = TaskCategory(explicit_category)
+            elif task_data.get("resource_url"):
+                resolved_category = TaskCategory.RESOURCE
+            else:
+                resolved_category = TaskCategory.ACTION
+
+            task_title = task_data["title"]
+            if is_v3:
+                task_title = _v3_wording(task_title, answers) or task_title
+
+            task = JourneyTask(
+                step_id=step.id,
+                order=task_order,
+                title=task_title,
+                is_required=task_data.get("is_required", True),
+                description=task_data.get("description"),
+                resource_url=task_data.get("resource_url"),
+                resource_type=task_data.get("resource_type"),
+                task_category=resolved_category,
+                task_key=task_data.get("task_key"),
+            )
+            session.add(task)
+            task_order += 1
+
+    return created
+
+
 def generate_journey(
     session: Session,
     user_id: uuid.UUID,
@@ -2402,111 +2524,443 @@ def generate_journey(
     session.flush()  # Get journey ID
 
     # Rental journeys always use RENTAL_STEP_TEMPLATES. New buying journeys use
-    # the current version (v3). Steps are generated once, so journeys created on
-    # v1 or v2 keep their existing steps.
+    # the current version (v3). Journeys created on v1 or v2 are moved onto v3
+    # by upgrade_legacy_buying_journey when they are next opened.
     if is_rental:
         templates = RENTAL_STEP_TEMPLATES
     else:
         templates = _BUYING_TEMPLATES_BY_VERSION[buying_version]
-
-    # Generate steps based on conditions
-    step_number_map: dict[int, int] = {}  # Original -> New step number
-    current_step = 0
-
-    for template in templates:
-        if not is_rental and not _should_include_step(template, answers):
-            continue
-
-        current_step += 1
-        assert template.step_number not in step_number_map, (
-            f"Duplicate template step_number {template.step_number} — "
-            "only one branch should be included per journey"
-        )
-        step_number_map[template.step_number] = current_step
-
-        # Map prerequisites to new step numbers
-        prerequisites: list[int] | None = None
-        if template.prerequisites:
-            mapped_prereqs = [
-                step_number_map.get(p)
-                for p in template.prerequisites
-                if p in step_number_map
-            ]
-            if mapped_prereqs:
-                prerequisites = [p for p in mapped_prereqs if p is not None]
-
-        # Personalize buying costs step with user's budget and state
-        tasks_data = template.tasks
-        step_estimated_costs = template.estimated_costs
-        if not is_rental and template.content_key == "buying_costs":
-            tasks_data, step_estimated_costs = _personalize_buying_costs(
-                template, answers
-            )
-        elif is_v3 and template.content_key == "total_cost":
-            tasks_data, step_estimated_costs = _personalize_total_cost(
-                template, answers
-            )
-
-        step_title = template.title
-        step_description: str | None = template.description
-        if is_v3:
-            step_title = _v3_wording(step_title, answers) or step_title
-            step_description = _v3_wording(step_description, answers)
-
-        step = JourneyStep(
-            journey_id=journey.id,
-            step_number=current_step,
-            phase=template.phase,
-            title=step_title,
-            description=step_description,
-            estimated_duration_days=template.estimated_duration_days,
-            content_key=template.content_key,
-            prerequisites=prerequisites,
-            related_laws=template.related_laws,
-            estimated_costs=step_estimated_costs,
-            is_personalised=template.conditions is not None,
-        )
-        session.add(step)
-        session.flush()
-
-        # Create tasks for this step, filtering by task-level conditions
-        task_order = 0
-        for task_data in tasks_data:
-            if not is_rental and not _matches_conditions(
-                task_data.get("conditions"), answers
-            ):
-                continue
-            # Resolve task_category: explicit template value takes precedence,
-            # then resource_url presence implies resource, otherwise action.
-            explicit_category = task_data.get("task_category")
-            if explicit_category:
-                resolved_category = TaskCategory(explicit_category)
-            elif task_data.get("resource_url"):
-                resolved_category = TaskCategory.RESOURCE
-            else:
-                resolved_category = TaskCategory.ACTION
-
-            task_title = task_data["title"]
-            if is_v3:
-                task_title = _v3_wording(task_title, answers) or task_title
-
-            task = JourneyTask(
-                step_id=step.id,
-                order=task_order,
-                title=task_title,
-                is_required=task_data.get("is_required", True),
-                description=task_data.get("description"),
-                resource_url=task_data.get("resource_url"),
-                resource_type=task_data.get("resource_type"),
-                task_category=resolved_category,
-                task_key=task_data.get("task_key"),
-            )
-            session.add(task)
-            task_order += 1
+    _add_steps(session, journey, templates, answers, is_rental=is_rental, is_v3=is_v3)
 
     session.commit()
     session.refresh(journey)
     return journey
+
+
+# ---------------------------------------------------------------------------
+# Moving v1/v2 buying journeys onto the v3 plan
+# ---------------------------------------------------------------------------
+
+# Legacy step content_key -> v3 step content_key that covers the same ground.
+# Used to re-point documents and evaluations linked to a legacy step. A legacy
+# key mapped to a financing step falls back to the other financing branch
+# (cash vs mortgage) when the journey only has one of them.
+_LEGACY_TO_V3_STEP: dict[str, str] = {
+    # v1
+    "research_goals": "total_cost",
+    "market_research": "total_cost",
+    "property_search": "find_and_evaluate",
+    "property_evaluation": "find_and_evaluate",
+    "buying_costs": "total_cost",
+    "finance_check": "financing_ready",
+    "mortgage_preapproval": "financing_ready",
+    "mortgage_comparison": "financing_ready",
+    "proof_of_funds": "funds_ready",
+    "documents_prep": "financing_ready",
+    "due_diligence": "paperwork_and_offer",
+    "make_offer": "paperwork_and_offer",
+    "choose_notary": "notary_contract",
+    "review_contract": "notary_contract",
+    "loan_commitment": "notary_contract",
+    "notary_signing": "notary_contract",
+    "payment": "payment_transfer",
+    "transfer_tax": "payment_transfer",
+    "ownership_transfer": "keys_registration",
+    "rental_landlord_law": "find_and_evaluate",
+    "rental_yield_analysis": "find_and_evaluate",
+    "rental_property_management": "keys_registration",
+    "rental_tax_strategy": "keys_registration",
+    "ownership_registration": "keys_registration",
+    "ownership_insurance": "keys_registration",
+    "ownership_management": "keys_registration",
+    "ownership_tax_finance": "keys_registration",
+    "rental_operations_setup": "keys_registration",
+    # v2 (merged steps; the rest share v1 keys)
+    "property_goals_and_market": "total_cost",
+    "find_and_evaluate_property": "find_and_evaluate",
+    "secure_financing": "financing_ready",
+    "due_diligence_and_offer": "paperwork_and_offer",
+    "notary_and_contract": "notary_contract",
+    "payment_and_transfer_tax": "payment_transfer",
+    "registration_and_insurance": "keys_registration",
+    "management_and_finance_setup": "keys_registration",
+}
+
+_FINANCING_STEP_KEYS = ("financing_ready", "funds_ready")
+
+# v3 step -> legacy steps whose completion means the v3 step's required tasks
+# are done. Every listed legacy step present in the journey must be completed.
+_V3_STEP_DONE_WHEN: dict[str, tuple[str, ...]] = {
+    "total_cost": ("buying_costs",),
+    "financing_ready": ("mortgage_preapproval", "secure_financing"),
+    "funds_ready": ("proof_of_funds",),
+    "find_and_evaluate": ("property_evaluation", "find_and_evaluate_property"),
+    "paperwork_and_offer": ("due_diligence", "make_offer", "due_diligence_and_offer"),
+    "notary_contract": ("notary_signing",),
+    "payment_transfer": ("payment", "transfer_tax", "payment_and_transfer_tax"),
+    "keys_registration": ("ownership_transfer",),
+}
+
+# v3 task title (before "flat"/"property" wording) -> legacy tasks that mean
+# the same. Each inner tuple is a group of alternatives (title prefixes); the
+# v3 task counts as done when every group has a completed legacy task.
+_V3_TASK_DONE_WHEN: dict[str, tuple[tuple[str, ...], ...]] = {
+    "Calculate your total buying cost": (("Calculate Grunderwerbsteuer",),),
+    "Gather payslips, bank statements and your SCHUFA report": (
+        ("Gather salary statements",),
+        ("Check your SCHUFA credit score", "Request your SCHUFA credit report"),
+    ),
+    "Get a written financing confirmation (Finanzierungsbestätigung)": (
+        ("Receive Finanzierungsbestätigung",),
+    ),
+    "Get a proof-of-funds letter from your bank": (
+        ("Request a proof of funds letter",),
+    ),
+    "Plan the transfer to a German bank account": (("Plan your funds transfer",),),
+    "Shortlist flats on ImmoScout24 or Immowelt": (("Schedule and attend viewings",),),
+    "Evaluate your favourite flat": (("Run evaluation calculator",),),
+    "Check the rent you can charge (Mietspiegel)": (("Look up local Mietspiegel",),),
+    "Read the Grundbuchauszug and the Energieausweis": (
+        ("Check the Grundbuchauszug", "Request Grundbuchauszug"),
+        ("Review the Energieausweis", "Review Energieausweis"),
+    ),
+    "Read the Teilungserklärung and the last owners' meeting minutes": (
+        ("Review HOA documents",),
+    ),
+    "Send a written offer (Kaufangebot)": (("Submit written offer",),),
+    "Read the draft Kaufvertrag and send your questions to the notary": (
+        ("Review all terms and conditions",),
+        ("Clarify any questions with notary",),
+    ),
+    "Get the binding loan offer before you sign": (
+        ("Receive the formal loan commitment",),
+    ),
+    "Sign the Kaufvertrag at the notary": (("Sign the Kaufvertrag",),),
+    "Pay the Grunderwerbsteuer when the tax office's bill arrives": (
+        ("Pay Grunderwerbsteuer",),
+    ),
+    "Pay the purchase price after the notary's payment request": (
+        ("Transfer purchase price",),
+    ),
+    "Collect the keys and sign the handover protocol (Übergabeprotokoll)": (
+        ("Obtain all property keys", "Collect keys from seller"),
+    ),
+    "Check that the Grundbuch shows you as the owner": (
+        ("Receive updated Grundbuchauszug", "Confirm Grundbuch"),
+    ),
+    "Arrange insurance and set up Grundsteuer payments": (
+        ("Arrange Wohngebäudeversicherung",),
+        ("Set up Grundsteuer payment", "Register for Grundsteuer"),
+    ),
+}
+
+# Look the matchers up by the template's title, so the wording swap
+# ("flat" -> "property") does not hide a match.
+_V3_TEMPLATE_TITLES: dict[tuple[str, int], str] = {
+    (t.content_key, i): task["title"]
+    for t in BUYING_STEP_TEMPLATES_V3
+    for i, task in enumerate(t.tasks)
+}
+
+
+def needs_v3_upgrade(journey: Journey) -> bool:
+    """True for active buying journeys still on the v1 or v2 step templates."""
+    return (
+        journey.journey_type == JourneyType.BUYING
+        and journey.is_active is not False
+        and (journey.journey_version or 1) < CURRENT_BUYING_JOURNEY_VERSION
+    )
+
+
+def _budget_in_range(value: object) -> int | None:
+    """A saved budget if it passes today's validation, else None."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value if 0 <= value <= MAX_BUDGET_EUROS else None
+
+
+def _answers_from_journey(journey: Journey) -> QuestionnaireAnswers:
+    """Rebuild the questionnaire answers from what the journey saved."""
+    goals = journey.property_goals or {}
+    location = (journey.property_location or "").strip().upper()
+    # Legacy rows predate the budget cap; drop out-of-range values rather
+    # than fail validation (which would retry the upgrade on every read).
+    budget = _budget_in_range(journey.budget_euros)
+    budget_min = _budget_in_range(goals.get("budget_min_euros"))
+    if budget_min is not None and budget is not None and budget_min > budget:
+        budget_min = None
+    area = goals.get("preferred_area")
+    return QuestionnaireAnswers.model_validate(
+        {
+            "journey_type": JourneyType.BUYING,
+            "property_type": journey.property_type,
+            "property_location": location if location in GERMAN_STATE_CODES else None,
+            "preferred_area": area[:100] if isinstance(area, str) else None,
+            "financing_type": journey.financing_type,
+            "is_first_time_buyer": journey.is_first_time_buyer,
+            "has_german_residency": journey.has_german_residency,
+            "budget_euros": budget,
+            "budget_min_euros": budget_min,
+            "target_purchase_date": journey.target_purchase_date,
+            "property_use": journey.property_use
+            if journey.property_use in ("live_in", "rent_out")
+            else None,
+        }
+    )
+
+
+def _normalise(title: str) -> str:
+    return " ".join(title.casefold().split())
+
+
+def _legacy_done_task(
+    groups: tuple[tuple[str, ...], ...], done_tasks: list[JourneyTask]
+) -> datetime | None:
+    """Return when the matching legacy tasks were done, or None if not all are."""
+    latest: datetime | None = None
+    for alternatives in groups:
+        prefixes = [_normalise(p) for p in alternatives]
+        match = next(
+            (
+                t
+                for t in done_tasks
+                if any(_normalise(t.title).startswith(p) for p in prefixes)
+            ),
+            None,
+        )
+        if match is None:
+            return None
+        stamp = match.completed_at or datetime.now(timezone.utc)
+        latest = stamp if latest is None or stamp > latest else latest
+    return latest
+
+
+def _legacy_steps_done(v3_key: str, legacy_steps: list[JourneyStep]) -> bool:
+    """True when every legacy step that covers this v3 step was completed."""
+    keys = _V3_STEP_DONE_WHEN.get(v3_key, ())
+    covering = [s for s in legacy_steps if s.content_key in keys]
+    return bool(covering) and all(s.status == StepStatus.COMPLETED for s in covering)
+
+
+def _legacy_completed_at(
+    v3_key: str, legacy_steps: list[JourneyStep], journey: Journey
+) -> datetime | None:
+    """When the legacy work behind a v3 step was finished, if recorded."""
+    keys = _V3_STEP_DONE_WHEN.get(v3_key, ())
+    stamps = [
+        s.completed_at
+        for s in legacy_steps
+        if s.content_key in keys and s.completed_at is not None
+    ]
+    if stamps:
+        return max(stamps)
+    return journey.completed_at
+
+
+def _target_step(
+    legacy_key: str | None, steps_by_key: dict[str, JourneyStep]
+) -> JourneyStep | None:
+    """The v3 step that takes over a legacy step's documents and evaluations."""
+    v3_key = _LEGACY_TO_V3_STEP.get(legacy_key or "")
+    if v3_key is None:
+        return None
+    if v3_key in _FINANCING_STEP_KEYS:
+        return next(
+            (steps_by_key[k] for k in _FINANCING_STEP_KEYS if k in steps_by_key), None
+        )
+    return steps_by_key.get(v3_key)
+
+
+def _set_step_status_from_tasks(step: JourneyStep, tasks: list[JourneyTask]) -> None:
+    """Apply the v3 completion rule to a freshly created step."""
+    action_tasks = [t for t in tasks if t.task_category == TaskCategory.ACTION]
+    required = [t for t in action_tasks if t.is_required] or action_tasks
+    done = [t for t in action_tasks if t.is_completed]
+    if not done:
+        return
+    stamps = [t.completed_at for t in done if t.completed_at is not None]
+    step.started_at = min(stamps) if stamps else datetime.now(timezone.utc)
+    if required and all(t.is_completed for t in required):
+        step.status = StepStatus.COMPLETED
+        step.completed_at = max(stamps) if stamps else datetime.now(timezone.utc)
+    else:
+        step.status = StepStatus.IN_PROGRESS
+
+
+def upgrade_legacy_buying_journey(session: Session, journey_id: uuid.UUID) -> bool:
+    """Move a v1/v2 buying journey onto the v3 plan, in place and idempotently.
+
+    The journey row (title, location, budget, dates, answers) is kept. Its
+    legacy steps and tasks are replaced by v3 steps generated from the saved
+    answers. Ticked tasks that mean the same as a v3 task, legacy steps that
+    were completed, and a linked property evaluation carry over. Documents and
+    evaluations linked to a legacy step are re-pointed to the v3 step that
+    covers it, or unlinked when none does.
+
+    The journey row is locked for the upgrade and its version re-checked, so
+    concurrent requests upgrade it once. Commits on success.
+
+    Returns:
+        True if the journey was upgraded, False if there was nothing to do.
+    """
+    journey = session.exec(
+        select(Journey)
+        .where(Journey.id == journey_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).first()
+    if journey is None or not needs_v3_upgrade(journey):
+        session.commit()  # release the row lock
+        return False
+
+    legacy_steps = list(
+        session.exec(
+            select(JourneyStep)
+            .where(JourneyStep.journey_id == journey.id)
+            .options(selectinload(JourneyStep.tasks))  # type: ignore[arg-type]
+        ).all()
+    )
+    legacy_step_ids = [s.id for s in legacy_steps]
+    legacy_key_by_id = {s.id: s.content_key for s in legacy_steps}
+    done_tasks = [
+        t
+        for s in legacy_steps
+        for t in s.tasks
+        if t.is_completed and t.task_category == TaskCategory.ACTION
+    ]
+    journey_was_complete = journey.completed_at is not None
+
+    evaluations: list[PropertyEvaluation] = []
+    documents: list[Document] = []
+    if legacy_step_ids:
+        evaluations = list(
+            session.exec(
+                select(PropertyEvaluation).where(
+                    PropertyEvaluation.journey_step_id.in_(legacy_step_ids)  # type: ignore[union-attr]
+                )
+            ).all()
+        )
+        documents = list(
+            session.exec(
+                select(Document).where(
+                    Document.journey_step_id.in_(legacy_step_ids)  # type: ignore[union-attr]
+                )
+            ).all()
+        )
+
+    answers = _with_v3_defaults(_answers_from_journey(journey))
+    new_steps = _add_steps(
+        session,
+        journey,
+        BUYING_STEP_TEMPLATES_V3,
+        answers,
+        is_rental=False,
+        is_v3=True,
+    )
+    steps_by_key = {s.content_key: s for s in new_steps}
+
+    # Re-point links before the legacy steps go, so ON DELETE SET NULL never
+    # fires on a row we can place. Evaluations belong to the evaluate step.
+    evaluate_step = steps_by_key.get("find_and_evaluate")
+    for evaluation in evaluations:
+        evaluation.journey_step_id = evaluate_step.id if evaluate_step else None
+        session.add(evaluation)
+    for document in documents:
+        target = _target_step(
+            legacy_key_by_id.get(document.journey_step_id), steps_by_key
+        )
+        document.journey_step_id = target.id if target else None
+        session.add(document)
+
+    # Carry progress over.
+    now = datetime.now(timezone.utc)
+    for step in new_steps:
+        tasks = list(
+            session.exec(
+                select(JourneyTask)
+                .where(JourneyTask.step_id == step.id)
+                .order_by(JourneyTask.order)  # type: ignore[arg-type]
+            ).all()
+        )
+        step_done = journey_was_complete or _legacy_steps_done(
+            step.content_key, legacy_steps
+        )
+        template_titles = [
+            title
+            for (key, _), title in _V3_TEMPLATE_TITLES.items()
+            if key == step.content_key
+        ]
+        for task in tasks:
+            source_title = next(
+                (
+                    title
+                    for title in template_titles
+                    if _v3_wording(title, answers) == task.title
+                ),
+                task.title,
+            )
+            done_at: datetime | None = None
+            if journey_was_complete or (step_done and task.is_required):
+                # Keep the original date so the activity timeline doesn't
+                # show months-old work as finished today.
+                done_at = (
+                    _legacy_completed_at(step.content_key, legacy_steps, journey) or now
+                )
+            elif task.task_key == EVALUATION_TASK_KEY and evaluations:
+                done_at = max(e.created_at or now for e in evaluations)
+            if done_at is None and source_title in _V3_TASK_DONE_WHEN:
+                done_at = _legacy_done_task(
+                    _V3_TASK_DONE_WHEN[source_title], done_tasks
+                )
+            if done_at is not None:
+                task.is_completed = True
+                task.completed_at = done_at
+                session.add(task)
+        _set_step_status_from_tasks(step, tasks)
+        session.add(step)
+
+    for legacy_step in legacy_steps:
+        session.delete(legacy_step)
+
+    journey.journey_version = CURRENT_BUYING_JOURNEY_VERSION
+    next_step = next(
+        (
+            s
+            for s in new_steps
+            if s.status not in (StepStatus.COMPLETED, StepStatus.SKIPPED)
+        ),
+        None,
+    )
+    if next_step is not None:
+        journey.current_step_number = next_step.step_number
+        journey.current_phase = next_step.phase
+        journey.completed_at = None
+    else:
+        last = new_steps[-1]
+        journey.current_step_number = last.step_number
+        journey.current_phase = last.phase
+        journey.completed_at = journey.completed_at or now
+    session.add(journey)
+    session.commit()
+    session.expire(journey)
+    return True
+
+
+def _upgrade_if_legacy(session: Session, journey: Journey) -> bool:
+    """Upgrade a legacy journey when it is loaded; never fail the read.
+
+    A failed upgrade is rolled back and logged, and the journey keeps its
+    legacy steps until the next attempt.
+    """
+    if not needs_v3_upgrade(journey):
+        return False
+    journey_id = journey.id
+    try:
+        return upgrade_legacy_buying_journey(session, journey_id)
+    except Exception:
+        session.rollback()
+        logger.exception("Could not move journey %s onto the v3 plan", journey_id)
+        return False
 
 
 def get_journey(
@@ -2538,6 +2992,12 @@ def get_journey(
     journey = session.exec(statement).first()
     if not journey:
         raise JourneyNotFoundError(f"Journey {journey_id} not found")
+    if _upgrade_if_legacy(session, journey):
+        journey = session.exec(
+            statement.execution_options(populate_existing=True)
+        ).first()
+        if not journey:
+            raise JourneyNotFoundError(f"Journey {journey_id} not found")
     return journey
 
 
@@ -2562,7 +3022,13 @@ def get_user_journeys(
     statement = statement.order_by(Journey.created_at.desc()).options(
         selectinload(Journey.steps)
     )
-    return list(session.exec(statement).all())
+    journeys = list(session.exec(statement).all())
+    upgraded = [j for j in journeys if _upgrade_if_legacy(session, j)]
+    if upgraded:
+        journeys = list(
+            session.exec(statement.execution_options(populate_existing=True)).all()
+        )
+    return journeys
 
 
 def get_step(

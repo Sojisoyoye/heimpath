@@ -33,10 +33,9 @@ function DeleteJourneyDialog(props: IProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete Journey</DialogTitle>
+          <DialogTitle>Delete this plan?</DialogTitle>
           <DialogDescription>
-            This will permanently remove the journey and all its progress. Are
-            you sure? You will not be able to undo this action.
+            This removes the plan and its progress. You can&apos;t undo this.
           </DialogDescription>
         </DialogHeader>
 
@@ -51,7 +50,7 @@ function DeleteJourneyDialog(props: IProps) {
             onClick={onConfirm}
             disabled={isPending}
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending ? "Deleting…" : "Delete plan"}
           </Button>
         </DialogFooter>
       </DialogContent>

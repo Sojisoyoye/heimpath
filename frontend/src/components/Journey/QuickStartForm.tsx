@@ -6,7 +6,7 @@
  */
 
 import { useNavigate } from "@tanstack/react-router"
-import { ArrowLeft, Building2, Euro, Home, Loader2 } from "lucide-react"
+import { ArrowLeft, Euro, Loader2 } from "lucide-react"
 import {
   type ChangeEvent,
   type FormEvent,
@@ -17,7 +17,6 @@ import {
 import { GERMAN_STATES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -52,8 +51,8 @@ interface IChipOption<T extends string> {
 ******************************************************************************/
 
 const PURPOSE_OPTIONS = [
-  { value: "live_in" as const, label: "Buy to live in", Icon: Home },
-  { value: "rent_out" as const, label: "Buy to rent out", Icon: Building2 },
+  { value: "live_in" as const, label: "Buy to live in" },
+  { value: "rent_out" as const, label: "Buy to rent out" },
 ]
 
 const FINANCING_OPTIONS: IChipOption<FinancingType>[] = [
@@ -62,7 +61,7 @@ const FINANCING_OPTIONS: IChipOption<FinancingType>[] = [
 ]
 
 const PROPERTY_TYPE_OPTIONS: IChipOption<PropertyType>[] = [
-  { value: "apartment", label: "Apartment" },
+  { value: "apartment", label: "Flat" },
   { value: "house", label: "House" },
 ]
 
@@ -110,16 +109,16 @@ function PurposeOptions(props: {
     <fieldset className="space-y-2">
       <legend className="font-medium">What do you want to do?</legend>
       <div className="grid grid-cols-2 gap-3">
-        {PURPOSE_OPTIONS.map(({ value: optionValue, label, Icon }) => {
+        {PURPOSE_OPTIONS.map(({ value: optionValue, label }) => {
           const isSelected = value === optionValue
           return (
             <label
               key={optionValue}
               className={cn(
-                "flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border-2 p-3 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring sm:p-4 sm:text-base",
+                "flex min-h-[52px] cursor-pointer items-center rounded-md border px-4 py-3 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
                 isSelected
-                  ? "border-primary bg-primary/5 text-primary"
-                  : "border-muted hover:border-primary/50",
+                  ? "border-foreground font-medium shadow-[inset_0_0_0_1px_var(--foreground)]"
+                  : "border-border hover:bg-muted",
               )}
             >
               <input
@@ -130,7 +129,6 @@ function PurposeOptions(props: {
                 onChange={() => onChange(optionValue)}
                 className="sr-only"
               />
-              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               {label}
             </label>
           )
@@ -152,7 +150,7 @@ function ChipGroup<T extends string>(props: {
 
   return (
     <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="float-left mr-1 text-sm text-muted-foreground">
+      <legend className="float-left mr-1 w-24 text-sm text-muted-foreground">
         {legend}
       </legend>
       {options.map((option) => {
@@ -161,10 +159,10 @@ function ChipGroup<T extends string>(props: {
           <label
             key={option.value}
             className={cn(
-              "inline-flex min-h-[36px] cursor-pointer items-center rounded-full border px-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+              "inline-flex min-h-[36px] cursor-pointer items-center rounded-md border px-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
               isSelected
-                ? "border-primary bg-primary/5 font-medium text-primary"
-                : "border-muted hover:border-primary/50",
+                ? "border-foreground font-medium text-foreground"
+                : "border-border text-muted-foreground hover:bg-muted",
             )}
           >
             <input
@@ -251,141 +249,137 @@ function QuickStartForm(props: Readonly<IProps>) {
   }
 
   return (
-    <Card className={cn(className, "mx-auto w-full max-w-xl")}>
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <PurposeOptions value={propertyUse} onChange={setPropertyUse} />
+    <div className={cn(className, "w-full max-w-xl")}>
+      <form onSubmit={handleSubmit} className="space-y-7">
+        <PurposeOptions value={propertyUse} onChange={setPropertyUse} />
 
-          <fieldset className="space-y-2">
-            <legend className="font-medium">
-              Where?{" "}
-              <span className="font-normal text-muted-foreground">
-                (optional)
-              </span>
-            </legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="quick-start-state" className="sr-only">
-                  State
-                </Label>
-                <Select
-                  value={stateCode ?? NO_STATE}
-                  onValueChange={(v) =>
-                    setStateCode(v === NO_STATE ? undefined : v)
-                  }
-                >
-                  <SelectTrigger id="quick-start-state" className="w-full">
-                    <SelectValue placeholder="State" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NO_STATE}>Not sure yet</SelectItem>
-                    {GERMAN_STATES.map((s) => (
-                      <SelectItem key={s.code} value={s.code}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="quick-start-city" className="sr-only">
-                  City
-                </Label>
-                <Input
-                  id="quick-start-city"
-                  placeholder="City, e.g. Leipzig"
-                  maxLength={100}
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                />
-              </div>
+        <fieldset className="space-y-2">
+          <legend className="font-medium">
+            Where?{" "}
+            <span className="font-normal text-muted-foreground">
+              (optional)
+            </span>
+          </legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="quick-start-state" className="sr-only">
+                State
+              </Label>
+              <Select
+                value={stateCode ?? NO_STATE}
+                onValueChange={(v) =>
+                  setStateCode(v === NO_STATE ? undefined : v)
+                }
+              >
+                <SelectTrigger id="quick-start-state" className="w-full">
+                  <SelectValue placeholder="State" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_STATE}>Not sure yet</SelectItem>
+                  {GERMAN_STATES.map((s) => (
+                    <SelectItem key={s.code} value={s.code}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </fieldset>
-
-          <div className="space-y-2">
-            <Label htmlFor="quick-start-budget" className="font-medium">
-              Budget{" "}
-              <span className="font-normal text-muted-foreground">
-                (optional)
-              </span>
-            </Label>
-            <div className="relative">
-              <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <div className="space-y-1">
+              <Label htmlFor="quick-start-city" className="sr-only">
+                City
+              </Label>
               <Input
-                id="quick-start-budget"
-                inputMode="numeric"
-                placeholder="e.g. 350.000"
-                ref={budgetRef}
-                value={formatEuros(budget)}
-                onChange={handleBudgetChange}
-                className="pl-9"
+                id="quick-start-city"
+                placeholder="City, e.g. Leipzig"
+                maxLength={100}
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
               />
             </div>
           </div>
+        </fieldset>
 
-          <div className="space-y-2" data-testid="quick-start-details">
-            <ChipGroup
-              name="financing-type"
-              legend="Paying with:"
-              options={FINANCING_OPTIONS}
-              value={financingType}
-              onChange={setFinancingType}
-            />
-            <ChipGroup
-              name="property-type"
-              legend="Property:"
-              options={PROPERTY_TYPE_OPTIONS}
-              value={propertyType}
-              onChange={setPropertyType}
+        <div className="space-y-2">
+          <Label htmlFor="quick-start-budget" className="font-medium">
+            Budget{" "}
+            <span className="font-normal text-muted-foreground">
+              (optional)
+            </span>
+          </Label>
+          <div className="relative">
+            <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="quick-start-budget"
+              inputMode="numeric"
+              placeholder="e.g. 350.000"
+              ref={budgetRef}
+              value={formatEuros(budget)}
+              onChange={handleBudgetChange}
+              className="pl-9"
             />
           </div>
+        </div>
 
+        <div className="space-y-3" data-testid="quick-start-details">
+          <ChipGroup
+            name="financing-type"
+            legend="Paying with"
+            options={FINANCING_OPTIONS}
+            value={financingType}
+            onChange={setFinancingType}
+          />
+          <ChipGroup
+            name="property-type"
+            legend="Property"
+            options={PROPERTY_TYPE_OPTIONS}
+            value={propertyType}
+            onChange={setPropertyType}
+          />
+        </div>
+
+        <Button
+          type="submit"
+          size="lg"
+          className="h-12 w-full px-4 text-[15px] sm:h-10 sm:w-auto sm:px-6 sm:text-sm"
+          data-primary-cta
+          disabled={!propertyUse || createJourney.isPending}
+          aria-describedby={propertyUse ? undefined : "quick-start-hint"}
+        >
+          {createJourney.isPending ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Creating your plan…
+            </>
+          ) : (
+            "Create my plan"
+          )}
+        </Button>
+
+        {!propertyUse && (
+          <p id="quick-start-hint" className="text-sm text-ink-3">
+            Choose live in or rent out to continue.
+          </p>
+        )}
+
+        {onBack && (
           <Button
-            type="submit"
-            size="lg"
-            className="w-full"
-            disabled={!propertyUse || createJourney.isPending}
-            aria-describedby={propertyUse ? undefined : "quick-start-hint"}
+            type="button"
+            variant="ghost"
+            className="-ml-3 text-muted-foreground"
+            onClick={onBack}
           >
-            {createJourney.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating your plan…
-              </>
-            ) : (
-              "Create my plan"
-            )}
+            <ArrowLeft className="mr-1 h-4 w-4" />
+            Back
           </Button>
+        )}
 
-          {!propertyUse && (
-            <p
-              id="quick-start-hint"
-              className="text-center text-sm text-muted-foreground"
-            >
-              Choose live in or rent out to continue.
-            </p>
-          )}
-
-          {onBack && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full"
-              onClick={onBack}
-            >
-              <ArrowLeft className="mr-1 h-4 w-4" />
-              Back
-            </Button>
-          )}
-
-          {createJourney.isError && (
-            <p role="alert" className="text-center text-sm text-destructive">
-              We couldn't create your plan. Please try again.
-            </p>
-          )}
-        </form>
-      </CardContent>
-    </Card>
+        {createJourney.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            We couldn't create your plan. Try again.
+          </p>
+        )}
+      </form>
+    </div>
   )
 }
 
