@@ -2,7 +2,12 @@
   "redirects": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "www.heimpath.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.heimpath.com"
+        }
+      ],
       "destination": "https://heimpath.com/$1",
       "permanent": true
     }
@@ -10,16 +15,66 @@
   "headers": [
     {
       "source": "/shared/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/documents/shared/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/contract-explainer/shared/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/shared/:kind(evaluation|financing|ownership)/:shareId",
+      "has": [
+        {
+          "type": "host",
+          "value": "heimpath.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot|Mastodon|Applebot|Embedly|vkShare).*"
+        }
+      ],
+      "destination": "https://api.heimpath.com/api/v1/og/:kind/:shareId"
+    },
+    {
+      "source": "/shared/:kind(evaluation|financing|ownership)/:shareId",
+      "has": [
+        {
+          "type": "host",
+          "value": "staging.heimpath.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot|Mastodon|Applebot|Embedly|vkShare).*"
+        }
+      ],
+      "destination": "https://api.staging.heimpath.com/api/v1/og/:kind/:shareId"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
