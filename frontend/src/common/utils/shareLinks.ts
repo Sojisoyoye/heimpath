@@ -49,14 +49,27 @@ export function buildShareUrl(kind: ShareKind, shareId: string): string {
 
 /**
  * Absolute URL of the share image of a shared calculation, or undefined for
- * a malformed id. Served by the backend, so it uses the API origin (the
- * site origin when the API is same-origin).
+ * a malformed id. Served by the backend: VITE_API_URL when set, otherwise
+ * the page's own origin (API behind the same host). Without either (server
+ * render, no API URL) there is no dynamic image; never a guessed host.
  */
 export function buildShareOgImageUrl(
   kind: OgImageShareKind,
   shareId: string,
 ): string | undefined {
   if (!isValidShareId(shareId)) return undefined
-  const apiOrigin = import.meta.env.VITE_API_URL || SITE_URL
+  const apiOrigin =
+    import.meta.env.VITE_API_URL || globalThis.location?.origin || undefined
+  if (!apiOrigin) return undefined
   return `${apiOrigin.replace(/\/+$/, "")}${PATHS.OG_IMAGES[kind](shareId)}`
+}
+
+/**
+ * Public URL the footer share links pass on: the current page, or the
+ * homepage on /shared/... pages so a private share link is not passed on.
+ */
+export function footerShareUrl(pathname: string): string {
+  if (pathname.startsWith("/shared/")) return `${SITE_URL}/`
+  const path = pathname.replace(/\/+$/, "")
+  return `${SITE_URL}${path || "/"}`
 }

@@ -68,7 +68,9 @@ function staticOgImage(key: OgImageKey): { url: string; alt: string } {
 
 /** `candidate` if it names a generated image, otherwise `fallback`. */
 function ogImageKey(candidate: string, fallback: OgImageKey): OgImageKey {
-  return candidate in ogImages ? (candidate as OgImageKey) : fallback
+  return Object.hasOwn(ogImages, candidate)
+    ? (candidate as OgImageKey)
+    : fallback
 }
 
 /** Build a complete SEO head object for a TanStack Router head() function. */

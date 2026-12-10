@@ -4,16 +4,15 @@
  * WhatsApp and email. No third-party scripts or tracking: WhatsApp and email
  * are ordinary links, copying uses the Clipboard API.
  *
- * Shares the current public page. On /shared/... pages it shares the
- * homepage instead, so a private share link is not passed further by
- * accident.
+ * Shares the current public page, or the homepage on /shared/... pages
+ * (see footerShareUrl).
  */
 
 import { useRouterState } from "@tanstack/react-router"
 import { Check, Link as LinkIcon, Mail, MessageCircle } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
-import { SITE_URL } from "@/common/seo"
+import { footerShareUrl } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 
 /******************************************************************************
@@ -29,23 +28,18 @@ const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
 
 /******************************************************************************
-                              Functions
-******************************************************************************/
-
-/** Public URL to share for a path: the homepage for shared results. */
-export function shareUrlForPath(pathname: string): string {
-  if (pathname.startsWith("/shared/")) return `${SITE_URL}/`
-  const path = pathname.replace(/\/+$/, "")
-  return `${SITE_URL}${path || "/"}`
-}
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Copy-link button with a short "Link copied" confirmation. */
 function CopyLinkButton(props: { url: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  )
+
+  // No state update after unmount, e.g. when the user navigates away
+  useEffect(() => () => clearTimeout(resetTimer.current), [])
 
   async function handleCopy() {
     try {
@@ -54,7 +48,8 @@ function CopyLinkButton(props: { url: string }) {
     } catch {
       setState("failed")
     }
-    globalThis.setTimeout(() => setState("idle"), COPIED_RESET_MS)
+    clearTimeout(resetTimer.current)
+    resetTimer.current = setTimeout(() => setState("idle"), COPIED_RESET_MS)
   }
 
   const label =
@@ -80,7 +75,7 @@ function CopyLinkButton(props: { url: string }) {
 /** Default component. Share line and links for the public footer. */
 function FooterShareLinks() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const url = shareUrlForPath(pathname)
+  const url = footerShareUrl(pathname)
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${url}`)}`
   const emailHref = `mailto:?subject=${encodeURIComponent(EMAIL_SUBJECT)}&body=${encodeURIComponent(`${SHARE_TEXT}\n${url}`)}`
 
