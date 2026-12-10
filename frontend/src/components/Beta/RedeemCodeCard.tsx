@@ -36,13 +36,13 @@ function RedeemCodeCard() {
       </CardHeader>
       <CardContent>
         {redeem.isSuccess ? (
-          <p role="status" data-testid="redeem-success">
+          <output className="block" data-testid="redeem-success">
             Code redeemed. Your pass is active
             {redeem.data.pass_expires_at
               ? ` until ${formatDate(redeem.data.pass_expires_at)}`
               : ""}
             .
-          </p>
+          </output>
         ) : (
           <form
             onSubmit={onSubmit}

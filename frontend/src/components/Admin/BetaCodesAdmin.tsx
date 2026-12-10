@@ -77,7 +77,7 @@ function CreateCodesForm() {
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
       >
         <div className="space-y-1.5">
-          <Label htmlFor="codes-count">How many</Label>
+          <Label htmlFor="codes-count">Number of codes</Label>
           <Input
             id="codes-count"
             type="number"

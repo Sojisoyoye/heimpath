@@ -61,9 +61,9 @@ function ShareExperienceCard() {
       </CardHeader>
       <CardContent>
         {submit.isSuccess ? (
-          <p role="status" data-testid="testimonial-success">
+          <output className="block" data-testid="testimonial-success">
             Thank you. We read every quote and publish it only after a review.
-          </p>
+          </output>
         ) : (
           <form onSubmit={onSubmit} className="space-y-4">
             <p className="text-sm text-muted-foreground">
