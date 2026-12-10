@@ -210,6 +210,30 @@ test.describe("portfolio overview", () => {
       "Rent from the last 12 months, scaled to a year, ÷ purchase price",
     )
   })
+
+  test("net cash flow card uses a euro icon", async ({ page, baseURL }) => {
+    await logIn(page, baseURL)
+    await mockApi(page)
+    await page.goto("/portfolio")
+
+    const cashFlow = page.getByTestId("kpi-net-cash-flow")
+    await expect(cashFlow.locator("svg.lucide-euro")).toHaveCount(1)
+    await expect(page.locator("svg.lucide-dollar-sign")).toHaveCount(0)
+  })
+
+  test("12-month chart has unique Y-axis labels", async ({ page, baseURL }) => {
+    await logIn(page, baseURL)
+    await mockApi(page)
+    await page.goto("/portfolio")
+
+    const ticks = page.locator(
+      ".recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value",
+    )
+    await expect(ticks.first()).toBeVisible()
+    const labels = (await ticks.allTextContents()).map((t) => t.trim())
+    expect(labels.length).toBeGreaterThan(2)
+    expect(new Set(labels).size).toBe(labels.length)
+  })
 })
 
 test.describe("property detail", () => {

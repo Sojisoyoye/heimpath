@@ -3,7 +3,7 @@
  * Displays 4 key metrics as cards at the top of the portfolio page
  */
 
-import { Building2, DollarSign, Home, TrendingUp } from "lucide-react"
+import { Building2, Euro, Home, TrendingUp } from "lucide-react"
 import { cn, formatEur } from "@/common/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { PortfolioSummary } from "@/models/portfolio"
@@ -44,7 +44,7 @@ function KpiSummaryBar(props: Readonly<IProps>) {
       id: "net-cash-flow",
       title: "Net Cash Flow",
       value: formatEur(summary.netCashFlow),
-      icon: DollarSign,
+      icon: Euro,
       valueClassName: summary.netCashFlow < 0 ? "text-destructive" : undefined,
     },
     {
