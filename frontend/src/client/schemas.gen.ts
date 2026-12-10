@@ -12586,22 +12586,6 @@ export const UserDataExportSchema = {
             type: 'boolean',
             title: 'Email Verified'
         },
-        onboarding_completed: {
-            type: 'boolean',
-            title: 'Onboarding Completed',
-            default: false
-        },
-        onboarding_persona: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Onboarding Persona'
-        },
         avatar_url: {
             anyOf: [
                 {
