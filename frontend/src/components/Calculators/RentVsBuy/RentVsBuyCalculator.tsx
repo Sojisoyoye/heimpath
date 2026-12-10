@@ -6,6 +6,7 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { formatEur, parsePosFloat } from "@/common/utils"
+import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -502,6 +503,8 @@ function RentVsBuyResult({ result }: Readonly<IResultProps>) {
         <Copy className="mr-1.5 h-4 w-4" />
         Copy analysis
       </Button>
+
+      <PartnerCta category="mortgage" calculator="rent_vs_buy" />
     </div>
   )
 }

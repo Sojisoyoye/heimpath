@@ -8,6 +8,7 @@ import { useState } from "react"
 import { FINANCIAL_EXPORT_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 import { formatEur, parsePosFloat } from "@/common/utils"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
+import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -420,6 +421,12 @@ function AffordabilityResult({
         <Copy className="mr-1.5 h-4 w-4" />
         Copy estimate
       </Button>
+
+      <PartnerCta
+        category="mortgage"
+        calculator="affordability"
+        amount={result.maxLoan}
+      />
     </div>
   )
 }

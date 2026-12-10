@@ -12,6 +12,9 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_ADVANCED_CALCULATORS_ENABLED?: string
   readonly VITE_FEATURE_MORTGAGE_GUIDE_ENABLED?: string
   readonly VITE_FEATURE_BANK_ACCOUNT_GUIDE_ENABLED?: string
+  // Affiliate partner cards (task #314): module flag and comma-separated ids
+  readonly VITE_FEATURE_PARTNER_CTAS?: string
+  readonly VITE_PARTNERS_ENABLED?: string
   // Umami analytics (task #313); analytics is off unless both ID and URL are set
   readonly VITE_UMAMI_WEBSITE_ID?: string
   readonly VITE_UMAMI_SCRIPT_URL?: string

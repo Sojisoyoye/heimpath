@@ -79,6 +79,7 @@ from app.models.notification import (
     NotificationType,
 )
 from app.models.ownership_comparison import OwnershipComparison
+from app.models.partner_click import PartnerClick
 from app.models.pass_purchase import PassPurchase
 from app.models.pass_redeem_code import PassRedeemCode
 from app.models.portfolio import (
@@ -139,6 +140,7 @@ __all__ = [
     "PortfolioTransaction",
     "DripEnrollment",
     "Lead",
+    "PartnerClick",
     "PassPurchase",
     "PassRedeemCode",
     "Testimonial",

@@ -16,6 +16,7 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn, formatEur } from "@/common/utils"
+import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -489,6 +490,9 @@ function HiddenCostsCalculator(props: IProps) {
                   shareKind="hidden-costs"
                   savedRecord={savedRecord}
                 />
+
+                <PartnerCta category="inspection" calculator="hidden_costs" />
+                <PartnerCta category="tax" calculator="hidden_costs" />
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">

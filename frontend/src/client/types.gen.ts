@@ -1992,6 +1992,25 @@ export type OwnershipComparisonSummary = {
     created_at: string;
 };
 
+export type PartnerClickCount = {
+    partner: string;
+    calculator: string;
+    day: string;
+    clicks: number;
+};
+
+export type PartnerClickReport = {
+    days: number;
+    data: Array<PartnerClickCount>;
+};
+
+export type PartnerClickRequest = {
+    partner: string;
+    category: string;
+    placement: string;
+    calculator: string;
+};
+
 /**
  * The passes on sale (currently the single HeimPath Pass).
  */
@@ -4243,6 +4262,18 @@ export type NotificationsUnsubscribeOneClickData = {
 };
 
 export type NotificationsUnsubscribeOneClickResponse = (app__schemas__notification__UnsubscribeResponse);
+
+export type PartnersLogPartnerClickData = {
+    requestBody: PartnerClickRequest;
+};
+
+export type PartnersLogPartnerClickResponse = (void);
+
+export type PartnersPartnerClickReportData = {
+    days?: number;
+};
+
+export type PartnersPartnerClickReportResponse = (PartnerClickReport);
 
 export type PortfolioListPropertiesResponse = (PortfolioPropertyListResponse);
 

@@ -89,6 +89,9 @@ jobs:
         if [ "${{ matrix.suite }}" != "launch-defaults" ]; then
           for f in RENTAL_JOURNEY DOCUMENTS CONTRACT_EXPLAINER PROFESSIONALS; do echo "FEATURE_${f}_ENABLED=true" >> .env; done
           for f in RENTAL_JOURNEY PORTFOLIO PROFESSIONALS CONTRACT_EXPLAINER DOCUMENTS ADVANCED_CALCULATORS; do echo "VITE_FEATURE_${f}_ENABLED=true" >> .env; done
+          # Partner cards (#314): the module and one partner, so the card renders in tests.
+          echo "VITE_FEATURE_PARTNER_CTAS=true" >> .env
+          echo "VITE_PARTNERS_ENABLED=hypofriend" >> .env
         fi
     - uses: oven-sh/setup-bun@v2
     - uses: actions/setup-python@v6
