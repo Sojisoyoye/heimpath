@@ -91,9 +91,8 @@ function TaxEducationalSection() {
                 allocation (Kaufpreisaufteilung) to determine the split.
               </p>
               <p className="text-muted-foreground">
-                AfA is one of the most powerful tax tools for property investors
-                — it creates paper losses that reduce your taxable rental
-                income.
+                AfA lets you deduct the building's value over its useful life —
+                it creates paper losses that reduce your taxable rental income.
               </p>
             </div>
           </div>
@@ -106,8 +105,9 @@ function TaxEducationalSection() {
             <div className="rounded-lg bg-green-50/50 dark:bg-green-950/20 p-4 space-y-2">
               <p>
                 The <strong>Soli</strong> is a 5.5% surcharge on top of income
-                tax. Since 2021, most residents are exempt (Freigrenze), but
-                non-residents with beschränkte Steuerpflicht always pay it.
+                tax. Since 2021, residents whose income tax stays below the
+                Freigrenze are exempt, but non-residents with beschränkte
+                Steuerpflicht always pay it.
               </p>
               <p>
                 This is why the effective flat rate for non-resident rental

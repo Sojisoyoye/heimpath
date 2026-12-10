@@ -304,7 +304,7 @@ export const COUNTRY_TAX_DATA: ICountryTaxData[] = [
     notes: [
       "Poland exempts German rental income but includes it for calculating your effective Polish tax rate.",
       "Report German income on PIT-36 with attachment PIT/ZG for foreign income.",
-      "Many Polish investors in Germany — established advisory infrastructure in both countries.",
+      "Tax advisers in both countries handle German–Polish rental income.",
     ],
   }),
   buildCountry({
@@ -370,7 +370,7 @@ export const COUNTRY_TAX_DATA: ICountryTaxData[] = [
     notes: [
       "EU sanctions may restrict banking and payment flows — verify current sanctions list before transactions.",
       "DBA treaty technically applies but practical credit claims may face administrative hurdles.",
-      "Russian residents taxed at 13% (15% above 5M RUB) on worldwide income — German credit may cover most or all.",
+      "Russian residents taxed at 13% (15% above 5M RUB) on worldwide income — German credit may cover part or all of it.",
     ],
   }),
   buildCountry({

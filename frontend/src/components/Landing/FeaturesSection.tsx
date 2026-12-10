@@ -81,11 +81,11 @@ function FeaturesSection() {
 
           <AnimateIn delayMs={100}>
             <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              Everything You Need — From Search to Signing
+              From Listing to Signing, in Plain English
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground">
-              Purpose-built tools for international buyers navigating the German
-              real estate market and managing their investments.
+              Monthly cost, purchase costs, red flags and a buying plan for
+              international buyers in the German property market.
             </p>
           </AnimateIn>
         </div>

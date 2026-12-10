@@ -146,7 +146,7 @@ const PRIORITY_CONFIG: Record<
 
 const STEP_TITLES = [
   "Your First German Property Starts Here",
-  "What's your most urgent next step?",
+  "What do you want to do first?",
   "Here's where to start building equity",
 ] as const
 

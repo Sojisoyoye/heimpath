@@ -87,7 +87,7 @@ export const ELIGIBILITY_PROFILES: Record<
   eu_eea: {
     overallStatus: "easy",
     summary:
-      "As an EU/EEA citizen you are treated almost identically to German nationals. Freedom of movement means banks cannot discriminate based on nationality alone. Most mainstream lenders — including Sparkassen, online banks, and private banks — will consider your application on the same terms as a German applicant.",
+      "As an EU/EEA citizen you are treated almost identically to German nationals. Freedom of movement means banks cannot discriminate based on nationality alone. Mainstream lenders — including Sparkassen, online banks, and private banks — consider your application on the same terms as a German applicant.",
     keyRequirements: [
       "Valid EU/EEA passport or national ID",
       "German Anmeldung (registered address)",
@@ -98,7 +98,7 @@ export const ELIGIBILITY_PROFILES: Record<
     employmentNotes: {
       employed: [],
       self_employed: [
-        "Most lenders require 2–3 years of certified tax returns (Einkommensteuerbescheide).",
+        "Lenders typically require 2–3 years of certified tax returns (Einkommensteuerbescheide).",
         "Average income over 3 years is used — not the highest single year.",
       ],
       freelance: [
@@ -115,7 +115,7 @@ export const ELIGIBILITY_PROFILES: Record<
     lenders: [
       mkLender(SPARKASSE_TYPE, SPARKASSE_EX, "easy", 80, 20, [
         "Strong preference for local applicants with German address.",
-        "Relationship banking — visit a branch in person for best results.",
+        "Relationship banking — visit a branch in person to apply.",
       ]),
       mkLender(PRIVATE_TYPE, PRIVATE_STD_EX, "easy", 80, 20, [
         "Online application available; branch visit may still be required for signing.",
@@ -140,7 +140,7 @@ export const ELIGIBILITY_PROFILES: Record<
   non_eu_permanent: {
     overallStatus: "conditional",
     summary:
-      "With a Niederlassungserlaubnis (permanent settlement permit) or the EU long-term residence permit, you are considered a strong candidate by most lenders. The key requirement is demonstrating long-term ties to Germany through stable employment and at least 3 years of German tax history. Expect a slightly higher down payment than German citizens.",
+      "With a Niederlassungserlaubnis (permanent settlement permit) or the EU long-term residence permit, mainstream lenders treat you as a strong candidate. The key requirement is demonstrating long-term ties to Germany through stable employment and at least 3 years of German tax history. Expect a slightly higher down payment than German citizens.",
     keyRequirements: [
       "Niederlassungserlaubnis or EU Daueraufenthaltserlaubnis (permanent permit)",
       "Minimum 3 years of German employment / tax history",
@@ -165,7 +165,7 @@ export const ELIGIBILITY_PROFILES: Record<
       non_german_income: [
         "Foreign income in EUR is typically accepted at 70–80% of face value.",
         "Income in non-EUR currencies is heavily discounted (50–70%); some lenders exclude it entirely.",
-        "Specialist brokers (e.g. PlanetHome) handle cross-border income best.",
+        "Specialist brokers (e.g. PlanetHome) handle cross-border income.",
       ],
     },
     rentalNote:
@@ -180,7 +180,7 @@ export const ELIGIBILITY_PROFILES: Record<
       ]),
       mkLender(ONLINE_TYPE, ONLINE_STD_EX, "conditional", 70, 30, [
         "ING and DKB accept non-EU applicants with permanent residence.",
-        "Interhyp (broker) is the most efficient route — compares lenders that work with non-EU profiles.",
+        "Interhyp (broker) compares the lenders that work with non-EU profiles in one application.",
       ]),
       mkLender(
         SPECIALIST_TYPE,
@@ -198,7 +198,7 @@ export const ELIGIBILITY_PROFILES: Record<
   non_eu_limited: {
     overallStatus: "difficult",
     summary:
-      "With a time-limited Aufenthaltstitel (residence permit), German banks face elevated risk because the permit could theoretically not be renewed. Most local banks will decline. Private banks and specialist brokers can still finance you — but expect higher down payment requirements (35–40%) and fewer lenders. Your chances improve significantly if you can show 3+ years of German tax history and a high, stable income.",
+      "With a time-limited Aufenthaltstitel (residence permit), German banks face elevated risk because the permit could theoretically not be renewed. Local banks often decline. Private banks and specialist brokers can still finance you — but expect higher down payment requirements (35–40%) and fewer lenders. Your chances improve significantly if you can show 3+ years of German tax history and a high, stable income.",
     keyRequirements: [
       "Valid Aufenthaltstitel — renewable permit type preferred (e.g. Blaue Karte EU, skilled worker permit)",
       "Minimum 2–3 years of German employment and tax history",
@@ -213,12 +213,12 @@ export const ELIGIBILITY_PROFILES: Record<
         "Blue Card (Blaue Karte EU) holders are viewed more favourably due to the clear renewal pathway.",
       ],
       self_employed: [
-        "Very difficult — limited visa + self-employment is the hardest profile for German banks.",
+        "Difficult — limited visa + self-employment is the hardest profile for German banks.",
         "Specialist international brokers are your only realistic option.",
         "3 years of tax returns required at minimum; 5 years is better.",
       ],
       freelance: [
-        "Same challenges as self-employed. Very few lenders will engage.",
+        "Same challenges as self-employed. Few lenders will engage.",
         "A larger down payment (50%+) significantly improves access.",
       ],
       non_german_income: [
@@ -230,12 +230,12 @@ export const ELIGIBILITY_PROFILES: Record<
       "Investment properties are rarely financed for non-EU applicants on limited visas. If attempted, expect 40–50% down payment and significantly higher interest rates.",
     lenders: [
       mkLender(SPARKASSE_TYPE, SPARKASSE_EX, "not_available", null, null, [
-        "Most local savings banks decline applicants on limited visas as a blanket policy.",
+        "Local savings banks often decline applicants on limited visas as a blanket policy.",
         "Exceptions may exist in large cities — worth asking, but do not rely on this.",
       ]),
       mkLender(PRIVATE_TYPE, PRIVATE_STD_EX, "conditional", 65, 35, [
         "Case-by-case — high income and excellent Schufa are non-negotiable.",
-        "Relationship manager at a large branch gives best results.",
+        "Ask for a relationship manager at a large branch.",
       ]),
       mkLender(ONLINE_TYPE, ONLINE_STD_EX, "difficult", 60, 40, [
         "Standard online applications are usually rejected automatically.",
@@ -248,7 +248,7 @@ export const ELIGIBILITY_PROFILES: Record<
         65,
         35,
         [
-          "Best route — specialist brokers know which lenders actively work with limited-visa applicants.",
+          "Recommended route — specialist brokers know which lenders actively work with limited-visa applicants.",
           "Fees may be higher but access is significantly better than going direct.",
         ],
       ),
@@ -258,7 +258,7 @@ export const ELIGIBILITY_PROFILES: Record<
   non_resident: {
     overallStatus: "difficult",
     summary:
-      "Financing German property while living abroad (no German Anmeldung) is the most challenging scenario. Most German retail banks require a German address. A small number of private banks and international specialist lenders will consider non-resident investors — typically requiring 40–50% down payment, income documentation, and a German Steueridentifikationsnummer. Rental income property is more financeable than primary residence for non-residents.",
+      "Financing German property while living abroad (no German Anmeldung) is the hardest scenario. German retail banks usually require a German address. A small number of private banks and international specialist lenders will consider non-resident investors — typically requiring 40–50% down payment, income documentation, and a German Steueridentifikationsnummer. Rental income property is more financeable than primary residence for non-residents.",
     keyRequirements: [
       "German Steueridentifikationsnummer (tax ID — apply via Bundeszentralamt für Steuern)",
       "German bank account (several banks allow non-resident accounts: Deutsche Bank, N26 with ID verification)",
@@ -277,7 +277,7 @@ export const ELIGIBILITY_PROFILES: Record<
         "Home-country tax returns may be accepted if translated and apostilled.",
       ],
       freelance: [
-        "Very difficult; non-resident freelance income is rarely accepted by German lenders.",
+        "Difficult; non-resident freelance income is rarely accepted by German lenders.",
         "Consider restructuring via a company entity if the investment is large.",
       ],
       non_german_income: [

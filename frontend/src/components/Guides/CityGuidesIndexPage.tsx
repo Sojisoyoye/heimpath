@@ -36,8 +36,8 @@ function CityGuidesIndexPage() {
           City guides: buying property in Germany's biggest cities
         </h1>
         <p className="text-lg text-muted-foreground">
-          Typical prices, transfer tax, rent rules and neighbourhoods for the
-          cities where most expats buy, in plain English.
+          Typical prices, transfer tax, rent rules and neighbourhoods for
+          Germany's biggest cities, in plain English.
         </p>
       </header>
 

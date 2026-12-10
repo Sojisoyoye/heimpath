@@ -83,8 +83,7 @@ function LandingFooter() {
           <div className="space-y-4">
             <Logo variant="full" asLink={false} />
             <p className="max-w-xs text-sm text-muted-foreground">
-              Helping foreign investors and immigrants navigate the German real
-              estate market with confidence.
+              Know if a German flat is worth buying.
             </p>
           </div>
 

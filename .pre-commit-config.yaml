@@ -27,6 +27,13 @@ repos:
         types: [text]
         files: ^frontend/
 
+      - id: check-weak-words
+        name: check weak words in frontend copy
+        entry: node frontend/scripts/check-weak-words.mjs
+        pass_filenames: false
+        language: system
+        files: ^frontend/(src/.*\.(ts|tsx)|scripts/(check-weak-words\.mjs|weak-words-allowlist\.json))$
+
       - id: local-ruff-check
         name: ruff check
         entry: uv run ruff check --force-exclude --fix --exit-non-zero-on-fix

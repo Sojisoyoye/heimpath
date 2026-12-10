@@ -173,7 +173,7 @@ const BANK_STATUS_LABELS: Record<BankStatus, string> = {
 
 const FINANCING_TIPS: Record<FinancingResidencyStatus, string[]> = {
   german_citizen: [
-    "Compare rates across banks — even 0.1% difference saves thousands over the loan term",
+    "Compare rates across banks — 0.1 percentage points on a €300,000 loan is about €300 a year in interest",
     "Leverage Sondertilgung (special repayment) options to pay off your mortgage faster",
     "Explore KfW programs for energy-efficient properties — subsidized rates available",
   ],
@@ -200,7 +200,7 @@ const FINANCING_TIPS: Record<FinancingResidencyStatus, string[]> = {
   non_resident: [
     "Appoint a local representative with power of attorney (Vollmacht) for in-person steps",
     "Expect 0.5–1% higher interest rates compared to resident buyers",
-    "Open a German bank account early — most lenders require it for mortgage disbursement",
+    "Open a German bank account early — lenders usually pay out the mortgage only to a German account",
     "Consider specialized international mortgage brokers with cross-border experience",
   ],
 }

@@ -26,7 +26,7 @@ function MortgageComparison(_props: Readonly<IProps>) {
   return (
     <GuidanceCard
       title="Compare Mortgage Offers"
-      description="Once you have offers from multiple lenders, compare them carefully before committing. The best headline rate is rarely the best overall deal."
+      description="Once you have offers from multiple lenders, compare them carefully before committing. The lowest headline rate does not always mean the lowest total cost."
       items={[
         {
           icon: Calculator,

@@ -91,8 +91,8 @@ function FinancingSection(props: IProps) {
             <p className="text-xs text-blue-800 dark:text-blue-300">
               110% financing means your bank loan covers the property price plus
               all acquisition costs. This reduces required equity to zero but
-              increases monthly payments and total interest paid. Many German
-              banks offer this for creditworthy borrowers.
+              increases monthly payments and total interest paid. Some German
+              banks offer this to borrowers with strong credit.
             </p>
           </div>
         )}

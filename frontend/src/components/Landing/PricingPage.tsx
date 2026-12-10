@@ -36,7 +36,7 @@ function buildFaq(lifetime: boolean, offer: string) {
       ? {
           // TODO(legal-review): define "lifetime" before ever selling it.
           q: "What does lifetime access mean?",
-          a: "You keep access to everything the pass unlocks, with nothing to renew.",
+          a: "You keep access to all features the pass unlocks, with nothing to renew.",
         }
       : {
           q: "What happens when my pass ends?",
