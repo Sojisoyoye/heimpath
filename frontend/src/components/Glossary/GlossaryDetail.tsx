@@ -5,8 +5,8 @@
 
 import { AlertTriangle, HelpCircle, Lightbulb } from "lucide-react"
 import { useTranslation } from "react-i18next"
-
 import { buildDefinedTermJsonLd } from "@/common/structuredData"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
 import { JsonLd } from "@/components/Common/JsonLd"
@@ -131,7 +131,7 @@ function GlossaryDetail(props: Readonly<IProps>) {
       />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">{term.termDe}</h1>
+        <h1 className={PAGE_TITLE_CLASS}>{term.termDe}</h1>
         <p className="text-lg text-muted-foreground">{term.termEn}</p>
         <p className="text-sm text-muted-foreground">
           {t(`glossary.categories.${term.category}`)}

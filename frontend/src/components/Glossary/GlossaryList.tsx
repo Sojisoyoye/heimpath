@@ -31,13 +31,12 @@ function GlossaryListSkeleton(props: Readonly<{ count?: number }>) {
   const { count = 9 } = props
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="border-t">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={`skeleton-${i}`} className="space-y-3 rounded-lg border p-4">
-          <Skeleton className="h-5 w-20" />
-          <Skeleton className="h-6 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-10 w-full" />
+        <div key={`skeleton-${i}`} className="space-y-2 border-b py-4">
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-4 w-1/4" />
+          <Skeleton className="h-4 w-3/4" />
         </div>
       ))}
     </div>
@@ -170,15 +169,17 @@ function GlossaryList(props: Readonly<IProps>) {
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul aria-label={t("glossary.list.label")} className="border-t">
               {data.data.map((term) => (
-                <GlossaryCard
-                  key={term.id}
-                  term={term}
-                  showCategory={!filter.category}
-                />
+                <li key={term.id}>
+                  <GlossaryCard
+                    term={term}
+                    layout="row"
+                    showCategory={!filter.category}
+                  />
+                </li>
               ))}
-            </div>
+            </ul>
 
             <ListPagination
               page={filter.page ?? 1}

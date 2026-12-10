@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router"
-
 import {
   MAX_TRANSFER_TAX_RATE,
   MIN_TRANSFER_TAX_RATE,
@@ -7,6 +6,7 @@ import {
   transferTaxFor,
 } from "@/common/constants/grunderwerbsteuer"
 import { buildBreadcrumbJsonLd } from "@/common/structuredData"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
@@ -43,7 +43,7 @@ function TransferTaxIndexPage() {
       />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className={PAGE_TITLE_CLASS}>
           Grunderwerbsteuer 2026: rates in all 16 German states
         </h1>
         <p className="text-lg text-muted-foreground">

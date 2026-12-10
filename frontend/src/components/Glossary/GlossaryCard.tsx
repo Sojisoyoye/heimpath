@@ -11,6 +11,8 @@ import type { GlossaryTermSummary } from "@/models/glossary"
 interface IProps {
   term: GlossaryTermSummary
   showCategory?: boolean
+  /** `row` for the browse and search lists, `card` for related terms. */
+  layout?: "card" | "row"
   className?: string
 }
 
@@ -20,11 +22,12 @@ interface IProps {
 
 /** Default component. Glossary term summary card. */
 function GlossaryCard(props: Readonly<IProps>) {
-  const { term, showCategory = true, className } = props
+  const { term, showCategory = true, layout = "card", className } = props
   const { t } = useTranslation("learn")
 
   return (
     <NavCard
+      layout={layout}
       title={term.termDe}
       to="/glossary/$slug"
       params={{ slug: term.slug }}

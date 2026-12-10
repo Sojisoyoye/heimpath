@@ -8,7 +8,7 @@ test("Anonymous user can browse the articles list", async ({ page }) => {
 
   await expect(page).toHaveURL("/articles")
   await expect(
-    page.getByRole("heading", { name: "Content Library" }),
+    page.getByRole("heading", { name: "Articles", exact: true }),
   ).toBeVisible()
 })
 
@@ -28,7 +28,7 @@ test("Anonymous user can browse the glossary list", async ({ page }) => {
 
   await expect(page).toHaveURL("/glossary")
   await expect(
-    page.getByRole("heading", { name: "German Real Estate Glossary" }),
+    page.getByRole("heading", { name: "German property glossary" }),
   ).toBeVisible()
 })
 
@@ -50,7 +50,7 @@ test("Anonymous user can browse the laws list", async ({ page }) => {
 
   await expect(page).toHaveURL("/laws")
   await expect(
-    page.getByRole("heading", { name: "Legal Knowledge Base" }),
+    page.getByRole("heading", { name: "German property law" }),
   ).toBeVisible()
 
   // The saved laws CTA is a logged-in-only feature and must not be shown.

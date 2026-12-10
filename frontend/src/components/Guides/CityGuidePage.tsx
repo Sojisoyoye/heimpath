@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router"
 import { AlertTriangle, Calculator, MapPin, Scale } from "lucide-react"
-
 import {
   CITY_GUIDES,
   CITY_GUIDES_REVIEWED,
@@ -14,6 +13,7 @@ import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
 } from "@/common/structuredData"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -146,7 +146,7 @@ function CityGuidePage(props: Readonly<IProps>) {
       />
 
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">{headline}</h1>
+        <h1 className={PAGE_TITLE_CLASS}>{headline}</h1>
         <p className="text-lg text-muted-foreground">{guide.overview}</p>
         <p className="text-sm text-muted-foreground">
           Last reviewed {formatSince(CITY_GUIDES_REVIEWED)}. Prices are rough

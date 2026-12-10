@@ -15,8 +15,8 @@ import {
   Users,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-
 import { GERMAN_STATES } from "@/common/constants"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { cn } from "@/common/utils"
 import { formatDate } from "@/common/utils/formatters"
 import { LeadGenBanner } from "@/components/Auth"
@@ -214,7 +214,7 @@ function LawDetail(props: IProps) {
 
       <header className="space-y-3">
         <div className="flex items-start justify-between gap-4">
-          <h1 className="text-3xl font-bold tracking-tight">{law.titleEn}</h1>
+          <h1 className={PAGE_TITLE_CLASS}>{law.titleEn}</h1>
           <BookmarkButton
             lawId={law.id}
             isBookmarked={law.isBookmarked ?? false}

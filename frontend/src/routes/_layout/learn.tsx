@@ -9,8 +9,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { Search } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-
 import { isPathEnabled } from "@/common/constants/features"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 import { NavCard } from "@/components/Common/NavCard"
 import { GlobalSearchDialog } from "@/components/Search"
 import { i18next } from "@/i18n"
@@ -93,7 +93,7 @@ function LearnPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">{t("hub.title")}</h1>
+        <h1 className={PAGE_TITLE_CLASS}>{t("hub.title")}</h1>
         <p className="text-lg text-muted-foreground">{t("hub.subtitle")}</p>
       </header>
       <div>

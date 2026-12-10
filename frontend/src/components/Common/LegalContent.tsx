@@ -12,6 +12,7 @@
 
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
 
 import { formatDate } from "@/common/utils/formatters"
 import { LandingFooter } from "@/components/Landing/LandingFooter"
@@ -227,7 +228,7 @@ function LegalPage(props: Readonly<ILegalPageProps>) {
       <LandingHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 py-12 md:px-6">
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <h1 className={PAGE_TITLE_CLASS}>{title}</h1>
           {subtitle && (
             <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
           )}
