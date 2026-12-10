@@ -5,6 +5,7 @@
 
 import { Link, useNavigate } from "@tanstack/react-router"
 import {
+  AlertCircle,
   AlertTriangle,
   Calculator,
   CheckSquare,
@@ -18,11 +19,15 @@ import {
   Upload,
 } from "lucide-react"
 import { useCallback, useState } from "react"
-import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
+import {
+  CONTRACT_ANALYSIS_RETENTION_NOTICE,
+  formatAutoDeleteLabel,
+} from "@/common/constants/dataRetention"
 import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
+import { PreUploadNotice } from "@/components/Common/PreUploadNotice"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -51,6 +56,9 @@ const RISK_BADGE_STYLES: Record<string, string> = {
   medium: "",
   low: "",
 }
+
+/** Matches the backend limit in api/routes/contracts.py. */
+const MAX_CONTRACT_FILE_MB = 20
 
 /******************************************************************************
                               Components
@@ -411,9 +419,20 @@ function UploadForm(props: Readonly<IUploadProps>) {
   const { onAnalyzed } = props
   const { mutate: analyze, isPending } = useAnalyzeContract()
   const [isDragging, setIsDragging] = useState(false)
+  const [fileError, setFileError] = useState<string | null>(null)
 
   function processFile(file: File) {
-    if (!file.name.toLowerCase().endsWith(".pdf")) return
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setFileError("Only PDF files can be analysed. Choose a .pdf file.")
+      return
+    }
+    if (file.size > MAX_CONTRACT_FILE_MB * 1024 * 1024) {
+      setFileError(
+        `This file is larger than ${MAX_CONTRACT_FILE_MB} MB. Choose a smaller PDF or paste the text instead.`,
+      )
+      return
+    }
+    setFileError(null)
     analyze(file, { onSuccess: onAnalyzed })
   }
 
@@ -436,34 +455,46 @@ function UploadForm(props: Readonly<IUploadProps>) {
   }
 
   return (
-    <label
-      className={cn(
-        "block border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer",
-        isDragging
-          ? "border-primary"
-          : "border-muted hover:border-muted-foreground/50",
-      )}
-      onDragOver={(e) => {
-        e.preventDefault()
-        setIsDragging(true)
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
-    >
-      <input
-        type="file"
-        accept=".pdf"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-      <div className="space-y-3">
-        <Upload aria-hidden="true" className="mx-auto h-5 w-5 text-primary" />
-        <p className="text-sm font-medium">Drop your Kaufvertrag PDF here</p>
-        <p className="text-xs text-muted-foreground">
-          or click to browse — PDF only, max 20 MB
+    <div>
+      <label
+        className={cn(
+          "block border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer",
+          isDragging
+            ? "border-primary"
+            : "border-muted hover:border-muted-foreground/50",
+        )}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setIsDragging(true)
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+      >
+        <input
+          type="file"
+          accept=".pdf"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+        <div className="space-y-3">
+          <Upload aria-hidden="true" className="mx-auto h-5 w-5 text-primary" />
+          <p className="text-sm font-medium">Drop your Kaufvertrag PDF here</p>
+          <p className="text-xs text-muted-foreground">
+            or click to browse — PDF only, max {MAX_CONTRACT_FILE_MB} MB
+          </p>
+        </div>
+      </label>
+      {fileError && (
+        <p
+          role="alert"
+          className="mt-3 flex items-center gap-2 text-sm text-destructive"
+          data-testid="contract-file-error"
+        >
+          <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+          {fileError}
         </p>
-      </div>
-    </label>
+      )}
+    </div>
   )
 }
 
@@ -557,6 +588,10 @@ function ContractExplainerPage() {
           <TabsContent value="paste">
             <PasteForm onAnalyzed={setAnalysis} />
           </TabsContent>
+          <PreUploadNotice
+            className="mt-4"
+            retentionNotice={CONTRACT_ANALYSIS_RETENTION_NOTICE}
+          />
         </Tabs>
       ) : (
         <>

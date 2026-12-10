@@ -6,9 +6,9 @@
 import { Link, useNavigate } from "@tanstack/react-router"
 import { AlertCircle, FileText, Info, Upload } from "lucide-react"
 import { useCallback, useState } from "react"
-
 import { DOCUMENT_RETENTION_NOTICE } from "@/common/constants/dataRetention"
 import { cn } from "@/common/utils"
+import { PreUploadNotice } from "@/components/Common/PreUploadNotice"
 import { useUploadDocument } from "@/hooks/mutations"
 import { useDocumentUsage } from "@/hooks/queries"
 
@@ -176,9 +176,10 @@ function DocumentUploadForm(props: IProps) {
 
       <UsageLimitInfo />
 
-      <p className="mt-2 text-xs text-muted-foreground">
-        {DOCUMENT_RETENTION_NOTICE}
-      </p>
+      <PreUploadNotice
+        className="mt-3"
+        retentionNotice={DOCUMENT_RETENTION_NOTICE}
+      />
 
       {validationError && (
         <div className="flex items-center gap-2 mt-3 text-sm text-destructive">

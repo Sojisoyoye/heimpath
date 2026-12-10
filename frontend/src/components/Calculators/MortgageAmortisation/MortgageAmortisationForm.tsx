@@ -182,6 +182,13 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
   const handleSubmit = () => {
     if (!isValid) {
       setShowErrors(true)
+      // Take the user to the first field that needs a value.
+      const firstInvalid = errors.propertyPrice
+        ? "propertyPrice"
+        : errors.interestRate
+          ? "interestRate"
+          : "initialRepaymentRate"
+      document.getElementById(firstInvalid)?.focus()
       return
     }
     setShowErrors(false)

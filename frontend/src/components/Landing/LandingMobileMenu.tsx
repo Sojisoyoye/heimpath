@@ -16,11 +16,25 @@ interface IProps {
 }
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+/** Site links: on mobile the header has room for the CTA only. */
+const SITE_LINKS = [
+  { label: "Home", to: "/" },
+  { label: "Free tools", to: "/tools" },
+  { label: "City guides", to: "/guides" },
+  { label: "Laws", to: "/laws" },
+  { label: "Glossary", to: "/glossary" },
+  { label: "Pricing", to: "/pricing" },
+] as const
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Compact header menu below `sm`: holds Log In and the
- * theme switch so Pricing and the primary CTA fit a 360px screen. */
+/** Default component. Compact header menu below `sm`, at the far right: the
+ * site links, Log in and the theme switch, so the CTA fits a 360px screen. */
 function LandingMobileMenu(props: IProps) {
   const { showLogIn } = props
   const { setTheme } = useTheme()
@@ -38,7 +52,13 @@ function LandingMobileMenu(props: IProps) {
           <span className="sr-only">Open menu</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-44">
+        {SITE_LINKS.map((link) => (
+          <DropdownMenuItem key={link.to} asChild>
+            <Link to={link.to}>{link.label}</Link>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
         {showLogIn && (
           <>
             <DropdownMenuItem asChild>

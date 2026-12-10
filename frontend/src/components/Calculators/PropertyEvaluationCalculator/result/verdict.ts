@@ -154,22 +154,17 @@ export function formatPercent(fraction: number): string {
 }
 
 /**
- * Net yield as a fraction: yearly rent minus the costs a tenant doesn't pay,
- * over the purchase price.
+ * Net yield (Nettorendite) as a fraction: yearly rent minus the costs a tenant
+ * doesn't pay, over the total investment (purchase price plus buying costs).
  */
 export function netYield(results: {
-  grossRentalYield: number
-  netColdRentAnnual: number
+  totalInvestment: number
   monthlyCashflowPretax: number
   monthlyDebtService: number
 }): number {
-  const price =
-    results.grossRentalYield > 0
-      ? results.netColdRentAnnual / results.grossRentalYield
-      : 0
   const yearlyNoi =
     (results.monthlyCashflowPretax + results.monthlyDebtService) * 12
-  return price > 0 ? yearlyNoi / price : 0
+  return results.totalInvestment > 0 ? yearlyNoi / results.totalInvestment : 0
 }
 
 /** "20% deposit + buying costs" for the cash-needed number. */

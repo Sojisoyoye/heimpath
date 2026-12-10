@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/generate-sitemap.mjs",
-    "build": "tsc -p tsconfig.build.json && vite build && vite build --ssr src/entry-server.tsx --outDir dist/server && node prerender.mjs && node scripts/check-prerender-meta.mjs",
+    "build": "tsc -p tsconfig.build.json && vite build && vite build --ssr src/entry-server.tsx --outDir dist/server && node prerender.mjs && node scripts/check-prerender-meta.mjs && node scripts/check-vercel-routes.mjs",
     "check:legal": "node scripts/check-legal-placeholders.mjs",
     "check:copy": "node scripts/check-weak-words.mjs",
     "lint": "biome check --write --unsafe --no-errors-on-unmatched --files-ignore-unknown=true ./",

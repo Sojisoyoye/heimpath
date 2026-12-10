@@ -105,13 +105,13 @@ test.describe("result number helpers", () => {
 
   test("percent and net yield", () => {
     expect(formatPercent(0.037)).toBe("3.7%")
+    // Nettorendite: (rent − owner costs) over price plus buying costs.
     const net = netYield({
-      grossRentalYield: 0.037,
-      netColdRentAnnual: 6993.6,
+      totalInvestment: 210_000,
       monthlyCashflowPretax: -147.8,
       monthlyDebtService: 705.6,
     })
-    expect(formatPercent(net)).toBe("3.5%")
+    expect(formatPercent(net)).toBe("3.2%")
   })
 
   test("cash needed note follows the loan", () => {

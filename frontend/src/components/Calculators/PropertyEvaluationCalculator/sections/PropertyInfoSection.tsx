@@ -23,6 +23,8 @@ import { InputSection, SummaryRows } from "./InputSection"
 interface IProps {
   values: PropertyInfoInputs
   onChange: (updates: Partial<PropertyInfoInputs>) => void
+  /** Inline messages for the required fields, after a failed submit. */
+  errors?: { squareMeters?: string; purchasePrice?: string }
   className?: string
 }
 
@@ -48,7 +50,7 @@ function parseNumber(value: string): number {
 
 /** Default component. Property information section. */
 function PropertyInfoSection(props: IProps) {
-  const { values, onChange, className } = props
+  const { values, onChange, errors, className } = props
   const [showFees, setShowFees] = useState(false)
 
   const handleNumberChange = (
@@ -127,9 +129,11 @@ function PropertyInfoSection(props: IProps) {
         label="Living space (m²)"
         tooltip="Total usable living area in square meters, as listed in the property exposé (Wohnfläche)"
         required
+        error={errors?.squareMeters}
       >
         <Input
           id="squareMeters"
+          aria-invalid={errors?.squareMeters ? true : undefined}
           type="number"
           step="0.1"
           min="0"
@@ -138,9 +142,15 @@ function PropertyInfoSection(props: IProps) {
           onChange={(e) => handlePercentChange("squareMeters", e.target.value)}
         />
       </FormRow>
-      <FormRow htmlFor="purchasePrice" label="Purchase price (€)">
+      <FormRow
+        htmlFor="purchasePrice"
+        label="Purchase price (€)"
+        required
+        error={errors?.purchasePrice}
+      >
         <Input
           id="purchasePrice"
+          aria-invalid={errors?.purchasePrice ? true : undefined}
           type="text"
           inputMode="numeric"
           placeholder="e.g., 240,000"

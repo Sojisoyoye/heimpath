@@ -305,8 +305,8 @@
       "loanOwed": "Loan still owed at year {{year}}",
       "equity": "Your equity",
       "agent": "Agent commission (~3.57%)",
-      "netProfit": "Estimated net profit",
-      "assumptions": "Assumes {{growth}} value growth a year and a typical agent commission of ~3.57% including VAT. Leaves out the buying costs you already paid. No capital gains tax (Spekulationssteuer) is due after 10 years."
+      "netProceeds": "Estimated net sale proceeds",
+      "assumptions": "This is the cash left from the sale, not your profit: it leaves out your down payment, the buying costs and the mortgage payments you made over the {{years}} years. Assumes {{growth}} value growth a year and a typical agent commission of ~3.57% including VAT. No capital gains tax (Spekulationssteuer) is due after 10 years."
     },
     "education": {
       "title": "Understanding German mortgages",
