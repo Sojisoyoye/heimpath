@@ -3,6 +3,7 @@
  * Displays journey completion progress
  */
 
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { useAnimateOnMount } from "@/hooks/useAnimateOnMount"
 
@@ -31,6 +32,7 @@ const SIZE_CLASSES = {
 /** Default component. Progress bar with percentage. */
 function ProgressBar(props: IProps) {
   const { value, max = 100, showLabel = false, size = "md", className } = props
+  const { t } = useTranslation("plan")
   const percentage = Math.min(Math.round((value / max) * 100), 100)
   const animatedPercentage = useAnimateOnMount(percentage)
 
@@ -38,7 +40,9 @@ function ProgressBar(props: IProps) {
     <div className={cn("w-full", className)}>
       {showLabel && (
         <div className="mb-1 flex justify-between text-sm">
-          <span className="text-muted-foreground">Progress</span>
+          <span className="text-muted-foreground">
+            {t("progress.progress")}
+          </span>
           <span className="font-medium">{percentage}%</span>
         </div>
       )}

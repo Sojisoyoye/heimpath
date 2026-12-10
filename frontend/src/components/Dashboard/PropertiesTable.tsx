@@ -5,6 +5,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { cn, formatMoney } from "@/common/utils"
 import type { PropertyEvaluationSummary } from "@/models/propertyEvaluation"
@@ -29,13 +30,8 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const COLUMNS = [
-  "Price",
-  "Cash you need",
-  "Per month, after tax",
-  "Gross yield",
-  "To check",
-] as const
+/** Column header keys in dashboard.json (columns.*), after the flat column. */
+const COLUMNS = ["price", "cash", "monthly", "yield", "toCheck"] as const
 
 const TH =
   "whitespace-nowrap px-3 pb-2.5 text-right text-xs font-medium text-ink-3"
@@ -95,16 +91,17 @@ function PropertyRow(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
 
 /** Default component. Desktop table of saved evaluations (hidden below md). */
 function PropertiesTable(props: Readonly<IProps>) {
+  const { t } = useTranslation("dashboard")
   return (
     <table
       className="tabular-nums hidden w-full border-collapse text-[15px] md:table"
-      aria-label="Your properties"
+      aria-label={t("title")}
       data-testid="properties-table"
     >
       <thead>
         <tr className="border-b">
           <th scope="col" className={cn(TH, "pl-0 text-left")}>
-            Flat
+            {t("columns.flat")}
           </th>
           {COLUMNS.map((col, i) => (
             <th
@@ -112,7 +109,7 @@ function PropertiesTable(props: Readonly<IProps>) {
               scope="col"
               className={cn(TH, i === COLUMNS.length - 1 && "pr-0")}
             >
-              {col}
+              {t(`columns.${col}`)}
             </th>
           ))}
         </tr>

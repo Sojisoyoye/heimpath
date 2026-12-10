@@ -4,6 +4,7 @@
  */
 
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import type { JourneyPublic, JourneyStep } from "@/models/journey"
 import { PlanStepCard } from "./PlanStepCard"
@@ -28,6 +29,7 @@ function StepMarker(
   props: Readonly<{ step: JourneyStep; isSelected: boolean }>,
 ) {
   const { step, isSelected } = props
+  const { t } = useTranslation("plan")
   const isDone = step.status === "completed"
 
   return (
@@ -40,7 +42,7 @@ function StepMarker(
       )}
     >
       {isDone ? (
-        <Check className="h-3.5 w-3.5" aria-label="Done" />
+        <Check className="h-3.5 w-3.5" aria-label={t("plan.done")} />
       ) : (
         step.step_number
       )}
@@ -58,12 +60,13 @@ function PlanStepList(props: Readonly<IProps>) {
     focusOnSelect,
     className,
   } = props
+  const { t } = useTranslation("plan")
   const { steps } = journey
   const lastIndex = steps.length - 1
   const isPlanComplete = planPosition(journey).isComplete
 
   return (
-    <ol aria-label="Your plan" className={cn("border-t", className)}>
+    <ol aria-label={t("plan.ariaLabel")} className={cn("border-t", className)}>
       {steps.map((step, index) => {
         const isSelected = step.id === selectedId
         const isDone = step.status === "completed"
@@ -106,7 +109,7 @@ function PlanStepList(props: Readonly<IProps>) {
               </span>
               {isDone && (
                 <span className="text-[13px] text-ink-3" aria-hidden="true">
-                  Done
+                  {t("plan.done")}
                 </span>
               )}
             </button>

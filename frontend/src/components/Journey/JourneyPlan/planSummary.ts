@@ -6,6 +6,8 @@
 
 import { GERMAN_STATES } from "@/common/constants"
 import { formatMoney } from "@/common/utils"
+import { i18next } from "@/i18n"
+import { getDateLocale, getLocale } from "@/i18n/locales"
 import type { JourneyPublic, JourneyStep, PropertyType } from "@/models/journey"
 
 /******************************************************************************
@@ -26,28 +28,26 @@ interface IPlanPosition {
                               Constants
 ******************************************************************************/
 
-const PROPERTY_NOUNS: Record<PropertyType, string> = {
-  apartment: "Apartment",
-  house: "House",
-  multi_family: "Multi-family house",
-  commercial: "Commercial property",
-  land: "Land",
-}
-
-const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
+const SHORT_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
   year: "numeric",
   timeZone: "UTC",
-})
+}
 
 /******************************************************************************
                               Functions
 ******************************************************************************/
 
-/** "9 Mar 2027" (dates are stored as UTC midnight). */
+/**
+ * "9 Mar 2027" (dates are stored as UTC midnight). English keeps its
+ * day-month order; other languages use their own date format.
+ */
 function formatShortDate(value: string): string {
-  return SHORT_DATE.format(new Date(value))
+  const locale = getLocale() === "en" ? "en-GB" : getDateLocale()
+  return new Intl.DateTimeFormat(locale, SHORT_DATE_OPTIONS).format(
+    new Date(value),
+  )
 }
 
 /** "Leipzig, Sachsen", "Sachsen" or undefined. */
@@ -70,17 +70,31 @@ function planMetaLine(journey: JourneyPublic): string {
   const parts: (string | undefined)[] = [placeName(journey)]
   if (isRental) {
     if (journey.budget_euros) {
-      parts.push(`Rent up to ${formatMoney(journey.budget_euros)}`)
+      parts.push(
+        i18next.t("plan:metaLine.rentUpTo", {
+          amount: formatMoney(journey.budget_euros),
+        }),
+      )
     }
     if (journey.target_purchase_date) {
-      parts.push(`move by ${formatShortDate(journey.target_purchase_date)}`)
+      parts.push(
+        i18next.t("plan:metaLine.moveBy", {
+          date: formatShortDate(journey.target_purchase_date),
+        }),
+      )
     }
   } else {
-    parts.push(PROPERTY_NOUNS[journey.property_type ?? "apartment"])
+    const propertyType: PropertyType = journey.property_type ?? "apartment"
+    parts.push(i18next.t(`plan:propertyNouns.${propertyType}`))
     if (journey.budget_euros) parts.push(formatMoney(journey.budget_euros))
-    if (journey.property_use === "rent_out") parts.push("to rent out")
+    if (journey.property_use === "rent_out")
+      parts.push(i18next.t("plan:metaLine.toRentOut"))
     if (journey.target_purchase_date) {
-      parts.push(`target ${formatShortDate(journey.target_purchase_date)}`)
+      parts.push(
+        i18next.t("plan:metaLine.target", {
+          date: formatShortDate(journey.target_purchase_date),
+        }),
+      )
     }
   }
   return parts.filter(Boolean).join(" · ")

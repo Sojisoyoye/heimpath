@@ -4,6 +4,7 @@
  */
 
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { JOURNEY_PHASES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import type { JourneyPhase } from "@/models/journey"
@@ -28,6 +29,7 @@ function PhaseStep(props: {
   variant: "horizontal" | "vertical"
 }) {
   const { phase, isCurrent, isCompleted, isLast, variant } = props
+  const { t } = useTranslation("plan")
 
   return (
     <div
@@ -59,7 +61,7 @@ function PhaseStep(props: {
             !isCurrent && !isCompleted && "text-muted-foreground",
           )}
         >
-          {phase.label}
+          {t(`phases.${phase.key}`)}
         </span>
       </div>
 

@@ -3,6 +3,7 @@
  * A thin progress bar with one segment per step; done steps are filled.
  */
 
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 
 interface IProps {
@@ -18,15 +19,16 @@ interface IProps {
 /** Default component. Thin segmented progress bar. */
 function PlanSegments(props: Readonly<IProps>) {
   const { completed, total, className } = props
+  const { t } = useTranslation("plan")
 
   return (
     <div
       role="progressbar"
-      aria-label="Plan progress"
+      aria-label={t("progress.label")}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={completed}
-      aria-valuetext={`${completed} of ${total} steps done`}
+      aria-valuetext={t("progress.valueText", { completed, total })}
       className={cn("flex gap-1", className)}
     >
       {Array.from({ length: total }, (_, i) => (

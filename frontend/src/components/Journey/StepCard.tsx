@@ -5,8 +5,9 @@
 
 import { Check, ChevronRight, Circle, Clock, Sparkles } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
-import { JOURNEY_PHASES, PHASE_COLORS } from "@/common/constants"
+import { PHASE_COLORS } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -43,34 +44,18 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+/** Badge icon and variant per status; the label is stepCard.status.<status>. */
 const STATUS_CONFIG: Record<
   StepStatus,
   {
-    label: string
     icon: typeof Check
     variant: "default" | "secondary" | "outline"
   }
 > = {
-  not_started: {
-    label: "Not Started",
-    icon: Circle,
-    variant: "outline",
-  },
-  in_progress: {
-    label: "In Progress",
-    icon: Clock,
-    variant: "outline",
-  },
-  completed: {
-    label: "Completed",
-    icon: Check,
-    variant: "outline",
-  },
-  skipped: {
-    label: "Skipped",
-    icon: Circle,
-    variant: "outline",
-  },
+  not_started: { icon: Circle, variant: "outline" },
+  in_progress: { icon: Clock, variant: "outline" },
+  completed: { icon: Check, variant: "outline" },
+  skipped: { icon: Circle, variant: "outline" },
 }
 
 /******************************************************************************
@@ -80,13 +65,14 @@ const STATUS_CONFIG: Record<
 /** Step status badge. */
 function StatusBadge(props: { status: StepStatus }) {
   const { status } = props
+  const { t } = useTranslation("plan")
   const config = STATUS_CONFIG[status]
   const Icon = config.icon
 
   return (
     <Badge variant={config.variant} className="gap-1">
       <Icon className="h-3 w-3" />
-      {config.label}
+      {t(`stepCard.status.${status}`)}
     </Badge>
   )
 }
@@ -104,6 +90,7 @@ function StepCard(props: IProps) {
     onStepOpen,
     className,
   } = props
+  const { t } = useTranslation("plan")
 
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded)
   const isExpanded =
@@ -153,12 +140,11 @@ function StepCard(props: IProps) {
               variant="outline"
               className={cn("shrink-0 text-xs", PHASE_COLORS[step.phase])}
             >
-              {JOURNEY_PHASES.find((p) => p.key === step.phase)?.label ??
-                step.phase}
+              {t(`phases.${step.phase}`)}
             </Badge>
           )}
           <span className="shrink-0 text-xs text-muted-foreground">
-            Step {step.step_number}
+            {t("stepCard.step", { number: step.step_number })}
           </span>
           <span className="text-xs text-muted-foreground">·</span>
           <CardTitle className="min-w-0 truncate text-sm" title={step.title}>
@@ -170,11 +156,11 @@ function StepCard(props: IProps) {
                 <TooltipTrigger asChild>
                   <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium">
                     <Sparkles className="h-3 w-3 text-primary" />
-                    For you
+                    {t("stepCard.forYou")}
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="top" sideOffset={6}>
-                  This step was added based on your questionnaire answers
+                  {t("stepCard.forYouTooltip")}
                 </TooltipContent>
               </Tooltip>
             )}

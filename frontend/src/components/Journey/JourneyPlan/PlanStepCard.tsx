@@ -8,6 +8,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react"
 import { type ReactNode, useEffect, useId, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { isPathEnabled } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -38,6 +39,7 @@ interface IProps {
 /** Collapsed-by-default detailed guide. */
 function LearnMore(props: Readonly<{ children: ReactNode }>) {
   const { children } = props
+  const { t } = useTranslation("plan")
   const [isOpen, setIsOpen] = useState(false)
   const regionId = useId()
 
@@ -57,7 +59,7 @@ function LearnMore(props: Readonly<{ children: ReactNode }>) {
           )}
           aria-hidden="true"
         />
-        Learn more
+        {t("plan.learnMore")}
       </button>
       <div
         id={regionId}
@@ -88,6 +90,7 @@ function PlanStepCard(props: Readonly<IProps>) {
     marker,
     showFinish,
   } = props
+  const { t } = useTranslation("plan")
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -198,7 +201,7 @@ function PlanStepCard(props: Readonly<IProps>) {
             className="-ml-3 text-muted-foreground"
           >
             <ArrowLeft className="mr-1 h-4 w-4" aria-hidden="true" />
-            Back
+            {t("plan.back")}
           </Button>
           {onNext && (
             <Button
@@ -206,7 +209,7 @@ function PlanStepCard(props: Readonly<IProps>) {
               onClick={onNext}
               {...(showCta ? {} : { "data-primary-cta": true })}
             >
-              Next step
+              {t("plan.nextStep")}
               <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
             </Button>
           )}
@@ -217,7 +220,7 @@ function PlanStepCard(props: Readonly<IProps>) {
               data-testid="plan-finish"
               {...(showCta ? {} : { "data-primary-cta": true })}
             >
-              <Link to="/journeys">Done</Link>
+              <Link to="/journeys">{t("plan.done")}</Link>
             </Button>
           )}
         </div>

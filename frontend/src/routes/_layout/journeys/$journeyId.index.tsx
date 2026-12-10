@@ -5,16 +5,17 @@
 
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { JOURNEY_PHASES } from "@/common/constants"
 import { DeleteJourneyDialog, JourneyDetail } from "@/components/Journey"
+import { useDeletePlan } from "@/components/Journey/usePlanActions"
 import {
-  useDeleteJourney,
   useUpdateStep,
   useUpdateTask,
 } from "@/hooks/mutations/useJourneyMutations"
 import { useJourney, useJourneyProgress } from "@/hooks/queries"
 import { useCelebration } from "@/hooks/useCelebration"
-import useCustomToast from "@/hooks/useCustomToast"
+import { i18next } from "@/i18n"
 import type { JourneyPhase } from "@/models/journey"
 
 /******************************************************************************
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/_layout/journeys/$journeyId/")({
       : undefined,
   }),
   head: () => ({
-    meta: [{ title: "Buying plan - HeimPath" }],
+    meta: [{ title: i18next.t("plan:pageTitle.detail") }],
   }),
 })
 
@@ -44,6 +45,7 @@ function JourneyDetailPage() {
   const { journeyId } = Route.useParams()
   const { phase: initialPhase } = Route.useSearch()
   const navigate = useNavigate()
+  const { t } = useTranslation("plan")
 
   const {
     data: journey,
@@ -54,8 +56,7 @@ function JourneyDetailPage() {
   const { data: progress } = useJourneyProgress(journeyId)
   const updateTask = useUpdateTask(journeyId)
   const updateStep = useUpdateStep(journeyId)
-  const deleteJourney = useDeleteJourney()
-  const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { deletePlan, isPending } = useDeletePlan()
   useCelebration(journey?.steps ?? [])
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
@@ -72,25 +73,17 @@ function JourneyDetailPage() {
   }
 
   const handleDeleteConfirm = () => {
-    deleteJourney.mutate(journeyId, {
-      onSuccess: () => {
-        showSuccessToast("Plan deleted")
-        navigate({ to: "/journeys" })
-      },
-      onError: () => {
-        showErrorToast("We couldn't delete the plan. Try again.")
-      },
-    })
+    deletePlan(journeyId, () => navigate({ to: "/journeys" }))
   }
 
   if (journeyError) {
     return (
       <div className="mx-auto max-w-[760px] py-12">
-        <h1 className="text-xl font-semibold">This plan didn&apos;t load</h1>
+        <h1 className="text-xl font-semibold">{t("loadError.title")}</h1>
         <p className="mt-2 text-muted-foreground">
-          It may have been deleted, or it belongs to another account.{" "}
+          {t("loadError.body")}{" "}
           <Link to="/journeys" className="underline">
-            Back to your plans
+            {t("loadError.back")}
           </Link>
         </p>
       </div>
@@ -115,7 +108,7 @@ function JourneyDetailPage() {
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
         onConfirm={handleDeleteConfirm}
-        isPending={deleteJourney.isPending}
+        isPending={isPending}
       />
     </>
   )

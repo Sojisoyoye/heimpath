@@ -5,7 +5,8 @@
  */
 
 import { ArrowRight, Circle, Target } from "lucide-react"
-import { JOURNEY_PHASES, PHASE_COLORS } from "@/common/constants"
+import { useTranslation } from "react-i18next"
+import { PHASE_COLORS } from "@/common/constants"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,7 @@ interface IProps {
 /** Default component. Sticky next-step orientation card. */
 function NextStepWidget(props: IProps) {
   const { journey, progress, onContinue } = props
+  const { t } = useTranslation("plan")
 
   const activeStep = journey.steps.find(
     (s) => s.step_number === journey.current_step_number,
@@ -45,13 +47,11 @@ function NextStepWidget(props: IProps) {
 
   if (isComplete || !activeStep) return null
 
-  const pendingTasks = activeStep.tasks.filter((t) => !t.is_completed)
+  const pendingTasks = activeStep.tasks.filter((task) => !task.is_completed)
   const shownTasks = pendingTasks.slice(0, 2)
   const hiddenTaskCount = pendingTasks.length - shownTasks.length
 
-  const phaseLabel =
-    JOURNEY_PHASES.find((p) => p.key === activeStep.phase)?.label ??
-    activeStep.phase
+  const phaseLabel = t(`phases.${activeStep.phase}`)
   const progressPercent = Math.round(
     progress?.progress_percentage ?? journey.progress_percentage,
   )
@@ -74,12 +74,19 @@ function NextStepWidget(props: IProps) {
               {phaseLabel}
             </Badge>
             <span className="text-xs text-muted-foreground">
-              {completedSteps} of {totalSteps} steps &middot; {progressPercent}%
+              {t("nextStep.stepsProgress", {
+                completed: completedSteps,
+                total: totalSteps,
+                percent: progressPercent,
+              })}
             </span>
           </div>
 
           <p className="text-sm font-medium leading-snug">
-            Step {activeStep.step_number}: {activeStep.title}
+            {t("nextStep.stepTitle", {
+              number: activeStep.step_number,
+              title: activeStep.title,
+            })}
           </p>
 
           {shownTasks.length > 0 && (
@@ -95,8 +102,7 @@ function NextStepWidget(props: IProps) {
               ))}
               {hiddenTaskCount > 0 && (
                 <li className="pl-[18px] text-xs text-muted-foreground">
-                  +{hiddenTaskCount} more{" "}
-                  {hiddenTaskCount === 1 ? "task" : "tasks"}
+                  {t("nextStep.moreTasks", { count: hiddenTaskCount })}
                 </li>
               )}
             </ul>
@@ -109,7 +115,7 @@ function NextStepWidget(props: IProps) {
           className="shrink-0 gap-1.5"
           onClick={() => onContinue(activeStep.phase as JourneyPhase)}
         >
-          Open next step
+          {t("nextStep.open")}
           <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       </CardContent>

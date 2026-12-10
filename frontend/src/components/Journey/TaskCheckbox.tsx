@@ -3,6 +3,7 @@
  * Individual task item with completion toggle
  */
 
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Checkbox } from "@/components/ui/checkbox"
 import type { JourneyTask } from "@/models/journey"
@@ -29,6 +30,7 @@ function TaskCheckbox(props: IProps) {
     showOptionalLabel = false,
     className,
   } = props
+  const { t } = useTranslation("plan")
 
   const handleChange = (checked: boolean) => {
     onToggle(task.id, checked)
@@ -60,7 +62,7 @@ function TaskCheckbox(props: IProps) {
         {task.title}
         {showOptionalLabel && !task.is_required && (
           <span className="ml-1.5 text-[13px] font-normal text-ink-3 no-underline">
-            Optional
+            {t("plan.optional")}
           </span>
         )}
         {task.description && (
