@@ -53,6 +53,9 @@ test.describe("pricing page", () => {
     await expect(withdrawal).toContainText("pro-rata")
     await expect(withdrawal).toContainText("§356(4) BGB")
     await expect(withdrawal).not.toContainText("fully begun")
+    // The example names the short offer, not the VAT clause mid-sentence.
+    await expect(withdrawal).toContainText(/with the €\d+ pass for/)
+    await expect(withdrawal).not.toContainText("UStG")
     await expect(page.getByTestId("withdrawal-form")).toContainText(
       "HeimPath Pass",
     )
