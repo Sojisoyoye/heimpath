@@ -36,7 +36,7 @@ function DueDiligenceAndOffer(props: Readonly<IProps>) {
           },
           {
             icon: Scale,
-            label: "Teilungserklärung for flats (ETW)",
+            label: "Teilungserklärung for apartments (ETW)",
             detail:
               "For apartments, review the Teilungserklärung and Gemeinschaftsordnung. These set the rules for shared costs, parking, and structural changes. Check the Instandhaltungsrücklage balance.",
           },

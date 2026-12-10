@@ -33,7 +33,7 @@ function NewJourneyPage() {
         className="-ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Buying plans
+        Your plans
       </Link>
       <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
         {FEATURES.rentalJourney

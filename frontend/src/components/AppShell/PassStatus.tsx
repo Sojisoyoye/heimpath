@@ -1,6 +1,6 @@
 /**
- * Pass status in the top bar: "Pass active until 9 Dec 2027" for pass
- * holders, a quiet "Get the pass" link for users without paid access.
+ * Pass link in the top bar: a quiet "Get the pass" link for users without
+ * paid access. Pass holders see nothing here; the end date is in Settings.
  */
 
 import { Link } from "@tanstack/react-router"
@@ -15,51 +15,13 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const PASS_DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Europe/Berlin",
-})
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-/** Status text for a user with an active pass, or null. */
-function passStatusText(user: UserPublic): string | null {
-  // The API clears pass_code once a pass has ended.
-  if (!user.pass_code) return null
-  if (!user.pass_expires_at) return "Lifetime pass"
-  return `Pass active until ${PASS_DATE.format(new Date(user.pass_expires_at))}`
-}
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Pass status or a quiet link to get the pass. */
+/** Default component. A quiet link to get the pass, or nothing. */
 function PassStatus(props: Readonly<IProps>) {
   const { user, className } = props
-  if (!user) return null
-
-  const text = passStatusText(user)
-  if (text) {
-    return (
-      <span
-        className={cn("text-sm text-muted-foreground", className)}
-        data-testid="pass-status"
-      >
-        {text}
-      </span>
-    )
-  }
-
-  // Admins and legacy subscribers have access without a pass: nothing to say.
-  if (hasPaidAccess(user)) return null
+  if (!user || user.pass_code || hasPaidAccess(user)) return null
 
   return (
     <Link
@@ -80,4 +42,4 @@ function PassStatus(props: Readonly<IProps>) {
                               Export
 ******************************************************************************/
 
-export { PassStatus, passStatusText }
+export { PassStatus }

@@ -83,7 +83,7 @@ function ReadOnlyJourney(props: IProps) {
         className="-ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Buying plans
+        Your plans
       </Link>
 
       <div className="mt-2 flex items-start justify-between gap-4">

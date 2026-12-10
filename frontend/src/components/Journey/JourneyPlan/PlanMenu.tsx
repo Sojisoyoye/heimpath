@@ -14,7 +14,7 @@ import {
 
 interface IProps {
   onDelete: () => void
-  /** Accessible name of the trigger, e.g. "Options for My flat". */
+  /** Accessible name of the trigger, e.g. "Options for My apartment". */
   label?: string
 }
 

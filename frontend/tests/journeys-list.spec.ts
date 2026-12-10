@@ -1,5 +1,5 @@
 /**
- * Buying plans list (/journeys): one hairline row per plan with its facts,
+ * Your plans list (/journeys): one hairline row per plan with its facts,
  * "Step 1 of 7" over a thin bar and the next step. One primary action per
  * screen; delete lives in a quiet row menu.
  */
@@ -40,12 +40,12 @@ test.describe("buying plans list", () => {
   }) => {
     const id = await createPlan(page)
     await expect(page.getByTestId("plan-meta")).toHaveText(
-      "Niedersachsen · Flat · €200,000",
+      "Niedersachsen · Apartment · €200,000",
     )
 
     await page.goto("/journeys")
     await expect(
-      page.getByRole("heading", { name: "Buying plans", level: 1 }),
+      page.getByRole("heading", { name: "Your plans", level: 1 }),
     ).toBeVisible()
     await expect(page.locator("main [data-primary-cta]")).toHaveCount(1)
     await expect(
@@ -54,7 +54,7 @@ test.describe("buying plans list", () => {
 
     const row = rowFor(page, id)
     await expect(row).toContainText("My Property Journey")
-    await expect(row).toContainText("Niedersachsen · Flat · €200,000")
+    await expect(row).toContainText("Niedersachsen · Apartment · €200,000")
     await expect(row).toContainText("Step 1 of 7")
     await expect(row).toContainText("Next: Know your total cost")
     await expect(row.getByRole("progressbar")).toHaveAttribute(

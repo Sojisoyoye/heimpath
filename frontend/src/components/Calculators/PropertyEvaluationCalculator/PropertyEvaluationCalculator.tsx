@@ -13,6 +13,7 @@ import { useCustomToast } from "@/hooks"
 import useAuth from "@/hooks/useAuth"
 import { handleError } from "@/utils"
 import {
+  clearStorage,
   createInitialState,
   loadFromStorage,
   saveToStorage,
@@ -117,9 +118,12 @@ function PropertyEvaluationCalculator(
     setSaved,
   })
 
+  // Keep a draft only while the form is open: once the user sees the result,
+  // the next "Check a property" starts empty (the numbers stay in memory for
+  // Save, Edit and the PDF).
   useEffect(() => {
-    if (!viewingSaved) saveToStorage(storageKey, state)
-  }, [storageKey, state, viewingSaved])
+    if (!viewingSaved && step === "inputs") saveToStorage(storageKey, state)
+  }, [storageKey, state, viewingSaved, step])
 
   useEffect(() => {
     onStepChange?.(step)
@@ -220,7 +224,10 @@ function PropertyEvaluationCalculator(
           onImported={listingImport.handleImported}
           onDismissImport={listingImport.dismissImport}
           onReset={handleReset}
-          onSubmit={() => goTo("result")}
+          onSubmit={() => {
+            clearStorage(storageKey)
+            goTo("result")
+          }}
         >
           {saving.savedEvals && saving.savedEvals.data.length > 0 && (
             <SavedEvaluations

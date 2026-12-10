@@ -1618,7 +1618,7 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
     StepTemplate(
         step_number=3,
         phase=JourneyPhase.BUYING,
-        title="Find and evaluate a flat",
+        title="Find and evaluate an apartment",
         description=(
             "An evaluation shows the monthly cost, the cash you need and possible "
             "red flags before you pay for surveys or lawyers."
@@ -1627,11 +1627,11 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         content_key="find_and_evaluate",
         tasks=[
             {
-                "title": "Shortlist flats on ImmoScout24 or Immowelt",
+                "title": "Shortlist apartments on ImmoScout24 or Immowelt",
                 "is_required": False,
             },
             {
-                "title": "Evaluate your favourite flat",
+                "title": "Evaluate your favourite apartment",
                 "is_required": True,
                 "task_key": EVALUATION_TASK_KEY,
             },
@@ -1726,7 +1726,7 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
         phase=JourneyPhase.OWNERSHIP,
         title="Get the keys and register",
         description=(
-            "You own the flat once the Grundbuch shows your name; from the "
+            "You own the apartment once the Grundbuch shows your name; from the "
             "handover, insurance and running costs are yours."
         ),
         estimated_duration_days=30,
@@ -2294,10 +2294,14 @@ def _with_v3_defaults(answers: QuestionnaireAnswers) -> QuestionnaireAnswers:
 
 
 def _v3_wording(text: str | None, answers: QuestionnaireAnswers) -> str | None:
-    """Say "flat" for apartments and "property" for every other type."""
+    """Say "apartment" for apartments and "property" for every other type."""
     if text is None or answers.property_type == PropertyType.APARTMENT:
         return text
-    return text.replace("flats", "properties").replace("flat", "property")
+    return (
+        text.replace("an apartment", "a property")
+        .replace("apartments", "properties")
+        .replace("apartment", "property")
+    )
 
 
 def _personalize_total_cost(
@@ -2601,7 +2605,7 @@ _V3_STEP_DONE_WHEN: dict[str, tuple[str, ...]] = {
     "keys_registration": ("ownership_transfer",),
 }
 
-# v3 task title (before "flat"/"property" wording) -> legacy tasks that mean
+# v3 task title (before "apartment"/"property" wording) -> legacy tasks that mean
 # the same. Each inner tuple is a group of alternatives (title prefixes); the
 # v3 task counts as done when every group has a completed legacy task.
 _V3_TASK_DONE_WHEN: dict[str, tuple[tuple[str, ...], ...]] = {
@@ -2617,8 +2621,10 @@ _V3_TASK_DONE_WHEN: dict[str, tuple[tuple[str, ...], ...]] = {
         ("Request a proof of funds letter",),
     ),
     "Plan the transfer to a German bank account": (("Plan your funds transfer",),),
-    "Shortlist flats on ImmoScout24 or Immowelt": (("Schedule and attend viewings",),),
-    "Evaluate your favourite flat": (("Run evaluation calculator",),),
+    "Shortlist apartments on ImmoScout24 or Immowelt": (
+        ("Schedule and attend viewings",),
+    ),
+    "Evaluate your favourite apartment": (("Run evaluation calculator",),),
     "Check the rent you can charge (Mietspiegel)": (("Look up local Mietspiegel",),),
     "Read the Grundbuchauszug and the Energieausweis": (
         ("Check the Grundbuchauszug", "Request Grundbuchauszug"),
@@ -2655,7 +2661,7 @@ _V3_TASK_DONE_WHEN: dict[str, tuple[tuple[str, ...], ...]] = {
 }
 
 # Look the matchers up by the template's title, so the wording swap
-# ("flat" -> "property") does not hide a match.
+# ("apartment" -> "property") does not hide a match.
 _V3_TEMPLATE_TITLES: dict[tuple[str, int], str] = {
     (t.content_key, i): task["title"]
     for t in BUYING_STEP_TEMPLATES_V3

@@ -153,6 +153,15 @@ export function saveToStorage(
   }
 }
 
+/** Forget the saved draft, so the next visit starts with an empty form. */
+export function clearStorage(journeyId: string): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY_PREFIX + journeyId)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /** Fill fields a saved (possibly older) evaluation doesn't have with defaults. */
 export function withDefaults(
   inputs: PropertyEvaluationState,

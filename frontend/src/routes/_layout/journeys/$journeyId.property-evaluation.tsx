@@ -18,7 +18,7 @@ export const Route = createFileRoute(
 )({
   component: PropertyEvaluationPage,
   head: () => ({
-    meta: [{ title: "Check a flat - HeimPath" }],
+    meta: [{ title: "Check an apartment - HeimPath" }],
   }),
 })
 

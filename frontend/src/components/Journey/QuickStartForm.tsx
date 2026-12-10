@@ -61,7 +61,7 @@ const FINANCING_OPTIONS: IChipOption<FinancingType>[] = [
 ]
 
 const PROPERTY_TYPE_OPTIONS: IChipOption<PropertyType>[] = [
-  { value: "apartment", label: "Flat" },
+  { value: "apartment", label: "Apartment" },
   { value: "house", label: "House" },
 ]
 

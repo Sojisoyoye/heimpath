@@ -119,7 +119,7 @@ def test_legacy_journey_without_progress_gets_fresh_v3_steps(
     assert [s.title for s in steps] == [
         "Know your total cost",
         "Get your financing ready",
-        "Find and evaluate a flat",
+        "Find and evaluate an apartment",
         "Check the paperwork and make an offer",
         "Review the contract and sign at the notary",
         "Pay the tax and the purchase price",
@@ -175,7 +175,7 @@ def test_legacy_progress_carries_over_where_it_maps(
     assert financing.status == StepStatus.COMPLETED
 
     evaluate = steps["find_and_evaluate"]
-    assert _task(evaluate, "Evaluate your favourite flat").is_completed
+    assert _task(evaluate, "Evaluate your favourite apartment").is_completed
     assert evaluate.status == StepStatus.COMPLETED
 
     offer = steps["paperwork_and_offer"]

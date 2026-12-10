@@ -381,7 +381,7 @@ function JourneyDetail(props: IProps) {
           <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[32px]">
               {journey.journey_type === "rental"
-                ? `Flat search in ${stateName}`
+                ? `Apartment search in ${stateName}`
                 : `${propertyLabel || "Property"} in ${stateName}`}
             </h1>
             {onDelete && <PlanMenu onDelete={onDelete} />}
