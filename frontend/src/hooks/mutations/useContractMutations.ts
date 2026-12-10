@@ -3,6 +3,7 @@
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 import useCustomToast from "@/hooks/useCustomToast"
 import { queryKeys } from "@/query/queryKeys"
 import { ContractService } from "@/services/ContractService"
@@ -42,6 +43,7 @@ export function useAnalyzeContractText() {
  */
 export function useShareContractAnalysis(analysisId: string) {
   const queryClient = useQueryClient()
+  const { t } = useTranslation("contract")
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
   return useMutation({
@@ -53,10 +55,10 @@ export function useShareContractAnalysis(analysisId: string) {
       queryClient.invalidateQueries({
         queryKey: queryKeys.contracts.all,
       })
-      showSuccessToast("Shareable link generated.")
+      showSuccessToast(t("share.generated"))
     },
     onError: () => {
-      showErrorToast("Could not generate share link. Please try again.")
+      showErrorToast(t("share.failed"))
     },
   })
 }
@@ -66,6 +68,7 @@ export function useShareContractAnalysis(analysisId: string) {
  */
 export function useDeleteContractAnalysis() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation("contract")
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
   return useMutation({
@@ -76,10 +79,10 @@ export function useDeleteContractAnalysis() {
         queryKey: queryKeys.contracts.detail(analysisId),
       })
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all })
-      showSuccessToast("Contract analysis deleted.")
+      showSuccessToast(t("delete.deleted"))
     },
     onError: () => {
-      showErrorToast("Could not delete the analysis. Please try again.")
+      showErrorToast(t("delete.failed"))
     },
   })
 }

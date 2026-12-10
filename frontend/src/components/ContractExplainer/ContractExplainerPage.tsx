@@ -4,6 +4,7 @@
  */
 
 import { Link, useNavigate } from "@tanstack/react-router"
+import type { TFunction } from "i18next"
 import {
   AlertCircle,
   AlertTriangle,
@@ -20,14 +21,16 @@ import {
   Upload,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { ApiError } from "@/client"
-import {
-  CONTRACT_ANALYSIS_RETENTION_NOTICE,
-  formatAutoDeleteLabel,
-} from "@/common/constants/dataRetention"
-import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
+import { DOCUMENT_RETENTION_DAYS } from "@/common/constants/dataRetention"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
+import {
+  formatDate,
+  formatMoney,
+  formatNumber,
+} from "@/common/utils/formatters"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { PreUploadNotice } from "@/components/Common/PreUploadNotice"
 import { Badge } from "@/components/ui/badge"
@@ -44,7 +47,11 @@ import {
 } from "@/hooks/mutations"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
-import type { ContractAnalysis, NotaryQuestion } from "@/models/contract"
+import type {
+  ContractAnalysis,
+  NotaryQuestion,
+  RiskLevel,
+} from "@/models/contract"
 import { ClauseCard } from "./ClauseCard"
 import { DeleteContractAnalysisDialog } from "./DeleteContractAnalysisDialog"
 
@@ -62,24 +69,69 @@ const RISK_BADGE_STYLES: Record<string, string> = {
 /** Matches the backend limit in api/routes/contracts.py. */
 const MAX_CONTRACT_FILE_MB = 20
 
-const ANALYSIS_ERROR_FALLBACK =
-  "The analysis didn't finish. Nothing was saved. Please try again."
+/** Backend error codes (api/routes/contracts.py) that have their own copy. */
+const KNOWN_ERROR_CODES = [
+  "analysis_unavailable",
+  "analysis_empty",
+  "no_text_found",
+] as const
+
+type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number]
+
+const EXPIRY_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+}
+
+type ContractT = TFunction<"contract">
 
 /******************************************************************************
                               Functions
 ******************************************************************************/
 
-/** Turn an analyse error into a short, user-safe message. */
-function analysisErrorMessage(err: unknown): string {
-  if (err instanceof ApiError) {
-    const detail = (err.body as { detail?: unknown } | undefined)?.detail
-    if (typeof detail === "string" && detail) return detail
-    if (detail && typeof detail === "object" && "message" in detail) {
-      const { message } = detail as { message?: unknown }
-      if (typeof message === "string" && message) return message
-    }
+function isKnownErrorCode(code: unknown): code is KnownErrorCode {
+  return (KNOWN_ERROR_CODES as readonly unknown[]).includes(code)
+}
+
+/**
+ * Turn an analyse error into a short, user-safe message. Known error codes
+ * get translated copy. Other backend messages exist only in English: English
+ * shows them as before, German shows a generic message instead.
+ */
+function analysisErrorMessage(err: unknown, t: ContractT): string {
+  if (!(err instanceof ApiError)) return t("errors.fallback")
+  const detail = (err.body as { detail?: unknown } | undefined)?.detail
+  if (typeof detail === "string" && detail) {
+    return err.status === 429
+      ? t("errors.rateLimited", { detail })
+      : t("errors.passthrough", { detail })
   }
-  return ANALYSIS_ERROR_FALLBACK
+  return structuredErrorMessage(detail, t) ?? t("errors.fallback")
+}
+
+/** Message for a `{ code, message }` error detail, if it has one. */
+function structuredErrorMessage(
+  detail: unknown,
+  t: ContractT,
+): string | undefined {
+  if (!detail || typeof detail !== "object") return undefined
+  const { code, message } = detail as { code?: unknown; message?: unknown }
+  if (isKnownErrorCode(code)) return t(`errors.${code}`)
+  if (typeof message === "string" && message) {
+    return t("errors.passthrough", { detail: message })
+  }
+  return undefined
+}
+
+/** Copy the public share link for an analysis. */
+function copyShareLink(shareId: string) {
+  const url = `${window.location.origin}/contract-explainer/shared/${shareId}`
+  navigator.clipboard.writeText(url)
+}
+
+function overallRiskLabel(risk: RiskLevel, t: ContractT): string {
+  return t(`results.overallRisk.${risk}`)
 }
 
 /******************************************************************************
@@ -89,6 +141,7 @@ function analysisErrorMessage(err: unknown): string {
 /** Inline error shown next to the analyse control. */
 function AnalysisError(props: Readonly<{ error: unknown }>) {
   const { error } = props
+  const { t } = useTranslation("contract")
   return (
     <p
       role="alert"
@@ -96,7 +149,7 @@ function AnalysisError(props: Readonly<{ error: unknown }>) {
       data-testid="contract-analysis-error"
     >
       <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5" />
-      {analysisErrorMessage(error)}
+      {analysisErrorMessage(error, t)}
     </p>
   )
 }
@@ -108,6 +161,7 @@ interface INotaryChecklistProps {
 /** Interactive notary checklist. */
 function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
   const { questions } = props
+  const { t } = useTranslation("contract")
   const [checked, setChecked] = useState<Set<number>>(new Set())
 
   const toggle = useCallback((i: number) => {
@@ -122,7 +176,7 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">
-          What to Ask Your Notary
+          {t("checklist.title")}
           <Badge variant="outline" className="ml-2 text-xs">
             {checked.size}/{questions.length}
           </Badge>
@@ -152,7 +206,9 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
               </p>
               <div className="flex gap-1.5 mt-0.5 flex-wrap">
                 <Badge variant="outline" className="text-xs">
-                  {q.priority}
+                  {t(`checklist.priority.${q.priority}`, {
+                    defaultValue: q.priority,
+                  })}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
                   {q.relatedClause}
@@ -173,6 +229,7 @@ interface IUpgradeCtaProps {
 /** Pass CTA shown when clauses are truncated. */
 function UpgradeCta(props: Readonly<IUpgradeCtaProps>) {
   const { hiddenCount } = props
+  const { t } = useTranslation("contract")
   const navigate = useNavigate()
 
   return (
@@ -181,22 +238,20 @@ function UpgradeCta(props: Readonly<IUpgradeCtaProps>) {
       <div className="absolute inset-0 z-10 bg-background/80 backdrop-blur-sm rounded-lg flex flex-col items-center justify-center gap-3 text-center px-4">
         <Lock className="h-5 w-5 text-primary" />
         <p className="text-sm font-medium">
-          {hiddenCount} more clause{hiddenCount !== 1 ? "s" : ""} available with
-          the HeimPath Pass
+          {t("upgrade.more", { count: hiddenCount })}
         </p>
         <p className="text-xs text-muted-foreground max-w-xs">
-          Get the pass to see the full analysis, notary checklist, and detailed
-          risk explanations for all clauses.
+          {t("upgrade.body")}
         </p>
         <Button
           size="sm"
           onClick={() => navigate({ to: "/settings", search: { tab: "plan" } })}
         >
-          Get the HeimPath Pass
+          {t("upgrade.cta")}
         </Button>
       </div>
       {/* Blurred placeholder clause */}
-      <div className="rounded-lg border p-4 blur-sm select-none pointer-events-none">
+      <div className="min-h-52 rounded-lg border p-4 blur-sm select-none pointer-events-none">
         <div className="h-4 bg-muted rounded w-3/4 mb-2" />
         <div className="h-3 bg-muted rounded w-full mb-1" />
         <div className="h-3 bg-muted rounded w-5/6" />
@@ -212,22 +267,21 @@ interface IShareButtonProps {
 /** Share button — generates link and copies it. */
 function ShareButton(props: Readonly<IShareButtonProps>) {
   const { analysis } = props
+  const { t } = useTranslation("contract")
   const { showSuccessToast } = useCustomToast()
   const { mutate: share, isPending } = useShareContractAnalysis(analysis.id)
 
   function handleShare() {
     if (analysis.shareId) {
-      const url = `${window.location.origin}/contract-explainer/shared/${analysis.shareId}`
-      navigator.clipboard.writeText(url)
-      showSuccessToast("Link copied to clipboard!")
+      copyShareLink(analysis.shareId)
+      showSuccessToast(t("share.copied"))
       return
     }
     share(undefined, {
       onSuccess: (updated) => {
         if (updated.shareId) {
-          const url = `${window.location.origin}/contract-explainer/shared/${updated.shareId}`
-          navigator.clipboard.writeText(url)
-          showSuccessToast("Link copied to clipboard!")
+          copyShareLink(updated.shareId)
+          showSuccessToast(t("share.copied"))
         }
       },
     })
@@ -245,7 +299,7 @@ function ShareButton(props: Readonly<IShareButtonProps>) {
       ) : (
         <Share2 className="h-4 w-4 mr-1.5" />
       )}
-      {analysis.shareId ? "Copy Link" : "Share"}
+      {analysis.shareId ? t("share.copy") : t("share.share")}
     </Button>
   )
 }
@@ -258,6 +312,7 @@ interface IDeleteButtonProps {
 /** Delete button — confirms, then permanently deletes the analysis. */
 function DeleteAnalysisButton(props: Readonly<IDeleteButtonProps>) {
   const { analysisId, onDeleted } = props
+  const { t } = useTranslation("contract")
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const { mutate: deleteAnalysis, isPending } = useDeleteContractAnalysis()
 
@@ -279,7 +334,7 @@ function DeleteAnalysisButton(props: Readonly<IDeleteButtonProps>) {
         disabled={isPending}
       >
         <Trash2 className="h-4 w-4 mr-1.5" />
-        Delete
+        {t("delete.button")}
       </Button>
       <DeleteContractAnalysisDialog
         open={isDialogOpen}
@@ -300,6 +355,7 @@ interface IResultsProps {
 /** Renders the full analysis results. */
 function AnalysisResults(props: Readonly<IResultsProps>) {
   const { analysis, isPremium, onDeleted } = props
+  const { t } = useTranslation("contract")
 
   const clauses = analysis.analyzedClauses ?? []
   const checklist = analysis.notaryChecklist ?? []
@@ -315,15 +371,16 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           <h2 className="text-lg font-semibold">{analysis.filename}</h2>
           {!isEmpty && (
             <p className="text-sm text-muted-foreground">
-              {analysis.clauseCount} clause
-              {analysis.clauseCount !== 1 ? "s" : ""} analyzed
+              {t("results.clausesAnalyzed", { count: analysis.clauseCount })}
             </p>
           )}
           <p className="text-xs text-muted-foreground mt-1">
-            {formatAutoDeleteLabel(analysis.expiresAt)}
+            {t("results.autoDelete", {
+              date: formatDate(analysis.expiresAt, EXPIRY_DATE_FORMAT),
+            })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {analysis.overallRiskAssessment && (
             <Badge
               variant="outline"
@@ -332,10 +389,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
                 RISK_BADGE_STYLES[analysis.overallRiskAssessment],
               )}
             >
-              Overall:{" "}
-              {analysis.overallRiskAssessment.charAt(0).toUpperCase() +
-                analysis.overallRiskAssessment.slice(1)}{" "}
-              Risk
+              {overallRiskLabel(analysis.overallRiskAssessment, t)}
             </Badge>
           )}
           <ShareButton analysis={analysis} />
@@ -346,13 +400,13 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
         </div>
       </div>
 
-      <LegalDisclaimer variant="legal">{AI_OUTPUT_NOTICE}</LegalDisclaimer>
+      <LegalDisclaimer variant="legal">{t("notices.aiOutput")}</LegalDisclaimer>
 
       {/* Summary */}
       {analysis.summary && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Summary</CardTitle>
+            <CardTitle className="text-base">{t("results.summary")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -381,11 +435,12 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">
-                Purchase price detected: €
-                {analysis.purchasePrice.toLocaleString("de-DE")}
+                {t("results.priceDetected", {
+                  price: formatMoney(analysis.purchasePrice),
+                })}
               </p>
               <p className="text-xs text-muted-foreground">
-                See this property's monthly cashflow and yield.
+                {t("results.priceHint")}
               </p>
             </div>
             <Button asChild size="sm" className="shrink-0">
@@ -396,7 +451,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
                   purchasePrice: analysis.purchasePrice,
                 }}
               >
-                Evaluate this property
+                {t("results.evaluate")}
               </Link>
             </Button>
           </CardContent>
@@ -410,15 +465,12 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           data-testid="contract-analysis-empty"
         >
           <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0 mt-0.5" />
-          <p>
-            This analysis has no clauses. The analysis service may have failed;
-            run it again.
-          </p>
+          <p>{t("results.empty")}</p>
         </div>
       ) : (
         <div>
           <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
-            Clauses
+            {t("results.clauses")}
           </h3>
           <div className="space-y-3">
             {clauses.map((clause, i) => (
@@ -439,8 +491,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           <CardContent className="pt-4 flex items-center gap-3">
             <Lock className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm text-muted-foreground">
-              Get the HeimPath Pass to unlock the notary checklist and all
-              clause explanations.
+              {t("results.passNotice")}
             </p>
           </CardContent>
         </Card>
@@ -456,13 +507,14 @@ interface IUploadProps {
 /** Shared pulsing loading indicator shown while AI analysis is in progress. */
 function AnalyzingIndicator(props: Readonly<{ subtitle: string }>) {
   const { subtitle } = props
+  const { t } = useTranslation("contract")
   return (
     <div className="border-2 border-dashed border-muted rounded-xl p-10 text-center space-y-3">
       <FileText
         aria-hidden="true"
         className="mx-auto h-5 w-5 animate-pulse text-primary"
       />
-      <p className="text-sm font-medium">Analyzing your contract with AI…</p>
+      <p className="text-sm font-medium">{t("analyzing.title")}</p>
       <p className="text-xs text-muted-foreground">{subtitle}</p>
     </div>
   )
@@ -471,6 +523,7 @@ function AnalyzingIndicator(props: Readonly<{ subtitle: string }>) {
 /** File upload form with drag-and-drop. */
 function UploadForm(props: Readonly<IUploadProps>) {
   const { onAnalyzed } = props
+  const { t } = useTranslation("contract")
   const { mutate: analyze, isPending, error } = useAnalyzeContract()
   const [isDragging, setIsDragging] = useState(false)
   const [fileError, setFileError] = useState<string | null>(null)
@@ -479,13 +532,11 @@ function UploadForm(props: Readonly<IUploadProps>) {
 
   function processFile(file: File) {
     if (!file.name.toLowerCase().endsWith(".pdf")) {
-      setFileError("Only PDF files can be analysed. Choose a .pdf file.")
+      setFileError(t("upload.onlyPdf"))
       return
     }
     if (file.size > MAX_CONTRACT_FILE_MB * 1024 * 1024) {
-      setFileError(
-        `This file is larger than ${MAX_CONTRACT_FILE_MB} MB. Choose a smaller PDF or paste the text instead.`,
-      )
+      setFileError(t("upload.tooLarge", { mb: MAX_CONTRACT_FILE_MB }))
       return
     }
     setFileError(null)
@@ -508,9 +559,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
   }
 
   if (isPending) {
-    return (
-      <AnalyzingIndicator subtitle="This may take up to 60 seconds for large contracts." />
-    )
+    return <AnalyzingIndicator subtitle={t("analyzing.subtitleLarge")} />
   }
 
   return (
@@ -537,9 +586,9 @@ function UploadForm(props: Readonly<IUploadProps>) {
         />
         <div className="space-y-3">
           <Upload aria-hidden="true" className="mx-auto h-5 w-5 text-primary" />
-          <p className="text-sm font-medium">Drop your Kaufvertrag PDF here</p>
+          <p className="text-sm font-medium">{t("upload.drop")}</p>
           <p className="text-xs text-muted-foreground">
-            or click to browse — PDF only, max {MAX_CONTRACT_FILE_MB} MB
+            {t("upload.browse", { mb: MAX_CONTRACT_FILE_MB })}
           </p>
         </div>
       </label>
@@ -567,7 +616,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
                 onClick={() => processFile(selectedFile)}
               >
                 <RotateCcw aria-hidden="true" className="h-4 w-4 mr-1.5" />
-                Try again
+                {t("upload.tryAgain")}
               </Button>
             </div>
           )}
@@ -580,6 +629,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
 /** Paste text form for pasting raw contract text. */
 function PasteForm(props: Readonly<IUploadProps>) {
   const { onAnalyzed } = props
+  const { t } = useTranslation("contract")
   const { mutate: analyzeText, isPending, error } = useAnalyzeContractText()
   const [text, setText] = useState("")
 
@@ -589,13 +639,13 @@ function PasteForm(props: Readonly<IUploadProps>) {
   }
 
   if (isPending) {
-    return <AnalyzingIndicator subtitle="This may take up to 60 seconds." />
+    return <AnalyzingIndicator subtitle={t("analyzing.subtitle")} />
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <Textarea
-        placeholder="Paste the German Kaufvertrag text here…"
+        placeholder={t("paste.placeholder")}
         className="min-h-[240px] resize-y font-mono text-sm"
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -603,12 +653,12 @@ function PasteForm(props: Readonly<IUploadProps>) {
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
           {text.length > 0
-            ? `${text.length.toLocaleString()} characters`
-            : "Paste contract text above"}
+            ? t("paste.characters", { n: formatNumber(text.length) })
+            : t("paste.empty")}
         </p>
         <Button type="submit" disabled={!text.trim()}>
           <ClipboardPaste className="h-4 w-4 mr-1.5" />
-          Analyze text
+          {t("paste.submit")}
         </Button>
       </div>
       {error && <AnalysisError error={error} />}
@@ -619,6 +669,7 @@ function PasteForm(props: Readonly<IUploadProps>) {
 /** Default component. Contract Explainer main page. */
 function ContractExplainerPage() {
   const { user } = useAuth()
+  const { t } = useTranslation("contract")
   const [analysis, setAnalysis] = useState<ContractAnalysis | null>(null)
 
   const isPremium = hasPaidAccess(user)
@@ -627,10 +678,9 @@ function ContractExplainerPage() {
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold">Contract Explainer</h1>
+        <h1 className="text-2xl font-bold">{t("header.title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Upload a German Kaufvertrag (purchase contract) PDF and receive a
-          clause-by-clause plain-English analysis with risk ratings.
+          {t("header.description")}
         </p>
       </div>
 
@@ -639,10 +689,9 @@ function ContractExplainerPage() {
           <CardContent className="pt-4 flex items-center gap-3">
             <Lock className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm">
-              <span className="font-medium">Without a pass: </span>
+              <span className="font-medium">{t("freeNotice.label")}</span>
               <span className="text-muted-foreground">
-                You can analyze a contract, but only the first 3 clauses are
-                visible. Get the HeimPath Pass for the full analysis.
+                {t("freeNotice.body")}
               </span>
             </p>
           </CardContent>
@@ -655,11 +704,11 @@ function ContractExplainerPage() {
           <TabsList className="mb-4">
             <TabsTrigger value="upload" className="gap-1.5">
               <Upload className="h-4 w-4" />
-              Upload PDF
+              {t("tabs.upload")}
             </TabsTrigger>
             <TabsTrigger value="paste" className="gap-1.5">
               <ClipboardPaste className="h-4 w-4" />
-              Paste text
+              {t("tabs.paste")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="upload">
@@ -670,13 +719,15 @@ function ContractExplainerPage() {
           </TabsContent>
           <PreUploadNotice
             className="mt-4"
-            retentionNotice={CONTRACT_ANALYSIS_RETENTION_NOTICE}
+            retentionNotice={t("notices.retention", {
+              days: DOCUMENT_RETENTION_DAYS,
+            })}
           />
         </Tabs>
       ) : (
         <>
           <Button variant="ghost" size="sm" onClick={() => setAnalysis(null)}>
-            ← Analyze another contract
+            {t("results.analyzeAnother")}
           </Button>
           <AnalysisResults
             analysis={analysis}

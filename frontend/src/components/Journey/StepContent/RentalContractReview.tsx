@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -36,6 +37,7 @@ interface IProps {
 
 function RentalContractReview(props: Readonly<IProps>) {
   const { step } = props
+  const { t } = useTranslation("stepTools")
   const { data: documents = [] } = useStepDocuments(step.id)
 
   // Most recently uploaded completed document (sort descending by createdAt)
@@ -56,11 +58,10 @@ function RentalContractReview(props: Readonly<IProps>) {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <FileText className="h-4 w-4 shrink-0 text-primary" />
-            Upload your Mietvertrag (Rental Contract)
+            {t("rentalContract.uploadTitle")}
           </CardTitle>
           <CardDescription>
-            Upload your German rental contract to translate it and detect
-            potentially unfavourable clauses.
+            {t("rentalContract.uploadDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -75,7 +76,7 @@ function RentalContractReview(props: Readonly<IProps>) {
                   params={{ documentId: completedDoc.id }}
                 >
                   <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                  Translate Contract
+                  {t("rentalContract.translate")}
                 </Link>
               </Button>
             ) : (
@@ -83,12 +84,12 @@ function RentalContractReview(props: Readonly<IProps>) {
                 {isProcessing ? (
                   <>
                     <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                    Processing…
+                    {t("rentalContract.processing")}
                   </>
                 ) : (
                   <>
                     <FileText className="mr-1.5 h-3.5 w-3.5" />
-                    Translate Contract
+                    {t("rentalContract.translate")}
                   </>
                 )}
               </Button>
@@ -97,7 +98,7 @@ function RentalContractReview(props: Readonly<IProps>) {
             <Button size="sm" variant="outline" asChild>
               <Link to="/contract-explainer">
                 <Zap className="mr-1.5 h-3.5 w-3.5" />
-                Open Explainer
+                {t("rentalContract.openExplainer")}
               </Link>
             </Button>
           </div>
@@ -106,68 +107,60 @@ function RentalContractReview(props: Readonly<IProps>) {
 
       {/* Static red flag insights */}
       <GuidanceCard
-        title="Common Red Flags to Watch For"
-        description="German rental contracts often contain clauses that tenants should scrutinise carefully before signing."
+        title={t("rentalContract.redFlagsTitle")}
+        description={t("rentalContract.redFlagsDescription")}
         items={[
           {
             icon: AlertTriangle,
-            label: "Schönheitsreparaturen (Cosmetic Repairs)",
-            detail:
-              "Rigid renovation schedules requiring repainting every 3-5 years are frequently invalid under German law (BGH rulings). Any clause with fixed intervals should be flagged.",
+            label: t("rentalContract.labels.cosmetic"),
+            detail: t("rentalContract.redFlags.cosmetic"),
           },
           {
             icon: Scale,
-            label: "Staffelmiete (Stepped Rent Increases)",
-            detail:
-              "Pre-agreed rent increases at fixed dates. Ensure the steps are clearly specified and that increases do not exceed what is permitted under Mietpreisbremse regulations in your city.",
+            label: t("rentalContract.labels.stepped"),
+            detail: t("rentalContract.redFlags.stepped"),
           },
           {
             icon: ShieldCheck,
-            label: "Unusual Kündigungsfrist (Notice Periods)",
-            detail:
-              "Standard tenant notice is 3 months. Any clause extending this to 6+ months, or imposing a minimum tenancy (Mindestmietdauer) without clear justification, is worth questioning.",
+            label: t("rentalContract.labels.unusualNotice"),
+            detail: t("rentalContract.redFlags.notice"),
           },
           {
             icon: FileText,
-            label: "Nebenkostenabrechnung (Utility Billing)",
-            detail:
-              "Operating costs must be individually itemised. Flat-rate Nebenkosten without annual reconciliation or clauses excluding refunds of overpaid advance payments are red flags.",
+            label: t("rentalContract.labels.utility"),
+            detail: t("rentalContract.redFlags.utility"),
           },
         ]}
       />
 
       {/* Key clauses guidance */}
       <GuidanceCard
-        title="Key Mietvertrag Clauses"
-        description="German lease agreements contain important clauses that affect your rights and obligations. Review each section carefully before signing."
+        title={t("rentalContract.clausesTitle")}
+        description={t("rentalContract.clausesDescription")}
         items={[
           {
             icon: FileText,
-            label: "Rent & Payment Terms",
-            detail:
-              "Verify the Kaltmiete (base rent), Nebenkosten (utilities advance), total Warmmiete, payment due date, and landlord's bank details. Rent is typically due on the 3rd business day of each month.",
+            label: t("rentalContract.labels.rent"),
+            detail: t("rentalContract.clauses.rent"),
           },
           {
             icon: AlertTriangle,
-            label: "Schönheitsreparaturen (Cosmetic Repairs)",
-            detail:
-              "Clauses requiring you to repaint or repair at set intervals are often invalid under German law (BGH rulings). Rigid renovation schedules are unenforceable — negotiate removal if present.",
+            label: t("rentalContract.labels.cosmetic"),
+            detail: t("rentalContract.clauses.cosmetic"),
           },
           {
             icon: Scale,
-            label: "Rent Escalation Clauses",
-            detail:
-              "Staffelmiete (step rent) has pre-agreed increases. Indexmiete ties rent to inflation. Standard leases allow increases only up to the Mietspiegel. Know which type your lease uses.",
+            label: t("rentalContract.labels.escalation"),
+            detail: t("rentalContract.clauses.escalation"),
           },
           {
             icon: ShieldCheck,
-            label: "Notice Period (Kündigungsfrist)",
-            detail:
-              "Standard tenant notice period is 3 months. Landlord notice periods increase with tenancy length (3-9 months). Minimum lease terms (Mindestmietdauer) should be checked carefully.",
+            label: t("rentalContract.labels.notice"),
+            detail: t("rentalContract.clauses.notice"),
           },
         ]}
-        tip="If anything is unclear, consider consulting a Mieterverein (tenant association) before signing. Membership costs €50–100/year and includes legal advice on lease matters."
-        ctaLabel="Find a Lawyer"
+        tip={t("rentalContract.tip")}
+        ctaLabel={t("rentalContract.findLawyer")}
         ctaHref="/professionals"
         ctaSearch={{ type: "lawyer" }}
       />

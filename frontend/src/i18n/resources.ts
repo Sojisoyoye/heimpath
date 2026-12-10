@@ -11,6 +11,7 @@ import type { Locale } from "./locales"
 import deAuth from "./locales/de/auth.json"
 import deCalculators from "./locales/de/calculators.json"
 import deCommon from "./locales/de/common.json"
+import deContract from "./locales/de/contract.json"
 import deDashboard from "./locales/de/dashboard.json"
 import deErrors from "./locales/de/errors.json"
 import deEvaluate from "./locales/de/evaluate.json"
@@ -22,9 +23,11 @@ import dePlan from "./locales/de/plan.json"
 import dePricing from "./locales/de/pricing.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
+import deStepTools from "./locales/de/stepTools.json"
 import enAuth from "./locales/en/auth.json"
 import enCalculators from "./locales/en/calculators.json"
 import enCommon from "./locales/en/common.json"
+import enContract from "./locales/en/contract.json"
 import enDashboard from "./locales/en/dashboard.json"
 import enErrors from "./locales/en/errors.json"
 import enEvaluate from "./locales/en/evaluate.json"
@@ -36,6 +39,7 @@ import enPlan from "./locales/en/plan.json"
 import enPricing from "./locales/en/pricing.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
+import enStepTools from "./locales/en/stepTools.json"
 
 export const DEFAULT_NS = "common"
 
@@ -44,6 +48,7 @@ export const resources = {
     calculators: enCalculators,
     auth: enAuth,
     common: enCommon,
+    contract: enContract,
     dashboard: enDashboard,
     errors: enErrors,
     evaluate: enEvaluate,
@@ -55,11 +60,13 @@ export const resources = {
     pricing: enPricing,
     settings: enSettings,
     shell: enShell,
+    stepTools: enStepTools,
   },
   de: {
     calculators: deCalculators,
     auth: deAuth,
     common: deCommon,
+    contract: deContract,
     dashboard: deDashboard,
     errors: deErrors,
     evaluate: deEvaluate,
@@ -71,6 +78,7 @@ export const resources = {
     pricing: dePricing,
     settings: deSettings,
     shell: deShell,
+    stepTools: deStepTools,
   },
 } as const satisfies Record<Locale, Record<string, unknown>>
 

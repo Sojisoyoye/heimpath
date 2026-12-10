@@ -21,6 +21,7 @@ import {
 import { LegalSection } from "@/components/Common/LegalSection"
 import { i18next } from "@/i18n"
 import { IS_ANALYTICS_CONFIGURED } from "@/lib/analytics"
+import { IS_TURNSTILE_CONFIGURED } from "@/lib/turnstile"
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -44,9 +45,11 @@ interface IProcessorsCopy {
   intro: string
   columns: Row
   rows: Row[]
+  turnstileRow: Row
   analyticsRow: Row
   anthropic: string
   hosting: string
+  hostingTurnstile: string
   hostingAnalytics: string
   transfers: string
 }
@@ -131,6 +134,9 @@ function ProcessorsSection(props: Readonly<{ copy: IProcessorsCopy }>) {
             {copy.rows.map((row) => (
               <ProcessorRow key={row[0]} row={row} />
             ))}
+            {IS_TURNSTILE_CONFIGURED && (
+              <ProcessorRow row={copy.turnstileRow} />
+            )}
             {IS_ANALYTICS_CONFIGURED && (
               <ProcessorRow row={copy.analyticsRow} />
             )}
@@ -147,6 +153,7 @@ function ProcessorsSection(props: Readonly<{ copy: IProcessorsCopy }>) {
       </p>
       <p>
         {copy.hosting}
+        {IS_TURNSTILE_CONFIGURED && ` ${copy.hostingTurnstile}`}
         {IS_ANALYTICS_CONFIGURED && ` ${copy.hostingAnalytics}`}{" "}
         {copy.transfers}
         {/* TODO(founder): verify each provider's DPF certification and

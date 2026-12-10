@@ -92,6 +92,11 @@
         ["Resend", "Transactional emails", "Email address, name"],
         ["Sentry", "Error monitoring", "Error logs, device info, IP address"]
       ],
+      "turnstileRow": [
+        "Cloudflare (Turnstile)",
+        "Bot check on the signup form",
+        "IP address, browser and device details"
+      ],
       "analyticsRow": [
         "Umami Software, Inc.",
         "Cookieless website analytics (Umami Cloud, EU region)",
@@ -99,6 +104,7 @@
       ],
       "anthropic": "Text extracted from uploaded documents is sent to Anthropic only to generate the translation and analysis you request, via Anthropic's commercial API.",
       "hosting": "Our backend and your uploaded documents are hosted by Hetzner in the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and Resend) are based in the United States.",
+      "hostingTurnstile": "Cloudflare, which runs the bot check on signup, is also based in the United States.",
       "hostingAnalytics": "Umami Software, Inc. is also based in the United States, but our analytics data is hosted in its EU region.",
       "transfers": "Transfers to them rely on the EU–US Data Privacy Framework adequacy decision where the provider is certified, and otherwise on Standard Contractual Clauses approved by the European Commission (Art. 45 and 46 GDPR)."
     },

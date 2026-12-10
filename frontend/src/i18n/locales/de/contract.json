@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Vertragserklärung - HeimPath",
+  "header": {
+    "title": "Vertragserklärung",
+    "description": "Laden Sie Ihren Kaufvertrag als PDF hoch und erhalten Sie eine Analyse Klausel für Klausel in einfachem Englisch, mit Risikobewertung."
+  },
+  "freeNotice": {
+    "label": "Ohne Pass: ",
+    "body": "Sie können einen Vertrag analysieren lassen, sehen aber nur die ersten 3 Klauseln. Mit dem HeimPath Pass erhalten Sie die vollständige Analyse."
+  },
+  "tabs": {
+    "upload": "PDF hochladen",
+    "paste": "Text einfügen"
+  },
+  "notices": {
+    "retention": "Das PDF bzw. der eingefügte Text wird nach der Analyse nicht gespeichert. Die Analyse selbst wird etwa {{days}} Tage nach ihrer Erstellung automatisch gelöscht.",
+    "aiOutput": "KI-generierte Übersetzungen und Analysen können Fehler oder Lücken enthalten. Rechtlich verbindlich ist allein das deutsche Originaldokument."
+  },
+  "upload": {
+    "drop": "Kaufvertrag als PDF hierher ziehen",
+    "browse": "oder klicken, um eine Datei auszuwählen – nur PDF, max. {{mb}} MB",
+    "onlyPdf": "Es können nur PDF-Dateien analysiert werden. Bitte wählen Sie eine .pdf-Datei.",
+    "tooLarge": "Diese Datei ist größer als {{mb}} MB. Wählen Sie ein kleineres PDF oder fügen Sie stattdessen den Text ein.",
+    "tryAgain": "Erneut versuchen"
+  },
+  "paste": {
+    "placeholder": "Fügen Sie hier den Text des Kaufvertrags ein…",
+    "characters": "{{n}} Zeichen",
+    "empty": "Vertragstext oben einfügen",
+    "submit": "Text analysieren"
+  },
+  "analyzing": {
+    "title": "Ihr Vertrag wird mit KI analysiert…",
+    "subtitleLarge": "Bei umfangreichen Verträgen kann dies bis zu 60 Sekunden dauern.",
+    "subtitle": "Dies kann bis zu 60 Sekunden dauern."
+  },
+  "errors": {
+    "fallback": "Die Analyse wurde nicht abgeschlossen. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut.",
+    "passthrough": "Die Analyse wurde nicht abgeschlossen. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut.",
+    "rateLimited": "Sie haben das stündliche Limit für Vertragsanalysen erreicht. Bitte versuchen Sie es später erneut.",
+    "analysis_unavailable": "Der Dienst für die Vertragsanalyse ist gerade nicht erreichbar. Es wurde nichts gespeichert. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "analysis_empty": "Wir konnten keine Klauseln zum Erklären finden. Es wurde nichts gespeichert. Prüfen Sie, ob es sich um den Text eines deutschen Kaufvertrags handelt, und versuchen Sie es erneut.",
+    "no_text_found": "In diesem PDF konnten wir keinen Text lesen. Es wurde nichts gespeichert. Handelt es sich um einen Scan, fügen Sie stattdessen den Vertragstext ein."
+  },
+  "results": {
+    "analyzeAnother": "← Weiteren Vertrag analysieren",
+    "clausesAnalyzed_one": "{{count}} Klausel analysiert",
+    "clausesAnalyzed_other": "{{count}} Klauseln analysiert",
+    "autoDelete": "Wird innerhalb von 24 Stunden nach dem {{date}} automatisch gelöscht",
+    "overallRisk": {
+      "high": "Gesamt: hohes Risiko",
+      "medium": "Gesamt: mittleres Risiko",
+      "low": "Gesamt: geringes Risiko"
+    },
+    "summary": "Zusammenfassung",
+    "priceDetected": "Erkannter Kaufpreis: {{price}}",
+    "priceHint": "Sehen Sie Cashflow pro Monat und Rendite dieser Immobilie.",
+    "evaluate": "Diese Immobilie bewerten",
+    "empty": "Diese Analyse enthält keine Klauseln. Möglicherweise ist der Analysedienst ausgefallen; führen Sie die Analyse erneut aus.",
+    "clauses": "Klauseln",
+    "passNotice": "Mit dem HeimPath Pass schalten Sie die Checkliste für den Notar und alle Klauselerklärungen frei."
+  },
+  "upgrade": {
+    "more_one": "{{count}} weitere Klausel mit dem HeimPath Pass verfügbar",
+    "more_other": "{{count}} weitere Klauseln mit dem HeimPath Pass verfügbar",
+    "body": "Mit dem Pass sehen Sie die vollständige Analyse, die Checkliste für den Notar und ausführliche Risikoerklärungen zu allen Klauseln.",
+    "cta": "HeimPath Pass holen"
+  },
+  "share": {
+    "share": "Teilen",
+    "copy": "Link kopieren",
+    "copied": "Link in die Zwischenablage kopiert!",
+    "generated": "Link zum Teilen erstellt.",
+    "failed": "Der Link zum Teilen konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+  },
+  "delete": {
+    "button": "Löschen",
+    "deleting": "Wird gelöscht...",
+    "cancel": "Abbrechen",
+    "title": "Analyse löschen",
+    "description": "Damit wird die Analyse endgültig gelöscht und jeder Link, den Sie dafür geteilt haben, deaktiviert. Dieser Schritt lässt sich nicht rückgängig machen.",
+    "deleted": "Vertragsanalyse gelöscht.",
+    "failed": "Die Analyse konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
+  },
+  "checklist": {
+    "title": "Fragen an Ihren Notar",
+    "priority": {
+      "essential": "unverzichtbar",
+      "recommended": "empfohlen",
+      "optional": "optional"
+    }
+  },
+  "clause": {
+    "risk": {
+      "high": "Hohes Risiko",
+      "medium": "Mittleres Risiko",
+      "low": "Geringes Risiko"
+    },
+    "unusual": "Ungewöhnlich",
+    "original": "Originaltext",
+    "explanation": "Erklärung (Englisch)"
+  }
+}

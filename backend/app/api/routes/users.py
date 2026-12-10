@@ -25,6 +25,7 @@ from app.api.deps import (
     CurrentUser,
     SessionDep,
     get_current_active_superuser,
+    require_turnstile,
 )
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
@@ -377,7 +378,11 @@ async def delete_avatar(
     session.commit()
 
 
-@router.post("/signup", response_model=UserPublic)
+@router.post(
+    "/signup",
+    response_model=UserPublic,
+    dependencies=[Depends(require_turnstile)],
+)
 async def register_user(session: SessionDep, user_in: UserRegister) -> Any:
     """
     Create new user without the need to be logged in.

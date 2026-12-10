@@ -96,6 +96,11 @@
           "Fehlerprotokolle, Geräteinformationen, IP-Adresse"
         ]
       ],
+      "turnstileRow": [
+        "Cloudflare (Turnstile)",
+        "Bot-Prüfung im Registrierungsformular",
+        "IP-Adresse, Browser- und Gerätedaten"
+      ],
       "analyticsRow": [
         "Umami Software, Inc.",
         "Cookielose Webanalyse (Umami Cloud, EU-Region)",
@@ -103,6 +108,7 @@
       ],
       "anthropic": "Aus hochgeladenen Dokumenten extrahierter Text wird über die kommerzielle API von Anthropic an Anthropic übermittelt, und zwar ausschließlich, um die von Ihnen angeforderte Übersetzung und Analyse zu erstellen.",
       "hosting": "Unser Backend und Ihre hochgeladenen Dokumente werden von Hetzner in der EU gehostet. Einige Auftragsverarbeiter (Anthropic, Vercel, Stripe, Sentry und Resend) haben ihren Sitz in den Vereinigten Staaten.",
+      "hostingTurnstile": "Auch Cloudflare, das die Bot-Prüfung bei der Registrierung durchführt, hat seinen Sitz in den Vereinigten Staaten.",
       "hostingAnalytics": "Auch die Umami Software, Inc. hat ihren Sitz in den Vereinigten Staaten; unsere Analysedaten werden jedoch in deren EU-Region gehostet.",
       "transfers": "Übermittlungen an diese Anbieter stützen sich auf den Angemessenheitsbeschluss zum EU-US-Datenschutzrahmen (EU–US Data Privacy Framework), sofern der Anbieter zertifiziert ist, und andernfalls auf von der Europäischen Kommission genehmigte Standardvertragsklauseln (Art. 45 und 46 DSGVO)."
     },
