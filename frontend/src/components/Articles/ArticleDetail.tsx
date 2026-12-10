@@ -25,7 +25,6 @@ import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRateArticle } from "@/hooks/mutations"
 import useRequireAuth from "@/hooks/useRequireAuth"
@@ -55,7 +54,7 @@ interface TocItem {
 /** Loading skeleton for article detail. */
 function ArticleDetailSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-8">
       <Skeleton className="h-8 w-3/4" />
       <div className="flex gap-2">
         <Skeleton className="h-5 w-24" />
@@ -102,31 +101,27 @@ function TableOfContents(props: { items: TocItem[] }) {
   )
 }
 
-/** Key takeaways box. */
+/** Key takeaways list. */
 function KeyTakeaways(props: { takeaways: string[] }) {
   const { takeaways } = props
 
   if (takeaways.length === 0) return null
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Lightbulb className="h-4 w-4 text-primary" />
-          Key takeaways
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <ul className="space-y-2">
-          {takeaways.map((takeaway, i) => (
-            <li key={i} className="flex items-start gap-2 text-sm">
-              <Check className="h-4 w-4 mt-0.5 text-primary shrink-0" />
-              <span>{takeaway}</span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <section className="space-y-3">
+      <h2 className="flex items-center gap-2 text-2xl font-semibold">
+        <Lightbulb className="h-5 w-5 text-primary" aria-hidden />
+        Key takeaways
+      </h2>
+      <ul className="space-y-2">
+        {takeaways.map((takeaway, i) => (
+          <li key={i} className="flex items-start gap-2">
+            <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden />
+            <span className="text-muted-foreground">{takeaway}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -263,7 +258,7 @@ function ArticleDetail(props: IProps) {
   )
 
   return (
-    <div className={cn("space-y-6", className)}>
+    <article className={cn("mx-auto max-w-4xl space-y-8", className)}>
       <LearnBreadcrumb
         items={[
           { label: "Articles", to: "/articles" },
@@ -271,36 +266,31 @@ function ArticleDetail(props: IProps) {
         ]}
       />
 
-      {/* Header */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 flex-wrap">
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight">{article.title}</h1>
+        {article.excerpt && (
+          <p className="text-lg text-muted-foreground">{article.excerpt}</p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <Badge variant="outline">{CATEGORY_LABELS[article.category]}</Badge>
           <Badge variant="outline">
             {DIFFICULTY_LABELS[article.difficultyLevel]}
           </Badge>
-        </div>
-
-        <h1 className="text-3xl font-bold">{article.title}</h1>
-
-        <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
           <span>By {article.authorName}</span>
           <span>{formattedDate}</span>
           <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
+            <Clock className="h-4 w-4" aria-hidden />
             {article.readingTimeMinutes} min read
           </span>
           {article.viewCount > 10 && (
             <span className="flex items-center gap-1">
-              <Eye className="h-3.5 w-3.5" />
+              <Eye className="h-4 w-4" aria-hidden />
               {article.viewCount.toLocaleString()} views
             </span>
           )}
         </div>
-
         <ShareButtons title={article.title} slug={article.slug} />
-      </div>
-
-      <Separator />
+      </header>
 
       {/* Lead-gen CTA for anonymous visitors */}
       <LeadGenBanner message="Create an account to rate articles, bookmark content, and customize your feed." />
@@ -316,7 +306,7 @@ function ArticleDetail(props: IProps) {
       {/* Main content area with sidebar */}
       <div className="grid gap-8 lg:grid-cols-[1fr_250px]">
         {/* Article content */}
-        <div className="prose prose-slate dark:prose-invert max-w-none">
+        <div className="min-w-0 space-y-3 text-muted-foreground [&_a:hover]:underline [&_a]:text-primary [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:pt-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-foreground [&_h3]:pt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_strong]:font-medium [&_strong]:text-foreground [&_table]:w-full [&_table]:text-sm [&_td]:border-b [&_td]:py-2 [&_th]:border-b [&_th]:py-2 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
           <Markdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -382,7 +372,7 @@ function ArticleDetail(props: IProps) {
                     key={lawId}
                     to="/laws/$lawId"
                     params={{ lawId }}
-                    className="block text-sm underline underline-offset-4 hover:text-muted-foreground"
+                    className="block text-sm text-primary hover:underline"
                   >
                     View law →
                   </Link>
@@ -392,8 +382,6 @@ function ArticleDetail(props: IProps) {
           )}
         </aside>
       </div>
-
-      <Separator />
 
       {/* Rating */}
       <RatingWidget
@@ -405,16 +393,16 @@ function ArticleDetail(props: IProps) {
 
       {/* Related articles */}
       {article.relatedArticles.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Related articles</h2>
+        <section className="space-y-3">
+          <h2 className="text-2xl font-semibold">Related articles</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {article.relatedArticles.map((related) => (
               <ArticleCard key={related.id} article={related} />
             ))}
           </div>
-        </div>
+        </section>
       )}
-    </div>
+    </article>
   )
 }
 

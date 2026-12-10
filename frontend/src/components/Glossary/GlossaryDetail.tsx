@@ -3,15 +3,13 @@
  * Full glossary term view with definition, example, and related terms
  */
 
-import { AlertTriangle, BookOpen, HelpCircle, Lightbulb } from "lucide-react"
+import { AlertTriangle, HelpCircle, Lightbulb } from "lucide-react"
 
 import { buildDefinedTermJsonLd } from "@/common/structuredData"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import type {
   GlossaryDeepDive,
@@ -32,7 +30,7 @@ interface IProps {
 /** Loading skeleton for glossary detail. */
 function GlossaryDetailSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-8">
       <Skeleton className="h-8 w-32" />
       <Skeleton className="h-5 w-24" />
       <Skeleton className="h-10 w-3/4" />
@@ -49,8 +47,8 @@ function ExampleUsage(props: Readonly<{ text: string }>) {
 
   return (
     <div className="space-y-1">
-      <p className="text-xs font-medium text-muted-foreground">Example usage</p>
-      <p className="text-sm italic">{text}</p>
+      <p className="text-sm font-medium text-muted-foreground">Example usage</p>
+      <p className="italic">{text}</p>
     </div>
   )
 }
@@ -61,34 +59,34 @@ function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
 
   return (
     <section className="space-y-6" data-testid="glossary-deep-dive">
-      <h2 className="text-xl font-semibold">Deep dive</h2>
+      <h2 className="text-2xl font-semibold">Deep dive</h2>
 
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <Lightbulb className="h-4 w-4 text-primary" aria-hidden />
+      <div className="space-y-3">
+        <h3 className="flex items-center gap-2 text-lg font-semibold">
+          <Lightbulb className="h-5 w-5 text-primary" aria-hidden />
           Example
         </h3>
         <p className="text-muted-foreground">{deepDive.example}</p>
       </div>
 
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <AlertTriangle className="h-4 w-4 text-primary" aria-hidden />
+      <div className="space-y-3">
+        <h3 className="flex items-center gap-2 text-lg font-semibold">
+          <AlertTriangle className="h-5 w-5 text-primary" aria-hidden />
           Risks for buyers
         </h3>
-        <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
+        <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           {deepDive.risks.map((risk) => (
             <li key={risk}>{risk}</li>
           ))}
         </ul>
       </div>
 
-      <div className="space-y-2">
-        <h3 className="flex items-center gap-2 font-semibold">
-          <HelpCircle className="h-4 w-4 text-primary" aria-hidden />
+      <div className="space-y-3">
+        <h3 className="flex items-center gap-2 text-lg font-semibold">
+          <HelpCircle className="h-5 w-5 text-primary" aria-hidden />
           Questions to ask
         </h3>
-        <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
+        <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           {deepDive.questions.map((question) => (
             <li key={question}>{question}</li>
           ))}
@@ -107,7 +105,7 @@ function GlossaryDetail(props: Readonly<IProps>) {
   }
 
   return (
-    <div className={cn("space-y-6", className)}>
+    <article className={cn("mx-auto max-w-4xl space-y-8", className)}>
       <JsonLd
         data={buildDefinedTermJsonLd({
           name: term.termDe,
@@ -121,34 +119,23 @@ function GlossaryDetail(props: Readonly<IProps>) {
         items={[{ label: "Glossary", to: "/glossary" }, { label: term.termDe }]}
       />
 
-      {/* Header */}
-      <div className="space-y-3">
-        <Badge variant="outline">{CATEGORY_LABELS[term.category]}</Badge>
-
-        <h1 className="text-3xl font-bold">{term.termDe}</h1>
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight">{term.termDe}</h1>
         <p className="text-lg text-muted-foreground">{term.termEn}</p>
-      </div>
+        <p className="text-sm text-muted-foreground">
+          {CATEGORY_LABELS[term.category]}
+        </p>
+      </header>
 
-      <Separator />
-
-      {/* Short definition */}
-      <div className="flex items-start gap-3">
-        <BookOpen
-          aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
-        />
-        <p className="text-sm font-medium">{term.definitionShort}</p>
-      </div>
-
-      {/* Full definition */}
-      <div className="prose prose-slate dark:prose-invert max-w-none">
-        {term.definitionLong.split("\n\n").map((paragraph) => (
-          <p key={paragraph.slice(0, 50)}>{paragraph}</p>
-        ))}
-      </div>
-
-      {/* Example usage */}
-      {term.exampleUsage && <ExampleUsage text={term.exampleUsage} />}
+      <section className="space-y-3">
+        <div className="space-y-3 text-muted-foreground">
+          <p className="font-medium text-foreground">{term.definitionShort}</p>
+          {term.definitionLong.split("\n\n").map((paragraph) => (
+            <p key={paragraph.slice(0, 50)}>{paragraph}</p>
+          ))}
+        </div>
+        {term.exampleUsage && <ExampleUsage text={term.exampleUsage} />}
+      </section>
 
       {/* Deep dive for key terms */}
       {term.deepDive && <DeepDive deepDive={term.deepDive} />}
@@ -158,19 +145,16 @@ function GlossaryDetail(props: Readonly<IProps>) {
 
       {/* Related terms */}
       {term.relatedTerms.length > 0 && (
-        <>
-          <Separator />
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Related terms</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {term.relatedTerms.map((related) => (
-                <GlossaryCard key={related.id} term={related} />
-              ))}
-            </div>
+        <section className="space-y-3">
+          <h2 className="text-2xl font-semibold">Related terms</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {term.relatedTerms.map((related) => (
+              <GlossaryCard key={related.id} term={related} />
+            ))}
           </div>
-        </>
+        </section>
       )}
-    </div>
+    </article>
   )
 }
 

@@ -10,6 +10,8 @@ import {
   Check,
   ExternalLink,
   Landmark,
+  ListOrdered,
+  Users,
 } from "lucide-react"
 import { seoMeta } from "@/common/seo"
 import { requireFeature } from "@/common/utils/featureGuard"
@@ -160,44 +162,44 @@ interface IResidencyCardProps {
 function ResidencyCard({ profile }: Readonly<IResidencyCardProps>) {
   return (
     <Card className="flex flex-col">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-base">{profile.label}</CardTitle>
-          <Badge variant="outline" className="shrink-0 text-xs">
+          <CardTitle className="text-lg font-semibold">
+            {profile.label}
+          </CardTitle>
+          <Badge variant="outline" className="shrink-0">
             {profile.badge}
           </Badge>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="text-xs text-muted-foreground">Max LTV</p>
+            <p className="text-sm text-muted-foreground">Max LTV</p>
             <p className="font-medium">{profile.ltv}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Down payment</p>
+            <p className="text-sm text-muted-foreground">Down payment</p>
             <p className="font-medium">{profile.downPayment}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-xs text-muted-foreground">Bank access</p>
+            <p className="text-sm text-muted-foreground">Bank access</p>
             <p className="font-medium">{profile.bankAccess}</p>
           </div>
         </div>
 
         <p className="text-sm text-muted-foreground">{profile.notes}</p>
 
-        <div className="mt-auto">
-          <p className="mb-2 text-xs font-medium text-muted-foreground">
-            Required documents
-          </p>
-          <ul className="space-y-1">
+        <div className="mt-auto space-y-2">
+          <p className="text-sm font-medium">Required documents</p>
+          <ul className="space-y-2">
             {profile.documents.map((doc) => (
               <li key={doc} className="flex items-start gap-2 text-sm">
                 <Check
                   aria-hidden="true"
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                 />
-                <span>{doc}</span>
+                <span className="text-muted-foreground">{doc}</span>
               </li>
             ))}
           </ul>
@@ -221,7 +223,9 @@ function MortgageGuideCtas() {
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
             <Calculator aria-hidden="true" className="h-5 w-5 text-primary" />
-            <p className="font-semibold">Calculate your affordability</p>
+            <p className="text-lg font-semibold">
+              Calculate your affordability
+            </p>
           </div>
           <p className="text-sm text-muted-foreground">
             Enter your income and savings to get a personalised estimate of the
@@ -241,7 +245,7 @@ function MortgageGuideCtas() {
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
             <Landmark aria-hidden="true" className="h-5 w-5 text-primary" />
-            <p className="font-semibold">Get a binding pre-approval</p>
+            <p className="text-lg font-semibold">Get a binding pre-approval</p>
           </div>
           <p className="text-sm text-muted-foreground">
             Hypofriend specialises in German mortgages for international buyers
@@ -265,7 +269,7 @@ function MortgageGuideCtas() {
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
               <BarChart2 aria-hidden="true" className="h-5 w-5 text-primary" />
-              <p className="font-semibold">
+              <p className="text-lg font-semibold">
                 Still unsure? Run a rent vs. buy comparison
               </p>
             </div>
@@ -294,31 +298,32 @@ function MortgageGuideCtas() {
 /** Default component. German mortgage guide for foreign buyers. */
 function MortgageGuidePage() {
   return (
-    <div className="space-y-10">
-      <div>
-        <LearnBreadcrumb items={[{ label: "Mortgage guide" }]} />
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Landmark className="h-6 w-6" />
-          German Mortgage Guide for Foreign Buyers
+    <article className="mx-auto max-w-4xl space-y-8">
+      <LearnBreadcrumb items={[{ label: "Mortgage guide" }]} />
+
+      <header className="space-y-3">
+        <h1 className="text-3xl font-bold tracking-tight">
+          German mortgage guide for foreign buyers
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="text-lg text-muted-foreground">
           Understand mortgage eligibility, required documents, and the
           application process based on your residency status. You'll also need a
           German bank account before mortgage disbursement —{" "}
           <Link
             to="/bank-account-guide"
-            className="underline underline-offset-4 hover:text-foreground"
+            className="text-primary hover:underline"
           >
             see the bank account guide
           </Link>
           .
         </p>
-      </div>
+      </header>
 
       <LegalDisclaimer variant="financial" />
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <Users className="h-5 w-5 text-primary" aria-hidden />
           Eligibility by residency status
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -328,31 +333,33 @@ function MortgageGuidePage() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Typical mortgage process</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <ListOrdered className="h-5 w-5 text-primary" aria-hidden />
+          Typical mortgage process
+        </h2>
+        <ul className="space-y-2">
           {PROCESS_STEPS.map((s) => (
-            <div key={s.step} className="rounded-lg border p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="text-sm font-semibold tabular-nums text-ink-3">
-                  {s.step}
-                </span>
-                <p className="font-medium">{s.title}</p>
-              </div>
-              <p className="mb-2 text-xs text-muted-foreground">{s.duration}</p>
-              <p className="text-sm text-muted-foreground">{s.description}</p>
-            </div>
+            <li key={s.step}>
+              <span className="font-medium">
+                {s.step}. {s.title} ({s.duration}):
+              </span>{" "}
+              <span className="text-muted-foreground">{s.description}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section id="affordability-calculator" className="space-y-4">
-        <h2 className="text-lg font-semibold">Affordability calculator</h2>
+      <section id="affordability-calculator" className="space-y-3">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <Calculator className="h-5 w-5 text-primary" aria-hidden />
+          Affordability calculator
+        </h2>
         <AffordabilityCalculator />
       </section>
 
       <MortgageGuideCtas />
-    </div>
+    </article>
   )
 }
 
