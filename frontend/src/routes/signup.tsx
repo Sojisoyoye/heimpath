@@ -5,6 +5,7 @@ import {
   redirect,
 } from "@tanstack/react-router"
 import { MailCheck } from "lucide-react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { Trans, useTranslation } from "react-i18next"
 import { z } from "zod"
@@ -13,6 +14,7 @@ import {
   rememberPostLoginRedirect,
   safeRedirectPath,
 } from "@/common/utils/safeRedirect"
+import { TurnstileWidget } from "@/components/Auth"
 import { AuthLayout, AuthSwitchLine } from "@/components/Common/AuthLayout"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,6 +31,7 @@ import { LoadingButton } from "@/components/ui/loading-button"
 import { PasswordInput } from "@/components/ui/password-input"
 import useAuth, { isLoggedIn } from "@/hooks/useAuth"
 import { i18next } from "@/i18n"
+import { IS_TURNSTILE_CONFIGURED } from "@/lib/turnstile"
 
 /******************************************************************************
                               Constants
@@ -145,16 +148,40 @@ function SignUp() {
     },
   })
 
+  // Bot check (Cloudflare Turnstile). A token can be used once, so a failed
+  // signup asks for a new one via resetKey.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const [captchaMessage, setCaptchaMessage] = useState<
+    "waiting" | "unavailable" | null
+  >(null)
+  const [turnstileUnavailable, setTurnstileUnavailable] = useState(false)
+
+  const onTurnstileToken = (token: string | null) => {
+    setTurnstileToken(token)
+    if (token) setCaptchaMessage(null)
+  }
+
   const onSubmit = (data: FormData) => {
     if (signUpMutation.isPending) return
+    if (IS_TURNSTILE_CONFIGURED && !turnstileToken) {
+      setCaptchaMessage(turnstileUnavailable ? "unavailable" : "waiting")
+      return
+    }
 
     // Exclude confirm_password from submission data
     const { confirm_password: _, ...submitData } = data
-    signUpMutation.mutate(submitData, {
-      // The verification link cannot carry ?redirect=, so keep it for the
-      // first login after verifying
-      onSuccess: () => rememberPostLoginRedirect(redirectTo),
-    })
+    signUpMutation.mutate(
+      { ...submitData, turnstileToken },
+      {
+        // The verification link cannot carry ?redirect=, so keep it for the
+        // first login after verifying
+        onSuccess: () => rememberPostLoginRedirect(redirectTo),
+        onError: () => {
+          if (IS_TURNSTILE_CONFIGURED) setTurnstileResetKey((key) => key + 1)
+        },
+      },
+    )
   }
 
   if (signUpMutation.isSuccess) {
@@ -268,6 +295,14 @@ function SignUp() {
               )}
             />
 
+            {IS_TURNSTILE_CONFIGURED && (
+              <TurnstileWidget
+                onToken={onTurnstileToken}
+                onUnavailable={() => setTurnstileUnavailable(true)}
+                resetKey={turnstileResetKey}
+              />
+            )}
+
             <LoadingButton
               type="submit"
               className="mt-2 h-10 w-full"
@@ -275,6 +310,16 @@ function SignUp() {
             >
               {t("signup.submit")}
             </LoadingButton>
+
+            {captchaMessage && (
+              <p
+                role="alert"
+                data-testid="signup-captcha-message"
+                className="text-xs text-destructive"
+              >
+                {t(`signup.captcha.${captchaMessage}`)}
+              </p>
+            )}
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">

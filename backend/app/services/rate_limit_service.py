@@ -37,6 +37,11 @@ PASSWORD_RESET_LOCKOUT_SECONDS: int = 3600  # 1 hour
 RESEND_VERIFICATION_MAX_ATTEMPTS: int = 3
 RESEND_VERIFICATION_WINDOW_SECONDS: int = 3600  # 1 hour
 RESEND_VERIFICATION_LOCKOUT_SECONDS: int = 3600  # 1 hour
+# Daily cap per address on top of the hourly one, so an address that never
+# verifies (often a made-up one that bounces) is not mailed every hour.
+RESEND_VERIFICATION_DAILY_MAX: int = 5
+RESEND_VERIFICATION_DAILY_WINDOW_SECONDS: int = 24 * 3600
+RESEND_VERIFICATION_DAILY_LOCKOUT_SECONDS: int = 24 * 3600
 
 _ATTEMPTS_PREFIX = "auth:ratelimit:attempts:"
 _LOCKOUT_PREFIX = "auth:ratelimit:lockout:"
@@ -49,6 +54,12 @@ _PASSWORD_RESET_LOCKOUT_PREFIX = "auth:ratelimit:password_reset:lockout:"
 
 _RESEND_VERIFICATION_ATTEMPTS_PREFIX = "auth:ratelimit:resend_verification:attempts:"
 _RESEND_VERIFICATION_LOCKOUT_PREFIX = "auth:ratelimit:resend_verification:lockout:"
+_RESEND_VERIFICATION_DAILY_ATTEMPTS_PREFIX = (
+    "auth:ratelimit:resend_verification_daily:attempts:"
+)
+_RESEND_VERIFICATION_DAILY_LOCKOUT_PREFIX = (
+    "auth:ratelimit:resend_verification_daily:lockout:"
+)
 
 # IP-based login rate limit constants
 # Keyed by client IP address — caps total failed attempts regardless of email.
@@ -396,6 +407,29 @@ def record_resend_verification_attempt(identifier: str) -> RateLimitInfo:
         RESEND_VERIFICATION_MAX_ATTEMPTS,
         RESEND_VERIFICATION_WINDOW_SECONDS,
         RESEND_VERIFICATION_LOCKOUT_SECONDS,
+    )
+
+
+def is_resend_verification_daily_locked(identifier: str) -> bool:
+    """Return *True* if the address reached its daily verification email cap."""
+    try:
+        ttl = redis_breaker.call(
+            _redis().ttl, f"{_RESEND_VERIFICATION_DAILY_LOCKOUT_PREFIX}{identifier}"
+        )
+        return ttl > 0
+    except (pybreaker.CircuitBreakerError, redis_lib.RedisError):
+        return False
+
+
+def record_resend_verification_daily(identifier: str) -> RateLimitInfo:
+    """Count a resend-verification request towards the daily cap."""
+    return _record_attempt(
+        identifier,
+        _RESEND_VERIFICATION_DAILY_ATTEMPTS_PREFIX,
+        _RESEND_VERIFICATION_DAILY_LOCKOUT_PREFIX,
+        RESEND_VERIFICATION_DAILY_MAX,
+        RESEND_VERIFICATION_DAILY_WINDOW_SECONDS,
+        RESEND_VERIFICATION_DAILY_LOCKOUT_SECONDS,
     )
 
 

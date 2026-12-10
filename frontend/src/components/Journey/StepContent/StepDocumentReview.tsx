@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
@@ -32,6 +33,18 @@ interface IProps {
 const MAX_FILE_SIZE_MB = 20
 const ACCEPTED_TYPE = "application/pdf"
 
+const KNOWN_STATUSES = [
+  "uploaded",
+  "processing",
+  "completed",
+  "failed",
+] as const
+type KnownStatus = (typeof KNOWN_STATUSES)[number]
+
+function isKnownStatus(status: string): status is KnownStatus {
+  return (KNOWN_STATUSES as readonly string[]).includes(status)
+}
+
 const STATUS_BADGE_STYLES: Record<string, string> = {
   uploaded: "",
   processing: "",
@@ -44,8 +57,11 @@ const STATUS_BADGE_STYLES: Record<string, string> = {
 ******************************************************************************/
 
 /** Single document card with status and warnings. */
-function DocumentCard(props: { doc: DocumentSummary; stepId: string }) {
+function DocumentCard(
+  props: Readonly<{ doc: DocumentSummary; stepId: string }>,
+) {
   const { doc, stepId } = props
+  const { t } = useTranslation("stepTools")
   const queryClient = useQueryClient()
   const isProcessing = doc.status === "uploaded" || doc.status === "processing"
   const hasInvalidated = useRef(false)
@@ -82,9 +98,11 @@ function DocumentCard(props: { doc: DocumentSummary; stepId: string }) {
                 {currentStatus === "processing" && (
                   <Loader2 className="mr-1 h-3 w-3 animate-spin" />
                 )}
-                {currentStatus}
+                {isKnownStatus(currentStatus)
+                  ? t(`documents.status.${currentStatus}`)
+                  : currentStatus}
               </Badge>
-              <span>{doc.pageCount} pages</span>
+              <span>{t("documents.pages", { count: doc.pageCount })}</span>
             </div>
           </div>
         </div>
@@ -95,7 +113,7 @@ function DocumentCard(props: { doc: DocumentSummary; stepId: string }) {
             params={{ documentId: doc.id }}
             className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
-            View Translation
+            {t("documents.viewTranslation")}
             <ExternalLink className="h-3 w-3" />
           </Link>
         )}
@@ -112,13 +130,16 @@ function DocumentCard(props: { doc: DocumentSummary; stepId: string }) {
 }
 
 /** Compact upload zone for the step. */
-function StepUploadZone(props: {
-  isPending: boolean
-  onUpload: (file: File) => void
-  validationError: string | null
-  uploadError: string | null
-}) {
+function StepUploadZone(
+  props: Readonly<{
+    isPending: boolean
+    onUpload: (file: File) => void
+    validationError: string | null
+    uploadError: string | null
+  }>,
+) {
   const { isPending, onUpload, validationError, uploadError } = props
+  const { t } = useTranslation("stepTools")
   const [isDragging, setIsDragging] = useState(false)
 
   const handleDrop = useCallback(
@@ -174,17 +195,17 @@ function StepUploadZone(props: {
         {isPending ? (
           <>
             <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
-            <span className="text-sm">Uploading...</span>
+            <span className="text-sm">{t("documents.uploading")}</span>
           </>
         ) : (
           <>
             <Upload className="h-5 w-5 shrink-0 text-primary" />
             <div>
               <p className="text-sm font-medium">
-                Upload a German PDF for translation
+                {t("documents.uploadTitle")}
               </p>
               <p className="text-xs text-muted-foreground">
-                PDF up to {MAX_FILE_SIZE_MB} MB
+                {t("documents.uploadHint", { size: MAX_FILE_SIZE_MB })}
               </p>
             </div>
           </>
@@ -209,21 +230,25 @@ function StepUploadZone(props: {
 }
 
 /** Default component. Upload zone + document list for a journey step. */
-function StepDocumentUploader(props: IProps) {
+function StepDocumentUploader(props: Readonly<IProps>) {
   const { stepId } = props
+  const { t } = useTranslation("stepTools")
   const { data: documents = [] } = useStepDocuments(stepId)
   const uploadMutation = useUploadDocument()
   const [validationError, setValidationError] = useState<string | null>(null)
 
-  const validateFile = useCallback((file: File): string | null => {
-    if (file.type !== ACCEPTED_TYPE) {
-      return "Only PDF files are accepted"
-    }
-    if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-      return `File exceeds maximum size of ${MAX_FILE_SIZE_MB} MB`
-    }
-    return null
-  }, [])
+  const validateFile = useCallback(
+    (file: File): string | null => {
+      if (file.type !== ACCEPTED_TYPE) {
+        return t("documents.onlyPdf")
+      }
+      if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+        return t("documents.tooLarge", { size: MAX_FILE_SIZE_MB })
+      }
+      return null
+    },
+    [t],
+  )
 
   const handleUpload = useCallback(
     (file: File) => {
@@ -247,7 +272,7 @@ function StepDocumentUploader(props: IProps) {
         uploadError={
           uploadMutation.isError
             ? ((uploadMutation.error as Error)?.message ??
-              "Upload failed. Please try again.")
+              t("documents.uploadFailed"))
             : null
         }
       />
@@ -268,19 +293,19 @@ function StepDocumentUploader(props: IProps) {
  * unreleased feature (UWG §5).
  */
 function DocumentReviewComingSoon() {
+  const { t } = useTranslation("stepTools")
   return (
     <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-      <p className="font-medium text-foreground">Get the contract reviewed</p>
-      <p className="mt-1">
-        Until then, ask the Notar for the draft contract at least 14 days before
-        signing and have it reviewed by a lawyer or a sworn translator.
+      <p className="font-medium text-foreground">
+        {t("documents.comingSoonTitle")}
       </p>
+      <p className="mt-1">{t("documents.comingSoonBody")}</p>
     </div>
   )
 }
 
 /** Default component. Upload and track documents for a journey step. */
-function StepDocumentReview(props: IProps) {
+function StepDocumentReview(props: Readonly<IProps>) {
   if (!FEATURES.documents) return <DocumentReviewComingSoon />
   return <StepDocumentUploader {...props} />
 }

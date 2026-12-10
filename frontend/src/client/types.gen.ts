@@ -3576,6 +3576,7 @@ export type ArticlesDeleteArticleResponse = (void);
 
 export type AuthRegisterData = {
     requestBody: RegisterRequest;
+    xTurnstileToken?: (string | null);
 };
 
 export type AuthRegisterResponse = (RegisterResponse);
@@ -4573,6 +4574,7 @@ export type UsersDeleteAvatarResponse = (void);
 
 export type UsersRegisterUserData = {
     requestBody: UserRegister;
+    xTurnstileToken?: (string | null);
 };
 
 export type UsersRegisterUserResponse = (UserPublic);

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlmodel import Session, select
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_turnstile
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.crud import DUMMY_HASH
@@ -71,6 +71,7 @@ async def register(
     request: RegisterRequest,
     http_request: Request,
     session: Session = Depends(get_db),
+    _turnstile: None = Depends(require_turnstile),
 ) -> User:
     """
     Register a new user account.
@@ -81,6 +82,8 @@ async def register(
     - At least 1 number
 
     Rate limiting: 3 attempts per hour per email, 5 per hour per IP.
+    Bot check: a Cloudflare Turnstile token (X-Turnstile-Token) when
+    TURNSTILE_SECRET_KEY is set.
 
     Returns the created user (without password).
     """
@@ -513,7 +516,8 @@ async def resend_verification(
     Generates a new verification token and sends it to the user's email.
     Any previous token for the user is invalidated.
 
-    Rate limiting: 3 attempts per hour per email, 10 per hour per IP.
+    Rate limiting: 3 attempts per hour and 5 per day per email, 10 per hour
+    per IP.
 
     Note: Always returns success to prevent email enumeration attacks.
     """
@@ -534,8 +538,22 @@ async def resend_verification(
             headers={"Retry-After": "3600"},
         )
 
+    # Daily cap per address: an address that never verifies (often a made-up
+    # one that bounces) cannot be sent a new email every hour.
+    if rate_limit_service.is_resend_verification_daily_locked(request.email):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many verification email requests. Please try again tomorrow.",
+            headers={
+                "Retry-After": str(
+                    rate_limit_service.RESEND_VERIFICATION_DAILY_LOCKOUT_SECONDS
+                )
+            },
+        )
+
     # Record attempt regardless of outcome (prevents email enumeration via timing)
     rate_limit_service.record_resend_verification_attempt(request.email)
+    rate_limit_service.record_resend_verification_daily(request.email)
 
     try:
         if client_ip:

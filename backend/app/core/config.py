@@ -123,6 +123,11 @@ class Settings(BaseSettings):
     # SendGrid (used when Resend is not configured)
     SENDGRID_API_KEY: str | None = None
 
+    # Cloudflare Turnstile secret for the signup bot check. When set, both
+    # signup routes need a valid token (X-Turnstile-Token header) before they
+    # create an account or send an email. Unset (local, CI): no check.
+    TURNSTILE_SECRET_KEY: str | None = None
+
     EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 1
     # Set-password link in the admin-created account email (no password sent).
     EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS: int = 24 * 7

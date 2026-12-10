@@ -21,6 +21,8 @@ interface ImportMetaEnv {
   readonly VITE_UMAMI_WEBSITE_ID?: string
   readonly VITE_UMAMI_SCRIPT_URL?: string
   readonly VITE_UMAMI_DOMAINS?: string
+  // Cloudflare Turnstile site key for the signup bot check (public)
+  readonly VITE_TURNSTILE_SITE_KEY?: string
 }
 
 interface ImportMeta {

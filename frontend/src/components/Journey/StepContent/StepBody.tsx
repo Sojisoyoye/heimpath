@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react"
 import { useEffect, useRef } from "react"
+import { useTranslation } from "react-i18next"
 
 import type {
   JourneyStep,
@@ -162,6 +163,7 @@ interface IStepTasksProps {
 /** Inline task list with progress for a step, split by task category. */
 function StepTasks(props: Readonly<IStepTasksProps>) {
   const { tasks, stepId, stepStatus, onToggle } = props
+  const { t } = useTranslation("stepTools")
 
   const actionTasks = tasks.filter((t) => t.task_category === "action")
   const resourceTasks = tasks.filter((t) => t.task_category === "resource")
@@ -185,9 +187,14 @@ function StepTasks(props: Readonly<IStepTasksProps>) {
         <div className="space-y-2">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-muted-foreground">Tasks</span>
+              <span className="font-medium text-muted-foreground">
+                {t("body.tasks")}
+              </span>
               <span className="text-sm text-muted-foreground">
-                {completedTasks} of {totalTasks}
+                {t("body.tasksCount", {
+                  completed: completedTasks,
+                  total: totalTasks,
+                })}
               </span>
             </div>
             <ProgressBar value={progressPercent} size="sm" />
@@ -208,7 +215,7 @@ function StepTasks(props: Readonly<IStepTasksProps>) {
       {resourceTasks.length > 0 && (
         <div className="space-y-2">
           <span className="text-sm font-medium text-muted-foreground">
-            Resources
+            {t("body.resources")}
           </span>
           <div className="space-y-1.5">
             {resourceTasks.map((task) => (
@@ -222,8 +229,9 @@ function StepTasks(props: Readonly<IStepTasksProps>) {
 }
 
 /** Renders the body content for a journey step: content renderer + tasks + duration. */
-function StepBody(props: IProps) {
+function StepBody(props: Readonly<IProps>) {
   const { step, onTaskToggle, onStepOpen } = props
+  const { t } = useTranslation("stepTools")
   const { journey } = useJourneyContext()
 
   const contentRenderer = step.content_key
@@ -268,7 +276,9 @@ function StepBody(props: IProps) {
 
       {step.estimated_duration_days && (
         <p className="text-xs text-muted-foreground">
-          Estimated duration: {step.estimated_duration_days} days
+          {t("body.estimatedDuration", {
+            count: step.estimated_duration_days,
+          })}
         </p>
       )}
     </div>
