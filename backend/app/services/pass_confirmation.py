@@ -73,6 +73,29 @@ def _offer(definition: PassDefinition | None) -> str:
     return f"€{definition.price_eur_cents // 100} {term}, {vat_note()}"
 
 
+def _months(months: int) -> str:
+    return "1 month" if months == 1 else f"{months} months"
+
+
+def _example_pass(definition: PassDefinition | None) -> str:
+    """'the €89 pass for 12 months', the pro-rata example in terms §5."""
+    if definition is None:
+        return "the pass"
+    term = (
+        "for lifetime access"
+        if definition.duration_months is None
+        else f"for {_months(definition.duration_months)}"
+    )
+    return f"the €{definition.price_eur_cents // 100} pass {term}"
+
+
+def _example_period(definition: PassDefinition | None) -> str:
+    """'the 12 months', or 'the access period' without a fixed term."""
+    if definition is None or not definition.duration_months:
+        return "the access period"
+    return f"the {_months(definition.duration_months)}"
+
+
 def render_terms_html() -> str:
     """The terms of service as HTML for the confirmation email (§312f(2) BGB).
 
@@ -85,6 +108,8 @@ def render_terms_html() -> str:
         {
             "offer": _offer(THE_PASS),
             "vat_note": vat_note(),
+            "example_pass": _example_pass(THE_PASS),
+            "example_period": _example_period(THE_PASS),
             **_seller_context(),
         },
     )
