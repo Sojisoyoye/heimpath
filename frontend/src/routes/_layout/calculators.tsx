@@ -389,6 +389,9 @@ interface IActiveCalculatorProps {
   autoFocusBack?: boolean
 }
 
+/** Tabs that open the property evaluation. */
+const EVALUATION_TABS = new Set(["roi", "property-evaluation"])
+
 /** Renders the selected calculator with a back-to-grid breadcrumb */
 function ActiveCalculator({
   tab,
@@ -422,7 +425,10 @@ function ActiveCalculator({
       case "roi":
       case "property-evaluation":
         return (
-          <PropertyEvaluationCalculator initialPurchasePrice={purchasePrice} />
+          <PropertyEvaluationCalculator
+            initialPurchasePrice={purchasePrice}
+            headingLevel={2}
+          />
         )
       case "ownership":
         return <OwnershipComparison />
@@ -476,7 +482,10 @@ function ActiveCalculator({
         )}
       </div>
       {calculator}
-      <LegalDisclaimer variant={item?.disclaimerVariant ?? "combined"} />
+      {/* The evaluation renders its own disclaimer above its mobile bar. */}
+      {!EVALUATION_TABS.has(tab) && (
+        <LegalDisclaimer variant={item?.disclaimerVariant ?? "combined"} />
+      )}
     </div>
   )
 }

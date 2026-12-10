@@ -52,10 +52,10 @@ function PropertyItem(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
         <span className="tabular-nums mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
           <span>{formatMoney(ev.purchasePrice)}</span>
           <span>Cash {cashText(ev)}</span>
-          <span>{yieldText(ev)}</span>
+          <span>{yieldText(ev)} yield</span>
           <span>
             {flags.high > 0 && <RiskDot />}
-            {flags.shortText}
+            {flags.text}
             {flags.hiddenText && `, ${flags.hiddenText}`}
           </span>
         </span>

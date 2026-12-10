@@ -97,3 +97,33 @@ def test_total_splits_into_operating_cashflow_and_sale() -> None:
         )
         < 0.01
     )
+
+
+def _cashflow_flag(cf: float):
+    """The negative-cashflow rule for a result with the given monthly cashflow."""
+    from types import SimpleNamespace
+
+    from app.services.property_red_flags import _negative_cashflow
+
+    res = SimpleNamespace(monthly_cashflow_after_tax=cf, total_cold_rent_monthly=500.0)
+    return _negative_cashflow(res)  # type: ignore[arg-type]
+
+
+def test_cashflow_that_rounds_to_zero_raises_no_flag() -> None:
+    """The verdict says "pays for itself" below 50 cents; no flag contradicts it."""
+    assert _cashflow_flag(-0.4) is None
+    assert _cashflow_flag(-0.49) is None
+
+
+def test_cashflow_flag_rounds_half_away_from_zero_like_the_app() -> None:
+    flag = _cashflow_flag(-0.5)
+    assert flag is not None
+    assert "about €1 a month (€6 a year)" in flag.detail
+
+    flag = _cashflow_flag(-89.5)
+    assert flag is not None
+    assert "about €90 a month (€1,074 a year)" in flag.detail
+
+    flag = _cashflow_flag(-89.165)
+    assert flag is not None
+    assert "about €89 a month (€1,070 a year)" in flag.detail

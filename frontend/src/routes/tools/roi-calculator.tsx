@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { useState } from "react"
 
 import { PropertyEvaluationCalculator } from "@/components/Calculators"
 import { ToolsPageLayout } from "@/components/Tools/ToolsPageLayout"
@@ -49,10 +50,13 @@ export const Route = createFileRoute("/tools/roi-calculator")({
 
 function ROICalculatorPage() {
   const { purchasePrice, state, squareMeters, monthlyRent } = Route.useSearch()
+  // The result's verdict is the page's h1, so the tool title shows on the
+  // inputs step (and in the prerendered page) only.
+  const [step, setStep] = useState<"inputs" | "result">("inputs")
 
   return (
     <ToolsPageLayout
-      disclaimerVariant="tax"
+      showHeader={step === "inputs"}
       title="German Rental Property ROI Calculator"
       description="Evaluate a rental property in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model with tax and equity, all red flags and the PDF."
     >
@@ -61,6 +65,8 @@ function ROICalculatorPage() {
         initialState={state}
         initialSquareMeters={squareMeters}
         initialMonthlyRent={monthlyRent}
+        showInputsTitle={false}
+        onStepChange={setStep}
       />
     </ToolsPageLayout>
   )

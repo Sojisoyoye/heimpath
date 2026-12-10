@@ -6,7 +6,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { PropertyEvaluationCalculator } from "@/components/Calculators/PropertyEvaluationCalculator"
-import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 
 /******************************************************************************
                               Route
@@ -14,9 +13,18 @@ import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 
 export const Route = createFileRoute("/_layout/evaluate")({
   component: EvaluatePropertyPage,
-  validateSearch: (search: Record<string, unknown>): { price?: number } => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { price?: number; evaluation?: string } => {
     const price = Number(search.price)
-    return { price: Number.isFinite(price) && price > 0 ? price : undefined }
+    return {
+      price: Number.isFinite(price) && price > 0 ? price : undefined,
+      // A saved evaluation's id, from "Your properties"
+      evaluation:
+        typeof search.evaluation === "string" && search.evaluation
+          ? search.evaluation
+          : undefined,
+    }
   },
   head: () => ({
     meta: [{ title: "Evaluate a Property - HeimPath" }],
@@ -29,16 +37,19 @@ export const Route = createFileRoute("/_layout/evaluate")({
 
 /**
  * Default component. Standalone property evaluation page. Free for everyone:
- * without the pass it shows the free result and one unlock panel (#312).
+ * without the pass it shows the free result and one unlock section (#312).
+ * The disclaimer is part of the calculator, above the mobile result bar.
  */
 function EvaluatePropertyPage() {
-  const { price } = Route.useSearch()
+  const { price, evaluation } = Route.useSearch()
 
   return (
-    <div className="space-y-4">
-      <PropertyEvaluationCalculator initialPurchasePrice={price} />
-      <LegalDisclaimer variant="tax" />
-    </div>
+    <PropertyEvaluationCalculator
+      // Remount per saved evaluation so its numbers replace the current ones
+      key={evaluation ?? "new"}
+      initialPurchasePrice={price}
+      evaluationId={evaluation}
+    />
   )
 }
 

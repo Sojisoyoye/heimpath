@@ -57,9 +57,12 @@ test.describe("property evaluation core loop", () => {
     await expect(page.locator("#hausgeldNonAllocable")).toHaveValue("90")
 
     // Real backend calculation: default rent assumption yields flags
+    await page.getByRole("button", { name: "See the result" }).click()
     const flags = page.getByTestId("red-flags-card")
-    await expect(flags).toBeVisible()
+    await expect(flags).toBeVisible({ timeout: 15000 })
 
+    // The exposé email is collapsed behind "Write the email".
+    await page.getByRole("button", { name: "Write the email" }).click()
     const email = page.getByTestId("expose-email-de")
     await expect(email).toContainText("Objekt-ID 151234567")
     await expect(email).toContainText("Guten Tag Frau Müller")
@@ -94,9 +97,11 @@ test.describe("property evaluation core loop", () => {
     await page.locator("#squareMeters").fill("62")
     await page.locator("#purchasePrice").fill("299000")
     await page.locator("#rentPerSqm").fill("13.5")
+    await page.getByRole("button", { name: "See the result" }).click()
 
-    const results = page.locator("#evaluation-results")
-    await expect(results).toContainText("Cashflow after tax (all years)")
-    await expect(results).toContainText("Assumed sale in year")
+    const multiYear = page.getByTestId("multi-year-disclosure")
+    await multiYear.getByText("Over 11 years").click()
+    await expect(multiYear).toContainText("Cashflow after tax, 11 years")
+    await expect(multiYear).toContainText("Left after selling in year 11")
   })
 })

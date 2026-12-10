@@ -33,6 +33,28 @@ interface IFormatMoneyOptions {
 }
 
 /**
+ * Round half away from zero (−0.5 → −1, 89.5 → 90), like the money formatter,
+ * and never return −0. Every shown amount goes through this so the verdict,
+ * the key numbers, the mobile bar and the breakdown always agree.
+ */
+export function roundHalfAway(value: number, decimals = 0): number {
+  const factor = 10 ** decimals
+  const rounded =
+    (Math.sign(value) * Math.round(Math.abs(value) * factor)) / factor
+  return rounded === 0 ? 0 : rounded
+}
+
+/** Whole euros, rounded the way they're shown: −89.5 → −90, −0.4 → 0. */
+export function wholeEuros(value: number): number {
+  return roundHalfAway(value)
+}
+
+/** Cents, rounded the way they're shown: −89.175 → −89.18. */
+export function roundCents(value: number): number {
+  return roundHalfAway(value, 2)
+}
+
+/**
  * Format an amount in EUR the one way the app shows money: "€189,000", no cents
  * unless asked, a real minus sign ("−€89") and, with `signed`, an explicit
  * "+" ("+€2"). Amounts that round to zero carry no sign.
@@ -42,11 +64,12 @@ export function formatMoney(
   options: IFormatMoneyOptions = {},
 ): string {
   const { cents = false, signed = false } = options
-  const formatter = cents ? EUR_CENTS : EUR_WHOLE
-  const body = formatter.format(Math.abs(amount))
-  const roundsToZero = Math.round(Math.abs(amount) * (cents ? 100 : 1)) === 0
-  if (roundsToZero || Number.isNaN(amount)) return body
-  if (amount < 0) return `${MINUS_SIGN}${body}`
+  if (Number.isNaN(amount))
+    return (cents ? EUR_CENTS : EUR_WHOLE).format(amount)
+  const rounded = roundHalfAway(amount, cents ? 2 : 0)
+  const body = (cents ? EUR_CENTS : EUR_WHOLE).format(Math.abs(rounded))
+  if (rounded === 0) return body
+  if (rounded < 0) return `${MINUS_SIGN}${body}`
   return signed ? `+${body}` : body
 }
 
