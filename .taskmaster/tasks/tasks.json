@@ -3,7 +3,7 @@
     "projectName": "HeimPath - German Real Estate Navigator",
     "version": "1.0.0",
     "createdAt": "2026-01-30T12:00:00.000Z",
-    "updatedAt": "2026-12-10T12:00:00.000000Z",
+    "updatedAt": "2026-12-10T11:39:19.000000Z",
     "totalTasks": 322,
     "sourceFile": "scripts/prd.txt"
   },
@@ -4833,8 +4833,8 @@
         "id": "323",
         "title": "[i18n] German language version with an EN/DE language switcher",
         "description": "Let users switch the whole product between English and German: app UI, public pages, emails and legal texts. English stays the default, and the language choice is remembered per user.",
-        "details": "Requested by the founder 2026-12-10: users can switch the whole product between English and German. English stays the default.\n\nSEQUENCING: start string extraction only after the in-app redesign (#322: new app shell with top bar and mobile tabs, \"Your properties\" dashboard, evaluation result page, global UI tokens) has merged. It touches most app screens and would conflict with every file. Subtask 1 (decisions) can happen now.\n\nCURRENT STATE (checked 2026-12-10)\n- Frontend has no i18n library. About 390 .tsx files hold hardcoded English strings. index.html is lang=\"en\".\n- Number and currency formatting is inconsistent: about 32 formatters use \"de-DE\" and the SEO pages use \"en-GB\". This needs one locale-aware helper.\n- Public SEO content is static English TS/JSON: state transfer tax pages (transferTaxStates.json, grunderwerbsteuer.ts), city guides (cityGuides.json), mortgage landing pages (mortgageLandingPages.ts), legal disclaimers (legalDisclaimer.ts, English only).\n- Backend content is English only: glossary (term_de exists, definitions are English), glossary deep dives (seed_glossary_deep_dives.py), laws (seed_laws.py), articles, journey steps (journey_service.py), red flags. The expose request email is already German.\n- Emails are English MJML (backend/app/email-templates/src): verify_email, reset_password, new_account, pass_purchase_confirmation, pass_payment_failed, weekly_digest, notification.\n- Positioning today is \"in English for expats\" (seo.ts DEFAULT_DESCRIPTION, landing copy).\n\nDECISIONS NEEDED BEFORE BUILD (founder)\n1. Audience: German for expats who prefer it, or also German-speaking buyers? This decides whether the landing and pricing copy is rewritten or just translated.\n2. URL strategy: /de/... prefix (recommended, indexable, hreflang) or a cookie-only switch (simpler, but the German pages are not indexed).\n3. v1 scope: (a) app UI, auth, pricing, legal texts and emails; (b) plus public SEO pages; (c) plus long-form content (laws, glossary, articles, journeys). Recommendation: a then b, with c later.\n4. Translation process: professional translator, or an AI draft plus native-speaker review. Legal, tax and financial texts always get a human review.\n5. Legal: whether the German Terms, Privacy and withdrawal texts are authoritative (lawyer).\n\nAPPROACH\n1. Library: react-i18next with namespaces per area (common, nav, auth, landing, pricing, tools, evaluate, journeys, settings, legal, emails). English JSON is the source, German JSON is the translation. Typed keys (i18next TS augmentation) so a missing or typoed key fails tsc. ICU plurals and interpolation.\n2. Locale resolution, in order: URL prefix, then user.preferred_language (logged in), then cookie, then Accept-Language, then en. One useLocale() hook. Set html lang on every render, and in prerender.mjs per page.\n3. Language switcher: EN | DE toggle in LandingHeader, in the app shell user menu and sidebar footer, and as a Language select in Settings > Profile. The choice persists to the cookie and, when logged in, to the profile (PATCH /users/me).\n4. Routing and SEO (if /de chosen): a TanStack Router optional locale segment or a /de layout that mirrors public routes. seoMeta gains locale: per-locale title and description, canonical, hreflang alternates (en, de, x-default). The sitemap and prerender list emit both locales. German slugs can stay the same for v1.\n5. Formatting: build on formatMoney in common/utils/formatters.ts (introduced by the #322 redesign, en-IE today: \"€189,000\", \"3.7%\"). Make that one helper locale-aware (en-IE for English, de-DE for German) instead of adding per-component Intl calls. Keep EUR everywhere.\n6. String extraction, area by area so each PR stays small: app shell, nav and auth, then landing and pricing, then tools and calculators, then evaluate (paywall, import, red flags, expose card), then journeys and viewing checklist, then settings and billing, then errors and toasts. Admin can stay English.\n7. Backend:\n   - user.preferred_language column (en|de, default en) plus migration, exposed on UserPublic and updatable.\n   - Emails per locale: language variants of each MJML template, or i18n keys rendered at send time. The sender picks the recipient's preferred_language. This includes the §312f order confirmation.\n   - User-facing API errors return stable codes; the frontend maps codes to translated messages, so no English strings come from the API.\n   - Stripe Checkout gets locale from the user's language.\n   - Long-form content (scope c): add *_de fields or per-locale rows for glossary definitions, deep dives, laws, articles and journey step content, with English fallback when German is missing.\n8. German terms: real-estate terms already shown in German (Grunderwerbsteuer, Hausgeld, Erbbaurecht) stay as-is. In German the English explanations in parentheses are dropped.\n9. Legal texts: German Impressum, Datenschutzerklärung, AGB/Terms, withdrawal information, LegalDisclaimer variants (RDG/StBerG wording is German-native), the cookie/analytics note.\n10. Analytics: send locale as an event property; track switcher usage and the German share of signups and purchases.\n11. Layout: German strings run about 30% longer. Check buttons, nav, tables and cards on mobile (375px) and desktop for overflow and truncation.\n\nOUT OF SCOPE (v1)\nLanguages other than EN/DE (the structure must allow adding more), admin UI, auto-translating user-generated content.\n\nWorkflow: follow .claude/skills/ship/SKILL.md, one PR per subtask area. Run pre-commit and tests.",
-        "testStrategy": "- tsc fails on a missing or misspelled translation key (typed keys).\n- CI check: every key in en/*.json exists in de/*.json (script or i18next-parser in pre-commit).\n- Playwright: switch EN to DE on landing, pricing, tools, evaluate paywall and settings; text changes, html lang changes, the choice survives reload and login.\n- Logged-in user with preferred_language=de gets German emails (backend test renders each template in both locales).\n- SEO (if /de): /de pages prerendered with German title, canonical and hreflang pairs; sitemap lists both locales.\n- Formatting: the same amount renders as €1,234.56 (en) and 1.234,56 € (de) via the shared helper.\n- Visual check at 375px and desktop for overflow in German.",
+        "details": "Requested by the founder 2026-12-10: users can switch the whole product between English and German. English stays the default.\n\nSEQUENCING: start string extraction only after the in-app redesign (#322: new app shell with top bar and mobile tabs, \"Your properties\" dashboard, evaluation result page, global UI tokens) has merged. It touches most app screens and would conflict with every file. Subtask 1 (decisions) can happen now.\n\nCURRENT STATE (checked 2026-12-10)\n- Frontend has no i18n library. About 390 .tsx files hold hardcoded English strings. index.html is lang=\"en\".\n- Number and currency formatting is inconsistent: \"de-DE\" is hardcoded in about 38 files, with \"en-US\" and \"en-GB\" elsewhere (counts in ADDITIONS below). This needs one locale-aware helper.\n- Public SEO content is static English TS/JSON: state transfer tax pages (transferTaxStates.json, grunderwerbsteuer.ts), city guides (cityGuides.json), mortgage landing pages (mortgageLandingPages.ts), legal disclaimers (legalDisclaimer.ts, English only).\n- Backend content is English only: glossary (term_de exists, definitions are English), glossary deep dives (seed_glossary_deep_dives.py), laws (seed_laws.py), articles, journey steps (journey_service.py), red flags. The expose request email is already German.\n- Emails are English MJML (backend/app/email-templates/src): verify_email, reset_password, new_account, pass_purchase_confirmation, pass_payment_failed, weekly_digest, notification.\n- Positioning today is \"in English for expats\" (seo.ts DEFAULT_DESCRIPTION, landing copy).\n\nDECISIONS NEEDED BEFORE BUILD (founder)\n1. Audience: German for expats who prefer it, or also German-speaking buyers? This decides whether the landing and pricing copy is rewritten or just translated.\n2. URL strategy: /de/... prefix (recommended, indexable, hreflang) or a cookie-only switch (simpler, but the German pages are not indexed).\n3. v1 scope: (a) app UI, auth, pricing, legal texts and emails; (b) plus public SEO pages; (c) plus long-form content (laws, glossary, articles, journeys). Recommendation: a then b, with c later.\n4. Translation process: professional translator, or an AI draft plus native-speaker review. Legal, tax and financial texts always get a human review.\n5. Legal: whether the German Terms, Privacy and withdrawal texts are authoritative (lawyer).\n\nAPPROACH\n1. Library: react-i18next with namespaces per area (common, nav, auth, landing, pricing, tools, evaluate, journeys, settings, legal, emails). English JSON is the source, German JSON is the translation. Typed keys (i18next TS augmentation) so a missing or typoed key fails tsc. ICU plurals and interpolation.\n2. Locale resolution, in order: URL prefix, then user.preferred_language (logged in), then cookie, then Accept-Language, then en. One useLocale() hook. Set html lang on every render, and in prerender.mjs per page.\n3. Language switcher: EN | DE toggle in LandingHeader, in the app shell user menu and sidebar footer, and as a Language select in Settings > Profile. The choice persists to the cookie and, when logged in, to the profile (PATCH /users/me).\n4. Routing and SEO (if /de chosen): a TanStack Router optional locale segment or a /de layout that mirrors public routes. seoMeta gains locale: per-locale title and description, canonical, hreflang alternates (en, de, x-default). The sitemap and prerender list emit both locales. German slugs can stay the same for v1.\n5. Formatting: build on formatMoney in common/utils/formatters.ts (introduced by the #322 redesign, en-IE today: \"€189,000\", \"3.7%\"). Make that one helper locale-aware (en-IE for English, de-DE for German) instead of adding per-component Intl calls. Keep EUR everywhere.\n6. String extraction, area by area so each PR stays small: app shell, nav and auth, then landing and pricing, then tools and calculators, then evaluate (paywall, import, red flags, expose card), then journeys and viewing checklist, then settings and billing, then errors and toasts. Admin can stay English.\n7. Backend:\n   - user.preferred_language column (en|de, default en) plus migration, exposed on UserPublic and updatable.\n   - Emails per locale: language variants of each MJML template, or i18n keys rendered at send time. The sender picks the recipient's preferred_language. This includes the §312f order confirmation.\n   - User-facing API errors return stable codes; the frontend maps codes to translated messages, so no English strings come from the API.\n   - Stripe Checkout gets locale from the user's language.\n   - Long-form content (scope c): add *_de fields or per-locale rows for glossary definitions, deep dives, laws, articles and journey step content, with English fallback when German is missing.\n8. German terms: real-estate terms already shown in German (Grunderwerbsteuer, Hausgeld, Erbbaurecht) stay as-is. In German the English explanations in parentheses are dropped.\n9. Legal texts: German Impressum, Datenschutzerklärung, AGB/Terms, withdrawal information, LegalDisclaimer variants (RDG/StBerG wording is German-native), the cookie/analytics note.\n10. Analytics: send locale as an event property; track switcher usage and the German share of signups and purchases.\n11. Layout: German strings run about 30% longer. Check buttons, nav, tables and cards on mobile (375px) and desktop for overflow and truncation.\n\nOUT OF SCOPE (v1)\nLanguages other than EN/DE (the structure must allow adding more), admin UI, auto-translating user-generated content.\n\nWorkflow: follow .claude/skills/ship/SKILL.md, one PR per subtask area. Run pre-commit and tests.\n\nADDITIONS FROM CODE CHECK (2026-12-10, second pass)\n- Library versions on npm 2026-12-10: i18next 27.2, react-i18next 18.0 (peer React >= 18, TS 5), i18next-browser-languagedetector 8.3. i18next-parser is deprecated; use i18next-cli for extraction and the missing-key check. Re-check before installing.\n- Locale literals on main today: about 53 \"de-DE\", 8 \"en-US\", 7 \"en-GB\". formatDate in common/utils/formatters.ts is pinned to \"en-US\" while EUR/percent are \"de-DE\". Per-component literals in DocumentCard, PlanStatusCard, ViewingList, ViewingDetail, ProfileHeader, LawDetail, TimelineSelector, DaysToTargetCard, DashboardPage, AnlageVTab, ArticleDetail, dataRetention.ts, stateFaqs.ts. formatMoney/en-IE is not on main yet (arrives with #322).\n- Client-side PDFs (GenerateEvaluationPdf.ts, GenerateHiddenCostsPdf.ts, AnlageVTab print) and zod validation messages hold English strings; include them in extraction (pdf and validation namespaces, zod error map from i18n).\n- SSR: entry-server.tsx needs its own i18n instance per render so prerendered pages do not share language state.\n- Backend locale: the frontend must send Accept-Language on every API call (axios interceptor in the generated client config). Add a get_locale dependency in app/api/deps: user.preferred_language, then Accept-Language, then en. Keep response field names stable so the generated client diff is additive.\n- Stored English text: JourneyStep.title/description and task titles are copied from STEP_TEMPLATES (V1, V2, V3, RENTAL in services/journey_service.py) at journey creation, and Notification.title/message are rendered at creation. Switching language would not change existing rows. Resolve journey copy at read time by content_key from a per-locale catalogue (keep stored columns for user-edited titles), and store notification type + params and render at read time with the stored text as fallback for old rows.\n- Search: glossary, legal and article search use plainto_tsquery('english', ...). German content needs a 'german' tsvector on the *_de columns, queried by locale.\n- AI outputs: clause_analyzer_service, clause_risk_analyzer_service, document_type_analyzer_service prompts ask for \"plain English\". Pass the user's language into the prompt so explanations and red-flag reasons come back in German.\n- Glossary and Law already follow a *_de/*_en column pattern (term_de/term_en, title_de/title_en), so *_de columns with English fallback are the consistent choice for scope (c).\n- Feature-flag the switcher in common/constants/features.ts until extraction and legal review are done.",
+        "testStrategy": "- tsc fails on a missing or misspelled translation key (typed keys).\n- CI check: every key in en/*.json exists in de/*.json (i18next-cli check in CI and pre-commit).\n- Playwright: switch EN to DE on landing, pricing, tools, evaluate paywall and settings; text changes, html lang changes, the choice survives reload and login.\n- Logged-in user with preferred_language=de gets German emails (backend test renders each template in both locales).\n- SEO (if /de): /de pages prerendered with German title, canonical and hreflang pairs; sitemap lists both locales.\n- Formatting: the same amount renders as €1,234.56 (en) and 1.234,56 € (de) via the shared helper.\n- Visual check at 375px and desktop for overflow in German.",
         "status": "pending",
         "dependencies": [],
         "priority": "medium",
@@ -4852,7 +4852,7 @@
             "id": 2,
             "title": "i18n foundation: react-i18next, typed keys, locale resolution, html lang",
             "description": "Install and configure react-i18next with namespaces and English source JSON. Add useLocale() and the resolution order (URL, profile, cookie, Accept-Language, en). Set html lang. Add the CI check for missing German keys.",
-            "details": "",
+            "details": "Add i18next, react-i18next, i18next-browser-languagedetector. src/i18n/index.ts: resources from src/locales/{en,de}/{ns}.json, fallbackLng en, supportedLngs [en, de], escapeValue false. TS augmentation (src/i18n/i18next.d.ts) for typed keys. Per-render instance in entry-server.tsx. i18next-cli config with bun scripts i18n:extract and i18n:check; CI fails when de is missing a key from en. Set document.documentElement.lang on languageChanged.",
             "status": "pending",
             "dependencies": [],
             "parentTaskId": 323
@@ -4861,10 +4861,11 @@
             "id": 3,
             "title": "Language switcher UI and persistence",
             "description": "EN | DE toggle in LandingHeader, the app shell user menu and Settings > Profile. Persist to the cookie, and to the profile when logged in.",
-            "details": "",
+            "details": "Radix DropdownMenu/Select showing English / Deutsch. Placed in LandingHeader + LandingMobileMenu, the app shell user menu (Sidebar/User.tsx today), and Settings. On change: i18n.changeLanguage, set html lang, write cookie, PATCH /users/me when logged in, invalidate localised TanStack queries (glossary, laws, articles, journeys, notifications, evaluation red flags). Analytics event language_changed. On login the profile value wins over the cookie. Behind a features.ts flag.",
             "status": "pending",
             "dependencies": [
-              2
+              2,
+              4
             ],
             "parentTaskId": 323
           },
@@ -4872,7 +4873,7 @@
             "id": 4,
             "title": "Backend preferred_language + API error codes",
             "description": "user.preferred_language column (migration), on UserPublic and updatable via /users/me. User-facing API errors return stable codes the frontend translates.",
-            "details": "",
+            "details": "User.preferred_language String(5) en|de default en, Alembic migration (run scripts/check_migration_safety.py), on UserPublic and UserUpdateMe. get_locale dependency (preferred_language > Accept-Language with q-values > en). Axios interceptor sends Accept-Language. Errors: return {code, message} with stable codes for user-facing errors (about 114 detail strings in api/routes); frontend errors namespace maps codes. Regenerate the client.",
             "status": "pending",
             "dependencies": [],
             "parentTaskId": 323
@@ -4881,9 +4882,11 @@
             "id": 5,
             "title": "Locale-aware formatting helper",
             "description": "Make formatMoney (and the percent/date helpers in common/utils/formatters.ts) take the active locale: en-IE for English, de-DE for German. Remove any remaining per-component Intl formatters.",
-            "details": "",
+            "details": "Replace the ~68 hardcoded locale literals (about 50 files; the main per-component ones are listed in the task details) with shared helpers that read i18n.language (useFormatters hook with memoised Intl objects). Fix formatDate (pinned en-US today). If #322's formatMoney has landed, build on it; otherwise refactor EUR_FORMATTER_0/2 and PERCENT_FORMATTER.",
             "status": "pending",
-            "dependencies": [],
+            "dependencies": [
+              2
+            ],
             "parentTaskId": 323
           },
           {
@@ -4913,10 +4916,12 @@
           {
             "id": 8,
             "title": "German emails incl. order confirmation",
-            "description": "Locale variants of all MJML templates, picked by the recipient's preferred_language. Includes the §12f order confirmation and pass emails.",
-            "details": "",
+            "description": "Locale variants of all MJML templates, picked by the recipient's preferred_language. Includes the §312f order confirmation and pass emails.",
+            "details": "Pass a t() into render_email_template context (backend/app/utils.py) or keep per-locale MJML variants; build both in scripts/build_email_templates.sh. Sender reads recipient preferred_language. Snapshot test each template in en and de.",
             "status": "pending",
-            "dependencies": [],
+            "dependencies": [
+              4
+            ],
             "parentTaskId": 323
           },
           {
@@ -4943,10 +4948,11 @@
             "id": 11,
             "title": "Long-form content in German (phase 2)",
             "description": "*_de fields or per-locale rows for glossary definitions and deep dives, laws, articles and journey steps, with English fallback.",
-            "details": "",
+            "details": "Add nullable *_de columns: GlossaryTerm definition_short_de, definition_long_de, example_usage_de, deep_dive_de; Law one_line_summary_de, short_summary_de, detailed_explanation_de, real_world_example_de, *_implications_de; Article title_de, excerpt_de, content_de, key_takeaways_de, meta_description_de. Services pick by get_locale with English fallback. Journey step copy resolved at read time by content_key from backend/app/locales/{en,de}/journey.json. German tsvector for search. Seed German drafts via a one-off script, then native-speaker review before publishing.",
             "status": "pending",
             "dependencies": [
-              1
+              1,
+              4
             ],
             "parentTaskId": 323
           },
@@ -4956,15 +4962,29 @@
             "description": "End-to-end tests in DE, a 375px visual check, Stripe Checkout in German, and locale sent with analytics events.",
             "details": "",
             "status": "pending",
-            "dependencies": [],
+            "dependencies": [
+              13
+            ],
+            "parentTaskId": 323
+          },
+          {
+            "id": 13,
+            "title": "Dynamic backend text in the user's language: notifications, red flags, AI outputs",
+            "description": "Notifications rendered at read time from type + params, property red flags localised by code, and AI prompts (clause analyzer, clause risk, document type analyzer) told to answer in the user's language.",
+            "details": "Notification rows store rendered English today (models/notification.py); add type/params rendering with stored text as fallback for old rows. services/property_red_flags.py returns a code plus localised title/reason. AI services take a target_language argument from get_locale; keep the confidence gates unchanged. pytest: de request returns German notification text and red flags; prompt includes the target language.",
+            "status": "pending",
+            "dependencies": [
+              4
+            ],
             "parentTaskId": 323
           }
-        ]
+        ],
+        "updatedAt": "2026-12-10T11:39:19.000000Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-10T12:00:00.000000Z",
+      "lastModified": "2026-12-10T11:39:19.000000Z",
       "taskCount": 322,
       "completedCount": 303,
       "tags": [
