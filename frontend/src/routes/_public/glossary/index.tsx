@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_public/glossary/")({
       description:
         "Key German real estate terms every foreign property buyer should know — translated and explained in plain English.",
       path: "/glossary",
+      image: "glossary",
     }),
 })
 

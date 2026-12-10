@@ -8,6 +8,10 @@ import { CheckCircle } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { seoMeta } from "@/common/seo"
+import {
+  rememberPostLoginRedirect,
+  safeRedirectPath,
+} from "@/common/utils/safeRedirect"
 import { AuthLayout } from "@/components/Common/AuthLayout"
 import {
   Form,
@@ -60,7 +64,7 @@ type FormData = z.infer<typeof formSchema>
 export const Route = createFileRoute("/signup")({
   component: SignUp,
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
-    redirect: (search.redirect as string) || undefined,
+    redirect: safeRedirectPath(search.redirect),
   }),
   beforeLoad: async () => {
     if (isLoggedIn()) {
@@ -82,7 +86,8 @@ export const Route = createFileRoute("/signup")({
 ******************************************************************************/
 
 /** Shown after successful registration. */
-function RegistrationSuccess({ email }: { email: string }) {
+function RegistrationSuccess(props: { email: string; redirectTo?: string }) {
+  const { email, redirectTo } = props
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/30">
@@ -98,6 +103,7 @@ function RegistrationSuccess({ email }: { email: string }) {
       </div>
       <RouterLink
         to="/login"
+        search={{ redirect: redirectTo }}
         className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-blue-600 px-8 text-sm font-medium text-white hover:bg-blue-700"
       >
         Go to sign in
@@ -127,13 +133,20 @@ function SignUp() {
 
     // Exclude confirm_password from submission data
     const { confirm_password: _, ...submitData } = data
-    signUpMutation.mutate(submitData)
+    signUpMutation.mutate(submitData, {
+      // The verification link cannot carry ?redirect=, so keep it for the
+      // first login after verifying
+      onSuccess: () => rememberPostLoginRedirect(redirectTo),
+    })
   }
 
   if (signUpMutation.isSuccess) {
     return (
       <AuthLayout>
-        <RegistrationSuccess email={form.getValues("email")} />
+        <RegistrationSuccess
+          email={form.getValues("email")}
+          redirectTo={redirectTo}
+        />
       </AuthLayout>
     )
   }
@@ -264,6 +277,7 @@ function SignUp() {
             Already have an account?{" "}
             <RouterLink
               to="/login"
+              search={{ redirect: redirectTo }}
               className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
             >
               Sign in

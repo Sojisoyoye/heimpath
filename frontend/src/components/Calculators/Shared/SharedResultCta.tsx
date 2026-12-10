@@ -1,7 +1,8 @@
 /**
  * Shared Result CTA
- * Footer card on shared calculation pages: sign up / log in for visitors,
- * or a link straight to the calculator for logged-in users.
+ * The one call to action on every shared calculation page: check your own
+ * flat with the free evaluation tool (/tools/roi-calculator, no account),
+ * the same target as the header's "Check a flat for free".
  */
 
 import { Link } from "@tanstack/react-router"
@@ -9,31 +10,51 @@ import { ArrowRight } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
-import { isLoggedIn } from "@/hooks/useAuth"
 
 /******************************************************************************
                               Types
 ******************************************************************************/
 
 interface IProps {
-  heading: string
-  description: string
-  /** `/calculators?tab=` value of the calculator; omit for the hub. */
-  calculatorTab?: string
-  /** Optional extra action, e.g. a public tool that needs no account. */
+  heading?: string
+  description?: string
+  /** Optional secondary link, e.g. a public tool that needs no account. */
   extraAction?: ReactNode
 }
+
+/******************************************************************************
+                              Constants
+******************************************************************************/
+
+export const SHARED_CTA_LABEL = "Check your own flat for free"
+const FREE_EVALUATION_PATH = "/tools/roi-calculator"
+const DEFAULT_HEADING = "Is the flat you want a good deal?"
+const DEFAULT_DESCRIPTION =
+  "Enter the price and rent of any flat in Germany and see the monthly cashflow, the cash you need and the yield. No account needed."
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Default component. Call to action below a shared result. */
+/** Primary button: the free evaluation tool. */
+function CheckYourFlatButton() {
+  return (
+    <Button asChild size="lg">
+      <Link to={FREE_EVALUATION_PATH}>
+        {SHARED_CTA_LABEL}
+        <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
+      </Link>
+    </Button>
+  )
+}
+
+/** Default component. Call to action on a shared result page. */
 function SharedResultCta(props: Readonly<IProps>) {
-  const { heading, description, calculatorTab, extraAction } = props
-  const calculatorPath = calculatorTab
-    ? `/calculators?tab=${calculatorTab}`
-    : "/calculators"
+  const {
+    heading = DEFAULT_HEADING,
+    description = DEFAULT_DESCRIPTION,
+    extraAction,
+  } = props
 
   return (
     <section
@@ -43,31 +64,12 @@ function SharedResultCta(props: Readonly<IProps>) {
       <h2 id="shared-result-cta-heading" className="mb-2 text-lg font-semibold">
         {heading}
       </h2>
-      <p className="mb-4 text-sm text-muted-foreground">{description}</p>
-      <div className="flex flex-wrap justify-center gap-2">
+      <p className="mx-auto mb-4 max-w-xl text-sm text-muted-foreground">
+        {description}
+      </p>
+      <div className="flex flex-col items-center gap-2">
+        <CheckYourFlatButton />
         {extraAction}
-        {isLoggedIn() ? (
-          <Button asChild>
-            <Link to="/calculators" search={{ tab: calculatorTab }}>
-              {calculatorTab ? "Open the calculator" : "Open the calculators"}
-              <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        ) : (
-          <>
-            <Button asChild>
-              <Link to="/signup" search={{ redirect: calculatorPath }}>
-                Create an account
-                <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/login" search={{ redirect: calculatorPath }}>
-                Log in
-              </Link>
-            </Button>
-          </>
-        )}
       </div>
     </section>
   )

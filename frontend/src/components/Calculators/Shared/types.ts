@@ -22,6 +22,8 @@ export interface ISharedResultPageProps {
   createdAt?: string
   disclaimerVariant: LegalDisclaimerVariant
   cta: ReactNode
+  /** Verdict shown right below the heading; the CTA follows it. */
+  summary?: ReactNode
   /** Retry loading after a network or server error. */
   onRetry?: () => void
   children?: ReactNode

@@ -113,6 +113,16 @@ export const PATHS = {
       `${API_V1}/calculators/property-evaluations/${encodeURIComponent(id)}/share`,
   },
 
+  // Open Graph images of shared calculations (public, 404 once revoked)
+  OG_IMAGES: {
+    evaluation: (shareId: string) =>
+      `${API_V1}/og/evaluation/${encodeURIComponent(shareId)}.png`,
+    financing: (shareId: string) =>
+      `${API_V1}/og/financing/${encodeURIComponent(shareId)}.png`,
+    ownership: (shareId: string) =>
+      `${API_V1}/og/ownership/${encodeURIComponent(shareId)}.png`,
+  },
+
   // Financing
   FINANCING: {
     ELIGIBILITY: `${API_V1}/financing/eligibility`,

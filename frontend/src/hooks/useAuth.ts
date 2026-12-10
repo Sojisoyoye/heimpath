@@ -10,6 +10,7 @@ import {
   UsersService,
 } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
+import { safeRedirectPath } from "@/common/utils/safeRedirect"
 import { track } from "@/lib/analytics"
 import { queryClient } from "@/query/client"
 import { handleError } from "@/utils"
@@ -61,8 +62,9 @@ const useAuth = (redirectTo?: string) => {
   const loginMutation = useMutation({
     mutationFn: login,
     onSuccess: () => {
-      if (redirectTo) {
-        window.location.href = redirectTo
+      const target = safeRedirectPath(redirectTo)
+      if (target) {
+        window.location.href = target
         return
       }
       navigate({ to: "/dashboard" })

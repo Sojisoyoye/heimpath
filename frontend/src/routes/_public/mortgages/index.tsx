@@ -11,5 +11,6 @@ export const Route = createFileRoute("/_public/mortgages/")({
       description:
         "Plain-English guides to German mortgages for expats: Blue Card financing, 110% loans, deposits and what banks check.",
       path: "/mortgages",
+      image: "mortgages",
     }),
 })

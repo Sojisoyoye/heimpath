@@ -31,6 +31,7 @@ export const Route = createFileRoute("/_public/laws/$lawId")({
         : "Law Details - HeimPath",
       description: loaderData?.shortSummary || loaderData?.oneLineSummary,
       path: `/laws/${params.lawId}`,
+      image: "laws",
     }),
 })
 
