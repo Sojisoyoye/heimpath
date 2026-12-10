@@ -10941,6 +10941,12 @@ export const RegisterRequestSchema = {
                 }
             ],
             title: 'Citizenship'
+        },
+        preferred_language: {
+            type: 'string',
+            enum: ['en', 'de'],
+            title: 'Preferred Language',
+            default: 'en'
         }
     },
     type: 'object',
@@ -12675,6 +12681,11 @@ export const UserPublicSchema = {
             ],
             title: 'Onboarding Persona'
         },
+        preferred_language: {
+            type: 'string',
+            title: 'Preferred Language',
+            default: 'en'
+        },
         avatar_url: {
             anyOf: [
                 {
@@ -12891,6 +12902,18 @@ export const UserUpdateMeSchema = {
                 }
             ],
             title: 'Onboarding Persona'
+        },
+        preferred_language: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: ['en', 'de']
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Preferred Language'
         }
     },
     type: 'object',

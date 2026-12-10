@@ -58,6 +58,39 @@ def test_register_creates_user(client: TestClient, db: Session) -> None:
     assert get_user_by_email(session=db, email=email) is not None
 
 
+def test_register_saves_the_signup_language(client: TestClient, db: Session) -> None:
+    email = random_email()
+    r = client.post(
+        f"{AUTH}/register",
+        json={"email": email, "password": _VALID_PASSWORD, "preferred_language": "de"},
+    )
+    assert r.status_code == 201
+    user = get_user_by_email(session=db, email=email)
+    assert user is not None and user.preferred_language == "de"
+
+
+def test_register_defaults_to_english_and_rejects_unknown_languages(
+    client: TestClient, db: Session
+) -> None:
+    email = random_email()
+    r = client.post(
+        f"{AUTH}/register", json={"email": email, "password": _VALID_PASSWORD}
+    )
+    assert r.status_code == 201
+    user = get_user_by_email(session=db, email=email)
+    assert user is not None and user.preferred_language == "en"
+
+    r = client.post(
+        f"{AUTH}/register",
+        json={
+            "email": random_email(),
+            "password": _VALID_PASSWORD,
+            "preferred_language": "fr",
+        },
+    )
+    assert r.status_code == 422
+
+
 def test_register_without_residency_status_stores_null(
     client: TestClient, db: Session
 ) -> None:
