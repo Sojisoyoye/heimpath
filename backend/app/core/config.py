@@ -163,6 +163,9 @@ class Settings(BaseSettings):
     PASS_DURATION_MONTHS: int | None = 12
     # Days before a pass expires that the renewal reminder is sent.
     PASS_EXPIRY_REMINDER_DAYS: int = 14
+    # Length of one "day" in the lead email sequence (#316), in minutes.
+    # Lower it on staging to run the whole sequence in an hour or two.
+    LEAD_DRIP_DAY_MINUTES: int = 1440
     # The pass price must use tax_behavior="inclusive" (EUR price incl. VAT).
     # Stripe Tax computes VAT at checkout. Must be activated in the Stripe
     # dashboard; set False as a §19 UStG Kleinunternehmer (no VAT on invoices).

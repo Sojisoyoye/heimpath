@@ -46,6 +46,7 @@ from app.models.document import (
     DocumentTranslation,
     DocumentType,
 )
+from app.models.drip_enrollment import DripEnrollment
 from app.models.feedback import Feedback, FeedbackCategory
 from app.models.financing import FinancingAssessment
 from app.models.glossary import GlossaryCategory, GlossaryTerm
@@ -136,6 +137,7 @@ __all__ = [
     "OwnershipComparison",
     "PortfolioProperty",
     "PortfolioTransaction",
+    "DripEnrollment",
     "Lead",
     "PassPurchase",
     "PassRedeemCode",

@@ -50,6 +50,11 @@ celery_app.conf.update(
             # Hourly: roll finished pass windows, send reminders (#312)
             "schedule": crontab(minute=40),
         },
+        "send-lead-drip-emails": {
+            "task": "app.tasks.scheduled_tasks.send_lead_drip_emails",
+            # Every 15 minutes, so a shortened staging "day" still works (#316)
+            "schedule": crontab(minute="5,20,35,50"),
+        },
     },
 )
 

@@ -4493,7 +4493,7 @@
         "description": "Educate leads/signups over 2–3 weeks and soft-pitch the Buyer Pass.",
         "details": "Source: Google Doc 'HeimPath.com — Product, Legal, Monetization & Launch Spec' (2026-12-09).\n\n- Emails: (1) Kaufnebenkosten / true closing costs, (2) German mortgages for expats / Blue Card holders, (3) What happens at the Notar, (4) Hidden traps: Hausgeld, Sonderumlage, Erbbaurecht, (5) Buyer Pass soft pitch. Each links to the relevant free tool/article with UTMs.\n- Model: DripEnrollment (lead_id or user_id, sequence, step, next_send_at, completed/stopped) + migration. Enroll on lead confirmation and on signup (dedupe by email).\n- Scheduler job (scheduler_service) sends due emails with existing email infra (backend/app/utils.py + email-templates), schedule e.g. day 0, 3, 7, 12, 18. Stop on unsubscribe or Buyer Pass purchase (skip pitch).\n- One-click unsubscribe (List-Unsubscribe header; reuse /unsubscribe route). Include LegalDisclaimer text in footer.\n\nWorkflow: follow .claude/skills/ship/SKILL.md — feature branch → PR → CI → merge. Run pre-commit and tests.",
         "testStrategy": "- Pytest: enrollment dedupe, step scheduling, stop on unsubscribe/purchase, job idempotency (no double-send).\n- Render tests for all 5 templates.\n- Staging: run sequence with compressed delays.",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "315",
           "312"
@@ -4505,7 +4505,7 @@
             "title": "Write 5 email copies",
             "description": "Content task.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 316
           },
@@ -4514,7 +4514,7 @@
             "title": "DripEnrollment model + enrollment hooks",
             "description": "TDD.",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 316
           },
@@ -4523,7 +4523,7 @@
             "title": "Scheduler send job + templates + unsubscribe",
             "description": "",
             "details": "",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               2
             ],

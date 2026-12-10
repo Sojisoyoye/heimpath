@@ -5,7 +5,9 @@ Flow:
    confirmation link. Nothing else is sent until the link is used.
 2. The link confirms the lead and sends the checklist download email, which
    carries an unsubscribe link (and a List-Unsubscribe header).
-3. Unsubscribing records ``unsubscribed_at``; no further emails go out.
+3. Confirming also enrolls the lead in the five-email drip sequence
+   (lead_drip_service, #316).
+4. Unsubscribing records ``unsubscribed_at``; no further emails go out.
 
 Tokens are signed JWTs with a ``purpose`` claim, like the notification
 unsubscribe tokens, so no token column is needed.
@@ -219,6 +221,9 @@ def confirm(session: Session, token: str) -> ConfirmResult | None:
         session.commit()
         data, one_click = build_checklist_email(lead)
         _send(lead.email, data, one_click)
+        from app.services import lead_drip_service
+
+        lead_drip_service.enroll(session, lead)
     return ConfirmResult(download_url=download_url(), newly_confirmed=newly_confirmed)
 
 

@@ -29,7 +29,7 @@ export const Route = createFileRoute("/privacy")({
                               Constants
 ******************************************************************************/
 
-const LAST_UPDATED = "December 9, 2026"
+const LAST_UPDATED = "December 10, 2026"
 
 /******************************************************************************
                               Components
@@ -450,7 +450,16 @@ function PrivacyPage() {
               <ul className="list-disc space-y-1 pl-6">
                 <li>
                   Purpose: to send you the checklist and occasional emails with
-                  tips for buying property in Germany.
+                  tips for buying property in Germany. After you confirm, we
+                  send five tips emails over about three weeks (purchase costs,
+                  mortgages, the Notar appointment, hidden costs of a flat and
+                  what the HeimPath Pass includes). The series stops when you
+                  unsubscribe or once your account holds a HeimPath Pass.
+                </li>
+                <li>
+                  Links in these emails carry campaign parameters (utm_source,
+                  utm_medium, utm_campaign, utm_content) so we can see which
+                  emails lead people to our site.
                 </li>
                 <li>
                   Legal basis: your consent (Art. 6(1)(a) GDPR), confirmed by

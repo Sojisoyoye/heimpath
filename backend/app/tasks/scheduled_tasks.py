@@ -16,6 +16,7 @@ from app.core.database import AsyncSessionLocal, async_engine
 from app.core.db import engine
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
+from app.services.lead_drip_service import send_due as send_due_drip_emails
 from app.services.pass_service import process_pass_expiries
 from app.services.portfolio_service import generate_recurring_transactions
 from app.services.scheduler_service import record_job_run
@@ -158,3 +159,23 @@ def _sweep_pass_confirmations() -> int:
         logger.exception("Pass confirmation sweep failed")
         return 0
     return len(retry)
+
+
+@celery_app.task(name="app.tasks.scheduled_tasks.send_lead_drip_emails")
+def send_lead_drip_emails_task() -> dict[str, int]:
+    """Every 15 minutes: send due emails of the lead drip sequence (#316).
+
+    Heartbeat only on success, so a failing job shows up as stale in the
+    scheduler health check.
+    """
+    try:
+        with Session(engine) as session:
+            result = send_due_drip_emails(session)
+    except Exception as exc:
+        sentry_sdk.capture_exception(exc)
+        logger.exception("Lead drip sending failed")
+        return {"sent": 0, "stopped": 0, "failed": 0}
+    record_job_run("lead_drip")
+    summary = {"sent": result.sent, "stopped": result.stopped, "failed": result.failed}
+    logger.info("lead drip run: %s", summary)
+    return summary
