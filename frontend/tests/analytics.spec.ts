@@ -15,6 +15,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { expect, type Page, test } from "@playwright/test"
 import { loadEnv } from "vite"
+import { isSafeAnalyticsScriptUrl } from "../src/lib/analyticsScriptUrl"
 
 const FRONTEND_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -22,9 +23,10 @@ const FRONTEND_DIR = path.resolve(
 )
 const env = loadEnv("development", FRONTEND_DIR, "VITE_")
 const WEBSITE_ID = env.VITE_UMAMI_WEBSITE_ID?.trim() ?? ""
-const SCRIPT_URL = env.VITE_UMAMI_SCRIPT_URL?.trim() ?? ""
+const SCRIPT_URL = env.VITE_UMAMI_SCRIPT_URL ?? ""
 const DOMAINS = env.VITE_UMAMI_DOMAINS?.trim() || "heimpath.com"
-const IS_CONFIGURED = !!WEBSITE_ID && !!SCRIPT_URL
+// Mirrors IS_ANALYTICS_CONFIGURED in src/lib/analytics.ts.
+const IS_CONFIGURED = !!WEBSITE_ID && isSafeAnalyticsScriptUrl(SCRIPT_URL)
 
 const ANALYTICS_SCRIPT = "script[data-website-id]"
 const SECRET = "s3cr3tT0ken"
@@ -97,6 +99,35 @@ test("analytics payloads only carry route templates", async ({ page }) => {
   }, inputs)
 
   await expectRedacted(results, page)
+})
+
+test("only a plain absolute https URL counts as a script URL", () => {
+  const accepted = [
+    "https://cloud.umami.is/script.js",
+    "https://eu.umami.example/script.js?v=2",
+  ]
+  const rejected = [
+    undefined,
+    "",
+    "http://cloud.umami.is/script.js",
+    "//cloud.umami.is/script.js",
+    "/script.js",
+    "javascript:alert(1)",
+    "data:text/javascript,alert(1)",
+    "https://cloud.umami.is/script.js extra",
+    " https://cloud.umami.is/script.js",
+    "https://cloud.umami.is/\nscript.js",
+    "https://cloud.umami.is/\tscript.js",
+    'https://cloud.umami.is/script.js"><script>alert(1)</script>',
+    "https://cloud.umami.is/<script>",
+    "https://user:pass@cloud.umami.is/script.js",
+    "https://",
+  ]
+  for (const url of accepted)
+    expect(isSafeAnalyticsScriptUrl(url), url).toBe(true)
+  for (const url of rejected) {
+    expect(isSafeAnalyticsScriptUrl(url), String(url)).toBe(false)
+  }
 })
 
 test.describe("analytics disabled (env unset)", () => {
