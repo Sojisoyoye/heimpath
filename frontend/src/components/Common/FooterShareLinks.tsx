@@ -79,8 +79,11 @@ function FooterShareLinks() {
   // The router path has no /de prefix: share the page in its current language.
   const url = footerShareUrl(publicPath(pathname, getLocale()))
   const shareText = t("share.text")
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`
-  const emailHref = `mailto:?subject=${encodeURIComponent(t("share.emailSubject"))}&body=${encodeURIComponent(`${shareText}\n${url}`)}`
+  const whatsappText = encodeURIComponent(`${shareText} ${url}`)
+  const emailSubject = encodeURIComponent(t("share.emailSubject"))
+  const emailBody = encodeURIComponent(`${shareText}\n${url}`)
+  const whatsappHref = `https://wa.me/?text=${whatsappText}`
+  const emailHref = `mailto:?subject=${emailSubject}&body=${emailBody}`
 
   return (
     <section

@@ -108,18 +108,18 @@ function FooterLink(props: { href: string; children: React.ReactNode }) {
   )
 }
 
+/** Switch language on a plain click; modified clicks open the URL. */
+function switchLanguage(event: MouseEvent<HTMLAnchorElement>, locale: Locale) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
+    return
+  event.preventDefault()
+  void changeLocale(locale)
+}
+
 /** "English · Deutsch": switches language and remembers it on this device;
  * main.tsx then moves the address bar between / and /de. */
 function LanguageLinks() {
   const { t, i18n } = useTranslation("landing")
-
-  function handleClick(event: MouseEvent<HTMLAnchorElement>, locale: Locale) {
-    // Let modified clicks open the URL in a new tab or window.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
-      return
-    event.preventDefault()
-    void changeLocale(locale)
-  }
 
   return (
     <nav
@@ -144,7 +144,7 @@ function LanguageLinks() {
               lang={locale}
               hrefLang={locale}
               aria-current={current ? "true" : undefined}
-              onClick={(event) => handleClick(event, locale)}
+              onClick={(event) => switchLanguage(event, locale)}
               className={cn(
                 LINK_CLASS,
                 current && "font-medium text-foreground",

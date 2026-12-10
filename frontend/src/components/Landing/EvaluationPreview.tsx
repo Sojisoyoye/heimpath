@@ -75,7 +75,7 @@ function sampleVerdict(t: EvaluateT): IVerdict {
 ******************************************************************************/
 
 /** The verdict sentence, with the amount in muted red for a loss. */
-function Verdict(props: { verdict: IVerdict }) {
+function Verdict(props: Readonly<{ verdict: IVerdict }>) {
   const { verdict } = props
   return (
     <p
