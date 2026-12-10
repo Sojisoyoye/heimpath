@@ -4,16 +4,28 @@
  */
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, BookOpen, Quote } from "lucide-react"
+import {
+  AlertTriangle,
+  ArrowLeft,
+  BookOpen,
+  HelpCircle,
+  Lightbulb,
+  Quote,
+} from "lucide-react"
 
+import { buildDefinedTermJsonLd } from "@/common/structuredData"
 import { cn } from "@/common/utils"
 import { LeadGenBanner } from "@/components/Auth"
+import { JsonLd } from "@/components/Common/JsonLd"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { GlossaryTermDetail as GlossaryTermDetailType } from "@/models/glossary"
+import type {
+  GlossaryDeepDive,
+  GlossaryTermDetail as GlossaryTermDetailType,
+} from "@/models/glossary"
 import { CATEGORY_COLORS, CATEGORY_LABELS, GlossaryCard } from "./GlossaryCard"
 
 interface IProps {
@@ -59,6 +71,49 @@ function ExampleUsage(props: Readonly<{ text: string }>) {
   )
 }
 
+/** Long-form deep dive: worked example, risks and questions to ask. */
+function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
+  const { deepDive } = props
+
+  return (
+    <section className="space-y-6" data-testid="glossary-deep-dive">
+      <h2 className="text-xl font-semibold">Deep dive</h2>
+
+      <div className="space-y-2">
+        <h3 className="flex items-center gap-2 font-semibold">
+          <Lightbulb className="h-4 w-4 text-primary" aria-hidden />
+          Example
+        </h3>
+        <p className="text-muted-foreground">{deepDive.example}</p>
+      </div>
+
+      <div className="space-y-2">
+        <h3 className="flex items-center gap-2 font-semibold">
+          <AlertTriangle className="h-4 w-4 text-primary" aria-hidden />
+          Risks for buyers
+        </h3>
+        <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
+          {deepDive.risks.map((risk) => (
+            <li key={risk}>{risk}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="space-y-2">
+        <h3 className="flex items-center gap-2 font-semibold">
+          <HelpCircle className="h-4 w-4 text-primary" aria-hidden />
+          Questions to ask
+        </h3>
+        <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
+          {deepDive.questions.map((question) => (
+            <li key={question}>{question}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 /** Default component. Full glossary term detail view. */
 function GlossaryDetail(props: Readonly<IProps>) {
   const { term, isLoading, className } = props
@@ -69,6 +124,15 @@ function GlossaryDetail(props: Readonly<IProps>) {
 
   return (
     <div className={cn("space-y-6", className)}>
+      <JsonLd
+        data={buildDefinedTermJsonLd({
+          name: term.termDe,
+          alternateName: term.termEn,
+          description: term.definitionShort,
+          path: `/glossary/${term.slug}`,
+        })}
+      />
+
       {/* Back button */}
       <Button variant="ghost" size="sm" asChild>
         <Link to="/glossary">
@@ -107,6 +171,9 @@ function GlossaryDetail(props: Readonly<IProps>) {
 
       {/* Example usage */}
       {term.exampleUsage && <ExampleUsage text={term.exampleUsage} />}
+
+      {/* Deep dive for key terms */}
+      {term.deepDive && <DeepDive deepDive={term.deepDive} />}
 
       {/* Lead-gen CTA for anonymous visitors */}
       <LeadGenBanner message="Create an account to save glossary terms and personalize your learning path." />

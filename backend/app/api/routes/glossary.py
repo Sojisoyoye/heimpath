@@ -151,6 +151,7 @@ async def get_term(
         definition_long=term.definition_long,
         category=GlossaryCategory(term.category),
         example_usage=term.example_usage,
+        deep_dive=term.deep_dive,
         related_terms=[_term_to_summary(r) for r in related],
     )
 
@@ -186,6 +187,7 @@ async def create_glossary_term(
         definition_long=term.definition_long,
         category=GlossaryCategory(term.category),
         example_usage=term.example_usage,
+        deep_dive=term.deep_dive,
         related_terms=[],
     )
 
@@ -220,6 +222,7 @@ async def update_glossary_term(
         definition_long=term.definition_long,
         category=GlossaryCategory(term.category),
         example_usage=term.example_usage,
+        deep_dive=term.deep_dive,
         related_terms=[_term_to_summary(r) for r in related],
     )
 

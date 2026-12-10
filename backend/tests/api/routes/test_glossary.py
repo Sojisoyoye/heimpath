@@ -9,6 +9,9 @@ from app import crud
 from app.core.config import settings
 from app.models import UserCreate
 from app.models.glossary import GlossaryCategory, GlossaryTerm
+from app.schemas.glossary import GlossaryDeepDive
+from app.seed_glossary import TERMS, _slugify, seed_glossary
+from app.seed_glossary_deep_dives import DEEP_DIVES
 from tests.utils.utils import random_email, random_lower_string
 
 BASE = f"{settings.API_V1_STR}/glossary"
@@ -240,6 +243,83 @@ class TestGetTerm:
         data = r.json()
         assert len(data["related_terms"]) == 1
         assert data["related_terms"][0]["slug"] == "notar"
+        _cleanup_terms(db)
+
+
+# ---------------------------------------------------------------------------
+# Deep dives (#319)
+# ---------------------------------------------------------------------------
+
+_DEEP_DIVE = {
+    "example": "A worked example.",
+    "risks": ["Risk one", "Risk two"],
+    "questions": ["Question one?"],
+}
+
+
+class TestDeepDive:
+    """Deep-dive content on the detail endpoint and in the seed."""
+
+    def test_detail_includes_deep_dive_when_present(
+        self, client: TestClient, db: Session
+    ) -> None:
+        _cleanup_terms(db)
+        _create_term(db, deep_dive=_DEEP_DIVE)
+        r = client.get(f"{BASE}/grundbuch")
+        assert r.status_code == 200
+        assert r.json()["deep_dive"] == _DEEP_DIVE
+        _cleanup_terms(db)
+
+    def test_detail_deep_dive_is_null_when_absent(
+        self, client: TestClient, db: Session
+    ) -> None:
+        _cleanup_terms(db)
+        _create_term(db)
+        r = client.get(f"{BASE}/grundbuch")
+        assert r.status_code == 200
+        assert r.json()["deep_dive"] is None
+        _cleanup_terms(db)
+
+    def test_every_deep_dive_matches_a_seeded_term_and_schema(self) -> None:
+        seeded_slugs = {_slugify(t["term_de"]) for t in TERMS}
+        assert set(DEEP_DIVES) <= seeded_slugs
+        assert set(DEEP_DIVES) == {
+            "erbbaurecht",
+            "sonderumlage",
+            "eigenbedarf",
+            "vorfaelligkeitsentschaedigung",
+            "hausgeld",
+            "teilungserklaerung",
+        }
+        for content in DEEP_DIVES.values():
+            parsed = GlossaryDeepDive.model_validate(content)
+            assert parsed.example
+            assert parsed.risks
+            assert parsed.questions
+
+    def test_seed_backfills_existing_terms_without_overwriting(
+        self, db: Session
+    ) -> None:
+        _cleanup_terms(db)
+        _create_term(db, term_de="Hausgeld", slug="hausgeld", deep_dive=None)
+        _create_term(
+            db, term_de="Eigenbedarf", slug="eigenbedarf", deep_dive=_DEEP_DIVE
+        )
+
+        seed_glossary(db)
+
+        hausgeld = db.exec(
+            select(GlossaryTerm).where(GlossaryTerm.slug == "hausgeld")
+        ).one()
+        eigenbedarf = db.exec(
+            select(GlossaryTerm).where(GlossaryTerm.slug == "eigenbedarf")
+        ).one()
+        erbbaurecht = db.exec(
+            select(GlossaryTerm).where(GlossaryTerm.slug == "erbbaurecht")
+        ).one()
+        assert hausgeld.deep_dive == DEEP_DIVES["hausgeld"]
+        assert eigenbedarf.deep_dive == _DEEP_DIVE
+        assert erbbaurecht.deep_dive == DEEP_DIVES["erbbaurecht"]
         _cleanup_terms(db)
 
 

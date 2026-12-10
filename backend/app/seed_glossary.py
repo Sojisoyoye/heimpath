@@ -11,6 +11,7 @@ import uuid
 from sqlmodel import Session, select
 
 from app.models.glossary import GlossaryCategory, GlossaryTerm
+from app.seed_glossary_deep_dives import DEEP_DIVES
 
 logger = logging.getLogger(__name__)
 
@@ -971,6 +972,59 @@ TERMS: list[dict] = [
         "example_usage": "The bank required a Schufa-Auskunft as part of the mortgage application — our score of 97 helped secure favorable terms.",
         "related_terms": ["darlehen", "eigenkapital", "beleihungsauslauf"],
     },
+    # ── added for the deep-dive pages (#319) ───────────────────────────
+    {
+        "term_de": "Erbbaurecht",
+        "term_en": "Ground Lease (Leasehold)",
+        "category": GlossaryCategory.LEGAL.value,
+        "definition_short": "A long-term right to own a building on land that belongs to someone else, in return for an annual ground rent.",
+        "definition_long": (
+            "With an Erbbaurecht you own the building or flat, but not the land under it. The "
+            "landowner, often a city, church or foundation, grants the right for a fixed term, "
+            "typically 60 to 99 years, in return for an annual ground rent (Erbbauzins). The "
+            "rules are set by the Erbbaurechtsgesetz (ErbbauRG) and the individual contract, "
+            "which is registered in its own land register (Erbbaugrundbuch).\n\n"
+            "Leasehold flats are usually cheaper to buy, but the ground rent adds to running "
+            "costs, the remaining term affects value and financing, and selling or mortgaging "
+            "often needs the landowner's consent."
+        ),
+        "example_usage": "The flat is cheap because it is on Erbbaurecht land with 45 years left, so check the ground rent and whether your bank will lend on it.",
+        "related_terms": ["grundbuch", "kaufvertrag", "grundstueck"],
+    },
+    {
+        "term_de": "Sonderumlage",
+        "term_en": "Special Levy",
+        "category": GlossaryCategory.COSTS_TAXES.value,
+        "definition_short": "A one-off payment owners of a condominium must make when the maintenance reserve cannot cover major costs.",
+        "definition_long": (
+            "A Sonderumlage is decided by the owners' meeting (Eigentümerversammlung) when "
+            "planned or urgent costs, such as a new roof, façade or heating system, exceed "
+            "what the maintenance reserve (Erhaltungsrücklage) can pay. Each owner pays in "
+            "proportion to their co-ownership share unless the community rules say otherwise.\n\n"
+            "For buyers the key question is timing: a levy decided before the purchase can "
+            "fall due afterwards, so read the recent meeting minutes and agree in the purchase "
+            "contract who pays."
+        ),
+        "example_usage": "Before buying, ask the Verwalter whether any Sonderumlage has been decided but not yet charged.",
+        "related_terms": ["hausgeld", "eigentuemergemeinschaft", "teilungserklaerung"],
+    },
+    {
+        "term_de": "Vorfälligkeitsentschädigung",
+        "term_en": "Prepayment Penalty",
+        "category": GlossaryCategory.FINANCING.value,
+        "definition_short": "The fee a bank charges when you repay a fixed-rate mortgage before the fixed-rate period ends.",
+        "definition_long": (
+            "German mortgages usually fix the interest rate for 10 to 20 years. If you repay "
+            "early, for example because you sell the property, the bank can charge a "
+            "Vorfälligkeitsentschädigung to cover the interest it loses. The amount depends on "
+            "the remaining fixed period, the loan balance and how far market rates have moved.\n\n"
+            "Ten years after the loan was fully paid out you may repay with six months' notice "
+            "without a penalty (§ 489 BGB). Annual special repayment rights (Sondertilgung) "
+            "also reduce the balance without a fee."
+        ),
+        "example_usage": "If you might leave Germany within a few years, ask about Sondertilgung and the Vorfälligkeitsentschädigung before choosing a 15-year fixed rate.",
+        "related_terms": ["darlehen", "zinsbindung", "sondertilgung"],
+    },
 ]
 
 
@@ -988,6 +1042,10 @@ def seed_glossary(session: Session) -> None:
         ).first()
 
         if existing:
+            # Backfill deep-dive content onto terms seeded before it existed.
+            if existing.deep_dive is None and slug in DEEP_DIVES:
+                existing.deep_dive = DEEP_DIVES[slug]
+                session.add(existing)
             skipped += 1
             continue
 
@@ -1001,6 +1059,7 @@ def seed_glossary(session: Session) -> None:
             category=term_data["category"],
             example_usage=term_data.get("example_usage"),
             related_terms=term_data.get("related_terms", []),
+            deep_dive=DEEP_DIVES.get(slug),
         )
         session.add(term)
         created += 1
