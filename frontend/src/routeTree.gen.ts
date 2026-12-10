@@ -58,6 +58,8 @@ import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides/i
 import { Route as PublicGuidesCityRouteImport } from './routes/_public/guides/$city'
 import { Route as PublicLawsIndexRouteImport } from './routes/_public/laws/index'
 import { Route as PublicLawsLawIdRouteImport } from './routes/_public/laws/$lawId'
+import { Route as PublicMortgagesIndexRouteImport } from './routes/_public/mortgages/index'
+import { Route as PublicMortgagesSlugRouteImport } from './routes/_public/mortgages/$slug'
 import { Route as SharedEvaluationShareIdRouteImport } from './routes/shared/evaluation.$shareId'
 import { Route as SharedFinancingShareIdRouteImport } from './routes/shared/financing.$shareId'
 import { Route as SharedHiddenCostsShareIdRouteImport } from './routes/shared/hidden-costs.$shareId'
@@ -316,6 +318,16 @@ const PublicLawsLawIdRoute = PublicLawsLawIdRouteImport.update({
   path: '/laws/$lawId',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicMortgagesIndexRoute = PublicMortgagesIndexRouteImport.update({
+  id: '/mortgages/',
+  path: '/mortgages/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicMortgagesSlugRoute = PublicMortgagesSlugRouteImport.update({
+  id: '/mortgages/$slug',
+  path: '/mortgages/$slug',
+  getParentRoute: () => PublicRoute,
+} as any)
 const SharedEvaluationShareIdRoute = SharedEvaluationShareIdRouteImport.update({
   id: '/evaluation/$shareId',
   path: '/evaluation/$shareId',
@@ -402,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/glossary/$slug': typeof PublicGlossarySlugRoute
   '/guides/$city': typeof PublicGuidesCityRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
+  '/mortgages/$slug': typeof PublicMortgagesSlugRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
@@ -415,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/glossary/': typeof PublicGlossaryIndexRoute
   '/guides/': typeof PublicGuidesIndexRoute
   '/laws/': typeof PublicLawsIndexRoute
+  '/mortgages/': typeof PublicMortgagesIndexRoute
   '/tools/grunderwerbsteuer/': typeof ToolsGrunderwerbsteuerIndexRoute
   '/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
   '/journeys/$journeyId/': typeof LayoutJourneysJourneyIdIndexRoute
@@ -457,6 +471,7 @@ export interface FileRoutesByTo {
   '/glossary/$slug': typeof PublicGlossarySlugRoute
   '/guides/$city': typeof PublicGuidesCityRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
+  '/mortgages/$slug': typeof PublicMortgagesSlugRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
@@ -470,6 +485,7 @@ export interface FileRoutesByTo {
   '/glossary': typeof PublicGlossaryIndexRoute
   '/guides': typeof PublicGuidesIndexRoute
   '/laws': typeof PublicLawsIndexRoute
+  '/mortgages': typeof PublicMortgagesIndexRoute
   '/tools/grunderwerbsteuer': typeof ToolsGrunderwerbsteuerIndexRoute
   '/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
   '/journeys/$journeyId': typeof LayoutJourneysJourneyIdIndexRoute
@@ -517,6 +533,7 @@ export interface FileRoutesById {
   '/_public/glossary/$slug': typeof PublicGlossarySlugRoute
   '/_public/guides/$city': typeof PublicGuidesCityRoute
   '/_public/laws/$lawId': typeof PublicLawsLawIdRoute
+  '/_public/mortgages/$slug': typeof PublicMortgagesSlugRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
@@ -530,6 +547,7 @@ export interface FileRoutesById {
   '/_public/glossary/': typeof PublicGlossaryIndexRoute
   '/_public/guides/': typeof PublicGuidesIndexRoute
   '/_public/laws/': typeof PublicLawsIndexRoute
+  '/_public/mortgages/': typeof PublicMortgagesIndexRoute
   '/tools/grunderwerbsteuer/': typeof ToolsGrunderwerbsteuerIndexRoute
   '/_layout/journeys/$journeyId/property-evaluation': typeof LayoutJourneysJourneyIdPropertyEvaluationRoute
   '/_layout/journeys/$journeyId/': typeof LayoutJourneysJourneyIdIndexRoute
@@ -576,6 +594,7 @@ export interface FileRouteTypes {
     | '/glossary/$slug'
     | '/guides/$city'
     | '/laws/$lawId'
+    | '/mortgages/$slug'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
@@ -589,6 +608,7 @@ export interface FileRouteTypes {
     | '/glossary/'
     | '/guides/'
     | '/laws/'
+    | '/mortgages/'
     | '/tools/grunderwerbsteuer/'
     | '/journeys/$journeyId/property-evaluation'
     | '/journeys/$journeyId/'
@@ -631,6 +651,7 @@ export interface FileRouteTypes {
     | '/glossary/$slug'
     | '/guides/$city'
     | '/laws/$lawId'
+    | '/mortgages/$slug'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
@@ -644,6 +665,7 @@ export interface FileRouteTypes {
     | '/glossary'
     | '/guides'
     | '/laws'
+    | '/mortgages'
     | '/tools/grunderwerbsteuer'
     | '/journeys/$journeyId/property-evaluation'
     | '/journeys/$journeyId'
@@ -690,6 +712,7 @@ export interface FileRouteTypes {
     | '/_public/glossary/$slug'
     | '/_public/guides/$city'
     | '/_public/laws/$lawId'
+    | '/_public/mortgages/$slug'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
@@ -703,6 +726,7 @@ export interface FileRouteTypes {
     | '/_public/glossary/'
     | '/_public/guides/'
     | '/_public/laws/'
+    | '/_public/mortgages/'
     | '/tools/grunderwerbsteuer/'
     | '/_layout/journeys/$journeyId/property-evaluation'
     | '/_layout/journeys/$journeyId/'
@@ -1071,6 +1095,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicLawsLawIdRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/mortgages/': {
+      id: '/_public/mortgages/'
+      path: '/mortgages'
+      fullPath: '/mortgages/'
+      preLoaderRoute: typeof PublicMortgagesIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/mortgages/$slug': {
+      id: '/_public/mortgages/$slug'
+      path: '/mortgages/$slug'
+      fullPath: '/mortgages/$slug'
+      preLoaderRoute: typeof PublicMortgagesSlugRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/shared/evaluation/$shareId': {
       id: '/shared/evaluation/$shareId'
       path: '/evaluation/$shareId'
@@ -1202,10 +1240,12 @@ interface PublicRouteChildren {
   PublicGlossarySlugRoute: typeof PublicGlossarySlugRoute
   PublicGuidesCityRoute: typeof PublicGuidesCityRoute
   PublicLawsLawIdRoute: typeof PublicLawsLawIdRoute
+  PublicMortgagesSlugRoute: typeof PublicMortgagesSlugRoute
   PublicArticlesIndexRoute: typeof PublicArticlesIndexRoute
   PublicGlossaryIndexRoute: typeof PublicGlossaryIndexRoute
   PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
   PublicLawsIndexRoute: typeof PublicLawsIndexRoute
+  PublicMortgagesIndexRoute: typeof PublicMortgagesIndexRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
@@ -1215,10 +1255,12 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicGlossarySlugRoute: PublicGlossarySlugRoute,
   PublicGuidesCityRoute: PublicGuidesCityRoute,
   PublicLawsLawIdRoute: PublicLawsLawIdRoute,
+  PublicMortgagesSlugRoute: PublicMortgagesSlugRoute,
   PublicArticlesIndexRoute: PublicArticlesIndexRoute,
   PublicGlossaryIndexRoute: PublicGlossaryIndexRoute,
   PublicGuidesIndexRoute: PublicGuidesIndexRoute,
   PublicLawsIndexRoute: PublicLawsIndexRoute,
+  PublicMortgagesIndexRoute: PublicMortgagesIndexRoute,
 }
 
 const PublicRouteWithChildren =
