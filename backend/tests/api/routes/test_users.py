@@ -333,10 +333,9 @@ def test_user_public_has_no_onboarding_fields(client: TestClient, db: Session) -
     )
     assert r.status_code == 200
     assert "onboarding_completed" not in r.json()
-    user_db = db.exec(select(User).where(User.email == username)).first()
-    assert user_db
-    db.refresh(user_db)
-    assert user_db.onboarding_persona is None
+    # The retired columns are no longer mapped (they are dropped next).
+    assert not hasattr(User, "onboarding_completed")
+    assert not hasattr(User, "onboarding_persona")
 
 
 def test_update_password_me(
@@ -740,7 +739,10 @@ def test_export_user_data(
 
     # Verify export metadata
     assert "export_date" in export_data
-    assert export_data["export_format_version"] == "1.1"
+    assert export_data["export_format_version"] == "1.2"
+    # The retired onboarding flags are not part of the export any more.
+    assert "onboarding_completed" not in export_data
+    assert "onboarding_persona" not in export_data
 
     # Verify user profile data
     assert "id" in export_data

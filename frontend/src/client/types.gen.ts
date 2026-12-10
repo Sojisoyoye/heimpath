@@ -3345,8 +3345,6 @@ export type UserDataExport = {
     citizenship?: (string | null);
     is_active: boolean;
     email_verified: boolean;
-    onboarding_completed?: boolean;
-    onboarding_persona?: (string | null);
     avatar_url?: (string | null);
     subscription_tier: string;
     pass_code?: (string | null);

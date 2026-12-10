@@ -69,10 +69,9 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     email_verified: bool = Field(default=False)
-    # Retired onboarding flow (audit P1-15): no longer read or sent by the API.
-    # The columns stay until a later migration drops them.
-    onboarding_completed: bool = Field(default=False)
-    onboarding_persona: str | None = Field(default=None, max_length=50)
+    # The retired onboarding columns (onboarding_completed, onboarding_persona)
+    # are no longer mapped; a follow-up migration drops them. Until then the
+    # database fills onboarding_completed with its server default on insert.
     # Language for the app, emails and checkout (task #323).
     preferred_language: str = Field(default="en", max_length=5)
     subscription_tier: SubscriptionTier = Field(

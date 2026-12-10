@@ -122,8 +122,6 @@ class UserDataExport(BaseModel):
     citizenship: str | None = None
     is_active: bool
     email_verified: bool
-    onboarding_completed: bool = False
-    onboarding_persona: str | None = None
     avatar_url: str | None = None
     subscription_tier: str
     pass_code: str | None = None

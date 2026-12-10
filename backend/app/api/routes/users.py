@@ -224,7 +224,7 @@ async def export_user_data(session: SessionDep, current_user: CurrentUser) -> An
     """
     return UserDataExport(
         export_date=datetime.now(timezone.utc),
-        export_format_version="1.1",
+        export_format_version="1.2",
         journeys=data_export.export_journeys(session, current_user.id),
         property_viewings=data_export.export_viewings(session, current_user.id),
         id=current_user.id,
