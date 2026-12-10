@@ -63,7 +63,7 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     ...seoMeta({
-      title: "Log In - HeimPath",
+      title: "Log in - HeimPath",
       description:
         "Log in to your HeimPath account to continue your German property buying journey.",
       path: "/login",

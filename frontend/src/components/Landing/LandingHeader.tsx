@@ -51,10 +51,11 @@ function LandingHeader() {
                 asChild
                 className="hidden sm:inline-flex"
               >
-                <Link to="/login">Log In</Link>
+                <Link to="/login">Log in</Link>
               </Button>
               {/* The free evaluation: try before buying (audit §3.4). */}
-              <Button size="sm" asChild>
+              {/* Outline: the page's own hero or CTA is the one teal action. */}
+              <Button size="sm" variant="outline" asChild>
                 <Link to="/tools/roi-calculator">Check a flat for free</Link>
               </Button>
             </>

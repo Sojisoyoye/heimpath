@@ -515,7 +515,7 @@ function HiddenCostsCalculator(props: IProps) {
       <Dialog open={showSignInPrompt} onOpenChange={setShowSignInPrompt}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Sign in to download your report</DialogTitle>
+            <DialogTitle>Log in to download your report</DialogTitle>
             <DialogDescription>
               Create an account (or log in) to download this cost breakdown as a
               PDF.
@@ -524,7 +524,7 @@ function HiddenCostsCalculator(props: IProps) {
           <DialogFooter>
             <Button variant="outline" asChild>
               <Link to="/login" search={{ redirect: getRedirectPath() }}>
-                Log In
+                Log in
               </Link>
             </Button>
             <Button asChild>

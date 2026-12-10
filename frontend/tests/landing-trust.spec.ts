@@ -141,6 +141,6 @@ test.describe("landing header at 360px", () => {
 
     // Log In moves into the compact menu below sm.
     await banner.getByTestId("landing-mobile-menu").click()
-    await expect(page.getByRole("menuitem", { name: "Log In" })).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Log in" })).toBeVisible()
   })
 })

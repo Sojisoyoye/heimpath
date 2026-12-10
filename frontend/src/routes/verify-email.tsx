@@ -79,7 +79,7 @@ function VerifyEmail() {
               to="/login"
               className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-blue-600 px-8 text-sm font-medium text-white hover:bg-blue-700"
             >
-              Sign in
+              Log in
             </RouterLink>
           </>
         )}
