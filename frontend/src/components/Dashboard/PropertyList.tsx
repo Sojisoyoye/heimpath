@@ -27,7 +27,7 @@ interface IProps {
 ******************************************************************************/
 
 /** One stacked row linking to the saved evaluation. */
-function PropertyItem(props: { ev: PropertyEvaluationSummary }) {
+function PropertyItem(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
   const { ev } = props
   const flags = flagSummary(ev)
 
@@ -65,7 +65,7 @@ function PropertyItem(props: { ev: PropertyEvaluationSummary }) {
 }
 
 /** Default component. Mobile list of saved evaluations (hidden from md). */
-function PropertyList(props: IProps) {
+function PropertyList(props: Readonly<IProps>) {
   return (
     <ul
       className="border-t md:hidden"

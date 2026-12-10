@@ -49,7 +49,7 @@ function CheckFlatButton() {
 }
 
 /** Title, subline and the primary action. */
-function PageHead(props: { title: string; subtitle: string }) {
+function PageHead(props: Readonly<{ title: string; subtitle: string }>) {
   return (
     <div className="mb-5 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
       <div>

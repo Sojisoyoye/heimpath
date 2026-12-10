@@ -42,7 +42,7 @@ function passStatusText(user: UserPublic): string | null {
 ******************************************************************************/
 
 /** Default component. Pass status or a quiet link to get the pass. */
-function PassStatus(props: IProps) {
+function PassStatus(props: Readonly<IProps>) {
   const { user, className } = props
   if (!user) return null
 

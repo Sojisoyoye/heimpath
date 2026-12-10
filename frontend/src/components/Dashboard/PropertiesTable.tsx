@@ -46,7 +46,7 @@ const TD = "whitespace-nowrap px-3 py-[18px] text-right align-top"
 ******************************************************************************/
 
 /** One table row; the flat's name is a link stretched over the whole row. */
-function PropertyRow(props: { ev: PropertyEvaluationSummary }) {
+function PropertyRow(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
   const { ev } = props
   const flags = flagSummary(ev)
   const topUp = isTopUp(ev)
@@ -94,7 +94,7 @@ function PropertyRow(props: { ev: PropertyEvaluationSummary }) {
 }
 
 /** Default component. Desktop table of saved evaluations (hidden below md). */
-function PropertiesTable(props: IProps) {
+function PropertiesTable(props: Readonly<IProps>) {
   return (
     <table
       className="tabular-nums hidden w-full border-collapse text-[15px] md:table"

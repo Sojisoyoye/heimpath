@@ -129,11 +129,12 @@ function flagSummary(ev: PropertyEvaluationSummary): IFlagSummary {
 /** "4 flats checked. The last one on 9 December." */
 function checkedSentence(evaluations: PropertyEvaluationSummary[]): string {
   const count = evaluations.length
-  const latest = evaluations.reduce((a, b) =>
-    new Date(a.createdAt) > new Date(b.createdAt) ? a : b,
+  const latest = Math.max(
+    ...evaluations.map((ev) => new Date(ev.createdAt).getTime()),
   )
   const noun = count === 1 ? "flat" : "flats"
-  return `${count} ${noun} checked. The last one on ${LONG_DATE.format(new Date(latest.createdAt))}.`
+  if (count === 0) return `0 ${noun} checked.`
+  return `${count} ${noun} checked. The last one on ${LONG_DATE.format(new Date(latest))}.`
 }
 
 /******************************************************************************

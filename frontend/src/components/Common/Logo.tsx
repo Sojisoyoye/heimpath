@@ -44,7 +44,7 @@ function LogoFull(props: { className?: string }) {
 }
 
 /** Compact app wordmark: a small ink tile with a teal bar, then the name. */
-function LogoApp(props: { className?: string }) {
+function LogoApp(props: Readonly<{ className?: string }>) {
   return (
     <span className={cn("flex items-center gap-2", props.className)}>
       <span

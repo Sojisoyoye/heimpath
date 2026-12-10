@@ -20,7 +20,7 @@ interface IProps {
 ******************************************************************************/
 
 /** Thin segments, one per step, filled up to the current step. */
-function PlanSegments(props: { filled: number; total: number }) {
+function PlanSegments(props: Readonly<{ filled: number; total: number }>) {
   const { filled, total } = props
 
   return (
@@ -47,7 +47,7 @@ function PlanSegments(props: { filled: number; total: number }) {
 }
 
 /** Default component. Buying plan row with "Open next step". */
-function BuyingPlanRow(props: IProps) {
+function BuyingPlanRow(props: Readonly<IProps>) {
   const { journey, locked } = props
   const total = Math.max(journey.totalSteps, 1)
   const done = !journey.nextStepTitle
