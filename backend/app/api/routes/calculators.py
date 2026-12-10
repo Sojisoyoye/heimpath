@@ -158,7 +158,7 @@ async def save_calculation(
         type=NotificationType.CALCULATION_SAVED,
         title="Calculation Saved",
         message=f"Your hidden cost calculation for {request.state_code} has been saved.",
-        action_url="/calculators?tab=costs",
+        action_url=f"/calculators?tab=costs&saved={calculation.id}",
     )
 
     return HiddenCostCalculationResponse.model_validate(calculation)
@@ -300,7 +300,7 @@ async def save_roi_calculation(
         type=NotificationType.CALCULATION_SAVED,
         title="ROI Calculation Saved",
         message="Your ROI analysis has been saved.",
-        action_url="/calculators?tab=roi",
+        action_url=f"/calculators?tab=roi&saved={calculation.id}",
     )
 
     return ROICalculationResponse.model_validate(calculation)
@@ -804,7 +804,7 @@ async def save_ownership_comparison(
         type=NotificationType.CALCULATION_SAVED,
         title="Ownership Comparison Saved",
         message="Your GmbH vs. private ownership comparison has been saved.",
-        action_url="/calculators?tab=ownership",
+        action_url=f"/calculators?tab=ownership&saved={comparison.id}",
     )
 
     return OwnershipComparisonSavedResponse.model_validate(comparison)

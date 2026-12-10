@@ -46,6 +46,7 @@ import {
   CalculatorLayout,
   type CalculatorWidth,
 } from "@/components/Calculators/common/CalculatorLayout"
+import { SavedRoiEvaluation } from "@/components/Calculators/PropertyEvaluationCalculator/SavedRoiEvaluation"
 import { FilterPill } from "@/components/Common/FilterPill"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { NavCard } from "@/components/Common/NavCard"
@@ -56,6 +57,9 @@ import { NavCard } from "@/components/Common/NavCard"
 
 const STATE_CODES = new Set<string>(GERMAN_STATES.map((s) => s.code))
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export const Route = createFileRoute("/_layout/calculators")({
   component: CalculatorsPage,
   validateSearch: (
@@ -65,8 +69,14 @@ export const Route = createFileRoute("/_layout/calculators")({
     purchasePrice?: number
     state?: string
     from?: string
+    saved?: string
   } => ({
     tab: (search.tab as string) || undefined,
+    // A saved calculation to open, e.g. from its "saved" notification.
+    saved:
+      typeof search.saved === "string" && UUID_PATTERN.test(search.saved)
+        ? search.saved
+        : undefined,
     // Page that opened the calculator (e.g. the evaluation), for "Back".
     from: safeRedirectPath(search.from),
     state:
@@ -364,6 +374,10 @@ interface IActiveCalculatorProps {
   from?: string
   /** Move focus to the breadcrumb on mount (opened from the grid). */
   autoFocusBack?: boolean
+  /** Saved calculation to open (?saved=<id>). */
+  savedId?: string
+  /** The saved id is an ROI calculation (the legacy ?tab=roi). */
+  savedIsRoi?: boolean
 }
 
 /** Tabs that open the property evaluation. */
@@ -376,6 +390,8 @@ function ActiveCalculator({
   state,
   from,
   autoFocusBack = false,
+  savedId,
+  savedIsRoi = false,
 }: Readonly<IActiveCalculatorProps>) {
   const item = ITEM_MAP[tab]
   const backRef = useRef<HTMLAnchorElement>(null)
@@ -393,6 +409,7 @@ function ActiveCalculator({
       case "costs":
         return (
           <HiddenCostsCalculator
+            savedId={savedId}
             initialValues={
               purchasePrice || state
                 ? { propertyPrice: purchasePrice, state }
@@ -405,6 +422,15 @@ function ActiveCalculator({
       // "roi" was merged into "property-evaluation" — redirect gracefully
       case "roi":
       case "property-evaluation":
+        if (savedId && savedIsRoi) {
+          return (
+            <SavedRoiEvaluation
+              savedId={savedId}
+              initialPurchasePrice={purchasePrice}
+              onStepChange={setEvaluationStep}
+            />
+          )
+        }
         return (
           <PropertyEvaluationCalculator
             initialPurchasePrice={purchasePrice}
@@ -412,7 +438,7 @@ function ActiveCalculator({
           />
         )
       case "ownership":
-        return <OwnershipComparison />
+        return <OwnershipComparison savedId={savedId} />
       case "mortgage":
         return <MortgageAmortisation />
       case "cities":
@@ -492,7 +518,7 @@ const TAB_ALIASES: Record<string, string> = {
 
 /** Default component. Calculators page with grouped card grid navigation. */
 function CalculatorsPage() {
-  const { tab, purchasePrice, state, from } = Route.useSearch()
+  const { tab, purchasePrice, state, from, saved } = Route.useSearch()
   const navigate = useNavigate()
 
   // Resolve legacy aliases so old deep-links still open the right calculator
@@ -507,7 +533,7 @@ function CalculatorsPage() {
     if (tab && !isKnownTab) {
       navigate({
         to: "/calculators",
-        search: (prev) => ({ ...prev, tab: undefined }),
+        search: (prev) => ({ ...prev, tab: undefined, saved: undefined }),
         replace: true,
       })
     }
@@ -517,7 +543,12 @@ function CalculatorsPage() {
     setLastOpened(value)
     navigate({
       to: "/calculators",
-      search: (prev) => ({ ...prev, tab: value, from: undefined }),
+      search: (prev) => ({
+        ...prev,
+        tab: value,
+        from: undefined,
+        saved: undefined,
+      }),
     })
   }
 
@@ -532,6 +563,8 @@ function CalculatorsPage() {
           state={state}
           from={from}
           autoFocusBack={lastOpened === resolvedTab}
+          savedId={saved}
+          savedIsRoi={tab === "roi"}
         />
       </div>
     )

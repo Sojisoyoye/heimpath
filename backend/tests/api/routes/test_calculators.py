@@ -4,11 +4,12 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app import crud
 from app.core.config import settings
 from app.models import SubscriptionTier, User, UserCreate
+from app.models.notification import Notification
 from app.models.property_evaluation import PropertyEvaluation
 from tests.utils.utils import random_email, random_lower_string
 
@@ -293,6 +294,72 @@ class TestROIRangeValidation:
 # ---------------------------------------------------------------------------
 # Red flags + saved-evaluation limit
 # ---------------------------------------------------------------------------
+
+
+class TestSavedNotificationLinks:
+    """The "saved" notification opens the saved calculation, not an empty tab."""
+
+    def _action_url(
+        self, client: TestClient, db: Session, headers: dict[str, str], title: str
+    ) -> str:
+        me = client.get(f"{settings.API_V1_STR}/users/me", headers=headers).json()
+        notifications = db.exec(
+            select(Notification).where(
+                Notification.user_id == uuid.UUID(me["id"]),
+                Notification.title == title,
+            )
+        ).all()
+        assert len(notifications) == 1
+        return notifications[0].action_url
+
+    def test_hidden_costs_links_to_the_saved_calculation(
+        self, client: TestClient, db: Session
+    ) -> None:
+        headers = _new_user_headers(client, db)
+        r = client.post(
+            f"{settings.API_V1_STR}/calculators/hidden-costs",
+            headers=headers,
+            json={
+                "property_price": 400_000,
+                "state_code": "BE",
+                "property_type": "apartment",
+                "include_agent": True,
+                "renovation_level": "light",
+                "include_moving": True,
+            },
+        )
+        assert r.status_code == 201, r.text
+        url = self._action_url(client, db, headers, "Calculation Saved")
+        assert url == f"/calculators?tab=costs&saved={r.json()['id']}"
+
+    def test_roi_links_to_the_saved_calculation(
+        self, client: TestClient, db: Session
+    ) -> None:
+        headers = _new_user_headers(client, db)
+        r = client.post(ROI_BASE, headers=headers, json=_roi_scenario())
+        assert r.status_code == 201, r.text
+        url = self._action_url(client, db, headers, "ROI Calculation Saved")
+        assert url == f"/calculators?tab=roi&saved={r.json()['id']}"
+
+    def test_ownership_links_to_the_saved_comparison(
+        self, client: TestClient, db: Session
+    ) -> None:
+        headers = _new_user_headers(client, db)
+        r = client.post(
+            f"{settings.API_V1_STR}/calculators/ownership-comparison",
+            headers=headers,
+            json={
+                "num_properties": 3,
+                "annual_rental_income": 60_000.0,
+                "personal_marginal_tax_rate": 42.0,
+                "annual_appreciation": 3.0,
+                "holding_period": 15,
+                "total_property_value": 1_000_000.0,
+            },
+        )
+        assert r.status_code == 201, r.text
+        url = self._action_url(client, db, headers, "Ownership Comparison Saved")
+        assert url == f"/calculators?tab=ownership&saved={r.json()['id']}"
 
 
 class TestCalculateRedFlags:

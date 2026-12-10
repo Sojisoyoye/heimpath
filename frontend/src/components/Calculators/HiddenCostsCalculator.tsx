@@ -41,7 +41,11 @@ import {
 import { useUserCalculations } from "@/hooks/queries/useCalculatorQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { track } from "@/lib/analytics"
-import type { HiddenCostCalculationInput } from "@/models/calculator"
+import type {
+  HiddenCostCalculation,
+  HiddenCostCalculationInput,
+} from "@/models/calculator"
+import { CalculatorService } from "@/services/CalculatorService"
 import {
   CalculatorEmptyState,
   CalculatorSection,
@@ -49,6 +53,7 @@ import {
 } from "./common/CalculatorLayout"
 import { FormRow } from "./common/FormRow"
 import { SaveShareSection } from "./common/SaveShareSection"
+import { SavedLinkNote, useSavedFromLink } from "./common/useSavedFromLink"
 import { generateHiddenCostsPdf } from "./HiddenCosts/GenerateHiddenCostsPdf"
 import {
   HiddenCostsBreakdown,
@@ -66,6 +71,8 @@ interface HiddenCostsInitialValues {
 interface IProps {
   className?: string
   initialValues?: HiddenCostsInitialValues
+  /** Saved calculation to open on mount (?saved=<id>). */
+  savedId?: string
 }
 
 /******************************************************************************
@@ -145,6 +152,22 @@ function calculateCosts(inputs: CalculatorInputs): ICostBreakdown | null {
   }
 }
 
+const RENOVATION_LEVELS = new Set<string>(Object.keys(RENOVATION_MULTIPLIERS))
+
+/** A saved calculation's inputs, in the form's shape. */
+function inputsFromSaved(saved: HiddenCostCalculation): CalculatorInputs {
+  return {
+    propertyPrice: String(Math.round(saved.propertyPrice)),
+    state: saved.stateCode,
+    propertyType: saved.propertyType,
+    includeAgent: saved.includeAgent,
+    renovationLevel: RENOVATION_LEVELS.has(saved.renovationLevel)
+      ? (saved.renovationLevel as CalculatorInputs["renovationLevel"])
+      : "none",
+    includeMoving: saved.includeMoving,
+  }
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
@@ -167,7 +190,7 @@ function buildInitialInputs(
 
 /** Default component. Hidden costs calculator. */
 function HiddenCostsCalculator(props: IProps) {
-  const { className, initialValues } = props
+  const { className, initialValues, savedId } = props
 
   const [inputs, setInputs] = useState<CalculatorInputs>(() =>
     buildInitialInputs(initialValues),
@@ -189,6 +212,17 @@ function HiddenCostsCalculator(props: IProps) {
   const saveCalculation = useSaveCalculation()
   const deleteCalculation = useDeleteCalculation()
   const { data: savedCalcs } = useUserCalculations()
+
+  // Opened from a link (e.g. the "saved" notification): show that record.
+  const savedLinkStatus = useSavedFromLink(
+    savedId,
+    CalculatorService.getCalculation,
+    (saved) => {
+      setInputs(inputsFromSaved(saved))
+      setHasCalculated(true)
+      setSavedRecord({ id: saved.id, shareId: saved.shareId })
+    },
+  )
 
   const costs = useMemo(() => calculateCosts(inputs), [inputs])
 
@@ -290,6 +324,7 @@ function HiddenCostsCalculator(props: IProps) {
 
   return (
     <div className={cn("space-y-10", className)}>
+      <SavedLinkNote status={savedLinkStatus} />
       <CalculatorSection title="The property" flush>
         <FormRow
           htmlFor="propertyPrice"
