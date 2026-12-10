@@ -41,8 +41,9 @@ function LandingHeader() {
               <Button variant="ghost" size="sm" asChild>
                 <Link to="/login">Log In</Link>
               </Button>
+              {/* The free evaluation: try before buying (audit §3.4). */}
               <Button size="sm" asChild>
-                <Link to="/signup">Get Started</Link>
+                <Link to="/tools/roi-calculator">Check a flat for free</Link>
               </Button>
             </>
           )}

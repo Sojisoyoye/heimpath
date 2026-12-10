@@ -151,7 +151,7 @@ function JourneyOverviewCard(props: {
                   params={{ journeyId: journey.id }}
                   search={{ phase: undefined }}
                 >
-                  Continue
+                  Open next step
                   <ArrowRight className="ml-1 h-3.5 w-3.5" />
                 </Link>
               )}
@@ -183,7 +183,7 @@ function EmptyJourneyCard(props: { locked?: boolean }) {
           ) : (
             <Link to="/journeys/new">
               <Plus className="mr-2 h-4 w-4" />
-              Start Journey
+              Create my buying plan
             </Link>
           )}
         </Button>
