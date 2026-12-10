@@ -38,8 +38,7 @@ function segments(dir) {
 
 const missing = [...segments(routesDir)].filter(
   (seg) =>
-    !rewritten.has(seg) &&
-    !existsSync(join(root, "dist", seg, "index.html")),
+    !rewritten.has(seg) && !existsSync(join(root, "dist", seg, "index.html")),
 )
 if (missing.length > 0) {
   console.error(
@@ -51,4 +50,6 @@ if (!existsSync(join(root, "dist/404.html"))) {
   console.error("dist/404.html is missing (written by prerender.mjs)")
   process.exit(1)
 }
-console.log(`Vercel routes check: ${rewritten.size} rewritten, rest static, 404 page OK`)
+console.log(
+  `Vercel routes check: ${rewritten.size} rewritten, rest static, 404 page OK`,
+)
