@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 
 from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException, status
@@ -409,6 +409,46 @@ def generate_recurring_transactions(
 # ---------------------------------------------------------------------------
 
 
+def _trailing_window_start(today: date) -> date:
+    """Exclusive lower bound of the trailing 12-month window ending ``today``."""
+    return today - relativedelta(months=12)
+
+
+def _months_covered(first_payment: date, today: date) -> int:
+    """Whole months from the first rent payment to today, clamped to 1..12.
+
+    Rounded to the nearest month so a payment on the 10th counts the same
+    whether "today" is the 9th or the 11th of a later month.
+    """
+    delta = relativedelta(today, first_payment)
+    months = delta.years * 12 + delta.months + round(delta.days / 30)
+    return max(1, min(12, months))
+
+
+def _annualised_rent(
+    prop: PortfolioProperty,
+    rent_payments: list[PortfolioTransaction],
+    today: date,
+) -> float:
+    """Annual gross rent for one property.
+
+    Definition:
+    - With rent income recorded in the trailing 12 months: the sum of those
+      payments divided by the months they cover (first payment in the window
+      to today, 1..12) and multiplied by 12. A full year of history is used
+      as-is; a shorter history is scaled up to a year.
+    - Without any rent income in the window: ``monthly_rent_target x 12``
+      (0 if no target is set).
+
+    Example: 3 x 1,350 over 3 months -> 4,050 / 3 x 12 = 16,200 per year.
+    """
+    if rent_payments:
+        total = sum(t.amount for t in rent_payments)
+        first = min(t.date for t in rent_payments)
+        return total / _months_covered(first, today) * 12
+    return (prop.monthly_rent_target or 0.0) * 12
+
+
 def calculate_portfolio_summary(
     session: Session,
     user_id: uuid.UUID,
@@ -417,6 +457,10 @@ def calculate_portfolio_summary(
 
     Uses two queries: one for properties, one for trailing-12-month
     transactions. Avoids N+1 by not querying per-property.
+
+    ``average_gross_yield`` is the annualised gross rental yield: the sum of
+    each property's annual rent divided by the total purchase value. See
+    :func:`_annualised_rent` for how annual rent is derived.
 
     Args:
         session: Sync database session.
@@ -432,11 +476,12 @@ def calculate_portfolio_summary(
     properties = list(session.exec(props_stmt).all())
 
     # Fetch trailing 12-month transactions
-    twelve_months_ago = date.today() - timedelta(days=365)
+    today = date.today()
+    window_start = _trailing_window_start(today)
     txn_stmt = (
         select(PortfolioTransaction)
         .where(PortfolioTransaction.user_id == user_id)
-        .where(PortfolioTransaction.date >= twelve_months_ago)
+        .where(PortfolioTransaction.date > window_start)
     )
     transactions = list(session.exec(txn_stmt).all())
 
@@ -468,8 +513,18 @@ def calculate_portfolio_summary(
     net_cash_flow = total_income - total_expenses
 
     vacancy_rate = (vacant_count / total_properties) * 100
+    rent_by_property: dict[uuid.UUID, list[PortfolioTransaction]] = defaultdict(list)
+    for t in transactions:
+        if (
+            t.type == TransactionType.RENT_INCOME.value
+            and window_start < t.date <= today
+        ):
+            rent_by_property[t.property_id].append(t)
+    annual_rent = sum(
+        _annualised_rent(p, rent_by_property.get(p.id, []), today) for p in properties
+    )
     average_gross_yield = (
-        (total_income / total_purchase_value) * 100 if total_purchase_value > 0 else 0.0
+        (annual_rent / total_purchase_value) * 100 if total_purchase_value > 0 else 0.0
     )
 
     return {

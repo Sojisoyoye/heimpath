@@ -498,28 +498,151 @@ def test_summary_vacancy_rate(_mock_select: MagicMock) -> None:
     assert result["vacancy_rate"] == 50.0
 
 
+def _monthly_rent(prop: MagicMock, amount: float, months_back: range) -> list:
+    """Build one rent payment per month, ``n`` months before today."""
+    from dateutil.relativedelta import relativedelta
+
+    return [
+        _make_transaction(
+            property_id=prop.id,
+            type=TransactionType.RENT_INCOME.value,
+            amount=amount,
+            date=date.today() - relativedelta(months=n),
+        )
+        for n in months_back
+    ]
+
+
 @patch("app.services.portfolio_service.select")
-def test_summary_gross_yield_annualization(_mock_select: MagicMock) -> None:
-    """Test average gross yield is annualized correctly."""
+def test_summary_gross_yield_full_year(_mock_select: MagicMock) -> None:
+    """A full trailing year of rent is used as-is (no scaling)."""
     from app.services.portfolio_service import calculate_portfolio_summary
 
-    prop = _make_property(
-        purchase_price=240000.0, current_value_estimate=None, is_vacant=False
-    )
-    # 6 months of rent at 1000/month = 6000 trailing income
-    # Annualized = 6000 * (12/12) = 6000 ... but annualized means
-    # total_income from trailing 12 months. If we have 12000 in income:
-    txns = [
-        _make_transaction(type=TransactionType.RENT_INCOME.value, amount=1000.0)
-        for _ in range(12)
-    ]
+    prop = _make_property(purchase_price=240000.0, current_value_estimate=None)
+    # Payments 1..12 months ago: the one exactly 12 months ago falls outside the
+    # trailing window, leaving 11 payments over 11 months = 1,000/month -> 12,000/yr.
+    txns = _monthly_rent(prop, 1000.0, range(1, 13))
 
     session = MagicMock()
     session.exec.return_value.all.side_effect = [[prop], txns]
 
     result = calculate_portfolio_summary(session, prop.user_id)
 
-    # Gross yield = 12000 / 240000 * 100 = 5.0%
+    # 12000 / 240000 * 100 = 5.0%
+    assert result["average_gross_yield"] == 5.0
+
+
+@patch("app.services.portfolio_service.select")
+def test_summary_gross_yield_annualises_short_history(_mock_select: MagicMock) -> None:
+    """Three months of rent are annualised, not divided as-is.
+
+    3 x 1,350 = 4,050 over 3 months -> 4,050 / 3 x 12 = 16,200 per year.
+    16,200 / 645,000 x 100 = 2.51%. (The old formula gave 0.63%.)
+    """
+    from app.services.portfolio_service import calculate_portfolio_summary
+
+    prop = _make_property(
+        purchase_price=645000.0, monthly_rent_target=2050.0, current_value_estimate=None
+    )
+    txns = _monthly_rent(prop, 1350.0, range(1, 4))
+
+    session = MagicMock()
+    session.exec.return_value.all.side_effect = [[prop], txns]
+
+    result = calculate_portfolio_summary(session, prop.user_id)
+
+    assert result["average_gross_yield"] == 2.51
+
+
+@patch("app.services.portfolio_service.select")
+def test_summary_gross_yield_long_history_does_not_inflate(
+    _mock_select: MagicMock,
+) -> None:
+    """Years of rent history must not push the yield above the annual rate.
+
+    40 monthly payments of 1,350 exist, but only the trailing 12 months count:
+    11 payments in the window over 11 months -> 16,200/yr -> 2.51%.
+    Summing all of it would give 54,000 / 645,000 = 8.37%.
+    """
+    from app.services.portfolio_service import calculate_portfolio_summary
+
+    prop = _make_property(purchase_price=645000.0, current_value_estimate=None)
+    txns = _monthly_rent(prop, 1350.0, range(1, 41))
+
+    session = MagicMock()
+    session.exec.return_value.all.side_effect = [[prop], txns]
+
+    result = calculate_portfolio_summary(session, prop.user_id)
+
+    assert result["average_gross_yield"] == 2.51
+
+
+@patch("app.services.portfolio_service.select")
+def test_summary_gross_yield_falls_back_to_target_rent(
+    _mock_select: MagicMock,
+) -> None:
+    """With no rent income recorded, the target rent x 12 is used.
+
+    2,050 x 12 = 24,600 / 645,000 x 100 = 3.81%.
+    """
+    from app.services.portfolio_service import calculate_portfolio_summary
+
+    prop = _make_property(
+        purchase_price=645000.0, monthly_rent_target=2050.0, current_value_estimate=None
+    )
+    expense = _make_transaction(
+        property_id=prop.id, type=TransactionType.MAINTENANCE.value, amount=500.0
+    )
+
+    session = MagicMock()
+    session.exec.return_value.all.side_effect = [[prop], [expense]]
+
+    result = calculate_portfolio_summary(session, prop.user_id)
+
+    assert result["average_gross_yield"] == 3.81
+
+
+@patch("app.services.portfolio_service.select")
+def test_summary_gross_yield_mixes_actual_and_target(
+    _mock_select: MagicMock,
+) -> None:
+    """Each property uses its own source: recorded rent, else target rent.
+
+    A: 3 x 1,000 over 3 months -> 12,000/yr. B: no rent, target 1,500 -> 18,000/yr.
+    (12,000 + 18,000) / (300,000 + 300,000) x 100 = 5.0%.
+    """
+    from app.services.portfolio_service import calculate_portfolio_summary
+
+    a = _make_property(purchase_price=300000.0, current_value_estimate=None)
+    b = _make_property(
+        purchase_price=300000.0, monthly_rent_target=1500.0, current_value_estimate=None
+    )
+    txns = _monthly_rent(a, 1000.0, range(1, 4))
+
+    session = MagicMock()
+    session.exec.return_value.all.side_effect = [[a, b], txns]
+
+    result = calculate_portfolio_summary(session, a.user_id)
+
+    assert result["average_gross_yield"] == 5.0
+
+
+@patch("app.services.portfolio_service.select")
+def test_summary_gross_yield_single_payment_this_month(
+    _mock_select: MagicMock,
+) -> None:
+    """A first payment made today counts as one month (minimum)."""
+    from app.services.portfolio_service import calculate_portfolio_summary
+
+    prop = _make_property(purchase_price=120000.0, current_value_estimate=None)
+    txns = _monthly_rent(prop, 500.0, range(0, 1))
+
+    session = MagicMock()
+    session.exec.return_value.all.side_effect = [[prop], txns]
+
+    result = calculate_portfolio_summary(session, prop.user_id)
+
+    # 500 x 12 = 6,000 / 120,000 = 5.0%
     assert result["average_gross_yield"] == 5.0
 
 
