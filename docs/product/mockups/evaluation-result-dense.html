@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leipzig-Gohlis, 2 rooms – HeimPath (mockup, dense direction)</title>
+<!-- Static mockup for docs/product/in-app-ux-redesign.md, direction B "dense fintech":
+     inputs, result and the annual model on one screen. Same listing as evaluation-result.html.
+     Annual rows are illustrative, built to match the app's totals for this listing. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111113; --ink-2: #5b5b63; --ink-3: #8b8b93;
+    --line: #e8e8eb; --bg: #ffffff; --bg-2: #f6f6f7;
+    --teal: #0b7a6e; --teal-ink: #ffffff; --teal-hover: #096a60;
+    --red: #b4432f;
+    --radius: 6px;
+    --font: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  a { color: inherit; text-decoration: none; }
+  .neg { color: var(--red); }
+  .muted { color: var(--ink-2); }
+  .faint { color: var(--ink-3); }
+
+  .topbar { height: 48px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 20px; gap: 24px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+  .logo-mark { width: 18px; height: 18px; border-radius: 4px; background: var(--ink); position: relative; }
+  .logo-mark::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 4px; height: 3px; background: var(--teal); border-radius: 1px; }
+  .nav { display: flex; gap: 2px; }
+  .nav a { padding: 5px 9px; border-radius: 5px; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+  .nav a[aria-current="page"] { color: var(--ink); background: var(--bg-2); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--ink-2); }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--ink); }
+
+  .head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .head h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .head .meta { color: var(--ink-3); }
+  .head .spacer { flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--radius); font: 500 13px/1 var(--font); border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--bg-2); }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+
+  .grid { display: grid; grid-template-columns: 300px 1fr 340px; min-height: calc(100vh - 113px); }
+  .col { padding: 16px 20px 40px; }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col-title { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; }
+  .col-title:first-child { margin-top: 0; }
+
+  /* Inputs: label left, value right, editable on click */
+  .field { display: flex; justify-content: space-between; align-items: center; height: 32px; border-bottom: 1px solid var(--line); gap: 8px; }
+  .field label { color: var(--ink-2); }
+  .field input { width: 110px; text-align: right; border: 1px solid transparent; border-radius: 4px; padding: 3px 6px; font: inherit; color: var(--ink); background: transparent; font-variant-numeric: tabular-nums; }
+  .field input:hover { border-color: var(--line); }
+  .field input:focus { outline: none; border-color: var(--ink); background: var(--bg); }
+  .import { margin-top: 14px; width: 100%; justify-content: center; }
+
+  /* Verdict strip */
+  .verdict { display: flex; align-items: baseline; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .verdict .big { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; }
+  .verdict .txt { color: var(--ink-2); font-size: 14px; }
+
+  .kgrid { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .k { padding: 12px 12px 12px 0; }
+  .k:not(:nth-child(3n+1)) { padding-left: 12px; border-left: 1px solid var(--line); }
+  .k:nth-child(n+4) { border-top: 1px solid var(--line); }
+  .k .l { color: var(--ink-3); font-size: 12px; }
+  .k .v { font-size: 18px; font-weight: 500; margin-top: 2px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; font-weight: 500; color: var(--ink-3); text-align: right; padding: 6px 0 6px 8px; border-bottom: 1px solid var(--line); }
+  td { text-align: right; padding: 6px 0 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  tr.sum td { font-weight: 600; }
+  .wf td:first-child { color: var(--ink-2); }
+  .wf tr.sum td:first-child { color: var(--ink); }
+
+  .flag { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .flag-t { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .sev { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+  .sev.risk { color: var(--red); }
+  .flag p { color: var(--ink-2); margin-top: 2px; }
+  .flag .ask { color: var(--ink); margin-top: 4px; }
+  .side-action { margin-top: 16px; width: 100%; justify-content: center; }
+  .disclaimer { margin-top: 20px; background: var(--bg-2); border-radius: var(--radius); padding: 10px 12px; font-size: 12px; color: var(--ink-2); }
+  .disclaimer b { color: var(--ink); }
+
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: 1fr; }
+    .col + .col { border-left: none; border-top: 1px solid var(--line); }
+    .col-inputs { order: 3; }
+  }
+  @media (max-width: 760px) {
+    body { font-size: 14px; }
+    .nav, .pass { display: none; }
+    .head { flex-wrap: wrap; padding: 12px 16px; }
+    .head .spacer { display: none; }
+    .head .actions-secondary { display: none; }
+    .head .btn-primary { width: 100%; justify-content: center; height: 44px; font-size: 15px; }
+    .col { padding: 14px 16px 28px; }
+    .kgrid { grid-template-columns: 1fr 1fr; }
+    .k { padding: 10px 10px 10px 0 !important; border-left: none !important; border-top: 1px solid var(--line); }
+    .k:nth-child(-n+2) { border-top: none; }
+    .k:nth-child(even) { padding-left: 10px !important; border-left: 1px solid var(--line) !important; }
+    .two { grid-template-columns: 1fr; }
+    .annual { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"></span>HeimPath</a>
+  <nav class="nav" aria-label="Main">
+    <a href="dashboard.html" aria-current="page">Properties</a><a href="#">Buying plan</a><a href="#">Calculators</a><a href="#">Learn</a>
+  </nav>
+  <div class="topbar-right"><span class="pass">Pass until 9 Dec 2027</span><span class="avatar">AB</span></div>
+</header>
+
+<div class="head">
+  <div><h1>Leipzig-Gohlis, 2 rooms</h1><div class="meta">Gohlis-Süd, Leipzig · Saxony · 62 m² · to rent out</div></div>
+  <div class="spacer"></div>
+  <span class="actions-secondary"><button class="btn" type="button">PDF</button> <button class="btn" type="button">Share link</button> <button class="btn" type="button">Exposé email</button></span>
+  <button class="btn btn-primary" type="button">Save this property</button>
+</div>
+
+<div class="grid">
+  <!-- Inputs: always visible, edit in place -->
+  <section class="col col-inputs" aria-label="Your numbers">
+    <div class="col-title">Flat</div>
+    <div class="field"><label for="p">Price</label><input id="p" value="€189,000"></div>
+    <div class="field"><label for="s">Living space</label><input id="s" value="62 m²"></div>
+    <div class="field"><label for="b">Buying costs</label><input id="b" value="10.57%"></div>
+    <div class="col-title">Rent</div>
+    <div class="field"><label for="r">Cold rent per m²</label><input id="r" value="€9.40"></div>
+    <div class="field"><label for="pk">Parking</label><input id="pk" value="€50/mo"></div>
+    <div class="col-title">Running costs</div>
+    <div class="field"><label for="h1">Hausgeld, passed to tenant</label><input id="h1" value="€160/mo"></div>
+    <div class="field"><label for="h2">Hausgeld, you pay</label><input id="h2" value="€75/mo"></div>
+    <div class="field"><label for="rf">Repair fund</label><input id="rf" placeholder="not entered"></div>
+    <div class="col-title">Loan</div>
+    <div class="field"><label for="l">Loan share</label><input id="l" value="80%"></div>
+    <div class="field"><label for="i">Interest</label><input id="i" value="3.6%"></div>
+    <div class="field"><label for="rp">Repayment</label><input id="rp" value="2.0%"></div>
+    <div class="col-title">Tax and forecast</div>
+    <div class="field"><label for="t">Your tax rate</label><input id="t" value="42%"></div>
+    <div class="field"><label for="g">Rent rise per year</label><input id="g" value="2%"></div>
+    <button class="btn import" type="button">Fill in from a listing</button>
+  </section>
+
+  <!-- Result -->
+  <section class="col" aria-label="Result">
+    <div class="verdict">
+      <span class="big neg">−€89<span style="font-size:16px;font-weight:500">/mo</span></span>
+      <span class="txt">after tax. You'd top up €1,070 a year.</span>
+    </div>
+    <div class="kgrid">
+      <div class="k"><div class="l">Cash you need</div><div class="v">€57,777</div></div>
+      <div class="k"><div class="l">Before tax</div><div class="v neg">−€148/mo</div></div>
+      <div class="k"><div class="l">Cash-on-cash</div><div class="v neg">−1.9%</div></div>
+      <div class="k"><div class="l">Gross yield</div><div class="v">3.7%</div></div>
+      <div class="k"><div class="l">Net yield</div><div class="v">3.5%</div></div>
+      <div class="k"><div class="l">Price vs. yearly rent</div><div class="v">27.0×</div></div>
+    </div>
+
+    <div class="two" style="margin-top:18px">
+      <div>
+        <div class="col-title">Per month</div>
+        <table class="wf">
+          <tr><td>Warm rent</td><td>€792.80</td></tr>
+          <tr><td>Hausgeld and costs</td><td>−€235.00</td></tr>
+          <tr><td>Interest</td><td>−€453.60</td></tr>
+          <tr><td>Repayment</td><td>−€252.00</td></tr>
+          <tr class="sum"><td>Before tax</td><td class="neg">−€147.80</td></tr>
+          <tr><td>Tax you save</td><td>+€58.63</td></tr>
+          <tr class="sum"><td>After tax</td><td class="neg">−€89.17</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="col-title">Tax, per month</div>
+        <table class="wf">
+          <tr><td>Warm rent</td><td>€792.80</td></tr>
+          <tr><td>Hausgeld and costs</td><td>−€235.00</td></tr>
+          <tr><td>Interest</td><td>−€453.60</td></tr>
+          <tr><td>Depreciation (AfA)</td><td>−€243.81</td></tr>
+          <tr class="sum"><td>Taxable income</td><td class="neg">−€139.61</td></tr>
+          <tr><td>At 42%</td><td>+€58.63</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-title" style="margin-top:22px">11 years</div>
+    <div class="annual">
+    <table>
+      <tr><th>Year</th><th>Cold rent</th><th>Interest</th><th>Repayment</th><th>After tax</th><th>Loan left</th></tr>
+      <tr><td>2026</td><td>€7,594</td><td>−€5,443</td><td>−€3,024</td><td class="neg">−€1,070</td><td>€148,176</td></tr>
+      <tr><td>2027</td><td>€7,745</td><td>−€5,334</td><td>−€3,133</td><td class="neg">−€1,057</td><td>€145,043</td></tr>
+      <tr><td>2028</td><td>€7,900</td><td>−€5,222</td><td>−€3,246</td><td class="neg">−€1,044</td><td>€141,797</td></tr>
+      <tr><td>2029</td><td>€8,058</td><td>−€5,105</td><td>−€3,362</td><td class="neg">−€1,031</td><td>€138,435</td></tr>
+      <tr><td>2030</td><td>€8,220</td><td>−€4,984</td><td>−€3,484</td><td class="neg">−€1,018</td><td>€134,951</td></tr>
+      <tr><td>2031</td><td>€8,384</td><td>−€4,858</td><td>−€3,609</td><td class="neg">−€1,005</td><td>€131,343</td></tr>
+      <tr><td>2032</td><td>€8,552</td><td>−€4,728</td><td>−€3,739</td><td class="neg">−€992</td><td>€127,604</td></tr>
+      <tr><td>2033</td><td>€8,723</td><td>−€4,594</td><td>−€3,873</td><td class="neg">−€979</td><td>€123,730</td></tr>
+      <tr><td>2034</td><td>€8,897</td><td>−€4,454</td><td>−€4,013</td><td class="neg">−€966</td><td>€119,717</td></tr>
+      <tr><td>2035</td><td>€9,075</td><td>−€4,310</td><td>−€4,157</td><td class="neg">−€953</td><td>€115,560</td></tr>
+      <tr><td>2036</td><td>€9,257</td><td>−€4,160</td><td>−€4,307</td><td class="neg">−€940</td><td>€111,253</td></tr>
+      <tr class="sum"><td>Total</td><td></td><td></td><td></td><td class="neg">−€11,054</td><td></td></tr>
+    </table>
+    </div>
+    <p class="faint" style="margin-top:8px">Sale in year 11: €107,767 (projected value minus the loan, before selling costs and tax).</p>
+  </section>
+
+  <!-- Red flags -->
+  <aside class="col" aria-label="To check">
+    <div class="col-title">3 things to check</div>
+    <div class="flag"><div class="flag-t">You pay in every month <span class="sev risk">High risk</span></div><p>About €89 a month (€1,070 a year) from your own pocket.</p><p class="ask">Ask: can the price come down, or is the rent below the Mietspiegel?</p></div>
+    <div class="flag"><div class="flag-t">Expensive for the rent <span class="sev">Check</span></div><p>27× the yearly cold rent. Above 25× a rental seldom pays for itself.</p><p class="ask">Ask: what justifies the price?</p></div>
+    <div class="flag"><div class="flag-t">No repair fund entered <span class="sev">Ask</span></div><p>A thin Erhaltungsrücklage often means a Sonderumlage later.</p><p class="ask">Ask: how big is the fund, and any Sonderumlagen in the last 3 meetings?</p></div>
+    <button class="btn side-action" type="button">Ask the agent for these documents</button>
+    <div class="disclaimer"><b>Estimates only, not tax advice.</b> Figures are estimates for general educational purposes only. They are not assistance in tax matters (Hilfeleistung in Steuersachen, StBerG) and do not replace a Steuerberater. Consult a qualified tax advisor for your individual situation.</div>
+  </aside>
+</div>
+
+</body>
+</html>
