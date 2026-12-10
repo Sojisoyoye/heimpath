@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
+from jinja2 import StrictUndefined
 
 from app.core.config import settings
 from app.models.notification import NotificationType
@@ -20,6 +21,7 @@ from app.services import digest_service, notification_service
 from app.services.pass_confirmation import build_confirmation_email
 from app.utils import (
     EMAIL_FOOTER_ONE_LINER,
+    _jinja_env,
     generate_email_verification_email,
     generate_new_account_email,
     generate_reset_password_email,
@@ -32,6 +34,12 @@ OLD_COLOURS = ("#3498db", "#e74c3c", "#1e3a5f", "#2c3e50", "#0f766e", "#333")
 LEGAL_NAME = "HeimPath GmbH"
 LEGAL_ADDRESS = "Musterstraße 1, 10115 Berlin, Germany"
 UNSUBSCRIBE_URL = "https://app.example.com/unsubscribe?token=abc"
+
+
+@pytest.fixture(autouse=True)
+def strict_templates(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A variable a template uses but the caller didn't pass fails the test."""
+    monkeypatch.setattr(_jinja_env, "undefined", StrictUndefined)
 
 
 @pytest.fixture(autouse=True)
@@ -97,18 +105,24 @@ def _notification_html(
             action_url,
         )
     send.assert_called_once()
-    assert send.call_args.kwargs["unsubscribe_url"]
+    assert send.call_args.kwargs["unsubscribe_url"].startswith(
+        f"{settings.backend_url}{settings.API_V1_STR}"
+        "/notifications/unsubscribe/one-click?token="
+    )
     return str(send.call_args.kwargs["html_content"])
 
 
-def _digest_html() -> str:
+def _digest_html(properties_evaluated: int = 1) -> str:
     user = MagicMock(id=uuid.uuid4(), email="buyer@example.com")
     user.full_name = "Ada"
     data = {
         "properties": [
             {"name": "Altbau in Leipzig", "summary": "€250,000 · 70 m²"},
         ],
-        "stats": {"properties_evaluated": 1, "cost_calculations_saved": 2},
+        "stats": {
+            "properties_evaluated": properties_evaluated,
+            "cost_calculations_saved": 2,
+        },
     }
     with patch("app.utils.send_email") as send:
         digest_service._send_digest_email(user, data)
@@ -307,3 +321,44 @@ def test_pass_confirmation_keeps_legal_content_and_gets_the_footer(db) -> None: 
     assert "/unsubscribe?token=" not in html
     for colour in OLD_COLOURS:
         assert f"{colour};" not in html and f'"{colour}"' not in html
+
+
+def test_digest_says_how_many_more_properties_are_not_listed() -> None:
+    assert "and 6 more" in _digest_html(properties_evaluated=7)
+    assert " more<" not in _digest_html(properties_evaluated=1)
+
+
+def test_digest_list_unsubscribe_points_at_the_one_click_endpoint() -> None:
+    user = MagicMock(id=uuid.uuid4(), email="buyer@example.com")
+    user.full_name = None
+    data = {
+        "properties": [],
+        "stats": {"properties_evaluated": 1, "cost_calculations_saved": 0},
+    }
+    with patch("app.utils.send_email") as send:
+        digest_service._send_digest_email(user, data)
+    header_url = send.call_args.kwargs["unsubscribe_url"]
+    assert header_url.startswith(
+        f"{settings.backend_url}{settings.API_V1_STR}"
+        "/notifications/unsubscribe/one-click?token="
+    )
+    html = send.call_args.kwargs["html_content"]
+    assert f'href="{_frontend()}/unsubscribe?token=' in html
+
+
+@pytest.mark.parametrize(
+    ("action_url", "expected"),
+    [
+        ("/evaluate", "{host}/evaluate"),
+        ("evaluate", "{host}/evaluate"),
+        ("/settings?tab=plan", "{host}/settings?tab=plan"),
+        ("//evaluate", "{host}/evaluate"),
+        ("https://other.example.com/x", "https://other.example.com/x"),
+        (None, None),
+        ("", ""),
+    ],
+)
+def test_absolute_url(action_url: str | None, expected: str | None) -> None:
+    host = _frontend()
+    want = expected.format(host=host) if expected else expected
+    assert notification_service._absolute_url(action_url) == want
