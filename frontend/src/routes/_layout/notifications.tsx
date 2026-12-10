@@ -5,8 +5,10 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Settings } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { NotificationCenter } from "@/components/Notifications/NotificationCenter"
 import { Button } from "@/components/ui/button"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -15,7 +17,7 @@ import { Button } from "@/components/ui/button"
 export const Route = createFileRoute("/_layout/notifications")({
   component: NotificationsPage,
   head: () => ({
-    meta: [{ title: "Notifications - HeimPath" }],
+    meta: [{ title: `${i18next.t("notifications:pageTitle")} - HeimPath` }],
   }),
 })
 
@@ -25,20 +27,20 @@ export const Route = createFileRoute("/_layout/notifications")({
 
 /** Default component. Notifications history page. */
 function NotificationsPage() {
+  const { t } = useTranslation("notifications")
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Notifications</h1>
-          <p className="text-sm text-muted-foreground">
-            Your full notification history
-          </p>
+          <h1 className="text-2xl font-bold">{t("pageTitle")}</h1>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Button
           variant="ghost"
           size="icon"
           asChild
-          title="Notification settings"
+          title={t("settings")}
+          aria-label={t("settings")}
         >
           <Link to="/settings">
             <Settings className="size-5" />

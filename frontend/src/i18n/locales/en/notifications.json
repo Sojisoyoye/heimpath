@@ -1,0 +1,29 @@
+{
+  "pageTitle": "Notifications",
+  "subtitle": "Your full notification history",
+  "settings": "Notification settings",
+  "tabs": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "markAllRead": "Mark all read",
+  "delete": "Delete notification",
+  "loadError": "Failed to load notifications. Please try again later.",
+  "empty": {
+    "unreadTitle": "No unread notifications",
+    "unreadBody": "You're all caught up.",
+    "allTitle": "No notifications yet",
+    "allBody": "Notifications will appear here as you use HeimPath."
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "range": "{{from}}–{{to}} of {{total}}"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
+  }
+}

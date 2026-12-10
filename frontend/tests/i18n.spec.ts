@@ -137,4 +137,16 @@ test.describe("html lang", () => {
     // Money follows the language: "304.378 €" instead of "€304,378".
     await expect(page.getByText(/304\.378\s€/).first()).toBeVisible()
   })
+
+  test("the 404 page is translated when German is chosen", async ({ page }) => {
+    await page.goto("/tools")
+    await page.evaluate(() => localStorage.setItem("heimpath.locale", "de"))
+    await page.goto("/this-page-does-not-exist")
+    await expect(
+      page.getByRole("heading", { name: "Seite nicht gefunden" }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: "Zur Startseite" }),
+    ).toBeVisible()
+  })
 })

@@ -37,7 +37,7 @@ export function initI18n(locale: Locale = DEFAULT_LOCALE) {
       fallbackLng: DEFAULT_LOCALE,
       supportedLngs: [...SUPPORTED_LOCALES],
       defaultNS: DEFAULT_NS,
-      ns: [DEFAULT_NS],
+      ns: Object.keys(resources.en),
       initAsync: false,
       interpolation: { escapeValue: false }, // React escapes
       react: { useSuspense: false },

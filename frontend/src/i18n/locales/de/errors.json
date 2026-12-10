@@ -1,0 +1,12 @@
+{
+  "notFound": {
+    "code": "404",
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder ist umgezogen."
+  },
+  "generic": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Bitte versuchen Sie es erneut. Wenn der Fehler bleibt, kehren Sie zur Startseite zurück."
+  },
+  "goHome": "Zur Startseite"
+}
