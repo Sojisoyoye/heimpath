@@ -6,6 +6,8 @@ import { NavUserMenu } from "@/components/Common/NavUserMenu"
 import { Button } from "@/components/ui/button"
 import { isLoggedIn } from "@/hooks/useAuth"
 
+import { LandingMobileMenu } from "./LandingMobileMenu"
+
 /******************************************************************************
                               Components
 ******************************************************************************/
@@ -17,7 +19,8 @@ function LandingHeader() {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
-        {/* Icon-only below sm so the header CTA fits a 360px screen. */}
+        {/* Below sm: icon-only logo, and Log In plus the theme switch move
+            into a compact menu, so Pricing and the CTA fit a 360px screen. */}
         <div className="hidden sm:block">
           <Logo variant="full" asLink={false} />
         </div>
@@ -26,15 +29,13 @@ function LandingHeader() {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="hidden sm:inline-flex"
-          >
+          <Button variant="ghost" size="sm" asChild className="px-2 sm:px-3">
             <Link to="/pricing">Pricing</Link>
           </Button>
-          <Appearance />
+          <div className="hidden sm:block">
+            <Appearance />
+          </div>
+          <LandingMobileMenu showLogIn={!authenticated} />
           {authenticated ? (
             <>
               <Button variant="outline" size="sm" asChild>
@@ -44,7 +45,12 @@ function LandingHeader() {
             </>
           ) : (
             <>
-              <Button variant="ghost" size="sm" asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="hidden sm:inline-flex"
+              >
                 <Link to="/login">Log In</Link>
               </Button>
               {/* The free evaluation: try before buying (audit §3.4). */}
