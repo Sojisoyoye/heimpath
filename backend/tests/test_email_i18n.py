@@ -299,7 +299,8 @@ def test_german_email(
     assert phrase in email.html_content
     assert ">Impressum</a>" in email.html_content
     assert "Wissen, ob sich eine Immobilie in Deutschland lohnt." in email.html_content
-    assert "{{" not in email.html_content and "{%" not in email.html_content
+    assert "{{" not in email.html_content
+    assert "{%" not in email.html_content
 
 
 @pytest.mark.parametrize(
@@ -387,7 +388,8 @@ def test_german_pass_confirmation(db: Session) -> None:
     assert email.subject == "Ihre Bestellbestätigung: HeimPath Pass"
     assert "10. Dezember 2026" in html  # order date, Berlin
     assert "10. Dezember 2027" in html  # end date
-    assert f"89{NBSP}€" in html and "inkl. MwSt." in html
+    assert f"89{NBSP}€" in html
+    assert "inkl. MwSt." in html
     assert "12 Monate" in html
     assert "10. Dezember 2026, 00:28 Uhr MEZ" in html  # consent timestamp
     assert "Widerrufsrecht" in html
