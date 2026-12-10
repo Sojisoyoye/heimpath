@@ -10,11 +10,8 @@ import { Lock } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import {
-  formatPassOffer,
-  formatPassPrice,
-  PASS_FALLBACK,
-} from "@/common/constants/passes"
+import { formatPassPrice, PASS_FALLBACK } from "@/common/constants/passes"
+import { passOffer } from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -119,7 +116,7 @@ function UnlockReport(props: IProps) {
           )}
         </Button>
         <p className="mt-2 text-[13px] text-ink-3">
-          {t("paywall.oneTime", { offer: formatPassOffer(pass) })}
+          {t("paywall.oneTime", { offer: passOffer(pass) })}
         </p>
       </div>
     </section>
