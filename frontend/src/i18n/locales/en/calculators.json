@@ -1,0 +1,631 @@
+{
+  "hub": {
+    "pageTitle": "Calculators",
+    "intro": "Work out what a flat costs to buy, what you can borrow and what rent it can earn.",
+    "all": "All",
+    "backToProperty": "Your property",
+    "categories": {
+      "buying": "Buying and evaluating",
+      "financing": "Financing and renting",
+      "tax": "Tax and ownership",
+      "landlord": "Landlord and compliance"
+    },
+    "items": {
+      "costs": {
+        "label": "Hidden costs",
+        "description": "Calculate purchase fees, taxes and notary costs"
+      },
+      "property-evaluation": {
+        "label": "Property evaluation",
+        "description": "Yield, cashflow, AfA depreciation and multi-year investment model"
+      },
+      "compare": {
+        "label": "State comparison",
+        "description": "Compare Grunderwerbsteuer (Property Transfer Tax) rates across German states"
+      },
+      "cities": {
+        "label": "City compare",
+        "description": "Side-by-side investment comparison across cities"
+      },
+      "afa": {
+        "label": "Depreciation (AfA)",
+        "description": "Annual depreciation deductions on rental property"
+      },
+      "eligibility": {
+        "label": "Mortgage eligibility checker",
+        "description": "Lender access overview and numeric eligibility score for foreign buyers"
+      },
+      "mortgage": {
+        "label": "Mortgage amortisation",
+        "description": "Monthly repayment schedule and interest breakdown"
+      },
+      "rent-analyser": {
+        "label": "Rent analyser",
+        "description": "Market rent estimate (Mietspiegel) and Mietpreisbremse compliance check in one tool"
+      },
+      "ownership": {
+        "label": "GmbH vs. private",
+        "description": "Tax comparison for corporate vs. personal ownership"
+      },
+      "speculation-tax": {
+        "label": "Exit tax",
+        "description": "Spekulationssteuer (Speculation Tax) on property sale within 10 years"
+      },
+      "tax-guide": {
+        "label": "Cross-border tax",
+        "description": "Double taxation treaty guidance for non-residents"
+      },
+      "grundsteuer": {
+        "label": "Property tax",
+        "description": "Annual Grundsteuer (Property Tax) estimate for any German property"
+      },
+      "tenant-trap": {
+        "label": "Tenant risk",
+        "description": "Identify red flags in rental applications"
+      },
+      "geg-retrofit": {
+        "label": "Energy retrofit",
+        "description": "GEG compliance cost estimate and savings projection"
+      }
+    },
+    "intros": {
+      "costs": "See what you pay on top of the price: transfer tax, notary, land registry and agent.",
+      "eligibility": "See which lenders finance a buyer in your situation, and roughly how much they lend.",
+      "mortgage": "See your monthly payment, how the loan shrinks and what is left when the fixed rate ends.",
+      "rent-analyser": "See the usual rent for a flat and whether a rent is above the legal cap."
+    }
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb",
+    "optional": "(optional)",
+    "startAgain": "Start again",
+    "exportResults": "Export results",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "deleteItem": "Delete {{label}}",
+    "propertyTypes": {
+      "apartment": "Apartment (Eigentumswohnung)",
+      "house": "House (Einfamilienhaus)",
+      "multi_family": "Multi-family (Mehrfamilienhaus)",
+      "commercial": "Commercial (Gewerbeimmobilie)",
+      "land": "Land (Grundstück)"
+    },
+    "save": {
+      "nameLabel": "Calculation name",
+      "namePlaceholder": "Name this calculation (optional)",
+      "button": "Save calculation"
+    },
+    "savedLink": {
+      "loading": "Opening your saved calculation…",
+      "missing": "That saved calculation no longer exists.",
+      "failed": "We could not open that saved calculation. Please try again later."
+    },
+    "share": {
+      "copied": "Share link copied to clipboard",
+      "copyFailed": "Could not copy the link. Select it and copy it manually.",
+      "linkLabel": "Share link",
+      "copy": "Copy",
+      "created": "Share link created",
+      "stopped": "Sharing stopped. The old link no longer works.",
+      "creating": "Creating...",
+      "create": "Create share link",
+      "stop": "Stop sharing",
+      "confirmLegend": "Confirm stop sharing",
+      "confirmBody": "The link will stop working for everyone who has it.",
+      "stopping": "Stopping...",
+      "confirm": "Yes, stop sharing",
+      "cancel": "Cancel",
+      "notices": {
+        "hidden-costs": "Anyone with this link can see this calculation's name, the purchase price, state, property type, the options you chose and the full cost breakdown. Nothing from your account is shown.",
+        "financing": "Anyone with this link can see this assessment's name, your overall eligibility score and likelihood, and your max loan estimate as a €50k range. Your income, debts, SCHUFA rating, residency, employment, score breakdown, exact loan estimate and document checklist are not shown.",
+        "ownership": "Anyone with this link can see this comparison's name, the recommendation, which structure comes out ahead and by how many percent, and the GmbH breakeven year. No euro amounts and none of your inputs (properties, portfolio value, rent, tax rate, appreciation or holding period) are shown.",
+        "evaluation": "Anyone with this link can see this evaluation's name, the size and purchase price, closing costs, rent, running costs, loan share, interest rate, monthly loan payment, rental yield and cashflow before tax. The address, your income, your tax rate and all after-tax results are not shown."
+      }
+    },
+    "shared": {
+      "notFoundHeading": "Shared calculation not found",
+      "notFoundMessage": "This shared {{kind}} link is invalid, was turned off by its owner, or the calculation was deleted.",
+      "unavailableHeading": "Not available",
+      "unavailableMessage": "Shared {{kind}} results are not available right now.",
+      "errorHeading": "Could not load this calculation",
+      "errorMessage": "Something went wrong while loading this shared {{kind}}. Please try again.",
+      "loading": "Loading shared {{kind}}",
+      "readOnly": "Shared {{kind}} — read-only view",
+      "savedOn": " · Saved {{date}}",
+      "tryAgain": "Try again",
+      "home": "Go to the homepage",
+      "ctaLabel": "Check your own flat for free",
+      "ctaHeading": "Is the flat you want a good deal?",
+      "ctaDescription": "Enter the price and rent of any flat in Germany and see the monthly cashflow, the cash you need and the yield. No account needed.",
+      "inputs": "Inputs",
+      "yes": "Yes",
+      "no": "No"
+    }
+  },
+  "hiddenCosts": {
+    "propertySection": "The property",
+    "priceLabel": "Property price (€)",
+    "priceHint": "The price in the listing or your offer",
+    "pricePlaceholder": "e.g. 400,000",
+    "stateLabel": "German state",
+    "statePlaceholder": "Select state",
+    "stateOption": "{{name}} ({{rate}} tax)",
+    "propertyTypeLabel": "Property type",
+    "propertyTypePlaceholder": "Select type",
+    "renovationLabel": "Expected renovation",
+    "renovation": {
+      "none": "None (move-in ready)",
+      "light": "Light (~3%)",
+      "medium": "Medium (~8%)",
+      "full": "Full renovation (~15%)"
+    },
+    "agentLabel": "Include agent commission",
+    "agentTooltip": "~{{rate}} buyer's share",
+    "movingLabel": "Include moving costs",
+    "movingTooltip": "~{{amount}} estimate",
+    "calculating": "Calculating…",
+    "submit": "Show my total cost",
+    "resultTitle": "Your total cost",
+    "resultDescription": "For a property in {{state}}",
+    "calculatingCosts": "Calculating your costs…",
+    "emptyState": "Enter the price and choose “Show my total cost” to see every fee.",
+    "invalidPrice": "Enter a property price above zero to see the costs.",
+    "onTop": "On top of the price",
+    "onTopNote": "{{percent}} of the price",
+    "total": "Total you pay",
+    "totalNote": "Price and all costs",
+    "transferTax": "Transfer tax",
+    "transferTaxNote": "{{rate}} in {{state}}",
+    "yourState": "your state",
+    "signIn": {
+      "title": "Log in to download your report",
+      "description": "Create an account (or log in) to download this cost breakdown as a PDF.",
+      "login": "Log in",
+      "signup": "Sign up"
+    },
+    "breakdown": {
+      "propertyPrice": "Property price",
+      "transferTax": "Transfer tax",
+      "transferTaxWithRate": "Transfer tax ({{rate}})",
+      "transferTaxHint": "Grunderwerbsteuer, set by the state",
+      "notary": "Notary fee",
+      "notaryHint": "Required for every property purchase",
+      "landRegistry": "Land registry fee",
+      "landRegistryHint": "Grundbucheintragung",
+      "agent": "Agent commission",
+      "agentHint": "Buyer's share of the Maklergebühr",
+      "renovation": "Renovation estimate",
+      "moving": "Moving costs",
+      "totalAdditional": "Total additional costs",
+      "totalOwnership": "Total cost of ownership"
+    },
+    "saved": {
+      "title": "Saved calculations",
+      "fallbackName": "{{state}} - {{price}}",
+      "total": "Total: {{amount}}"
+    },
+    "shared": {
+      "purchasePrice": "Purchase Price",
+      "state": "State",
+      "propertyType": "Property Type",
+      "agent": "Agent Commission",
+      "renovation": "Renovation",
+      "moving": "Moving Costs",
+      "renovationLevels": {
+        "none": "None",
+        "light": "Light (~3%)",
+        "medium": "Medium (~8%)",
+        "full": "Full (~15%)"
+      },
+      "tryNumbers": "Try these numbers yourself"
+    }
+  },
+  "mortgage": {
+    "resultTitle": "Your monthly payment",
+    "emptyState": "Enter the price and choose “Show my monthly payment” to see your payment and repayment schedule.",
+    "scheduleTitle": "Repayment schedule",
+    "scheduleDescription": "Year by year: interest, repayment and what you still owe",
+    "form": {
+      "loanSection": "The loan",
+      "priceLabel": "Property price (€)",
+      "priceHint": "e.g. 400,000",
+      "priceError": "Enter the property price, e.g. 400,000",
+      "downPaymentLabel": "Down payment (€)",
+      "downPaymentTooltip": "Your equity contribution (Eigenkapital) — enter 0 for 100% financing",
+      "downPaymentPercent": "Down payment percent",
+      "rateSection": "Interest and repayment",
+      "interestLabel": "Interest rate (Sollzins)",
+      "interestTooltip": "Annual nominal interest rate from your bank offer",
+      "interestError": "Enter an interest rate",
+      "repaymentLabel": "Initial repayment (Anfangstilgung)",
+      "repaymentTooltip": "Starting annual repayment rate — higher means faster payoff",
+      "repaymentError": "Enter a repayment rate",
+      "fixedLabel": "Fixed rate period (Zinsbindung)",
+      "fixedTooltip": "Years the interest rate is locked — you'll need Anschlussfinanzierung after",
+      "fixedOption": "{{years}} years",
+      "moreSettings": "More settings",
+      "specialLabel": "Special repayment (Sondertilgung)",
+      "specialTooltip": "Annual extra repayment as % of initial loan — typically 5% allowed",
+      "submit": "Show my monthly payment"
+    },
+    "results": {
+      "monthlyPayment": "Monthly payment",
+      "perYear": "{{amount}} a year",
+      "totalInterest": "Total interest",
+      "whileFixed": "{{amount}} while fixed",
+      "paidOff": "Paid off",
+      "afterYears": "After {{years}} years",
+      "loan": "Loan",
+      "ofPrice": "{{percent}} of the price",
+      "ltv": "Loan-to-value (LTV)",
+      "ltvLow": "Below 60%: the lowest rate band",
+      "ltvStandard": "60–80%: standard mortgage rates",
+      "ltvHigh": "Above 80%: banks usually charge more",
+      "leftToRefinance": "Left to refinance after {{years}} years",
+      "leftToRefinanceHint": "You need follow-up financing (Anschlussfinanzierung) for this amount"
+    },
+    "chart": {
+      "repayment": "Repayment",
+      "interest": "Interest",
+      "fixedEnds": "Fixed rate ends",
+      "yearShort": "Yr {{year}}"
+    },
+    "table": {
+      "caption": "Repayment schedule by year",
+      "year": "Year",
+      "payment": "Payment",
+      "interest": "Interest",
+      "repayment": "Repayment",
+      "special": "Special",
+      "balance": "Balance",
+      "yearRow": "Year {{year}}",
+      "fixedEnds": "(fixed rate ends)",
+      "showFewer": "Show fewer years",
+      "showAll": "Show all {{total}} years"
+    },
+    "compare": {
+      "title": "Compare interest rates",
+      "description": "Put two or three bank offers side by side",
+      "button": "Compare rates",
+      "addScenario": "Add scenario",
+      "scenario": "Scenario {{number}}",
+      "scenarioName": "Scenario {{number}} name",
+      "removeScenario": "Remove scenario {{number}}",
+      "interestRate": "Interest rate (%)",
+      "repayment": "Repayment (%)",
+      "fixedYears": "Fixed (years)",
+      "leastInterest": "Least interest",
+      "paidOffValue": "{{date}} ({{years}} yrs)"
+    },
+    "sale": {
+      "title": "If you sell after {{years}} years",
+      "description": "What could be left once the loan and the agent are paid",
+      "growthLabel": "Value growth per year (%)",
+      "estimatedValue": "Estimated property value",
+      "loanOwed": "Loan still owed at year {{year}}",
+      "equity": "Your equity",
+      "agent": "Agent commission (~3.57%)",
+      "netProceeds": "Estimated net sale proceeds",
+      "assumptions": "This is the cash left from the sale, not your profit: it leaves out your down payment, the buying costs and the mortgage payments you made over the {{years}} years. Assumes {{growth}} value growth a year and a typical agent commission of ~3.57% including VAT. No capital gains tax (Spekulationssteuer) is due after 10 years."
+    },
+    "education": {
+      "title": "Understanding German mortgages",
+      "description": "Key terms and concepts for Baufinanzierung",
+      "sollzins": {
+        "title": "Sollzins vs. Effektivzins",
+        "p1": "<strong>Sollzins</strong> (nominal interest rate) is the pure interest your bank charges on the loan. This is what our calculator uses.",
+        "p2": "<strong>Effektivzins</strong> (effective annual rate) includes all fees and costs, making it higher than Sollzins. By law, banks must disclose both. Use Effektivzins to compare offers."
+      },
+      "anfangstilgung": {
+        "title": "Anfangstilgung (initial repayment rate)",
+        "p1": "The starting annual repayment percentage. In a German annuity mortgage, your monthly payment stays constant, but the interest/principal split changes over time — as the balance decreases, more of your payment goes toward principal.",
+        "p2": "A 1% Anfangstilgung means a slow payoff (40+ years). Advisors commonly recommend at least 2-3% for a reasonable term."
+      },
+      "zinsbindung": {
+        "title": "Zinsbindung and Anschlussfinanzierung",
+        "p1": "<strong>Zinsbindung</strong> is the fixed-rate period — typically 5, 10, 15, or 20 years. During this period, your interest rate cannot change regardless of market conditions.",
+        "p2": "When the Zinsbindung expires, you need <strong>Anschlussfinanzierung</strong> (follow-up financing) for the remaining balance. This can be a new deal with your current bank (Prolongation) or a switch to a different lender (Umschuldung).",
+        "p3": "After 10 years, borrowers have the legal right to terminate the loan (§489 BGB) with 6 months' notice, regardless of the Zinsbindung length."
+      },
+      "sondertilgung": {
+        "title": "Sondertilgung (special repayment)",
+        "p1": "German mortgage contracts can allow annual special repayments of 5-10% of the initial loan amount without penalty. This is a powerful way to reduce total interest and shorten the loan term.",
+        "p2": "Negotiate Sondertilgung rights when signing your contract — they may slightly increase your interest rate but can save significantly over the full term."
+      },
+      "ltv": {
+        "title": "Beleihungsauslauf (loan-to-value ratio)",
+        "p1": "German banks calculate LTV based on the <strong>Beleihungswert</strong> (lending value), which is typically 10-20% below market value. An LTV below 60% usually secures the lowest interest rates.",
+        "low": "Below 60%: lowest rates, simplest approval",
+        "standard": "60-80%: standard rates, normal conditions",
+        "high": "Above 80%: higher rates, stricter requirements",
+        "full": "100%+ financing: rare, requires a high income"
+      },
+      "assumptions": "Based on simplified German mortgage formulas. Actual mortgage offers depend on your credit profile, employment status, property type, and current market conditions. Effektivzins, bank fees, and insurance costs are not included. Offers from different banks can vary significantly."
+    }
+  },
+  "eligibility": {
+    "lenderSection": "Lender access",
+    "lenderDescription": "Answer three questions to see which kinds of lender are likely to finance you, and on what terms.",
+    "assessmentSection": "Your financial assessment",
+    "assessmentDescription": "Enter your finances for a score out of 100, a loan estimate and the documents to gather.",
+    "quick": {
+      "intro": "This guide covers typical lender policies. Individual decisions vary — a mortgage broker can assess your own case.",
+      "nationalityLabel": "Nationality or residence",
+      "nationalityPlaceholder": "Select your status…",
+      "employmentLabel": "Employment type",
+      "employmentPlaceholder": "Select employment type…",
+      "propertyUseLabel": "Intended property use",
+      "propertyUsePlaceholder": "Select property use…",
+      "empty": "Answer the three questions to see which lenders fit your situation.",
+      "nationality": {
+        "eu_eea": "EU / EEA citizen",
+        "non_eu_permanent": "Non-EU with permanent residence (Niederlassungserlaubnis, 3+ years)",
+        "non_eu_limited": "Non-EU with limited visa (Aufenthaltstitel < 3 years)",
+        "non_resident": "Non-resident (living abroad, no German Anmeldung)"
+      },
+      "employment": {
+        "employed": "Employed (permanent or fixed-term contract)",
+        "self_employed": "Self-employed (2+ years of tax returns)",
+        "freelance": "Freelancer / contractor",
+        "non_german_income": "Income from abroad (no German employer)"
+      },
+      "propertyUse": {
+        "primary": "Primary residence (I will live in it)",
+        "rental": "Rental investment (I will rent it out)"
+      },
+      "status": {
+        "easy": "Generally accessible",
+        "conditional": "Conditionally accessible",
+        "difficult": "Difficult — specialist lender needed",
+        "not_available": "Not available"
+      },
+      "maxLtv": "Max LTV:",
+      "minDownPayment": "Min down payment:",
+      "rentalBadge": "Rental property — LTV reduced by ~5%",
+      "keyRequirements": "Key requirements",
+      "keyRequirementsHint": "Documents and criteria lenders will assess",
+      "lenderBreakdown": "Lender breakdown",
+      "lenderBreakdownHint": "Typical access by lender type for your profile",
+      "nextSteps": "Next steps",
+      "nextStepsHint": "Get a score out of 100 from your own finances in the assessment below.",
+      "repaymentsLink": "Work out your monthly repayments",
+      "brokerLink": "Find a mortgage broker or financial advisor in our directory"
+    },
+    "detailed": {
+      "employmentStatusLabel": "Employment status",
+      "selectStatus": "Select status",
+      "yearsLabel": "Years at current job",
+      "yearsHint": "e.g. 3",
+      "incomeLabel": "Monthly net income (€)",
+      "incomeHint": "e.g. 4,000",
+      "debtLabel": "Monthly debt payments (€)",
+      "debtHint": "Loans, leasing, credit cards; 0 if none",
+      "downPaymentLabel": "Available down payment (€)",
+      "downPaymentHint": "e.g. 60,000",
+      "schufaLabel": "SCHUFA rating",
+      "schufaPlaceholder": "Select rating",
+      "residencyLabel": "Residency status",
+      "employmentOptions": {
+        "permanent": "Permanent (Unbefristet)",
+        "fixed_term": "Fixed-term (Befristet)",
+        "self_employed": "Self-employed (Selbstständig)",
+        "freelance": "Freelance (Freiberuflich)",
+        "civil_servant": "Civil Servant (Beamter)"
+      },
+      "schufaOptions": {
+        "excellent": "Excellent — 776-999 pts",
+        "good": "Good — 709-775 pts",
+        "acceptable": "Acceptable — 642-708 pts",
+        "sufficient": "Sufficient — 100-641 pts",
+        "insufficient": "Insufficient — no score",
+        "unknown": "Unknown / Not yet obtained"
+      },
+      "residencyOptions": {
+        "german_citizen": "German Citizen",
+        "eu_citizen": "EU Citizen",
+        "permanent_resident": "Permanent Resident",
+        "temporary_resident": "Temporary Resident",
+        "non_eu": "Non-EU Resident",
+        "non_resident": "Non-Resident (Buying from Abroad)"
+      },
+      "score": "Your score",
+      "likelihoodNote": "{{label}} likelihood",
+      "maxLoan": "Max loan",
+      "maxLoanNote": "About 100× your spare income",
+      "expectedRate": "Expected rate",
+      "perYear": "Per year",
+      "downPayment": "Down payment",
+      "recommended": "Recommended",
+      "ltv": "Loan-to-value ratio",
+      "ltvHint": "Max loan against loan plus down payment",
+      "bankCompatibility": "Bank compatibility",
+      "onlineBanks": "Online Banks (N26/DKB)",
+      "bankStatus": {
+        "yes": "Likely",
+        "limited": "Case-by-case",
+        "unlikely": "Unlikely"
+      },
+      "tipsTitle": "Financing tips for your situation",
+      "tips": {
+        "compareRates": "Compare rates across banks — 0.1 percentage points on a €300,000 loan is about €300 a year in interest",
+        "sondertilgung": "Leverage Sondertilgung (special repayment) options to pay off your mortgage faster",
+        "kfw": "Explore KfW programs for energy-efficient properties — subsidized rates available",
+        "registerEarly": "Register at the Einwohnermeldeamt early — banks require proof of German address",
+        "schufaHistory": "Your SCHUFA history matters — start building it as soon as you arrive in Germany",
+        "euCreditHistory": "Bring your EU credit history — some banks accept cross-border credit reports",
+        "niederlassung": "Your Niederlassungserlaubnis is key proof of long-term intent — highlight it in applications",
+        "employmentHistory": "Bring complete employment history in Germany — continuity strengthens your case",
+        "bausparvertrag": "Consider a Bausparvertrag (building savings contract) for favorable future rates",
+        "longTermIntent": "Demonstrate long-term intent to stay — job contracts and family ties help",
+        "coSigner": "Consider a co-signer with German residency or citizenship to strengthen the application",
+        "extraDocs": "Gather extra documentation — banks will scrutinize temporary residents more closely",
+        "internationalBanks": "Target banks with international divisions — they have experience with non-EU applicants",
+        "broker": "Work with a mortgage broker (Kreditvermittler) who specializes in expat financing",
+        "schufaEarly": "Start building SCHUFA history early — even a mobile phone contract helps",
+        "representative": "Appoint a local representative with power of attorney (Vollmacht) for in-person steps",
+        "higherRates": "Expect 0.5–1% higher interest rates compared to resident buyers",
+        "germanAccount": "Open a German bank account early — lenders usually collect repayments from a German (SEPA) account",
+        "internationalBrokers": "Consider specialized international mortgage brokers with cross-border experience"
+      },
+      "strengths": {
+        "employment": "Stable employment type is highly valued by German banks",
+        "incomeRatio": "Healthy debt-to-income ratio well within bank limits",
+        "downPayment": "Strong down payment reduces risk and improves loan terms",
+        "schufa": "Good SCHUFA credit rating strengthens your application",
+        "residency": "Residency status provides favorable lending conditions",
+        "tenure": "Long employment tenure demonstrates financial stability"
+      },
+      "improvements": {
+        "employment": "Consider securing permanent employment before applying — banks prefer unbefristete Arbeitsverträge",
+        "incomeRatio": "Reduce monthly debt obligations to improve your debt-to-income ratio below 35%",
+        "downPayment": "Save for a larger down payment — aim for at least 20% of property price to unlock better rates",
+        "schufa": "Improve your SCHUFA score by paying debts on time and closing unused credit accounts",
+        "residencyNonResident": "Consider establishing German residency before applying — non-resident buyers face significantly higher down payment requirements and limited bank options",
+        "residency": "Apply for permanent residency (Niederlassungserlaubnis) to improve lending eligibility",
+        "tenure": "Wait until you have at least 2 years at your current employer — banks value employment stability"
+      },
+      "documents": {
+        "passport": "Valid passport or ID (Personalausweis)",
+        "payslips": "Proof of income — last 3 payslips (Gehaltsabrechnungen)",
+        "bankStatements": "Bank statements — last 3 months (Kontoauszüge)",
+        "schufaReport": "SCHUFA credit report (Selbstauskunft)",
+        "employmentContract": "Employment contract (Arbeitsvertrag)",
+        "taxReturns": "Tax returns — last 2 years (Steuerbescheide)",
+        "businessStatements": "Business financial statements — last 3 years (BWA + Bilanz)",
+        "taxAdvisorLetter": "Tax advisor confirmation letter (Steuerberater-Bescheinigung)",
+        "businessRegistration": "Business registration certificate (Gewerbeanmeldung)",
+        "residencePermit": "Residence permit (Aufenthaltstitel)",
+        "registrationCertificate": "Registration certificate (Meldebescheinigung)",
+        "homeTaxReturns": "Tax returns from home country — last 2 years",
+        "foreignIncome": "Proof of income from abroad (employment letter + payslips)",
+        "powerOfAttorney": "Power of attorney for German representative (Vollmacht)",
+        "fundsOrigin": "Proof of funds origin (Herkunftsnachweis — anti-money-laundering)",
+        "euRegistration": "EU registration certificate (Freizügigkeitsbescheinigung)",
+        "downPaymentProof": "Proof of down payment funds (Eigenkapitalnachweis)"
+      },
+      "paymentsPrompt": "Ready to see your payment schedule?",
+      "paymentsLink": "See your estimated payments",
+      "nameLabel": "Assessment name",
+      "namePlaceholder": "Name this assessment (optional)",
+      "saveButton": "Save assessment",
+      "savedToast": "Financing assessment saved",
+      "deletedToast": "Financing assessment deleted",
+      "empty": "Fill in your details to see your score and loan estimate."
+    },
+    "likelihood": {
+      "high": "High",
+      "good": "Good",
+      "moderate": "Moderate",
+      "low": "Low",
+      "veryLow": "Very Low"
+    },
+    "scores": {
+      "title": "Score breakdown",
+      "employmentScore": "Employment type",
+      "incomeRatioScore": "Debt-to-income",
+      "downPaymentScore": "Down payment",
+      "schufaScore": "SCHUFA rating",
+      "residencyScore": "Residency status",
+      "yearsBonusScore": "Employment tenure"
+    },
+    "result": {
+      "strengths": "Strengths",
+      "improvements": "What would improve your chances",
+      "documents": "Documents to gather",
+      "loanEstimates": "Loan estimates",
+      "maxLoanEstimate": "Max loan estimate",
+      "maxLoanEstimateHint": "About 100 times what is left of your monthly income",
+      "recommendedDownPayment": "Recommended down payment",
+      "expectedRateRange": "Expected rate range",
+      "ltv": "Loan-to-value ratio"
+    },
+    "saved": {
+      "title": "Saved assessments",
+      "fallbackName": "Assessment — {{amount}} max loan"
+    },
+    "shared": {
+      "title": "Assessment Result",
+      "maxLoan": "Max Loan Estimate",
+      "rangeNote": "The loan estimate is shown as a range on shared links."
+    }
+  },
+  "rentAnalyser": {
+    "marketSection": "Market rent (Mietspiegel)",
+    "marketDescription": "The usual rent for any German postcode. City data for 9 major cities; state averages everywhere else.",
+    "ceilingSection": "Rent cap check (Mietpreisbremse)",
+    "ceilingDescription": "Check whether a rent is above the legal cap under §556d BGB. Postcode and size carry over from above.",
+    "postcode": "Postcode",
+    "buildingYear": "Building year",
+    "sizePlaceholder": "e.g. 65",
+    "market": {
+      "postcodePlaceholder": "e.g. 80331",
+      "postcodeError": "Must be exactly 5 digits",
+      "size": "Size (m²)",
+      "sizeTooltip": "Property size used to calculate total monthly rent",
+      "buildingYearPlaceholder": "e.g. 1985",
+      "buildingYearTooltip": "Construction year affects rent estimate via building-age adjustment",
+      "loading": "Looking up rents…",
+      "empty": "Enter a 5-digit postcode to see the usual rent.",
+      "noData": "No rent data found for postcode {{postcode}}.",
+      "rentPerSqm": "Rent per m²",
+      "rentPerSqmNote": "Mietspiegel, 2024 estimate",
+      "perMonth": "Per month",
+      "coldRentFor": "Cold rent for {{size}} m²",
+      "enterSize": "Enter the size",
+      "usualRange": "Usual range",
+      "perSqm": "Per m²",
+      "city": "City",
+      "state": "State",
+      "source": "Source",
+      "certainty": {
+        "high": "High confidence",
+        "medium": "Medium confidence",
+        "low": "Low confidence"
+      },
+      "evaluationHint": "Use this rent to see what a flat earns you.",
+      "evaluationLink": "Open the property evaluation",
+      "freshness_one": "Estimates are based on Mietspiegel data last updated on {{date}} ({{count}} days ago).",
+      "freshness_other": "Estimates are based on Mietspiegel data last updated on {{date}} ({{count}} days ago).",
+      "noFreshness": "Estimates are based on Mietspiegel averages and state-level data.",
+      "disclaimer": "Actual rents vary by neighbourhood, furnishing, and condition. For investment decisions, always cross-check with current listings on Immoscout24 or similar portals."
+    },
+    "ceiling": {
+      "city": "City",
+      "cityPlaceholder": "Select city",
+      "cities": {
+        "berlin": "Berlin",
+        "hamburg": "Hamburg",
+        "munich": "Munich",
+        "frankfurt": "Frankfurt"
+      },
+      "postcodePlaceholder": "e.g. 10115",
+      "flatSize": "Flat size (m²)",
+      "buildingYearPlaceholder": "e.g. 1990",
+      "buildingYearTooltip": "Construction year — accepted for future Mietspiegel adjustments",
+      "rent": "Monthly cold rent (€)",
+      "rentPlaceholder": "e.g. 1200",
+      "checking": "Checking…",
+      "submit": "Check the rent",
+      "failed": "Check failed — verify the postcode and city",
+      "empty": "Fill in the rent and the flat to check it against the cap.",
+      "verdict": {
+        "OVER_LIMIT": "This rent is over the legal limit",
+        "AT_RISK": "This rent is close to the legal limit",
+        "WITHIN_LIMIT": "This rent is within the legal limit",
+        "ROOM_TO_INCREASE": "This rent is below the limit, with room to increase"
+      },
+      "overLimitWarning": "You may be liable for up to 2 years of overpaid rent — consider speaking to a Rechtsanwalt specialising in tenancy law (Mietrecht).",
+      "yourRent": "Your rent",
+      "legalCeiling": "Legal ceiling",
+      "referenceRent": "Reference rent (Mietspiegel)",
+      "perSqmValue": "{{value}} €/m²",
+      "flatSizeRow": "Flat size",
+      "sizeValue": "{{size}} m²",
+      "overpayment": "Overpayment",
+      "overpaymentHint": "Charged above the legal ceiling each month",
+      "couldIncrease": "Could increase by",
+      "couldIncreaseHint": "Headroom before reaching the ceiling",
+      "source": "Source: {{source}}."
+    }
+  }
+}

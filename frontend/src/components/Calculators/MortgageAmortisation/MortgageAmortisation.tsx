@@ -4,6 +4,7 @@
  */
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
@@ -63,6 +64,7 @@ function buildInitialInput(
 
 function MortgageAmortisation(props: Readonly<IProps>) {
   const { className, initialValues } = props
+  const { t } = useTranslation("calculators")
 
   const [result, setResult] = useState<MortgageResult | null>(() => {
     const initialInput = buildInitialInput(initialValues)
@@ -89,7 +91,7 @@ function MortgageAmortisation(props: Readonly<IProps>) {
       />
 
       <CalculatorSection
-        title="Your monthly payment"
+        title={t("mortgage.resultTitle")}
         data-testid="mortgage-result"
       >
         <div aria-live="polite">
@@ -100,8 +102,7 @@ function MortgageAmortisation(props: Readonly<IProps>) {
             />
           ) : (
             <CalculatorEmptyState>
-              Enter the price and choose “Show my monthly payment” to see your
-              payment and repayment schedule.
+              {t("mortgage.emptyState")}
             </CalculatorEmptyState>
           )}
         </div>
@@ -109,8 +110,8 @@ function MortgageAmortisation(props: Readonly<IProps>) {
 
       {result && lastInput && (
         <CalculatorSection
-          title="Repayment schedule"
-          description="Year by year: interest, repayment and what you still owe"
+          title={t("mortgage.scheduleTitle")}
+          description={t("mortgage.scheduleDescription")}
         >
           <MortgageAmortisationChart
             result={result}

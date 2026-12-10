@@ -120,6 +120,38 @@ export const PERCENT_FORMATTER = {
   },
 }
 
+const plainPercentFormatters = new Map<string, Intl.NumberFormat>()
+
+/**
+ * A rate given in percent, with only the decimals it has (up to 3), in the
+ * active language: 3.5 -> "3.5%" / "3,5 %", 5 -> "5%" / "5 %".
+ */
+export function formatRate(percent: number): string {
+  const locale = getNumberLocale()
+  let formatter = plainPercentFormatters.get(locale)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 3,
+    })
+    plainPercentFormatters.set(locale, formatter)
+  }
+  return formatter.format(percent / 100)
+}
+
+/**
+ * A plain number in the active language: 400000 -> "400,000" / "400.000".
+ * `decimals` fixes the number of decimals; without it, up to 3 are shown.
+ */
+export function formatNumber(value: number, decimals?: number): string {
+  return value.toLocaleString(
+    getNumberLocale(),
+    decimals === undefined
+      ? undefined
+      : { minimumFractionDigits: decimals, maximumFractionDigits: decimals },
+  )
+}
+
 // ---------------------------------------------------------------------------
 // Function-form formatters (convenient for templates / PDF generation)
 // ---------------------------------------------------------------------------

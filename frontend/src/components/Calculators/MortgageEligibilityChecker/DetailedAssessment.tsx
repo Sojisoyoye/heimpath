@@ -6,21 +6,20 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn, formatEur } from "@/common/utils"
+import {
+  formatNumber,
+  formatRate,
+  PERCENT_FORMATTER,
+} from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import {
   useDeleteFinancingAssessment,
   useSaveFinancingAssessment,
@@ -28,6 +27,7 @@ import {
 import { useUserFinancingAssessments } from "@/hooks/queries/useCalculatorQueries"
 import useCustomToast from "@/hooks/useCustomToast"
 import useTrackOnFirstChange from "@/hooks/useTrackOnFirstChange"
+import type { Resources } from "@/i18n/resources"
 import type {
   EmploymentStatus,
   FinancingAssessmentInput,
@@ -35,6 +35,7 @@ import type {
   SchufaRating,
 } from "@/models/calculator"
 import { handleError } from "@/utils"
+import { StartAgainButton } from "../common/CalculatorActions"
 import {
   CalculatorEmptyState,
   CalculatorSubheading,
@@ -42,6 +43,7 @@ import {
   ResultRows,
 } from "../common/CalculatorLayout"
 import { FormRow } from "../common/FormRow"
+import { OptionSelect } from "../common/OptionSelect"
 import { ShareLinkControl } from "../common/ShareLink"
 import {
   DocumentChecklist,
@@ -50,6 +52,7 @@ import {
   StrengthsAndImprovements,
 } from "./AssessmentResult"
 import { AdvisoryList } from "./AssessmentResult/AdvisoryList"
+import { likelihoodText } from "./AssessmentResult/LikelihoodBadge"
 import {
   EMPLOYMENT_OPTIONS,
   RESIDENCY_OPTIONS,
@@ -61,6 +64,13 @@ import { SavedAssessments } from "./SavedAssessments"
 //                              Types
 // ***************************************************************************
 
+type DetailedCopy = Resources["calculators"]["eligibility"]["detailed"]
+type StrengthKey = keyof DetailedCopy["strengths"]
+type ImprovementKey = keyof DetailedCopy["improvements"]
+type DocumentKey = keyof DetailedCopy["documents"]
+type TipKey = keyof DetailedCopy["tips"]
+
+/** Advice and documents are keys into calculators.json, shown translated. */
 interface AssessmentResults {
   employmentScore: number
   incomeRatioScore: number
@@ -75,9 +85,9 @@ interface AssessmentResults {
   expectedRateMin: number
   expectedRateMax: number
   ltvRatio: number
-  strengths: string[]
-  improvements: string[]
-  documentChecklist: string[]
+  strengths: StrengthKey[]
+  improvements: ImprovementKey[]
+  documentChecklist: DocumentKey[]
 }
 
 interface WizardInputs {
@@ -148,43 +158,21 @@ const BANK_COMPATIBILITY: Record<FinancingResidencyStatus, BankEntry[]> = {
   ],
 }
 
-const BANK_STATUS_LABELS: Record<BankStatus, string> = {
-  yes: "Likely",
-  limited: "Case-by-case",
-  unlikely: "Unlikely",
-}
+/** The one bank group with a translated name; the rest are brand names. */
+const ONLINE_BANKS = "Online Banks (N26/DKB)"
 
-const FINANCING_TIPS: Record<FinancingResidencyStatus, string[]> = {
-  german_citizen: [
-    "Compare rates across banks — 0.1 percentage points on a €300,000 loan is about €300 a year in interest",
-    "Leverage Sondertilgung (special repayment) options to pay off your mortgage faster",
-    "Explore KfW programs for energy-efficient properties — subsidized rates available",
-  ],
-  eu_citizen: [
-    "Register at the Einwohnermeldeamt early — banks require proof of German address",
-    "Your SCHUFA history matters — start building it as soon as you arrive in Germany",
-    "Bring your EU credit history — some banks accept cross-border credit reports",
-  ],
-  permanent_resident: [
-    "Your Niederlassungserlaubnis is key proof of long-term intent — highlight it in applications",
-    "Bring complete employment history in Germany — continuity strengthens your case",
-    "Consider a Bausparvertrag (building savings contract) for favorable future rates",
-  ],
-  temporary_resident: [
-    "Demonstrate long-term intent to stay — job contracts and family ties help",
-    "Consider a co-signer with German residency or citizenship to strengthen the application",
-    "Gather extra documentation — banks will scrutinize temporary residents more closely",
-  ],
-  non_eu: [
-    "Target banks with international divisions — they have experience with non-EU applicants",
-    "Work with a mortgage broker (Kreditvermittler) who specializes in expat financing",
-    "Start building SCHUFA history early — even a mobile phone contract helps",
-  ],
+/** Tips per residency status, in order (eligibility.detailed.tips). */
+const FINANCING_TIPS: Record<FinancingResidencyStatus, TipKey[]> = {
+  german_citizen: ["compareRates", "sondertilgung", "kfw"],
+  eu_citizen: ["registerEarly", "schufaHistory", "euCreditHistory"],
+  permanent_resident: ["niederlassung", "employmentHistory", "bausparvertrag"],
+  temporary_resident: ["longTermIntent", "coSigner", "extraDocs"],
+  non_eu: ["internationalBanks", "broker", "schufaEarly"],
   non_resident: [
-    "Appoint a local representative with power of attorney (Vollmacht) for in-person steps",
-    "Expect 0.5–1% higher interest rates compared to resident buyers",
-    "Open a German bank account early — lenders usually collect repayments from a German (SEPA) account",
-    "Consider specialized international mortgage brokers with cross-border experience",
+    "representative",
+    "higherRates",
+    "germanAccount",
+    "internationalBrokers",
   ],
 }
 
@@ -199,7 +187,7 @@ function parseNumber(value: string): number {
 
 /** "4000" -> "4,000" for display; the state keeps plain digits. */
 function formatAmount(value: string): string {
-  return value ? Number.parseInt(value, 10).toLocaleString("en-GB") : ""
+  return value ? formatNumber(Number.parseInt(value, 10)) : ""
 }
 
 function scoreEmployment(status: EmploymentStatus): number {
@@ -307,53 +295,26 @@ function estimateRateRange(totalScore: number): [number, number] {
   return [6.0, 8.5]
 }
 
-function buildStrengths(scores: IAssessmentScores): string[] {
-  const strengths: string[] = []
-  if (scores.employmentScore >= 16)
-    strengths.push("Stable employment type is highly valued by German banks")
-  if (scores.incomeRatioScore >= 16)
-    strengths.push("Healthy debt-to-income ratio well within bank limits")
-  if (scores.downPaymentScore >= 16)
-    strengths.push("Strong down payment reduces risk and improves loan terms")
-  if (scores.schufaScore >= 12)
-    strengths.push("Good SCHUFA credit rating strengthens your application")
-  if (scores.residencyScore >= 11)
-    strengths.push("Residency status provides favorable lending conditions")
-  if (scores.yearsBonusScore >= 8)
-    strengths.push("Long employment tenure demonstrates financial stability")
+function buildStrengths(scores: IAssessmentScores): StrengthKey[] {
+  const strengths: StrengthKey[] = []
+  if (scores.employmentScore >= 16) strengths.push("employment")
+  if (scores.incomeRatioScore >= 16) strengths.push("incomeRatio")
+  if (scores.downPaymentScore >= 16) strengths.push("downPayment")
+  if (scores.schufaScore >= 12) strengths.push("schufa")
+  if (scores.residencyScore >= 11) strengths.push("residency")
+  if (scores.yearsBonusScore >= 8) strengths.push("tenure")
   return strengths
 }
 
-function buildImprovements(scores: IAssessmentScores): string[] {
-  const improvements: string[] = []
-  if (scores.employmentScore < 12)
-    improvements.push(
-      "Consider securing permanent employment before applying — banks prefer unbefristete Arbeitsverträge",
-    )
-  if (scores.incomeRatioScore < 12)
-    improvements.push(
-      "Reduce monthly debt obligations to improve your debt-to-income ratio below 35%",
-    )
-  if (scores.downPaymentScore < 12)
-    improvements.push(
-      "Save for a larger down payment — aim for at least 20% of property price to unlock better rates",
-    )
-  if (scores.schufaScore < 9)
-    improvements.push(
-      "Improve your SCHUFA score by paying debts on time and closing unused credit accounts",
-    )
-  if (scores.residencyScore < 3)
-    improvements.push(
-      "Consider establishing German residency before applying — non-resident buyers face significantly higher down payment requirements and limited bank options",
-    )
-  else if (scores.residencyScore < 11)
-    improvements.push(
-      "Apply for permanent residency (Niederlassungserlaubnis) to improve lending eligibility",
-    )
-  if (scores.yearsBonusScore < 6)
-    improvements.push(
-      "Wait until you have at least 2 years at your current employer — banks value employment stability",
-    )
+function buildImprovements(scores: IAssessmentScores): ImprovementKey[] {
+  const improvements: ImprovementKey[] = []
+  if (scores.employmentScore < 12) improvements.push("employment")
+  if (scores.incomeRatioScore < 12) improvements.push("incomeRatio")
+  if (scores.downPaymentScore < 12) improvements.push("downPayment")
+  if (scores.schufaScore < 9) improvements.push("schufa")
+  if (scores.residencyScore < 3) improvements.push("residencyNonResident")
+  else if (scores.residencyScore < 11) improvements.push("residency")
+  if (scores.yearsBonusScore < 6) improvements.push("tenure")
   return improvements
 }
 
@@ -361,47 +322,40 @@ function buildDocumentChecklist(
   employmentStatus: EmploymentStatus,
   residencyStatus: FinancingResidencyStatus,
   hasDownPayment: boolean,
-): string[] {
-  const docs = [
-    "Valid passport or ID (Personalausweis)",
-    "Proof of income — last 3 payslips (Gehaltsabrechnungen)",
-    "Bank statements — last 3 months (Kontoauszüge)",
-    "SCHUFA credit report (Selbstauskunft)",
-    "Employment contract (Arbeitsvertrag)",
-    "Tax returns — last 2 years (Steuerbescheide)",
+): DocumentKey[] {
+  const docs: DocumentKey[] = [
+    "passport",
+    "payslips",
+    "bankStatements",
+    "schufaReport",
+    "employmentContract",
+    "taxReturns",
   ]
   if (
     employmentStatus === "self_employed" ||
     employmentStatus === "freelance"
   ) {
-    docs.push(
-      "Business financial statements — last 3 years (BWA + Bilanz)",
-      "Tax advisor confirmation letter (Steuerberater-Bescheinigung)",
-      "Business registration certificate (Gewerbeanmeldung)",
-    )
+    docs.push("businessStatements", "taxAdvisorLetter", "businessRegistration")
   }
   if (
     residencyStatus === "temporary_resident" ||
     residencyStatus === "non_eu"
   ) {
-    docs.push(
-      "Residence permit (Aufenthaltstitel)",
-      "Registration certificate (Meldebescheinigung)",
-    )
+    docs.push("residencePermit", "registrationCertificate")
   }
   if (residencyStatus === "non_resident") {
     docs.push(
-      "Tax returns from home country — last 2 years",
-      "Proof of income from abroad (employment letter + payslips)",
-      "Power of attorney for German representative (Vollmacht)",
-      "Proof of funds origin (Herkunftsnachweis — anti-money-laundering)",
+      "homeTaxReturns",
+      "foreignIncome",
+      "powerOfAttorney",
+      "fundsOrigin",
     )
   }
   if (residencyStatus === "eu_citizen") {
-    docs.push("EU registration certificate (Freizügigkeitsbescheinigung)")
+    docs.push("euRegistration")
   }
   if (hasDownPayment) {
-    docs.push("Proof of down payment funds (Eigenkapitalnachweis)")
+    docs.push("downPaymentProof")
   }
   return docs
 }
@@ -484,19 +438,26 @@ function BankCompatibilityTable(props: {
   residencyStatus: FinancingResidencyStatus
 }) {
   const banks = BANK_COMPATIBILITY[props.residencyStatus]
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-2">
-      <CalculatorSubheading>Bank compatibility</CalculatorSubheading>
+      <CalculatorSubheading>
+        {t("eligibility.detailed.bankCompatibility")}
+      </CalculatorSubheading>
       <ul className="border-t text-sm">
         {banks.map((entry) => (
           <li
             key={entry.bank}
             className="flex items-center justify-between gap-3 border-b py-2.5"
           >
-            <span>{entry.bank}</span>
+            <span>
+              {entry.bank === ONLINE_BANKS
+                ? t("eligibility.detailed.onlineBanks")
+                : entry.bank}
+            </span>
             <Badge variant={entry.status === "yes" ? "default" : "outline"}>
-              {BANK_STATUS_LABELS[entry.status]}
+              {t(`eligibility.detailed.bankStatus.${entry.status}`)}
             </Badge>
           </li>
         ))}
@@ -510,6 +471,7 @@ function BankCompatibilityTable(props: {
 // ***************************************************************************
 
 function DetailedAssessment() {
+  const { t } = useTranslation("calculators")
   const [inputs, setInputs] = useState<WizardInputs>({
     employmentStatus: "",
     employmentYears: "",
@@ -534,6 +496,17 @@ function DetailedAssessment() {
   const { data: savedAssessments } = useUserFinancingAssessments()
 
   const results = useMemo(() => calculateAssessment(inputs), [inputs])
+  const strengths =
+    results?.strengths.map((k) => t(`eligibility.detailed.strengths.${k}`)) ??
+    []
+  const improvements =
+    results?.improvements.map((k) =>
+      t(`eligibility.detailed.improvements.${k}`),
+    ) ?? []
+  const documents =
+    results?.documentChecklist.map((k) =>
+      t(`eligibility.detailed.documents.${k}`),
+    ) ?? []
   useTrackOnFirstChange(inputs, !!results, ANALYTICS_EVENTS.calculatorUsed, {
     calculator: ANALYTICS_CALCULATORS.mortgageEligibility,
   })
@@ -545,6 +518,11 @@ function DetailedAssessment() {
     const value = e.target.value.replace(/[^\d]/g, "")
     setInputs((prev) => ({ ...prev, [key]: value }))
   }
+
+  const updateInput = <K extends keyof WizardInputs>(
+    key: K,
+    value: WizardInputs[K],
+  ) => setInputs((prev) => ({ ...prev, [key]: value }))
 
   const handleReset = () => {
     setInputs({
@@ -561,7 +539,16 @@ function DetailedAssessment() {
 
   const handleExport = () => {
     if (!results) return
-    const data = { inputs, results, generatedAt: new Date().toISOString() }
+    const data = {
+      inputs,
+      results: {
+        ...results,
+        strengths,
+        improvements,
+        documentChecklist: documents,
+      },
+      generatedAt: new Date().toISOString(),
+    }
     const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: "application/json",
     })
@@ -596,7 +583,7 @@ function DetailedAssessment() {
     saveAssessment.mutate(input, {
       onSuccess: (record) => {
         setSaveName("")
-        showSuccessToast("Financing assessment saved")
+        showSuccessToast(t("eligibility.detailed.savedToast"))
         setSaved({ id: record.id, shareId: record.shareId, inputs })
       },
       onError: handleError.bind(showErrorToast),
@@ -605,39 +592,30 @@ function DetailedAssessment() {
 
   const handleDelete = (id: string) => {
     deleteAssessment.mutate(id, {
-      onSuccess: () => showSuccessToast("Financing assessment deleted"),
+      onSuccess: () => showSuccessToast(t("eligibility.detailed.deletedToast")),
     })
   }
 
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <FormRow htmlFor="da-employmentStatus" label="Employment status">
-          <Select
+        <FormRow
+          htmlFor="da-employmentStatus"
+          label={t("eligibility.detailed.employmentStatusLabel")}
+        >
+          <OptionSelect
+            id="da-employmentStatus"
             value={inputs.employmentStatus}
-            onValueChange={(v) =>
-              setInputs((prev) => ({
-                ...prev,
-                employmentStatus: v as EmploymentStatus,
-              }))
-            }
-          >
-            <SelectTrigger id="da-employmentStatus" className="w-full">
-              <SelectValue placeholder="Select status" />
-            </SelectTrigger>
-            <SelectContent>
-              {EMPLOYMENT_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => updateInput("employmentStatus", v)}
+            options={EMPLOYMENT_OPTIONS}
+            getLabel={(v) => t(`eligibility.detailed.employmentOptions.${v}`)}
+            placeholder={t("eligibility.detailed.selectStatus")}
+          />
         </FormRow>
         <FormRow
           htmlFor="da-employmentYears"
-          label="Years at current job"
-          hint="e.g. 3"
+          label={t("eligibility.detailed.yearsLabel")}
+          hint={t("eligibility.detailed.yearsHint")}
         >
           <Input
             id="da-employmentYears"
@@ -655,8 +633,8 @@ function DetailedAssessment() {
         </FormRow>
         <FormRow
           htmlFor="da-monthlyNetIncome"
-          label="Monthly net income (€)"
-          hint="e.g. 4,000"
+          label={t("eligibility.detailed.incomeLabel")}
+          hint={t("eligibility.detailed.incomeHint")}
         >
           <Input
             id="da-monthlyNetIncome"
@@ -668,8 +646,8 @@ function DetailedAssessment() {
         </FormRow>
         <FormRow
           htmlFor="da-monthlyDebt"
-          label="Monthly debt payments (€)"
-          hint="Loans, leasing, credit cards; 0 if none"
+          label={t("eligibility.detailed.debtLabel")}
+          hint={t("eligibility.detailed.debtHint")}
         >
           <Input
             id="da-monthlyDebt"
@@ -681,8 +659,8 @@ function DetailedAssessment() {
         </FormRow>
         <FormRow
           htmlFor="da-availableDownPayment"
-          label="Available down payment (€)"
-          hint="e.g. 60,000"
+          label={t("eligibility.detailed.downPaymentLabel")}
+          hint={t("eligibility.detailed.downPaymentHint")}
         >
           <Input
             id="da-availableDownPayment"
@@ -692,58 +670,34 @@ function DetailedAssessment() {
             onChange={(e) => handlePriceInput("availableDownPayment", e)}
           />
         </FormRow>
-        <FormRow htmlFor="da-schufaRating" label="SCHUFA rating">
-          <Select
+        <FormRow
+          htmlFor="da-schufaRating"
+          label={t("eligibility.detailed.schufaLabel")}
+        >
+          <OptionSelect
+            id="da-schufaRating"
             value={inputs.schufaRating}
-            onValueChange={(v) =>
-              setInputs((prev) => ({
-                ...prev,
-                schufaRating: v as SchufaRating,
-              }))
-            }
-          >
-            <SelectTrigger id="da-schufaRating" className="w-full">
-              <SelectValue placeholder="Select rating" />
-            </SelectTrigger>
-            <SelectContent>
-              {SCHUFA_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => updateInput("schufaRating", v)}
+            options={SCHUFA_OPTIONS}
+            getLabel={(v) => t(`eligibility.detailed.schufaOptions.${v}`)}
+            placeholder={t("eligibility.detailed.schufaPlaceholder")}
+          />
         </FormRow>
-        <FormRow htmlFor="da-residencyStatus" label="Residency status">
-          <Select
+        <FormRow
+          htmlFor="da-residencyStatus"
+          label={t("eligibility.detailed.residencyLabel")}
+        >
+          <OptionSelect
+            id="da-residencyStatus"
             value={inputs.residencyStatus}
-            onValueChange={(v) =>
-              setInputs((prev) => ({
-                ...prev,
-                residencyStatus: v as FinancingResidencyStatus,
-              }))
-            }
-          >
-            <SelectTrigger id="da-residencyStatus" className="w-full">
-              <SelectValue placeholder="Select status" />
-            </SelectTrigger>
-            <SelectContent>
-              {RESIDENCY_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => updateInput("residencyStatus", v)}
+            options={RESIDENCY_OPTIONS}
+            getLabel={(v) => t(`eligibility.detailed.residencyOptions.${v}`)}
+            placeholder={t("eligibility.detailed.selectStatus")}
+          />
         </FormRow>
         <div>
-          <Button
-            variant="ghost"
-            className="text-muted-foreground"
-            onClick={handleReset}
-          >
-            Start again
-          </Button>
+          <StartAgainButton onClick={handleReset} />
         </div>
       </div>
 
@@ -760,25 +714,27 @@ function DetailedAssessment() {
                 data-testid="assessment-key-numbers"
                 numbers={[
                   {
-                    label: "Your score",
-                    value: `${results.totalScore.toFixed(1)}/100`,
-                    note: `${results.likelihoodLabel} likelihood`,
+                    label: t("eligibility.detailed.score"),
+                    value: `${formatNumber(results.totalScore, 1)}/100`,
+                    note: t("eligibility.detailed.likelihoodNote", {
+                      label: likelihoodText(t, results.likelihoodLabel),
+                    }),
                     isLoss: results.totalScore < 20,
                   },
                   {
-                    label: "Max loan",
+                    label: t("eligibility.detailed.maxLoan"),
                     value: formatEur(results.maxLoanEstimate),
-                    note: "About 100× your spare income",
+                    note: t("eligibility.detailed.maxLoanNote"),
                   },
                   {
-                    label: "Expected rate",
-                    value: `${results.expectedRateMin}–${results.expectedRateMax}%`,
-                    note: "Per year",
+                    label: t("eligibility.detailed.expectedRate"),
+                    value: `${formatNumber(results.expectedRateMin)}–${formatRate(results.expectedRateMax)}`,
+                    note: t("eligibility.detailed.perYear"),
                   },
                   {
-                    label: "Down payment",
-                    value: `${results.recommendedDownPaymentPercent}%`,
-                    note: "Recommended",
+                    label: t("eligibility.detailed.downPayment"),
+                    value: formatRate(results.recommendedDownPaymentPercent),
+                    note: t("eligibility.detailed.recommended"),
                   },
                 ]}
               />
@@ -789,9 +745,9 @@ function DetailedAssessment() {
             <ResultRows
               rows={[
                 {
-                  label: "Loan-to-value ratio",
-                  hint: "Max loan against loan plus down payment",
-                  value: `${(results.ltvRatio * 100).toFixed(1)}%`,
+                  label: t("eligibility.detailed.ltv"),
+                  hint: t("eligibility.detailed.ltvHint"),
+                  value: PERCENT_FORMATTER.format(results.ltvRatio),
                 },
               ]}
             />
@@ -804,39 +760,41 @@ function DetailedAssessment() {
 
             {inputs.residencyStatus && (
               <AdvisoryList
-                title="Financing tips for your situation"
-                items={FINANCING_TIPS[inputs.residencyStatus]}
+                title={t("eligibility.detailed.tipsTitle")}
+                items={FINANCING_TIPS[inputs.residencyStatus].map((k) =>
+                  t(`eligibility.detailed.tips.${k}`),
+                )}
               />
             )}
 
             <StrengthsAndImprovements
-              strengths={results.strengths}
-              improvements={results.improvements}
+              strengths={strengths}
+              improvements={improvements}
             />
 
-            <DocumentChecklist items={results.documentChecklist} />
+            <DocumentChecklist items={documents} />
 
             <p className="text-sm">
-              Ready to see your payment schedule?{" "}
+              {t("eligibility.detailed.paymentsPrompt")}{" "}
               <Link
                 to="/calculators"
                 search={{ tab: "mortgage" }}
                 className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:text-primary"
               >
-                See your estimated payments
+                {t("eligibility.detailed.paymentsLink")}
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
               </Link>
             </p>
 
             <div className="space-y-4 border-t pt-6">
               <Button onClick={handleExport} variant="outline">
-                Export results
+                {t("common.exportResults")}
               </Button>
 
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
-                  aria-label="Assessment name"
-                  placeholder="Name this assessment (optional)"
+                  aria-label={t("eligibility.detailed.nameLabel")}
+                  placeholder={t("eligibility.detailed.namePlaceholder")}
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
                   className="sm:flex-1"
@@ -846,7 +804,9 @@ function DetailedAssessment() {
                   onClick={handleSave}
                   disabled={saveAssessment.isPending}
                 >
-                  {saveAssessment.isPending ? "Saving…" : "Save assessment"}
+                  {saveAssessment.isPending
+                    ? t("common.saving")
+                    : t("eligibility.detailed.saveButton")}
                 </Button>
               </div>
 
@@ -863,7 +823,7 @@ function DetailedAssessment() {
           </>
         ) : (
           <CalculatorEmptyState>
-            Fill in your details to see your score and loan estimate.
+            {t("eligibility.detailed.empty")}
           </CalculatorEmptyState>
         )}
       </div>

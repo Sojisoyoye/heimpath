@@ -1,0 +1,631 @@
+{
+  "hub": {
+    "pageTitle": "Rechner",
+    "intro": "Berechnen Sie, was eine Wohnung im Kauf kostet, wie viel Sie finanzieren können und welche Miete sie einbringt.",
+    "all": "Alle",
+    "backToProperty": "Ihre Immobilie",
+    "categories": {
+      "buying": "Kaufen und bewerten",
+      "financing": "Finanzieren und vermieten",
+      "tax": "Steuern und Eigentum",
+      "landlord": "Vermietung und Vorschriften"
+    },
+    "items": {
+      "costs": {
+        "label": "Kaufnebenkosten",
+        "description": "Gebühren, Steuern und Notarkosten beim Kauf berechnen"
+      },
+      "property-evaluation": {
+        "label": "Immobilienbewertung",
+        "description": "Rendite, Cashflow, AfA und Investitionsmodell über mehrere Jahre"
+      },
+      "compare": {
+        "label": "Bundesländervergleich",
+        "description": "Grunderwerbsteuersätze der Bundesländer vergleichen"
+      },
+      "cities": {
+        "label": "Städtevergleich",
+        "description": "Investitionen in verschiedenen Städten direkt vergleichen"
+      },
+      "afa": {
+        "label": "Abschreibung (AfA)",
+        "description": "Jährliche Abschreibung bei vermieteten Immobilien"
+      },
+      "eligibility": {
+        "label": "Finanzierungs-Check",
+        "description": "Überblick über Banken und Punktwert zur Finanzierbarkeit für ausländische Käufer"
+      },
+      "mortgage": {
+        "label": "Tilgungsrechner",
+        "description": "Monatlicher Tilgungsplan und Zinsanteil"
+      },
+      "rent-analyser": {
+        "label": "Mietanalyse",
+        "description": "Marktmiete laut Mietspiegel und Prüfung der Mietpreisbremse in einem Rechner"
+      },
+      "ownership": {
+        "label": "GmbH oder privat",
+        "description": "Steuervergleich zwischen Kauf über eine GmbH und privatem Eigentum"
+      },
+      "speculation-tax": {
+        "label": "Spekulationssteuer",
+        "description": "Spekulationssteuer beim Verkauf innerhalb von 10 Jahren"
+      },
+      "tax-guide": {
+        "label": "Steuern im Ausland",
+        "description": "Hinweise zu Doppelbesteuerungsabkommen für Nicht-Ansässige"
+      },
+      "grundsteuer": {
+        "label": "Grundsteuer",
+        "description": "Jährliche Grundsteuer für jede Immobilie in Deutschland schätzen"
+      },
+      "tenant-trap": {
+        "label": "Mieterrisiko",
+        "description": "Warnsignale in Mietbewerbungen erkennen"
+      },
+      "geg-retrofit": {
+        "label": "Energetische Sanierung",
+        "description": "Kosten für GEG-Pflichten und mögliche Einsparungen schätzen"
+      }
+    },
+    "intros": {
+      "costs": "Sehen Sie, was zum Kaufpreis hinzukommt: Grunderwerbsteuer, Notar, Grundbuch und Makler.",
+      "eligibility": "Sehen Sie, welche Banken Käufer in Ihrer Situation finanzieren und wie viel sie ungefähr leihen.",
+      "mortgage": "Sehen Sie Ihre monatliche Rate, wie das Darlehen sinkt und was nach der Zinsbindung übrig bleibt.",
+      "rent-analyser": "Sehen Sie die übliche Miete für eine Wohnung und ob eine Miete über der gesetzlichen Grenze liegt."
+    }
+  },
+  "common": {
+    "breadcrumb": "Brotkrumennavigation",
+    "optional": "(optional)",
+    "startAgain": "Neu starten",
+    "exportResults": "Ergebnisse exportieren",
+    "saving": "Wird gespeichert …",
+    "delete": "Löschen",
+    "deleteItem": "{{label}} löschen",
+    "propertyTypes": {
+      "apartment": "Eigentumswohnung",
+      "house": "Einfamilienhaus",
+      "multi_family": "Mehrfamilienhaus",
+      "commercial": "Gewerbeimmobilie",
+      "land": "Grundstück"
+    },
+    "save": {
+      "nameLabel": "Name der Berechnung",
+      "namePlaceholder": "Berechnung benennen (optional)",
+      "button": "Berechnung speichern"
+    },
+    "savedLink": {
+      "loading": "Ihre gespeicherte Berechnung wird geöffnet …",
+      "missing": "Diese gespeicherte Berechnung gibt es nicht mehr.",
+      "failed": "Die gespeicherte Berechnung konnte nicht geöffnet werden. Bitte versuchen Sie es später erneut."
+    },
+    "share": {
+      "copied": "Link in die Zwischenablage kopiert",
+      "copyFailed": "Der Link konnte nicht kopiert werden. Bitte markieren und kopieren Sie ihn manuell.",
+      "linkLabel": "Link zum Teilen",
+      "copy": "Kopieren",
+      "created": "Link zum Teilen erstellt",
+      "stopped": "Teilen beendet. Der alte Link funktioniert nicht mehr.",
+      "creating": "Wird erstellt …",
+      "create": "Link zum Teilen erstellen",
+      "stop": "Teilen beenden",
+      "confirmLegend": "Teilen beenden bestätigen",
+      "confirmBody": "Der Link funktioniert dann für niemanden mehr, der ihn hat.",
+      "stopping": "Wird beendet …",
+      "confirm": "Ja, Teilen beenden",
+      "cancel": "Abbrechen",
+      "notices": {
+        "hidden-costs": "Jeder mit diesem Link sieht den Namen der Berechnung, den Kaufpreis, das Bundesland, die Immobilienart, Ihre gewählten Optionen und die vollständige Kostenaufstellung. Angaben aus Ihrem Konto werden nicht angezeigt.",
+        "financing": "Jeder mit diesem Link sieht den Namen der Einschätzung, Ihren Gesamtpunktwert und Ihre Chancen sowie Ihren maximalen Darlehensbetrag als Spanne von 50.000 €. Einkommen, Schulden, SCHUFA-Score, Aufenthaltsstatus, Beschäftigung, Punkteaufschlüsselung, der genaue Darlehensbetrag und die Dokumentenliste werden nicht angezeigt.",
+        "ownership": "Jeder mit diesem Link sieht den Namen des Vergleichs, die Empfehlung, welche Struktur um wie viel Prozent vorne liegt, und das Jahr, ab dem sich die GmbH lohnt. Es werden keine Eurobeträge und keine Ihrer Eingaben (Immobilien, Portfoliowert, Miete, Steuersatz, Wertsteigerung oder Haltedauer) angezeigt.",
+        "evaluation": "Jeder mit diesem Link sieht den Namen der Bewertung, Größe und Kaufpreis, Kaufnebenkosten, Miete, laufende Kosten, Finanzierungsanteil, Sollzins, monatliche Rate, Mietrendite und Cashflow vor Steuern. Die Adresse, Ihr Einkommen, Ihr Steuersatz und alle Ergebnisse nach Steuern werden nicht angezeigt."
+      }
+    },
+    "shared": {
+      "notFoundHeading": "Geteilte Berechnung nicht gefunden",
+      "notFoundMessage": "Dieser Link ist ungültig, wurde vom Eigentümer deaktiviert oder die Berechnung wurde gelöscht.",
+      "unavailableHeading": "Nicht verfügbar",
+      "unavailableMessage": "Geteilte Ergebnisse sind derzeit nicht verfügbar.",
+      "errorHeading": "Berechnung konnte nicht geladen werden",
+      "errorMessage": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+      "loading": "Geteiltes Ergebnis wird geladen",
+      "readOnly": "Geteiltes Ergebnis – nur Lesezugriff",
+      "savedOn": " · Gespeichert am {{date}}",
+      "tryAgain": "Erneut versuchen",
+      "home": "Zur Startseite",
+      "ctaLabel": "Eigene Wohnung kostenlos prüfen",
+      "ctaHeading": "Ist Ihre Wunschwohnung ein gutes Geschäft?",
+      "ctaDescription": "Geben Sie Kaufpreis und Miete einer beliebigen Wohnung in Deutschland ein und sehen Sie den monatlichen Cashflow, das benötigte Eigenkapital und die Rendite. Ohne Konto.",
+      "inputs": "Eingaben",
+      "yes": "Ja",
+      "no": "Nein"
+    }
+  },
+  "hiddenCosts": {
+    "propertySection": "Die Immobilie",
+    "priceLabel": "Kaufpreis (€)",
+    "priceHint": "Der Preis aus dem Inserat oder Ihr Angebot",
+    "pricePlaceholder": "z. B. 400.000",
+    "stateLabel": "Bundesland",
+    "statePlaceholder": "Bundesland wählen",
+    "stateOption": "{{name}} ({{rate}} Grunderwerbsteuer)",
+    "propertyTypeLabel": "Immobilienart",
+    "propertyTypePlaceholder": "Art wählen",
+    "renovationLabel": "Geplante Renovierung",
+    "renovation": {
+      "none": "Keine (bezugsfertig)",
+      "light": "Leicht (~3 %)",
+      "medium": "Mittel (~8 %)",
+      "full": "Komplettsanierung (~15 %)"
+    },
+    "agentLabel": "Maklerprovision einrechnen",
+    "agentTooltip": "~{{rate}} Käuferanteil",
+    "movingLabel": "Umzugskosten einrechnen",
+    "movingTooltip": "~{{amount}} geschätzt",
+    "calculating": "Wird berechnet …",
+    "submit": "Gesamtkosten anzeigen",
+    "resultTitle": "Ihre Gesamtkosten",
+    "resultDescription": "Für eine Immobilie in {{state}}",
+    "calculatingCosts": "Ihre Kosten werden berechnet …",
+    "emptyState": "Geben Sie den Kaufpreis ein und wählen Sie „Gesamtkosten anzeigen“, um alle Gebühren zu sehen.",
+    "invalidPrice": "Geben Sie einen Kaufpreis über null ein, um die Kosten zu sehen.",
+    "onTop": "Zusätzlich zum Kaufpreis",
+    "onTopNote": "{{percent}} des Kaufpreises",
+    "total": "Sie zahlen insgesamt",
+    "totalNote": "Kaufpreis und alle Kosten",
+    "transferTax": "Grunderwerbsteuer",
+    "transferTaxNote": "{{rate}} in {{state}}",
+    "yourState": "Ihrem Bundesland",
+    "signIn": {
+      "title": "Melden Sie sich an, um Ihren Bericht herunterzuladen",
+      "description": "Erstellen Sie ein Konto (oder melden Sie sich an), um diese Kostenaufstellung als PDF herunterzuladen.",
+      "login": "Anmelden",
+      "signup": "Registrieren"
+    },
+    "breakdown": {
+      "propertyPrice": "Kaufpreis",
+      "transferTax": "Grunderwerbsteuer",
+      "transferTaxWithRate": "Grunderwerbsteuer ({{rate}})",
+      "transferTaxHint": "Vom Bundesland festgelegt",
+      "notary": "Notar",
+      "notaryHint": "Bei jedem Immobilienkauf erforderlich",
+      "landRegistry": "Grundbuch",
+      "landRegistryHint": "Grundbucheintragung",
+      "agent": "Maklerprovision",
+      "agentHint": "Käuferanteil der Maklerprovision",
+      "renovation": "Renovierung (geschätzt)",
+      "moving": "Umzugskosten",
+      "totalAdditional": "Kaufnebenkosten gesamt",
+      "totalOwnership": "Gesamtkosten des Kaufs"
+    },
+    "saved": {
+      "title": "Gespeicherte Berechnungen",
+      "fallbackName": "{{state}} - {{price}}",
+      "total": "Gesamt: {{amount}}"
+    },
+    "shared": {
+      "purchasePrice": "Kaufpreis",
+      "state": "Bundesland",
+      "propertyType": "Immobilienart",
+      "agent": "Maklerprovision",
+      "renovation": "Renovierung",
+      "moving": "Umzugskosten",
+      "renovationLevels": {
+        "none": "Keine",
+        "light": "Leicht (~3 %)",
+        "medium": "Mittel (~8 %)",
+        "full": "Komplett (~15 %)"
+      },
+      "tryNumbers": "Mit diesen Zahlen selbst rechnen"
+    }
+  },
+  "mortgage": {
+    "resultTitle": "Ihre monatliche Rate",
+    "emptyState": "Geben Sie den Kaufpreis ein und wählen Sie „Monatliche Rate anzeigen“, um Ihre Rate und Ihren Tilgungsplan zu sehen.",
+    "scheduleTitle": "Tilgungsplan",
+    "scheduleDescription": "Jahr für Jahr: Zinsen, Tilgung und Restschuld",
+    "form": {
+      "loanSection": "Das Darlehen",
+      "priceLabel": "Kaufpreis (€)",
+      "priceHint": "z. B. 400.000",
+      "priceError": "Geben Sie den Kaufpreis ein, z. B. 400.000",
+      "downPaymentLabel": "Eigenkapital (€)",
+      "downPaymentTooltip": "Ihr Eigenkapital – 0 eingeben für eine 100-%-Finanzierung",
+      "downPaymentPercent": "Eigenkapital in Prozent",
+      "rateSection": "Zins und Tilgung",
+      "interestLabel": "Sollzins",
+      "interestTooltip": "Jährlicher Sollzins aus dem Angebot Ihrer Bank",
+      "interestError": "Geben Sie einen Sollzins ein",
+      "repaymentLabel": "Anfangstilgung",
+      "repaymentTooltip": "Jährliche Tilgung zu Beginn – je höher, desto schneller sind Sie schuldenfrei",
+      "repaymentError": "Geben Sie eine Tilgung ein",
+      "fixedLabel": "Zinsbindung",
+      "fixedTooltip": "So viele Jahre ist der Zins festgeschrieben – danach brauchen Sie eine Anschlussfinanzierung",
+      "fixedOption": "{{years}} Jahre",
+      "moreSettings": "Weitere Einstellungen",
+      "specialLabel": "Sondertilgung",
+      "specialTooltip": "Jährliche Sondertilgung in % des Darlehensbetrags – meist sind 5 % möglich",
+      "submit": "Monatliche Rate anzeigen"
+    },
+    "results": {
+      "monthlyPayment": "Monatliche Rate",
+      "perYear": "{{amount}} pro Jahr",
+      "totalInterest": "Zinsen gesamt",
+      "whileFixed": "{{amount}} während der Zinsbindung",
+      "paidOff": "Schuldenfrei",
+      "afterYears": "Nach {{years}} Jahren",
+      "loan": "Darlehensbetrag",
+      "ofPrice": "{{percent}} des Kaufpreises",
+      "ltv": "Beleihungsauslauf",
+      "ltvLow": "Unter 60 %: die günstigsten Zinsen",
+      "ltvStandard": "60–80 %: übliche Bauzinsen",
+      "ltvHigh": "Über 80 %: Banken verlangen meist höhere Zinsen",
+      "leftToRefinance": "Restschuld nach {{years}} Jahren",
+      "leftToRefinanceHint": "Für diesen Betrag brauchen Sie eine Anschlussfinanzierung"
+    },
+    "chart": {
+      "repayment": "Tilgung",
+      "interest": "Zinsen",
+      "fixedEnds": "Ende der Zinsbindung",
+      "yearShort": "J. {{year}}"
+    },
+    "table": {
+      "caption": "Tilgungsplan nach Jahren",
+      "year": "Jahr",
+      "payment": "Rate",
+      "interest": "Zinsen",
+      "repayment": "Tilgung",
+      "special": "Sondertilgung",
+      "balance": "Restschuld",
+      "yearRow": "Jahr {{year}}",
+      "fixedEnds": "(Ende der Zinsbindung)",
+      "showFewer": "Weniger Jahre anzeigen",
+      "showAll": "Alle {{total}} Jahre anzeigen"
+    },
+    "compare": {
+      "title": "Zinsen vergleichen",
+      "description": "Stellen Sie zwei oder drei Bankangebote nebeneinander",
+      "button": "Zinsen vergleichen",
+      "addScenario": "Szenario hinzufügen",
+      "scenario": "Szenario {{number}}",
+      "scenarioName": "Name von Szenario {{number}}",
+      "removeScenario": "Szenario {{number}} entfernen",
+      "interestRate": "Sollzins (%)",
+      "repayment": "Tilgung (%)",
+      "fixedYears": "Zinsbindung (Jahre)",
+      "leastInterest": "Geringste Zinsen",
+      "paidOffValue": "{{date}} ({{years}} J.)"
+    },
+    "sale": {
+      "title": "Wenn Sie nach {{years}} Jahren verkaufen",
+      "description": "Was nach Abzug von Restschuld und Makler übrig bleiben könnte",
+      "growthLabel": "Wertsteigerung pro Jahr (%)",
+      "estimatedValue": "Geschätzter Immobilienwert",
+      "loanOwed": "Restschuld nach Jahr {{year}}",
+      "equity": "Ihr Eigenkapital",
+      "agent": "Maklerprovision (~3,57 %)",
+      "netProceeds": "Geschätzter Netto-Verkaufserlös",
+      "assumptions": "Das ist der Betrag, der nach dem Verkauf übrig bleibt, nicht Ihr Gewinn: Eigenkapital, Kaufnebenkosten und die Kreditraten der {{years}} Jahre sind nicht abgezogen. Annahme: {{growth}} Wertsteigerung pro Jahr und eine übliche Maklerprovision von ~3,57 % inkl. MwSt. Nach 10 Jahren fällt keine Spekulationssteuer an."
+    },
+    "education": {
+      "title": "Baufinanzierung in Deutschland verstehen",
+      "description": "Die wichtigsten Begriffe der Baufinanzierung",
+      "sollzins": {
+        "title": "Sollzins und Effektivzins",
+        "p1": "Der <strong>Sollzins</strong> ist der reine Zins, den Ihre Bank für das Darlehen berechnet. Mit ihm rechnet dieser Rechner.",
+        "p2": "Der <strong>Effektivzins</strong> enthält zusätzlich alle Gebühren und Kosten und liegt daher über dem Sollzins. Banken müssen beide Werte angeben. Vergleichen Sie Angebote anhand des Effektivzinses."
+      },
+      "anfangstilgung": {
+        "title": "Anfangstilgung",
+        "p1": "Der jährliche Tilgungssatz zu Beginn. Beim Annuitätendarlehen bleibt Ihre monatliche Rate gleich, aber das Verhältnis von Zins und Tilgung verschiebt sich: Je kleiner die Restschuld, desto mehr Ihrer Rate fließt in die Tilgung.",
+        "p2": "Mit 1 % Anfangstilgung dauert die Rückzahlung lange (über 40 Jahre). Berater empfehlen meist mindestens 2–3 % für eine vernünftige Laufzeit."
+      },
+      "zinsbindung": {
+        "title": "Zinsbindung und Anschlussfinanzierung",
+        "p1": "Die <strong>Zinsbindung</strong> ist der Zeitraum mit festem Zins – meist 5, 10, 15 oder 20 Jahre. In dieser Zeit ändert sich Ihr Zins nicht, egal wie sich der Markt entwickelt.",
+        "p2": "Läuft die Zinsbindung aus, brauchen Sie für die Restschuld eine <strong>Anschlussfinanzierung</strong>. Das kann ein neuer Vertrag mit Ihrer bisherigen Bank sein (Prolongation) oder ein Wechsel zu einer anderen Bank (Umschuldung).",
+        "p3": "Nach 10 Jahren haben Sie unabhängig von der Zinsbindung das gesetzliche Recht, das Darlehen mit 6 Monaten Frist zu kündigen (§489 BGB)."
+      },
+      "sondertilgung": {
+        "title": "Sondertilgung",
+        "p1": "Viele Darlehensverträge erlauben jährliche Sondertilgungen von 5–10 % des Darlehensbetrags ohne Vorfälligkeitsentschädigung. So senken Sie die Zinskosten und verkürzen die Laufzeit deutlich.",
+        "p2": "Vereinbaren Sie Sondertilgungsrechte schon beim Vertragsabschluss – der Zins kann dadurch etwas steigen, über die gesamte Laufzeit sparen Sie aber oft deutlich."
+      },
+      "ltv": {
+        "title": "Beleihungsauslauf",
+        "p1": "Banken berechnen den Beleihungsauslauf auf Basis des <strong>Beleihungswerts</strong>, der meist 10–20 % unter dem Marktwert liegt. Unter 60 % Beleihungsauslauf erhalten Sie in der Regel die günstigsten Zinsen.",
+        "low": "Unter 60 %: günstigste Zinsen, einfachste Zusage",
+        "standard": "60–80 %: übliche Zinsen, normale Bedingungen",
+        "high": "Über 80 %: höhere Zinsen, strengere Anforderungen",
+        "full": "100 % und mehr: selten, setzt ein hohes Einkommen voraus"
+      },
+      "assumptions": "Vereinfachte Berechnung nach deutschen Baufinanzierungsformeln. Echte Angebote hängen von Ihrer Bonität, Ihrer Beschäftigung, der Immobilienart und der aktuellen Marktlage ab. Effektivzins, Bankgebühren und Versicherungen sind nicht enthalten. Angebote verschiedener Banken können deutlich voneinander abweichen."
+    }
+  },
+  "eligibility": {
+    "lenderSection": "Zugang zu Banken",
+    "lenderDescription": "Beantworten Sie drei Fragen und sehen Sie, welche Banken Sie wahrscheinlich finanzieren und zu welchen Bedingungen.",
+    "assessmentSection": "Ihre finanzielle Einschätzung",
+    "assessmentDescription": "Geben Sie Ihre Finanzen ein und erhalten Sie einen Punktwert von 100, eine Darlehensschätzung und die nötigen Unterlagen.",
+    "quick": {
+      "intro": "Diese Übersicht zeigt übliche Bankrichtlinien. Jede Bank entscheidet im Einzelfall – ein Finanzierungsvermittler kann Ihre Situation genau prüfen.",
+      "nationalityLabel": "Staatsangehörigkeit oder Aufenthalt",
+      "nationalityPlaceholder": "Status wählen …",
+      "employmentLabel": "Beschäftigungsart",
+      "employmentPlaceholder": "Beschäftigungsart wählen …",
+      "propertyUseLabel": "Geplante Nutzung",
+      "propertyUsePlaceholder": "Nutzung wählen …",
+      "empty": "Beantworten Sie die drei Fragen, um zu sehen, welche Banken zu Ihrer Situation passen.",
+      "nationality": {
+        "eu_eea": "EU-/EWR-Bürger",
+        "non_eu_permanent": "Nicht-EU mit Niederlassungserlaubnis (3+ Jahre)",
+        "non_eu_limited": "Nicht-EU mit befristetem Aufenthaltstitel (< 3 Jahre)",
+        "non_resident": "Wohnsitz im Ausland (keine Anmeldung in Deutschland)"
+      },
+      "employment": {
+        "employed": "Angestellt (unbefristet oder befristet)",
+        "self_employed": "Selbstständig (2+ Jahre Steuerbescheide)",
+        "freelance": "Freiberufler / Auftragnehmer",
+        "non_german_income": "Einkommen aus dem Ausland (kein deutscher Arbeitgeber)"
+      },
+      "propertyUse": {
+        "primary": "Eigennutzung (ich wohne selbst darin)",
+        "rental": "Kapitalanlage (ich vermiete sie)"
+      },
+      "status": {
+        "easy": "In der Regel möglich",
+        "conditional": "Unter Bedingungen möglich",
+        "difficult": "Schwierig – spezialisierte Bank nötig",
+        "not_available": "Nicht möglich"
+      },
+      "maxLtv": "Max. Beleihungsauslauf:",
+      "minDownPayment": "Min. Eigenkapital:",
+      "rentalBadge": "Vermietete Immobilie – Beleihungsauslauf ca. 5 % niedriger",
+      "keyRequirements": "Wichtige Voraussetzungen",
+      "keyRequirementsHint": "Unterlagen und Kriterien, die Banken prüfen",
+      "lenderBreakdown": "Banken im Überblick",
+      "lenderBreakdownHint": "Üblicher Zugang nach Bankart für Ihr Profil",
+      "nextSteps": "Nächste Schritte",
+      "nextStepsHint": "Erhalten Sie unten mit Ihren eigenen Finanzen einen Punktwert von 100.",
+      "repaymentsLink": "Monatliche Rate berechnen",
+      "brokerLink": "Finanzierungsvermittler oder Finanzberater in unserem Verzeichnis finden"
+    },
+    "detailed": {
+      "employmentStatusLabel": "Beschäftigung",
+      "selectStatus": "Status wählen",
+      "yearsLabel": "Jahre beim jetzigen Arbeitgeber",
+      "yearsHint": "z. B. 3",
+      "incomeLabel": "Monatliches Nettoeinkommen (€)",
+      "incomeHint": "z. B. 4.000",
+      "debtLabel": "Monatliche Kreditraten (€)",
+      "debtHint": "Kredite, Leasing, Kreditkarten; 0, wenn keine",
+      "downPaymentLabel": "Verfügbares Eigenkapital (€)",
+      "downPaymentHint": "z. B. 60.000",
+      "schufaLabel": "SCHUFA-Score",
+      "schufaPlaceholder": "Score wählen",
+      "residencyLabel": "Aufenthaltsstatus",
+      "employmentOptions": {
+        "permanent": "Unbefristet angestellt",
+        "fixed_term": "Befristet angestellt",
+        "self_employed": "Selbstständig",
+        "freelance": "Freiberuflich",
+        "civil_servant": "Beamter"
+      },
+      "schufaOptions": {
+        "excellent": "Hervorragend – 776–999 Punkte",
+        "good": "Gut – 709–775 Punkte",
+        "acceptable": "Akzeptabel – 642–708 Punkte",
+        "sufficient": "Ausreichend – 100–641 Punkte",
+        "insufficient": "Ungenügend – kein Score",
+        "unknown": "Unbekannt / noch nicht abgefragt"
+      },
+      "residencyOptions": {
+        "german_citizen": "Deutsche Staatsangehörigkeit",
+        "eu_citizen": "EU-Bürger",
+        "permanent_resident": "Unbefristeter Aufenthalt",
+        "temporary_resident": "Befristeter Aufenthalt",
+        "non_eu": "Nicht-EU mit Wohnsitz in Deutschland",
+        "non_resident": "Wohnsitz im Ausland (Kauf aus dem Ausland)"
+      },
+      "score": "Ihr Punktwert",
+      "likelihoodNote": "Chancen: {{label}}",
+      "maxLoan": "Max. Darlehen",
+      "maxLoanNote": "Etwa das 100-Fache Ihres frei verfügbaren Einkommens",
+      "expectedRate": "Erwarteter Zins",
+      "perYear": "Pro Jahr",
+      "downPayment": "Eigenkapital",
+      "recommended": "Empfohlen",
+      "ltv": "Beleihungsauslauf",
+      "ltvHint": "Max. Darlehen im Verhältnis zu Darlehen plus Eigenkapital",
+      "bankCompatibility": "Passende Banken",
+      "onlineBanks": "Onlinebanken (N26/DKB)",
+      "bankStatus": {
+        "yes": "Wahrscheinlich",
+        "limited": "Einzelfallprüfung",
+        "unlikely": "Unwahrscheinlich"
+      },
+      "tipsTitle": "Finanzierungstipps für Ihre Situation",
+      "tips": {
+        "compareRates": "Vergleichen Sie Banken – 0,1 Prozentpunkte machen bei 300.000 € Darlehen rund 300 € Zinsen pro Jahr aus",
+        "sondertilgung": "Nutzen Sie Sondertilgungen, um Ihr Darlehen schneller zurückzuzahlen",
+        "kfw": "Prüfen Sie KfW-Programme für energieeffiziente Immobilien – mit vergünstigten Zinsen",
+        "registerEarly": "Melden Sie sich früh beim Einwohnermeldeamt an – Banken verlangen eine deutsche Adresse",
+        "schufaHistory": "Ihre SCHUFA-Historie zählt – bauen Sie sie ab Ihrer Ankunft in Deutschland auf",
+        "euCreditHistory": "Bringen Sie Ihre Bonitätshistorie aus der EU mit – manche Banken akzeptieren ausländische Auskünfte",
+        "niederlassung": "Ihre Niederlassungserlaubnis belegt, dass Sie langfristig bleiben – heben Sie sie im Antrag hervor",
+        "employmentHistory": "Legen Sie Ihren vollständigen Berufsweg in Deutschland vor – Kontinuität stärkt Ihren Antrag",
+        "bausparvertrag": "Ein Bausparvertrag kann Ihnen günstige Zinsen für später sichern",
+        "longTermIntent": "Zeigen Sie, dass Sie langfristig bleiben wollen – Arbeitsvertrag und familiäre Bindungen helfen",
+        "coSigner": "Ein Mitantragsteller mit deutschem Wohnsitz oder deutscher Staatsangehörigkeit stärkt den Antrag",
+        "extraDocs": "Halten Sie zusätzliche Unterlagen bereit – Banken prüfen befristete Aufenthalte genauer",
+        "internationalBanks": "Wenden Sie sich an Banken mit internationaler Abteilung – sie kennen Antragsteller aus Nicht-EU-Ländern",
+        "broker": "Arbeiten Sie mit einem Kreditvermittler, der auf Expat-Finanzierungen spezialisiert ist",
+        "schufaEarly": "Bauen Sie früh eine SCHUFA-Historie auf – schon ein Handyvertrag hilft",
+        "representative": "Bestimmen Sie einen Vertreter vor Ort mit Vollmacht für Termine, die Ihre Anwesenheit erfordern",
+        "higherRates": "Rechnen Sie mit 0,5–1 % höheren Zinsen als Käufer mit Wohnsitz in Deutschland",
+        "germanAccount": "Eröffnen Sie früh ein deutsches Bankkonto – Banken ziehen die Raten meist von einem deutschen (SEPA-)Konto ein",
+        "internationalBrokers": "Ziehen Sie internationale Finanzierungsvermittler mit grenzüberschreitender Erfahrung hinzu"
+      },
+      "strengths": {
+        "employment": "Ihre sichere Beschäftigung schätzen deutsche Banken sehr",
+        "incomeRatio": "Ihre Kreditbelastung liegt deutlich innerhalb der Grenzen der Banken",
+        "downPayment": "Ihr hohes Eigenkapital senkt das Risiko und verbessert die Konditionen",
+        "schufa": "Ihr guter SCHUFA-Score stärkt Ihren Antrag",
+        "residency": "Ihr Aufenthaltsstatus sorgt für gute Finanzierungsbedingungen",
+        "tenure": "Ihre lange Betriebszugehörigkeit zeigt finanzielle Stabilität"
+      },
+      "improvements": {
+        "employment": "Eine unbefristete Stelle vor dem Antrag hilft – Banken bevorzugen unbefristete Arbeitsverträge",
+        "incomeRatio": "Senken Sie Ihre monatlichen Kreditraten, damit sie unter 35 % Ihres Einkommens liegen",
+        "downPayment": "Sparen Sie mehr Eigenkapital an – mindestens 20 % des Kaufpreises bringen bessere Zinsen",
+        "schufa": "Verbessern Sie Ihren SCHUFA-Score, indem Sie pünktlich zahlen und ungenutzte Kreditkonten schließen",
+        "residencyNonResident": "Ein Wohnsitz in Deutschland vor dem Antrag hilft – Käufer aus dem Ausland brauchen deutlich mehr Eigenkapital und finden weniger Banken",
+        "residency": "Beantragen Sie eine Niederlassungserlaubnis, um Ihre Finanzierungschancen zu verbessern",
+        "tenure": "Warten Sie, bis Sie mindestens 2 Jahre beim jetzigen Arbeitgeber sind – Banken schätzen eine stabile Beschäftigung"
+      },
+      "documents": {
+        "passport": "Gültiger Reisepass oder Personalausweis",
+        "payslips": "Einkommensnachweis – die letzten 3 Gehaltsabrechnungen",
+        "bankStatements": "Kontoauszüge der letzten 3 Monate",
+        "schufaReport": "SCHUFA-Selbstauskunft",
+        "employmentContract": "Arbeitsvertrag",
+        "taxReturns": "Steuerbescheide der letzten 2 Jahre",
+        "businessStatements": "BWA und Bilanzen der letzten 3 Jahre",
+        "taxAdvisorLetter": "Bescheinigung des Steuerberaters",
+        "businessRegistration": "Gewerbeanmeldung",
+        "residencePermit": "Aufenthaltstitel",
+        "registrationCertificate": "Meldebescheinigung",
+        "homeTaxReturns": "Steuerbescheide aus dem Heimatland der letzten 2 Jahre",
+        "foreignIncome": "Einkommensnachweis aus dem Ausland (Arbeitgeberbescheinigung und Gehaltsabrechnungen)",
+        "powerOfAttorney": "Vollmacht für einen Vertreter in Deutschland",
+        "fundsOrigin": "Herkunftsnachweis der Mittel (Geldwäscheprävention)",
+        "euRegistration": "Freizügigkeitsbescheinigung",
+        "downPaymentProof": "Eigenkapitalnachweis"
+      },
+      "paymentsPrompt": "Möchten Sie Ihren Tilgungsplan sehen?",
+      "paymentsLink": "Voraussichtliche Raten ansehen",
+      "nameLabel": "Name der Einschätzung",
+      "namePlaceholder": "Einschätzung benennen (optional)",
+      "saveButton": "Einschätzung speichern",
+      "savedToast": "Finanzierungseinschätzung gespeichert",
+      "deletedToast": "Finanzierungseinschätzung gelöscht",
+      "empty": "Geben Sie Ihre Daten ein, um Ihren Punktwert und Ihre Darlehensschätzung zu sehen."
+    },
+    "likelihood": {
+      "high": "Hoch",
+      "good": "Gut",
+      "moderate": "Mittel",
+      "low": "Gering",
+      "veryLow": "Sehr gering"
+    },
+    "scores": {
+      "title": "Punkte im Detail",
+      "employmentScore": "Beschäftigungsart",
+      "incomeRatioScore": "Kreditbelastung",
+      "downPaymentScore": "Eigenkapital",
+      "schufaScore": "SCHUFA-Score",
+      "residencyScore": "Aufenthaltsstatus",
+      "yearsBonusScore": "Betriebszugehörigkeit"
+    },
+    "result": {
+      "strengths": "Stärken",
+      "improvements": "Was Ihre Chancen verbessern würde",
+      "documents": "Benötigte Unterlagen",
+      "loanEstimates": "Darlehensschätzung",
+      "maxLoanEstimate": "Max. Darlehensbetrag",
+      "maxLoanEstimateHint": "Etwa das 100-Fache dessen, was von Ihrem Monatseinkommen übrig bleibt",
+      "recommendedDownPayment": "Empfohlenes Eigenkapital",
+      "expectedRateRange": "Erwartete Zinsspanne",
+      "ltv": "Beleihungsauslauf"
+    },
+    "saved": {
+      "title": "Gespeicherte Einschätzungen",
+      "fallbackName": "Einschätzung – max. Darlehen {{amount}}"
+    },
+    "shared": {
+      "title": "Ergebnis der Einschätzung",
+      "maxLoan": "Max. Darlehensbetrag",
+      "rangeNote": "Bei geteilten Links wird der Darlehensbetrag als Spanne angezeigt."
+    }
+  },
+  "rentAnalyser": {
+    "marketSection": "Marktmiete (Mietspiegel)",
+    "marketDescription": "Die übliche Miete für jede deutsche Postleitzahl. Stadtdaten für 9 Großstädte, sonst Durchschnittswerte des Bundeslands.",
+    "ceilingSection": "Mietpreisbremse prüfen",
+    "ceilingDescription": "Prüfen Sie, ob eine Miete über der gesetzlichen Grenze nach §556d BGB liegt. Postleitzahl und Größe werden von oben übernommen.",
+    "postcode": "Postleitzahl",
+    "buildingYear": "Baujahr",
+    "sizePlaceholder": "z. B. 65",
+    "market": {
+      "postcodePlaceholder": "z. B. 80331",
+      "postcodeError": "Genau 5 Ziffern eingeben",
+      "size": "Wohnfläche (m²)",
+      "sizeTooltip": "Mit der Wohnfläche wird die monatliche Gesamtmiete berechnet",
+      "buildingYearPlaceholder": "z. B. 1985",
+      "buildingYearTooltip": "Das Baujahr fließt über einen Altersabschlag in die Schätzung ein",
+      "loading": "Mieten werden abgefragt …",
+      "empty": "Geben Sie eine 5-stellige Postleitzahl ein, um die übliche Miete zu sehen.",
+      "noData": "Keine Mietdaten für die Postleitzahl {{postcode}} gefunden.",
+      "rentPerSqm": "Miete pro m²",
+      "rentPerSqmNote": "Mietspiegel, Schätzung 2024",
+      "perMonth": "Pro Monat",
+      "coldRentFor": "Kaltmiete für {{size}} m²",
+      "enterSize": "Wohnfläche eingeben",
+      "usualRange": "Übliche Spanne",
+      "perSqm": "Pro m²",
+      "city": "Stadt",
+      "state": "Bundesland",
+      "source": "Quelle",
+      "certainty": {
+        "high": "Hohe Sicherheit",
+        "medium": "Mittlere Sicherheit",
+        "low": "Geringe Sicherheit"
+      },
+      "evaluationHint": "Sehen Sie mit dieser Miete, was eine Wohnung einbringt.",
+      "evaluationLink": "Immobilienbewertung öffnen",
+      "freshness_one": "Die Schätzungen beruhen auf Mietspiegeldaten mit Stand {{date}} (vor {{count}} Tag).",
+      "freshness_other": "Die Schätzungen beruhen auf Mietspiegeldaten mit Stand {{date}} (vor {{count}} Tagen).",
+      "noFreshness": "Die Schätzungen beruhen auf Mietspiegel-Durchschnitten und Daten auf Landesebene.",
+      "disclaimer": "Tatsächliche Mieten hängen von Lage, Ausstattung und Zustand ab. Gleichen Sie für Investitionsentscheidungen immer mit aktuellen Inseraten auf Immoscout24 oder ähnlichen Portalen ab."
+    },
+    "ceiling": {
+      "city": "Stadt",
+      "cityPlaceholder": "Stadt wählen",
+      "cities": {
+        "berlin": "Berlin",
+        "hamburg": "Hamburg",
+        "munich": "München",
+        "frankfurt": "Frankfurt am Main"
+      },
+      "postcodePlaceholder": "z. B. 10115",
+      "flatSize": "Wohnfläche (m²)",
+      "buildingYearPlaceholder": "z. B. 1990",
+      "buildingYearTooltip": "Baujahr – für künftige Anpassungen nach Mietspiegel",
+      "rent": "Monatliche Kaltmiete (€)",
+      "rentPlaceholder": "z. B. 1200",
+      "checking": "Wird geprüft …",
+      "submit": "Miete prüfen",
+      "failed": "Prüfung fehlgeschlagen – bitte Postleitzahl und Stadt prüfen",
+      "empty": "Geben Sie Miete und Wohnung ein, um sie mit der Mietpreisbremse abzugleichen.",
+      "verdict": {
+        "OVER_LIMIT": "Diese Miete liegt über der gesetzlichen Grenze",
+        "AT_RISK": "Diese Miete liegt knapp an der gesetzlichen Grenze",
+        "WITHIN_LIMIT": "Diese Miete liegt innerhalb der gesetzlichen Grenze",
+        "ROOM_TO_INCREASE": "Diese Miete liegt unter der Grenze und kann erhöht werden"
+      },
+      "overLimitWarning": "Sie müssen zu viel gezahlte Miete möglicherweise für bis zu 2 Jahre zurückzahlen – sprechen Sie am besten mit einem Rechtsanwalt für Mietrecht.",
+      "yourRent": "Ihre Miete",
+      "legalCeiling": "Gesetzliche Obergrenze",
+      "referenceRent": "Vergleichsmiete (Mietspiegel)",
+      "perSqmValue": "{{value}} €/m²",
+      "flatSizeRow": "Wohnfläche",
+      "sizeValue": "{{size}} m²",
+      "overpayment": "Zu viel gezahlt",
+      "overpaymentHint": "Monatlicher Betrag über der gesetzlichen Obergrenze",
+      "couldIncrease": "Möglicher Spielraum",
+      "couldIncreaseHint": "So viel ist bis zur Obergrenze noch möglich",
+      "source": "Quelle: {{source}}."
+    }
+  }
+}

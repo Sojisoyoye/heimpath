@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import type { CalculationShareKind } from "@/common/utils/shareLinks"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,6 +36,7 @@ function SaveShareSection(props: Readonly<IProps>) {
     shareKind,
     savedRecord,
   } = props
+  const { t } = useTranslation("calculators")
 
   if (!isLoggedIn()) {
     return <SaveSignUpCta />
@@ -43,14 +46,14 @@ function SaveShareSection(props: Readonly<IProps>) {
     <>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
-          aria-label="Calculation name"
-          placeholder="Name this calculation (optional)"
+          aria-label={t("common.save.nameLabel")}
+          placeholder={t("common.save.namePlaceholder")}
           value={saveName}
           onChange={(e) => onSaveNameChange(e.target.value)}
           className="sm:flex-1"
         />
         <Button variant="outline" onClick={onSave} disabled={isSaving}>
-          {isSaving ? "Saving…" : "Save calculation"}
+          {isSaving ? t("common.saving") : t("common.save.button")}
         </Button>
       </div>
       {savedRecord && (

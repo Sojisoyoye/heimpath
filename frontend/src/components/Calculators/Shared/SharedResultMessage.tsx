@@ -6,6 +6,7 @@
 import { Link } from "@tanstack/react-router"
 import { AlertCircle, RotateCw } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 
@@ -28,6 +29,7 @@ interface IProps {
 /** Default component. Icon, heading, message and actions. */
 function SharedResultMessage(props: Readonly<IProps>) {
   const { heading, message, cta, onRetry } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-8">
@@ -42,11 +44,11 @@ function SharedResultMessage(props: Readonly<IProps>) {
           {onRetry && (
             <Button onClick={onRetry}>
               <RotateCw aria-hidden="true" className="h-4 w-4" />
-              Try again
+              {t("common.shared.tryAgain")}
             </Button>
           )}
           <Button variant="outline" asChild>
-            <Link to="/">Go to the homepage</Link>
+            <Link to="/">{t("common.shared.home")}</Link>
           </Button>
         </div>
       </div>

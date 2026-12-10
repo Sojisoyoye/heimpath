@@ -4,6 +4,7 @@
  */
 
 import { Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { formatDate } from "@/common/utils"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -14,22 +15,11 @@ import type { ISharedResultPageProps } from "./types"
                               Constants
 ******************************************************************************/
 
-const MESSAGES = {
-  "not-found": {
-    heading: "Shared calculation not found",
-    message: (kind: string) =>
-      `This shared ${kind} link is invalid, was turned off by its owner, or the calculation was deleted.`,
-  },
-  unavailable: {
-    heading: "Not available",
-    message: (kind: string) =>
-      `Shared ${kind} results are not available right now.`,
-  },
-  error: {
-    heading: "Could not load this calculation",
-    message: (kind: string) =>
-      `Something went wrong while loading this shared ${kind}. Please try again.`,
-  },
+/** Message keys per state (common.shared in calculators.json). */
+const MESSAGE_KEYS = {
+  "not-found": "notFound",
+  unavailable: "unavailable",
+  error: "error",
 } as const
 
 /******************************************************************************
@@ -47,6 +37,7 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
     cta,
     summary,
   } = props
+  const { t } = useTranslation("calculators")
 
   if (status === "loading") {
     return (
@@ -55,17 +46,19 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
           aria-hidden="true"
           className="h-8 w-8 animate-spin text-muted-foreground"
         />
-        <span className="sr-only">Loading shared {kindLabel}</span>
+        <span className="sr-only">
+          {t("common.shared.loading", { kind: kindLabel })}
+        </span>
       </output>
     )
   }
 
   if (status !== "ready") {
-    const copy = MESSAGES[status]
+    const key = MESSAGE_KEYS[status]
     return (
       <SharedResultMessage
-        heading={copy.heading}
-        message={copy.message(kindLabel)}
+        heading={t(`common.shared.${key}Heading`)}
+        message={t(`common.shared.${key}Message`, { kind: kindLabel })}
         cta={cta}
         onRetry={status === "error" ? props.onRetry : undefined}
       />
@@ -77,8 +70,9 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
       <div>
         <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
         <p className="text-sm text-muted-foreground">
-          Shared {kindLabel} — read-only view
-          {createdAt && ` · Saved ${formatDate(createdAt)}`}
+          {t("common.shared.readOnly", { kind: kindLabel })}
+          {createdAt &&
+            t("common.shared.savedOn", { date: formatDate(createdAt) })}
         </p>
       </div>
       {summary}

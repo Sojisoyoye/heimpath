@@ -4,7 +4,8 @@
  */
 
 import { useState } from "react"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { useTranslation } from "react-i18next"
+import { EUR_FORMATTER_0, formatRate } from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
 import type { MortgageResult } from "@/models/mortgageAmortisation"
 import { CalculatorSection, ResultRows } from "../common/CalculatorLayout"
@@ -59,6 +60,7 @@ function computeSaleProfit(
 function MortgageSaleProfitCard(props: Readonly<IProps>) {
   const { result, propertyPrice } = props
   const [appreciationPct, setAppreciationPct] = useState("2")
+  const { t } = useTranslation("calculators")
 
   const balanceRow = result.schedule[SALE_YEAR - 1]
   const remainingBalance = balanceRow?.remainingBalance ?? 0
@@ -69,10 +71,13 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
 
   return (
     <CalculatorSection
-      title={`If you sell after ${SALE_YEAR} years`}
-      description="What could be left once the loan and the agent are paid"
+      title={t("mortgage.sale.title", { years: SALE_YEAR })}
+      description={t("mortgage.sale.description")}
     >
-      <FormRow htmlFor="appreciation-rate" label="Value growth per year (%)">
+      <FormRow
+        htmlFor="appreciation-rate"
+        label={t("mortgage.sale.growthLabel")}
+      >
         <Input
           id="appreciation-rate"
           type="number"
@@ -88,24 +93,24 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
       <ResultRows
         rows={[
           {
-            label: "Estimated property value",
+            label: t("mortgage.sale.estimatedValue"),
             value: CURRENCY.format(estimatedValue),
           },
           {
-            label: `Loan still owed at year ${SALE_YEAR}`,
+            label: t("mortgage.sale.loanOwed", { year: SALE_YEAR }),
             value: `− ${CURRENCY.format(remainingBalance)}`,
           },
           {
-            label: "Your equity",
+            label: t("mortgage.sale.equity"),
             value: CURRENCY.format(grossEquity),
             strong: true,
           },
           {
-            label: "Agent commission (~3.57%)",
+            label: t("mortgage.sale.agent"),
             value: `− ${CURRENCY.format(agentCommission)}`,
           },
           {
-            label: "Estimated net sale proceeds",
+            label: t("mortgage.sale.netProceeds"),
             value: CURRENCY.format(netProceeds),
             strong: true,
             tone: netProceeds < 0 ? "loss" : undefined,
@@ -114,11 +119,10 @@ function MortgageSaleProfitCard(props: Readonly<IProps>) {
       />
 
       <p className="text-xs text-muted-foreground">
-        This is the cash left from the sale, not your profit: it leaves out your
-        down payment, the buying costs and the mortgage payments you made over
-        the {SALE_YEAR} years. Assumes {appreciation}% value growth a year and a
-        typical agent commission of ~3.57% including VAT. No capital gains tax
-        (Spekulationssteuer) is due after 10 years.
+        {t("mortgage.sale.assumptions", {
+          years: SALE_YEAR,
+          growth: formatRate(appreciation),
+        })}
       </p>
     </CalculatorSection>
   )
