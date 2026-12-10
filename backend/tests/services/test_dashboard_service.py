@@ -183,9 +183,13 @@ class TestGetJourneyOverview:
             },
         }
         mock_js.get_next_step.return_value = mock_next_step
+        mock_js.localize_step.return_value = ("Define Your Property Goals", None)
 
         result = get_journey_overview(MagicMock(), user_id)
 
+        mock_js.localize_step.assert_called_once_with(
+            mock_next_step, mock_journey, "en"
+        )
         assert result is not None
         assert result.title == "Berlin Apartment"
         assert result.total_steps == 15

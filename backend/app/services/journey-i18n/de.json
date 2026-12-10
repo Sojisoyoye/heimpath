@@ -1,0 +1,82 @@
+{
+  "steps": {
+    "total_cost": {
+      "title": "Ihre Gesamtkosten ermitteln",
+      "description": "Steuern und Gebühren erhöhen den Kaufpreis um etwa 6–12 %, und Banken erwarten meist, dass Sie diese Kaufnebenkosten aus Eigenkapital bezahlen.",
+      "tasks": {
+        "calculate_total_cost": "Ihre gesamten Kaufkosten berechnen",
+        "set_aside_savings": "Ersparnisse für die Kaufnebenkosten zurücklegen"
+      }
+    },
+    "financing_ready": {
+      "title": "Finanzierung vorbereiten",
+      "description": "Makler und Verkäufer verlangen oft eine schriftliche Bestätigung der Bank, bevor sie Ihr Angebot annehmen.",
+      "tasks": {
+        "check_borrowing": "Prüfen, wie viel Sie finanzieren können",
+        "gather_documents": "Gehaltsabrechnungen, Kontoauszüge und Ihre Schufa-Auskunft zusammenstellen",
+        "get_financing_confirmation": "Schriftliche Finanzierungsbestätigung einholen"
+      }
+    },
+    "funds_ready": {
+      "title": "Eigenmittel bereitstellen",
+      "description": "Nach dem Geldwäschegesetz muss der Notar prüfen, woher Ihr Geld stammt.",
+      "tasks": {
+        "get_proof_of_funds": "Kapitalnachweis Ihrer Bank einholen",
+        "plan_funds_transfer": "Überweisung auf ein deutsches Bankkonto planen"
+      }
+    },
+    "find_and_evaluate": {
+      "title": "Wohnung finden und bewerten",
+      "description": "Eine Bewertung zeigt die monatlichen Kosten, das benötigte Eigenkapital und mögliche Warnsignale, bevor Sie Gutachter oder Anwälte bezahlen.",
+      "tasks": {
+        "shortlist_listings": "Wohnungen auf ImmoScout24 oder Immowelt in die engere Wahl nehmen",
+        "run_evaluation": "Ihre Wunschwohnung bewerten",
+        "check_mietspiegel": "Erzielbare Miete anhand des Mietspiegels prüfen"
+      }
+    },
+    "paperwork_and_offer": {
+      "title": "Unterlagen prüfen und Angebot abgeben",
+      "description": "Diese Unterlagen zeigen Belastungen, Wegerechte und anstehende Baukosten, die im Inserat womöglich fehlen.",
+      "tasks": {
+        "read_grundbuch_energieausweis": "Grundbuchauszug und Energieausweis lesen",
+        "read_teilungserklaerung": "Teilungserklärung und das letzte Protokoll der Eigentümerversammlung lesen",
+        "send_offer": "Schriftliches Kaufangebot abgeben"
+      }
+    },
+    "notary_contract": {
+      "title": "Vertrag prüfen und beim Notar unterschreiben",
+      "description": "Der Notar schickt den Entwurf oft etwa zwei Wochen vorher; bitten Sie um genug Zeit für die Prüfung.",
+      "tasks": {
+        "read_draft_contract": "Kaufvertragsentwurf lesen und Ihre Fragen an den Notar schicken",
+        "get_binding_loan_offer": "Verbindliches Darlehensangebot vor der Unterschrift einholen",
+        "sign_contract": "Kaufvertrag beim Notar unterschreiben"
+      }
+    },
+    "payment_transfer": {
+      "title": "Steuer und Kaufpreis bezahlen",
+      "description": "Zahlen Sie den Kaufpreis erst nach der Fälligkeitsmitteilung des Notars; wer früher zahlt, riskiert sein Geld.",
+      "tasks": {
+        "pay_transfer_tax": "Grunderwerbsteuer zahlen, sobald der Bescheid des Finanzamts eintrifft",
+        "pay_purchase_price": "Kaufpreis nach der Fälligkeitsmitteilung des Notars überweisen"
+      }
+    },
+    "keys_registration": {
+      "title": "Schlüssel übernehmen und Eintragung prüfen",
+      "description": "Die Wohnung gehört Ihnen, sobald Sie im Grundbuch stehen; ab der Übergabe tragen Sie Versicherung und laufende Kosten.",
+      "tasks": {
+        "collect_keys": "Schlüssel abholen und das Übergabeprotokoll unterschreiben",
+        "check_grundbuch_entry": "Prüfen, ob Sie im Grundbuch als Eigentümer eingetragen sind",
+        "arrange_insurance_grundsteuer": "Versicherung abschließen und Grundsteuer-Zahlungen einrichten"
+      }
+    }
+  },
+  "notes": {
+    "total_cost_with_budget": "Etwa {total} zusätzlich zu {budget} in {state}, inkl. einer eventuellen Maklerprovision.",
+    "transfer_tax_rate": "Die Grunderwerbsteuer in {state} beträgt {rate} %."
+  },
+  "property_wording": [
+    ["Wohnungen", "Immobilien"],
+    ["Wohnung", "Immobilie"],
+    ["wohnung", "immobilie"]
+  ]
+}

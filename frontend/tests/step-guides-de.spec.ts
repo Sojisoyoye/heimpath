@@ -101,7 +101,7 @@ test.describe("step guides in German", () => {
 
     const notary = await openStepGuide(
       page,
-      "Review the contract and sign at the notary",
+      "Vertrag prüfen und beim Notar unterschreiben",
     )
     if (EXPLAINER_ON) {
       await expect(
@@ -120,7 +120,7 @@ test.describe("step guides in German", () => {
     }
     await expect(region.getByText("Die Rolle des Notars")).toBeVisible()
 
-    const financing = await openStepGuide(page, "Get your financing ready")
+    const financing = await openStepGuide(page, "Finanzierung vorbereiten")
     const tabs = financing.getByTestId("plan-learn-more").getByRole("tab")
     await expect(tabs).toHaveText(["1. Finanzen", "2. Zusage", "3. Vergleich"])
     await expect(

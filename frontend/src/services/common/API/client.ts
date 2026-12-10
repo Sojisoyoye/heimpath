@@ -4,6 +4,16 @@
  */
 
 import { OpenAPI } from "@/client"
+import { getLocale } from "@/i18n/locales"
+
+/**
+ * Headers sent with every API call. Accept-Language carries the app's current
+ * language, so the API answers in it (e.g. buying-plan steps, task #323).
+ * A resolver, so each request reads the language at the time it is sent.
+ */
+export function apiHeaders(): Promise<Record<string, string>> {
+  return Promise.resolve({ "Accept-Language": getLocale() })
+}
 
 /**
  * Initialize the API client with the base URL.
@@ -23,6 +33,7 @@ export function initializeApiClient() {
   // used and the Vite proxy handles /api/ → backend (see vite.config.ts).
   OpenAPI.BASE = import.meta.env.VITE_API_URL ?? ""
   OpenAPI.WITH_CREDENTIALS = true
+  OpenAPI.HEADERS = apiHeaders
 }
 
 /**

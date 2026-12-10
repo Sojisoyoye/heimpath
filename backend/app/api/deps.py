@@ -17,6 +17,7 @@ from app.core import security
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
 from app.core.db import engine, get_pool_stats
+from app.email_i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, resolve_language
 from app.models import TokenPayload, User
 from app.services import turnstile_service
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
@@ -180,6 +181,48 @@ def get_optional_current_user(
 
 
 OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]
+
+
+def accepted_language(header: str | None) -> str | None:
+    """The most preferred supported language in an Accept-Language header.
+
+    "de-DE,de;q=0.9,en;q=0.8" -> "de"; "fr" -> None. Ties keep header order.
+    """
+    choices: list[tuple[float, int, str]] = []
+    for index, part in enumerate((header or "").split(",")):
+        tag, _, params = part.partition(";")
+        code = tag.strip().lower().replace("_", "-").split("-")[0]
+        if code not in SUPPORTED_LANGUAGES:
+            continue
+        quality = 1.0
+        params = params.strip().lower()
+        if params.startswith("q="):
+            try:
+                quality = float(params[2:])
+            except ValueError:
+                continue
+        if quality > 0:
+            choices.append((-quality, index, code))
+    return min(choices)[2] if choices else None
+
+
+def get_request_language(request: Request, user: OptionalCurrentUser) -> str:
+    """The language to answer in (task #323).
+
+    The request's Accept-Language when it names a supported language (the app
+    sends its current language), else the signed-in user's saved language,
+    else English. Read from ``request.headers`` so the header stays out of the
+    OpenAPI schema and the generated client.
+    """
+    language = accepted_language(request.headers.get("accept-language"))
+    if language:
+        return language
+    if user is not None:
+        return resolve_language(user.preferred_language)
+    return DEFAULT_LANGUAGE
+
+
+RequestLanguage = Annotated[str, Depends(get_request_language)]
 
 
 def get_optional_current_user_or_401(

@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
+from app.email_i18n import DEFAULT_LANGUAGE, format_eur, resolve_language
 from app.models.document import Document
 from app.models.journey import (
     FinancingType,
@@ -31,6 +32,7 @@ from app.schemas.journey import (
     MAX_BUDGET_EUROS,
     QuestionnaireAnswers,
 )
+from app.services import journey_i18n
 from app.services.calculator_service import COST_DEFAULTS, STATE_RATES
 
 logger = logging.getLogger(__name__)
@@ -1530,31 +1532,56 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
 # tasks each. Only tasks that block the next step are required; a step counts
 # as done once its required tasks are checked. Guide content lives in the
 # frontend ("Learn more"), keyed by content_key.
+#
+# Every v3 task has a task_key. The step and task text comes from the English
+# catalogue (journey-i18n/en.json, keyed by content_key and task_key); the API
+# shows it in the reader's language (see localize_step / localize_task).
 CURRENT_BUYING_JOURNEY_VERSION = 3
 V3_MAX_TASKS_PER_STEP = 3
 # task_key of the task completed automatically when an evaluation is saved.
 EVALUATION_TASK_KEY = "run_evaluation"
+# task_key of the v3 task whose description carries the cost estimate.
+TOTAL_COST_TASK_KEY = "calculate_total_cost"
+
+
+def _v3_step(
+    content_key: str,
+    *,
+    step_number: int,
+    phase: JourneyPhase,
+    estimated_duration_days: int,
+    tasks: list[dict[str, Any]],
+    conditions: dict[str, Any] | None = None,
+    related_laws: list[str] | None = None,
+    estimated_costs: dict[str, Any] | None = None,
+) -> StepTemplate:
+    """A v3 step template with its English text from the catalogue."""
+    copy = journey_i18n.english_step(content_key)
+    return StepTemplate(
+        step_number=step_number,
+        phase=phase,
+        title=copy["title"],
+        description=copy["description"],
+        estimated_duration_days=estimated_duration_days,
+        content_key=content_key,
+        tasks=[{**task, "title": copy["tasks"][task["task_key"]]} for task in tasks],
+        conditions=conditions,
+        related_laws=related_laws,
+        estimated_costs=estimated_costs,
+    )
+
+
+_MORTGAGE_OR_MIXED = {"financing_type": ["mortgage", "mixed"]}
 
 BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
-    StepTemplate(
+    _v3_step(
+        "total_cost",
         step_number=1,
         phase=JourneyPhase.RESEARCH,
-        title="Know your total cost",
-        description=(
-            "Taxes and fees add about 6–12% to the price, and banks usually expect "
-            "you to pay them from your own savings."
-        ),
         estimated_duration_days=1,
-        content_key="total_cost",
         tasks=[
-            {
-                "title": "Calculate your total buying cost",
-                "is_required": True,
-            },
-            {
-                "title": "Set aside savings for the buying costs",
-                "is_required": False,
-            },
+            {"task_key": TOTAL_COST_TASK_KEY, "is_required": True},
+            {"task_key": "set_aside_savings", "is_required": False},
         ],
         related_laws=["GrEStG (Grunderwerbsteuergesetz)", "GNotKG"],
         estimated_costs={
@@ -1564,186 +1591,102 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
             "agent_commission": "up to 3.57% (if applicable)",
         },
     ),
-    StepTemplate(
+    _v3_step(
+        "financing_ready",
         step_number=2,
         phase=JourneyPhase.PREPARATION,
-        title="Get your financing ready",
-        description=(
-            "Agents and sellers often ask for a bank's written confirmation "
-            "before they accept your offer."
-        ),
         estimated_duration_days=21,
-        content_key="financing_ready",
-        conditions={"financing_type": ["mortgage", "mixed"]},
+        conditions=_MORTGAGE_OR_MIXED,
         tasks=[
-            {
-                "title": "Check how much you can borrow",
-                "is_required": False,
-            },
-            {
-                "title": "Gather payslips, bank statements and your SCHUFA report",
-                "is_required": False,
-            },
-            {
-                "title": "Get a written financing confirmation (Finanzierungsbestätigung)",
-                "is_required": True,
-            },
+            {"task_key": "check_borrowing", "is_required": False},
+            {"task_key": "gather_documents", "is_required": False},
+            {"task_key": "get_financing_confirmation", "is_required": True},
         ],
         related_laws=["BGB §488-505 (Darlehensvertrag)"],
     ),
     # Mutually exclusive with "Get your financing ready" — cash buyers only.
-    StepTemplate(
+    _v3_step(
+        "funds_ready",
         step_number=2,
         phase=JourneyPhase.PREPARATION,
-        title="Get your funds ready",
-        description=(
-            "Anti-money-laundering rules require the notary to check where your "
-            "money comes from."
-        ),
         estimated_duration_days=7,
-        content_key="funds_ready",
         conditions={"financing_type": ["cash"]},
         tasks=[
-            {
-                "title": "Get a proof-of-funds letter from your bank",
-                "is_required": True,
-            },
-            {
-                "title": "Plan the transfer to a German bank account",
-                "is_required": False,
-            },
+            {"task_key": "get_proof_of_funds", "is_required": True},
+            {"task_key": "plan_funds_transfer", "is_required": False},
         ],
         related_laws=["GwG §10-11 (Sorgfaltspflichten)"],
     ),
-    StepTemplate(
+    _v3_step(
+        "find_and_evaluate",
         step_number=3,
         phase=JourneyPhase.BUYING,
-        title="Find and evaluate an apartment",
-        description=(
-            "An evaluation shows the monthly cost, the cash you need and possible "
-            "red flags before you pay for surveys or lawyers."
-        ),
         estimated_duration_days=30,
-        content_key="find_and_evaluate",
         tasks=[
+            {"task_key": "shortlist_listings", "is_required": False},
+            {"task_key": EVALUATION_TASK_KEY, "is_required": True},
             {
-                "title": "Shortlist apartments on ImmoScout24 or Immowelt",
-                "is_required": False,
-            },
-            {
-                "title": "Evaluate your favourite apartment",
-                "is_required": True,
-                "task_key": EVALUATION_TASK_KEY,
-            },
-            {
-                "title": "Check the rent you can charge (Mietspiegel)",
+                "task_key": "check_mietspiegel",
                 "is_required": False,
                 "conditions": {"property_use": ["rent_out"]},
             },
         ],
     ),
-    StepTemplate(
+    _v3_step(
+        "paperwork_and_offer",
         step_number=4,
         phase=JourneyPhase.BUYING,
-        title="Check the paperwork and make an offer",
-        description=(
-            "These documents show debts, rights of way and upcoming building "
-            "costs that the listing may leave out."
-        ),
         estimated_duration_days=14,
-        content_key="paperwork_and_offer",
         tasks=[
+            {"task_key": "read_grundbuch_energieausweis", "is_required": True},
             {
-                "title": "Read the Grundbuchauszug and the Energieausweis",
-                "is_required": True,
-            },
-            {
-                "title": "Read the Teilungserklärung and the last owners' meeting minutes",
+                "task_key": "read_teilungserklaerung",
                 "is_required": False,
                 "conditions": {"property_type": ["apartment"]},
             },
-            {
-                "title": "Send a written offer (Kaufangebot)",
-                "is_required": True,
-            },
+            {"task_key": "send_offer", "is_required": True},
         ],
         related_laws=["GBO (Grundbuchordnung)", "GEG (Gebäudeenergiegesetz)"],
     ),
-    StepTemplate(
+    _v3_step(
+        "notary_contract",
         step_number=5,
         phase=JourneyPhase.BUYING,
-        title="Review the contract and sign at the notary",
-        description=(
-            "The notary often sends the draft about two weeks ahead; ask for "
-            "enough time to review it."
-        ),
         estimated_duration_days=21,
-        content_key="notary_contract",
         tasks=[
+            {"task_key": "read_draft_contract", "is_required": False},
             {
-                "title": "Read the draft Kaufvertrag and send your questions to the notary",
-                "is_required": False,
-            },
-            {
-                "title": "Get the binding loan offer before you sign",
+                "task_key": "get_binding_loan_offer",
                 "is_required": True,
-                "conditions": {"financing_type": ["mortgage", "mixed"]},
+                "conditions": _MORTGAGE_OR_MIXED,
             },
-            {
-                "title": "Sign the Kaufvertrag at the notary",
-                "is_required": True,
-            },
+            {"task_key": "sign_contract", "is_required": True},
         ],
         related_laws=[
             "BeurkG §17 (Beurkundungsgesetz)",
             "BGB §311b (Formvorschriften)",
         ],
     ),
-    StepTemplate(
+    _v3_step(
+        "payment_transfer",
         step_number=6,
         phase=JourneyPhase.CLOSING,
-        title="Pay the tax and the purchase price",
-        description=(
-            "Pay the purchase price only after the notary's payment request "
-            "(Fälligkeitsmitteilung); paying earlier puts your money at risk."
-        ),
         estimated_duration_days=30,
-        content_key="payment_transfer",
         tasks=[
-            {
-                "title": "Pay the Grunderwerbsteuer when the tax office's bill arrives",
-                "is_required": True,
-            },
-            {
-                "title": "Pay the purchase price after the notary's payment request",
-                "is_required": True,
-            },
+            {"task_key": "pay_transfer_tax", "is_required": True},
+            {"task_key": "pay_purchase_price", "is_required": True},
         ],
         related_laws=["BGB §925 (Auflassung)", "GrEStG (Grunderwerbsteuergesetz)"],
     ),
-    StepTemplate(
+    _v3_step(
+        "keys_registration",
         step_number=7,
         phase=JourneyPhase.OWNERSHIP,
-        title="Get the keys and register",
-        description=(
-            "You own the apartment once the Grundbuch shows your name; from the "
-            "handover, insurance and running costs are yours."
-        ),
         estimated_duration_days=30,
-        content_key="keys_registration",
         tasks=[
-            {
-                "title": "Collect the keys and sign the handover protocol (Übergabeprotokoll)",
-                "is_required": True,
-            },
-            {
-                "title": "Check that the Grundbuch shows you as the owner",
-                "is_required": True,
-            },
-            {
-                "title": "Arrange insurance and set up Grundsteuer payments",
-                "is_required": False,
-            },
+            {"task_key": "collect_keys", "is_required": True},
+            {"task_key": "check_grundbuch_entry", "is_required": True},
+            {"task_key": "arrange_insurance_grundsteuer", "is_required": False},
         ],
         related_laws=["GBO §13 (Eintragungsgrundsatz)", "GrStG (Grundsteuergesetz)"],
     ),
@@ -2225,10 +2168,18 @@ def _personalize_buying_costs(
     # --- Total estimated ---
     if budget is not None:
         tax_rate_val = state_entry[1] if state_entry else 0
-        total = budget * ((tax_rate_val + notary_pct + registry_pct + agent_pct) / 100)
+        total = _total_buying_cost(budget, tax_rate_val)
         estimated_costs["total_estimated"] = _format_eur(total)
 
     return tasks, estimated_costs
+
+
+def _total_buying_cost(budget: int, tax_rate: float) -> float:
+    """Transfer tax plus notary, land registry and agent fees, in euros."""
+    notary_pct = COST_DEFAULTS.notary_fee_percent
+    registry_pct = COST_DEFAULTS.land_registry_fee_percent
+    agent_pct = COST_DEFAULTS.agent_commission_percent
+    return budget * ((tax_rate + notary_pct + registry_pct + agent_pct) / 100)
 
 
 def _matches_conditions(
@@ -2297,10 +2248,39 @@ def _v3_wording(text: str | None, answers: QuestionnaireAnswers) -> str | None:
     """Say "apartment" for apartments and "property" for every other type."""
     if text is None or answers.property_type == PropertyType.APARTMENT:
         return text
-    return (
-        text.replace("an apartment", "a property")
-        .replace("apartments", "properties")
-        .replace("apartment", "property")
+    return journey_i18n.property_wording(text, DEFAULT_LANGUAGE)
+
+
+def _format_rate(rate: float, language: str) -> str:
+    """A tax rate as written today in English ("3.5", "5.0"); "3,5", "5" in German."""
+    if language == DEFAULT_LANGUAGE:
+        return str(rate)
+    return f"{rate:g}".replace(".", ",")
+
+
+def _total_cost_note(
+    budget: int | None, location: str | None, language: str
+) -> str | None:
+    """The cost estimate under "Calculate your total buying cost", or None.
+
+    Needs a known state; with a budget (0 counts as none) it gives the total
+    on top of the price, otherwise the state's transfer tax rate.
+    """
+    state_entry = STATE_RATES.get(location or "")
+    if not state_entry:
+        return None
+    state, rate = state_entry
+    if budget:
+        total = _total_buying_cost(budget, rate)
+        return journey_i18n.note(
+            "total_cost_with_budget",
+            language,
+            total=format_eur(total, language, decimals=0),
+            budget=format_eur(budget, language, decimals=0),
+            state=state,
+        )
+    return journey_i18n.note(
+        "transfer_tax_rate", language, state=state, rate=_format_rate(rate, language)
     )
 
 
@@ -2319,17 +2299,9 @@ def _personalize_total_cost(
     )
     _, estimated_costs = _personalize_buying_costs(cost_template, answers)
     tasks = [dict(task) for task in template.tasks]
-    state_entry = STATE_RATES.get(answers.property_location or "")
-    total = estimated_costs.get("total_estimated")
-    if state_entry and total and budget is not None:
-        tasks[0]["description"] = (
-            f"About {total} on top of {_format_eur(budget)} in {state_entry[0]}, "
-            "incl. agent commission if any."
-        )
-    elif state_entry:
-        tasks[0]["description"] = (
-            f"Grunderwerbsteuer in {state_entry[0]} is {state_entry[1]}%."
-        )
+    cost_note = _total_cost_note(budget, answers.property_location, DEFAULT_LANGUAGE)
+    if cost_note:
+        tasks[0]["description"] = cost_note
     return tasks, estimated_costs
 
 
@@ -2605,67 +2577,43 @@ _V3_STEP_DONE_WHEN: dict[str, tuple[str, ...]] = {
     "keys_registration": ("ownership_transfer",),
 }
 
-# v3 task title (before "apartment"/"property" wording) -> legacy tasks that mean
-# the same. Each inner tuple is a group of alternatives (title prefixes); the
-# v3 task counts as done when every group has a completed legacy task.
+# v3 task_key -> legacy tasks that mean the same. Each inner tuple is a group
+# of alternatives (title prefixes); the v3 task counts as done when every group
+# has a completed legacy task.
 _V3_TASK_DONE_WHEN: dict[str, tuple[tuple[str, ...], ...]] = {
-    "Calculate your total buying cost": (("Calculate Grunderwerbsteuer",),),
-    "Gather payslips, bank statements and your SCHUFA report": (
+    TOTAL_COST_TASK_KEY: (("Calculate Grunderwerbsteuer",),),
+    "gather_documents": (
         ("Gather salary statements",),
         ("Check your SCHUFA credit score", "Request your SCHUFA credit report"),
     ),
-    "Get a written financing confirmation (Finanzierungsbestätigung)": (
-        ("Receive Finanzierungsbestätigung",),
-    ),
-    "Get a proof-of-funds letter from your bank": (
-        ("Request a proof of funds letter",),
-    ),
-    "Plan the transfer to a German bank account": (("Plan your funds transfer",),),
-    "Shortlist apartments on ImmoScout24 or Immowelt": (
-        ("Schedule and attend viewings",),
-    ),
-    "Evaluate your favourite apartment": (("Run evaluation calculator",),),
-    "Check the rent you can charge (Mietspiegel)": (("Look up local Mietspiegel",),),
-    "Read the Grundbuchauszug and the Energieausweis": (
+    "get_financing_confirmation": (("Receive Finanzierungsbestätigung",),),
+    "get_proof_of_funds": (("Request a proof of funds letter",),),
+    "plan_funds_transfer": (("Plan your funds transfer",),),
+    "shortlist_listings": (("Schedule and attend viewings",),),
+    EVALUATION_TASK_KEY: (("Run evaluation calculator",),),
+    "check_mietspiegel": (("Look up local Mietspiegel",),),
+    "read_grundbuch_energieausweis": (
         ("Check the Grundbuchauszug", "Request Grundbuchauszug"),
         ("Review the Energieausweis", "Review Energieausweis"),
     ),
-    "Read the Teilungserklärung and the last owners' meeting minutes": (
-        ("Review HOA documents",),
-    ),
-    "Send a written offer (Kaufangebot)": (("Submit written offer",),),
-    "Read the draft Kaufvertrag and send your questions to the notary": (
+    "read_teilungserklaerung": (("Review HOA documents",),),
+    "send_offer": (("Submit written offer",),),
+    "read_draft_contract": (
         ("Review all terms and conditions",),
         ("Clarify any questions with notary",),
     ),
-    "Get the binding loan offer before you sign": (
-        ("Receive the formal loan commitment",),
-    ),
-    "Sign the Kaufvertrag at the notary": (("Sign the Kaufvertrag",),),
-    "Pay the Grunderwerbsteuer when the tax office's bill arrives": (
-        ("Pay Grunderwerbsteuer",),
-    ),
-    "Pay the purchase price after the notary's payment request": (
-        ("Transfer purchase price",),
-    ),
-    "Collect the keys and sign the handover protocol (Übergabeprotokoll)": (
-        ("Obtain all property keys", "Collect keys from seller"),
-    ),
-    "Check that the Grundbuch shows you as the owner": (
+    "get_binding_loan_offer": (("Receive the formal loan commitment",),),
+    "sign_contract": (("Sign the Kaufvertrag",),),
+    "pay_transfer_tax": (("Pay Grunderwerbsteuer",),),
+    "pay_purchase_price": (("Transfer purchase price",),),
+    "collect_keys": (("Obtain all property keys", "Collect keys from seller"),),
+    "check_grundbuch_entry": (
         ("Receive updated Grundbuchauszug", "Confirm Grundbuch"),
     ),
-    "Arrange insurance and set up Grundsteuer payments": (
+    "arrange_insurance_grundsteuer": (
         ("Arrange Wohngebäudeversicherung",),
         ("Set up Grundsteuer payment", "Register for Grundsteuer"),
     ),
-}
-
-# Look the matchers up by the template's title, so the wording swap
-# ("apartment" -> "property") does not hide a match.
-_V3_TEMPLATE_TITLES: dict[tuple[str, int], str] = {
-    (t.content_key, i): task["title"]
-    for t in BUYING_STEP_TEMPLATES_V3
-    for i, task in enumerate(t.tasks)
 }
 
 
@@ -2891,20 +2839,7 @@ def upgrade_legacy_buying_journey(session: Session, journey_id: uuid.UUID) -> bo
         step_done = journey_was_complete or _legacy_steps_done(
             step.content_key, legacy_steps
         )
-        template_titles = [
-            title
-            for (key, _), title in _V3_TEMPLATE_TITLES.items()
-            if key == step.content_key
-        ]
         for task in tasks:
-            source_title = next(
-                (
-                    title
-                    for title in template_titles
-                    if _v3_wording(title, answers) == task.title
-                ),
-                task.title,
-            )
             done_at: datetime | None = None
             if journey_was_complete or (step_done and task.is_required):
                 # Keep the original date so the activity timeline doesn't
@@ -2914,10 +2849,9 @@ def upgrade_legacy_buying_journey(session: Session, journey_id: uuid.UUID) -> bo
                 )
             elif task.task_key == EVALUATION_TASK_KEY and evaluations:
                 done_at = max(e.created_at or now for e in evaluations)
-            if done_at is None and source_title in _V3_TASK_DONE_WHEN:
-                done_at = _legacy_done_task(
-                    _V3_TASK_DONE_WHEN[source_title], done_tasks
-                )
+            matchers = _V3_TASK_DONE_WHEN.get(task.task_key or "")
+            if done_at is None and matchers:
+                done_at = _legacy_done_task(matchers, done_tasks)
             if done_at is not None:
                 task.is_completed = True
                 task.completed_at = done_at
@@ -3355,3 +3289,70 @@ def get_progress(
         else None,
         "phases": phases,
     }
+
+
+# ---------------------------------------------------------------------------
+# Showing a plan in the reader's language
+# ---------------------------------------------------------------------------
+
+
+def _plan_copy(
+    step: JourneyStep, journey: Journey, language: str
+) -> dict[str, Any] | None:
+    """The catalogue strings for a step read in a language other than English.
+
+    None when the saved text is shown as it is: in English (the language the
+    plan was saved in), and for steps the catalogue does not cover (rental and
+    legacy buying plans).
+    """
+    if resolve_language(language) == DEFAULT_LANGUAGE:
+        return None
+    if journey.journey_type != JourneyType.BUYING or (
+        (journey.journey_version or 1) < CURRENT_BUYING_JOURNEY_VERSION
+    ):
+        return None
+    return journey_i18n.step_copy(step.content_key, language)
+
+
+def _plan_wording(text: str, journey: Journey, language: str) -> str:
+    """Catalogue text with "property" for plans that are not for an apartment.
+
+    Plans saved without a property type were made for an apartment.
+    """
+    if journey.property_type in (None, PropertyType.APARTMENT):
+        return text
+    return journey_i18n.property_wording(text, language)
+
+
+def localize_step(
+    step: JourneyStep, journey: Journey, language: str
+) -> tuple[str, str | None]:
+    """A step's title and description in ``language``, else as saved."""
+    copy = _plan_copy(step, journey, language)
+    if copy is None:
+        return step.title, step.description
+    description = step.description
+    if description is not None:
+        description = _plan_wording(copy["description"], journey, language)
+    return _plan_wording(copy["title"], journey, language), description
+
+
+def localize_task(
+    task: JourneyTask, step: JourneyStep, journey: Journey, language: str
+) -> tuple[str, str | None]:
+    """A task's title and description in ``language``, else as saved.
+
+    Only tasks from the plan template have a task_key, so anything else keeps
+    its saved text. The cost estimate is worked out again in ``language``
+    from the plan's budget and state.
+    """
+    copy = _plan_copy(step, journey, language)
+    title = copy["tasks"].get(task.task_key or "") if copy else None
+    if title is None:
+        return task.title, task.description
+    description = task.description
+    if description is not None and task.task_key == TOTAL_COST_TASK_KEY:
+        location = (journey.property_location or "").strip().upper()
+        budget = _budget_in_range(journey.budget_euros)
+        description = _total_cost_note(budget, location, language) or description
+    return _plan_wording(title, journey, language), description
