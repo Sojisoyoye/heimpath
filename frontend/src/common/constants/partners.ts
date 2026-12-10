@@ -54,7 +54,7 @@ export const PARTNERS: readonly IPartner[] = [
     category: "mortgage",
     url: "https://www.interhyp.de",
     pitch:
-      "Mortgage broker that compares offers from several hundred German banks.",
+      "Mortgage broker that compares offers from German banks and building societies.",
   },
   {
     id: "drklein",
@@ -62,7 +62,7 @@ export const PARTNERS: readonly IPartner[] = [
     category: "mortgage",
     url: "https://www.drklein.de",
     pitch:
-      "Mortgage broker with advisers across Germany who compare offers from many banks.",
+      "Mortgage broker with local advisers across Germany who compare offers from German banks.",
   },
   {
     id: "loanlink",
