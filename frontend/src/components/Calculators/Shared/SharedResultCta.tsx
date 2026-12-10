@@ -2,7 +2,7 @@
  * Shared Result CTA
  * The one call to action on every shared calculation page: check your own
  * flat with the free evaluation tool (/tools/roi-calculator, no account),
- * the same target as the header's "Check a flat for free".
+ * the same target as the header's "Check a property for free".
  */
 
 import { Link } from "@tanstack/react-router"

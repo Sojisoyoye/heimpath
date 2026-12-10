@@ -19,7 +19,7 @@ const OUTCOMES = [
   {
     title: "Monthly cost and cashflow",
     description:
-      "What the flat costs you each month, after rent, loan and running costs.",
+      "What the property costs you each month, after rent, loan and running costs.",
   },
   {
     title: "Every purchase cost by state",
@@ -47,7 +47,7 @@ function OutcomePanel() {
       <Logo variant="full" />
       <div className="my-auto max-w-md py-12">
         <p className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance">
-          Know if a German flat is worth buying.
+          Know if a German property is worth buying.
         </p>
         <ol className="mt-8">
           {OUTCOMES.map((outcome, i) => (

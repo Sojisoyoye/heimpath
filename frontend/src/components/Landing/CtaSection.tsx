@@ -31,7 +31,7 @@ function CtaSection() {
             <p className="mt-4 max-w-md text-muted-foreground">
               {loggedIn
                 ? "Pick up where you left off and take the next step toward owning property in Germany."
-                : "See the monthly cost, the cash you need and the red flags of a German flat before you make an offer."}
+                : "See the monthly cost, the cash you need and the red flags of a German property before you make an offer."}
             </p>
             <div className="mt-8 flex flex-col items-start gap-4">
               {loggedIn ? (
@@ -45,7 +45,7 @@ function CtaSection() {
                 <>
                   <Button size="lg" className="gap-2" asChild>
                     <Link to="/tools/roi-calculator">
-                      Check a flat for free
+                      Check a property for free
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>

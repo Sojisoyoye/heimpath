@@ -19,10 +19,11 @@ import { Button } from "@/components/ui/button"
                               Constants
 ******************************************************************************/
 
-const SHARE_LINE = "Know someone buying a flat in Germany? Send them HeimPath."
+const SHARE_LINE =
+  "Know someone buying property in Germany? Send them HeimPath."
 const SHARE_TEXT =
-  "HeimPath helps you check if a flat in Germany is worth buying:"
-const EMAIL_SUBJECT = "Buying a flat in Germany? Have a look at HeimPath"
+  "HeimPath helps you check if a property in Germany is worth buying:"
+const EMAIL_SUBJECT = "Buying property in Germany? Have a look at HeimPath"
 const COPIED_RESET_MS = 2000
 const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"

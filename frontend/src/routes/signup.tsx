@@ -165,7 +165,7 @@ function SignUp() {
               Create your account
             </h1>
             <p className="text-sm text-muted-foreground">
-              See what a German flat will cost you each month.
+              See what a German property will cost you each month.
             </p>
           </div>
 

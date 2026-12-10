@@ -249,7 +249,7 @@ test.describe("footer share links", () => {
     await page.goto("/tools/roi-calculator")
     const footer = page.getByTestId("footer-share")
     await expect(
-      footer.getByText("Know someone buying a flat in Germany?"),
+      footer.getByText("Know someone buying property in Germany?"),
     ).toBeVisible()
 
     const whatsapp = footer.getByRole("link", { name: "WhatsApp" })

@@ -148,7 +148,7 @@ function ComparisonTable() {
                   to="/tools/roi-calculator"
                   className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                 >
-                  Check a flat for free
+                  Check a property for free
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>

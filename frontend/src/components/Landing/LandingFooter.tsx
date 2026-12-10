@@ -84,7 +84,7 @@ function LandingFooter() {
           <div className="space-y-4">
             <Logo variant="full" asLink={false} />
             <p className="max-w-xs text-sm text-muted-foreground">
-              Know if a German flat is worth buying.
+              Know if a German property is worth buying.
             </p>
           </div>
 

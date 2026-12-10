@@ -56,7 +56,9 @@ function LandingHeader() {
               {/* The free evaluation: try before buying (audit §3.4). */}
               {/* Outline: the page's own hero or CTA is the one teal action. */}
               <Button size="sm" variant="outline" asChild>
-                <Link to="/tools/roi-calculator">Check a flat for free</Link>
+                <Link to="/tools/roi-calculator">
+                  Check a property for free
+                </Link>
               </Button>
             </>
           )}
