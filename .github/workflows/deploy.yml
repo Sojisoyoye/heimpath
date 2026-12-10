@@ -147,6 +147,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Umami (task #313): the website ID and script URL are public (they are
+      # in every page). Only hosts in VITE_UMAMI_DOMAINS are tracked, so the
+      # staging build sends nothing unless UMAMI_DOMAINS lists its host.
       - name: Deploy to Vercel staging
         run: |
           npx vercel deploy \
@@ -154,7 +157,10 @@ jobs:
             --yes \
             --build-env VITE_API_URL=${{ vars.STAGING_API_URL }} \
             --build-env VITE_SENTRY_DSN=${{ vars.STAGING_FRONTEND_SENTRY_DSN }} \
-            --build-env VITE_VAT_MODE=${{ vars.VAT_MODE }}
+            --build-env VITE_VAT_MODE=${{ vars.VAT_MODE }} \
+            --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
+            --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
+            --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -316,7 +322,10 @@ jobs:
             --prod \
             --yes \
             --build-env VITE_API_URL=${{ vars.PROD_API_URL }} \
-            --build-env VITE_SENTRY_DSN=${{ vars.PROD_FRONTEND_SENTRY_DSN }}
+            --build-env VITE_SENTRY_DSN=${{ vars.PROD_FRONTEND_SENTRY_DSN }} \
+            --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
+            --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
+            --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
