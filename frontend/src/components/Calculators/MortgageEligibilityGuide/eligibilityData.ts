@@ -87,7 +87,7 @@ export const ELIGIBILITY_PROFILES: Record<
   eu_eea: {
     overallStatus: "easy",
     summary:
-      "As an EU/EEA citizen you are treated almost identically to German nationals. Freedom of movement means banks cannot discriminate based on nationality alone. Mainstream lenders — including Sparkassen, online banks, and private banks — consider your application on the same terms as a German applicant.",
+      "As an EU/EEA citizen you are treated almost identically to German nationals. Freedom of movement means banks cannot discriminate based on nationality alone. Mainstream lenders — including Sparkassen, online banks, and private banks — typically consider your application on the same terms as a German applicant.",
     keyRequirements: [
       "Valid EU/EEA passport or national ID",
       "German Anmeldung (registered address)",
@@ -140,7 +140,7 @@ export const ELIGIBILITY_PROFILES: Record<
   non_eu_permanent: {
     overallStatus: "conditional",
     summary:
-      "With a Niederlassungserlaubnis (permanent settlement permit) or the EU long-term residence permit, mainstream lenders treat you as a strong candidate. The key requirement is demonstrating long-term ties to Germany through stable employment and at least 3 years of German tax history. Expect a slightly higher down payment than German citizens.",
+      "With a Niederlassungserlaubnis (permanent settlement permit) or the EU long-term residence permit, mainstream lenders typically treat you as a strong candidate. The key requirement is demonstrating long-term ties to Germany through stable employment and at least 3 years of German tax history. Expect a slightly higher down payment than German citizens.",
     keyRequirements: [
       "Niederlassungserlaubnis or EU Daueraufenthaltserlaubnis (permanent permit)",
       "Minimum 3 years of German employment / tax history",

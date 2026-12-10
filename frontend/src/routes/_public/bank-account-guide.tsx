@@ -159,7 +159,7 @@ const PROCESS_STEPS = [
     title: "Get your German tax ID",
     duration: "2–6 weeks",
     description:
-      "Apply at your local Finanzamt (tax office) or, for non-residents, via the Bundeszentralamt für Steuern. Banks usually ask for the Steueridentifikationsnummer, and it is is also needed for property ownership.",
+      "Apply at your local Finanzamt (tax office) or, for non-residents, via the Bundeszentralamt für Steuern. Banks usually ask for the Steueridentifikationsnummer, and it is also needed for property ownership.",
   },
   {
     step: 2,

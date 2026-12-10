@@ -91,8 +91,9 @@ function TaxEducationalSection() {
                 allocation (Kaufpreisaufteilung) to determine the split.
               </p>
               <p className="text-muted-foreground">
-                AfA lets you deduct the building's value over its useful life —
-                it creates paper losses that reduce your taxable rental income.
+                AfA lets you deduct the building's share of the purchase price
+                over its useful life — it creates paper losses that reduce your
+                taxable rental income.
               </p>
             </div>
           </div>
@@ -105,13 +106,13 @@ function TaxEducationalSection() {
             <div className="rounded-lg bg-green-50/50 dark:bg-green-950/20 p-4 space-y-2">
               <p>
                 The <strong>Soli</strong> is a 5.5% surcharge on top of income
-                tax. Since 2021, residents whose income tax stays below the
-                Freigrenze are exempt, but non-residents with beschränkte
-                Steuerpflicht always pay it.
+                tax. Since 2021, it applies only once your income tax is above
+                an exemption threshold (Freigrenze).
               </p>
               <p>
-                This is why the effective flat rate for non-resident rental
-                income is 15.825% (15% + 5.5% of 15%) rather than a plain 15%.
+                Non-residents with beschränkte Steuerpflicht may owe it on their
+                German rental income, depending on how much income tax they pay.
+                A tax adviser can confirm whether it applies to you.
               </p>
               <p className="text-muted-foreground">
                 For corporate structures (GmbH), the Soli is always applied: 15%

@@ -57,7 +57,7 @@ const STATE_CONTENT: Record<string, IStateContent> = {
   },
   BY: {
     highlight:
-      "Bavaria has never raised its rate: at 3.5% it is the lowest in Germany. Prices in Munich are the highest in Germany, though, so the absolute amount is often still large.",
+      "Bavaria has never raised its rate: at 3.5% it is the lowest in Germany. Munich property prices are among the highest in Germany, though, so the absolute amount is often still large.",
   },
   BE: {
     highlight:
@@ -93,7 +93,7 @@ const STATE_CONTENT: Record<string, IStateContent> = {
   },
   RP: {
     highlight:
-      "Rhineland-Palatinate's 5% rate applies in Mainz, a commuter town for Frankfurt, as well as Koblenz and Trier.",
+      "Rhineland-Palatinate's 5% rate applies in Mainz, the state capital, as well as Koblenz and Trier.",
   },
   SL: {
     highlight:

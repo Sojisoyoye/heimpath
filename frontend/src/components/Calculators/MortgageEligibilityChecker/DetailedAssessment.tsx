@@ -200,7 +200,7 @@ const FINANCING_TIPS: Record<FinancingResidencyStatus, string[]> = {
   non_resident: [
     "Appoint a local representative with power of attorney (Vollmacht) for in-person steps",
     "Expect 0.5–1% higher interest rates compared to resident buyers",
-    "Open a German bank account early — lenders usually pay out the mortgage only to a German account",
+    "Open a German bank account early — lenders usually collect repayments from a German (SEPA) account",
     "Consider specialized international mortgage brokers with cross-border experience",
   ],
 }
