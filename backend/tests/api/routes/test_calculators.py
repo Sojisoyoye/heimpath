@@ -937,3 +937,24 @@ class TestListingImport:
         )
         assert r.status_code == 200
         assert r.json()["living_space_sqm"] == 62
+
+
+def test_saved_evaluation_notification_opens_that_evaluation(
+    client: TestClient, db: Session
+) -> None:
+    """The "evaluation saved" notification links to the saved evaluation, not
+    to an empty form."""
+    from sqlmodel import select
+
+    from app.models.notification import Notification
+
+    user, headers = _user_and_headers(client, db)
+    saved = client.post(BASE, headers=headers, json=_flagged_save_body()).json()
+
+    note = db.exec(
+        select(Notification)
+        .where(Notification.user_id == user.id)
+        .where(Notification.title == "Property Evaluation Saved")
+    ).first()
+    assert note is not None
+    assert note.action_url == f"/evaluate?evaluation={saved['id']}"
