@@ -17,6 +17,10 @@ import type {
 } from "@/client"
 import { AuthService, LoginService } from "@/client"
 import { seoMeta } from "@/common/seo"
+import {
+  safeRedirectPath,
+  takePostLoginRedirect,
+} from "@/common/utils/safeRedirect"
 import { AuthLayout } from "@/components/Common/AuthLayout"
 import {
   Form,
@@ -50,7 +54,7 @@ type FormData = z.infer<typeof formSchema>
 export const Route = createFileRoute("/login")({
   component: Login,
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
-    redirect: (search.redirect as string) || undefined,
+    redirect: safeRedirectPath(search.redirect),
   }),
   beforeLoad: async () => {
     if (isLoggedIn()) {
@@ -88,8 +92,12 @@ function Login() {
       queryClient.clear()
     },
     onSuccess: () => {
-      if (redirectTo) {
-        globalThis.location.href = redirectTo
+      // ?redirect= wins; otherwise the target kept through signup and
+      // email verification. Both are same-origin paths only.
+      const stored = takePostLoginRedirect()
+      const target = redirectTo ?? stored
+      if (target) {
+        globalThis.location.href = target
         return
       }
       navigate({ to: "/dashboard" })
