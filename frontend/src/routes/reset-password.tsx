@@ -95,7 +95,7 @@ function SuccessMessage() {
         to="/login"
         className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-blue-600 px-8 text-sm font-medium text-white hover:bg-blue-700"
       >
-        Sign in to your account
+        Log in to your account
       </RouterLink>
     </div>
   )
@@ -208,7 +208,7 @@ function ResetPassword() {
               to="/login"
               className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
             >
-              Sign in
+              Log in
             </RouterLink>
           </div>
         </form>

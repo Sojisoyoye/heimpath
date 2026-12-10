@@ -63,7 +63,7 @@ async function checkOverflow(page: any, label: string): Promise<boolean> {
   await page.waitForLoadState("networkidle")
   await page.getByTestId("email-input").fill("soji.soyoye@gmail.com")
   await page.getByTestId("password-input").fill("HeimPathQA2026!")
-  await page.getByRole("button", { name: "Sign In" }).click()
+  await page.getByRole("button", { name: "Log in" }).click()
   await page.waitForURL("**/dashboard")
   await page.waitForLoadState("networkidle")
   console.log("Logged in.")

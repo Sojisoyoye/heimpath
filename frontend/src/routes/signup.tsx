@@ -4,7 +4,7 @@ import {
   Link as RouterLink,
   redirect,
 } from "@tanstack/react-router"
-import { CheckCircle } from "lucide-react"
+import { MailCheck } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { seoMeta } from "@/common/seo"
@@ -12,7 +12,8 @@ import {
   rememberPostLoginRedirect,
   safeRedirectPath,
 } from "@/common/utils/safeRedirect"
-import { AuthLayout } from "@/components/Common/AuthLayout"
+import { AuthLayout, AuthSwitchLine } from "@/components/Common/AuthLayout"
+import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -89,25 +90,26 @@ export const Route = createFileRoute("/signup")({
 function RegistrationSuccess(props: { email: string; redirectTo?: string }) {
   const { email, redirectTo } = props
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/30">
-        <CheckCircle className="h-6 w-6" />
-      </div>
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Check your email</h2>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <MailCheck
+          className="h-6 w-6 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+          Check your email
+        </h1>
         <p className="text-sm text-muted-foreground">
           We sent a verification link to{" "}
           <span className="font-medium text-foreground">{email}</span>. Click
           the link to activate your account.
         </p>
       </div>
-      <RouterLink
-        to="/login"
-        search={{ redirect: redirectTo }}
-        className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-blue-600 px-8 text-sm font-medium text-white hover:bg-blue-700"
-      >
-        Go to sign in
-      </RouterLink>
+      <Button asChild className="h-10 w-full">
+        <RouterLink to="/login" search={{ redirect: redirectTo }}>
+          Go to log in
+        </RouterLink>
+      </Button>
     </div>
   )
 }
@@ -158,10 +160,12 @@ function SignUp() {
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Create your account</h1>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+              Create your account
+            </h1>
             <p className="text-sm text-muted-foreground">
-              Start your German property journey today
+              See what a German property will cost you each month.
             </p>
           </div>
 
@@ -171,7 +175,7 @@ function SignUp() {
               name="full_name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel>Full name</FormLabel>
                   <FormControl>
                     <Input
                       data-testid="full-name-input"
@@ -233,7 +237,7 @@ function SignUp() {
               name="confirm_password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel>Confirm password</FormLabel>
                   <FormControl>
                     <PasswordInput
                       data-testid="confirm-password-input"
@@ -249,40 +253,36 @@ function SignUp() {
 
             <LoadingButton
               type="submit"
-              className="w-full"
+              className="mt-2 h-10 w-full"
               loading={signUpMutation.isPending}
             >
-              Create Account
+              Create account
             </LoadingButton>
           </div>
 
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             By creating an account, you agree to our{" "}
             <RouterLink
               to="/terms"
-              className="underline underline-offset-4 hover:text-foreground"
+              className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Terms of Service
             </RouterLink>{" "}
             and{" "}
             <RouterLink
               to="/privacy"
-              className="underline underline-offset-4 hover:text-foreground"
+              className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Privacy Policy
             </RouterLink>
           </p>
 
-          <div className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <RouterLink
-              to="/login"
-              search={{ redirect: redirectTo }}
-              className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
-            >
-              Sign in
-            </RouterLink>
-          </div>
+          <AuthSwitchLine
+            question="Already have an account?"
+            linkText="Log in"
+            to="/login"
+            search={{ redirect: redirectTo }}
+          />
         </form>
       </Form>
     </AuthLayout>

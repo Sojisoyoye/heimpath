@@ -88,7 +88,7 @@ test("Header CTA opens the free evaluation", async ({ page }) => {
   await page.goto("/")
   const cta = page
     .getByRole("banner")
-    .getByRole("link", { name: "Check a flat for free" })
+    .getByRole("link", { name: "Check a property for free" })
   await expect(cta).toHaveAttribute("href", "/tools/roi-calculator")
   await expect(
     page.getByRole("banner").getByRole("link", { name: "Get Started" }),
@@ -111,7 +111,7 @@ test("Landing CTAs all open the free evaluation", async ({ page }) => {
   await expect(main.getByRole("heading", { level: 1 })).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
 
-  const ctas = main.getByRole("link", { name: "Check a flat for free" })
+  const ctas = main.getByRole("link", { name: "Check a property for free" })
   await expect(ctas.first()).toBeVisible()
   for (const cta of await ctas.all()) {
     await expect(cta).toHaveAttribute("href", "/tools/roi-calculator")
@@ -131,7 +131,7 @@ test.describe("landing header at 360px", () => {
     const banner = page.getByRole("banner")
     await expect(banner.getByRole("link", { name: "Pricing" })).toBeVisible()
     await expect(
-      banner.getByRole("link", { name: "Check a flat for free" }),
+      banner.getByRole("link", { name: "Check a property for free" }),
     ).toBeVisible()
 
     const overflow = await page.evaluate(
@@ -141,6 +141,6 @@ test.describe("landing header at 360px", () => {
 
     // Log In moves into the compact menu below sm.
     await banner.getByTestId("landing-mobile-menu").click()
-    await expect(page.getByRole("menuitem", { name: "Log In" })).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: "Log in" })).toBeVisible()
   })
 })

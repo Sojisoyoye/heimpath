@@ -50,7 +50,7 @@ function LeadGenBanner(props: IProps) {
             <Link to="/signup">Sign Up</Link>
           </Button>
           <Button variant="outline" asChild size="sm">
-            <Link to="/login">Log In</Link>
+            <Link to="/login">Log in</Link>
           </Button>
         </div>
       </CardContent>

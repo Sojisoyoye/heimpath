@@ -1,6 +1,7 @@
-import { Calculator, Home, Scale, SearchCheck } from "lucide-react"
+import { Link } from "@tanstack/react-router"
 
-import { LAWS_LABEL } from "@/common/constants/marketing"
+import { STATE_COUNT } from "@/common/constants/marketing"
+import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { Appearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
 import { Footer } from "./Footer"
@@ -13,98 +14,110 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-// Only features that ship with the default flags (UWG §5).
-const FEATURES = [
+// The three outcome lines, in the copy deck's order (copy deck §3).
+const OUTCOMES = [
   {
-    icon: SearchCheck,
-    title: "Property Evaluation",
-    description: "Monthly cashflow, cash needed, yield and red flags",
+    title: "Monthly cost and cashflow",
+    description:
+      "What the property costs you each month, after rent, loan and running costs.",
   },
   {
-    icon: Home,
-    title: "Guided Property Journeys",
-    description: "Step-by-step guidance through the German buying process",
+    title: "Every purchase cost by state",
+    description: `Transfer tax, notary, land registry and agent fees for all ${STATE_COUNT} states, before you sign.`,
   },
   {
-    icon: Scale,
-    title: "Legal Knowledge Base",
-    description: `${LAWS_LABEL} explained in plain English`,
-  },
-  {
-    icon: Calculator,
-    title: "Hidden Costs Calculator",
-    description: "Transfer tax, notary, land registry and agent fees",
+    title: "Red flags before you sign",
+    description:
+      "The risks in the numbers and the listing, and the documents to ask the agent for.",
   },
 ] as const
+
+/** Text link style shared by the auth pages. */
+const AUTH_LINK_CLASS =
+  "rounded-sm font-medium text-foreground underline underline-offset-4 decoration-foreground/30 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-/** Feature item displayed in the sidebar. */
-function FeatureItem(props: {
-  icon: typeof Home
-  title: string
-  description: string
-}) {
-  const { icon: Icon, title, description } = props
+/** Desktop side panel: the one-liner and what you get, in plain ink. */
+function OutcomePanel() {
   return (
-    <div className="flex items-start gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
-        <Icon className="h-5 w-5" />
+    <aside className="hidden flex-col border-r bg-muted/60 px-12 py-10 lg:flex xl:px-16">
+      <Logo variant="full" />
+      <div className="my-auto max-w-md py-12">
+        <p className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance">
+          Know if a German property is worth buying.
+        </p>
+        <ol className="mt-8">
+          {OUTCOMES.map((outcome, i) => (
+            <li
+              key={outcome.title}
+              className="grid grid-cols-[24px_1fr] gap-x-3 border-t py-4 last:border-b"
+            >
+              <span className="tabular-nums text-sm text-ink-3">{i + 1}</span>
+              <div>
+                <p className="font-medium">{outcome.title}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {outcome.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div>
-        <h3 className="font-medium">{title}</h3>
-        <p className="hidden text-sm text-white/70 md:block">{description}</p>
-      </div>
-    </div>
+      <p className="text-sm text-ink-3">
+        Free calculators · HeimPath Pass {formatPassOffer(PASS_FALLBACK)}
+      </p>
+    </aside>
   )
 }
 
-/** Default component. Auth page layout with branding sidebar. */
+/**
+ * "New to HeimPath? Create an account": the question, a real space and the
+ * link, set apart from the form above by space and a hairline.
+ */
+function AuthSwitchLine(props: {
+  question: string
+  linkText: string
+  to: "/login" | "/signup"
+  search?: { redirect?: string }
+}) {
+  const { question, linkText, to, search } = props
+  return (
+    <p
+      className="mt-2 border-t pt-6 text-center text-sm text-muted-foreground"
+      data-testid="auth-switch-line"
+    >
+      {question}{" "}
+      <Link to={to} search={search} className={AUTH_LINK_CLASS}>
+        {linkText}
+      </Link>
+    </p>
+  )
+}
+
+/** Default component. Auth page layout: a centred form column, with a quiet
+ * outcome panel beside it on large screens. */
 function AuthLayout(props: IProps) {
   const { children } = props
 
   return (
-    <div className="grid min-h-svh md:grid-cols-2">
-      <div
-        className="relative hidden flex-col justify-center overflow-hidden p-6 md:flex md:p-12 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/auth-bg.jpg')" }}
-      >
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="relative mx-auto max-w-md space-y-4 text-white md:space-y-8">
-          <Logo variant="full" />
+    <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <OutcomePanel />
 
-          <div className="space-y-1 md:space-y-2">
-            <h2 className="text-xl font-bold tracking-tight md:text-2xl">
-              Know if a German flat is worth buying
-            </h2>
-            <p className="text-sm text-white/80 md:text-base">
-              HeimPath guides foreign investors and immigrants through the
-              property buying process in Germany.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-4">
-            {FEATURES.map((feature) => (
-              <FeatureItem key={feature.title} {...feature} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="flex items-center justify-between">
-          <div className="md:hidden">
+      <div className="flex min-w-0 flex-col">
+        <div className="flex h-16 items-center justify-between px-4 sm:px-6">
+          <div className="lg:hidden">
             <Logo variant="full" />
           </div>
           <div className="ml-auto">
             <Appearance />
           </div>
         </div>
-        <div className="flex flex-1 items-center justify-center">
+        <main className="flex flex-1 items-start justify-center px-4 pt-8 pb-16 sm:items-center sm:px-6 sm:pt-6">
           <div className="w-full max-w-sm">{children}</div>
-        </div>
+        </main>
         <Footer />
       </div>
     </div>
@@ -115,4 +128,4 @@ function AuthLayout(props: IProps) {
                               Export
 ******************************************************************************/
 
-export { AuthLayout }
+export { AuthLayout, AuthSwitchLine }

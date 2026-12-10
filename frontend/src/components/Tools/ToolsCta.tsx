@@ -26,7 +26,7 @@ function ToolsCta() {
             <Link to="/signup">Sign Up</Link>
           </Button>
           <Button variant="outline" asChild size="lg">
-            <Link to="/login">Log In</Link>
+            <Link to="/login">Log in</Link>
           </Button>
         </div>
       </div>

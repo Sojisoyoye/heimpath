@@ -12,7 +12,7 @@ export async function signUpNewUser(
   await page.getByTestId("email-input").fill(email)
   await page.getByTestId("password-input").fill(password)
   await page.getByTestId("confirm-password-input").fill(password)
-  await page.getByRole("button", { name: "Create Account" }).click()
+  await page.getByRole("button", { name: "Create account" }).click()
   await expect(page.getByText("Check your email")).toBeVisible()
   await page.goto("/login")
 }
@@ -22,7 +22,7 @@ export async function logInUser(page: Page, email: string, password: string) {
 
   await page.getByTestId("email-input").fill(email)
   await page.getByTestId("password-input").fill(password)
-  await page.getByRole("button", { name: "Sign In" }).click()
+  await page.getByRole("button", { name: "Log in" }).click()
   await page.waitForURL("/dashboard")
   await expect(page.getByTestId("app-top-bar")).toBeVisible()
 }

@@ -92,7 +92,7 @@ test("Anonymous user can open the mortgage guide without a redirect", async ({
   ).toBeVisible()
   await expect(page.getByTestId("legal-disclaimer").first()).toBeVisible()
   // Marketing shell, not the app shell, for anonymous visitors.
-  await expect(page.getByRole("link", { name: "Log In" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Log in" })).toBeVisible()
 })
 
 test("Anonymous user can open the bank account guide without a redirect", async ({
@@ -108,7 +108,7 @@ test("Anonymous user can open the bank account guide without a redirect", async 
     }),
   ).toBeVisible()
   await expect(page.getByTestId("legal-disclaimer").first()).toBeVisible()
-  await expect(page.getByRole("link", { name: "Log In" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Log in" })).toBeVisible()
 })
 
 test("Glossary deep dive shows for key terms only (#319)", async ({ page }) => {

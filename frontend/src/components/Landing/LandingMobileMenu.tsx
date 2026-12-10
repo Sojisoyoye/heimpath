@@ -44,7 +44,7 @@ function LandingMobileMenu(props: IProps) {
             <DropdownMenuItem asChild>
               <Link to="/login">
                 <LogIn className="mr-2 h-4 w-4" />
-                Log In
+                Log in
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

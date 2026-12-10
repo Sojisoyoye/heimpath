@@ -21,7 +21,7 @@ import {
   safeRedirectPath,
   takePostLoginRedirect,
 } from "@/common/utils/safeRedirect"
-import { AuthLayout } from "@/components/Common/AuthLayout"
+import { AuthLayout, AuthSwitchLine } from "@/components/Common/AuthLayout"
 import {
   Form,
   FormControl,
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/login")({
   },
   head: () => ({
     ...seoMeta({
-      title: "Log In - HeimPath",
+      title: "Log in - HeimPath",
       description:
         "Log in to your HeimPath account to continue your German property buying journey.",
       path: "/login",
@@ -131,11 +131,14 @@ function Login() {
     return (
       <AuthLayout>
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
-              <Mail className="h-6 w-6 text-amber-600" />
-            </div>
-            <h1 className="text-2xl font-bold">Verify your email</h1>
+          <div className="flex flex-col gap-2">
+            <Mail
+              className="h-6 w-6 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+              Verify your email
+            </h1>
             <p className="text-sm text-muted-foreground">
               We sent a verification link to{" "}
               <span className="font-medium text-foreground">
@@ -145,13 +148,13 @@ function Login() {
             </p>
           </div>
 
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
             Can&apos;t find the email? Check your spam or junk folder.
-          </div>
+          </p>
 
           <LoadingButton
             type="button"
-            className="w-full"
+            className="h-10 w-full"
             loading={resendMutation.isPending}
             onClick={() => resendMutation.mutate(unverifiedEmail)}
           >
@@ -160,10 +163,10 @@ function Login() {
 
           <button
             type="button"
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             onClick={() => setUnverifiedEmail(null)}
           >
-            ← Back to sign in
+            ← Back to log in
           </button>
         </div>
       </AuthLayout>
@@ -177,10 +180,12 @@ function Login() {
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-6"
         >
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-2xl font-bold">Welcome back</h1>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+              Log in
+            </h1>
             <p className="text-sm text-muted-foreground">
-              Sign in to continue your property journey
+              Use the email and password you signed up with.
             </p>
           </div>
 
@@ -214,7 +219,7 @@ function Login() {
                     <FormLabel>Password</FormLabel>
                     <RouterLink
                       to="/recover-password"
-                      className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:underline hover:text-foreground"
+                      className="ml-auto rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       Forgot password?
                     </RouterLink>
@@ -234,22 +239,18 @@ function Login() {
 
             <LoadingButton
               type="submit"
-              className="w-full"
+              className="mt-2 h-10 w-full"
               loading={loginMutation.isPending}
             >
-              Sign In
+              Log in
             </LoadingButton>
           </div>
 
-          <div className="text-center text-sm text-muted-foreground">
-            New to HeimPath?
-            <RouterLink
-              to="/signup"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
-            >
-              Create an account
-            </RouterLink>
-          </div>
+          <AuthSwitchLine
+            question="New to HeimPath?"
+            linkText="Create an account"
+            to="/signup"
+          />
         </form>
       </Form>
     </AuthLayout>

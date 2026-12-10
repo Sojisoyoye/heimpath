@@ -160,7 +160,7 @@ function RecoverPassword() {
               to="/login"
               className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
             >
-              Sign in
+              Log in
             </RouterLink>
           </div>
         </form>
