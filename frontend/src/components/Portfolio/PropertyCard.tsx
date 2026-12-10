@@ -28,24 +28,18 @@ function PropertyCard(props: Readonly<IProps>) {
 
   return (
     <Link to="/portfolio/$propertyId" params={{ propertyId: property.id }}>
-      <Card className="transition-shadow hover:shadow-md group cursor-pointer">
+      <Card className="transition-colors hover:bg-muted/50 group cursor-pointer">
         <CardHeader className="pb-2">
           <div className="flex items-start justify-between">
-            <CardTitle className="text-base font-semibold group-hover:text-blue-600 transition-colors line-clamp-1">
+            <CardTitle className="text-base font-semibold group-hover:underline line-clamp-1">
               {property.address}
             </CardTitle>
             {property.isVacant ? (
-              <Badge
-                variant="outline"
-                className="shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-              >
+              <Badge variant="outline" className="shrink-0">
                 Vacant
               </Badge>
             ) : (
-              <Badge
-                variant="outline"
-                className="shrink-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
-              >
+              <Badge variant="outline" className="shrink-0">
                 Occupied
               </Badge>
             )}

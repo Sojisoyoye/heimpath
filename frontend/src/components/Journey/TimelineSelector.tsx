@@ -70,8 +70,8 @@ function PresetButton(props: {
       className={cn(
         "rounded-full px-4 py-2 text-sm font-medium transition-all",
         isSelected
-          ? "bg-blue-600 text-white"
-          : "bg-muted hover:bg-muted/80 text-foreground",
+          ? "border border-primary text-foreground"
+          : "border hover:bg-muted text-foreground",
       )}
     >
       {label}
@@ -177,13 +177,11 @@ function TimelineSelector(props: Readonly<IProps>) {
         )}
       </div>
 
-      <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/30">
-        <Info className="h-5 w-5 shrink-0 text-blue-600" />
+      <div className="flex items-start gap-2">
+        <Info className="h-5 w-5 shrink-0 text-primary" />
         <div className="text-sm">
-          <p className="font-medium text-blue-900 dark:text-blue-100">
-            Typical timeline
-          </p>
-          <p className="text-blue-800 dark:text-blue-200">
+          <p className="font-medium">Typical timeline</p>
+          <p className="text-muted-foreground">
             {isRental
               ? "The apartment search process in Germany typically takes 4-8 weeks from the start of your search to signing a lease. High-demand cities like Berlin or Munich can take longer."
               : "The property buying process in Germany typically takes 3-6 months from the start of your search to closing. Financing approval can add 4-8 weeks."}

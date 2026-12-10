@@ -4,7 +4,7 @@
  */
 
 import { useQueryClient } from "@tanstack/react-query"
-import { AlertCircle, CheckCircle, Loader2 } from "lucide-react"
+import { AlertCircle, Check, Loader2 } from "lucide-react"
 import { useEffect } from "react"
 import { useDocumentStatus } from "@/hooks/queries"
 import type { DocumentStatus } from "@/models/document"
@@ -53,13 +53,13 @@ function ProcessingStatus(props: IProps) {
 
     if (noneTranslated) {
       return (
-        <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800/40 dark:bg-amber-950/20 p-4">
-          <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
+        <div className="flex items-center gap-3 rounded-lg border p-4">
+          <AlertCircle className="h-5 w-5 text-primary shrink-0" />
           <div>
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
+            <p className="text-sm font-medium">
               Translation could not be completed
             </p>
-            <p className="text-xs text-amber-600 dark:text-amber-500">
+            <p className="text-xs text-muted-foreground">
               0 of {pageCount} {pageCount === 1 ? "page" : "pages"} were
               translated — the document may be image-only or unsupported
             </p>
@@ -70,13 +70,11 @@ function ProcessingStatus(props: IProps) {
 
     if (!allTranslated) {
       return (
-        <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800/40 dark:bg-amber-950/20 p-4">
-          <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
+        <div className="flex items-center gap-3 rounded-lg border p-4">
+          <AlertCircle className="h-5 w-5 text-primary shrink-0" />
           <div>
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
-              Partially translated
-            </p>
-            <p className="text-xs text-amber-600 dark:text-amber-500">
+            <p className="text-sm font-medium">Partially translated</p>
+            <p className="text-xs text-muted-foreground">
               {knownCount} of {pageCount} {pageCount === 1 ? "page" : "pages"}{" "}
               translated — some pages may be image-only
             </p>
@@ -86,13 +84,11 @@ function ProcessingStatus(props: IProps) {
     }
 
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/20 p-4">
-        <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
+      <div className="flex items-center gap-3 rounded-lg border p-4">
+        <Check className="h-5 w-5 text-primary shrink-0" />
         <div>
-          <p className="text-sm font-medium text-green-800 dark:text-green-400">
-            Translation completed
-          </p>
-          <p className="text-xs text-green-600 dark:text-green-500">
+          <p className="text-sm font-medium">Translation completed</p>
+          <p className="text-xs text-muted-foreground">
             {pageCount} {pageCount === 1 ? "page" : "pages"} translated
           </p>
         </div>
@@ -102,16 +98,14 @@ function ProcessingStatus(props: IProps) {
 
   if (currentStatus === "failed") {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/20 p-4">
-        <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />
+      <div className="flex items-center gap-3 rounded-lg border p-4">
+        <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
         <div>
-          <p className="text-sm font-medium text-red-800 dark:text-red-400">
+          <p className="text-sm font-medium text-destructive">
             Processing failed
           </p>
           {errorMessage && (
-            <p className="text-xs text-red-600 dark:text-red-500 mt-1">
-              {errorMessage}
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">{errorMessage}</p>
           )}
         </div>
       </div>
@@ -119,15 +113,15 @@ function ProcessingStatus(props: IProps) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/20 p-4">
-      <Loader2 className="h-5 w-5 text-blue-600 animate-spin shrink-0" />
+    <div className="flex items-center gap-3 rounded-lg border p-4">
+      <Loader2 className="h-5 w-5 text-primary animate-spin shrink-0" />
       <div>
-        <p className="text-sm font-medium text-blue-800 dark:text-blue-400">
+        <p className="text-sm font-medium">
           {currentStatus === "uploaded"
             ? "Queued for processing..."
             : "Translating document..."}
         </p>
-        <p className="text-xs text-blue-600 dark:text-blue-500">
+        <p className="text-xs text-muted-foreground">
           Processing {pageCount} {pageCount === 1 ? "page" : "pages"}. This may
           take a moment.
         </p>

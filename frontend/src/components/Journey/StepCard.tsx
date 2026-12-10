@@ -59,12 +59,12 @@ const STATUS_CONFIG: Record<
   in_progress: {
     label: "In Progress",
     icon: Clock,
-    variant: "default",
+    variant: "outline",
   },
   completed: {
     label: "Completed",
     icon: Check,
-    variant: "secondary",
+    variant: "outline",
   },
   skipped: {
     label: "Skipped",
@@ -84,14 +84,7 @@ function StatusBadge(props: { status: StepStatus }) {
   const Icon = config.icon
 
   return (
-    <Badge
-      variant={config.variant}
-      className={cn(
-        "gap-1",
-        status === "completed" &&
-          "border border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-      )}
-    >
+    <Badge variant={config.variant} className="gap-1">
       <Icon className="h-3 w-3" />
       {config.label}
     </Badge>
@@ -139,8 +132,6 @@ function StepCard(props: IProps) {
         "gap-0 overflow-hidden py-0 transition-all",
         isActive &&
           "border-l-[3px] border-l-primary ring-2 ring-primary ring-offset-2",
-        step.status === "completed" &&
-          "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/20",
         className,
       )}
     >
@@ -177,8 +168,8 @@ function StepCard(props: IProps) {
             {step.is_personalised && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-400">
-                    <Sparkles className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium">
+                    <Sparkles className="h-3 w-3 text-primary" />
                     For you
                   </span>
                 </TooltipTrigger>

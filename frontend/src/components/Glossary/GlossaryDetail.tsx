@@ -3,13 +3,7 @@
  * Full glossary term view with definition, example, and related terms
  */
 
-import {
-  AlertTriangle,
-  BookOpen,
-  HelpCircle,
-  Lightbulb,
-  Quote,
-} from "lucide-react"
+import { AlertTriangle, BookOpen, HelpCircle, Lightbulb } from "lucide-react"
 
 import { buildDefinedTermJsonLd } from "@/common/structuredData"
 import { cn } from "@/common/utils"
@@ -17,7 +11,6 @@ import { LeadGenBanner } from "@/components/Auth"
 import { JsonLd } from "@/components/Common/JsonLd"
 import { LearnBreadcrumb } from "@/components/Common/LearnBreadcrumb"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import type {
@@ -50,22 +43,15 @@ function GlossaryDetailSkeleton() {
   )
 }
 
-/** Example usage card. */
+/** Example usage: a small muted label above an italic sentence. */
 function ExampleUsage(props: Readonly<{ text: string }>) {
   const { text } = props
 
   return (
-    <Card className="border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Quote className="h-4 w-4 text-blue-600" />
-          Example Usage
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <p className="text-sm italic">{text}</p>
-      </CardContent>
-    </Card>
+    <div className="space-y-1">
+      <p className="text-xs font-medium text-muted-foreground">Example usage</p>
+      <p className="text-sm italic">{text}</p>
+    </div>
   )
 }
 
@@ -146,8 +132,11 @@ function GlossaryDetail(props: Readonly<IProps>) {
       <Separator />
 
       {/* Short definition */}
-      <div className="flex items-start gap-3 rounded-lg border bg-muted/50 p-4">
-        <BookOpen className="h-5 w-5 mt-0.5 text-muted-foreground shrink-0" />
+      <div className="flex items-start gap-3">
+        <BookOpen
+          aria-hidden="true"
+          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+        />
         <p className="text-sm font-medium">{term.definitionShort}</p>
       </div>
 
@@ -172,7 +161,7 @@ function GlossaryDetail(props: Readonly<IProps>) {
         <>
           <Separator />
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Related Terms</h2>
+            <h2 className="text-xl font-semibold">Related terms</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {term.relatedTerms.map((related) => (
                 <GlossaryCard key={related.id} term={related} />

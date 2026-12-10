@@ -37,10 +37,10 @@ function RentflowBanner({ propertyCount }: Readonly<IProps>) {
   }
 
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 dark:border-blue-800/40 dark:bg-blue-950/20">
+    <div className="flex items-start justify-between gap-4 rounded-lg border px-4 py-3">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-        <p className="text-sm text-blue-800 dark:text-blue-300">
-          <span className="font-medium">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">
             Managing {propertyCount}+ properties?
           </span>{" "}
           Rentflow connects to 1,100+ German banks for automatic rent tracking
@@ -49,7 +49,7 @@ function RentflowBanner({ propertyCount }: Readonly<IProps>) {
         <Button
           variant="link"
           size="sm"
-          className="h-auto shrink-0 p-0 text-sm text-blue-700 dark:text-blue-400"
+          className="h-auto shrink-0 p-0 text-sm text-primary"
           asChild
         >
           <a
@@ -59,7 +59,7 @@ function RentflowBanner({ propertyCount }: Readonly<IProps>) {
             className="inline-flex items-center gap-1"
           >
             Learn about Rentflow
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-4 w-4 text-primary" />
           </a>
         </Button>
       </div>
@@ -67,7 +67,7 @@ function RentflowBanner({ propertyCount }: Readonly<IProps>) {
         type="button"
         aria-label="Dismiss Rentflow suggestion"
         onClick={handleDismiss}
-        className="shrink-0 text-blue-500 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-200"
+        className="shrink-0 text-muted-foreground hover:text-foreground"
       >
         <X className="h-4 w-4" />
       </button>

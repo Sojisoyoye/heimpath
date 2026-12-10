@@ -45,18 +45,11 @@ import { DeleteContractAnalysisDialog } from "./DeleteContractAnalysisDialog"
                               Constants
 ******************************************************************************/
 
+// Outline badges stay neutral; only a high risk takes the destructive token.
 const RISK_BADGE_STYLES: Record<string, string> = {
-  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  medium:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-}
-
-const PRIORITY_STYLES: Record<string, string> = {
-  essential: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  recommended:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  optional: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+  high: "text-destructive",
+  medium: "",
+  low: "",
 }
 
 /******************************************************************************
@@ -99,7 +92,7 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
             onClick={() => toggle(i)}
           >
             {checked.has(i) ? (
-              <CheckSquare className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+              <CheckSquare className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
             ) : (
               <Square className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
             )}
@@ -113,7 +106,7 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
                 {q.question}
               </p>
               <div className="flex gap-1.5 mt-0.5 flex-wrap">
-                <Badge className={cn("text-xs", PRIORITY_STYLES[q.priority])}>
+                <Badge variant="outline" className="text-xs">
                   {q.priority}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
@@ -141,7 +134,7 @@ function UpgradeCta(props: Readonly<IUpgradeCtaProps>) {
     <div className="relative">
       {/* Blur overlay */}
       <div className="absolute inset-0 z-10 bg-background/80 backdrop-blur-sm rounded-lg flex flex-col items-center justify-center gap-3 text-center px-4">
-        <Lock className="h-8 w-8 text-amber-600" />
+        <Lock className="h-5 w-5 text-primary" />
         <p className="text-sm font-medium">
           {hiddenCount} more clause{hiddenCount !== 1 ? "s" : ""} available with
           the HeimPath Pass
@@ -152,7 +145,6 @@ function UpgradeCta(props: Readonly<IUpgradeCtaProps>) {
         </p>
         <Button
           size="sm"
-          className="bg-amber-600 hover:bg-amber-700 text-white"
           onClick={() => navigate({ to: "/settings", search: { tab: "plan" } })}
         >
           Get the HeimPath Pass
@@ -285,6 +277,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
         <div className="flex items-center gap-2">
           {analysis.overallRiskAssessment && (
             <Badge
+              variant="outline"
               className={cn(
                 "text-xs",
                 RISK_BADGE_STYLES[analysis.overallRiskAssessment],
@@ -320,7 +313,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
               <>
                 <Separator className="my-3" />
                 <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
                   <p>{analysis.overallRiskExplanation}</p>
                 </div>
               </>
@@ -331,17 +324,18 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
 
       {/* Evaluate this property CTA */}
       {analysis.purchasePrice != null && analysis.purchasePrice > 0 && (
-        <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
+        <Card>
           <CardContent className="flex flex-col items-center gap-3 py-4 text-center sm:flex-row sm:text-left">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/50">
-              <Calculator className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            </div>
+            <Calculator
+              aria-hidden="true"
+              className="h-5 w-5 shrink-0 text-primary"
+            />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
+              <p className="text-sm font-medium">
                 Purchase price detected: €
                 {analysis.purchasePrice.toLocaleString("de-DE")}
               </p>
-              <p className="text-xs text-blue-700 dark:text-blue-300">
+              <p className="text-xs text-muted-foreground">
                 See this property's monthly cashflow and yield.
               </p>
             </div>
@@ -379,9 +373,9 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
       )}
 
       {!isPremium && (
-        <Card className="border-amber-200 dark:border-amber-900/50">
+        <Card>
           <CardContent className="pt-4 flex items-center gap-3">
-            <Lock className="h-5 w-5 text-amber-600 shrink-0" />
+            <Lock className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm text-muted-foreground">
               Get the HeimPath Pass to unlock the notary checklist and all
               clause explanations.
@@ -402,9 +396,10 @@ function AnalyzingIndicator(props: Readonly<{ subtitle: string }>) {
   const { subtitle } = props
   return (
     <div className="border-2 border-dashed border-muted rounded-xl p-10 text-center space-y-3">
-      <div className="mx-auto h-12 w-12 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center animate-pulse">
-        <FileText className="h-6 w-6 text-amber-600" />
-      </div>
+      <FileText
+        aria-hidden="true"
+        className="mx-auto h-5 w-5 animate-pulse text-primary"
+      />
       <p className="text-sm font-medium">Analyzing your contract with AI…</p>
       <p className="text-xs text-muted-foreground">{subtitle}</p>
     </div>
@@ -445,7 +440,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
       className={cn(
         "block border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer",
         isDragging
-          ? "border-amber-500 bg-amber-50 dark:bg-amber-900/10"
+          ? "border-primary"
           : "border-muted hover:border-muted-foreground/50",
       )}
       onDragOver={(e) => {
@@ -462,9 +457,7 @@ function UploadForm(props: Readonly<IUploadProps>) {
         onChange={handleFileChange}
       />
       <div className="space-y-3">
-        <div className="mx-auto h-12 w-12 rounded-full bg-muted flex items-center justify-center">
-          <Upload className="h-6 w-6 text-muted-foreground" />
-        </div>
+        <Upload aria-hidden="true" className="mx-auto h-5 w-5 text-primary" />
         <p className="text-sm font-medium">Drop your Kaufvertrag PDF here</p>
         <p className="text-xs text-muted-foreground">
           or click to browse — PDF only, max 20 MB
@@ -503,11 +496,7 @@ function PasteForm(props: Readonly<IUploadProps>) {
             ? `${text.length.toLocaleString()} characters`
             : "Paste contract text above"}
         </p>
-        <Button
-          type="submit"
-          disabled={!text.trim()}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
-        >
+        <Button type="submit" disabled={!text.trim()}>
           <ClipboardPaste className="h-4 w-4 mr-1.5" />
           Analyze text
         </Button>
@@ -535,9 +524,9 @@ function ContractExplainerPage() {
       </div>
 
       {!isPremium && !analysis && (
-        <Card className="border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-900/10">
+        <Card>
           <CardContent className="pt-4 flex items-center gap-3">
-            <Lock className="h-5 w-5 text-amber-600 shrink-0" />
+            <Lock className="h-5 w-5 text-primary shrink-0" />
             <p className="text-sm">
               <span className="font-medium">Without a pass: </span>
               <span className="text-muted-foreground">

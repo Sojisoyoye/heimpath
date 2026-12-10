@@ -32,22 +32,20 @@ const RISK_CONFIG: Record<
   high: {
     icon: AlertTriangle,
     label: "High Risk",
-    className: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-    cardClassName: "border-red-200 dark:border-red-900",
+    className: "text-destructive",
+    cardClassName: "",
   },
   medium: {
     icon: AlertCircle,
     label: "Medium Risk",
-    className:
-      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-    cardClassName: "border-yellow-200 dark:border-yellow-900",
+    className: "",
+    cardClassName: "",
   },
   low: {
     icon: Info,
     label: "Low Risk",
-    className:
-      "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-    cardClassName: "border-green-200 dark:border-green-900",
+    className: "",
+    cardClassName: "",
   },
 }
 
@@ -100,7 +98,7 @@ function RiskWarnings(props: IProps) {
           <Card key={level} className={cn(config.cardClassName)}>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 text-primary" />
                 {config.label}
                 <Badge
                   variant="outline"

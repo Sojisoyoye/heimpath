@@ -55,25 +55,13 @@ function FinancingOption(
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex flex-col items-start gap-3 rounded-lg border-2 p-6 transition-all hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-left",
-        isSelected
-          ? "border-blue-600 bg-blue-50 dark:bg-blue-950/30"
-          : "border-muted",
+        "flex flex-col items-start gap-3 rounded-lg border-2 p-6 transition-all hover:border-foreground/30 text-left",
+        isSelected ? "border-primary" : "border-muted",
       )}
     >
       <div className="flex items-center gap-3">
-        <Icon
-          className={cn(
-            "h-8 w-8",
-            isSelected ? "text-blue-600" : "text-muted-foreground",
-          )}
-        />
-        <span
-          className={cn(
-            "text-lg font-medium",
-            isSelected ? "text-blue-600" : "text-foreground",
-          )}
-        >
+        <Icon className={cn("h-5 w-5", "text-primary")} />
+        <span className={cn("text-lg font-medium", "text-foreground")}>
           {type.label}
         </span>
       </div>
@@ -107,13 +95,11 @@ function FinancingSelector(props: Readonly<IProps>) {
       </div>
 
       {value === "mortgage" && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-          <Info className="h-5 w-5 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-2">
+          <Info className="h-5 w-5 shrink-0 text-primary" />
           <div className="text-sm">
-            <p className="font-medium text-amber-900 dark:text-amber-100">
-              Mortgage financing for non-residents
-            </p>
-            <p className="text-amber-800 dark:text-amber-200">
+            <p className="font-medium">Mortgage financing for non-residents</p>
+            <p className="text-muted-foreground">
               German banks typically require 20-40% down payment for
               non-residents. We'll guide you through the mortgage process and
               required documentation.

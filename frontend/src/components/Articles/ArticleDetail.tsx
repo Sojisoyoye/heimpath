@@ -78,7 +78,7 @@ function TableOfContents(props: { items: TocItem[] }) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold">
-          Table of Contents
+          Table of contents
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
@@ -109,18 +109,18 @@ function KeyTakeaways(props: { takeaways: string[] }) {
   if (takeaways.length === 0) return null
 
   return (
-    <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30">
+    <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <Lightbulb className="h-4 w-4 text-amber-600" />
-          Key Takeaways
+          <Lightbulb className="h-4 w-4 text-primary" />
+          Key takeaways
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-0">
         <ul className="space-y-2">
           {takeaways.map((takeaway, i) => (
             <li key={i} className="flex items-start gap-2 text-sm">
-              <Check className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" />
+              <Check className="h-4 w-4 mt-0.5 text-primary shrink-0" />
               <span>{takeaway}</span>
             </li>
           ))}
@@ -221,7 +221,7 @@ function ShareButtons(props: { title: string; slug: string }) {
         onClick={handleCopyLink}
       >
         {copied ? (
-          <Check className="h-4 w-4 text-green-600" />
+          <Check className="h-4 w-4 text-primary" />
         ) : (
           <Copy className="h-4 w-4" />
         )}
@@ -305,7 +305,7 @@ function ArticleDetail(props: IProps) {
       {/* Lead-gen CTA for anonymous visitors */}
       <LeadGenBanner message="Create an account to rate articles, bookmark content, and customize your feed." />
 
-      {/* Key Takeaways */}
+      {/* Key takeaways */}
       <KeyTakeaways takeaways={article.keyTakeaways} />
 
       <LegalDisclaimer
@@ -373,7 +373,7 @@ function ArticleDetail(props: IProps) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold">
-                  Related Laws
+                  Related laws
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0 space-y-2">
@@ -403,10 +403,10 @@ function ArticleDetail(props: IProps) {
         userRating={article.userRating}
       />
 
-      {/* Related Articles */}
+      {/* Related articles */}
       {article.relatedArticles.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold">Related Articles</h2>
+          <h2 className="text-xl font-semibold">Related articles</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {article.relatedArticles.map((related) => (
               <ArticleCard key={related.id} article={related} />

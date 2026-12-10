@@ -4,7 +4,6 @@
  */
 
 import {
-  AlertTriangle,
   Building,
   Calendar,
   FileText,
@@ -89,7 +88,7 @@ function CourtRulingsSection(props: {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Gavel className="h-4 w-4 text-muted-foreground" />
+                  <Gavel className="h-4 w-4 text-primary" />
                   {ruling.courtName}
                 </CardTitle>
                 <CardDescription className="flex items-center gap-2 mt-1">
@@ -108,17 +107,10 @@ function CourtRulingsSection(props: {
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm">{ruling.summary}</p>
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                  Significance
-                </p>
-                <p className="text-sm text-amber-800 dark:text-amber-200">
-                  {ruling.significance}
-                </p>
-              </div>
-            </div>
+            <p className="text-sm">
+              <span className="font-semibold">Significance:</span>{" "}
+              {ruling.significance}
+            </p>
           </CardContent>
         </Card>
       ))}
@@ -149,7 +141,7 @@ function StateVariationsSection(props: {
           <Card key={variation.id}>
             <CardHeader className="pb-2">
               <CardTitle className="text-base flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-muted-foreground" />
+                <MapPin className="h-4 w-4 text-primary" />
                 {state?.name || variation.stateName}
               </CardTitle>
               {variation.effectiveDate && (
@@ -187,13 +179,13 @@ function ImplicationsSection(props: { law: LawDetailType }) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold">Who This Affects</h3>
+      <h3 className="text-lg font-semibold">Who this affects</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         {implications.map(({ icon: Icon, label, text }) => (
           <Card key={label}>
             <CardHeader className="pb-2">
               <CardTitle className="text-base flex items-center gap-2">
-                <Icon className="h-4 w-4 text-blue-600" />
+                <Icon className="h-4 w-4 text-primary" />
                 {label}
               </CardTitle>
             </CardHeader>
@@ -261,7 +253,7 @@ function LawDetail(props: IProps) {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Scale className="h-5 w-5" />
+            <Scale className="h-5 w-5 text-primary" />
             Summary
           </CardTitle>
         </CardHeader>
@@ -292,7 +284,7 @@ function LawDetail(props: IProps) {
         <TabsContent value="explanation" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Detailed Explanation</CardTitle>
+              <CardTitle className="text-lg">Detailed explanation</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -308,8 +300,8 @@ function LawDetail(props: IProps) {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Real-World Example
+                <FileText className="h-5 w-5 text-primary" />
+                Real-world example
               </CardTitle>
               <CardDescription>
                 How this law applies in practice
@@ -335,7 +327,7 @@ function LawDetail(props: IProps) {
           <TabsContent value="original">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Original German Text</CardTitle>
+                <CardTitle className="text-lg">Original German text</CardTitle>
                 <CardDescription>
                   Original law text in German (Originaltext)
                 </CardDescription>
@@ -356,8 +348,8 @@ function LawDetail(props: IProps) {
       {law.relatedLaws.length > 0 && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold flex items-center gap-2">
-            <Link2 className="h-5 w-5" />
-            Related Laws
+            <Link2 className="h-5 w-5 text-primary" />
+            Related laws
           </h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {law.relatedLaws.map((relatedLaw) => (

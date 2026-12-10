@@ -19,11 +19,11 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+// Outline badges stay neutral; only a high risk takes the destructive token.
 const RISK_STYLES: Record<string, string> = {
-  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  medium:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  high: "text-destructive",
+  medium: "",
+  low: "",
 }
 
 const RISK_LABELS: Record<string, string> = {
@@ -65,15 +65,15 @@ function ClauseCard(props: Readonly<IProps>) {
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {clause.isUnusual && (
-                <Badge
-                  variant="outline"
-                  className="text-xs border-orange-400 text-orange-600 dark:text-orange-400"
-                >
+                <Badge variant="outline" className="text-xs">
                   <AlertTriangle className="h-3 w-3 mr-1" />
                   Unusual
                 </Badge>
               )}
-              <Badge className={cn("text-xs", RISK_STYLES[clause.riskLevel])}>
+              <Badge
+                variant="outline"
+                className={cn("text-xs", RISK_STYLES[clause.riskLevel])}
+              >
                 {RISK_LABELS[clause.riskLevel]}
               </Badge>
             </div>
@@ -89,7 +89,7 @@ function ClauseCard(props: Readonly<IProps>) {
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Original (German)
               </p>
-              <div className="bg-muted/40 rounded-md p-3 text-sm text-muted-foreground leading-relaxed">
+              <div className="text-sm text-muted-foreground leading-relaxed">
                 {clause.originalText}
               </div>
             </div>
@@ -99,7 +99,7 @@ function ClauseCard(props: Readonly<IProps>) {
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Plain English
               </p>
-              <div className="bg-muted/40 rounded-md p-3 text-sm leading-relaxed">
+              <div className="text-sm leading-relaxed">
                 {clause.plainEnglishExplanation}
               </div>
             </div>
@@ -107,21 +107,17 @@ function ClauseCard(props: Readonly<IProps>) {
 
           {/* Risk reason */}
           <div className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-primary" />
             <span>{clause.riskReason}</span>
           </div>
 
           {/* Unusual terms */}
           {clause.unusualTerms.length > 0 && (
             <div className="mt-2 flex items-start gap-2 text-xs">
-              <Tag className="h-3.5 w-3.5 shrink-0 mt-0.5 text-orange-500" />
+              <Tag className="h-4 w-4 shrink-0 text-primary" />
               <div className="flex flex-wrap gap-1">
                 {clause.unusualTerms.map((term) => (
-                  <Badge
-                    key={term}
-                    variant="outline"
-                    className="text-xs border-orange-300"
-                  >
+                  <Badge key={term} variant="outline" className="text-xs">
                     {term}
                   </Badge>
                 ))}

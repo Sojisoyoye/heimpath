@@ -29,22 +29,21 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+// Outline badges stay neutral; only a genuine risk takes the destructive token.
 const RISK_LEVEL_STYLES: Record<string, string> = {
-  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  medium:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  high: "text-destructive",
+  medium: "",
+  low: "",
 }
 
 const RESERVE_ASSESSMENT_STYLES: Record<
   WegReserveAssessment["assessment"],
   string
 > = {
-  adequate:
-    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  low: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  critical: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  unknown: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+  adequate: "",
+  low: "",
+  critical: "text-destructive",
+  unknown: "",
 }
 
 /******************************************************************************
@@ -401,18 +400,18 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
   return (
     <div className="space-y-4">
       {data.lowConfidenceWarning && (
-        <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-900/20">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
-          <p className="text-xs text-amber-800 dark:text-amber-300">
+        <div className="flex items-start gap-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-primary mt-0.5" />
+          <p className="text-xs text-muted-foreground">
             Low confidence — this document may contain OCR artifacts or be from
             a scanned/handwritten source. Verify findings manually.
           </p>
         </div>
       )}
       {hasNoIssues && (
-        <Card className="border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20">
+        <Card>
           <CardContent className="pt-4">
-            <p className="text-sm text-green-800 dark:text-green-300">
+            <p className="text-sm text-muted-foreground">
               No significant risk flags, upcoming costs, or disputes found in
               this Protokoll.
             </p>

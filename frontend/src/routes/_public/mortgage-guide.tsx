@@ -7,7 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import {
   BarChart2,
   Calculator,
-  CheckCircle2,
+  Check,
   ExternalLink,
   Landmark,
 } from "lucide-react"
@@ -193,7 +193,7 @@ function ResidencyCard({ profile }: Readonly<IResidencyCardProps>) {
           <ul className="space-y-1">
             {profile.documents.map((doc) => (
               <li key={doc} className="flex items-start gap-2 text-sm">
-                <CheckCircle2
+                <Check
                   aria-hidden="true"
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
                 />

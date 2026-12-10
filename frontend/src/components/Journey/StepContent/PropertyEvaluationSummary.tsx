@@ -49,7 +49,7 @@ function PropertyEvaluationSummary(props: IProps) {
               <span>{formatEur(ev.purchasePrice)}</span>
               <span
                 className={
-                  ev.isPositiveCashflow ? "text-green-600" : "text-red-600"
+                  ev.isPositiveCashflow ? "text-foreground" : "text-destructive"
                 }
               >
                 {formatEur(ev.cashflowAfterTax)}/mo

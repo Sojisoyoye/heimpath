@@ -49,7 +49,7 @@ function UsageLimitInfo() {
             <Link
               to="/settings"
               search={{ tab: "plan" }}
-              className="text-blue-600 hover:underline dark:text-blue-400"
+              className="text-primary hover:underline"
             >
               Get the HeimPath Pass for more
             </Link>
@@ -139,7 +139,7 @@ function DocumentUploadForm(props: IProps) {
         className={cn(
           "relative border-2 border-dashed rounded-lg p-8 text-center transition-colors",
           isDragging
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20"
+            ? "border-primary"
             : "border-muted-foreground/25 hover:border-muted-foreground/50",
           uploadMutation.isPending && "pointer-events-none opacity-60",
         )}
@@ -155,12 +155,12 @@ function DocumentUploadForm(props: IProps) {
         <div className="flex flex-col items-center gap-3">
           {uploadMutation.isPending ? (
             <>
-              <FileText className="h-10 w-10 text-blue-500 animate-pulse" />
+              <FileText className="h-5 w-5 text-primary animate-pulse" />
               <p className="text-sm font-medium">Uploading document...</p>
             </>
           ) : (
             <>
-              <Upload className="h-10 w-10 text-muted-foreground" />
+              <Upload className="h-5 w-5 text-primary" />
               <div>
                 <p className="text-sm font-medium">
                   Drop a PDF here or click to browse

@@ -81,9 +81,7 @@ export const Route = createFileRoute("/reset-password")({
 function SuccessMessage() {
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/30">
-        <CheckCircle className="h-6 w-6" />
-      </div>
+      <CheckCircle className="h-5 w-5 text-primary" />
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">Password reset successful</h2>
         <p className="text-sm text-muted-foreground">
@@ -93,7 +91,7 @@ function SuccessMessage() {
       </div>
       <RouterLink
         to="/login"
-        className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-blue-600 px-8 text-sm font-medium text-white hover:bg-blue-700"
+        className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
         Log in to your account
       </RouterLink>
@@ -206,7 +204,7 @@ function ResetPassword() {
             Remember your password?{" "}
             <RouterLink
               to="/login"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
+              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
             >
               Log in
             </RouterLink>

@@ -7,7 +7,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import {
   BarChart2,
   Building2,
-  CheckCircle2,
+  Check,
   Clock,
   ExternalLink,
   Landmark,
@@ -242,7 +242,7 @@ function DocumentCard({ requirement }: Readonly<IDocumentCardProps>) {
         <ul className="space-y-1.5">
           {requirement.documents.map((doc) => (
             <li key={doc} className="flex items-start gap-2 text-sm">
-              <CheckCircle2
+              <Check
                 aria-hidden="true"
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
               />
@@ -348,16 +348,16 @@ function BankAccountGuidePage() {
 
       <LegalDisclaimer variant="financial" />
 
-      <section className="flex items-start gap-3 rounded-lg bg-muted p-4">
+      <section className="flex items-start gap-3">
         <Clock
           aria-hidden="true"
           className="mt-0.5 h-5 w-5 shrink-0 text-primary"
         />
         <div>
-          <p className="text-sm font-medium text-foreground">
+          <p className="text-sm font-semibold text-foreground">
             Start early — allow 4–8 weeks
           </p>
-          <p className="mt-1 text-sm text-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Non-EU non-residents should begin the bank account process as soon
             as they decide to buy. Banks require a German tax ID (2–6 weeks to
             obtain) and KYC checks add further time. Running this in parallel

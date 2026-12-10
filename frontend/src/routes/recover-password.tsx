@@ -50,9 +50,7 @@ export const Route = createFileRoute("/recover-password")({
 function SuccessMessage() {
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-900/30">
-        <Mail className="h-6 w-6" />
-      </div>
+      <Mail className="h-5 w-5 text-primary" />
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">Check your email</h2>
         <p className="text-sm text-muted-foreground">
@@ -68,7 +66,7 @@ function SuccessMessage() {
       </Alert>
       <RouterLink
         to="/login"
-        className="mt-2 text-sm font-medium text-blue-600 underline underline-offset-4 hover:text-blue-700"
+        className="mt-2 text-sm font-medium text-primary hover:underline"
       >
         Back to sign in
       </RouterLink>
@@ -158,7 +156,7 @@ function RecoverPassword() {
             Remember your password?{" "}
             <RouterLink
               to="/login"
-              className="font-medium text-foreground underline underline-offset-4 hover:text-blue-600"
+              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
             >
               Log in
             </RouterLink>

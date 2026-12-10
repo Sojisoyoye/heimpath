@@ -64,25 +64,13 @@ function ResidencyOption(props: {
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex items-start gap-4 rounded-lg border-2 p-5 transition-all hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-left w-full",
-        isSelected
-          ? "border-blue-600 bg-blue-50 dark:bg-blue-950/30"
-          : "border-muted",
+        "flex items-start gap-4 rounded-lg border-2 p-5 transition-all hover:border-foreground/30 text-left w-full",
+        isSelected ? "border-primary" : "border-muted",
       )}
     >
-      <Icon
-        className={cn(
-          "h-6 w-6 shrink-0 mt-0.5",
-          isSelected ? "text-blue-600" : "text-muted-foreground",
-        )}
-      />
+      <Icon className={cn("h-5 w-5 shrink-0 mt-0.5", "text-primary")} />
       <div className="space-y-1">
-        <span
-          className={cn(
-            "font-medium block",
-            isSelected ? "text-blue-600" : "text-foreground",
-          )}
-        >
+        <span className={cn("font-medium block", "text-foreground")}>
           {option.label}
         </span>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -118,13 +106,11 @@ function ResidencySelector(props: IProps) {
       </div>
 
       {selectedNote && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
-          <Info className="h-5 w-5 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-2">
+          <Info className="h-5 w-5 shrink-0 text-primary" />
           <div className="text-sm">
-            <p className="font-medium text-amber-900 dark:text-amber-100">
-              Important information
-            </p>
-            <p className="text-amber-800 dark:text-amber-200">{selectedNote}</p>
+            <p className="font-medium">Important information</p>
+            <p className="text-muted-foreground">{selectedNote}</p>
           </div>
         </div>
       )}
