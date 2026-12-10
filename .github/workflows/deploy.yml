@@ -80,11 +80,12 @@ jobs:
           STRIPE_PASS_PRICE_ID: ${{ vars.STRIPE_PASS_PRICE_ID }}
           VAT_MODE: ${{ vars.VAT_MODE }}
           STRIPE_AUTOMATIC_TAX: ${{ vars.STRIPE_AUTOMATIC_TAX }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL
           script: |
             set -e
             cd /opt/heimpath
@@ -106,9 +107,14 @@ jobs:
               echo "${name} synced to ${ENV_FILE}"
             }
             for key in LLM_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
-                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX; do
+                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX LLM_MODEL; do
               sync_env "$key"
             done
+
+            # Drop a model override that names a retired Claude model, so the
+            # app default (a current model) applies. Sonnet 4 was retired on
+            # 15 June 2026 and made every listing import fail.
+            sed -i -E '/^(LLM_MODEL|ANTHROPIC_MODEL)=claude-sonnet-4-20250514\s*$/d' "${ENV_FILE}"
 
             PREVIOUS_TAG=$(cat .last-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
@@ -271,6 +277,10 @@ jobs:
               rm -f "${TMP_ENV}"
               echo "LLM_API_KEY synced to ${ENV_FILE}"
             fi
+
+            # Drop a model override that names a retired Claude model, so the
+            # app default (a current model) applies.
+            sed -i -E '/^(LLM_MODEL|ANTHROPIC_MODEL)=claude-sonnet-4-20250514\s*$/d' .env
 
             PREVIOUS_TAG=$(cat .last-prod-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
