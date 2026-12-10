@@ -88,6 +88,10 @@ export type AnnualCashflowRowResponse = {
     equity_contribution?: number;
 };
 
+export type app__api__routes__leads__UnsubscribeResponse = {
+    unsubscribed: boolean;
+};
+
 /**
  * A question to ask the notary.
  */
@@ -106,6 +110,14 @@ export type app__schemas__document__NotaryQuestion = {
     question: string;
     related_clause: string;
     priority: 'essential' | 'recommended' | 'optional';
+};
+
+/**
+ * Response for email unsubscribe.
+ */
+export type app__schemas__notification__UnsubscribeResponse = {
+    message: string;
+    notification_type: string;
 };
 
 /**
@@ -445,6 +457,11 @@ export type ComparisonMetrics = {
 export type ComparisonResponse = {
     areas: Array<ComparisonMetrics>;
     data_freshness: DataFreshness;
+};
+
+export type ConfirmResponse = {
+    download_url: string;
+    checklist_title: string;
 };
 
 /**
@@ -1678,6 +1695,25 @@ export type LawUpdate = {
     tenant_implications?: (string | null);
     original_text_de?: (string | null);
     last_amended?: (string | null);
+};
+
+export type LeadAccepted = {
+    message: string;
+};
+
+export type LeadConsentText = {
+    consent_text: string;
+    checklist_title: string;
+};
+
+export type LeadRequest = {
+    email: string;
+    consent: boolean;
+    source?: string;
+    utm_source?: (string | null);
+    utm_medium?: (string | null);
+    utm_campaign?: (string | null);
+    website?: (string | null);
 };
 
 /**
@@ -3115,6 +3151,10 @@ export type Token = {
     token_type?: string;
 };
 
+export type TokenRequest = {
+    token: string;
+};
+
 /**
  * Types of portfolio transactions.
  */
@@ -3218,14 +3258,6 @@ export type TranslatorUsageResponse = {
  */
 export type UnsubscribeRequest = {
     token: string;
-};
-
-/**
- * Response for email unsubscribe.
- */
-export type UnsubscribeResponse = {
-    message: string;
-    notification_type: string;
 };
 
 export type UpdatePassword = {
@@ -4094,6 +4126,32 @@ export type LawsDeleteBookmarkData = {
 
 export type LawsDeleteBookmarkResponse = (void);
 
+export type LeadsGetConsentTextResponse = (LeadConsentText);
+
+export type LeadsRequestChecklistData = {
+    requestBody: LeadRequest;
+};
+
+export type LeadsRequestChecklistResponse = (LeadAccepted);
+
+export type LeadsConfirmLeadData = {
+    requestBody: TokenRequest;
+};
+
+export type LeadsConfirmLeadResponse = (ConfirmResponse);
+
+export type LeadsUnsubscribeLeadData = {
+    requestBody: TokenRequest;
+};
+
+export type LeadsUnsubscribeLeadResponse = (app__api__routes__leads__UnsubscribeResponse);
+
+export type LeadsUnsubscribeLeadOneClickData = {
+    token: string;
+};
+
+export type LeadsUnsubscribeLeadOneClickResponse = (app__api__routes__leads__UnsubscribeResponse);
+
 export type LoginLoginAccessTokenData = {
     formData: Body_login_login_access_token;
 };
@@ -4164,13 +4222,13 @@ export type NotificationsUnsubscribeData = {
     requestBody: UnsubscribeRequest;
 };
 
-export type NotificationsUnsubscribeResponse = (UnsubscribeResponse);
+export type NotificationsUnsubscribeResponse = (app__schemas__notification__UnsubscribeResponse);
 
 export type NotificationsUnsubscribeOneClickData = {
     token: string;
 };
 
-export type NotificationsUnsubscribeOneClickResponse = (UnsubscribeResponse);
+export type NotificationsUnsubscribeOneClickResponse = (app__schemas__notification__UnsubscribeResponse);
 
 export type PortfolioListPropertiesResponse = (PortfolioPropertyListResponse);
 

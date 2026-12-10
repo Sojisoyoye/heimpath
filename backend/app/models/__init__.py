@@ -59,6 +59,7 @@ from app.models.journey import (
     PropertyType,
     StepStatus,
 )
+from app.models.lead import Lead
 from app.models.legal import (
     CourtRuling,
     Law,
@@ -135,6 +136,7 @@ __all__ = [
     "OwnershipComparison",
     "PortfolioProperty",
     "PortfolioTransaction",
+    "Lead",
     "PassPurchase",
     "PassRedeemCode",
     "Testimonial",

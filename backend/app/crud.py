@@ -13,6 +13,11 @@ def create_user(*, session: Session, user_create: UserCreate) -> User:
     session.add(db_obj)
     session.commit()
     session.refresh(db_obj)
+    # Attach an earlier checklist signup to the new account (#315).
+    from app.services.lead_service import link_user
+
+    link_user(session, user_id=db_obj.id, email=db_obj.email)
+    session.commit()
     return db_obj
 
 

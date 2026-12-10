@@ -55,6 +55,7 @@ const STATIC_URLS = [
   { loc: "/bank-account-guide", changefreq: "monthly", priority: "0.8" },
   { loc: "/articles", changefreq: "weekly", priority: "0.8" },
   { loc: "/guides", changefreq: "monthly", priority: "0.8" },
+  { loc: "/checklist", changefreq: "monthly", priority: "0.8" },
   { loc: "/mortgages", changefreq: "monthly", priority: "0.7" },
   { loc: "/mortgages/eu-blue-card", changefreq: "monthly", priority: "0.8" },
   {

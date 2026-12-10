@@ -639,6 +639,41 @@ def record_pass_code_attempt(user_id: str) -> RateLimitInfo:
     )
 
 
+LEAD_IP_MAX: int = 10
+LEAD_EMAIL_MAX: int = 3
+LEAD_WINDOW: int = 3600  # 1 hour
+LEAD_LOCKOUT: int = 3600  # 1 hour
+
+_LEAD_IP_ATTEMPTS_PREFIX = "api:ratelimit:lead_ip:attempts:"
+_LEAD_IP_LOCKOUT_PREFIX = "api:ratelimit:lead_ip:lockout:"
+_LEAD_EMAIL_ATTEMPTS_PREFIX = "api:ratelimit:lead_email:attempts:"
+_LEAD_EMAIL_LOCKOUT_PREFIX = "api:ratelimit:lead_email:lockout:"
+
+
+def record_lead_ip(ip: str) -> RateLimitInfo:
+    """Record a lead-magnet signup from an IP (10 per hour)."""
+    return _record_attempt(
+        ip,
+        _LEAD_IP_ATTEMPTS_PREFIX,
+        _LEAD_IP_LOCKOUT_PREFIX,
+        LEAD_IP_MAX,
+        LEAD_WINDOW,
+        LEAD_LOCKOUT,
+    )
+
+
+def record_lead_email(email: str) -> RateLimitInfo:
+    """Record a lead-magnet signup for an email (3 per hour; no mail bombing)."""
+    return _record_attempt(
+        email,
+        _LEAD_EMAIL_ATTEMPTS_PREFIX,
+        _LEAD_EMAIL_LOCKOUT_PREFIX,
+        LEAD_EMAIL_MAX,
+        LEAD_WINDOW,
+        LEAD_LOCKOUT,
+    )
+
+
 # ── Shared helper ──────────────────────────────────────────────────────────────
 
 

@@ -48,6 +48,7 @@ const ROUTES = [
   "/laws",
   "/articles",
   "/guides",
+  "/checklist",
   "/mortgages",
   "/mortgages/eu-blue-card",
   "/mortgages/110-percent-financing",

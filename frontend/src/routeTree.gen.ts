@@ -52,6 +52,9 @@ import { Route as LayoutProfessionalsIndexRouteImport } from './routes/_layout/p
 import { Route as LayoutProfessionalsProfessionalIdRouteImport } from './routes/_layout/professionals/$professionalId'
 import { Route as PublicArticlesIndexRouteImport } from './routes/_public/articles/index'
 import { Route as PublicArticlesSlugRouteImport } from './routes/_public/articles/$slug'
+import { Route as PublicChecklistIndexRouteImport } from './routes/_public/checklist/index'
+import { Route as PublicChecklistConfirmRouteImport } from './routes/_public/checklist/confirm'
+import { Route as PublicChecklistUnsubscribeRouteImport } from './routes/_public/checklist/unsubscribe'
 import { Route as PublicGlossaryIndexRouteImport } from './routes/_public/glossary/index'
 import { Route as PublicGlossarySlugRouteImport } from './routes/_public/glossary/$slug'
 import { Route as PublicGuidesIndexRouteImport } from './routes/_public/guides/index'
@@ -288,6 +291,22 @@ const PublicArticlesSlugRoute = PublicArticlesSlugRouteImport.update({
   path: '/articles/$slug',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicChecklistIndexRoute = PublicChecklistIndexRouteImport.update({
+  id: '/checklist/',
+  path: '/checklist/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicChecklistConfirmRoute = PublicChecklistConfirmRouteImport.update({
+  id: '/checklist/confirm',
+  path: '/checklist/confirm',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicChecklistUnsubscribeRoute =
+  PublicChecklistUnsubscribeRouteImport.update({
+    id: '/checklist/unsubscribe',
+    path: '/checklist/unsubscribe',
+    getParentRoute: () => PublicRoute,
+  } as any)
 const PublicGlossaryIndexRoute = PublicGlossaryIndexRouteImport.update({
   id: '/glossary/',
   path: '/glossary/',
@@ -411,6 +430,8 @@ export interface FileRoutesByFullPath {
   '/portfolio/$propertyId': typeof LayoutPortfolioPropertyIdRoute
   '/professionals/$professionalId': typeof LayoutProfessionalsProfessionalIdRoute
   '/articles/$slug': typeof PublicArticlesSlugRoute
+  '/checklist/confirm': typeof PublicChecklistConfirmRoute
+  '/checklist/unsubscribe': typeof PublicChecklistUnsubscribeRoute
   '/glossary/$slug': typeof PublicGlossarySlugRoute
   '/guides/$city': typeof PublicGuidesCityRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
@@ -425,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/portfolio/': typeof LayoutPortfolioIndexRoute
   '/professionals/': typeof LayoutProfessionalsIndexRoute
   '/articles/': typeof PublicArticlesIndexRoute
+  '/checklist/': typeof PublicChecklistIndexRoute
   '/glossary/': typeof PublicGlossaryIndexRoute
   '/guides/': typeof PublicGuidesIndexRoute
   '/laws/': typeof PublicLawsIndexRoute
@@ -468,6 +490,8 @@ export interface FileRoutesByTo {
   '/portfolio/$propertyId': typeof LayoutPortfolioPropertyIdRoute
   '/professionals/$professionalId': typeof LayoutProfessionalsProfessionalIdRoute
   '/articles/$slug': typeof PublicArticlesSlugRoute
+  '/checklist/confirm': typeof PublicChecklistConfirmRoute
+  '/checklist/unsubscribe': typeof PublicChecklistUnsubscribeRoute
   '/glossary/$slug': typeof PublicGlossarySlugRoute
   '/guides/$city': typeof PublicGuidesCityRoute
   '/laws/$lawId': typeof PublicLawsLawIdRoute
@@ -482,6 +506,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof LayoutPortfolioIndexRoute
   '/professionals': typeof LayoutProfessionalsIndexRoute
   '/articles': typeof PublicArticlesIndexRoute
+  '/checklist': typeof PublicChecklistIndexRoute
   '/glossary': typeof PublicGlossaryIndexRoute
   '/guides': typeof PublicGuidesIndexRoute
   '/laws': typeof PublicLawsIndexRoute
@@ -530,6 +555,8 @@ export interface FileRoutesById {
   '/_layout/portfolio/$propertyId': typeof LayoutPortfolioPropertyIdRoute
   '/_layout/professionals/$professionalId': typeof LayoutProfessionalsProfessionalIdRoute
   '/_public/articles/$slug': typeof PublicArticlesSlugRoute
+  '/_public/checklist/confirm': typeof PublicChecklistConfirmRoute
+  '/_public/checklist/unsubscribe': typeof PublicChecklistUnsubscribeRoute
   '/_public/glossary/$slug': typeof PublicGlossarySlugRoute
   '/_public/guides/$city': typeof PublicGuidesCityRoute
   '/_public/laws/$lawId': typeof PublicLawsLawIdRoute
@@ -544,6 +571,7 @@ export interface FileRoutesById {
   '/_layout/portfolio/': typeof LayoutPortfolioIndexRoute
   '/_layout/professionals/': typeof LayoutProfessionalsIndexRoute
   '/_public/articles/': typeof PublicArticlesIndexRoute
+  '/_public/checklist/': typeof PublicChecklistIndexRoute
   '/_public/glossary/': typeof PublicGlossaryIndexRoute
   '/_public/guides/': typeof PublicGuidesIndexRoute
   '/_public/laws/': typeof PublicLawsIndexRoute
@@ -591,6 +619,8 @@ export interface FileRouteTypes {
     | '/portfolio/$propertyId'
     | '/professionals/$professionalId'
     | '/articles/$slug'
+    | '/checklist/confirm'
+    | '/checklist/unsubscribe'
     | '/glossary/$slug'
     | '/guides/$city'
     | '/laws/$lawId'
@@ -605,6 +635,7 @@ export interface FileRouteTypes {
     | '/portfolio/'
     | '/professionals/'
     | '/articles/'
+    | '/checklist/'
     | '/glossary/'
     | '/guides/'
     | '/laws/'
@@ -648,6 +679,8 @@ export interface FileRouteTypes {
     | '/portfolio/$propertyId'
     | '/professionals/$professionalId'
     | '/articles/$slug'
+    | '/checklist/confirm'
+    | '/checklist/unsubscribe'
     | '/glossary/$slug'
     | '/guides/$city'
     | '/laws/$lawId'
@@ -662,6 +695,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/professionals'
     | '/articles'
+    | '/checklist'
     | '/glossary'
     | '/guides'
     | '/laws'
@@ -709,6 +743,8 @@ export interface FileRouteTypes {
     | '/_layout/portfolio/$propertyId'
     | '/_layout/professionals/$professionalId'
     | '/_public/articles/$slug'
+    | '/_public/checklist/confirm'
+    | '/_public/checklist/unsubscribe'
     | '/_public/glossary/$slug'
     | '/_public/guides/$city'
     | '/_public/laws/$lawId'
@@ -723,6 +759,7 @@ export interface FileRouteTypes {
     | '/_layout/portfolio/'
     | '/_layout/professionals/'
     | '/_public/articles/'
+    | '/_public/checklist/'
     | '/_public/glossary/'
     | '/_public/guides/'
     | '/_public/laws/'
@@ -1053,6 +1090,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicArticlesSlugRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/checklist/': {
+      id: '/_public/checklist/'
+      path: '/checklist'
+      fullPath: '/checklist/'
+      preLoaderRoute: typeof PublicChecklistIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/checklist/confirm': {
+      id: '/_public/checklist/confirm'
+      path: '/checklist/confirm'
+      fullPath: '/checklist/confirm'
+      preLoaderRoute: typeof PublicChecklistConfirmRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/checklist/unsubscribe': {
+      id: '/_public/checklist/unsubscribe'
+      path: '/checklist/unsubscribe'
+      fullPath: '/checklist/unsubscribe'
+      preLoaderRoute: typeof PublicChecklistUnsubscribeRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/_public/glossary/': {
       id: '/_public/glossary/'
       path: '/glossary'
@@ -1237,11 +1295,14 @@ interface PublicRouteChildren {
   PublicBankAccountGuideRoute: typeof PublicBankAccountGuideRoute
   PublicMortgageGuideRoute: typeof PublicMortgageGuideRoute
   PublicArticlesSlugRoute: typeof PublicArticlesSlugRoute
+  PublicChecklistConfirmRoute: typeof PublicChecklistConfirmRoute
+  PublicChecklistUnsubscribeRoute: typeof PublicChecklistUnsubscribeRoute
   PublicGlossarySlugRoute: typeof PublicGlossarySlugRoute
   PublicGuidesCityRoute: typeof PublicGuidesCityRoute
   PublicLawsLawIdRoute: typeof PublicLawsLawIdRoute
   PublicMortgagesSlugRoute: typeof PublicMortgagesSlugRoute
   PublicArticlesIndexRoute: typeof PublicArticlesIndexRoute
+  PublicChecklistIndexRoute: typeof PublicChecklistIndexRoute
   PublicGlossaryIndexRoute: typeof PublicGlossaryIndexRoute
   PublicGuidesIndexRoute: typeof PublicGuidesIndexRoute
   PublicLawsIndexRoute: typeof PublicLawsIndexRoute
@@ -1252,11 +1313,14 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicBankAccountGuideRoute: PublicBankAccountGuideRoute,
   PublicMortgageGuideRoute: PublicMortgageGuideRoute,
   PublicArticlesSlugRoute: PublicArticlesSlugRoute,
+  PublicChecklistConfirmRoute: PublicChecklistConfirmRoute,
+  PublicChecklistUnsubscribeRoute: PublicChecklistUnsubscribeRoute,
   PublicGlossarySlugRoute: PublicGlossarySlugRoute,
   PublicGuidesCityRoute: PublicGuidesCityRoute,
   PublicLawsLawIdRoute: PublicLawsLawIdRoute,
   PublicMortgagesSlugRoute: PublicMortgagesSlugRoute,
   PublicArticlesIndexRoute: PublicArticlesIndexRoute,
+  PublicChecklistIndexRoute: PublicChecklistIndexRoute,
   PublicGlossaryIndexRoute: PublicGlossaryIndexRoute,
   PublicGuidesIndexRoute: PublicGuidesIndexRoute,
   PublicLawsIndexRoute: PublicLawsIndexRoute,

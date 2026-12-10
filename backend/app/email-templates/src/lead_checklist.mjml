@@ -1,0 +1,18 @@
+<mjml>
+  <mj-head>
+    <mj-title>Your checklist</mj-title>
+    <mj-include path="./partials/head.mjml" />
+  </mj-head>
+  <mj-body background-color="#ffffff">
+    <mj-section background-color="#ffffff" padding="30px 20px 10px">
+      <mj-column>
+        <mj-text mj-class="heading">Your checklist</mj-text>
+        <mj-text>Here is the {{ checklist_title }}: every step from budget to keys, with the costs and checks expats most often miss.</mj-text>
+        <mj-button href="{{ download_url }}">Download the checklist (PDF)</mj-button>
+        <mj-text>Found a flat? Check its numbers and red flags before you commit:</mj-text>
+        <mj-text><a href="{{ evaluate_url }}" style="color:#000000;">{{ evaluate_url }}</a></mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-include path="./partials/footer.mjml" />
+  </mj-body>
+</mjml>
