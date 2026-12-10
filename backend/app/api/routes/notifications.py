@@ -2,10 +2,13 @@
 
 import uuid
 from typing import Annotated
+from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query, status
+from fastapi.responses import RedirectResponse
 
 from app.api.deps import CurrentUser, SessionDep
+from app.core.config import settings
 from app.models import Message
 from app.schemas.notification import (
     NotificationListResponse,
@@ -137,7 +140,21 @@ async def unsubscribe_one_click(
     return _unsubscribe_with_token(session, token)
 
 
+@router.get("/unsubscribe/one-click", include_in_schema=False)
+async def unsubscribe_one_click_page(
+    token: Annotated[str, Query()],
+) -> RedirectResponse:
+    """Mail clients without RFC 8058 open the List-Unsubscribe URL in a browser.
+
+    Redirect to the /unsubscribe page with the same token; a GET never
+    unsubscribes (link scanners and prefetchers follow GETs).
+    """
+    page = f"{settings.FRONTEND_HOST.rstrip('/')}/unsubscribe?token={quote(token)}"
+    return RedirectResponse(page, status_code=status.HTTP_303_SEE_OTHER)
+
+
 def _unsubscribe_with_token(session: SessionDep, token: str) -> UnsubscribeResponse:
+    from app.models import User
     from app.utils import verify_unsubscribe_token
 
     claims = verify_unsubscribe_token(token)
@@ -147,10 +164,26 @@ def _unsubscribe_with_token(session: SessionDep, token: str) -> UnsubscribeRespo
             detail="Invalid or expired unsubscribe token",
         )
 
+    success = UnsubscribeResponse(
+        message="You have been unsubscribed successfully",
+        notification_type=claims["notification_type"],
+    )
+    try:
+        user_id = uuid.UUID(claims["user_id"])
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired unsubscribe token",
+        )
+    # A deleted account gets no more email; inserting a preference for it
+    # would violate the foreign key, so answer as if it worked.
+    if session.get(User, user_id) is None:
+        return success
+
     try:
         notification_service.disable_email_for_type(
             session,
-            user_id=uuid.UUID(claims["user_id"]),
+            user_id=user_id,
             notification_type=claims["notification_type"],
         )
     except ValueError:
@@ -159,7 +192,4 @@ def _unsubscribe_with_token(session: SessionDep, token: str) -> UnsubscribeRespo
             detail="Invalid notification type",
         )
 
-    return UnsubscribeResponse(
-        message="You have been unsubscribed successfully",
-        notification_type=claims["notification_type"],
-    )
+    return success
