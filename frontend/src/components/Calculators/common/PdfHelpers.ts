@@ -23,6 +23,14 @@ export const FOOTER_RESERVED_HEIGHT = 25
                               Functions
 ******************************************************************************/
 
+/**
+ * Make app-formatted text safe for jsPDF's built-in fonts, which only cover
+ * WinAnsi: the U+2212 minus sign used by `formatMoney` becomes a hyphen.
+ */
+export function toPdfText(text: string): string {
+  return text.replace(/\u2212/g, "-")
+}
+
 /** Add branded header to the PDF. */
 export function addHeader(
   doc: jsPDF,

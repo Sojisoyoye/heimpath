@@ -8,6 +8,7 @@
  */
 
 import type { PassResponse, UserPublic } from "@/client"
+import { formatMoney } from "@/common/utils/formatters"
 
 /**
  * VAT wording shown next to every price, chosen by VITE_VAT_MODE (same values
@@ -57,15 +58,9 @@ const PASS_FALLBACK: PassResponse = {
 const IMMEDIATE_START_CONSENT_TEXT =
   "I want my HeimPath Pass to start immediately. If I withdraw within 14 days, I'll pay a pro-rata amount for the time used."
 
-const EUR = new Intl.NumberFormat("en-IE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-})
-
 /** "€89" from 8900 cents. */
 function formatPassPrice(cents: number): string {
-  return EUR.format(cents / 100)
+  return formatMoney(cents / 100)
 }
 
 /** "12 months of access" or "lifetime access". */

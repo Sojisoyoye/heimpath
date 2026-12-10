@@ -150,7 +150,7 @@ test.describe("creating, opening and revoking a share link", () => {
       await expect(visitor.getByRole("heading", { name })).toBeVisible()
       await expect(visitor.getByText("read-only view")).toBeVisible()
       await expect(visitor.getByText("Total Cost of Ownership")).toBeVisible()
-      await expect(visitor.getByText("400.000 €").first()).toBeVisible()
+      await expect(visitor.getByText("€400,000").first()).toBeVisible()
       await expect(visitor.getByTestId("legal-disclaimer")).toHaveAttribute(
         "data-variant",
         "tax",
@@ -219,6 +219,7 @@ test.describe("creating, opening and revoking a share link", () => {
       const text = await visitor.locator("main").innerText()
       for (const needle of [
         "4.321",
+        "4,321",
         "Monthly Net Income",
         "Monthly Debt",
         "EU Citizen",
@@ -267,13 +268,19 @@ test.describe("property evaluation share", () => {
         await expect(
           visitor.getByRole("heading", { name: EVALUATION_INPUT.name }),
         ).toBeVisible()
-        await expect(visitor.getByText("300.000 €").first()).toBeVisible()
+        await expect(visitor.getByText("€300,000").first()).toBeVisible()
         await expect(
           visitor.getByText("Monthly Cashflow (before tax)"),
         ).toBeVisible()
         await expectNoindex(visitor)
         const text = await visitor.locator("main").innerText()
-        for (const needle of ["Sonnenallee", "12045", "87.654", "42.00 %"]) {
+        for (const needle of [
+          "Sonnenallee",
+          "12045",
+          "87.654",
+          "87,654",
+          "42.00 %",
+        ]) {
           expect(text, needle).not.toContain(needle)
         }
       })
@@ -339,6 +346,7 @@ test.describe("ownership comparison share", () => {
         for (const needle of [
           "€",
           "1.200.000",
+          "1,200,000",
           "Holding Period",
           "Appreciation",
         ]) {
