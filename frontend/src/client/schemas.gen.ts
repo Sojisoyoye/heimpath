@@ -6101,6 +6101,18 @@ export const LeadRequestSchema = {
             ],
             title: 'Utm Campaign'
         },
+        language: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: ['en', 'de']
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Language'
+        },
         website: {
             anyOf: [
                 {

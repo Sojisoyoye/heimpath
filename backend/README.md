@@ -353,6 +353,13 @@ both `src` and `build`:
 bash scripts/build_email_templates.sh
 ```
 
+Emails go out in the recipient's language (`user.preferred_language`, or `lead.language` for
+checklist leads). The templates hold no copy: their words come from `i18n/en.json` and
+`i18n/de.json`, one section per email plus `common`, and reach the template as `t` (the footer's
+as `ft`). `app/email_i18n.py` picks the strings (English for unknown languages and missing keys)
+and formats dates and euro amounts per language. Add new copy to both catalogues;
+`tests/test_email_i18n.py` checks that German covers every English key.
+
 `tests/test_email_templates.py` renders every email with sample data and checks the button label
 and colour, the footer and the unsubscribe link.
 

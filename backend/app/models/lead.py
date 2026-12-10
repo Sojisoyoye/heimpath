@@ -26,6 +26,8 @@ class Lead(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     unsubscribed_at = Column(DateTime(timezone=True), nullable=True)
     # utm_source / utm_medium / utm_campaign from the landing URL, if any.
     utm = Column(JSONB, nullable=True)
+    # Language of the page the form was on ("en" | "de"), for the emails.
+    language = Column(String(5), nullable=False, server_default="en", default="en")
     # Set when someone with this email has (or creates) an account.
     user_id = Column(
         UUID(as_uuid=True),

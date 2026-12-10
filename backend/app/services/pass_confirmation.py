@@ -7,10 +7,10 @@ form and the terms of service, all inline (a link is not enough).
 """
 
 import logging
+import re
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from typing import Any
 
 from markupsafe import Markup
 from sqlalchemy.orm import Session
@@ -24,6 +24,13 @@ from app.core.passes import (
     seller_details,
     vat_note,
 )
+from app.email_i18n import (
+    email_copy,
+    fill,
+    format_date,
+    format_datetime,
+    format_eur,
+)
 from app.models import PassPurchase, User
 from app.services import pass_service
 from app.utils import (
@@ -35,18 +42,8 @@ from app.utils import (
 
 logger = logging.getLogger(__name__)
 
-_BERLIN = ZoneInfo("Europe/Berlin")
-
-
-def _berlin(value: datetime, with_time: bool = False) -> str:
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    local = value.astimezone(_BERLIN)
-    return (
-        local.strftime("%d %B %Y, %H:%M %Z")
-        if with_time
-        else local.strftime("%d %B %Y")
-    )
+# The months feature line of PassDefinition.live_features.
+_MONTHS_FEATURE = re.compile(r"^(\d+) months of access, no auto-renewal$")
 
 
 def _emails_enabled() -> bool:
@@ -115,11 +112,28 @@ def render_terms_html() -> str:
     )
 
 
-def build_confirmation_email(session: Session, purchase: PassPurchase) -> EmailData:
-    """Render the confirmation for one purchase (no sending)."""
+def _feature_text(feature: str, strings: dict[str, Any]) -> str:
+    """A stored feature line in the email's language (unknown lines as is)."""
+    translations: dict[str, str] = strings.get("features", {})
+    if feature in translations:
+        return translations[feature]
+    match = _MONTHS_FEATURE.match(feature)
+    if match and "feature_months" in strings:
+        return str(strings["feature_months"]).format(months=match.group(1))
+    return feature
+
+
+def build_confirmation_email(
+    session: Session, purchase: PassPurchase, language: str | None = None
+) -> EmailData:
+    """Render the confirmation for one purchase in ``language`` (no sending).
+
+    The facts are the same in every language. The terms of service and the
+    quoted checkout box stay in English, the language they were shown in.
+    """
+    strings = email_copy("pass_purchase_confirmation", language)
     definition = get_pass(purchase.pass_code)
     product = definition.name if definition else "HeimPath Pass"
-    price = f"€{purchase.amount_cents / 100:,.2f}".replace(".00", "")
     months = purchase.duration_months
     # The order date shown is the checkout; the contract is concluded, and
     # the withdrawal period starts, when the payment completed (purchased_at).
@@ -127,45 +141,64 @@ def build_confirmation_email(session: Session, purchase: PassPurchase) -> EmailD
     ordered_at = purchase.ordered_at or purchase.purchased_at
     starts_at, ends_at = pass_service.purchase_window(session, purchase)
     if months is None:
-        access_period = "Lifetime access"
-        end_date = "No end date (lifetime access)"
+        access_period = strings["access_lifetime"]
     else:
-        access_period = f"{months} months"
-        end_date = _berlin(ends_at) if ends_at else "No end date (lifetime access)"
-    if purchase.immediate_start_consent_at is not None:
-        consent_intro = (
-            "Before checkout, on "
-            f"{_berlin(purchase.immediate_start_consent_at, with_time=True)}, "
-            "you confirmed:"
-        )
+        access_period = strings["access_months"].format(months=months)
+    if months is not None and ends_at:
+        end_date = format_date(ends_at, language)
     else:
-        consent_intro = (
-            "We have no record of this confirmation for your order, so your "
-            "right of withdrawal applies in full. The checkout box reads:"
-        )
+        end_date = strings["no_end_date"]
+    consent_at = purchase.immediate_start_consent_at
+    t = fill(
+        strings,
+        product=product,
+        contract_date=format_date(purchase.purchased_at, language),
+        consented_at=format_datetime(consent_at, language) if consent_at else "",
+        **_seller_context(),
+    )
     features = list(
         purchase.features or (definition.live_features if definition else [])
     )
     html = render_email_template(
         template_name="pass_purchase_confirmation.html",
         context={
-            "product": product,
-            "order_date": _berlin(ordered_at),
-            "contract_date": _berlin(purchase.purchased_at),
-            "price": price,
-            "vat_note": vat_note(),
+            "t": t,
+            "order_date": format_date(ordered_at, language),
+            "contract_date": format_date(purchase.purchased_at, language),
+            "price": format_eur(purchase.amount_cents / 100, language),
+            "vat_note": strings.get(f"vat_{settings.VAT_MODE}") or vat_note(),
             "access_period": access_period,
-            "start_date": _berlin(starts_at),
+            "start_date": format_date(starts_at, language),
             "end_date": end_date,
-            "features": features,
-            "consent_intro": consent_intro,
+            "features": [_feature_text(f, strings) for f in features],
+            "consent_intro": t["consent_recorded" if consent_at else "consent_missing"],
             "consent_text": IMMEDIATE_START_CONSENT_TEXT,
             **_seller_context(),
             "terms_url": f"{settings.FRONTEND_HOST.rstrip('/')}/terms",
             "terms_html": Markup(render_terms_html()),
         },
+        language=language,
     )
-    return EmailData(html_content=html, subject=f"Your {product} order confirmation")
+    return EmailData(
+        html_content=html, subject=strings["subject"].format(product=product)
+    )
+
+
+def build_payment_failed_email(language: str | None = None) -> EmailData:
+    """The 'payment did not go through' email in ``language``."""
+    strings = email_copy("pass_payment_failed", language)
+    product = THE_PASS.name
+    html = render_email_template(
+        template_name="pass_payment_failed.html",
+        context={
+            "t": fill(strings, product=product, seller_email=settings.CONTACT_EMAIL),
+            "link": f"{settings.FRONTEND_HOST.rstrip('/')}/settings?tab=plan",
+        },
+        language=language,
+    )
+    return EmailData(
+        html_content=html, subject=strings["subject"].format(product=product)
+    )
 
 
 def send_pass_payment_failed(session: Session, user_id: uuid.UUID) -> bool:
@@ -177,19 +210,11 @@ def send_pass_payment_failed(session: Session, user_id: uuid.UUID) -> bool:
     if not _emails_enabled():
         logger.warning("emails disabled: payment failed email not sent")
         return False
-    product = THE_PASS.name
-    html = render_email_template(
-        template_name="pass_payment_failed.html",
-        context={
-            "product": product,
-            "link": f"{settings.FRONTEND_HOST.rstrip('/')}/settings?tab=plan",
-            "seller_email": settings.CONTACT_EMAIL,
-        },
-    )
+    email = build_payment_failed_email(user.preferred_language)
     send_email(
         email_to=user.email,
-        subject=f"Your {product} payment did not go through",
-        html_content=html,
+        subject=email.subject,
+        html_content=email.html_content,
     )
     return True
 
@@ -214,7 +239,7 @@ def send_pass_confirmation(session: Session, purchase_id: uuid.UUID) -> bool:
     if not pass_service.claim_confirmation(session, purchase_id):
         logger.info("pass confirmation %s already sent", purchase_id)
         return False
-    email = build_confirmation_email(session, purchase)
+    email = build_confirmation_email(session, purchase, user.preferred_language)
     try:
         send_email(
             email_to=user.email,

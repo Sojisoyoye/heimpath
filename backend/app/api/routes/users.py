@@ -116,12 +116,17 @@ async def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
     user = crud.create_user(session=session, user_create=user_in)
     if settings.emails_enabled and user_in.email:
         await asyncio.to_thread(
-            _send_new_account_email, user_id=str(user.id), email=user_in.email
+            _send_new_account_email,
+            user_id=str(user.id),
+            email=user_in.email,
+            language=user.preferred_language,
         )
     return user
 
 
-def _send_new_account_email(*, user_id: str, email: str) -> None:
+def _send_new_account_email(
+    *, user_id: str, email: str, language: str | None = None
+) -> None:
     """Email a set-password link (never the password). Fails without raising.
 
     The account already exists, so a Redis or email outage must not turn the
@@ -134,7 +139,7 @@ def _send_new_account_email(*, user_id: str, email: str) -> None:
             valid_hours=settings.EMAIL_NEW_ACCOUNT_TOKEN_EXPIRE_HOURS,
         )
         email_data = generate_new_account_email(
-            email_to=email, username=email, token=token.token
+            email_to=email, username=email, token=token.token, language=language
         )
         send_email(
             email_to=email,

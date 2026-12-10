@@ -18,7 +18,10 @@ from jinja2 import StrictUndefined
 from app.core.config import settings
 from app.models.notification import NotificationType
 from app.services import digest_service, lead_drip_service, notification_service
-from app.services.pass_confirmation import build_confirmation_email
+from app.services.pass_confirmation import (
+    build_confirmation_email,
+    build_payment_failed_email,
+)
 from app.utils import (
     EMAIL_FOOTER_ONE_LINER,
     _jinja_env,
@@ -26,7 +29,6 @@ from app.utils import (
     generate_new_account_email,
     generate_reset_password_email,
     generate_test_email,
-    render_email_template,
 )
 
 TEAL = "#009688"
@@ -147,14 +149,7 @@ def _new_account_html() -> str:
 
 
 def _payment_failed_html() -> str:
-    return render_email_template(
-        template_name="pass_payment_failed.html",
-        context={
-            "product": "HeimPath Pass",
-            "link": f"{_frontend()}/settings?tab=plan",
-            "seller_email": "support@heimpath.com",
-        },
-    )
+    return build_payment_failed_email().html_content
 
 
 def _test_email_html() -> str:

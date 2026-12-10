@@ -1,15 +1,15 @@
 <mjml>
   <mj-head>
-    <mj-title>Your properties this week - {{ project_name }}</mj-title>
+    <mj-title>{{ t.heading }} - {{ project_name }}</mj-title>
     <mj-include path="./partials/head.mjml" />
   </mj-head>
   <mj-body background-color="#ffffff">
-    <mj-raw>{% set unsubscribe_text = "Unsubscribe from the weekly email" %}</mj-raw>
+    <mj-raw>{% set unsubscribe_text = t.unsubscribe %}</mj-raw>
     <mj-section background-color="#ffffff" padding="30px 20px 10px">
       <mj-column>
         <mj-text font-weight="bold" padding-bottom="0">{{ project_name }}</mj-text>
-        <mj-text mj-class="heading">Your properties this week</mj-text>
-        <mj-text>Hi {{ user_name }}, you checked {{ stats.properties_evaluated }} propert{{ "y" if stats.properties_evaluated == 1 else "ies" }} and saved {{ stats.cost_calculations_saved }} cost calculation{{ "" if stats.cost_calculations_saved == 1 else "s" }} this week.</mj-text>
+        <mj-text mj-class="heading">{{ t.heading }}</mj-text>
+        <mj-text>{{ t.summary }}</mj-text>
         <mj-raw>{% if properties %}</mj-raw>
         <mj-table font-size="15px" color="#000000" padding-left="25px" padding-right="25px">
           {% for property in properties %}
@@ -18,11 +18,11 @@
           </tr>
           {% endfor %}
         </mj-table>
-        <mj-raw>{% if stats.properties_evaluated > properties | length %}</mj-raw>
-        <mj-text font-size="15px" padding-top="0">and {{ stats.properties_evaluated - properties | length }} more</mj-text>
+        <mj-raw>{% if more_count > 0 %}</mj-raw>
+        <mj-text font-size="15px" padding-top="0">{{ t.more }}</mj-text>
         <mj-raw>{% endif %}</mj-raw>
         <mj-raw>{% endif %}</mj-raw>
-        <mj-button href="{{ evaluate_url }}">Evaluate your next flat</mj-button>
+        <mj-button href="{{ evaluate_url }}">{{ t.button }}</mj-button>
       </mj-column>
     </mj-section>
     <mj-include path="./partials/footer.mjml" />

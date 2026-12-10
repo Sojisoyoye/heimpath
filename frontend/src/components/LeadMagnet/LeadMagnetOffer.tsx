@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { apiErrorMessage } from "@/hooks/queries/useBetaProgramQueries"
+import { getLocale } from "@/i18n/locales"
 
 /******************************************************************************
                               Types
@@ -61,6 +62,8 @@ function LeadMagnetOffer(props: Readonly<IProps>) {
           consent,
           source,
           website: website || null,
+          // The checklist and tip emails go out in the page's language.
+          language: getLocale(),
           ...utmFromUrl(),
         },
       }),

@@ -1,16 +1,16 @@
 <mjml>
   <mj-head>
-    <mj-title>Your payment did not go through</mj-title>
+    <mj-title>{{ t.page_title }}</mj-title>
     <mj-include path="./partials/head.mjml" />
   </mj-head>
   <mj-body background-color="#ffffff">
     <mj-section background-color="#ffffff" padding="30px 20px 10px">
       <mj-column width="100%">
-        <mj-text mj-class="heading">Your payment for the {{ product }} did not go through</mj-text>
-        <mj-text>Your bank or payment provider declined the payment for your {{ product }} order. We have not charged you, and your pass has not started.</mj-text>
-        <mj-text>You can try again with another payment method:</mj-text>
-        <mj-button href="{{ link }}">Try the payment again</mj-button>
-        <mj-text mj-class="small">Questions? Reply to this email or write to {{ seller_email }}.</mj-text>
+        <mj-text mj-class="heading">{{ t.heading }}</mj-text>
+        <mj-text>{{ t.body }}</mj-text>
+        <mj-text>{{ t.retry_intro }}</mj-text>
+        <mj-button href="{{ link }}">{{ t.button }}</mj-button>
+        <mj-text mj-class="small">{{ t.questions }}</mj-text>
       </mj-column>
     </mj-section>
     <mj-include path="./partials/footer.mjml" />

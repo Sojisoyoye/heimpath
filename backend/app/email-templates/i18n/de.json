@@ -1,0 +1,237 @@
+{
+  "common": {
+    "paste_link": "Oder kopieren Sie diesen Link in Ihren Browser:",
+    "expires_hours_one": "Der Link ist {valid_hours} Stunde gültig.",
+    "expires_hours_other": "Der Link ist {valid_hours} Stunden gültig.",
+    "days_one": "{count} Tag",
+    "days_other": "{count} Tage",
+    "hours_one": "{count} Stunde",
+    "hours_other": "{count} Stunden",
+    "questions": "Fragen? Antworten Sie einfach auf diese E-Mail oder schreiben Sie an {seller_email}.",
+    "lead_unsubscribe": "HeimPath-Tipps abbestellen",
+    "checklist_title": "Expat-Checkliste 2026 für den Immobilienkauf in Deutschland",
+    "vat_inclusive": "inkl. MwSt.",
+    "vat_kleinunternehmer": "gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmer)"
+  },
+  "footer": {
+    "one_liner": "Wissen, ob sich eine Immobilie in Deutschland lohnt.",
+    "imprint": "Impressum",
+    "unsubscribe": "Diese E-Mails abbestellen"
+  },
+  "verify_email": {
+    "subject": "Bestätigen Sie Ihre E-Mail-Adresse und legen Sie los",
+    "heading": "E-Mail-Adresse bestätigen",
+    "body": "Bestätigen Sie {email}, um mit {project_name} Immobilien zu prüfen.",
+    "button": "E-Mail-Adresse bestätigen",
+    "ignore": "Sie haben sich nicht bei {project_name} registriert? Dann ignorieren Sie diese E-Mail einfach."
+  },
+  "reset_password": {
+    "subject": "Neues Passwort für {project_name} festlegen",
+    "heading": "Neues Passwort festlegen",
+    "body": "Wir haben eine Anfrage erhalten, das Passwort für {username} zurückzusetzen.",
+    "button": "Neues Passwort festlegen",
+    "ignore": "Sie haben das nicht angefordert? Dann ignorieren Sie diese E-Mail. Ihr Passwort bleibt unverändert."
+  },
+  "new_account": {
+    "subject": "Ihr {project_name}-Konto ist bereit: Legen Sie Ihr Passwort fest",
+    "page_title": "Passwort festlegen",
+    "heading": "Ihr {project_name}-Konto ist bereit",
+    "body": "Für {username} wurde ein Konto angelegt. Legen Sie Ihr Passwort fest, um sich anzumelden.",
+    "button": "Passwort festlegen",
+    "expires": "Der Link ist {valid_for} gültig. Danach nutzen Sie auf der Anmeldeseite „Passwort vergessen?“."
+  },
+  "notification": {
+    "action_journey": "Meinen Kaufplan öffnen",
+    "action_evaluation": "Meine Bewertung ansehen",
+    "action_calculation": "Meine Berechnung ansehen",
+    "action_law": "Dieses Gesetz lesen",
+    "action_document": "Mein Dokument ansehen",
+    "action_pass": "Meinen Pass ansehen",
+    "action_default": "HeimPath öffnen",
+    "action_extend": "{months} Monate verlängern – {price}",
+    "action_buy_pass": "Pass kaufen – {price}"
+  },
+  "weekly_digest": {
+    "subject": "Ihre Immobilien diese Woche",
+    "heading": "Ihre Immobilien diese Woche",
+    "unsubscribe": "Wöchentliche E-Mail abbestellen",
+    "summary": "Hallo {user_name}, Sie haben diese Woche {properties} geprüft und {calculations} gespeichert.",
+    "properties_one": "{count} Immobilie",
+    "properties_other": "{count} Immobilien",
+    "calculations_one": "{count} Kostenberechnung",
+    "calculations_other": "{count} Kostenberechnungen",
+    "more": "und {more_count} weitere",
+    "button": "Nächste Immobilie bewerten",
+    "property_summary": "{price} · {size} m² · {cashflow}/Monat nach Steuern",
+    "unnamed_property": "Immobilie ohne Namen"
+  },
+  "lead_confirm": {
+    "subject": "Jetzt bestätigen und Checkliste erhalten",
+    "heading": "Jetzt bestätigen und Checkliste erhalten",
+    "body": "Sie haben die {checklist_title} angefordert. Bestätigen Sie {email}, dann erhalten Sie den Download-Link.",
+    "button": "Bestätigen und Checkliste erhalten",
+    "expires": "Der Link ist {valid_days} Tage gültig.",
+    "ignore": "Sie haben das nicht angefordert? Dann ignorieren Sie diese E-Mail. Sie hören nichts weiter von uns."
+  },
+  "lead_checklist": {
+    "subject": "Ihre {checklist_title}",
+    "heading": "Ihre Checkliste",
+    "body": "Hier ist die {checklist_title}: jeder Schritt vom Budget bis zur Schlüsselübergabe, mit den Kosten und Prüfungen, die Expats am häufigsten übersehen. Die Checkliste ist auf Englisch.",
+    "button": "Checkliste herunterladen (PDF)",
+    "found_a_flat": "Sie haben eine Immobilie gefunden? Prüfen Sie Zahlen und Warnsignale, bevor Sie sich festlegen:"
+  },
+  "lead_drip": {
+    "series": "HeimPath-Tipps {step_number} von {step_total}",
+    "read_more": "Weiterlesen (auf Englisch):",
+    "access_lifetime": "unbegrenzten Zugang",
+    "access_months": "{months} Monate Zugang",
+    "disclaimer": "HeimPath bietet ausschließlich allgemeine Informationen. Das ist keine Rechtsdienstleistung (§ 2 RDG) und keine Hilfeleistung in Steuersachen (StBerG) und ersetzt weder Notar noch Rechtsanwalt oder Steuerberater. Alle Zahlen sind Schätzungen. Lassen Sie sich für Ihre persönliche Situation von einer qualifizierten Fachperson beraten.",
+    "emails": {
+      "closing_costs": {
+        "subject": "Kaufnebenkosten: was zum Kaufpreis noch dazukommt",
+        "heading": "Was zum Kaufpreis noch dazukommt",
+        "intro": [
+          "Der angegebene Preis ist nicht das, was Sie zahlen. In Deutschland trägt der Käufer zusätzlich die Kaufnebenkosten, und die machen meist 7 % bis 12 % des Kaufpreises aus, je nach Bundesland und je nachdem, ob ein Makler beteiligt ist."
+        ],
+        "points": [
+          ["Grunderwerbsteuer", "Legt jedes Bundesland selbst fest: 3,5 % in Bayern, bis zu 6,5 % in Ländern wie NRW, Brandenburg und Schleswig-Holstein."],
+          ["Notar und Grundbuch", "Zusammen etwa 1,5 % bis 2 % des Kaufpreises."],
+          ["Maklerprovision", "Oft 3,57 % inkl. MwSt. für die Käuferhälfte. Bei Wohnungen und Häusern zahlt der Käufer nicht mehr als der Verkäufer."]
+        ],
+        "outro": [
+          "Die meisten Banken erwarten, dass Sie diese Kosten aus eigenen Mitteln zahlen und nicht über den Kredit. Planen Sie sie ein, bevor Sie sich Preise ansehen."
+        ],
+        "cta_label": "Kaufnebenkosten berechnen",
+        "links": ["Grunderwerbsteuer nach Bundesland"]
+      },
+      "mortgages": {
+        "subject": "Baufinanzierung in Deutschland als Expat",
+        "heading": "Baufinanzierung in Deutschland als Expat",
+        "intro": [
+          "Deutsche Banken vergeben durchaus Kredite an Menschen ohne deutschen Pass. Entscheidend ist, wie gefestigt Ihr Einkommen und Ihr Aufenthalt sind."
+        ],
+        "points": [
+          ["Aufenthaltstitel", "Eine Niederlassungserlaubnis oder eine Blaue Karte EU öffnet die meisten Türen. Mit einem befristeten Aufenthaltstitel sollten Sie mit weniger Banken und strengeren Konditionen rechnen."],
+          ["Eigenkapital", "Planen Sie mindestens die Kaufnebenkosten plus 10 % bis 20 % des Kaufpreises ein. Eine Vollfinanzierung gibt es, aber weniger Banken bieten sie an und der Zins ist höher."],
+          ["Job und Probezeit", "Viele Banken warten, bis Ihre Probezeit vorbei ist. Ein unbefristeter Arbeitsvertrag hilft."],
+          ["Zinsbindung", "Der Zins wird meist für 10 bis 15 Jahre festgeschrieben. Fragen Sie nach jährlichen Sondertilgungen."]
+        ],
+        "outro": [
+          "Ein Finanzierungsvermittler, der mit Expats arbeitet, kann mehrere Banken auf einmal vergleichen."
+        ],
+        "cta_label": "Möglichen Kreditbetrag berechnen",
+        "links": ["Baufinanzierung mit Blauer Karte EU", "Finanzierungsmöglichkeiten für Ausländer"]
+      },
+      "notary": {
+        "subject": "Was beim Notar passiert",
+        "heading": "Was beim Notar passiert",
+        "intro": [
+          "In Deutschland ist ein Immobilienkauf erst wirksam, wenn ein Notar ihn beurkundet hat. Das erwartet Sie."
+        ],
+        "points": [
+          ["Zuerst kommt der Entwurf", "Als privater Käufer erhalten Sie den Entwurf des Kaufvertrags in der Regel mindestens zwei Wochen vor dem Termin. Nutzen Sie die Zeit, um ihn zu lesen, übersetzen zu lassen und Fragen zu stellen."],
+          ["Der Notar liest den Vertrag vor", "Jedes Wort, auf Deutsch. Reicht Ihr Deutsch dafür nicht aus, muss ein vereidigter Dolmetscher dabei sein."],
+          ["Der Notar ist neutral", "Der Notar vertritt nicht Ihre Interessen. Für eine Beratung zum Vertrag wenden Sie sich an einen Rechtsanwalt."],
+          ["Nach der Unterschrift", "Der Notar lässt eine Auflassungsvormerkung im Grundbuch eintragen und teilt Ihnen mit, wann Sie zahlen müssen. Eigentümer werden Sie, sobald die Grunderwerbsteuer bezahlt und das Grundbuch umgeschrieben ist."]
+        ],
+        "outro": [],
+        "cta_label": "Notar-Leitfaden lesen (auf Englisch)",
+        "links": []
+      },
+      "hidden_costs": {
+        "subject": "Drei Kosten, die sich in den Unterlagen einer Wohnung verstecken",
+        "heading": "Drei Kosten, die sich in den Unterlagen verstecken",
+        "intro": [
+          "Zwei Wohnungen zum gleichen Preis können im Unterhalt sehr unterschiedlich viel kosten. Achten Sie auf diese drei Punkte, bevor Sie ein Angebot abgeben."
+        ],
+        "points": [
+          ["Hausgeld", "Die monatliche Zahlung an die Eigentümergemeinschaft. Fragen Sie nach dem Wirtschaftsplan und der letzten Jahresabrechnung. Nur ein Teil davon lässt sich auf Mieter umlegen."],
+          ["Sonderumlage", "Eine zusätzliche Zahlung, wenn die Erhaltungsrücklage eine Reparatur wie ein neues Dach nicht deckt. Lesen Sie die Protokolle der letzten drei Eigentümerversammlungen und prüfen Sie die Höhe der Rücklage."],
+          ["Erbbaurecht", "Auf Erbbaugrund zahlen Sie jährlich Erbbauzins, und das Recht endet nach einer festen Laufzeit. Banken finanzieren weniger, wenn nur noch wenige Jahre übrig sind."]
+        ],
+        "outro": [],
+        "cta_label": "Exposé auf Warnsignale prüfen",
+        "links": ["Hausgeld erklärt", "Sonderumlage erklärt", "Erbbaurecht erklärt"]
+      },
+      "pass": {
+        "subject": "Wenn Sie eine Immobilie im Blick haben",
+        "heading": "Wenn Sie eine Immobilie im Blick haben",
+        "intro": [
+          "In den letzten Wochen ging es um Kaufnebenkosten, Baufinanzierung, den Notartermin und die Kosten, die sich in den Unterlagen einer Wohnung verstecken.",
+          "Die kostenlose Bewertung gibt Ihnen eine erste Einschätzung zu jedem Exposé. Stehen Sie kurz vor einem Angebot, liefert der HeimPath Pass das vollständige Bild:"
+        ],
+        "points": [
+          ["Vollständige Bewertung", "Ein mehrjähriges Cashflow-Modell, alle Warnsignale, die wir prüfen, und ein PDF, das Sie Ihrer Bank oder Ihrem Partner schicken können."],
+          ["Exposé-Import", "Fügen Sie den Text des Inserats ein oder laden Sie das Exposé hoch, und die Zahlen werden für Sie ausgefüllt."],
+          ["Ihr Kaufplan", "Ein persönlicher Plan Schritt für Schritt, mit Checklisten vom Angebot bis zur Schlüsselübergabe."]
+        ],
+        "outro": [
+          "Der Pass kostet einmalig {price} ({vat}) für {access}. Er verlängert sich nicht.",
+          "Noch nicht so weit? Die kostenlosen Rechner bleiben kostenlos."
+        ],
+        "cta_label": "Leistungen des Passes ansehen",
+        "links": ["Exposé kostenlos bewerten"]
+      }
+    }
+  },
+  "pass_payment_failed": {
+    "subject": "Ihre Zahlung für den {product} ist fehlgeschlagen",
+    "page_title": "Ihre Zahlung ist fehlgeschlagen",
+    "heading": "Ihre Zahlung für den {product} ist fehlgeschlagen",
+    "body": "Ihre Bank oder Ihr Zahlungsanbieter hat die Zahlung für Ihre Bestellung des {product} abgelehnt. Wir haben Ihnen nichts berechnet, und Ihr Pass hat nicht begonnen.",
+    "retry_intro": "Sie können es mit einer anderen Zahlungsmethode erneut versuchen:",
+    "button": "Zahlung erneut versuchen"
+  },
+  "pass_purchase_confirmation": {
+    "subject": "Ihre Bestellbestätigung: {product}",
+    "page_title": "Ihre Bestellbestätigung",
+    "heading": "Ihre Bestellbestätigung: {product}",
+    "thanks": "Vielen Dank für Ihren Kauf. Diese E-Mail bestätigt Ihre Bestellung. Bitte bewahren Sie sie für Ihre Unterlagen auf.",
+    "label_order_date": "Bestelldatum",
+    "label_payment_completed": "Zahlung abgeschlossen",
+    "label_product": "Produkt",
+    "label_price": "Preis",
+    "label_access_period": "Zugangszeitraum",
+    "label_access_starts": "Zugang ab",
+    "label_access_ends": "Zugang bis",
+    "label_seller": "Verkäufer",
+    "product_terms": "{product} (Einmalzahlung, kein Abonnement, keine automatische Verlängerung)",
+    "access_lifetime": "Unbegrenzter Zugang",
+    "access_months": "{months} Monate",
+    "no_end_date": "Kein Enddatum (unbegrenzter Zugang)",
+    "includes_heading": "Das ist in Ihrem Pass enthalten",
+    "features": {
+      "Full evaluation: multi-year model, all red flags, PDF and exposé email": "Vollständige Bewertung: mehrjähriges Modell, alle Warnsignale, PDF und Versand des Exposés per E-Mail",
+      "Save and share evaluations": "Bewertungen speichern und teilen",
+      "AI listing import": "KI-Import von Inseraten",
+      "Personalised buying journey and checklists": "Persönlicher Kaufplan mit Checklisten",
+      "Full contract explainer: every clause": "Vollständige Vertragserklärung: jede Klausel",
+      "Document translation up to 20 pages": "Dokumentübersetzung bis zu 20 Seiten",
+      "Lifetime access, no renewal": "Unbegrenzter Zugang, keine Verlängerung"
+    },
+    "feature_months": "{months} Monate Zugang, keine automatische Verlängerung",
+    "consent_heading": "Ihr Wunsch nach sofortigem Beginn",
+    "consent_recorded": "Vor dem Bezahlen haben Sie am {consented_at} diese Erklärung (auf Englisch) bestätigt:",
+    "consent_missing": "Für Ihre Bestellung liegt uns diese Bestätigung nicht vor, daher gilt Ihr Widerrufsrecht uneingeschränkt. Das Kontrollkästchen beim Bezahlen lautet (auf Englisch):",
+    "consent_translation": "Auf Deutsch: „Ich möchte, dass mein HeimPath Pass sofort beginnt. Wenn ich innerhalb von 14 Tagen widerrufe, zahle ich einen anteiligen Betrag für die genutzte Zeit.“",
+    "withdrawal_heading": "Widerrufsrecht",
+    "withdrawal_period": "Sie haben das Recht, binnen 14 Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt 14 Tage ab dem Tag des Vertragsabschlusses, also ab dem Tag, an dem Ihre Zahlung abgeschlossen wurde ({contract_date}).",
+    "withdrawal_how": "Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({seller_name}, {seller_address}, E-Mail: {seller_email}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das unten stehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.",
+    "effects_heading": "Folgen des Widerrufs",
+    "effects_refund": "Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen 14 Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.",
+    "effects_pro_rata": "Haben Sie verlangt, dass die Dienstleistung während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht. In der Praxis erstatten wir den vollen Preis abzüglich der Tage, an denen Sie bereits Zugang hatten.",
+    "effects_early_end": "Ihr Widerrufsrecht erlischt nur dann vorzeitig, wenn wir die Dienstleistung auf Ihren ausdrücklichen Wunsch vollständig erbracht haben.",
+    "form_heading": "Muster-Widerrufsformular",
+    "form_intro": "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
+    "form_to": "An {seller_name}, {seller_address}, {seller_email}:",
+    "form_notice": "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung: {product}.",
+    "form_ordered": "Bestellt am (*)/erhalten am (*):",
+    "form_name": "Name des/der Verbraucher(s):",
+    "form_address": "Anschrift des/der Verbraucher(s):",
+    "form_signature": "Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier):",
+    "form_date": "Datum:",
+    "form_footnote": "(*) Unzutreffendes streichen.",
+    "terms_heading": "Allgemeine Geschäftsbedingungen (Stand Ihrer Bestellung, auf Englisch)",
+    "terms_online": "Unsere AGB online:"
+  }
+}

@@ -69,6 +69,28 @@ def test_register_saves_the_signup_language(client: TestClient, db: Session) -> 
     assert user is not None and user.preferred_language == "de"
 
 
+def test_register_sends_the_verification_email_in_the_signup_language(
+    client: TestClient,
+) -> None:
+    with (
+        patch.object(settings, "SMTP_HOST", "smtp.example.com"),
+        patch.object(settings, "EMAILS_FROM_EMAIL", "info@example.com"),
+        patch("app.api.routes.auth.send_email") as send,
+    ):
+        r = client.post(
+            f"{AUTH}/register",
+            json={
+                "email": random_email(),
+                "password": _VALID_PASSWORD,
+                "preferred_language": "de",
+            },
+        )
+    assert r.status_code == 201
+    kwargs = send.call_args.kwargs
+    assert kwargs["subject"] == "Bestätigen Sie Ihre E-Mail-Adresse und legen Sie los"
+    assert "E-Mail-Adresse bestätigen" in kwargs["html_content"]
+
+
 def test_register_defaults_to_english_and_rejects_unknown_languages(
     client: TestClient, db: Session
 ) -> None:

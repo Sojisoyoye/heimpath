@@ -2,12 +2,14 @@
 
 import logging
 import uuid
+from typing import Any
 from urllib.parse import urlsplit
 
 from sqlalchemy import func, select, update
 from sqlmodel import Session
 
 from app.core.config import settings
+from app.email_i18n import email_copy, format_eur
 from app.models.notification import (
     Notification,
     NotificationPreference,
@@ -278,41 +280,44 @@ def _get_preference(
 
 
 # Email button labels name the target (audit §3.4), by action_url path prefix.
+# The labels are in the email catalogue (app/email-templates/i18n).
 _ACTION_LABELS: tuple[tuple[str, str], ...] = (
-    ("/journeys/", "Open my buying plan"),
-    ("/evaluate", "See my evaluation"),
-    ("/calculators", "See my calculation"),
-    ("/laws/", "Read this law"),
-    ("/documents/", "See my document"),
-    ("/settings?tab=plan", "See my pass"),
+    ("/journeys/", "action_journey"),
+    ("/evaluate", "action_evaluation"),
+    ("/calculators", "action_calculation"),
+    ("/laws/", "action_law"),
+    ("/documents/", "action_document"),
+    ("/settings?tab=plan", "action_pass"),
 )
-_DEFAULT_ACTION_LABEL = "Open HeimPath"
 
 
 def action_label(
-    notification_type: NotificationType, action_url: str | None
+    notification_type: NotificationType,
+    action_url: str | None,
+    language: str | None = None,
 ) -> str | None:
     """The email button label for a notification, or None without a link."""
     if not action_url:
         return None
+    strings = email_copy("notification", language)
     if notification_type == NotificationType.SUBSCRIPTION_EXPIRING:
-        return _extend_pass_label()
+        return _extend_pass_label(strings, language)
     path = urlsplit(action_url)._replace(scheme="", netloc="").geturl()
-    for prefix, label in _ACTION_LABELS:
+    for prefix, key in _ACTION_LABELS:
         if path.startswith(prefix):
-            return label
-    return _DEFAULT_ACTION_LABEL
+            return str(strings[key])
+    return str(strings["action_default"])
 
 
-def _extend_pass_label() -> str:
+def _extend_pass_label(strings: dict[str, Any], language: str | None) -> str:
     """'Extend 12 months – €89' for the pass expiry reminder (audit §2.9)."""
     from app.core.passes import THE_PASS
 
-    price = f"€{THE_PASS.price_eur_cents // 100}"
+    price = format_eur(THE_PASS.price_eur_cents // 100, language)
     months = THE_PASS.duration_months
     if months is None:
-        return f"Buy the pass – {price}"
-    return f"Extend {months} months – {price}"
+        return str(strings["action_buy_pass"]).format(price=price)
+    return str(strings["action_extend"]).format(months=months, price=price)
 
 
 def _absolute_url(action_url: str | None) -> str | None:
@@ -355,6 +360,8 @@ def _send_notification_email(
             user_id, notification_type.value
         )
 
+        # Title and message are stored with the notification (in English).
+        language = user.preferred_language
         html_content = render_email_template(
             template_name="notification.html",
             context={
@@ -362,9 +369,10 @@ def _send_notification_email(
                 "title": title,
                 "message": message,
                 "action_url": _absolute_url(action_url),
-                "action_text": action_label(notification_type, action_url),
+                "action_text": action_label(notification_type, action_url, language),
                 "unsubscribe_url": unsubscribe_url,
             },
+            language=language,
         )
 
         send_email(

@@ -1,0 +1,224 @@
+{
+  "common": {
+    "paste_link": "Or paste this link into your browser:",
+    "expires_hours_one": "The link expires in {valid_hours} hour.",
+    "expires_hours_other": "The link expires in {valid_hours} hours.",
+    "days_one": "{count} day",
+    "days_other": "{count} days",
+    "hours_one": "{count} hour",
+    "hours_other": "{count} hours",
+    "questions": "Questions? Reply to this email or write to {seller_email}.",
+    "lead_unsubscribe": "Unsubscribe from HeimPath tips",
+    "checklist_title": "2026 Expat Checklist for Buying Property in Germany"
+  },
+  "footer": {
+    "one_liner": "Know if a German flat is worth buying.",
+    "imprint": "Imprint",
+    "unsubscribe": "Unsubscribe from these emails"
+  },
+  "verify_email": {
+    "subject": "Confirm your email to start checking flats",
+    "heading": "Confirm your email",
+    "body": "Confirm {email} to start checking flats with {project_name}.",
+    "button": "Confirm my email",
+    "ignore": "Didn't sign up for {project_name}? Ignore this email."
+  },
+  "reset_password": {
+    "subject": "Choose a new {project_name} password",
+    "heading": "Choose a new password",
+    "body": "We received a request to reset the password for {username}.",
+    "button": "Choose a new password",
+    "ignore": "Didn't ask for this? Ignore this email. Your password stays the same."
+  },
+  "new_account": {
+    "subject": "Your {project_name} account is ready: set your password",
+    "page_title": "Set your password",
+    "heading": "Your {project_name} account is ready",
+    "body": "An account was created for {username}. Set your password to log in.",
+    "button": "Set my password",
+    "expires": "The link expires in {valid_for}. After that, use \"Forgot password?\" on the login page."
+  },
+  "notification": {
+    "action_journey": "Open my buying plan",
+    "action_evaluation": "See my evaluation",
+    "action_calculation": "See my calculation",
+    "action_law": "Read this law",
+    "action_document": "See my document",
+    "action_pass": "See my pass",
+    "action_default": "Open HeimPath",
+    "action_extend": "Extend {months} months – {price}",
+    "action_buy_pass": "Buy the pass – {price}"
+  },
+  "weekly_digest": {
+    "subject": "Your properties this week",
+    "heading": "Your properties this week",
+    "unsubscribe": "Unsubscribe from the weekly email",
+    "summary": "Hi {user_name}, you checked {properties} and saved {calculations} this week.",
+    "properties_one": "{count} property",
+    "properties_other": "{count} properties",
+    "calculations_one": "{count} cost calculation",
+    "calculations_other": "{count} cost calculations",
+    "more": "and {more_count} more",
+    "button": "Evaluate your next flat",
+    "property_summary": "{price} · {size} m² · {cashflow}/month after tax",
+    "unnamed_property": "Unnamed property"
+  },
+  "lead_confirm": {
+    "subject": "Confirm to get your checklist",
+    "heading": "Confirm to get your checklist",
+    "body": "You asked for the {checklist_title}. Confirm {email} and the download link is yours.",
+    "button": "Confirm and get the checklist",
+    "expires": "The link expires in {valid_days} days.",
+    "ignore": "Didn't ask for this? Ignore this email and you won't hear from us."
+  },
+  "lead_checklist": {
+    "subject": "Your {checklist_title}",
+    "heading": "Your checklist",
+    "body": "Here is the {checklist_title}: every step from budget to keys, with the costs and checks expats most often miss.",
+    "button": "Download the checklist (PDF)",
+    "found_a_flat": "Found a flat? Check its numbers and red flags before you commit:"
+  },
+  "lead_drip": {
+    "series": "HeimPath tips {step_number} of {step_total}",
+    "read_more": "Read more:",
+    "access_lifetime": "lifetime access",
+    "access_months": "{months} months of access",
+    "emails": {
+      "closing_costs": {
+        "subject": "The costs on top of the price (Kaufnebenkosten)",
+        "heading": "The costs on top of the price",
+        "intro": [
+          "The listed price is not what you pay. In Germany the buyer pays the purchase costs (Kaufnebenkosten) on top, and they usually add 7% to 12% to the price, depending on the state and on whether an agent is involved."
+        ],
+        "points": [
+          ["Property transfer tax (Grunderwerbsteuer)", "Set by each state: 3.5% in Bavaria, up to 6.5% in states such as NRW, Brandenburg and Schleswig-Holstein."],
+          ["Notar and land registry", "Together about 1.5% to 2% of the price."],
+          ["Agent's commission (Maklerprovision)", "Often 3.57% including VAT for the buyer's half. For flats and houses the buyer pays no more than the seller does."]
+        ],
+        "outro": [
+          "Most banks expect you to pay these costs from your own money, not from the loan. Plan for them before you look at prices."
+        ],
+        "cta_label": "Calculate your purchase costs",
+        "links": ["Transfer tax rates by state"]
+      },
+      "mortgages": {
+        "subject": "Getting a German mortgage as an expat",
+        "heading": "Getting a German mortgage as an expat",
+        "intro": [
+          "German banks do lend to people without a German passport. What they look at is how settled your income and your residence are."
+        ],
+        "points": [
+          ["Residence permit", "A permanent residence permit (Niederlassungserlaubnis) or an EU Blue Card opens the most doors. With a temporary permit, expect fewer banks and stricter terms."],
+          ["Your own money", "Plan to bring at least the purchase costs plus 10% to 20% of the price. Full financing exists, but fewer banks offer it and the rate is higher."],
+          ["Job and probation", "Many banks wait until your probation period (Probezeit) is over. A permanent contract helps."],
+          ["Fixed rate period (Zinsbindung)", "Rates are usually fixed for 10 to 15 years. Ask about yearly special repayments (Sondertilgung)."]
+        ],
+        "outro": [
+          "A mortgage broker who works with expats can compare several banks at once."
+        ],
+        "cta_label": "Check what you could borrow",
+        "links": ["Mortgages with an EU Blue Card", "Mortgage options for foreigners"]
+      },
+      "notary": {
+        "subject": "What happens at the Notar",
+        "heading": "What happens at the Notar",
+        "intro": [
+          "In Germany a property purchase is only valid once a Notar has certified it. Here is what to expect."
+        ],
+        "points": [
+          ["You get the draft first", "As a private buyer you normally receive the draft contract at least two weeks before the appointment. Use that time to read it, get it translated and ask questions."],
+          ["The Notar reads the contract aloud", "Every word, in German. If your German is not good enough, a sworn interpreter must be there."],
+          ["The Notar is neutral", "The Notar does not represent you. For advice on the contract, ask a lawyer (Rechtsanwalt)."],
+          ["After signing", "The Notar registers a priority notice (Auflassungsvormerkung) in the land register and tells you when to pay. You become the owner once the transfer tax is paid and the land register is updated."]
+        ],
+        "outro": [],
+        "cta_label": "Read the full notary guide",
+        "links": []
+      },
+      "hidden_costs": {
+        "subject": "Three costs that hide in a flat's paperwork",
+        "heading": "Three costs that hide in the paperwork",
+        "intro": [
+          "Two flats with the same price can cost very different amounts to own. Look for these three before you make an offer."
+        ],
+        "points": [
+          ["Hausgeld", "The monthly payment to the owners' association. Ask for the business plan (Wirtschaftsplan) and the last annual statement. Only part of it can be passed on to a tenant."],
+          ["Sonderumlage", "A special levy when the maintenance reserve cannot pay for a repair such as a new roof. Read the minutes of the last three owners' meetings and check the size of the reserve."],
+          ["Erbbaurecht", "On leasehold land you pay a yearly ground rent and the right ends after a fixed term. Banks lend less when few years are left."]
+        ],
+        "outro": [],
+        "cta_label": "Check a listing for red flags",
+        "links": ["Hausgeld explained", "Sonderumlage explained", "Erbbaurecht explained"]
+      },
+      "pass": {
+        "subject": "When you have a flat in mind",
+        "heading": "When you have a flat in mind",
+        "intro": [
+          "Over the last few weeks we covered closing costs, mortgages, the Notar appointment and the costs that hide in a flat's paperwork.",
+          "The free evaluation gives you a first verdict on any listing. If you are close to an offer, the HeimPath Pass adds the full picture:"
+        ],
+        "points": [
+          ["Full evaluation", "A multi-year cash-flow model, every red flag we check and a PDF you can send to your bank or partner."],
+          ["Listing import", "Paste the listing text or upload the exposé and the numbers are filled in for you."],
+          ["Your buying journey", "A personalised step-by-step plan and checklists from offer to keys."]
+        ],
+        "outro": [
+          "The pass is a one-time payment of {price} ({vat}) for {access}. It does not renew.",
+          "Not ready yet? The free tools stay free."
+        ],
+        "cta_label": "See what the pass includes",
+        "links": ["Evaluate a listing for free"]
+      }
+    }
+  },
+  "pass_payment_failed": {
+    "subject": "Your {product} payment did not go through",
+    "page_title": "Your payment did not go through",
+    "heading": "Your payment for the {product} did not go through",
+    "body": "Your bank or payment provider declined the payment for your {product} order. We have not charged you, and your pass has not started.",
+    "retry_intro": "You can try again with another payment method:",
+    "button": "Try the payment again"
+  },
+  "pass_purchase_confirmation": {
+    "subject": "Your {product} order confirmation",
+    "page_title": "Your order confirmation",
+    "heading": "Your order confirmation: {product}",
+    "thanks": "Thank you for your purchase. This email confirms your order. Please keep it for your records.",
+    "label_order_date": "Order date",
+    "label_payment_completed": "Payment completed",
+    "label_product": "Product",
+    "label_price": "Price",
+    "label_access_period": "Access period",
+    "label_access_starts": "Access starts",
+    "label_access_ends": "Access ends",
+    "label_seller": "Seller",
+    "product_terms": "{product} (one-time payment, no subscription, no automatic renewal)",
+    "access_lifetime": "Lifetime access",
+    "access_months": "{months} months",
+    "no_end_date": "No end date (lifetime access)",
+    "includes_heading": "What your pass includes",
+    "consent_heading": "Your request for an immediate start",
+    "consent_recorded": "Before checkout, on {consented_at}, you confirmed:",
+    "consent_missing": "We have no record of this confirmation for your order, so your right of withdrawal applies in full. The checkout box reads:",
+    "consent_translation": "",
+    "withdrawal_heading": "Right of withdrawal",
+    "withdrawal_period": "You have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period expires 14 days after the day the contract was concluded, which is the day your payment was completed ({contract_date}).",
+    "withdrawal_how": "To exercise the right of withdrawal, you must inform us ({seller_name}, {seller_address}, email: {seller_email}) of your decision to withdraw from this contract by an unequivocal statement (for example a letter sent by post or an email). You may use the model withdrawal form below, but it is not obligatory. To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.",
+    "effects_heading": "Effects of withdrawal",
+    "effects_refund": "If you withdraw from this contract, we shall reimburse all payments received from you without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw. We will use the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.",
+    "effects_pro_rata": "If you requested that the service begin during the withdrawal period, you shall pay us an amount which is in proportion to what has been provided until you have informed us of your withdrawal, in comparison with the full coverage of the contract. In practice we refund the full price minus the days of access you have used.",
+    "effects_early_end": "Your right of withdrawal ends early only if we have fully performed the service at your express request.",
+    "form_heading": "Model withdrawal form",
+    "form_intro": "(Complete and return this form only if you wish to withdraw from the contract.)",
+    "form_to": "To {seller_name}, {seller_address}, {seller_email}:",
+    "form_notice": "I/We (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the provision of the following service: {product}.",
+    "form_ordered": "Ordered on (*)/received on (*):",
+    "form_name": "Name of consumer(s):",
+    "form_address": "Address of consumer(s):",
+    "form_signature": "Signature of consumer(s) (only if this form is notified on paper):",
+    "form_date": "Date:",
+    "form_footnote": "(*) Delete as appropriate.",
+    "terms_heading": "Terms of service (as of your order)",
+    "terms_online": "Our terms of service online:"
+  }
+}

@@ -1,17 +1,17 @@
 <mjml>
   <mj-head>
-    <mj-title>Confirm to get your checklist</mj-title>
+    <mj-title>{{ t.heading }}</mj-title>
     <mj-include path="./partials/head.mjml" />
   </mj-head>
   <mj-body background-color="#ffffff">
     <mj-section background-color="#ffffff" padding="30px 20px 10px">
       <mj-column>
-        <mj-text mj-class="heading">Confirm to get your checklist</mj-text>
-        <mj-text>You asked for the {{ checklist_title }}. Confirm {{ email }} and the download link is yours.</mj-text>
-        <mj-button href="{{ link }}">Confirm and get the checklist</mj-button>
-        <mj-text>Or paste this link into your browser:<br /><a href="{{ link }}" style="color:#000000;word-break:break-all;">{{ link }}</a></mj-text>
-        <mj-text>The link expires in {{ valid_days }} days.</mj-text>
-        <mj-text mj-class="small">Didn't ask for this? Ignore this email and you won't hear from us.</mj-text>
+        <mj-text mj-class="heading">{{ t.heading }}</mj-text>
+        <mj-text>{{ t.body }}</mj-text>
+        <mj-button href="{{ link }}">{{ t.button }}</mj-button>
+        <mj-text>{{ t.paste_link }}<br /><a href="{{ link }}" style="color:#000000;word-break:break-all;">{{ link }}</a></mj-text>
+        <mj-text>{{ t.expires }}</mj-text>
+        <mj-text mj-class="small">{{ t.ignore }}</mj-text>
       </mj-column>
     </mj-section>
     <mj-include path="./partials/footer.mjml" />

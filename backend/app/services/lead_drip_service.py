@@ -22,7 +22,7 @@ next run tries again.
 
 import logging
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlencode
@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.legal import COMBINED_DISCLAIMER_TEXT
 from app.core.passes import PassCode, get_pass, vat_note
+from app.email_i18n import email_copy, fill, format_eur
 from app.models import DripEnrollment, Lead, User
 from app.services import lead_service
 from app.services.pass_service import active_pass
@@ -56,216 +57,57 @@ STOP_PASS_HOLDER = "pass_holder"
 
 @dataclass(frozen=True)
 class DripEmail:
+    """One step's links; its words are in the email catalogue under
+    ``lead_drip.emails.<key>`` (app/email-templates/i18n)."""
+
     key: str
-    subject: str
-    heading: str
-    intro: list[str]
-    cta_label: str
     cta_path: str
-    points: list[tuple[str, str]] = field(default_factory=list)
-    outro: list[str] = field(default_factory=list)
-    links: list[tuple[str, str]] = field(default_factory=list)
+    link_paths: tuple[str, ...] = ()
 
 
-def _pass_pitch() -> DripEmail:
-    """The pitch reads price, duration and VAT wording from the settings."""
+# The sequence, in sending order.
+EMAILS: tuple[DripEmail, ...] = (
+    DripEmail(
+        key="closing_costs",
+        cta_path="/tools/property-cost-calculator",
+        link_paths=("/tools/grunderwerbsteuer",),
+    ),
+    DripEmail(
+        key="mortgages",
+        cta_path="/tools/mortgage-calculator",
+        link_paths=(
+            "/mortgages/eu-blue-card",
+            "/articles/mortgage-options-foreigners-germany",
+        ),
+    ),
+    DripEmail(key="notary", cta_path="/articles/understanding-german-notary-process"),
+    DripEmail(
+        key="hidden_costs",
+        cta_path="/evaluate",
+        link_paths=(
+            "/glossary/hausgeld",
+            "/glossary/sonderumlage",
+            "/glossary/erbbaurecht",
+        ),
+    ),
+    DripEmail(key="pass", cta_path="/pricing", link_paths=("/evaluate",)),
+)
+
+
+def _pitch_values(strings: dict[str, Any], language: str | None) -> dict[str, str]:
+    """Price, duration and VAT wording for the pass pitch, from the settings."""
     definition = get_pass(PassCode.BUYER)
     months = definition.duration_months if definition else None
-    access = "lifetime access" if months is None else f"{months} months of access"
-    price = f"€{settings.PASS_PRICE_EUR}"
-    return DripEmail(
-        key="pass",
-        subject="When you have a flat in mind",
-        heading="When you have a flat in mind",
-        intro=[
-            "Over the last few weeks we covered closing costs, mortgages, the "
-            "Notar appointment and the costs that hide in a flat's paperwork.",
-            "The free evaluation gives you a first verdict on any listing. If you "
-            "are close to an offer, the HeimPath Pass adds the full picture:",
-        ],
-        points=[
-            (
-                "Full evaluation",
-                "A multi-year cash-flow model, every red flag we check and a PDF "
-                "you can send to your bank or partner.",
-            ),
-            (
-                "Listing import",
-                "Paste the listing text or upload the exposé and the numbers are "
-                "filled in for you.",
-            ),
-            (
-                "Your buying journey",
-                "A personalised step-by-step plan and checklists from offer to keys.",
-            ),
-        ],
-        outro=[
-            f"The pass is a one-time payment of {price} ({vat_note()}) for "
-            f"{access}. It does not renew.",
-            "Not ready yet? The free tools stay free.",
-        ],
-        cta_label="See what the pass includes",
-        cta_path="/pricing",
-        links=[("Evaluate a listing for free", "/evaluate")],
+    access = (
+        strings["access_lifetime"]
+        if months is None
+        else strings["access_months"].format(months=months)
     )
-
-
-def _emails() -> list[DripEmail]:
-    return [
-        DripEmail(
-            key="closing_costs",
-            subject="The costs on top of the price (Kaufnebenkosten)",
-            heading="The costs on top of the price",
-            intro=[
-                "The listed price is not what you pay. In Germany the buyer pays "
-                "the purchase costs (Kaufnebenkosten) on top, and they usually add "
-                "7% to 12% to the price, depending on the state and on whether an "
-                "agent is involved.",
-            ],
-            points=[
-                (
-                    "Property transfer tax (Grunderwerbsteuer)",
-                    "Set by each state: 3.5% in Bavaria, up to 6.5% in states such "
-                    "as NRW, Brandenburg and Schleswig-Holstein.",
-                ),
-                (
-                    "Notar and land registry",
-                    "Together about 1.5% to 2% of the price.",
-                ),
-                (
-                    "Agent's commission (Maklerprovision)",
-                    "Often 3.57% including VAT for the buyer's half. For flats and "
-                    "houses the buyer pays no more than the seller does.",
-                ),
-            ],
-            outro=[
-                "Most banks expect you to pay these costs from your own money, not "
-                "from the loan. Plan for them before you look at prices.",
-            ],
-            cta_label="Calculate your purchase costs",
-            cta_path="/tools/property-cost-calculator",
-            links=[("Transfer tax rates by state", "/tools/grunderwerbsteuer")],
-        ),
-        DripEmail(
-            key="mortgages",
-            subject="Getting a German mortgage as an expat",
-            heading="Getting a German mortgage as an expat",
-            intro=[
-                "German banks do lend to people without a German passport. What "
-                "they look at is how settled your income and your residence are.",
-            ],
-            points=[
-                (
-                    "Residence permit",
-                    "A permanent residence permit (Niederlassungserlaubnis) or an "
-                    "EU Blue Card opens the most doors. With a temporary permit, "
-                    "expect fewer banks and stricter terms.",
-                ),
-                (
-                    "Your own money",
-                    "Plan to bring at least the purchase costs plus 10% to 20% of "
-                    "the price. Full financing exists, but fewer banks offer it and "
-                    "the rate is higher.",
-                ),
-                (
-                    "Job and probation",
-                    "Many banks wait until your probation period (Probezeit) is "
-                    "over. A permanent contract helps.",
-                ),
-                (
-                    "Fixed rate period (Zinsbindung)",
-                    "Rates are usually fixed for 10 to 15 years. Ask about yearly "
-                    "special repayments (Sondertilgung).",
-                ),
-            ],
-            outro=[
-                "A mortgage broker who works with expats can compare several banks "
-                "at once.",
-            ],
-            cta_label="Check what you could borrow",
-            cta_path="/tools/mortgage-calculator",
-            links=[
-                ("Mortgages with an EU Blue Card", "/mortgages/eu-blue-card"),
-                (
-                    "Mortgage options for foreigners",
-                    "/articles/mortgage-options-foreigners-germany",
-                ),
-            ],
-        ),
-        DripEmail(
-            key="notary",
-            subject="What happens at the Notar",
-            heading="What happens at the Notar",
-            intro=[
-                "In Germany a property purchase is only valid once a Notar has "
-                "certified it. Here is what to expect.",
-            ],
-            points=[
-                (
-                    "You get the draft first",
-                    "As a private buyer you normally receive the draft contract at "
-                    "least two weeks before the appointment. Use that time to read "
-                    "it, get it translated and ask questions.",
-                ),
-                (
-                    "The Notar reads the contract aloud",
-                    "Every word, in German. If your German is not good enough, a "
-                    "sworn interpreter must be there.",
-                ),
-                (
-                    "The Notar is neutral",
-                    "The Notar does not represent you. For advice on the contract, "
-                    "ask a lawyer (Rechtsanwalt).",
-                ),
-                (
-                    "After signing",
-                    "The Notar registers a priority notice (Auflassungsvormerkung) "
-                    "in the land register and tells you when to pay. You become the "
-                    "owner once the transfer tax is paid and the land register is "
-                    "updated.",
-                ),
-            ],
-            cta_label="Read the full notary guide",
-            cta_path="/articles/understanding-german-notary-process",
-        ),
-        DripEmail(
-            key="hidden_costs",
-            subject="Three costs that hide in a flat's paperwork",
-            heading="Three costs that hide in the paperwork",
-            intro=[
-                "Two flats with the same price can cost very different amounts to "
-                "own. Look for these three before you make an offer.",
-            ],
-            points=[
-                (
-                    "Hausgeld",
-                    "The monthly payment to the owners' association. Ask for the "
-                    "business plan (Wirtschaftsplan) and the last annual statement. "
-                    "Only part of it can be passed on to a tenant.",
-                ),
-                (
-                    "Sonderumlage",
-                    "A special levy when the maintenance reserve cannot pay for a "
-                    "repair such as a new roof. Read the minutes of the last three "
-                    "owners' meetings and check the size of the reserve.",
-                ),
-                (
-                    "Erbbaurecht",
-                    "On leasehold land you pay a yearly ground rent and the right "
-                    "ends after a fixed term. Banks lend less when few years are "
-                    "left.",
-                ),
-            ],
-            cta_label="Check a listing for red flags",
-            cta_path="/evaluate",
-            links=[
-                ("Hausgeld explained", "/glossary/hausgeld"),
-                ("Sonderumlage explained", "/glossary/sonderumlage"),
-                ("Erbbaurecht explained", "/glossary/erbbaurecht"),
-            ],
-        ),
-        _pass_pitch(),
-    ]
+    return {
+        "price": format_eur(settings.PASS_PRICE_EUR, language),
+        "vat": strings.get(f"vat_{settings.VAT_MODE}") or vat_note(),
+        "access": access,
+    }
 
 
 def step_count() -> int:
@@ -284,29 +126,36 @@ def _with_utm(path: str, key: str) -> str:
     return f"{settings.FRONTEND_HOST.rstrip('/')}{path}?{query}"
 
 
-def build_email(lead_id: uuid.UUID, step: int) -> tuple[EmailData, str]:
-    """The email for ``step`` (0-based) and its one-click unsubscribe URL."""
-    email = _emails()[step]
+def build_email(
+    lead_id: uuid.UUID, step: int, language: str | None = None
+) -> tuple[EmailData, str]:
+    """The email for ``step`` (0-based) in ``language`` and its one-click
+    unsubscribe URL."""
+    email = EMAILS[step]
+    strings = email_copy("lead_drip", language)
+    text = strings["emails"][email.key]
+    values = _pitch_values(strings, language) if email.key == "pass" else {}
     page, one_click = lead_service.unsubscribe_links(lead_id)
     context: dict[str, Any] = {
-        "step_number": step + 1,
-        "step_total": step_count(),
-        "heading": email.heading,
-        "intro": email.intro,
-        "points": [{"title": t, "text": x} for t, x in email.points],
-        "outro": email.outro,
-        "cta_label": email.cta_label,
+        "t": fill(strings, step_number=step + 1, step_total=step_count()),
+        "heading": text["heading"],
+        "intro": text["intro"],
+        "points": [{"title": title, "text": body} for title, body in text["points"]],
+        "outro": [paragraph.format(**values) for paragraph in text["outro"]],
+        "cta_label": text["cta_label"],
         "cta_url": _with_utm(email.cta_path, email.key),
         "links": [
             {"label": label, "url": _with_utm(path, email.key)}
-            for label, path in email.links
+            for label, path in zip(text["links"], email.link_paths, strict=True)
         ],
-        "disclaimer": COMBINED_DISCLAIMER_TEXT,
+        "disclaimer": strings.get("disclaimer", COMBINED_DISCLAIMER_TEXT),
         "unsubscribe_url": page,
-        "unsubscribe_text": "Unsubscribe from HeimPath tips",
+        "unsubscribe_text": strings["lead_unsubscribe"],
     }
-    html = render_email_template(template_name="lead_drip.html", context=context)
-    return EmailData(html_content=html, subject=email.subject), one_click
+    html = render_email_template(
+        template_name="lead_drip.html", context=context, language=language
+    )
+    return EmailData(html_content=html, subject=text["subject"]), one_click
 
 
 # ---------------------------------------------------------------------------
@@ -417,7 +266,7 @@ def send_due(
             _stop(enrollment, STOP_PASS_HOLDER, now)
             result.stopped += 1
         else:
-            data, one_click = build_email(lead.id, enrollment.step)
+            data, one_click = build_email(lead.id, enrollment.step, lead.language)
             if not _send(lead.email, data, one_click):
                 # Leave it due; the next run retries. Stop here: the oldest
                 # due email failed, so the provider is probably down.
