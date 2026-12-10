@@ -4,6 +4,7 @@
  */
 
 import { Building, Building2, Home, MapPin, Store } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { PROPERTY_TYPES } from "@/common/constants"
 import { cn } from "@/common/utils"
 import type { PropertyType } from "@/models/journey"
@@ -37,7 +38,8 @@ function PropertyOption(props: {
   onSelect: () => void
 }) {
   const { type, isSelected, onSelect } = props
-  const Icon = PROPERTY_ICONS[type.value as PropertyType]
+  const { t } = useTranslation("plan")
+  const Icon = PROPERTY_ICONS[type.value]
 
   return (
     <button
@@ -52,7 +54,7 @@ function PropertyOption(props: {
       <span
         className={cn("text-sm font-medium text-center", "text-foreground")}
       >
-        {type.label}
+        {t(`propertyTypes.${type.value}`)}
       </span>
     </button>
   )
@@ -61,13 +63,14 @@ function PropertyOption(props: {
 /** Default component. Property type selector grid. */
 function PropertyTypeSelector(props: IProps) {
   const { value, onChange, className } = props
+  const { t } = useTranslation("plan")
 
   return (
     <div className={cn("space-y-4", className)}>
       <div>
-        <h3 className="text-lg font-semibold">What type of property?</h3>
+        <h3 className="text-lg font-semibold">{t("propertyType.title")}</h3>
         <p className="text-sm text-muted-foreground">
-          Select the type of property you're looking to buy in Germany
+          {t("propertyType.subtitle")}
         </p>
       </div>
 

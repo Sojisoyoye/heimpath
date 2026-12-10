@@ -1,0 +1,400 @@
+{
+  "pageTitle": {
+    "list": "Your plans - HeimPath",
+    "detail": "Buying plan - HeimPath",
+    "new": "Create a buying plan - HeimPath",
+    "evaluate": "Check an apartment - HeimPath"
+  },
+  "paywall": {
+    "title": "Your buying journey comes with the HeimPath Pass",
+    "description": "Get personalised steps, checklists and deadlines for your purchase, from first viewing to the keys."
+  },
+  "unlock": {
+    "tickOff": "Tick off tasks and move through your steps",
+    "startNew": "Start new plans"
+  },
+  "list": {
+    "title": "Your plans",
+    "subtitle": "Each plan shows the next step of your purchase.",
+    "start": "Start a buying plan",
+    "readOnly": "Your plans are read-only without the HeimPath Pass. You can still open and delete them.",
+    "loadError": "Your plans didn't load. Check your connection and try again.",
+    "empty": "You have no plan yet. Start one to see the seven steps from your total cost to the keys."
+  },
+  "row": {
+    "allDone": "All steps done",
+    "next": "Next: {{title}}",
+    "options": "Options for {{title}}"
+  },
+  "menu": {
+    "label": "Plan options",
+    "delete": "Delete plan"
+  },
+  "delete": {
+    "title": "Delete this plan?",
+    "body": "This removes the plan and its progress. You can't undo this.",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "confirm": "Delete plan",
+    "success": "Plan deleted",
+    "error": "We couldn't delete the plan. Try again."
+  },
+  "loadError": {
+    "title": "This plan didn't load",
+    "body": "It may have been deleted, or it belongs to another account.",
+    "short": "This plan didn't load.",
+    "back": "Back to your plans"
+  },
+  "new": {
+    "title": "Create your buying plan",
+    "titleRental": "Start your journey",
+    "subtitle": "Answer up to 3 questions. Your seven-step plan appears next.",
+    "subtitleRental": "Choose buying or renting. Your step-by-step plan appears next."
+  },
+  "progress": {
+    "stepOf": "Step {{current}} of {{total}}",
+    "label": "Plan progress",
+    "valueText": "{{completed}} of {{total}} steps done",
+    "progress": "Progress"
+  },
+  "plan": {
+    "ariaLabel": "Your plan",
+    "complete": "You have finished every step. Congratulations on your purchase.",
+    "done": "Done",
+    "learnMore": "Learn more",
+    "back": "Back",
+    "nextStep": "Next step",
+    "optional": "Optional",
+    "seconds": "{{seconds}} sec",
+    "minutes": "{{minutes}} min",
+    "readingTime": "{{duration}} read"
+  },
+  "guides": {
+    "totalCost": "Calculate my total cost",
+    "borrow": "Check what I can borrow",
+    "evaluateApartment": "Evaluate an apartment",
+    "evaluateProperty": "Evaluate a property"
+  },
+  "readOnly": {
+    "notice": "Read-only without the HeimPath Pass. You can still read and delete this plan.",
+    "loading": "Loading…",
+    "taskDone": " (done)",
+    "taskOpen": " (open)"
+  },
+  "metaLine": {
+    "rentUpTo": "Rent up to {{amount}}",
+    "moveBy": "move by {{date}}",
+    "toRentOut": "to rent out",
+    "target": "target {{date}}"
+  },
+  "warning": {
+    "important": "Important"
+  },
+  "phases": {
+    "research": "Research",
+    "preparation": "Preparation",
+    "buying": "Buying",
+    "closing": "Closing",
+    "ownership": "Ownership",
+    "rental_setup": "Rental Setup",
+    "rental_search": "Apartment Search",
+    "rental_application": "Application",
+    "rental_contract": "Lease Review",
+    "rental_move_in": "Move-In"
+  },
+  "propertyTypes": {
+    "apartment": "Apartment (Eigentumswohnung)",
+    "house": "House (Einfamilienhaus)",
+    "multi_family": "Multi-family (Mehrfamilienhaus)",
+    "commercial": "Commercial (Gewerbeimmobilie)",
+    "land": "Land (Grundstück)"
+  },
+  "propertyNouns": {
+    "apartment": "Apartment",
+    "house": "House",
+    "multi_family": "Multi-family house",
+    "commercial": "Commercial property",
+    "land": "Land"
+  },
+  "financingTypes": {
+    "cash": "Cash purchase (Barkauf)",
+    "mortgage": "Mortgage (Hypothek)",
+    "mixed": "Mixed financing"
+  },
+  "detail": {
+    "overview": "Journey Overview",
+    "location": "Location:",
+    "property": "Property:",
+    "financing": "Financing:",
+    "budget": "Budget:",
+    "perMonth": " / month",
+    "started": "Started:",
+    "target": "Target:",
+    "timeLeft": "Typical time left:",
+    "days": "~{{days}} days",
+    "longerThanTarget": "Longer than the {{days}} days to your target date. Financing and the notary appointment take time, so plan a buffer.",
+    "stepsCount": "{{completed}} / {{total}} steps",
+    "backAria": "Back to your plans",
+    "rentalTitle": "Apartment search in {{state}}",
+    "buyingTitle": "{{property}} in {{state}}",
+    "propertyFallback": "Property",
+    "phaseOf": "Phase {{current}} of {{total}} —"
+  },
+  "portfolio": {
+    "inPortfolio": "This property is in your portfolio",
+    "inPortfolioBody": "Track performance, rental income, and running costs.",
+    "manage": "Manage portfolio",
+    "added": "Property added to your portfolio!",
+    "alreadyLinked": "This journey is already linked to a portfolio property.",
+    "failed": "Failed to create portfolio property. Please try again.",
+    "add": "Add to Portfolio",
+    "journeyComplete": "Your property journey is complete!",
+    "journeyCompleteBody": "Congratulations on your purchase! Track your property's performance, rental income, and expenses in your portfolio."
+  },
+  "phaseComplete": {
+    "allTitle": "All phases complete!",
+    "allBody": "Congratulations — you've completed every phase of your property journey.",
+    "title": "{{phase}} phase complete",
+    "fallback": "Great progress — ready to move on?",
+    "begin": "Begin {{phase}}",
+    "messages": {
+      "research": "You've laid the groundwork — your goals are clear and the market makes sense.",
+      "preparation": "You're financially ready. It's time to start searching for the right property.",
+      "buying": "You've committed to your property. The legal process is now underway.",
+      "closing": "The paperwork is signed and the keys are almost yours.",
+      "ownership": "You're a German property owner. Your next steps are getting settled in.",
+      "rental_setup": "Your search criteria are set. It's time to find your new home.",
+      "rental_search": "You found the right place. Now it's time to put in your application.",
+      "rental_application": "Your application package is ready. One more step to go.",
+      "rental_contract": "Your lease is reviewed and ready to sign.",
+      "rental_move_in": "You're all moved in — welcome to your new home!"
+    },
+    "stats": {
+      "budget": "Budget",
+      "location": "Location",
+      "marketAvg": "Market avg/m²",
+      "perSqm": "{{amount}}/m²",
+      "financing": "Financing",
+      "stepsDone": "Steps done",
+      "stepsDoneValue": "{{completed}} of {{total}}"
+    }
+  },
+  "stepCard": {
+    "status": {
+      "not_started": "Not Started",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "skipped": "Skipped"
+    },
+    "step": "Step {{number}}",
+    "forYou": "For you",
+    "forYouTooltip": "This step was added based on your questionnaire answers"
+  },
+  "tabs": {
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all"
+  },
+  "nextStep": {
+    "stepsProgress": "{{completed}} of {{total}} steps · {{percent}}%",
+    "stepTitle": "Step {{number}}: {{title}}",
+    "moreTasks_one": "+{{count}} more task",
+    "moreTasks_other": "+{{count}} more tasks",
+    "open": "Open next step"
+  },
+  "generating": {
+    "messages": {
+      "analyzing": "Analyzing your profile...",
+      "personalizing": "Personalizing steps...",
+      "preparing": "Preparing your journey..."
+    },
+    "title": "Generating your personalized journey...",
+    "ready": "Your journey is ready!",
+    "guide": "{{steps}}-step guide tailored to your profile",
+    "view": "View My Journey"
+  },
+  "summary": {
+    "title": "Review Your Journey",
+    "subtitle": "Here's a summary of your property buying journey",
+    "subtitleRental": "Here's a summary of your apartment rental journey",
+    "journeyType": "Journey Type",
+    "buy": "Buy Property",
+    "rent": "Rent Apartment",
+    "propertyType": "Property Type",
+    "purpose": "Purpose",
+    "location": "Location",
+    "financing": "Financing",
+    "budgetRange": "Budget Range",
+    "monthlyBudget": "Monthly Budget",
+    "range": "{{min}} - {{max}}",
+    "purchaseDate": "Target purchase date",
+    "moveInDate": "Target move-in date",
+    "residency": "Residency Status",
+    "notSpecified": "Not specified",
+    "readyTitle": "Ready to create your journey!",
+    "readyBody": "We'll generate a personalized step-by-step guide based on your profile. You can always update your preferences later.",
+    "propertyUse": {
+      "live_in": "Live in it",
+      "rent_out": "Rent it out"
+    },
+    "propertyTypes": {
+      "apartment": "apartment",
+      "house": "house",
+      "multi_family": "multi family",
+      "commercial": "commercial",
+      "land": "land"
+    },
+    "financingTypes": {
+      "cash": "cash",
+      "mortgage": "mortgage",
+      "mixed": "mixed"
+    },
+    "residencyStatus": {
+      "german_citizen": "German citizen",
+      "eu_citizen": "EU/EEA citizen",
+      "non_eu_resident": "Non-EU resident in Germany",
+      "non_resident": "Non-resident"
+    }
+  },
+  "wizard": {
+    "steps": {
+      "journey": "Journey",
+      "location": "Location",
+      "budget": "Budget",
+      "timeline": "Timeline",
+      "status": "Status"
+    },
+    "defaultTitle": "My Rental Journey",
+    "back": "Back",
+    "next": "Next",
+    "review": "Review",
+    "creating": "Creating Journey...",
+    "create": "Create My Journey",
+    "error": "Failed to create journey. Please try again."
+  },
+  "quickStart": {
+    "defaultTitle": "My Property Journey",
+    "purposeLegend": "What do you want to do?",
+    "purpose": {
+      "live_in": "Buy to live in",
+      "rent_out": "Buy to rent out"
+    },
+    "where": "Where?",
+    "optional": "(optional)",
+    "state": "State",
+    "notSure": "Not sure yet",
+    "city": "City",
+    "cityPlaceholder": "City, e.g. Leipzig",
+    "budget": "Budget",
+    "budgetPlaceholder": "e.g. 350.000",
+    "payingWith": "Paying with",
+    "financing": {
+      "mortgage": "Mortgage",
+      "cash": "Cash"
+    },
+    "property": "Property",
+    "creating": "Creating your plan…",
+    "create": "Create my plan",
+    "hint": "Choose live in or rent out to continue.",
+    "back": "Back",
+    "error": "We couldn't create your plan. Try again."
+  },
+  "budget": {
+    "title": "What is your budget?",
+    "titleRental": "What is your monthly rent budget?",
+    "subtitle": "Set your total purchase budget range in euros (optional)",
+    "subtitleRental": "Set your monthly rent range in euros (optional)",
+    "label": "Budget range",
+    "labelRental": "Maximum monthly rent budget",
+    "min": "Min.",
+    "minRental": "Min. monthly rent",
+    "max": "Max.",
+    "maxRental": "Max. monthly rent",
+    "invalid": "Min. cannot be greater than max."
+  },
+  "financingSelector": {
+    "title": "How will you finance?",
+    "subtitle": "Select your preferred financing method",
+    "descriptions": {
+      "cash": "Full payment without bank financing. Faster closing and stronger negotiating position.",
+      "mortgage": "Bank financing for the property. You'll need to arrange mortgage pre-approval.",
+      "mixed": "Combination of personal funds and bank financing. Common for larger purchases."
+    },
+    "mortgageTitle": "Mortgage financing for non-residents",
+    "mortgageBody": "German banks typically require 20-40% down payment for non-residents. We'll guide you through the mortgage process and required documentation.",
+    "guideLink": "View full mortgage guide →"
+  },
+  "journeyType": {
+    "title": "What would you like to do?",
+    "buying": {
+      "label": "Buy a property",
+      "description": "Seven steps from your total cost to the keys, with one thing to do at a time."
+    },
+    "rental": {
+      "label": "Rent an apartment",
+      "description": "From the search and your application to the lease and moving in."
+    }
+  },
+  "location": {
+    "title": "Where in Germany?",
+    "subtitle": "Select the state where you want to buy property",
+    "tax": "{{rate}} tax",
+    "infoTitle": "Property Transfer Tax in {{state}}",
+    "infoBody": "The Grunderwerbsteuer (property transfer tax) in {{state}} is {{rate}}. This is one of the additional costs you'll pay when purchasing property."
+  },
+  "propertyType": {
+    "title": "What type of property?",
+    "subtitle": "Select the type of property you're looking to buy in Germany"
+  },
+  "propertyUse": {
+    "title": "What do you plan to do with the property?",
+    "subtitle": "This helps us customize your journey with relevant guidance",
+    "live_in": {
+      "label": "Live in it",
+      "description": "You plan to move in and use the property as your primary or secondary residence."
+    },
+    "rent_out": {
+      "label": "Rent it out",
+      "description": "You plan to rent the property to tenants as an investment. We'll add landlord-specific guidance to your journey."
+    }
+  },
+  "residency": {
+    "title": "What's your residency status?",
+    "subtitle": "This helps us personalize your journey based on your situation",
+    "options": {
+      "german_citizen": "German citizen",
+      "eu_citizen": "EU/EEA citizen",
+      "non_eu_resident": "Non-EU resident in Germany",
+      "non_resident": "Non-resident (living abroad)"
+    },
+    "descriptions": {
+      "german_citizen": "You have German citizenship. Full access to all financing options.",
+      "eu_citizen": "You're a citizen of an EU/EEA country. Similar rights to German citizens for property purchase.",
+      "non_eu_resident": "You live in Germany but are not an EU citizen. May need additional documentation for financing.",
+      "non_resident": "You live outside Germany. Special considerations for remote buying and financing."
+    },
+    "notes": {
+      "non_eu_resident": "As a non-EU resident, you'll need to provide additional documentation such as residence permit, employment contract, and German tax returns for mortgage applications.",
+      "non_resident": "As a non-resident buyer, you can still purchase property in Germany. We'll guide you through remote buying processes, notary requirements, and international financing options."
+    },
+    "noteTitle": "Important information"
+  },
+  "timeline": {
+    "title": "When do you want to buy?",
+    "titleRental": "When do you want to move in?",
+    "subtitle": "Set a target date for your property purchase (optional)",
+    "subtitleRental": "Set a target date for your lease start (optional)",
+    "quickSelect": "Quick select",
+    "presets": {
+      "m3": "3 months",
+      "m6": "6 months",
+      "m12": "1 year",
+      "m24": "2 years"
+    },
+    "specificDate": "Or select a specific date",
+    "targetDate": "Target date:",
+    "clear": "Clear",
+    "typicalTitle": "Typical timeline",
+    "typical": "The property buying process in Germany typically takes 3-6 months from the start of your search to closing. Financing approval can add 4-8 weeks.",
+    "typicalRental": "The apartment search process in Germany typically takes 4-8 weeks from the start of your search to signing a lease. High-demand cities like Berlin or Munich can take longer."
+  }
+}

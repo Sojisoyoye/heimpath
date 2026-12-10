@@ -5,6 +5,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import type { JourneyPublic } from "@/models/journey"
 import { PlanMenu } from "./JourneyPlan/PlanMenu"
 import { PlanSegments } from "./JourneyPlan/PlanSegments"
@@ -22,6 +23,7 @@ interface IProps {
 /** Default component. A hairline row linking to the plan. */
 function JourneyRow(props: Readonly<IProps>) {
   const { journey, onDelete } = props
+  const { t } = useTranslation("plan")
   const position = planPosition(journey)
 
   return (
@@ -43,21 +45,24 @@ function JourneyRow(props: Readonly<IProps>) {
 
       <div className="space-y-2 md:w-40 md:shrink-0">
         <p className="tabular-nums text-sm">
-          Step {position.stepNumber} of {position.total}
+          {t("progress.stepOf", {
+            current: position.stepNumber,
+            total: position.total,
+          })}
         </p>
         <PlanSegments completed={position.completed} total={position.total} />
       </div>
 
       <p className="text-sm text-muted-foreground md:w-64 md:shrink-0">
         {position.isComplete
-          ? "All steps done"
-          : `Next: ${position.nextStep?.title ?? ""}`}
+          ? t("row.allDone")
+          : t("row.next", { title: position.nextStep?.title ?? "" })}
       </p>
 
       {onDelete && (
         <div className="absolute top-2 right-0 z-10 md:relative md:top-auto md:right-auto">
           <PlanMenu
-            label={`Options for ${journey.title}`}
+            label={t("row.options", { title: journey.title })}
             onDelete={() => onDelete(journey.id)}
           />
         </div>

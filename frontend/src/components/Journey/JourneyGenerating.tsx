@@ -5,6 +5,8 @@
 
 import { Check, Sparkles } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { JOURNEY_PHASES } from "@/common/constants"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import type { JourneyPhase, JourneyPublic } from "@/models/journey"
@@ -20,26 +22,10 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const SUBTITLE_MESSAGES = [
-  "Analyzing your profile...",
-  "Personalizing steps...",
-  "Preparing your journey...",
-]
+/** Keys of the cycling subtitles in plan.json (generating.messages.*). */
+const SUBTITLE_MESSAGES = ["analyzing", "personalizing", "preparing"] as const
 
 const SUBTITLE_INTERVAL_MS = 700
-
-const PHASE_LABELS: Record<JourneyPhase, string> = {
-  research: "Research",
-  preparation: "Preparation",
-  buying: "Buying",
-  closing: "Closing",
-  ownership: "Ownership",
-  rental_setup: "Rental Setup",
-  rental_search: "Apartment Search",
-  rental_application: "Application",
-  rental_contract: "Lease Review",
-  rental_move_in: "Move-In",
-}
 
 /******************************************************************************
                               Components
@@ -48,6 +34,7 @@ const PHASE_LABELS: Record<JourneyPhase, string> = {
 /** Default component. Post-wizard generation and completion screen. */
 function JourneyGenerating(props: IProps) {
   const { journey, phase, onViewJourney } = props
+  const { t } = useTranslation("plan")
   const [subtitleIndex, setSubtitleIndex] = useState(0)
   const [progress, setProgress] = useState(0)
 
@@ -97,11 +84,9 @@ function JourneyGenerating(props: IProps) {
       <div className="flex flex-col items-center justify-center space-y-6 py-16">
         <Sparkles className="h-5 w-5 text-primary animate-pulse" />
         <div className="space-y-2 text-center">
-          <h2 className="text-2xl font-bold">
-            Generating your personalized journey...
-          </h2>
+          <h2 className="text-2xl font-bold">{t("generating.title")}</h2>
           <p className="text-muted-foreground">
-            {SUBTITLE_MESSAGES[subtitleIndex]}
+            {t(`generating.messages.${SUBTITLE_MESSAGES[subtitleIndex]}`)}
           </p>
         </div>
         <ProgressBar value={progress} size="sm" className="max-w-xs" />
@@ -113,27 +98,29 @@ function JourneyGenerating(props: IProps) {
     <div className="flex flex-col items-center justify-center space-y-6 py-16">
       <Check className="h-5 w-5 text-primary" />
       <div className="space-y-2 text-center">
-        <h2 className="text-2xl font-bold">Your journey is ready!</h2>
+        <h2 className="text-2xl font-bold">{t("generating.ready")}</h2>
         <p className="text-muted-foreground">
-          {journey.steps.length}-step guide tailored to your profile
+          {t("generating.guide", { steps: journey.steps.length })}
         </p>
       </div>
 
       <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
-        {(Object.entries(PHASE_LABELS) as [JourneyPhase, string][])
-          .filter(([phaseKey]) => phaseCounts[phaseKey] > 0)
-          .map(([phaseKey, label]) => (
-            <Card key={phaseKey} className="text-center">
+        {JOURNEY_PHASES.filter(({ key }) => phaseCounts[key] > 0).map(
+          ({ key }) => (
+            <Card key={key} className="text-center">
               <CardContent className="p-4">
-                <p className="text-2xl font-bold">{phaseCounts[phaseKey]}</p>
-                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="text-2xl font-bold">{phaseCounts[key]}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(`phases.${key}`)}
+                </p>
               </CardContent>
             </Card>
-          ))}
+          ),
+        )}
       </div>
 
       <Button size="lg" onClick={onViewJourney}>
-        View My Journey
+        {t("generating.view")}
       </Button>
     </div>
   )

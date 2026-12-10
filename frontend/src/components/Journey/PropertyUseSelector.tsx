@@ -4,6 +4,7 @@
  */
 
 import { Building2, Home } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 
 interface IProps {
@@ -16,21 +17,10 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+/** Options; label and description are propertyUse.<value>.* in plan.json. */
 const PROPERTY_USE_OPTIONS = [
-  {
-    value: "live_in" as const,
-    label: "Live in it",
-    description:
-      "You plan to move in and use the property as your primary or secondary residence.",
-    Icon: Home,
-  },
-  {
-    value: "rent_out" as const,
-    label: "Rent it out",
-    description:
-      "You plan to rent the property to tenants as an investment. We'll add landlord-specific guidance to your journey.",
-    Icon: Building2,
-  },
+  { value: "live_in" as const, Icon: Home },
+  { value: "rent_out" as const, Icon: Building2 },
 ]
 
 /******************************************************************************
@@ -44,6 +34,7 @@ function PropertyUseOption(props: {
   onSelect: () => void
 }) {
   const { option, isSelected, onSelect } = props
+  const { t } = useTranslation("plan")
   const { Icon } = option
 
   return (
@@ -58,10 +49,12 @@ function PropertyUseOption(props: {
       <div className="flex items-center gap-3">
         <Icon className={cn("h-5 w-5", "text-primary")} />
         <span className={cn("text-lg font-medium", "text-foreground")}>
-          {option.label}
+          {t(`propertyUse.${option.value}.label`)}
         </span>
       </div>
-      <p className="text-sm text-muted-foreground">{option.description}</p>
+      <p className="text-sm text-muted-foreground">
+        {t(`propertyUse.${option.value}.description`)}
+      </p>
     </button>
   )
 }
@@ -69,15 +62,14 @@ function PropertyUseOption(props: {
 /** Default component. Property use intent selector. */
 function PropertyUseSelector(props: IProps) {
   const { value, onChange, className } = props
+  const { t } = useTranslation("plan")
 
   return (
     <div className={cn("space-y-4", className)}>
       <div>
-        <h3 className="text-lg font-semibold">
-          What do you plan to do with the property?
-        </h3>
+        <h3 className="text-lg font-semibold">{t("propertyUse.title")}</h3>
         <p className="text-sm text-muted-foreground">
-          This helps us customize your journey with relevant guidance
+          {t("propertyUse.subtitle")}
         </p>
       </div>
 

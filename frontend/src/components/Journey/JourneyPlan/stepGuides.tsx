@@ -5,6 +5,7 @@
  */
 
 import type { ReactNode } from "react"
+import { i18next } from "@/i18n"
 import type { JourneyPublic, JourneyStep } from "@/models/journey"
 import { BuyingCostsGuide } from "../StepContent/BuyingCostsGuide"
 import { DueDiligenceAndOffer } from "../StepContent/DueDiligenceAndOffer"
@@ -43,11 +44,11 @@ interface IStepGuide {
                               Functions
 ******************************************************************************/
 
-/** "an apartment" for apartments, "a property" otherwise (matches the backend). */
-function propertyNoun(journey: JourneyPublic): string {
+/** "Evaluate an apartment" for apartments, "Evaluate a property" otherwise (matches the backend). */
+function evaluateLabel(journey: JourneyPublic): string {
   return !journey.property_type || journey.property_type === "apartment"
-    ? "an apartment"
-    : "a property"
+    ? i18next.t("plan:guides.evaluateApartment")
+    : i18next.t("plan:guides.evaluateProperty")
 }
 
 function isMortgage(journey: JourneyPublic): boolean {
@@ -61,7 +62,7 @@ function isMortgage(journey: JourneyPublic): boolean {
 const STEP_GUIDES: Record<string, IStepGuide> = {
   total_cost: {
     cta: (journey) => ({
-      label: "Calculate my total cost",
+      label: i18next.t("plan:guides.totalCost"),
       to: "/calculators",
       search: {
         tab: "costs",
@@ -77,7 +78,7 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
   },
   financing_ready: {
     cta: () => ({
-      label: "Check what I can borrow",
+      label: i18next.t("plan:guides.borrow"),
       to: "/calculators",
       search: { tab: "eligibility" },
     }),
@@ -88,7 +89,7 @@ const STEP_GUIDES: Record<string, IStepGuide> = {
   },
   find_and_evaluate: {
     cta: (journey) => ({
-      label: `Evaluate ${propertyNoun(journey)}`,
+      label: evaluateLabel(journey),
       to: "/journeys/$journeyId/property-evaluation",
       params: { journeyId: journey.id },
     }),

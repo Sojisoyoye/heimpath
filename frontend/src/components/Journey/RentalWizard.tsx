@@ -7,6 +7,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { ArrowLeft, ArrowRight, Loader2, Sparkles } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -34,12 +35,13 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+/** Wizard steps; `titleKey` names wizard.steps.<key> in plan.json. */
 const RENTAL_WIZARD_STEPS = [
-  { id: 1, title: "Journey" },
-  { id: 2, title: "Location" },
-  { id: 3, title: "Budget" },
-  { id: 4, title: "Timeline" },
-  { id: 5, title: "Status" },
+  { id: 1, titleKey: "journey" },
+  { id: 2, titleKey: "location" },
+  { id: 3, titleKey: "budget" },
+  { id: 4, titleKey: "timeline" },
+  { id: 5, titleKey: "status" },
 ] as const
 
 const STORAGE_STATE_KEY = "heimpath-wizard-state"
@@ -65,6 +67,7 @@ function restoreStep(stored: string | null): number {
 /** Default component. Journey type choice plus the rental wizard steps. */
 function RentalWizard(props: Readonly<IProps>) {
   const { className } = props
+  const { t } = useTranslation("plan")
   const navigate = useNavigate()
   const createJourneyMutation = useCreateJourney()
 
@@ -190,7 +193,7 @@ function RentalWizard(props: Readonly<IProps>) {
       state.residencyStatus === "non_eu_resident"
 
     const journeyData: JourneyCreate = {
-      title: "My Rental Journey",
+      title: t("wizard.defaultTitle"),
       questionnaire: {
         journey_type: "rental",
         property_location: state.targetState,
@@ -326,7 +329,10 @@ function RentalWizard(props: Readonly<IProps>) {
           <WizardStepIndicator
             steps={wizardSteps
               .filter((s) => s.id >= FIRST_STEP)
-              .map((s) => ({ id: s.id, title: s.title }))}
+              .map((s) => ({
+                id: s.id,
+                title: t(`wizard.steps.${s.titleKey}`),
+              }))}
             currentStep={showSummary ? wizardSteps.length + 1 : currentStep}
             completedSteps={completedSteps}
           />
@@ -342,7 +348,7 @@ function RentalWizard(props: Readonly<IProps>) {
         ) : (
           <Button variant="outline" onClick={handleBack}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
+            {t("wizard.back")}
           </Button>
         )}
 
@@ -354,18 +360,18 @@ function RentalWizard(props: Readonly<IProps>) {
             {createJourneyMutation.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating Journey...
+                {t("wizard.creating")}
               </>
             ) : (
               <>
                 <Sparkles className="mr-2 h-4 w-4" />
-                Create My Journey
+                {t("wizard.create")}
               </>
             )}
           </Button>
         ) : (
           <Button onClick={handleNext} disabled={!canProceed()}>
-            {isLastStep ? "Review" : "Next"}
+            {isLastStep ? t("wizard.review") : t("wizard.next")}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         )}
@@ -373,7 +379,7 @@ function RentalWizard(props: Readonly<IProps>) {
 
       {createJourneyMutation.isError && (
         <p className="text-sm text-destructive text-center">
-          Failed to create journey. Please try again.
+          {t("wizard.error")}
         </p>
       )}
     </div>

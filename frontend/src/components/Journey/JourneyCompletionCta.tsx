@@ -3,14 +3,12 @@
  * Celebratory card with "Add to Portfolio" action shown when ownership phase is complete
  */
 
-import { useNavigate } from "@tanstack/react-router"
 import { Building2, Loader2, PartyPopper } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-import { ApiError } from "@/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { useCreatePropertyFromJourney } from "@/hooks/mutations"
-import useCustomToast from "@/hooks/useCustomToast"
+import { useAddToPortfolio } from "./usePlanActions"
 
 interface IProps {
   journeyId: string
@@ -22,28 +20,8 @@ interface IProps {
 
 function JourneyCompletionCta(props: Readonly<IProps>) {
   const { journeyId } = props
-  const navigate = useNavigate()
-  const createFromJourney = useCreatePropertyFromJourney()
-  const { showSuccessToast, showErrorToast } = useCustomToast()
-
-  const handleAddToPortfolio = () => {
-    createFromJourney.mutate(journeyId, {
-      onSuccess: (property) => {
-        showSuccessToast("Property added to your portfolio!")
-        navigate({
-          to: "/portfolio/$propertyId",
-          params: { propertyId: property.id },
-        })
-      },
-      onError: (err) => {
-        const message =
-          err instanceof ApiError && err.status === 409
-            ? "This journey is already linked to a portfolio property."
-            : "Failed to create portfolio property. Please try again."
-        showErrorToast(message)
-      },
-    })
-  }
+  const { t } = useTranslation("plan")
+  const { addToPortfolio, isPending } = useAddToPortfolio()
 
   return (
     <Card>
@@ -54,24 +32,23 @@ function JourneyCompletionCta(props: Readonly<IProps>) {
         />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg font-semibold">
-            Your property journey is complete!
+            {t("portfolio.journeyComplete")}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Congratulations on your purchase! Track your property's performance,
-            rental income, and expenses in your portfolio.
+            {t("portfolio.journeyCompleteBody")}
           </p>
         </div>
         <Button
-          onClick={handleAddToPortfolio}
-          disabled={createFromJourney.isPending}
+          onClick={() => addToPortfolio(journeyId)}
+          disabled={isPending}
           className="shrink-0"
         >
-          {createFromJourney.isPending ? (
+          {isPending ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
             <Building2 className="mr-2 h-4 w-4" />
           )}
-          Add to Portfolio
+          {t("portfolio.add")}
         </Button>
       </CardContent>
     </Card>

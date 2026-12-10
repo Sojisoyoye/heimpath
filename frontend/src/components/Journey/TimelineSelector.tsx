@@ -4,8 +4,9 @@
  */
 
 import { Calendar, Info } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-import { cn } from "@/common/utils"
+import { cn, formatDate } from "@/common/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -20,12 +21,8 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const TIMELINE_PRESETS = [
-  { label: "3 months", months: 3 },
-  { label: "6 months", months: 6 },
-  { label: "1 year", months: 12 },
-  { label: "2 years", months: 24 },
-] as const
+/** Preset lengths in months; labels are timeline.presets.m<months>. */
+const TIMELINE_PRESETS = [3, 6, 12, 24] as const
 
 /******************************************************************************
                               Functions
@@ -36,14 +33,6 @@ function getDateInMonths(months: number): string {
   const date = new Date()
   date.setMonth(date.getMonth() + months)
   return date.toISOString().split("T")[0]
-}
-
-/** Format date for display. */
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  })
 }
 
 /** Get minimum date (today). */
@@ -82,6 +71,7 @@ function PresetButton(props: {
 /** Default component. Timeline selector with presets and date picker. */
 function TimelineSelector(props: Readonly<IProps>) {
   const { value, onChange, isRental = false, className } = props
+  const { t } = useTranslation("plan")
 
   const handlePresetClick = (months: number) => {
     onChange(getDateInMonths(months))
@@ -98,14 +88,14 @@ function TimelineSelector(props: Readonly<IProps>) {
   // Check which preset matches the current value
   const getSelectedPreset = (): number | null => {
     if (!value) return null
-    for (const preset of TIMELINE_PRESETS) {
-      const presetDate = getDateInMonths(preset.months)
+    for (const months of TIMELINE_PRESETS) {
+      const presetDate = getDateInMonths(months)
       // Allow 7 days tolerance for matching
       const diff = Math.abs(
         new Date(value).getTime() - new Date(presetDate).getTime(),
       )
       if (diff < 7 * 24 * 60 * 60 * 1000) {
-        return preset.months
+        return months
       }
     }
     return null
@@ -117,36 +107,32 @@ function TimelineSelector(props: Readonly<IProps>) {
     <div className={cn("space-y-6", className)}>
       <div>
         <h3 className="text-lg font-semibold">
-          {isRental
-            ? "When do you want to move in?"
-            : "When do you want to buy?"}
+          {isRental ? t("timeline.titleRental") : t("timeline.title")}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {isRental
-            ? "Set a target date for your lease start (optional)"
-            : "Set a target date for your property purchase (optional)"}
+          {isRental ? t("timeline.subtitleRental") : t("timeline.subtitle")}
         </p>
       </div>
 
       <div className="space-y-4">
         <div>
           <Label className="text-sm text-muted-foreground mb-3 block">
-            Quick select
+            {t("timeline.quickSelect")}
           </Label>
           <div className="flex flex-wrap gap-2">
-            {TIMELINE_PRESETS.map((preset) => (
+            {TIMELINE_PRESETS.map((months) => (
               <PresetButton
-                key={preset.months}
-                label={preset.label}
-                isSelected={selectedPreset === preset.months}
-                onClick={() => handlePresetClick(preset.months)}
+                key={months}
+                label={t(`timeline.presets.m${months}`)}
+                isSelected={selectedPreset === months}
+                onClick={() => handlePresetClick(months)}
               />
             ))}
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="targetDate">Or select a specific date</Label>
+          <Label htmlFor="targetDate">{t("timeline.specificDate")}</Label>
           <div className="relative max-w-xs">
             <Calendar className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -163,15 +149,17 @@ function TimelineSelector(props: Readonly<IProps>) {
         {value && (
           <div className="flex items-center gap-4">
             <p className="text-sm">
-              Target date:{" "}
-              <span className="font-medium">{formatDate(value)}</span>
+              {t("timeline.targetDate")}{" "}
+              <span className="font-medium">
+                {formatDate(value, { month: "long", year: "numeric" })}
+              </span>
             </p>
             <button
               type="button"
               onClick={handleClear}
               className="text-sm text-muted-foreground hover:text-foreground underline"
             >
-              Clear
+              {t("timeline.clear")}
             </button>
           </div>
         )}
@@ -180,11 +168,9 @@ function TimelineSelector(props: Readonly<IProps>) {
       <div className="flex items-start gap-2">
         <Info className="h-5 w-5 shrink-0 text-primary" />
         <div className="text-sm">
-          <p className="font-medium">Typical timeline</p>
+          <p className="font-medium">{t("timeline.typicalTitle")}</p>
           <p className="text-muted-foreground">
-            {isRental
-              ? "The apartment search process in Germany typically takes 4-8 weeks from the start of your search to signing a lease. High-demand cities like Berlin or Munich can take longer."
-              : "The property buying process in Germany typically takes 3-6 months from the start of your search to closing. Financing approval can add 4-8 weeks."}
+            {isRental ? t("timeline.typicalRental") : t("timeline.typical")}
           </p>
         </div>
       </div>

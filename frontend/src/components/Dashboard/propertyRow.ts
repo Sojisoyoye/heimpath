@@ -5,32 +5,50 @@
 
 import { TRANSFER_TAX_STATES } from "@/common/constants/grunderwerbsteuer"
 import { formatMoney } from "@/common/utils"
+import { PERCENT_FORMATTER } from "@/common/utils/formatters"
+import { i18next } from "@/i18n"
+import { getDateLocale, getLocale } from "@/i18n/locales"
 import type { PropertyEvaluationSummary } from "@/models/propertyEvaluation"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-/** Short English state names; long ones are abbreviated as Germans do. */
+/** Short state names; long ones are abbreviated as Germans do. */
 const STATE_SHORT: Record<string, string> = {
   NW: "NRW",
   BW: "Baden-Württemberg",
   MV: "Mecklenburg-Vorpommern",
 }
 
-const STATE_NAMES: Record<string, string> = Object.fromEntries(
-  TRANSFER_TAX_STATES.map((s) => [s.code, STATE_SHORT[s.code] ?? s.nameEn]),
-)
+/** State names per language: English names in English, German ones otherwise. */
+const STATE_NAMES: Record<"en" | "de", Record<string, string>> = {
+  en: Object.fromEntries(
+    TRANSFER_TAX_STATES.map((s) => [s.code, STATE_SHORT[s.code] ?? s.nameEn]),
+  ),
+  de: Object.fromEntries(
+    TRANSFER_TAX_STATES.map((s) => [s.code, STATE_SHORT[s.code] ?? s.name]),
+  ),
+}
 
-const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-})
+/** English keeps its day-month dates ("9 Dec"); other languages use their own. */
+function dateLocale(): string {
+  return getLocale() === "en" ? "en-GB" : getDateLocale()
+}
 
-const LONG_DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-})
+function shortDate(value: string): string {
+  return new Intl.DateTimeFormat(dateLocale(), {
+    day: "numeric",
+    month: "short",
+  }).format(new Date(value))
+}
+
+function longDate(value: number): string {
+  return new Intl.DateTimeFormat(dateLocale(), {
+    day: "numeric",
+    month: "long",
+  }).format(new Date(value))
+}
 
 /******************************************************************************
                               Types
@@ -56,7 +74,9 @@ function flatTitle(ev: PropertyEvaluationSummary): string {
   return (
     ev.name?.trim() ||
     ev.address?.trim() ||
-    `Flat for ${formatMoney(ev.purchasePrice)}`
+    i18next.t("dashboard:row.flatFor", {
+      price: formatMoney(ev.purchasePrice),
+    })
   )
 }
 
@@ -64,10 +84,11 @@ function flatTitle(ev: PropertyEvaluationSummary): string {
 function flatMeta(ev: PropertyEvaluationSummary): string {
   const parts: string[] = []
   if (ev.squareMeters) parts.push(`${Math.round(ev.squareMeters)} m²`)
-  if (ev.stateCode && STATE_NAMES[ev.stateCode]) {
-    parts.push(STATE_NAMES[ev.stateCode])
+  const stateNames = STATE_NAMES[getLocale()]
+  if (ev.stateCode && stateNames[ev.stateCode]) {
+    parts.push(stateNames[ev.stateCode])
   }
-  parts.push(SHORT_DATE.format(new Date(ev.createdAt)))
+  parts.push(shortDate(ev.createdAt))
   return parts.join(" · ")
 }
 
@@ -83,7 +104,9 @@ function isTopUp(ev: PropertyEvaluationSummary): boolean {
 
 /** "You top up" or "Pays for itself". */
 function monthlyVerdict(ev: PropertyEvaluationSummary): string {
-  return isTopUp(ev) ? "You top up" : "Pays for itself"
+  return isTopUp(ev)
+    ? i18next.t("dashboard:row.topUp")
+    : i18next.t("dashboard:row.paysForItself")
 }
 
 /** "€57,777", "€0" when the figures give a negative amount, "–" if unknown. */
@@ -94,7 +117,8 @@ function cashText(ev: PropertyEvaluationSummary): string {
 
 /** "3.7%". */
 function yieldText(ev: PropertyEvaluationSummary): string {
-  return `${ev.grossRentalYield.toFixed(1)}%`
+  // Round as before (toFixed) so English output stays "3.7%".
+  return PERCENT_FORMATTER.format(Number(ev.grossRentalYield.toFixed(1)) / 100)
 }
 
 /** Red-flag summary. Without the pass the counts cover the top flag only. */
@@ -108,13 +132,16 @@ function flagSummary(ev: PropertyEvaluationSummary): IFlagSummary {
   const hidden = ev.redFlagsHidden ?? 0
   const others = total - high
 
-  let text = "Nothing flagged"
-  let shortText = "Nothing flagged"
+  let text = i18next.t("dashboard:flags.nothing")
+  let shortText = text
   if (high > 0) {
-    shortText = `${high} high risk`
-    text = others > 0 ? `${shortText}, ${others} more` : shortText
+    shortText = i18next.t("dashboard:flags.highRisk", { count: high })
+    text =
+      others > 0
+        ? i18next.t("dashboard:flags.withMore", { text: shortText, others })
+        : shortText
   } else if (total > 0) {
-    text = `${total} to check`
+    text = i18next.t("dashboard:flags.toCheck", { total })
     shortText = text
   }
 
@@ -122,7 +149,8 @@ function flagSummary(ev: PropertyEvaluationSummary): IFlagSummary {
     high,
     text,
     shortText,
-    hiddenText: hidden > 0 ? `${hidden} more with the pass` : null,
+    hiddenText:
+      hidden > 0 ? i18next.t("dashboard:flags.hidden", { hidden }) : null,
   }
 }
 
@@ -132,9 +160,8 @@ function checkedSentence(evaluations: PropertyEvaluationSummary[]): string {
   const latest = Math.max(
     ...evaluations.map((ev) => new Date(ev.createdAt).getTime()),
   )
-  const noun = count === 1 ? "flat" : "flats"
-  if (count === 0) return `0 ${noun} checked.`
-  return `${count} ${noun} checked. The last one on ${LONG_DATE.format(new Date(latest))}.`
+  if (count === 0) return i18next.t("dashboard:checkedNone")
+  return i18next.t("dashboard:checked", { count, date: longDate(latest) })
 }
 
 /******************************************************************************

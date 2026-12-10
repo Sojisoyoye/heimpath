@@ -3,6 +3,7 @@
  * Reusable dialog for confirming journey deletion
  */
 
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,21 +29,20 @@ interface IProps {
 /** Default component. Confirmation dialog for journey deletion. */
 function DeleteJourneyDialog(props: IProps) {
   const { open, onOpenChange, onConfirm, isPending = false } = props
+  const { t } = useTranslation("plan")
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete this plan?</DialogTitle>
-          <DialogDescription>
-            This removes the plan and its progress. You can&apos;t undo this.
-          </DialogDescription>
+          <DialogTitle>{t("delete.title")}</DialogTitle>
+          <DialogDescription>{t("delete.body")}</DialogDescription>
         </DialogHeader>
 
         <DialogFooter className="mt-4">
           <DialogClose asChild>
             <Button variant="outline" disabled={isPending}>
-              Cancel
+              {t("delete.cancel")}
             </Button>
           </DialogClose>
           <Button
@@ -50,7 +50,7 @@ function DeleteJourneyDialog(props: IProps) {
             onClick={onConfirm}
             disabled={isPending}
           >
-            {isPending ? "Deleting…" : "Delete plan"}
+            {isPending ? t("delete.deleting") : t("delete.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

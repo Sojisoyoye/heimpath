@@ -4,6 +4,7 @@
  * "Learn more" content is optional and not counted.
  */
 
+import { i18next } from "@/i18n"
 import type { JourneyStep } from "@/models/journey"
 
 /******************************************************************************
@@ -42,13 +43,15 @@ function stepReadingSeconds(step: JourneyStep, ctaLabel?: string): number {
 
 /** "20 sec" or "2 min". */
 function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${seconds} sec`
-  return `${Math.ceil(seconds / 60)} min`
+  if (seconds < 60) return i18next.t("plan:plan.seconds", { seconds })
+  return i18next.t("plan:plan.minutes", { minutes: Math.ceil(seconds / 60) })
 }
 
 /** "20 sec read" or "2 min read". */
 function formatReadingTime(seconds: number): string {
-  return `${formatDuration(seconds)} read`
+  return i18next.t("plan:plan.readingTime", {
+    duration: formatDuration(seconds),
+  })
 }
 
 /******************************************************************************

@@ -1,0 +1,400 @@
+{
+  "pageTitle": {
+    "list": "Ihre Pläne - HeimPath",
+    "detail": "Kaufplan - HeimPath",
+    "new": "Kaufplan erstellen - HeimPath",
+    "evaluate": "Wohnung prüfen - HeimPath"
+  },
+  "paywall": {
+    "title": "Ihr Kaufplan ist im HeimPath Pass enthalten",
+    "description": "Persönliche Schritte, Checklisten und Fristen für Ihren Kauf, von der ersten Besichtigung bis zur Schlüsselübergabe."
+  },
+  "unlock": {
+    "tickOff": "Aufgaben abhaken und Schritt für Schritt vorankommen",
+    "startNew": "Neue Pläne anlegen"
+  },
+  "list": {
+    "title": "Ihre Pläne",
+    "subtitle": "Jeder Plan zeigt den nächsten Schritt Ihres Kaufs.",
+    "start": "Kaufplan starten",
+    "readOnly": "Ohne HeimPath Pass können Sie Ihre Pläne nur lesen. Öffnen und löschen können Sie sie weiterhin.",
+    "loadError": "Ihre Pläne wurden nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "empty": "Sie haben noch keinen Plan. Starten Sie einen, um die sieben Schritte von Ihren Gesamtkosten bis zur Schlüsselübergabe zu sehen."
+  },
+  "row": {
+    "allDone": "Alle Schritte erledigt",
+    "next": "Als Nächstes: {{title}}",
+    "options": "Optionen für {{title}}"
+  },
+  "menu": {
+    "label": "Planoptionen",
+    "delete": "Plan löschen"
+  },
+  "delete": {
+    "title": "Diesen Plan löschen?",
+    "body": "Der Plan und Ihr Fortschritt werden entfernt. Das lässt sich nicht rückgängig machen.",
+    "cancel": "Abbrechen",
+    "deleting": "Wird gelöscht…",
+    "confirm": "Plan löschen",
+    "success": "Plan gelöscht",
+    "error": "Der Plan konnte nicht gelöscht werden. Versuchen Sie es erneut."
+  },
+  "loadError": {
+    "title": "Dieser Plan wurde nicht geladen",
+    "body": "Er wurde möglicherweise gelöscht oder gehört zu einem anderen Konto.",
+    "short": "Dieser Plan wurde nicht geladen.",
+    "back": "Zurück zu Ihren Plänen"
+  },
+  "new": {
+    "title": "Erstellen Sie Ihren Kaufplan",
+    "titleRental": "Starten Sie Ihren Weg",
+    "subtitle": "Beantworten Sie bis zu 3 Fragen. Danach sehen Sie Ihren Plan in sieben Schritten.",
+    "subtitleRental": "Wählen Sie Kaufen oder Mieten. Danach sehen Sie Ihren Plan Schritt für Schritt."
+  },
+  "progress": {
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "label": "Planfortschritt",
+    "valueText": "{{completed}} von {{total}} Schritten erledigt",
+    "progress": "Fortschritt"
+  },
+  "plan": {
+    "ariaLabel": "Ihr Plan",
+    "complete": "Sie haben alle Schritte erledigt. Herzlichen Glückwunsch zu Ihrem Kauf.",
+    "done": "Erledigt",
+    "learnMore": "Mehr erfahren",
+    "back": "Zurück",
+    "nextStep": "Nächster Schritt",
+    "optional": "Optional",
+    "seconds": "{{seconds}} Sek.",
+    "minutes": "{{minutes}} Min.",
+    "readingTime": "{{duration}} Lesezeit"
+  },
+  "guides": {
+    "totalCost": "Gesamtkosten berechnen",
+    "borrow": "Finanzierungsrahmen prüfen",
+    "evaluateApartment": "Wohnung prüfen",
+    "evaluateProperty": "Immobilie prüfen"
+  },
+  "readOnly": {
+    "notice": "Ohne HeimPath Pass nur lesbar. Sie können diesen Plan weiterhin lesen und löschen.",
+    "loading": "Wird geladen…",
+    "taskDone": " (erledigt)",
+    "taskOpen": " (offen)"
+  },
+  "metaLine": {
+    "rentUpTo": "Miete bis {{amount}}",
+    "moveBy": "Einzug bis {{date}}",
+    "toRentOut": "zur Vermietung",
+    "target": "Ziel {{date}}"
+  },
+  "warning": {
+    "important": "Wichtig"
+  },
+  "phases": {
+    "research": "Recherche",
+    "preparation": "Vorbereitung",
+    "buying": "Kauf",
+    "closing": "Abschluss",
+    "ownership": "Eigentum",
+    "rental_setup": "Suchkriterien",
+    "rental_search": "Wohnungssuche",
+    "rental_application": "Bewerbung",
+    "rental_contract": "Mietvertrag prüfen",
+    "rental_move_in": "Einzug"
+  },
+  "propertyTypes": {
+    "apartment": "Eigentumswohnung",
+    "house": "Einfamilienhaus",
+    "multi_family": "Mehrfamilienhaus",
+    "commercial": "Gewerbeimmobilie",
+    "land": "Grundstück"
+  },
+  "propertyNouns": {
+    "apartment": "Wohnung",
+    "house": "Haus",
+    "multi_family": "Mehrfamilienhaus",
+    "commercial": "Gewerbeimmobilie",
+    "land": "Grundstück"
+  },
+  "financingTypes": {
+    "cash": "Barkauf",
+    "mortgage": "Baufinanzierung",
+    "mixed": "Gemischte Finanzierung"
+  },
+  "detail": {
+    "overview": "Überblick",
+    "location": "Ort:",
+    "property": "Immobilie:",
+    "financing": "Finanzierung:",
+    "budget": "Budget:",
+    "perMonth": " / Monat",
+    "started": "Begonnen:",
+    "target": "Ziel:",
+    "timeLeft": "Übliche Restdauer:",
+    "days": "ca. {{days}} Tage",
+    "longerThanTarget": "Länger als die {{days}} Tage bis zu Ihrem Zieldatum. Finanzierung und Notartermin brauchen Zeit, planen Sie also einen Puffer ein.",
+    "stepsCount": "{{completed}} / {{total}} Schritte",
+    "backAria": "Zurück zu Ihren Plänen",
+    "rentalTitle": "Wohnungssuche in {{state}}",
+    "buyingTitle": "{{property}} in {{state}}",
+    "propertyFallback": "Immobilie",
+    "phaseOf": "Phase {{current}} von {{total}} –"
+  },
+  "portfolio": {
+    "inPortfolio": "Diese Immobilie ist in Ihrem Portfolio",
+    "inPortfolioBody": "Verfolgen Sie Wertentwicklung, Mieteinnahmen und laufende Kosten.",
+    "manage": "Portfolio verwalten",
+    "added": "Immobilie zu Ihrem Portfolio hinzugefügt",
+    "alreadyLinked": "Dieser Plan ist bereits mit einer Immobilie im Portfolio verknüpft.",
+    "failed": "Die Immobilie konnte nicht im Portfolio angelegt werden. Versuchen Sie es erneut.",
+    "add": "Zum Portfolio hinzufügen",
+    "journeyComplete": "Ihr Immobilienkauf ist abgeschlossen",
+    "journeyCompleteBody": "Herzlichen Glückwunsch zu Ihrem Kauf. Verfolgen Sie Wertentwicklung, Mieteinnahmen und Ausgaben Ihrer Immobilie in Ihrem Portfolio."
+  },
+  "phaseComplete": {
+    "allTitle": "Alle Phasen abgeschlossen",
+    "allBody": "Herzlichen Glückwunsch – Sie haben jede Phase Ihres Immobilienkaufs abgeschlossen.",
+    "title": "Phase {{phase}} abgeschlossen",
+    "fallback": "Gut vorangekommen – bereit für den nächsten Schritt?",
+    "begin": "{{phase}} beginnen",
+    "messages": {
+      "research": "Die Grundlage steht: Ihre Ziele sind klar und Sie kennen den Markt.",
+      "preparation": "Ihre Finanzierung steht. Jetzt können Sie mit der Suche nach der passenden Immobilie beginnen.",
+      "buying": "Sie haben sich für Ihre Immobilie entschieden. Der rechtliche Ablauf hat begonnen.",
+      "closing": "Die Verträge sind unterschrieben und die Schlüssel fast in Ihrer Hand.",
+      "ownership": "Sie sind Immobilieneigentümer in Deutschland. Als Nächstes geht es ums Ankommen.",
+      "rental_setup": "Ihre Suchkriterien stehen. Jetzt finden Sie Ihr neues Zuhause.",
+      "rental_search": "Sie haben die passende Wohnung gefunden. Jetzt reichen Sie Ihre Bewerbung ein.",
+      "rental_application": "Ihre Bewerbungsunterlagen sind fertig. Nur noch ein Schritt.",
+      "rental_contract": "Ihr Mietvertrag ist geprüft und bereit zur Unterschrift.",
+      "rental_move_in": "Sie sind eingezogen – willkommen in Ihrem neuen Zuhause!"
+    },
+    "stats": {
+      "budget": "Budget",
+      "location": "Ort",
+      "marketAvg": "Marktschnitt/m²",
+      "perSqm": "{{amount}}/m²",
+      "financing": "Finanzierung",
+      "stepsDone": "Schritte erledigt",
+      "stepsDoneValue": "{{completed}} von {{total}}"
+    }
+  },
+  "stepCard": {
+    "status": {
+      "not_started": "Nicht begonnen",
+      "in_progress": "In Bearbeitung",
+      "completed": "Erledigt",
+      "skipped": "Übersprungen"
+    },
+    "step": "Schritt {{number}}",
+    "forYou": "Für Sie",
+    "forYouTooltip": "Dieser Schritt wurde aufgrund Ihrer Antworten im Fragebogen ergänzt"
+  },
+  "tabs": {
+    "collapseAll": "Alle zuklappen",
+    "expandAll": "Alle aufklappen"
+  },
+  "nextStep": {
+    "stepsProgress": "{{completed}} von {{total}} Schritten · {{percent}} %",
+    "stepTitle": "Schritt {{number}}: {{title}}",
+    "moreTasks_one": "+{{count}} weitere Aufgabe",
+    "moreTasks_other": "+{{count}} weitere Aufgaben",
+    "open": "Nächsten Schritt öffnen"
+  },
+  "generating": {
+    "messages": {
+      "analyzing": "Ihr Profil wird ausgewertet...",
+      "personalizing": "Schritte werden angepasst...",
+      "preparing": "Ihr Plan wird vorbereitet..."
+    },
+    "title": "Ihr persönlicher Plan wird erstellt...",
+    "ready": "Ihr Plan ist fertig!",
+    "guide": "Leitfaden in {{steps}} Schritten, auf Ihr Profil zugeschnitten",
+    "view": "Meinen Plan ansehen"
+  },
+  "summary": {
+    "title": "Angaben prüfen",
+    "subtitle": "Hier ist eine Zusammenfassung Ihres Immobilienkaufs",
+    "subtitleRental": "Hier ist eine Zusammenfassung Ihrer Wohnungssuche",
+    "journeyType": "Vorhaben",
+    "buy": "Immobilie kaufen",
+    "rent": "Wohnung mieten",
+    "propertyType": "Immobilienart",
+    "purpose": "Nutzung",
+    "location": "Ort",
+    "financing": "Finanzierung",
+    "budgetRange": "Budgetrahmen",
+    "monthlyBudget": "Monatliches Budget",
+    "range": "{{min}} - {{max}}",
+    "purchaseDate": "Geplantes Kaufdatum",
+    "moveInDate": "Geplantes Einzugsdatum",
+    "residency": "Aufenthaltsstatus",
+    "notSpecified": "Keine Angabe",
+    "readyTitle": "Bereit, Ihren Plan zu erstellen!",
+    "readyBody": "Wir erstellen einen persönlichen Leitfaden Schritt für Schritt auf Basis Ihres Profils. Ihre Angaben können Sie später jederzeit ändern.",
+    "propertyUse": {
+      "live_in": "Selbst wohnen",
+      "rent_out": "Vermieten"
+    },
+    "propertyTypes": {
+      "apartment": "Wohnung",
+      "house": "Haus",
+      "multi_family": "Mehrfamilienhaus",
+      "commercial": "Gewerbe",
+      "land": "Grundstück"
+    },
+    "financingTypes": {
+      "cash": "Barkauf",
+      "mortgage": "Darlehen",
+      "mixed": "Gemischt"
+    },
+    "residencyStatus": {
+      "german_citizen": "Deutsche Staatsangehörigkeit",
+      "eu_citizen": "EU-/EWR-Bürger",
+      "non_eu_resident": "Nicht-EU-Bürger mit Wohnsitz in Deutschland",
+      "non_resident": "Wohnsitz im Ausland"
+    }
+  },
+  "wizard": {
+    "steps": {
+      "journey": "Vorhaben",
+      "location": "Ort",
+      "budget": "Budget",
+      "timeline": "Zeitplan",
+      "status": "Status"
+    },
+    "defaultTitle": "Meine Wohnungssuche",
+    "back": "Zurück",
+    "next": "Weiter",
+    "review": "Prüfen",
+    "creating": "Plan wird erstellt...",
+    "create": "Meinen Plan erstellen",
+    "error": "Der Plan konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "quickStart": {
+    "defaultTitle": "Mein Immobilienkauf",
+    "purposeLegend": "Was haben Sie vor?",
+    "purpose": {
+      "live_in": "Kaufen und selbst wohnen",
+      "rent_out": "Kaufen und vermieten"
+    },
+    "where": "Wo?",
+    "optional": "(optional)",
+    "state": "Bundesland",
+    "notSure": "Noch offen",
+    "city": "Stadt",
+    "cityPlaceholder": "Stadt, z. B. Leipzig",
+    "budget": "Budget",
+    "budgetPlaceholder": "z. B. 350.000",
+    "payingWith": "Bezahlung",
+    "financing": {
+      "mortgage": "Darlehen",
+      "cash": "Bar"
+    },
+    "property": "Immobilie",
+    "creating": "Ihr Plan wird erstellt…",
+    "create": "Meinen Plan erstellen",
+    "hint": "Wählen Sie Selbst wohnen oder Vermieten, um fortzufahren.",
+    "back": "Zurück",
+    "error": "Ihr Plan konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "budget": {
+    "title": "Wie hoch ist Ihr Budget?",
+    "titleRental": "Wie hoch ist Ihr monatliches Mietbudget?",
+    "subtitle": "Legen Sie Ihren Budgetrahmen für den Kauf in Euro fest (optional)",
+    "subtitleRental": "Legen Sie Ihren monatlichen Mietrahmen in Euro fest (optional)",
+    "label": "Budgetrahmen",
+    "labelRental": "Maximales monatliches Mietbudget",
+    "min": "Min.",
+    "minRental": "Min. Monatsmiete",
+    "max": "Max.",
+    "maxRental": "Max. Monatsmiete",
+    "invalid": "Das Minimum darf nicht über dem Maximum liegen."
+  },
+  "financingSelector": {
+    "title": "Wie möchten Sie finanzieren?",
+    "subtitle": "Wählen Sie Ihre bevorzugte Finanzierungsart",
+    "descriptions": {
+      "cash": "Vollständige Zahlung ohne Bankfinanzierung. Schnellerer Abschluss und bessere Verhandlungsposition.",
+      "mortgage": "Bankfinanzierung für die Immobilie. Sie benötigen eine Finanzierungszusage.",
+      "mixed": "Kombination aus Eigenkapital und Bankfinanzierung. Üblich bei größeren Käufen."
+    },
+    "mortgageTitle": "Baufinanzierung ohne Wohnsitz in Deutschland",
+    "mortgageBody": "Deutsche Banken verlangen von Käufern ohne Wohnsitz in Deutschland in der Regel 20-40 % Eigenkapital. Wir begleiten Sie durch die Finanzierung und die nötigen Unterlagen.",
+    "guideLink": "Zum vollständigen Finanzierungsratgeber →"
+  },
+  "journeyType": {
+    "title": "Was möchten Sie tun?",
+    "buying": {
+      "label": "Immobilie kaufen",
+      "description": "Sieben Schritte von Ihren Gesamtkosten bis zur Schlüsselübergabe, immer eine Aufgabe nach der anderen."
+    },
+    "rental": {
+      "label": "Wohnung mieten",
+      "description": "Von der Suche und Ihrer Bewerbung bis zum Mietvertrag und Einzug."
+    }
+  },
+  "location": {
+    "title": "Wo in Deutschland?",
+    "subtitle": "Wählen Sie das Bundesland, in dem Sie kaufen möchten",
+    "tax": "{{rate}} Steuer",
+    "infoTitle": "Grunderwerbsteuer in {{state}}",
+    "infoBody": "Die Grunderwerbsteuer in {{state}} beträgt {{rate}}. Sie gehört zu den Kaufnebenkosten, die Sie beim Immobilienkauf zahlen."
+  },
+  "propertyType": {
+    "title": "Welche Art von Immobilie?",
+    "subtitle": "Wählen Sie die Art der Immobilie, die Sie in Deutschland kaufen möchten"
+  },
+  "propertyUse": {
+    "title": "Was haben Sie mit der Immobilie vor?",
+    "subtitle": "So können wir Ihren Plan mit passenden Hinweisen ergänzen",
+    "live_in": {
+      "label": "Selbst wohnen",
+      "description": "Sie möchten einziehen und die Immobilie als Haupt- oder Zweitwohnsitz nutzen."
+    },
+    "rent_out": {
+      "label": "Vermieten",
+      "description": "Sie möchten die Immobilie als Kapitalanlage vermieten. Wir ergänzen Ihren Plan um Hinweise für Vermieter."
+    }
+  },
+  "residency": {
+    "title": "Wie ist Ihr Aufenthaltsstatus?",
+    "subtitle": "So können wir Ihren Plan an Ihre Situation anpassen",
+    "options": {
+      "german_citizen": "Deutsche Staatsangehörigkeit",
+      "eu_citizen": "EU-/EWR-Bürger",
+      "non_eu_resident": "Nicht-EU-Bürger mit Wohnsitz in Deutschland",
+      "non_resident": "Wohnsitz im Ausland"
+    },
+    "descriptions": {
+      "german_citizen": "Sie haben die deutsche Staatsangehörigkeit. Ihnen stehen alle Finanzierungsmöglichkeiten offen.",
+      "eu_citizen": "Sie sind Bürger eines EU- oder EWR-Landes. Beim Immobilienkauf haben Sie ähnliche Rechte wie deutsche Staatsangehörige.",
+      "non_eu_resident": "Sie leben in Deutschland, sind aber kein EU-Bürger. Für die Finanzierung brauchen Sie eventuell zusätzliche Unterlagen.",
+      "non_resident": "Sie leben außerhalb Deutschlands. Kauf und Finanzierung aus der Ferne haben eigene Besonderheiten."
+    },
+    "notes": {
+      "non_eu_resident": "Als Nicht-EU-Bürger reichen Sie für den Kreditantrag zusätzliche Unterlagen ein, etwa Aufenthaltstitel, Arbeitsvertrag und deutsche Steuerbescheide.",
+      "non_resident": "Auch ohne Wohnsitz in Deutschland können Sie hier eine Immobilie kaufen. Wir begleiten Sie durch den Kauf aus der Ferne, die Anforderungen beim Notar und internationale Finanzierungsmöglichkeiten."
+    },
+    "noteTitle": "Wichtige Information"
+  },
+  "timeline": {
+    "title": "Wann möchten Sie kaufen?",
+    "titleRental": "Wann möchten Sie einziehen?",
+    "subtitle": "Legen Sie ein Zieldatum für Ihren Kauf fest (optional)",
+    "subtitleRental": "Legen Sie ein Zieldatum für Ihren Mietbeginn fest (optional)",
+    "quickSelect": "Schnellauswahl",
+    "presets": {
+      "m3": "3 Monate",
+      "m6": "6 Monate",
+      "m12": "1 Jahr",
+      "m24": "2 Jahre"
+    },
+    "specificDate": "Oder wählen Sie ein Datum",
+    "targetDate": "Zieldatum:",
+    "clear": "Zurücksetzen",
+    "typicalTitle": "Üblicher Zeitrahmen",
+    "typical": "Ein Immobilienkauf in Deutschland dauert vom Beginn der Suche bis zum Abschluss in der Regel 3-6 Monate. Die Finanzierungszusage kann 4-8 Wochen zusätzlich dauern.",
+    "typicalRental": "Die Wohnungssuche in Deutschland dauert vom Beginn der Suche bis zur Unterschrift unter den Mietvertrag in der Regel 4-8 Wochen. In gefragten Städten wie Berlin oder München kann es länger dauern."
+  }
+}

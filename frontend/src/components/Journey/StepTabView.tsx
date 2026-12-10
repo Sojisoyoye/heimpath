@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { JOURNEY_PHASES } from "@/common/constants"
 import type { JourneyPhase, JourneyStep } from "@/models/journey"
 import { PhaseCompletionCta } from "./PhaseCompletionCta"
@@ -43,6 +44,7 @@ function StepTabView(props: IProps) {
     requestedPhase,
     scrollToActiveKey,
   } = props
+  const { t } = useTranslation("plan")
 
   const activeStep = steps.find((s) => s.step_number === activeStepNumber)
   const defaultPhase = initialPhase ?? activeStep?.phase ?? "research"
@@ -200,7 +202,7 @@ function StepTabView(props: IProps) {
     const phaseStepsForNav = stepsByPhase[p.key as JourneyPhase]
     return {
       key: p.key,
-      label: p.label,
+      label: t(`phases.${p.key}`),
       stepCount: phaseStepsForNav.length,
       completedSteps: phaseStepsForNav.filter(
         (s) => s.status === "completed" || s.status === "skipped",
@@ -225,7 +227,7 @@ function StepTabView(props: IProps) {
             onClick={handleToggleAll}
             className="text-xs text-muted-foreground hover:text-foreground"
           >
-            {allExpanded ? "Collapse all" : "Expand all"}
+            {allExpanded ? t("tabs.collapseAll") : t("tabs.expandAll")}
           </button>
         </div>
       )}

@@ -4,6 +4,7 @@
  */
 
 import { Check } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 
@@ -78,14 +79,15 @@ function StepDot(props: {
 /** Default component. Wizard step indicator showing progress through steps. */
 function WizardStepIndicator(props: IProps) {
   const { steps, currentStep, completedSteps, className } = props
+  const { t } = useTranslation("plan")
 
   // Step ids may not start at 1 (e.g. when the journey-type step is skipped),
   // so display positions rather than ids.
   const currentIndex = steps.findIndex((s) => s.id === currentStep)
   const isSummary = currentIndex === -1
   const mobileLabel = isSummary
-    ? "Review"
-    : `Step ${currentIndex + 1} of ${steps.length}`
+    ? t("wizard.review")
+    : t("progress.stepOf", { current: currentIndex + 1, total: steps.length })
 
   return (
     <div className={cn("space-y-1", className)}>
