@@ -17,9 +17,15 @@ function LandingHeader() {
   return (
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6">
-        <Logo variant="full" asLink={false} />
+        {/* Icon-only below sm so the header CTA fits a 360px screen. */}
+        <div className="hidden sm:block">
+          <Logo variant="full" asLink={false} />
+        </div>
+        <div className="sm:hidden">
+          <Logo variant="icon" asLink={false} />
+        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Button
             variant="ghost"
             size="sm"
