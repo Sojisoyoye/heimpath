@@ -9,6 +9,7 @@ Fonts: Inter Regular and Bold (SIL Open Font License 1.1, see
 dash signs.
 """
 
+import math
 from dataclasses import dataclass, field
 from functools import lru_cache
 from io import BytesIO
@@ -55,14 +56,19 @@ class OgCard:
 # ---------------------------------------------------------------------------
 
 
+def round_half_up(value: float) -> int:
+    """Round like JavaScript's Math.round (0.5 up, -0.5 to 0), not banker's."""
+    return math.floor(value + 0.5)
+
+
 def format_eur(amount: float) -> str:
     """Whole euros with German digit grouping, e.g. 300000 -> '300.000 €'."""
-    return f"{round(abs(amount)):,}".replace(",", ".") + " €"
+    return f"{abs(round_half_up(amount)):,}".replace(",", ".") + " €"
 
 
 def format_signed_eur(amount: float) -> str:
     """Signed whole euros: '+85 €', '−240 €' (sign carries the meaning)."""
-    rounded = round(amount)
+    rounded = round_half_up(amount)
     sign = "+" if rounded > 0 else MINUS if rounded < 0 else ""
     return f"{sign}{format_eur(rounded)}"
 
@@ -98,19 +104,35 @@ def _wrap(text: str, font: ImageFont.FreeTypeFont, width: int) -> list[str]:
     return lines
 
 
+def _truncate(line: str, font: ImageFont.FreeTypeFont, width: int) -> str:
+    """Cut a line that is wider than ``width`` and end it with an ellipsis."""
+    if font.getlength(line) <= width:
+        return line
+    while line and font.getlength(f"{line}…") > width:
+        line = line[:-1]
+    return f"{line.rstrip(' .,;:')}…"
+
+
 def _fit_headline(
     text: str, max_lines: int
 ) -> tuple[ImageFont.FreeTypeFont, list[str]]:
-    """Largest headline size that fits in ``max_lines`` lines."""
+    """Largest headline size that fits in ``max_lines`` lines.
+
+    Falls back to the smallest size, cutting extra lines and any single word
+    wider than the card (e.g. a long German compound) with an ellipsis.
+    """
     for size in _HEADLINE_SIZES:
         font = _font(True, size)
         lines = _wrap(text, font, _CONTENT_WIDTH)
-        if len(lines) <= max_lines:
+        fits = all(font.getlength(line) <= _CONTENT_WIDTH for line in lines)
+        if len(lines) <= max_lines and fits:
             return font, lines
     font = _font(True, _HEADLINE_SIZES[-1])
-    lines = _wrap(text, font, _CONTENT_WIDTH)[:max_lines]
-    lines[-1] = lines[-1].rstrip(".,;:") + "…"
-    return font, lines
+    wrapped = _wrap(text, font, _CONTENT_WIDTH)
+    lines = wrapped[:max_lines]
+    if len(wrapped) > max_lines:
+        lines[-1] = f"{lines[-1].rstrip(' .,;:')}…"
+    return font, [_truncate(line, font, _CONTENT_WIDTH) for line in lines]
 
 
 def _draw_brand(draw: ImageDraw.ImageDraw) -> None:

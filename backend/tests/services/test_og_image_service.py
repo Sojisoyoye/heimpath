@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from app.core import og_card
 from app.schemas.financing import FinancingAssessmentPublicResponse
 from app.schemas.ownership_comparison import OwnershipComparisonPublicResponse
 from app.schemas.property_evaluation import PropertyEvaluationPublicResponse
@@ -46,6 +47,10 @@ class TestFormatting:
             (-240.0, f"{MINUS}240 €"),
             (0.2, "0 €"),
             (-1_234.6, f"{MINUS}1.235 €"),
+            # Half up like Math.round in the frontend, not banker's rounding
+            (2.5, "+3 €"),
+            (-2.5, f"{MINUS}2 €"),
+            (84.5, "+85 €"),
         ],
     )
     def test_signed_eur(self, amount: float, expected: str) -> None:
@@ -143,8 +148,10 @@ class TestRender:
                 subline="Transfer tax, notary, land registry and agent fees",
             ),
             OgCard(kicker="Glossary", headline="word " * 60),
+            OgCard(kicker="Glossary", headline=""),
+            OgCard(kicker="Glossary", headline="Grundstücks" * 12),
         ],
-        ids=["figures", "subline", "overflowing-headline"],
+        ids=["figures", "subline", "overflowing-headline", "empty", "long-word"],
     )
     def test_renders_small_og_png(self, card: OgCard) -> None:
         png = og_image_service.render_card(card)
@@ -152,3 +159,21 @@ class TestRender:
         assert image.size == (og_image_service.OG_WIDTH, og_image_service.OG_HEIGHT)
         assert image.format == "PNG"
         assert len(png) < 100_000
+
+
+class TestFitHeadline:
+    def test_empty_headline_has_no_lines(self) -> None:
+        _, lines = og_card._fit_headline("", 3)
+        assert lines == []
+
+    def test_long_word_is_cut_to_the_card_width(self) -> None:
+        font, lines = og_card._fit_headline("Grundstücks" * 12, 2)
+        assert len(lines) == 1
+        assert lines[0].endswith("…")
+        assert font.getlength(lines[0]) <= og_card._CONTENT_WIDTH
+
+    def test_too_many_lines_end_with_an_ellipsis(self) -> None:
+        font, lines = og_card._fit_headline("word " * 60, 2)
+        assert len(lines) == 2
+        assert lines[-1].endswith("…")
+        assert all(font.getlength(line) <= og_card._CONTENT_WIDTH for line in lines)

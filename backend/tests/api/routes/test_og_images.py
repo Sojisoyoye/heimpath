@@ -14,6 +14,7 @@ from PIL import Image
 from sqlmodel import Session
 
 from app.core.config import settings
+from app.main import app
 from app.services import og_image_service
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 from tests.api.routes.test_calculation_share_links import (
@@ -95,12 +96,32 @@ class TestOgImages:
         assert image.size == (1200, 630)
         assert len(r.content) < 100_000
 
-    def test_head_request_is_allowed(
+    def test_head_returns_headers_without_rendering(
+        self,
+        client: TestClient,
+        owner: dict[str, str],
+        kind: ShareKind,
+        rendered_cards: list[og_image_service.OgCard],
+    ) -> None:
+        saved = _save(client, owner, kind)
+        share_id = _share(client, owner, kind, saved["id"])
+
+        r = client.head(_og_path(kind, share_id))
+
+        assert r.status_code == 200
+        assert r.content == b""
+        assert r.headers["content-type"] == "image/png"
+        for header, value in PUBLIC_SHARE_HEADERS.items():
+            assert r.headers[header] == value
+        assert rendered_cards == []
+
+    def test_head_on_revoked_link_404s(
         self, client: TestClient, owner: dict[str, str], kind: ShareKind
     ) -> None:
         saved = _save(client, owner, kind)
         share_id = _share(client, owner, kind, saved["id"])
-        assert client.head(_og_path(kind, share_id)).status_code == 200
+        client.delete(kind.share_path(saved["id"]), headers=owner)
+        assert client.head(_og_path(kind, share_id)).status_code == 404
 
     def test_revoked_link_404s(
         self, client: TestClient, owner: dict[str, str], kind: ShareKind
@@ -164,3 +185,13 @@ def test_evaluation_card_shows_verdict_and_three_figures(
         ),
         "Price per m²": "5.000 €",
     }
+
+
+def test_overlong_share_id_is_rejected(client: TestClient) -> None:
+    assert client.get(f"{API}/og/evaluation/{'a' * 33}.png").status_code == 422
+
+
+def test_og_images_are_not_in_the_openapi_schema() -> None:
+    """Image URLs for og:image, not API calls: no generated client methods."""
+    paths = app.openapi()["paths"]
+    assert not [path for path in paths if path.startswith(f"{API}/og")]

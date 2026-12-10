@@ -15,6 +15,7 @@ from app.core.og_card import (
     format_pct_from_decimal,
     format_signed_eur,
     render_card,
+    round_half_up,
 )
 from app.schemas.financing import FinancingAssessmentPublicResponse
 from app.schemas.ownership_comparison import OwnershipComparisonPublicResponse
@@ -34,6 +35,7 @@ __all__ = [
     "is_owner_occupied",
     "ownership_card",
     "render_card",
+    "round_half_up",
 ]
 
 
@@ -45,12 +47,14 @@ def is_owner_occupied(evaluation: PropertyEvaluationPublicResponse) -> bool:
 def evaluation_verdict(evaluation: PropertyEvaluationPublicResponse) -> str:
     """Plain-language verdict from the before-tax monthly cashflow.
 
-    Kept in step with ``evaluationVerdict`` in the frontend's shared page.
+    Same wording and rounding as the headline of ``evaluationVerdict`` in
+    the frontend's shared page. The figures differ on purpose: the image
+    leaves the cashflow to the headline and shows the price per m² instead.
     """
     cashflow = format_signed_eur(evaluation.monthly_cashflow_pretax)
     if is_owner_occupied(evaluation):
         return f"Owning this flat: {cashflow} a month before tax"
-    if round(evaluation.monthly_cashflow_pretax) >= 0:
+    if round_half_up(evaluation.monthly_cashflow_pretax) >= 0:
         return f"Rent covers costs and loan: {cashflow} a month before tax"
     return f"Rent does not cover costs and loan: {cashflow} a month before tax"
 
@@ -81,7 +85,7 @@ def financing_card(assessment: FinancingAssessmentPublicResponse) -> OgCard:
         kicker="Mortgage eligibility check",
         headline=f"Chance of mortgage approval: {assessment.likelihood_label}",
         figures=(
-            ("Eligibility score", f"{round(assessment.total_score)} / 100"),
+            ("Eligibility score", f"{round_half_up(assessment.total_score)} / 100"),
             ("Max loan estimate", assessment.max_loan_band),
         ),
     )
@@ -98,7 +102,7 @@ def ownership_card(comparison: OwnershipComparisonPublicResponse) -> OgCard:
     }
     breakeven = (
         f"Year {comparison.breakeven_year}"
-        if comparison.breakeven_year
+        if comparison.breakeven_year is not None
         else "Not within the holding period"
     )
     return OgCard(

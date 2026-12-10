@@ -1,7 +1,10 @@
 /**
  * Plain-language verdict of a shared property evaluation, built from the
- * public, before-tax figures only. Kept in step with `evaluation_verdict`
- * in backend/app/services/og_image_service.py (the share image).
+ * public, before-tax figures only. The headline uses the same wording and
+ * rounding (half up) as `evaluation_verdict` in
+ * backend/app/services/og_image_service.py, so page and share image agree.
+ * The figures differ on purpose: the page leads with the cashflow, the image
+ * leaves it to the headline and shows the price per m² instead.
  */
 
 import { formatEur } from "@/common/utils"
