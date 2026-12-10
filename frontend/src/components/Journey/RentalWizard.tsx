@@ -313,31 +313,38 @@ function RentalWizard(props: Readonly<IProps>) {
   }
 
   const isLastStep = currentStep === wizardSteps.length && !showSummary
+  // The buy-or-rent choice is one calm screen: no rental step indicator yet.
+  const isChoiceStep = currentStep === FIRST_STEP && !showSummary
   const isSubmitStep = showSummary
 
   return (
     <div className={cn("space-y-8 overflow-hidden", className)}>
-      <WizardStepIndicator
-        steps={wizardSteps
-          .filter((s) => s.id >= FIRST_STEP)
-          .map((s) => ({ id: s.id, title: s.title }))}
-        currentStep={showSummary ? wizardSteps.length + 1 : currentStep}
-        completedSteps={completedSteps}
-      />
-
-      <Card>
-        <CardContent className="pt-6">{renderStep()}</CardContent>
-      </Card>
+      {isChoiceStep ? (
+        renderStep()
+      ) : (
+        <>
+          <WizardStepIndicator
+            steps={wizardSteps
+              .filter((s) => s.id >= FIRST_STEP)
+              .map((s) => ({ id: s.id, title: s.title }))}
+            currentStep={showSummary ? wizardSteps.length + 1 : currentStep}
+            completedSteps={completedSteps}
+          />
+          <Card>
+            <CardContent className="pt-6">{renderStep()}</CardContent>
+          </Card>
+        </>
+      )}
 
       <div className="flex items-center justify-between gap-4">
-        <Button
-          variant="outline"
-          onClick={handleBack}
-          disabled={currentStep === FIRST_STEP && !showSummary}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
+        {isChoiceStep ? (
+          <span />
+        ) : (
+          <Button variant="outline" onClick={handleBack}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+        )}
 
         {isSubmitStep ? (
           <Button

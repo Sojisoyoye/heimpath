@@ -58,7 +58,7 @@ function RentalSearchGuide(_props: Readonly<IProps>) {
         items={[
           {
             icon: MapPin,
-            label: "Location Research",
+            label: "Location research",
             detail:
               "Research neighborhoods by commute time, amenities, and safety. Rent varies significantly between city districts — check the local Mietspiegel for fair prices.",
           },

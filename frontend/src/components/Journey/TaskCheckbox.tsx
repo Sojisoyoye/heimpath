@@ -37,9 +37,8 @@ function TaskCheckbox(props: IProps) {
   return (
     <div
       className={cn(
-        "flex min-h-[44px] items-start gap-3 rounded-lg border p-3 transition-colors",
-        task.is_completed && "bg-muted/50",
-        !disabled && "hover:bg-muted/30",
+        "flex min-h-[44px] items-start gap-3 rounded-md px-2 py-2.5 transition-colors",
+        !disabled && "hover:bg-muted",
         className,
       )}
     >
@@ -48,24 +47,24 @@ function TaskCheckbox(props: IProps) {
         checked={task.is_completed}
         onCheckedChange={handleChange}
         disabled={disabled}
-        className="mt-0.5 size-5 sm:size-4"
+        className="mt-0.5 size-5 shadow-none data-[state=checked]:border-foreground data-[state=checked]:bg-foreground sm:size-4 dark:data-[state=checked]:bg-foreground"
       />
       <label
         htmlFor={`task-${task.id}`}
         className={cn(
-          "flex-1 cursor-pointer text-sm leading-relaxed",
+          "flex-1 cursor-pointer text-[15px] leading-snug",
           task.is_completed && "text-muted-foreground line-through",
           disabled && "cursor-not-allowed",
         )}
       >
         {task.title}
         {showOptionalLabel && !task.is_required && (
-          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+          <span className="ml-1.5 text-[13px] font-normal text-ink-3 no-underline">
             Optional
           </span>
         )}
         {task.description && (
-          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+          <span className="mt-0.5 block text-[13px] font-normal text-muted-foreground">
             {task.description}
           </span>
         )}

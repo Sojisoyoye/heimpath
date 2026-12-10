@@ -20,7 +20,7 @@ function OwnershipTransferGuide(_props: Readonly<IProps>) {
   return (
     <div className="space-y-4">
       <GuidanceCard
-        title="Grundbuch Ownership Entry"
+        title="Your entry in the Grundbuch"
         description="Legal ownership transfers when you are entered as Eigentümer in the Grundbuch — not at the moment of signing."
         items={[
           {
@@ -31,7 +31,7 @@ function OwnershipTransferGuide(_props: Readonly<IProps>) {
           },
           {
             icon: Home,
-            label: "Confirm the Entry",
+            label: "Confirm the entry",
             detail:
               "Ask your notary to provide a copy of the updated Grundbuchauszug once the entry is complete. This is your definitive proof of ownership — keep it permanently.",
           },
@@ -39,18 +39,18 @@ function OwnershipTransferGuide(_props: Readonly<IProps>) {
         tip="Even before the Grundbuch entry, you are the economic owner from the Übergabe (handover) date once full payment is confirmed. Insurance and running costs shift to you from that date."
       />
       <GuidanceCard
-        title="Property Handover (Übergabe)"
+        title="Handover (Übergabe)"
         description="Document the handover carefully to protect yourself from disputes over pre-existing defects."
         items={[
           {
             icon: KeyRound,
-            label: "Key Handover and Meter Readings",
+            label: "Key handover and meter readings",
             detail:
               "Collect all keys and codes. Record gas, electricity, water, and heat meter readings in the Übergabeprotokoll. Both buyer and seller should sign the protocol.",
           },
           {
             icon: ClipboardCheck,
-            label: "Document Defects",
+            label: "Note any defects",
             detail:
               "Note any defects visible during handover in the protocol. Defects discovered after signing that are not in the protocol are harder to claim against the seller once ownership transfers.",
           },

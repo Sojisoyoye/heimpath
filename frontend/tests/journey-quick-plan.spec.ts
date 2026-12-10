@@ -10,7 +10,7 @@ import { expect, type Page, test } from "@playwright/test"
 
 /**
  * Opens the buying quick start. With the rental journey flag on, the page
- * first asks buy vs rent; choosing "Buy Property" leads to the same form.
+ * first asks buy vs rent; choosing "Buy a property" leads to the same form.
  */
 async function openQuickStart(page: Page) {
   await page.goto("/journeys/new")
@@ -19,7 +19,7 @@ async function openQuickStart(page: Page) {
   })
   await expect(heading).toBeVisible({ timeout: 10_000 })
   if ((await heading.textContent())?.trim() === "Start your journey") {
-    await page.getByRole("button", { name: /Buy Property/ }).click()
+    await page.getByRole("button", { name: /Buy a property/ }).click()
     await page.getByRole("button", { name: "Next" }).click()
   }
   await expect(
@@ -47,7 +47,7 @@ test.describe("quick-plan buying journey", () => {
   }) => {
     await createPlan(page)
 
-    const plan = page.getByRole("navigation", { name: "Your plan" })
+    const plan = page.getByRole("list", { name: "Your plan" })
     await expect(plan.getByTestId("plan-step-item")).toHaveCount(7)
     await expect(plan).toContainText("Know your total cost")
     await expect(plan).toContainText("Get the keys and register")
@@ -57,6 +57,12 @@ test.describe("quick-plan buying journey", () => {
     await expect(
       card.getByRole("heading", { name: "Know your total cost" }),
     ).toBeVisible()
+    // One h1, one primary action, no phase tabs or badges
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+    await expect(page.locator("main [data-primary-cta]")).toHaveCount(1)
+    await expect(page.getByRole("tab")).toHaveCount(0)
+    await expect(page.getByText(/Phase$/)).toHaveCount(0)
+    await expect(page.getByText("Your personalized real estate journey")).toHaveCount(0)
     await expect(card).toContainText(/sec read/)
     await expect(
       card.getByRole("link", { name: "Calculate my total cost" }),
@@ -71,7 +77,9 @@ test.describe("quick-plan buying journey", () => {
 
     const card = page.getByTestId("plan-step-card")
     await card.getByText("Calculate your total buying cost").click()
-    await expect(page.getByTestId("plan-progress")).toContainText("1 of 7 done")
+    await expect(
+      page.getByTestId("plan-progress").getByRole("progressbar"),
+    ).toHaveAttribute("aria-valuenow", "1")
 
     await card.getByRole("button", { name: "Next step" }).click()
     await expect(page.getByTestId("plan-progress")).toContainText("Step 2 of 7")
@@ -189,7 +197,7 @@ test.describe("quick-plan buying journey", () => {
     page,
   }) => {
     await createPlan(page)
-    const plan = page.getByRole("navigation", { name: "Your plan" })
+    const plan = page.getByRole("list", { name: "Your plan" })
     await plan.getByTestId("plan-step-item").nth(2).click()
 
     await expect(
@@ -236,22 +244,26 @@ test.describe("quick-plan buying journey", () => {
 test.describe("quick-plan buying journey on mobile", () => {
   test.use({ viewport: { width: 393, height: 852 } })
 
-  test("the step card comes before the step list", async ({ page }) => {
+  test("the open step is on the first screen and picking a step opens it", async ({
+    page,
+  }) => {
     await createPlan(page)
 
     const card = page.getByTestId("plan-step-card")
-    const list = page.getByRole("navigation", { name: "Your plan" })
     const cardBox = await card.boundingBox()
-    const listBox = await list.boundingBox()
     expect(cardBox).not.toBeNull()
-    expect(listBox).not.toBeNull()
-    // Card starts on the first screen and sits above the list
     expect(cardBox?.y ?? Infinity).toBeLessThan(852)
-    expect(cardBox?.y ?? Infinity).toBeLessThan(listBox?.y ?? 0)
 
-    // Picking a step from the list scrolls back to the card
-    await list.getByTestId("plan-step-item").nth(4).click()
-    const title = card.getByRole("heading", { level: 2 })
+    // Picking another step opens it in place and moves focus to its title
+    await page
+      .getByRole("list", { name: "Your plan" })
+      .getByTestId("plan-step-item")
+      .nth(4)
+      .click()
+    const title = page
+      .getByTestId("plan-step-card")
+      .getByRole("heading", { level: 2 })
+    await expect(title).toHaveText("Review the contract and sign at the notary")
     await expect(title).toBeFocused()
     await expect(title).toBeInViewport()
   })

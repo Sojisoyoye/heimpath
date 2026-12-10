@@ -1,7 +1,7 @@
 /**
  * Plan Step Card
- * One quick-plan step: why it matters, up to three tasks, one primary CTA,
- * collapsed "Learn more" guide and Back / Next step navigation.
+ * The open step in the plan: why it matters, up to three tasks, one primary
+ * CTA, a collapsed "Learn more" guide and quiet Back / Next step buttons.
  */
 
 import { Link } from "@tanstack/react-router"
@@ -10,7 +10,6 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react"
 import { isPathEnabled } from "@/common/constants/features"
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import type { JourneyPublic, JourneyStep } from "@/models/journey"
 import { GuideActionsContext } from "../StepContent/GuideActionsContext"
 import { TaskCheckbox } from "../TaskCheckbox"
@@ -25,6 +24,8 @@ interface IProps {
   onNext?: () => void
   /** Focus and scroll to the step title on mount (after Back / Next / select). */
   focusOnMount?: boolean
+  /** The step's number marker, shown beside the title. */
+  marker?: ReactNode
 }
 
 /******************************************************************************
@@ -38,13 +39,13 @@ function LearnMore(props: Readonly<{ children: ReactNode }>) {
   const regionId = useId()
 
   return (
-    <div className="border-t pt-3">
+    <div>
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={regionId}
         onClick={() => setIsOpen((v) => !v)}
-        className="flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        className="-ml-1 flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
       >
         <ChevronDown
           className={cn(
@@ -59,7 +60,7 @@ function LearnMore(props: Readonly<{ children: ReactNode }>) {
         id={regionId}
         data-testid="plan-learn-more"
         hidden={!isOpen}
-        className="mt-3 space-y-4"
+        className="mt-2 space-y-6"
       >
         {/* Learn more is reading only: the card's single CTA stays the action */}
         {isOpen && (
@@ -74,7 +75,8 @@ function LearnMore(props: Readonly<{ children: ReactNode }>) {
 
 /** Default component. Focused card for the selected step. */
 function PlanStepCard(props: Readonly<IProps>) {
-  const { journey, step, onTaskToggle, onBack, onNext, focusOnMount } = props
+  const { journey, step, onTaskToggle, onBack, onNext, focusOnMount, marker } =
+    props
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -97,25 +99,39 @@ function PlanStepCard(props: Readonly<IProps>) {
   const readingSeconds = stepReadingSeconds(step, cta?.label)
 
   return (
-    <Card data-testid="plan-step-card" className="gap-4">
-      <CardHeader className="space-y-1.5">
-        <p className="text-xs font-medium text-muted-foreground">
-          {formatReadingTime(readingSeconds)}
-        </p>
-        <h2
-          ref={titleRef}
-          tabIndex={-1}
-          className="scroll-mt-20 text-xl font-semibold leading-tight focus:outline-none"
-        >
-          {step.title}
-        </h2>
-        {step.description && (
-          <p className="text-sm text-muted-foreground">{step.description}</p>
-        )}
-      </CardHeader>
+    <section
+      data-testid="plan-step-card"
+      aria-labelledby={`plan-step-${step.id}`}
+      className="py-5"
+    >
+      <div
+        className="flex items-start gap-3 px-1"
+        data-testid="plan-step-item"
+        aria-current="step"
+      >
+        {marker}
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <h2
+            id={`plan-step-${step.id}`}
+            ref={titleRef}
+            tabIndex={-1}
+            className="scroll-mt-20 text-xl font-semibold leading-tight tracking-[-0.01em] focus:outline-none focus-visible:underline"
+          >
+            {step.title}
+          </h2>
+          {step.description && (
+            <p className="text-[15px] text-muted-foreground">
+              {step.description}
+            </p>
+          )}
+          <p className="text-[13px] text-ink-3">
+            {formatReadingTime(readingSeconds)}
+          </p>
+        </div>
+      </div>
 
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
+      <div className="mt-4 space-y-5 sm:pl-8">
+        <div className="space-y-0.5">
           {step.tasks.map((task) => (
             <TaskCheckbox
               key={task.id}
@@ -129,30 +145,44 @@ function PlanStepCard(props: Readonly<IProps>) {
         </div>
 
         {showCta && cta && (
-          <Button asChild size="lg" className="w-full sm:w-auto">
+          <Button
+            asChild
+            size="lg"
+            className="h-12 w-full px-4 text-[15px] sm:h-10 sm:w-auto sm:text-sm"
+            data-primary-cta
+          >
             <Link to={cta.to} params={cta.params} search={cta.search}>
               {cta.label}
-              <ArrowRight className="ml-1 h-4 w-4" />
+              <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
         )}
 
         {guide && <LearnMore>{guide.learnMore({ journey, step })}</LearnMore>}
-      </CardContent>
 
-      <CardFooter className="justify-between gap-3 border-t pt-4">
-        <Button variant="ghost" onClick={onBack} disabled={!onBack}>
-          <ArrowLeft className="mr-1 h-4 w-4" />
-          Back
-        </Button>
-        {onNext && (
-          <Button variant={showCta ? "outline" : "default"} onClick={onNext}>
-            Next step
-            <ArrowRight className="ml-1 h-4 w-4" />
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            disabled={!onBack}
+            className="-ml-3 text-muted-foreground"
+          >
+            <ArrowLeft className="mr-1 h-4 w-4" aria-hidden="true" />
+            Back
           </Button>
-        )}
-      </CardFooter>
-    </Card>
+          {onNext && (
+            <Button
+              variant={showCta ? "outline" : "default"}
+              onClick={onNext}
+              {...(showCta ? {} : { "data-primary-cta": true })}
+            >
+              Next step
+              <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }
 

@@ -31,7 +31,7 @@ function RentalMoveInGuide(_props: Readonly<IProps>) {
           },
           {
             icon: MapPin,
-            label: "Anmeldung (Address Registration)",
+            label: "Anmeldung (address registration)",
             detail:
               "Register your new address at the Burgeramt within 14 days. You'll need the Wohnungsgeberbestatigung (landlord confirmation form) and your ID. Book an appointment online — walk-ins have long waits.",
           },

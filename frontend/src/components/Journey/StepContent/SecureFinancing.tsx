@@ -24,7 +24,7 @@ interface IProps {
 function CashBuyerNotice() {
   return (
     <GuidanceCard
-      title="Paying in Cash"
+      title="Paying in cash"
       description="Your journey is set up for a cash purchase — no mortgage financing required."
       items={[]}
       tip="You can still use the financing calculators to model scenarios or compare with a mortgage purchase."
@@ -45,8 +45,8 @@ function SecureFinancing(props: Readonly<IProps>) {
     <Tabs defaultValue="check">
       <TabsList className="grid w-full grid-cols-3">
         <TabsTrigger value="check">1. Finances</TabsTrigger>
-        <TabsTrigger value="preapproval">2. Pre-Approval</TabsTrigger>
-        <TabsTrigger value="compare">3. Compare Offers</TabsTrigger>
+        <TabsTrigger value="preapproval">2. Pre-approval</TabsTrigger>
+        <TabsTrigger value="compare">3. Compare offers</TabsTrigger>
       </TabsList>
       <TabsContent value="check" className="mt-4">
         <FinanceCheck step={step} />

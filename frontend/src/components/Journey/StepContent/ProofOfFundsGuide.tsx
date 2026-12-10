@@ -20,18 +20,18 @@ function ProofOfFundsGuide(_props: Readonly<IProps>) {
   return (
     <div className="space-y-4">
       <GuidanceCard
-        title="Equity and Liquid Assets"
+        title="Equity and savings"
         description="German lenders typically require 20–30% equity plus enough to cover all closing costs."
         items={[
           {
             icon: PiggyBank,
-            label: "Eigenkapital (Equity)",
+            label: "Eigenkapital (equity)",
             detail:
               "Show recent bank statements (last 3 months) demonstrating you hold the required equity. Savings accounts, securities, and existing property equity all count.",
           },
           {
             icon: Banknote,
-            label: "Closing Cost Reserve",
+            label: "Reserve for buying costs",
             detail:
               "Keep an additional 8–12% of the purchase price liquid for Grunderwerbsteuer, notary, and Makler fees. This must come from your own funds — it cannot be financed.",
           },
@@ -39,18 +39,18 @@ function ProofOfFundsGuide(_props: Readonly<IProps>) {
         tip="Some sellers request a Finanzierungsbestätigung (financing confirmation letter) from your bank before accepting an offer. Request this early."
       />
       <GuidanceCard
-        title="Credit and Income Documents"
+        title="Credit and income documents"
         description="Lenders and sellers check that you can pay the price and repay the loan."
         items={[
           {
             icon: BadgeCheck,
-            label: "Schufa Credit Report",
+            label: "SCHUFA credit report",
             detail:
               "Obtain a free annual Schufa report at meineschufa.de. Address any errors before applying for a mortgage — banks will check this automatically.",
           },
           {
             icon: FileSearch,
-            label: "Proof of Income",
+            label: "Proof of income",
             detail:
               "Prepare the last 3 Gehaltsabrechnungen (payslips), your most recent Steuerbescheid (tax assessment), and employment contract. Self-employed buyers need 2 years of Gewinn-und-Verlustrechnung.",
           },
