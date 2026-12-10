@@ -10,7 +10,7 @@
 const SITE_URL = "https://heimpath.com"
 const SITE_NAME = "HeimPath"
 const DEFAULT_DESCRIPTION =
-  "Calculate the exact cost of buying property in Germany as a foreigner — Grunderwerbsteuer, notary, mortgage. In English."
+  "Estimate the full cost of buying property in Germany as a foreigner — Grunderwerbsteuer, notary, mortgage. In English."
 const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og-heimpath.jpg`
 const DEFAULT_OG_IMAGE_WIDTH = "1200"
 const DEFAULT_OG_IMAGE_HEIGHT = "630"
