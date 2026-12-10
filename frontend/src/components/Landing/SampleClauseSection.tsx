@@ -31,8 +31,11 @@ function RiskPanel(props: Readonly<IClauseProps>) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-lg border border-amber-300/60 bg-amber-50 p-4 text-amber-900 dark:border-amber-700/40 dark:bg-amber-950/20 dark:text-amber-200">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+      <div className="flex items-start gap-3 rounded-lg border p-4 text-foreground">
+        <AlertTriangle
+          aria-hidden="true"
+          className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+        />
         <p className="text-sm leading-relaxed">{clause.riskSummary}</p>
       </div>
       <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
@@ -49,7 +52,7 @@ function SampleClauseCard(props: Readonly<IClauseProps>) {
   const { clause } = props
 
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm">
+    <div className="rounded-lg border bg-card p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-semibold">{clause.title}</p>
@@ -98,8 +101,8 @@ function SampleClauseSection() {
       <div className="mx-auto max-w-4xl px-4 md:px-6">
         <AnimateIn>
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              See It in Action
+            <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
+              See it in action
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
               A typical clause from a German purchase contract, translated into
@@ -116,7 +119,7 @@ function SampleClauseSection() {
         <div className="mt-8 text-center">
           <Link
             to="/signup"
-            className="text-sm font-medium text-primary underline underline-offset-4"
+            className="text-sm rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             Explain my contract
           </Link>

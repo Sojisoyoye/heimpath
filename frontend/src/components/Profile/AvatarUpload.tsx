@@ -87,7 +87,7 @@ function AvatarUpload(props: IProps) {
       >
         <Avatar className="h-20 w-20">
           {avatarUrl && <AvatarImage src={avatarUrl} alt={fullName} />}
-          <AvatarFallback className="text-2xl font-semibold bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400">
+          <AvatarFallback className="text-2xl font-semibold bg-muted text-foreground">
             {getInitials(fullName)}
           </AvatarFallback>
         </Avatar>

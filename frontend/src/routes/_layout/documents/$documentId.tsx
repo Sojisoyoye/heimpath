@@ -92,8 +92,8 @@ function DocumentDetailPage() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
-          <h2 className="text-lg font-semibold text-destructive">
+        <div className="rounded-lg border p-6 text-center">
+          <h2 className="text-lg font-semibold text-foreground">
             Failed to load document
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">

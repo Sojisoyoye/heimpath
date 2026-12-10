@@ -41,25 +41,21 @@ const LTV_BY_RESIDENCY: Record<string, number> = {
 }
 
 const RESIDENCY_OPTIONS = [
-  { value: "german-citizen", label: "German Citizen — 80% LTV" },
-  { value: "eu-eea", label: "EU / EEA Citizen — 75% LTV" },
-  { value: "non-eu-resident", label: "Non-EU Resident in Germany — 65% LTV" },
-  { value: "non-resident", label: "Non-Resident Foreign Buyer — 55% LTV" },
+  { value: "german-citizen", label: "German citizen — 80% LTV" },
+  { value: "eu-eea", label: "EU / EEA citizen — 75% LTV" },
+  { value: "non-eu-resident", label: "Non-EU resident in Germany — 65% LTV" },
+  { value: "non-resident", label: "Non-resident foreign buyer — 55% LTV" },
 ]
 
 const VERDICT_CONFIG = {
   green: {
     Icon: CheckCircle2,
-    colorClass: "text-green-600",
-    bgClass: "bg-green-50 dark:bg-green-950/30",
-    borderClass: "border-green-200 dark:border-green-900",
+    iconClass: "text-primary",
     label: "Comfortably affordable",
   },
   amber: {
     Icon: AlertTriangle,
-    colorClass: "text-amber-600",
-    bgClass: "bg-amber-50 dark:bg-amber-950/30",
-    borderClass: "border-amber-200 dark:border-amber-900",
+    iconClass: "text-foreground",
     label: "Borderline — proceed with caution",
   },
 } as const
@@ -220,7 +216,7 @@ function AffordabilityForm({
         <label className="flex cursor-pointer items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-gray-300"
+            className="h-4 w-4 rounded border-input accent-primary"
             checked={form.showPartner}
             onChange={(e) => onChange({ showPartner: e.target.checked })}
           />
@@ -324,17 +320,16 @@ function AffordabilityResult({
 
   return (
     <div className="space-y-4">
-      <div
-        className={`rounded-lg border p-4 ${config.bgClass} ${config.borderClass}`}
-      >
-        <div
-          className={`flex items-center gap-2 font-semibold ${config.colorClass}`}
-        >
-          <Icon className="h-5 w-5 shrink-0" />
+      <div className="rounded-lg border p-4 text-foreground">
+        <div className="flex items-center gap-2 font-semibold">
+          <Icon
+            aria-hidden="true"
+            className={`h-5 w-5 shrink-0 ${config.iconClass}`}
+          />
           {config.label}
         </div>
         {result.isIncomeBound && (
-          <p className="mt-1 pl-7 text-xs opacity-80">
+          <p className="mt-1 pl-7 text-xs text-muted-foreground">
             Income is your limit — increasing equity won't raise this maximum.
           </p>
         )}
@@ -342,24 +337,20 @@ function AffordabilityResult({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Max property price
-          </p>
-          <p className="mt-1 text-lg font-bold">
+          <p className="text-xs text-muted-foreground">Max property price</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">
             {formatEur(result.maxProperty)}
           </p>
         </div>
         <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Max loan amount
+          <p className="text-xs text-muted-foreground">Max loan amount</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">
+            {formatEur(result.maxLoan)}
           </p>
-          <p className="mt-1 text-lg font-bold">{formatEur(result.maxLoan)}</p>
         </div>
         <div className="rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Est. monthly payment
-          </p>
-          <p className="mt-1 text-lg font-bold">
+          <p className="text-xs text-muted-foreground">Est. monthly payment</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">
             {formatEur(result.monthlyPayment)}
           </p>
           <p className="text-xs text-muted-foreground">3.8% p.a. · 25 yrs</p>
@@ -367,24 +358,22 @@ function AffordabilityResult({
       </div>
 
       {hasTarget && (
-        <div
-          className={`rounded-lg border p-4 ${
-            result.targetBlocker === null
-              ? `${VERDICT_CONFIG.green.bgClass} ${VERDICT_CONFIG.green.borderClass}`
-              : `${VERDICT_CONFIG.amber.bgClass} ${VERDICT_CONFIG.amber.borderClass}`
-          }`}
-        >
+        <div className="rounded-lg border p-4 text-foreground">
           {result.targetBlocker === null ? (
-            <p
-              className={`flex items-center gap-2 text-sm ${VERDICT_CONFIG.green.colorClass}`}
-            >
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <p className="flex items-center gap-2 text-sm">
+              <CheckCircle2
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-primary"
+              />
               Your target property price is within reach.
             </p>
           ) : (
-            <div className={`text-sm ${VERDICT_CONFIG.amber.colorClass}`}>
+            <div className="text-sm">
               <p className="flex items-center gap-2 font-medium">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <AlertTriangle
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0"
+                />
                 {result.targetBlocker === "both"
                   ? "Both equity and income are insufficient for your target"
                   : result.targetBlocker === "income"
@@ -459,8 +448,8 @@ function AffordabilityCalculator() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Calculator className="h-5 w-5" />
-          Affordability Calculator
+          <Calculator aria-hidden="true" className="h-5 w-5 text-primary" />
+          Affordability calculator
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           Enter your financials to estimate how much you can borrow in Germany.

@@ -43,9 +43,6 @@ test.describe("Mobile viewport QA (393×852)", () => {
     await page.goto("/dashboard")
     await page.waitForLoadState("networkidle")
 
-    // Use CSS locator rather than getByRole so the heading is found even when
-    // the OnboardingWizard dialog is open (Radix sets aria-hidden on the body,
-    // which removes the heading from the accessibility tree).
     const heading = page.locator("h1").first()
     await expect(heading).toBeVisible({ timeout: 10_000 })
     await expect(heading).toHaveText(

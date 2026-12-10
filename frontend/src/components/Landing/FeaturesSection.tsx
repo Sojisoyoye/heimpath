@@ -1,6 +1,10 @@
-import { Calculator, Home, Scale, SearchCheck, TrendingUp } from "lucide-react"
-
-import { Card, CardContent } from "@/components/ui/card"
+import {
+  Calculator,
+  ListChecks,
+  Scale,
+  SearchCheck,
+  TrendingUp,
+} from "lucide-react"
 
 import { AnimateIn } from "./AnimateIn"
 
@@ -11,35 +15,28 @@ import { AnimateIn } from "./AnimateIn"
 const FEATURES = [
   {
     icon: SearchCheck,
-    title: "Property Evaluation",
+    title: "Property evaluation",
     description: "Cashflow, yield and red flags for any listing you find.",
-    color: "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400",
   },
   {
-    icon: Home,
-    title: "Guided Property Journeys",
-    description: "Step-by-step guidance from research through closing.",
-    color: "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400",
+    icon: ListChecks,
+    title: "A buying plan",
+    description: "What to do next, from first search to the keys.",
   },
   {
     icon: TrendingUp,
-    title: "Rent vs. Buy Calculator",
+    title: "Rent or buy",
     description: "See when buying beats renting in your market.",
-    color: "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400",
   },
   {
     icon: Calculator,
-    title: "Full Cost Calculators",
+    title: "Full purchase costs",
     description: "Transfer tax, notary, land registry and agent fees.",
-    color:
-      "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400",
   },
   {
     icon: Scale,
-    title: "German Property Law",
+    title: "German property law",
     description: "Plain-English guides to the laws that affect buyers.",
-    color:
-      "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400",
   },
 ] as const
 
@@ -47,41 +44,38 @@ const FEATURES = [
                               Components
 ******************************************************************************/
 
-/** Default component. Features section — card grid on the left, headline on the right. */
+/** Default component. Features section — plain icon list on the left, headline on the right. */
 function FeaturesSection() {
   return (
     <section id="features" className="py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <AnimateIn>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
               {FEATURES.map((feature, i) => (
                 <AnimateIn key={feature.title} delayMs={(i + 1) * 75}>
-                  <Card className="h-full transition-shadow hover:shadow-md">
-                    <CardContent className="flex flex-col gap-3 p-4">
-                      <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${feature.color}`}
-                      >
-                        <feature.icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-semibold">
-                          {feature.title}
-                        </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {feature.description}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <div className="flex h-full flex-col gap-3 border-t pt-5">
+                    <feature.icon
+                      aria-hidden="true"
+                      className="h-6 w-6 text-primary"
+                    />
+                    <div>
+                      <h3 className="font-semibold text-foreground">
+                        {feature.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </div>
                 </AnimateIn>
               ))}
             </div>
           </AnimateIn>
 
-          <AnimateIn delayMs={100}>
-            <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              From Listing to Signing, in Plain English
+          <AnimateIn delayMs={100} className="order-first lg:order-last">
+            <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
+              From listing to signing, in plain English
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground">
               Monthly cost, purchase costs, red flags and a buying plan for

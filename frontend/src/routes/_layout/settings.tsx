@@ -5,7 +5,7 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { Bell, Crown, Loader2, Settings, Shield, User } from "lucide-react"
+import { Bell, Loader2, Shield, Ticket, User } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { SubscriptionResponse } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
@@ -260,12 +260,9 @@ function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Settings className="h-6 w-6" />
-          Settings
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
         <p className="text-muted-foreground">
-          Manage your account settings and preferences
+          Manage your account settings and preferences.
         </p>
       </div>
 
@@ -276,7 +273,7 @@ function SettingsPage() {
             <span className="hidden sm:inline">Profile</span>
           </TabsTrigger>
           <TabsTrigger value="plan" className="gap-2">
-            <Crown className="h-4 w-4" />
+            <Ticket className="h-4 w-4" />
             <span className="hidden sm:inline">Plan</span>
           </TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2">

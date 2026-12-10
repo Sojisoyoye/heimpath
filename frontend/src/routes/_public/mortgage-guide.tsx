@@ -6,7 +6,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import {
   BarChart2,
-  BookOpen,
+  Calculator,
   CheckCircle2,
   ExternalLink,
   Landmark,
@@ -44,24 +44,20 @@ export const Route = createFileRoute("/_public/mortgage-guide")({
 interface IResidencyProfile {
   label: string
   badge: string
-  badgeVariant: "default" | "secondary" | "destructive" | "outline"
   ltv: string
   downPayment: string
   bankAccess: string
-  bankAccessColor: string
   notes: string
   documents: string[]
 }
 
 const RESIDENCY_PROFILES: IResidencyProfile[] = [
   {
-    label: "German Citizen",
+    label: "German citizen",
     badge: "Full access",
-    badgeVariant: "default",
     ltv: "Up to 100% (typically 80–90%)",
     downPayment: "10–20%",
     bankAccess: "All German banks",
-    bankAccessColor: "text-green-600",
     notes:
       "Full Schufa scoring applies. Access to the lowest rates and highest LTV ratios. Buyers with low Schufa scores still face restrictions.",
     documents: [
@@ -74,13 +70,11 @@ const RESIDENCY_PROFILES: IResidencyProfile[] = [
     ],
   },
   {
-    label: "EU / EEA Citizen",
+    label: "EU / EEA citizen",
     badge: "Good access",
-    badgeVariant: "default",
     ltv: "70–80%",
     downPayment: "20–30%",
     bankAccess: "Major banks with Anmeldung",
-    bankAccessColor: "text-green-600",
     notes:
       "Must have German Anmeldung (registered residence) and stable German employment. Foreign income accepted with additional documentation.",
     documents: [
@@ -93,13 +87,11 @@ const RESIDENCY_PROFILES: IResidencyProfile[] = [
     ],
   },
   {
-    label: "Non-EU Resident in Germany",
+    label: "Non-EU resident in Germany",
     badge: "Limited access",
-    badgeVariant: "secondary",
     ltv: "60–70%",
     downPayment: "30–40%",
     bankAccess: "Specialist lenders",
-    bankAccessColor: "text-amber-600",
     notes:
       "Niederlassungserlaubnis (permanent residence) or at least 2 years on a stable Aufenthaltstitel required. Some banks exclude certain nationalities. Longer processing times typical.",
     documents: [
@@ -114,13 +106,11 @@ const RESIDENCY_PROFILES: IResidencyProfile[] = [
     ],
   },
   {
-    label: "Non-Resident (Foreign Buyer)",
+    label: "Non-resident (foreign buyer)",
     badge: "Restricted access",
-    badgeVariant: "destructive",
     ltv: "50–60%",
     downPayment: "40–50%",
     bankAccess: "A few specialist banks",
-    bankAccessColor: "text-red-600",
     notes:
       "Limited options. Berlin Hyp, DZ Bank, and some Volksbank branches work with non-residents. A German tax ID (Steueridentifikationsnummer) is required. Expect higher interest rates and more stringent income documentation.",
     documents: [
@@ -173,7 +163,7 @@ function ResidencyCard({ profile }: Readonly<IResidencyCardProps>) {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-base">{profile.label}</CardTitle>
-          <Badge variant={profile.badgeVariant} className="shrink-0 text-xs">
+          <Badge variant="outline" className="shrink-0 text-xs">
             {profile.badge}
           </Badge>
         </div>
@@ -181,37 +171,32 @@ function ResidencyCard({ profile }: Readonly<IResidencyCardProps>) {
       <CardContent className="flex flex-1 flex-col gap-4">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Max LTV
-            </p>
+            <p className="text-xs text-muted-foreground">Max LTV</p>
             <p className="font-medium">{profile.ltv}</p>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Down payment
-            </p>
+            <p className="text-xs text-muted-foreground">Down payment</p>
             <p className="font-medium">{profile.downPayment}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Bank access
-            </p>
-            <p className={`font-medium ${profile.bankAccessColor}`}>
-              {profile.bankAccess}
-            </p>
+            <p className="text-xs text-muted-foreground">Bank access</p>
+            <p className="font-medium">{profile.bankAccess}</p>
           </div>
         </div>
 
         <p className="text-sm text-muted-foreground">{profile.notes}</p>
 
         <div className="mt-auto">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">
             Required documents
           </p>
           <ul className="space-y-1">
             {profile.documents.map((doc) => (
               <li key={doc} className="flex items-start gap-2 text-sm">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-500" />
+                <CheckCircle2
+                  aria-hidden="true"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                />
                 <span>{doc}</span>
               </li>
             ))}
@@ -232,10 +217,10 @@ function MortgageGuideCtas() {
 
   return (
     <section className="grid gap-4 sm:grid-cols-2">
-      <Card className="border-primary/30 bg-primary/5">
+      <Card>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
+            <Calculator aria-hidden="true" className="h-5 w-5 text-primary" />
             <p className="font-semibold">Calculate your affordability</p>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -252,22 +237,17 @@ function MortgageGuideCtas() {
         </CardContent>
       </Card>
 
-      <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
+      <Card>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-blue-600" />
+            <Landmark aria-hidden="true" className="h-5 w-5 text-primary" />
             <p className="font-semibold">Get a binding pre-approval</p>
           </div>
           <p className="text-sm text-muted-foreground">
             Hypofriend specialises in German mortgages for international buyers
             and provides binding pre-approvals online.
           </p>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="mt-auto w-fit border-blue-300 bg-white dark:bg-transparent"
-          >
+          <Button asChild variant="outline" size="sm" className="mt-auto w-fit">
             <a
               href="https://www.hypofriend.de"
               target="_blank"
@@ -280,11 +260,11 @@ function MortgageGuideCtas() {
         </CardContent>
       </Card>
 
-      <Card className="border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30 sm:col-span-2">
+      <Card className="sm:col-span-2">
         <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
-              <BarChart2 className="h-5 w-5 text-green-600" />
+              <BarChart2 aria-hidden="true" className="h-5 w-5 text-primary" />
               <p className="font-semibold">
                 Still unsure? Run a rent vs. buy comparison
               </p>
@@ -299,11 +279,10 @@ function MortgageGuideCtas() {
             asChild
             variant="outline"
             size="sm"
-            className="w-fit shrink-0 border-green-300 bg-white dark:bg-transparent"
+            className="w-fit shrink-0"
           >
             <Link to="/tools/rent-vs-buy-calculator">
-              <BarChart2 className="mr-1.5 h-4 w-4" />
-              Rent vs. Buy Calculator
+              Rent vs. buy calculator
             </Link>
           </Button>
         </CardContent>
@@ -340,7 +319,7 @@ function MortgageGuidePage() {
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">
-          Eligibility by Residency Status
+          Eligibility by residency status
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {RESIDENCY_PROFILES.map((profile) => (
@@ -350,12 +329,12 @@ function MortgageGuidePage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Typical Mortgage Process</h2>
+        <h2 className="text-lg font-semibold">Typical mortgage process</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {PROCESS_STEPS.map((s) => (
             <div key={s.step} className="rounded-lg border p-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                <span className="text-sm font-semibold tabular-nums text-ink-3">
                   {s.step}
                 </span>
                 <p className="font-medium">{s.title}</p>
@@ -368,7 +347,7 @@ function MortgageGuidePage() {
       </section>
 
       <section id="affordability-calculator" className="space-y-4">
-        <h2 className="text-lg font-semibold">Affordability Calculator</h2>
+        <h2 className="text-lg font-semibold">Affordability calculator</h2>
         <AffordabilityCalculator />
       </section>
 

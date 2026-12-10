@@ -78,7 +78,7 @@ function DetailView(
         <button
           type="button"
           onClick={onBack}
-          className="text-primary hover:underline text-sm"
+          className="rounded-sm text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
         >
           ← Back to list
         </button>

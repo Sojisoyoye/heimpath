@@ -99,7 +99,7 @@ function DeleteAccountModal(props: IProps) {
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2 text-destructive">
           <Trash2 className="h-5 w-5" />
-          Delete Account
+          delete account
         </CardTitle>
         <CardDescription>
           Permanently delete your account and all associated data
@@ -108,7 +108,7 @@ function DeleteAccountModal(props: IProps) {
       <CardContent>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
-            <Button variant="destructive">Delete My Account</Button>
+            <Button variant="destructive">Delete my account</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             {step === "warning" ? (
@@ -167,7 +167,7 @@ function DeleteAccountModal(props: IProps) {
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-destructive">
                     <AlertTriangle className="h-5 w-5" />
-                    Final Confirmation
+                    Final confirmation
                   </DialogTitle>
                   <DialogDescription>
                     Type the confirmation phrase to delete your account
@@ -192,9 +192,9 @@ function DeleteAccountModal(props: IProps) {
                     />
                   </div>
 
-                  <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30">
-                    <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                    <p className="text-xs text-amber-800 dark:text-amber-200">
+                  <div className="flex items-start gap-2 rounded-lg bg-muted p-3">
+                    <AlertTriangle className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
+                    <p className="text-xs text-foreground">
                       This is your last chance to cancel. After clicking delete,
                       your account and all data will be permanently removed.
                     </p>
@@ -203,7 +203,7 @@ function DeleteAccountModal(props: IProps) {
 
                 <DialogFooter className="gap-2 sm:gap-0">
                   <Button variant="outline" onClick={() => setStep("warning")}>
-                    Go Back
+                    Go back
                   </Button>
                   <Button
                     variant="destructive"
@@ -218,7 +218,7 @@ function DeleteAccountModal(props: IProps) {
                     ) : (
                       <>
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Permanently Delete Account
+                        Permanently delete account
                       </>
                     )}
                   </Button>

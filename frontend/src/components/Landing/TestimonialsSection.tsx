@@ -47,8 +47,11 @@ function TestimonialCard(props: Readonly<ITestimonialCardProps>) {
   const { quote, name, details, aside } = props.testimonial
 
   return (
-    <div className="flex flex-col rounded-xl border bg-card p-6 shadow-sm">
-      <Quote className="mb-4 h-6 w-6 shrink-0 text-primary/40" />
+    <div className="flex flex-col rounded-lg border bg-card p-6">
+      <Quote
+        aria-hidden="true"
+        className="mb-4 h-6 w-6 shrink-0 text-primary"
+      />
       <p className="flex-1 text-sm leading-relaxed text-card-foreground">
         &ldquo;{quote}&rdquo;
       </p>
@@ -90,8 +93,8 @@ function TestimonialsSection() {
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <AnimateIn>
           <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              What Expats Say About HeimPath
+            <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
+              What buyers say about HeimPath
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
               {all.length} verified user{plural} sharing real outcomes.
@@ -113,7 +116,7 @@ function TestimonialsSection() {
             <Link
               to="/settings"
               search={{ tab: "plan" }}
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Share your story →
             </Link>

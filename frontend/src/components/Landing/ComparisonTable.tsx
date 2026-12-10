@@ -38,7 +38,7 @@ const ROWS = [
     heimpath: "Cashflow, yield & costs",
   },
   {
-    feature: "Guided buying journey",
+    feature: "Step-by-step buying plan",
     diy: false,
     heimpath: JOURNEY_SUMMARY,
   },
@@ -59,30 +59,24 @@ const ROWS = [
                               Components
 ******************************************************************************/
 
-/** Renders a boolean as a colored check/x badge, or a string value as muted text. */
+/** Renders a boolean as a plain check or cross icon, or a string value as text. */
 function CellValue(props: { value: string | boolean; muted?: boolean }) {
   const { value, muted } = props
 
   if (value === true) {
     return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        <Check className="h-3.5 w-3.5" />
-      </span>
+      <Check aria-label="Yes" role="img" className="h-5 w-5 text-primary" />
     )
   }
   if (value === false) {
-    return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
-        <X className="h-3.5 w-3.5" />
-      </span>
-    )
+    return <X aria-label="No" role="img" className="h-5 w-5 text-ink-3" />
   }
   return (
     <span
       className={
         muted
           ? "text-xs text-muted-foreground"
-          : "text-xs font-medium text-primary"
+          : "text-xs font-medium text-foreground"
       }
     >
       {value}
@@ -93,12 +87,12 @@ function CellValue(props: { value: string | boolean; muted?: boolean }) {
 /** Default component. Feature-comparison grid: DIY vs. HeimPath. */
 function ComparisonTable() {
   return (
-    <section className="bg-muted/30 py-20 md:py-28" id="compare">
+    <section className="border-t py-20 md:py-28" id="compare">
       <div className="mx-auto max-w-4xl px-4 md:px-6">
         <AnimateIn>
           <div className="mx-auto mb-14 max-w-2xl text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight text-balance md:text-5xl">
-              How HeimPath Compares
+            <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
+              How HeimPath compares
             </h2>
             <p className="mt-4 text-muted-foreground">
               What you get when you check a German property yourself, or with
@@ -109,7 +103,7 @@ function ComparisonTable() {
 
         <AnimateIn>
           <div className="overflow-x-auto">
-            <div className="grid min-w-[480px] grid-cols-[1.5fr_0.85fr_1fr]">
+            <div className="grid grid-cols-[1.4fr_0.6fr_1fr] sm:grid-cols-[1.5fr_0.85fr_1fr]">
               {/* Header row */}
               <div />
               <div className="flex flex-col items-center gap-2 px-2 pb-6">
@@ -118,9 +112,9 @@ function ComparisonTable() {
                   DIY
                 </span>
               </div>
-              <div className="flex flex-col items-center gap-2 rounded-t-xl border border-b-0 border-primary/20 bg-card px-2 pt-4 pb-6">
+              <div className="flex flex-col items-center gap-2 rounded-t-lg border border-b-0 bg-card px-2 pt-4 pb-6">
                 <Logo variant="icon" asLink={false} className="h-7 w-7" />
-                <span className="text-xs font-semibold text-primary">
+                <span className="text-xs font-semibold text-foreground">
                   HeimPath
                 </span>
               </div>
@@ -134,7 +128,7 @@ function ComparisonTable() {
                   <div className="flex items-center justify-center border-t py-4">
                     <CellValue value={row.diy} muted />
                   </div>
-                  <div className="flex items-center justify-center border-x border-t border-primary/20 bg-card py-4">
+                  <div className="flex items-center justify-center border-x border-t bg-card px-2 py-4 text-center">
                     <CellValue value={row.heimpath} />
                   </div>
                 </Fragment>
@@ -143,13 +137,16 @@ function ComparisonTable() {
               {/* CTA row: a text link, so the table adds no second button. */}
               <div />
               <div />
-              <div className="flex justify-center rounded-b-xl border-x border-b border-primary/20 bg-card px-4 pt-2 pb-6">
+              <div className="flex justify-center rounded-b-lg border-x border-b bg-card px-4 pt-2 pb-6">
                 <Link
                   to="/tools/roi-calculator"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-center text-sm rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   Check a property for free
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="hidden h-3.5 w-3.5 shrink-0 sm:block"
+                  />
                 </Link>
               </div>
             </div>

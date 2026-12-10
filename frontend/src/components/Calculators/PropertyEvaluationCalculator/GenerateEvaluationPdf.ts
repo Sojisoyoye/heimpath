@@ -41,7 +41,7 @@ const eur = (amount?: number) => toPdfText(formatEur(amount))
 const eur2 = (amount: number) => toPdfText(formatEur2(amount))
 
 const GREEN = [22, 163, 74] as const // #16a34a
-const RED = [220, 38, 38] as const // #dc2626
+const RED = [98, 0, 0] as const // #620000 royal red
 
 /******************************************************************************
                               Functions
