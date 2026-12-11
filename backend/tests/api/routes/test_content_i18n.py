@@ -39,14 +39,13 @@ SEED = {_slugify(t["term_de"]): t for t in TERMS}
 
 
 @pytest.fixture
-def seeded_glossary(db: Session) -> Generator[None, None, None]:
+def seeded_glossary(db: Session) -> None:
     """The 55 seeded glossary terms, exactly as in the seed (other glossary
     tests delete and edit terms)."""
     for term in db.exec(select(GlossaryTerm)).all():
         db.delete(term)
     db.commit()
     seed_glossary(db)
-    yield
 
 
 def _german(slug: str, field: str) -> Any:
