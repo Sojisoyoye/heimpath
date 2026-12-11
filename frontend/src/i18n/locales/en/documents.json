@@ -16,6 +16,10 @@
     "pageDescription": "A German property document translated on HeimPath: the first page in German and English.",
     "kind": "document translation",
     "languagePair": "{{source}} → {{target}} translation",
+    "writtenIn": {
+      "en": "Analysis written in English",
+      "de": "Analysis written in German"
+    },
     "original": "Original ({{language}})",
     "translation": "Translation ({{language}})",
     "noOriginalText": "No text was extracted from this page.",

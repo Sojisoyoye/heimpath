@@ -95,12 +95,20 @@ function SharedDocumentView(props: Readonly<IViewProps>) {
 
   return (
     <div className="space-y-4">
-      <p
-        className="text-xs text-muted-foreground"
-        data-testid="shared-document-language"
-      >
-        {t("shared.languagePair", { source, target })}
-      </p>
+      <div className="space-y-1">
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="shared-document-language"
+        >
+          {t("shared.languagePair", { source, target })}
+        </p>
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="shared-document-analysis-language"
+        >
+          {t(`shared.writtenIn.${translation?.language ?? "en"}`)}
+        </p>
+      </div>
       {page && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <PageText

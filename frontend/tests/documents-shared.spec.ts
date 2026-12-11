@@ -117,6 +117,9 @@ test.describe("shared document", () => {
     await expect(page.getByTestId("shared-document-language")).toHaveText(
       "German → English translation",
     )
+    await expect(
+      page.getByTestId("shared-document-analysis-language"),
+    ).toHaveText("Analysis written in German")
     const original = page.getByTestId("shared-document-original")
     await expect(original).toContainText("Original (German)")
     await expect(original).toContainText("§ 1 Mietsache.")
@@ -199,6 +202,9 @@ test.describe("shared document", () => {
       await expect(page.getByTestId("shared-document-language")).toHaveText(
         "Übersetzung Deutsch → Englisch",
       )
+      await expect(
+        page.getByTestId("shared-document-analysis-language"),
+      ).toHaveText("Analyse auf Deutsch verfasst")
       await expect(page.getByTestId("shared-document-original")).toContainText(
         "Original (Deutsch)",
       )
