@@ -1,8 +1,10 @@
 # Production database backups
 
 The `Production database backup` workflow (`.github/workflows/backup-production.yml`)
-backs up the production database every night at 02:41 UTC. It can also be
-started by hand: Actions → Production database backup → Run workflow.
+backs up the production database. Until go-live it only runs when started by
+hand (Actions → Production database backup → Run workflow). At go-live, turn on
+the nightly run by adding the `schedule` block shown in the comment at the top
+of the workflow file.
 
 ## What each run does
 
@@ -16,8 +18,8 @@ started by hand: Actions → Production database backup → Run workflow.
    off the server, under `heimpath-prod/`. Copies older than
    `BACKUP_RETENTION_DAYS` (default 30) are deleted.
 
-A failed run shows red in Actions, and GitHub emails the repository owner
-about failed scheduled runs.
+A failed run shows red in Actions. Once the nightly run is on, GitHub emails
+the repository owner about failed scheduled runs.
 
 ## One-time setup
 

@@ -1,6 +1,6 @@
 name: Production database backup
 
-# Nightly backup of the production database (issue #417, H1). Before this
+# Backup of the production database (issue #417, H1). Before this
 # there was no backup at all: prod lives in the host's Postgres 16 on the
 # shared VPS, so losing the disk or a bad migration would lose every user.
 #
@@ -28,11 +28,11 @@ name: Production database backup
 # the missing off-server copy shows up as a red run. Restoring is described
 # in docs/runbooks/backups.md.
 
+# Manual only until go-live. To turn on the nightly run, add under `on:`:
+#   schedule:
+#     - cron: "41 2 * * *"   # every night at 02:41 UTC, a quiet hour
 on:
   workflow_dispatch:
-  schedule:
-    # Every night at 02:41 UTC, a quiet hour.
-    - cron: "41 2 * * *"
 
 permissions:
   contents: read
