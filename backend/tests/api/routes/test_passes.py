@@ -1600,18 +1600,18 @@ def test_passes_report_the_vat_note(
 
 def test_vat_notes_match_the_frontend() -> None:
     """One wording for both sides: the frontend copy must match VAT_NOTES."""
+    import json
     from pathlib import Path
 
     from app.core.passes import VAT_NOTES
 
     path = (
-        Path(__file__).resolve().parents[4] / "frontend/src/common/constants/passes.ts"
+        Path(__file__).resolve().parents[4]
+        / "frontend/src/common/constants/marketing.json"
     )
     if not path.exists():
         pytest.skip("frontend sources not available")
-    source = path.read_text()
-    for note in VAT_NOTES.values():
-        assert f'"{note}"' in source, note
+    assert json.loads(path.read_text())["pass"]["vatNotes"] == VAT_NOTES
 
 
 def test_terms_snapshot_matches_frontend() -> None:

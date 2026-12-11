@@ -246,7 +246,8 @@
       "moreSettings": "More settings",
       "specialLabel": "Special repayment (Sondertilgung)",
       "specialTooltip": "Annual extra repayment as % of initial loan — typically 5% allowed",
-      "submit": "Show my monthly payment"
+      "submit": "Show my monthly payment",
+      "submitError": "Fill in the fields marked * to see your monthly payment."
     },
     "results": {
       "monthlyPayment": "Monthly payment",

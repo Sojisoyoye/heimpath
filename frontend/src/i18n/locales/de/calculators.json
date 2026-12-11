@@ -246,7 +246,8 @@
       "moreSettings": "Weitere Einstellungen",
       "specialLabel": "Sondertilgung",
       "specialTooltip": "Jährliche Sondertilgung in % des Darlehensbetrags – meist sind 5 % möglich",
-      "submit": "Monatliche Rate anzeigen"
+      "submit": "Monatliche Rate anzeigen",
+      "submitError": "Füllen Sie die mit * markierten Felder aus, um Ihre Monatsrate zu sehen."
     },
     "results": {
       "monthlyPayment": "Monatliche Rate",

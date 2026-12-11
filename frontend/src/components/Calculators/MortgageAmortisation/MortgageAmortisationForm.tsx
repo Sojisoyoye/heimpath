@@ -215,6 +215,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
       <CalculatorSection title={t("mortgage.form.loanSection")} flush>
         <FormRow
           htmlFor="propertyPrice"
+          required
           label={t("mortgage.form.priceLabel")}
           error={
             showErrors && errors.propertyPrice
@@ -230,6 +231,11 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
             value={formatPrice(fields.propertyPrice)}
             onChange={handlePropertyPriceChange}
             aria-invalid={showErrors && errors.propertyPrice ? true : undefined}
+            aria-describedby={
+              showErrors && errors.propertyPrice
+                ? "propertyPrice-error"
+                : undefined
+            }
             className={cn(
               showErrors && errors.propertyPrice && "border-destructive",
             )}
@@ -271,6 +277,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
       <CalculatorSection title={t("mortgage.form.rateSection")}>
         <FormRow
           htmlFor="interestRate"
+          required
           label={t("mortgage.form.interestLabel")}
           tooltip={t("mortgage.form.interestTooltip")}
           error={
@@ -288,6 +295,14 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
               step="0.1"
               value={fields.interestRate}
               onChange={(e) => update("interestRate", e.target.value)}
+              aria-invalid={
+                showErrors && errors.interestRate ? true : undefined
+              }
+              aria-describedby={
+                showErrors && errors.interestRate
+                  ? "interestRate-error"
+                  : undefined
+              }
               className={cn(
                 showErrors && errors.interestRate && "border-destructive",
               )}
@@ -297,6 +312,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
         </FormRow>
         <FormRow
           htmlFor="initialRepaymentRate"
+          required
           label={t("mortgage.form.repaymentLabel")}
           tooltip={t("mortgage.form.repaymentTooltip")}
           error={
@@ -314,6 +330,14 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
               step="0.5"
               value={fields.initialRepaymentRate}
               onChange={(e) => update("initialRepaymentRate", e.target.value)}
+              aria-invalid={
+                showErrors && errors.repaymentRate ? true : undefined
+              }
+              aria-describedby={
+                showErrors && errors.repaymentRate
+                  ? "initialRepaymentRate-error"
+                  : undefined
+              }
               className={cn(
                 showErrors && errors.repaymentRate && "border-destructive",
               )}
@@ -386,6 +410,15 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
           onSubmit={handleSubmit}
           onReset={handleReset}
         />
+        {showErrors && !isValid && (
+          <p
+            className="text-sm text-destructive"
+            role="alert"
+            data-testid="mortgage-form-error"
+          >
+            {t("mortgage.form.submitError")}
+          </p>
+        )}
       </CalculatorSection>
     </div>
   )

@@ -32,6 +32,8 @@ export const JOURNEY_STEP_RANGE = {
  */
 export const PASS_PRICE_EUR = MARKETING.pass.priceEur
 export const PASS_DURATION_MONTHS = MARKETING.pass.durationMonths
+/** VAT wording per VAT mode; index.html (JSON-LD) reads it at build time. */
+export const VAT_NOTES = MARKETING.pass.vatNotes
 
 /******************************************************************************
                               Journey phases

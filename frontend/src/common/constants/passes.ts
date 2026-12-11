@@ -10,18 +10,15 @@
 
 import type { PassResponse, UserPublic } from "@/client"
 import { formatMoney } from "@/common/utils/formatters"
-import { PASS_DURATION_MONTHS, PASS_PRICE_EUR } from "./marketing"
+import { PASS_DURATION_MONTHS, PASS_PRICE_EUR, VAT_NOTES } from "./marketing"
 
 /**
  * VAT wording shown next to every price, chosen by VITE_VAT_MODE (same values
- * as the backend VAT_MODE; TODO(founder): decide at launch). Keep the texts in
- * sync with VAT_NOTES in backend/app/core/passes.py (a backend test checks).
+ * as the backend VAT_MODE). The texts live in marketing.json (pass.vatNotes)
+ * so index.html's JSON-LD can use them too; a backend test checks them
+ * against VAT_NOTES in backend/app/core/passes.py.
  * Pages prefer the API's `vat_note`; this is the prerender fallback.
  */
-const VAT_NOTES = {
-  inclusive: "incl. VAT",
-  kleinunternehmer: "no VAT is charged under §19 UStG (small business)",
-} as const
 
 type VatMode = keyof typeof VAT_NOTES
 

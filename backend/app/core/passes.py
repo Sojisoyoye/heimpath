@@ -83,8 +83,9 @@ class PassDefinition:
         return features
 
 
-# Shown next to every price, chosen by VAT_MODE. Keep in sync with VAT_NOTES
-# in frontend/src/common/constants/passes.ts (a backend test checks this).
+# Shown next to every price, chosen by VAT_MODE. Keep in sync with
+# pass.vatNotes in frontend/src/common/constants/marketing.json (a backend
+# test checks this).
 VAT_NOTES: dict[str, str] = {
     "inclusive": "incl. VAT",
     "kleinunternehmer": "no VAT is charged under §19 UStG (small business)",

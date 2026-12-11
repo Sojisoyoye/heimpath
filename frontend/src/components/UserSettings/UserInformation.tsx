@@ -85,7 +85,16 @@ function UserInformation() {
 
   return (
     <div className="max-w-md">
-      <h3 className="text-lg font-semibold py-4">{t("profile.title")}</h3>
+      {/* Edit sits next to the heading, not under the fields: at 390px the
+          bottom of this section is behind the fixed tab bar on load. */}
+      <div className="flex items-center justify-between gap-3 py-4">
+        <h3 className="text-lg font-semibold">{t("profile.title")}</h3>
+        {!editMode && (
+          <Button type="button" variant="outline" onClick={toggleEditMode}>
+            {t("profile.edit")}
+          </Button>
+        )}
+      </div>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
@@ -140,31 +149,25 @@ function UserInformation() {
             }
           />
 
-          <div className="flex gap-3">
-            {editMode ? (
-              <>
-                <LoadingButton
-                  type="submit"
-                  loading={mutation.isPending}
-                  disabled={!form.formState.isDirty}
-                >
-                  {t("profile.save")}
-                </LoadingButton>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onCancel}
-                  disabled={mutation.isPending}
-                >
-                  {t("profile.cancel")}
-                </Button>
-              </>
-            ) : (
-              <Button type="button" onClick={toggleEditMode}>
-                {t("profile.edit")}
+          {editMode && (
+            <div className="flex gap-3">
+              <LoadingButton
+                type="submit"
+                loading={mutation.isPending}
+                disabled={!form.formState.isDirty}
+              >
+                {t("profile.save")}
+              </LoadingButton>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
+                disabled={mutation.isPending}
+              >
+                {t("profile.cancel")}
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </form>
       </Form>
     </div>

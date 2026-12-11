@@ -10,13 +10,26 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const routesDir = join(root, "src/routes")
 const vercel = JSON.parse(readFileSync(join(root, "vercel.json"), "utf-8"))
 
-const spaRewrite = vercel.rewrites.find((r) => r.destination === "/index.html")
-const match = spaRewrite?.source.match(/^\/:route\(([^)]+)\)/)
-if (!match) {
+// Two SPA rewrites: /:route(...)/:rest* for routes with sub-paths, and an
+// exact /:route(...) for single-page routes, so an unknown sub-path such as
+// /calculators/afa gets the 404 page instead of the app with HTTP 200.
+const routeLists = vercel.rewrites
+  .filter((r) => r.destination === "/index.html")
+  .map((r) => r.source.match(/^\/:route\(([^)]+)\)(\/:rest\*)?$/))
+  .filter(Boolean)
+if (routeLists.length === 0) {
   console.error("vercel.json: no /:route(...) rewrite to /index.html found")
   process.exit(1)
 }
-const rewritten = new Set(match[1].split("|"))
+const rewritten = new Set(routeLists.flatMap((m) => m[1].split("|")))
+const exactOnly = new Set(
+  routeLists.filter((m) => !m[2]).flatMap((m) => m[1].split("|")),
+)
+// Tabs of /calculators are ?tab= query params; it has no sub-routes.
+if (!exactOnly.has("calculators")) {
+  console.error("vercel.json: /calculators must be an exact-match rewrite")
+  process.exit(1)
+}
 
 /** First URL segment of each route file, looking inside pathless layouts. */
 function segments(dir) {

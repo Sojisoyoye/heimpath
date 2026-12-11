@@ -4,6 +4,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 import { FEATURES } from "./common/constants/features"
+import { removeStaticHeadTags } from "./common/seo"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
 import {
@@ -78,6 +79,10 @@ declare module "@tanstack/react-router" {
     router: typeof router
   }
 }
+
+// <HeadContent /> renders the title, meta and canonical tags of every route
+// (root defaults included); drop the static copies so each appears once.
+removeStaticHeadTags()
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <StrictMode>
