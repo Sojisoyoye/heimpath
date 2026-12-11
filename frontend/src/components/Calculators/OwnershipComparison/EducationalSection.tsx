@@ -135,7 +135,7 @@ function EducationalSection() {
                   t={t}
                   i18nKey="education.factors.nonResident"
                   components={{
-                    link: (
+                    linkTo: (
                       <Link
                         to="/calculators"
                         search={{ tab: "tax-guide" }}

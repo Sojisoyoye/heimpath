@@ -74,13 +74,13 @@ function SaveAllowance(props: { save: ISaveState }) {
             t={t}
             i18nKey="paywall.saveLimit"
             values={{ limit: save.limit }}
-            components={{ link: PLAN_LINK }}
+            components={{ linkTo: PLAN_LINK }}
           />
         ) : (
           <Trans
             t={t}
             i18nKey="paywall.saveNeedsPass"
-            components={{ link: PLAN_LINK }}
+            components={{ linkTo: PLAN_LINK }}
           />
         )}
       </p>

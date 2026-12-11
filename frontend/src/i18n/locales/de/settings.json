@@ -42,19 +42,19 @@
   },
   "beta": {
     "redeem": {
-      "title": "Hast du einen Beta-Code?",
+      "title": "Haben Sie einen Beta-Code?",
       "codeLabel": "Code",
       "submit": "Einlösen",
-      "success": "Code eingelöst. Dein Pass ist aktiv.",
-      "successUntil": "Code eingelöst. Dein Pass ist aktiv bis {{date}}.",
-      "error": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+      "success": "Code eingelöst. Ihr Pass ist aktiv.",
+      "successUntil": "Code eingelöst. Ihr Pass ist aktiv bis {{date}}.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     },
     "testimonial": {
       "title": "Erfahrung teilen",
       "success": "Danke. Wir lesen jedes Zitat und veröffentlichen es erst nach einer Prüfung.",
-      "intro": "Hat dir HeimPath beim Kauf geholfen? Ein kurzes Zitat hilft anderen Expats bei der Entscheidung.",
-      "quoteLabel": "Dein Zitat",
-      "quotePlaceholder": "Wobei hat dir HeimPath geholfen, etwas zu erkennen oder zu entscheiden?",
+      "intro": "Hat Ihnen HeimPath beim Kauf geholfen? Ein kurzes Zitat hilft anderen Expats bei der Entscheidung.",
+      "quoteLabel": "Ihr Zitat",
+      "quotePlaceholder": "Wobei hat Ihnen HeimPath geholfen, etwas zu erkennen oder zu entscheiden?",
       "minChars": "Mindestens {{count}} Zeichen",
       "nameLabel": "Angezeigter Name",
       "namePlaceholder": "Vorname und Initial, z. B. Priya S.",
@@ -62,7 +62,7 @@
       "cityPlaceholder": "z. B. Berlin",
       "consentLoading": "Einwilligungstext wird geladen…",
       "submit": "Zur Prüfung senden",
-      "error": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     }
   }
 }

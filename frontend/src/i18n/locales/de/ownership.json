@@ -135,7 +135,7 @@
       "overhead": "Eine GmbH hat feste Kosten (Gründung rund 3.500, Buchhaltung rund 4.000 pro Jahr), die die Steuerersparnis ausgleichen muss",
       "distributions": "Ausschüttungen aus der GmbH kosten 26,375 % Steuer – wer in der GmbH reinvestiert, schiebt sie auf",
       "adviser": "Lassen Sie Ihre Situation von einem Steuerberater prüfen",
-      "nonResident": "Anleger ohne Wohnsitz in Deutschland: Das DBA kann beeinflussen, wie Ausschüttungen der GmbH in Ihrem Heimatland besteuert werden – <link>zum Steuerleitfaden für das Ausland<arrow /></link>"
+      "nonResident": "Anleger ohne Wohnsitz in Deutschland: Das DBA kann beeinflussen, wie Ausschüttungen der GmbH in Ihrem Heimatland besteuert werden – <linkTo>zum Steuerleitfaden für das Ausland<arrow /></linkTo>"
     },
     "assumptions": "Auf Basis vereinfachter deutscher Steuerregeln. Ihre tatsächliche Steuerlast hängt von Ihrer persönlichen Situation ab. Kirchensteuer, regionale Unterschiede und besondere Abzüge sind nicht berücksichtigt."
   },
