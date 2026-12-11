@@ -4,9 +4,14 @@
  */
 
 import { Check, TrendingUp } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  EUR_FORMATTER_2,
+  formatRate,
+} from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import type { ComparisonMetrics } from "@/models/marketComparison"
@@ -38,20 +43,35 @@ function BestMark(props: Readonly<{ label: string }>) {
   )
 }
 
+/** Trends the API sends (market_data.py); others are shown as sent. */
+const KNOWN_TRENDS = ["rising", "stable", "falling"] as const
+
+type KnownTrend = (typeof KNOWN_TRENDS)[number]
+
+function isKnownTrend(trend: string): trend is KnownTrend {
+  return (KNOWN_TRENDS as readonly string[]).includes(trend)
+}
+
 /** Trend badge */
 function TrendBadge(props: Readonly<{ trend: string | null }>) {
+  const { t } = useTranslation("calculators")
   if (!props.trend) return null
   const isRising = props.trend === "rising"
   return (
     <Badge variant={isRising ? "default" : "secondary"}>
       {isRising && <TrendingUp className="h-3 w-3" />}
-      {props.trend}
+      {isKnownTrend(props.trend)
+        ? t(`cityComparison.trends.${props.trend}`)
+        : props.trend}
     </Badge>
   )
 }
 
 function ComparisonTable(props: Readonly<IProps>) {
   const { data } = props
+  const { t } = useTranslation("calculators")
+  const lowest = t("cityComparison.lowest")
+  const noData = <Badge variant="outline">{t("cityComparison.noData")}</Badge>
 
   const bestPrice = Math.min(...data.map((d) => d.avgPricePerSqm))
   const yieldsWithData = data.filter((d) => d.grossRentalYield != null)
@@ -68,7 +88,9 @@ function ComparisonTable(props: Readonly<IProps>) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left">
-                <th className="pb-3 font-medium">Metric</th>
+                <th className="pb-3 font-medium">
+                  {t("cityComparison.metric")}
+                </th>
                 {data.map((d) => (
                   <th key={d.key} className="pb-3 font-medium text-right">
                     {d.name}
@@ -79,7 +101,9 @@ function ComparisonTable(props: Readonly<IProps>) {
             <tbody>
               {/* Price per sqm */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Avg. Price/m²</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.avgPrice")}
+                </td>
                 {data.map((d) => (
                   <td
                     key={d.key}
@@ -89,7 +113,7 @@ function ComparisonTable(props: Readonly<IProps>) {
                     )}
                   >
                     {d.avgPricePerSqm === bestPrice && (
-                      <BestMark label="Lowest" />
+                      <BestMark label={lowest} />
                     )}
                     {CURRENCY_FORMATTER.format(d.avgPricePerSqm)}
                   </td>
@@ -98,7 +122,9 @@ function ComparisonTable(props: Readonly<IProps>) {
 
               {/* Price range */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Price Range</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.priceRange")}
+                </td>
                 {data.map((d) => (
                   <td
                     key={d.key}
@@ -112,21 +138,23 @@ function ComparisonTable(props: Readonly<IProps>) {
 
               {/* Rent per sqm */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Avg. Rent/m²</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.avgRent")}
+                </td>
                 {data.map((d) => (
                   <td key={d.key} className="py-3 text-right">
-                    {d.avgRentPerSqm == null ? (
-                      <Badge variant="outline">No data</Badge>
-                    ) : (
-                      RENT_FORMATTER.format(d.avgRentPerSqm)
-                    )}
+                    {d.avgRentPerSqm == null
+                      ? noData
+                      : RENT_FORMATTER.format(d.avgRentPerSqm)}
                   </td>
                 ))}
               </tr>
 
               {/* Rent range */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Rent Range</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.rentRange")}
+                </td>
                 {data.map((d) => (
                   <td
                     key={d.key}
@@ -146,7 +174,9 @@ function ComparisonTable(props: Readonly<IProps>) {
 
               {/* Gross yield */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Gross Yield</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.grossYield")}
+                </td>
                 {data.map((d) => (
                   <td
                     key={d.key}
@@ -158,13 +188,13 @@ function ComparisonTable(props: Readonly<IProps>) {
                     )}
                   >
                     {d.grossRentalYield == null ? (
-                      <Badge variant="outline">No data</Badge>
+                      noData
                     ) : (
                       <>
                         {d.grossRentalYield === bestYield && (
-                          <BestMark label="Highest" />
+                          <BestMark label={t("cityComparison.highest")} />
                         )}
-                        {`${d.grossRentalYield}%`}
+                        {formatRate(d.grossRentalYield)}
                       </>
                     )}
                   </td>
@@ -173,7 +203,9 @@ function ComparisonTable(props: Readonly<IProps>) {
 
               {/* Transfer tax */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Transfer Tax</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.transferTax")}
+                </td>
                 {data.map((d) => (
                   <td
                     key={d.key}
@@ -183,26 +215,32 @@ function ComparisonTable(props: Readonly<IProps>) {
                     )}
                   >
                     {d.transferTaxRate === bestTax && (
-                      <BestMark label="Lowest" />
+                      <BestMark label={lowest} />
                     )}
-                    {d.transferTaxRate}%
+                    {formatRate(d.transferTaxRate)}
                   </td>
                 ))}
               </tr>
 
               {/* Agent fee */}
               <tr className="border-b">
-                <td className="py-3 font-medium">Agent Fee</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.agentFee")}
+                </td>
                 {data.map((d) => (
                   <td key={d.key} className="py-3 text-right">
-                    {d.agentFeePercent == null ? "—" : `${d.agentFeePercent}%`}
+                    {d.agentFeePercent == null
+                      ? "—"
+                      : formatRate(d.agentFeePercent)}
                   </td>
                 ))}
               </tr>
 
               {/* Trend */}
               <tr>
-                <td className="py-3 font-medium">Trend</td>
+                <td className="py-3 font-medium">
+                  {t("cityComparison.rows.trend")}
+                </td>
                 {data.map((d) => (
                   <td key={d.key} className="py-3 text-right">
                     <TrendBadge trend={d.trend} />
@@ -214,7 +252,7 @@ function ComparisonTable(props: Readonly<IProps>) {
         </div>
         <p className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
           <Check aria-hidden="true" className="h-3.5 w-3.5" />
-          marks the lowest price, the highest yield and the lowest transfer tax.
+          {t("cityComparison.legend")}
         </p>
       </CardContent>
     </Card>

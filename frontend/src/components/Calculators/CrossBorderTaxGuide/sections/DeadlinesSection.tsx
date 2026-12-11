@@ -4,31 +4,26 @@
  */
 
 import { Calendar } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-/******************************************************************************
-                              Types
-******************************************************************************/
-
-interface IProps {
-  deadlines: string[]
-}
+import { DEADLINE_KEYS } from "../countryTaxData"
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-function DeadlinesSection(props: Readonly<IProps>) {
-  const { deadlines } = props
+function DeadlinesSection() {
+  const { t } = useTranslation("taxGuide")
 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Calendar className="h-4 w-4 text-muted-foreground" />
-        <h4 className="font-semibold text-sm">Key Deadlines</h4>
+        <h4 className="font-semibold text-sm">{t("deadlines.title")}</h4>
       </div>
       <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground">
-        {deadlines.map((d) => (
-          <li key={d}>{d}</li>
+        {DEADLINE_KEYS.map((key) => (
+          <li key={key}>{t(`deadlines.items.${key}`)}</li>
         ))}
       </ul>
     </div>

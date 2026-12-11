@@ -5,6 +5,7 @@
 
 import { Check } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn, formatEur } from "@/common/utils"
 import { PERCENT_FORMATTER } from "@/common/utils/formatters"
@@ -31,6 +32,7 @@ interface IProps {
 /** Default component. Scenario figures, highlighted when it wins. */
 function ScenarioCard(props: Readonly<IProps>) {
   const { title, icon, scenario, isWinner } = props
+  const { t } = useTranslation("ownership")
 
   return (
     <div
@@ -45,36 +47,46 @@ function ScenarioCard(props: Readonly<IProps>) {
         {isWinner && (
           <Badge className="ml-auto">
             <Check aria-hidden="true" />
-            Better
+            {t("scenario.better")}
           </Badge>
         )}
       </div>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Effective Tax Rate</dt>
+          <dt className="text-muted-foreground">
+            {t("scenario.effectiveTaxRate")}
+          </dt>
           <dd className="font-medium">
             {PERCENT_FORMATTER.format(scenario.effectiveTaxRate)}
           </dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Total Net Rental Income</dt>
+          <dt className="text-muted-foreground">
+            {t("scenario.totalNetRentalIncome")}
+          </dt>
           <dd>{formatEur(scenario.totalNetRentalIncome)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Capital Gains Tax</dt>
+          <dt className="text-muted-foreground">
+            {t("scenario.capitalGainsTax")}
+          </dt>
           <dd>{formatEur(scenario.capitalGainsTax)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Distribution Tax</dt>
+          <dt className="text-muted-foreground">
+            {t("scenario.distributionTax")}
+          </dt>
           <dd>{formatEur(distributionTaxOf(scenario))}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Net Exit Proceeds</dt>
+          <dt className="text-muted-foreground">
+            {t("scenario.netExitProceeds")}
+          </dt>
           <dd>{formatEur(scenario.netExitProceeds)}</dd>
         </div>
         <Separator />
         <div className="flex justify-between text-base font-semibold">
-          <dt>Total Wealth</dt>
+          <dt>{t("scenario.totalWealth")}</dt>
           <dd>{formatEur(scenario.totalWealth)}</dd>
         </div>
       </dl>

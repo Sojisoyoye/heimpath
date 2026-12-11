@@ -3,6 +3,8 @@
  * Loads a shared ownership comparison and renders its public page.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { isValidShareId } from "@/common/utils/shareLinks"
 import { useOwnershipComparisonByShareId } from "@/hooks/queries/useCalculatorQueries"
 import { SharedResultCta } from "../SharedResultCta"
@@ -19,13 +21,6 @@ interface IProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-export const OWNERSHIP_KIND_LABEL = "ownership comparison"
-export const OWNERSHIP_TITLE_FALLBACK = "GmbH vs. Private Ownership Comparison"
-
-/******************************************************************************
                               Components
 ******************************************************************************/
 
@@ -35,12 +30,13 @@ function SharedOwnershipContent(props: Readonly<IProps>) {
   const isValidId = isValidShareId(shareId)
   const query = useOwnershipComparisonByShareId(isValidId ? shareId : "")
   const { data } = query
+  const { t } = useTranslation("ownership")
 
   return (
     <SharedResultPage
       status={getSharedStatus(isValidId, query)}
-      title={data?.name || OWNERSHIP_TITLE_FALLBACK}
-      kindLabel={OWNERSHIP_KIND_LABEL}
+      title={data?.name || t("shared.titleFallback")}
+      kindLabel={t("shared.kindLabel")}
       createdAt={data?.createdAt}
       disclaimerVariant="tax"
       onRetry={() => query.refetch()}

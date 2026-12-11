@@ -5,9 +5,14 @@
 
 import { ArrowUpDown, Euro, TrendingDown, TrendingUp } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  formatNumber,
+  formatRate,
+} from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -40,6 +45,7 @@ const CURRENCY_FORMATTER = EUR_FORMATTER_0
 /** Default component. State comparison table. */
 function StateComparison(props: IProps) {
   const { className, initialPrice = 0, initialIncludeAgent = true } = props
+  const { t } = useTranslation("calculators")
 
   const [priceInput, setPriceInput] = useState(
     initialPrice > 0 ? String(initialPrice) : "",
@@ -65,17 +71,15 @@ function StateComparison(props: IProps) {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <ArrowUpDown className="h-5 w-5" />
-            Compare All States
+            {t("stateComparison.title")}
           </CardTitle>
-          <CardDescription>
-            See how hidden costs vary across all 16 German states
-          </CardDescription>
+          <CardDescription>{t("stateComparison.description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Label htmlFor="comparePrice" className="mb-1.5 block text-sm">
-                Property Price
+                {t("stateComparison.priceLabel")}
               </Label>
               <div className="relative">
                 <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -83,7 +87,7 @@ function StateComparison(props: IProps) {
                   id="comparePrice"
                   type="text"
                   inputMode="numeric"
-                  placeholder="Enter property price"
+                  placeholder={t("stateComparison.pricePlaceholder")}
                   value={
                     priceInput
                       ? formatNumber(Number.parseInt(priceInput, 10))
@@ -101,7 +105,7 @@ function StateComparison(props: IProps) {
                 onCheckedChange={setIncludeAgent}
               />
               <Label htmlFor="includeAgent" className="text-sm">
-                Include Agent
+                {t("stateComparison.includeAgent")}
               </Label>
             </div>
           </div>
@@ -119,7 +123,7 @@ function StateComparison(props: IProps) {
                   <div className="flex items-center gap-2 text-muted-foreground mb-2">
                     <TrendingDown className="h-4 w-4" />
                     <span className="text-sm font-medium">
-                      Lowest total cost
+                      {t("stateComparison.lowestTotal")}
                     </span>
                   </div>
                   <p className="font-semibold">{cheapest.stateName}</p>
@@ -127,7 +131,9 @@ function StateComparison(props: IProps) {
                     {CURRENCY_FORMATTER.format(cheapest.totalCost)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {cheapest.transferTaxRate}% transfer tax
+                    {t("stateComparison.transferTaxRate", {
+                      rate: formatRate(cheapest.transferTaxRate),
+                    })}
                   </p>
                 </CardContent>
               </Card>
@@ -138,7 +144,7 @@ function StateComparison(props: IProps) {
                   <div className="flex items-center gap-2 text-muted-foreground mb-2">
                     <TrendingUp className="h-4 w-4" />
                     <span className="text-sm font-medium">
-                      Highest total cost
+                      {t("stateComparison.highestTotal")}
                     </span>
                   </div>
                   <p className="font-semibold">{mostExpensive.stateName}</p>
@@ -146,7 +152,9 @@ function StateComparison(props: IProps) {
                     {CURRENCY_FORMATTER.format(mostExpensive.totalCost)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {mostExpensive.transferTaxRate}% transfer tax
+                    {t("stateComparison.transferTaxRate", {
+                      rate: formatRate(mostExpensive.transferTaxRate),
+                    })}
                   </p>
                 </CardContent>
               </Card>
@@ -160,17 +168,29 @@ function StateComparison(props: IProps) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-left">
-                      <th className="pb-3 font-medium">State</th>
-                      <th className="pb-3 font-medium text-right">Tax Rate</th>
-                      <th className="pb-3 font-medium text-right">
-                        Transfer Tax
+                      <th className="pb-3 font-medium">
+                        {t("stateComparison.columns.state")}
                       </th>
-                      <th className="pb-3 font-medium text-right">Notary</th>
-                      <th className="pb-3 font-medium text-right">Registry</th>
+                      <th className="pb-3 font-medium text-right">
+                        {t("stateComparison.columns.taxRate")}
+                      </th>
+                      <th className="pb-3 font-medium text-right">
+                        {t("stateComparison.columns.transferTax")}
+                      </th>
+                      <th className="pb-3 font-medium text-right">
+                        {t("stateComparison.columns.notary")}
+                      </th>
+                      <th className="pb-3 font-medium text-right">
+                        {t("stateComparison.columns.registry")}
+                      </th>
                       {includeAgent && (
-                        <th className="pb-3 font-medium text-right">Agent</th>
+                        <th className="pb-3 font-medium text-right">
+                          {t("stateComparison.columns.agent")}
+                        </th>
                       )}
-                      <th className="pb-3 font-medium text-right">Total</th>
+                      <th className="pb-3 font-medium text-right">
+                        {t("stateComparison.columns.total")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -190,17 +210,17 @@ function StateComparison(props: IProps) {
                             {item.stateName}
                             {isCheapest && (
                               <Badge variant="outline" className="ml-2">
-                                Lowest
+                                {t("stateComparison.lowest")}
                               </Badge>
                             )}
                             {isMostExpensive && (
                               <Badge variant="outline" className="ml-2">
-                                Highest
+                                {t("stateComparison.highest")}
                               </Badge>
                             )}
                           </td>
                           <td className="py-3 text-right">
-                            {item.transferTaxRate}%
+                            {formatRate(item.transferTaxRate)}
                           </td>
                           <td className="py-3 text-right">
                             {CURRENCY_FORMATTER.format(item.transferTax)}
@@ -233,7 +253,9 @@ function StateComparison(props: IProps) {
       {price > 0 && isLoading && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Loading comparison...</p>
+            <p className="text-muted-foreground">
+              {t("stateComparison.loading")}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -243,7 +265,7 @@ function StateComparison(props: IProps) {
           <CardContent className="py-12 text-center">
             <ArrowUpDown className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground">
-              Enter a property price to compare costs across all states
+              {t("stateComparison.emptyState")}
             </p>
           </CardContent>
         </Card>

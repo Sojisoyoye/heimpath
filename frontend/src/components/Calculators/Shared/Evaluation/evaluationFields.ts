@@ -2,13 +2,10 @@
  * Read-only field groups of a shared property evaluation.
  */
 
+import type { TFunction } from "i18next"
+
 import { formatEur } from "@/common/utils"
-import {
-  formatEur2,
-  formatFactor,
-  formatPct,
-  formatPctFromDecimal,
-} from "@/common/utils/formatters"
+import { formatEur2, formatNumber } from "@/common/utils/formatters"
 import type { PropertyEvaluationPublic } from "@/models/propertyEvaluation"
 import type { ISharedField } from "../SharedFieldGrid"
 
@@ -21,6 +18,9 @@ export interface ISharedFieldGroup {
   fields: ISharedField[]
 }
 
+/** `t` bound to the calculators namespace. */
+export type CalculatorsT = TFunction<"calculators">
+
 /******************************************************************************
                               Functions
 ******************************************************************************/
@@ -32,84 +32,108 @@ export function isOwnerOccupied(evaluation: PropertyEvaluationPublic): boolean {
   )
 }
 
+/** A value in percent with two decimals: 4.25 -> "4.25%" / "4,25 %". */
+export function formatPercent2(t: CalculatorsT, percent: number): string {
+  return t("sharedEvaluation.percent", { value: formatNumber(percent, 2) })
+}
+
 /** Field groups of a shared evaluation, all property-level and before tax. */
 export function buildEvaluationGroups(
+  t: CalculatorsT,
   evaluation: PropertyEvaluationPublic,
 ): ISharedFieldGroup[] {
   const ownerOccupied = isOwnerOccupied(evaluation)
   const cashflowLabel = ownerOccupied
-    ? "Monthly Result (before tax)"
-    : "Monthly Cashflow (before tax)"
+    ? t("sharedEvaluation.fields.monthlyResult")
+    : t("sharedEvaluation.fields.monthlyCashflow")
 
   const groups: ISharedFieldGroup[] = [
     {
-      title: "Purchase",
+      title: t("sharedEvaluation.groups.purchase"),
       fields: [
-        { label: "Size", value: `${evaluation.squareMeters} m²` },
-        { label: "Purchase Price", value: formatEur(evaluation.purchasePrice) },
-        { label: "Price / m²", value: formatEur(evaluation.pricePerM2) },
         {
-          label: "Closing Costs",
+          label: t("sharedEvaluation.fields.size"),
+          value: t("sharedEvaluation.squareMeters", {
+            value: formatNumber(evaluation.squareMeters),
+          }),
+        },
+        {
+          label: t("sharedEvaluation.fields.purchasePrice"),
+          value: formatEur(evaluation.purchasePrice),
+        },
+        {
+          label: t("sharedEvaluation.fields.pricePerM2"),
+          value: formatEur(evaluation.pricePerM2),
+        },
+        {
+          label: t("sharedEvaluation.fields.closingCosts"),
           value: formatEur(evaluation.totalClosingCosts),
         },
         {
-          label: "Total Investment",
+          label: t("sharedEvaluation.fields.totalInvestment"),
           value: formatEur(evaluation.totalInvestment),
         },
       ],
     },
     {
-      title: ownerOccupied ? "Running Costs" : "Rent and Running Costs",
+      title: ownerOccupied
+        ? t("sharedEvaluation.groups.runningCosts")
+        : t("sharedEvaluation.groups.rentAndRunningCosts"),
       fields: [
         ...(ownerOccupied
           ? []
           : [
               {
-                label: "Cold Rent / month",
+                label: t("sharedEvaluation.fields.coldRent"),
                 value: formatEur2(evaluation.totalColdRentMonthly),
               },
               {
-                label: "Warm Rent / month",
+                label: t("sharedEvaluation.fields.warmRent"),
                 value: formatEur2(evaluation.warmRentMonthly),
               },
             ]),
         {
-          label: "Hausgeld / month",
+          label: t("sharedEvaluation.fields.hausgeld"),
           value: formatEur2(evaluation.totalHausgeldMonthly),
         },
         {
-          label: "Non-allocable / month",
+          label: t("sharedEvaluation.fields.nonAllocable"),
           value: formatEur2(evaluation.nonAllocableCostsMonthly),
         },
       ],
     },
     {
-      title: "Financing",
+      title: t("sharedEvaluation.groups.financing"),
       fields: [
-        { label: "Loan", value: formatPct(evaluation.loanPercent) },
         {
-          label: "Interest Rate",
-          value: formatPct(evaluation.interestRatePercent),
+          label: t("sharedEvaluation.fields.loan"),
+          value: formatPercent2(t, evaluation.loanPercent),
         },
         {
-          label: "Loan Payment / month",
+          label: t("sharedEvaluation.fields.interestRate"),
+          value: formatPercent2(t, evaluation.interestRatePercent),
+        },
+        {
+          label: t("sharedEvaluation.fields.loanPayment"),
           value: formatEur2(evaluation.monthlyDebtService),
         },
       ],
     },
     {
-      title: "Returns before tax",
+      title: t("sharedEvaluation.groups.returns"),
       fields: [
         ...(ownerOccupied
           ? []
           : [
               {
-                label: "Gross Rental Yield",
-                value: formatPctFromDecimal(evaluation.grossRentalYield),
+                label: t("sharedEvaluation.fields.grossYield"),
+                value: formatPercent2(t, evaluation.grossRentalYield * 100),
               },
               {
-                label: "Price-to-Rent Factor",
-                value: formatFactor(evaluation.factorColdRentVsPrice),
+                label: t("sharedEvaluation.fields.priceToRent"),
+                value: t("sharedEvaluation.factor", {
+                  value: formatNumber(evaluation.factorColdRentVsPrice, 1),
+                }),
               },
             ]),
         {

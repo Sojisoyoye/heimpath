@@ -5,6 +5,7 @@
 
 import { Save } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { ProfessionalsLink } from "@/components/Professionals"
 import { Button } from "@/components/ui/button"
@@ -49,6 +50,7 @@ function OwnershipComparisonResults(props: Readonly<IProps>) {
     isDeleting,
   } = props
   const [saveName, setSaveName] = useState("")
+  const { t } = useTranslation("ownership")
 
   return (
     <div className="space-y-6">
@@ -61,8 +63,8 @@ function OwnershipComparisonResults(props: Readonly<IProps>) {
       {/* Save */}
       <div className="space-y-2">
         <Input
-          aria-label="Comparison name"
-          placeholder="Name this comparison (optional)"
+          aria-label={t("save.nameLabel")}
+          placeholder={t("save.namePlaceholder")}
           value={saveName}
           onChange={(e) => setSaveName(e.target.value)}
         />
@@ -75,7 +77,7 @@ function OwnershipComparisonResults(props: Readonly<IProps>) {
           className="w-full gap-2"
         >
           <Save aria-hidden="true" className="h-4 w-4" />
-          {isSaving ? "Saving..." : "Save Comparison"}
+          {isSaving ? t("save.saving") : t("save.button")}
         </Button>
       </div>
 

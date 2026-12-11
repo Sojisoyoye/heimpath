@@ -23,12 +23,14 @@ import deLanding from "./locales/de/landing.json"
 import deLearn from "./locales/de/learn.json"
 import deLegal from "./locales/de/legal.json"
 import deNotifications from "./locales/de/notifications.json"
+import deOwnership from "./locales/de/ownership.json"
 import dePlan from "./locales/de/plan.json"
 import dePricing from "./locales/de/pricing.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
 import deStepGuides from "./locales/de/stepGuides.json"
 import deStepTools from "./locales/de/stepTools.json"
+import deTaxGuide from "./locales/de/taxGuide.json"
 import deTools from "./locales/de/tools.json"
 import deViewing from "./locales/de/viewing.json"
 import enAdvancedCalculators from "./locales/en/advancedCalculators.json"
@@ -46,12 +48,14 @@ import enLanding from "./locales/en/landing.json"
 import enLearn from "./locales/en/learn.json"
 import enLegal from "./locales/en/legal.json"
 import enNotifications from "./locales/en/notifications.json"
+import enOwnership from "./locales/en/ownership.json"
 import enPlan from "./locales/en/plan.json"
 import enPricing from "./locales/en/pricing.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
 import enStepGuides from "./locales/en/stepGuides.json"
 import enStepTools from "./locales/en/stepTools.json"
+import enTaxGuide from "./locales/en/taxGuide.json"
 import enTools from "./locales/en/tools.json"
 import enViewing from "./locales/en/viewing.json"
 
@@ -74,12 +78,14 @@ export const resources = {
     learn: enLearn,
     legal: enLegal,
     notifications: enNotifications,
+    ownership: enOwnership,
     plan: enPlan,
     pricing: enPricing,
     settings: enSettings,
     shell: enShell,
     stepGuides: enStepGuides,
     stepTools: enStepTools,
+    taxGuide: enTaxGuide,
     tools: enTools,
     viewing: enViewing,
   },
@@ -99,12 +105,14 @@ export const resources = {
     learn: deLearn,
     legal: deLegal,
     notifications: deNotifications,
+    ownership: deOwnership,
     plan: dePlan,
     pricing: dePricing,
     settings: deSettings,
     shell: deShell,
     stepGuides: deStepGuides,
     stepTools: deStepTools,
+    taxGuide: deTaxGuide,
     tools: deTools,
     viewing: deViewing,
   },

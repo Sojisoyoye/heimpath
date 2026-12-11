@@ -6,6 +6,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, BookOpen, ChevronDown } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import {
@@ -17,10 +18,26 @@ import {
 } from "@/components/ui/card"
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+const STRONG = { strong: <strong /> }
+
+/** Plain decision factors, in order (education.factors in ownership.json). */
+const FACTOR_KEYS = [
+  "taxRate",
+  "longHold",
+  "overhead",
+  "distributions",
+  "adviser",
+] as const
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
 function EducationalSection() {
+  const { t } = useTranslation("ownership")
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -33,11 +50,9 @@ function EducationalSection() {
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
               <BookOpen className="h-5 w-5" />
-              Understanding GmbH vs. Private Ownership
+              {t("education.title")}
             </CardTitle>
-            <CardDescription>
-              Key tax differences for property investors in Germany
-            </CardDescription>
+            <CardDescription>{t("education.description")}</CardDescription>
           </div>
           <ChevronDown
             className={cn(
@@ -52,22 +67,25 @@ function EducationalSection() {
           {/* Private Ownership */}
           <div className="space-y-2">
             <h4 className="font-semibold text-foreground">
-              Private Ownership (Privatvermögen)
+              {t("education.private.title")}
             </h4>
             <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
-                <strong>Rental income</strong> is taxed at your personal
-                marginal rate (up to 45%) plus 5.5% solidarity surcharge.
-                Depreciation (AfA) and mortgage interest are deductible.
+                <Trans
+                  t={t}
+                  i18nKey="education.private.rentalIncome"
+                  components={STRONG}
+                />
               </p>
               <p>
-                <strong>Capital gains</strong> are tax-free after a 10-year
-                holding period (Spekulationsfrist). If sold before 10 years,
-                gains are taxed at your personal marginal rate.
+                <Trans
+                  t={t}
+                  i18nKey="education.private.capitalGains"
+                  components={STRONG}
+                />
               </p>
               <p className="text-muted-foreground">
-                Suits: Lower tax brackets, long-term hold (10+ years), single
-                property investors.
+                {t("education.private.suits")}
               </p>
             </div>
           </div>
@@ -75,78 +93,63 @@ function EducationalSection() {
           {/* GmbH Ownership */}
           <div className="space-y-2">
             <h4 className="font-semibold text-foreground">
-              GmbH Holding (Vermögensverwaltende GmbH)
+              {t("education.gmbh.title")}
             </h4>
             <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
-                <strong>Rental income</strong> is taxed at 15%
-                Körperschaftsteuer + 5.5% Soli = 15.825%. A GmbH that only rents
-                out its own property can claim the erweiterte Grundstückskürzung
-                and pays no Gewerbesteuer; otherwise ~14% Gewerbesteuer is added
-                (~29.8% total). Annual accounting costs apply (~4,000/yr).
+                <Trans
+                  t={t}
+                  i18nKey="education.gmbh.rentalIncome"
+                  components={STRONG}
+                />
               </p>
               <p>
-                <strong>Selling</strong> has no 10-year waiting period. If the
-                GmbH sells the property itself (asset deal), the gain is taxed
-                at the same corporate rate. Only if a holding GmbH sells the
-                shares of the property GmbH (share deal) does §8b KStG apply: 5%
-                of the gain is taxable, about 1.5% effective.
+                <Trans
+                  t={t}
+                  i18nKey="education.gmbh.selling"
+                  components={STRONG}
+                />
               </p>
               <p>
-                <strong>Distributions</strong> to shareholders are subject to
-                26.375% Kapitalertragsteuer (25% + 5.5% Soli).
+                <Trans
+                  t={t}
+                  i18nKey="education.gmbh.distributions"
+                  components={STRONG}
+                />
               </p>
               <p className="text-muted-foreground">
-                Suits: Higher tax brackets (42%+), multiple properties,
-                investors who reinvest within the GmbH.
+                {t("education.gmbh.suits")}
               </p>
             </div>
           </div>
 
           {/* Key Decision Factors */}
           <div className="space-y-2">
-            <h4 className="font-semibold">Key Decision Factors</h4>
+            <h4 className="font-semibold">{t("education.factors.title")}</h4>
             <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+              {FACTOR_KEYS.map((key) => (
+                <li key={key}>{t(`education.factors.${key}`)}</li>
+              ))}
               <li>
-                The higher your personal tax rate, the more a GmbH saves on
-                rental income taxation
-              </li>
-              <li>
-                Private ownership wins if you hold 10+ years (tax-free capital
-                gains) and have a low tax rate
-              </li>
-              <li>
-                GmbH has fixed overhead costs (setup ~3,500, accounting
-                ~4,000/yr) that must be offset by tax savings
-              </li>
-              <li>
-                Distributions from the GmbH incur 26.375% tax — reinvesting
-                within the GmbH defers this
-              </li>
-              <li>
-                Consider consulting a Steuerberater (tax advisor) for your
-                specific situation
-              </li>
-              <li>
-                Non-resident investors: DBA treaties may affect how GmbH
-                distributions are taxed in your home country —{" "}
-                <Link
-                  to="/calculators"
-                  search={{ tab: "tax-guide" }}
-                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-                >
-                  see the Cross-Border Tax Guide
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
+                <Trans
+                  t={t}
+                  i18nKey="education.factors.nonResident"
+                  components={{
+                    link: (
+                      <Link
+                        to="/calculators"
+                        search={{ tab: "tax-guide" }}
+                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                      />
+                    ),
+                    arrow: <ArrowRight className="h-3 w-3" />,
+                  }}
+                />
               </li>
             </ul>
           </div>
 
-          <AssumptionsNote>
-            Based on simplified German tax rules. Actual tax obligations depend
-            on individual circumstances. Church tax, municipal variations, and
-            special deductions are not included.
-          </AssumptionsNote>
+          <AssumptionsNote>{t("education.assumptions")}</AssumptionsNote>
         </CardContent>
       )}
     </Card>

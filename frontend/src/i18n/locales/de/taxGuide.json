@@ -1,0 +1,320 @@
+{
+  "selector": {
+    "title": "Wählen Sie Ihr Heimatland",
+    "description": "Wählen Sie das Land, in dem Sie steuerlich ansässig sind, und sehen Sie, wie sich sein Doppelbesteuerungsabkommen mit Deutschland auf Ihre Immobilieninvestition auswirkt",
+    "placeholder": "Land wählen …"
+  },
+  "profile": {
+    "title": "{{country}} – Steuerprofil",
+    "description": "Details zum Doppelbesteuerungsabkommen und Ihre steuerlichen Pflichten in Deutschland"
+  },
+  "dba": {
+    "title": "Doppelbesteuerungsabkommen (DBA)",
+    "activeTreaty": "Abkommen in Kraft",
+    "treatyYear": "({{year}})",
+    "noTreaty": "Kein Abkommen",
+    "reliefMethod": "Methode:",
+    "reliefMethods": {
+      "exemption": "Freistellung",
+      "credit": "Anrechnung",
+      "mixed": "gemischt"
+    },
+    "rentalIncome": "Mieteinnahmen:",
+    "capitalGains": "Veräußerungsgewinne:"
+  },
+  "withholding": {
+    "title": "Steuersätze in Deutschland",
+    "rentalIncome": "Mieteinnahmen",
+    "capitalGains": "Veräußerungsgewinne",
+    "dividends": "Dividenden",
+    "progressive": "Progressiv",
+    "dbaReduced": "Ermäßigter Dividendensatz nach DBA: {{rate}}",
+    "noteInParens": " ({{note}})",
+    "notes": {
+      "progressiveRental": "Einkommensteuer zum progressiven Tarif, ggf. zuzüglich Soli. Fragen Sie einen Steuerberater.",
+      "progressiveCapitalGains": "Auf in Deutschland steuerpflichtige Gewinne (z. B. Verkauf innerhalb von 10 Jahren), ggf. zuzüglich Soli. Fragen Sie einen Steuerberater.",
+      "dbaArticle9": "DBA Artikel 9",
+      "dbaArticle10": "DBA Artikel 10",
+      "dbaArticle10Company": "DBA Artikel 10 (Kapitalgesellschaft mit mindestens 25 % Beteiligung: 5 %)"
+    }
+  },
+  "filing": {
+    "title": "Erklärungspflichten",
+    "deadline": "Frist:",
+    "forms": {
+      "est1c": {
+        "description": "Einkommensteuererklärung für beschränkt Steuerpflichtige",
+        "deadline": "31. Juli des Folgejahres (mit Steuerberater: Ende Februar des übernächsten Jahres)"
+      },
+      "anlageV": {
+        "description": "Anlage für Einkünfte aus Vermietung und Verpachtung",
+        "deadline": "Wird zusammen mit der ESt 1 C abgegeben"
+      },
+      "anlageAus": {
+        "description": "Anlage für ausländische Einkünfte und Entlastung nach DBA",
+        "deadline": "Wird zusammen mit der ESt 1 C abgegeben"
+      }
+    }
+  },
+  "expenses": {
+    "title": "Absetzbare Kosten",
+    "available": "Auch ohne Wohnsitz in Deutschland",
+    "residentsOnly": "Nur mit Wohnsitz in Deutschland",
+    "items": {
+      "afa": {
+        "category": "AfA",
+        "description": "2 % pro Jahr linear auf den Gebäudewert (ohne Grundstück)"
+      },
+      "mortgageInterest": {
+        "category": "Darlehenszinsen",
+        "description": "Zinsen für Kredite, mit denen die Immobilie finanziert wird"
+      },
+      "management": {
+        "category": "Hausverwaltung",
+        "description": "Gebühren der Hausverwaltung und Kosten der Mietverwaltung"
+      },
+      "maintenance": {
+        "category": "Instandhaltung und Reparaturen",
+        "description": "Instandhaltungskosten bis 15 % des Gebäudewerts in den ersten 3 Jahren"
+      },
+      "travel": {
+        "category": "Reisekosten",
+        "description": "Fahrten zur Besichtigung oder Verwaltung der Immobilie"
+      },
+      "insurance": {
+        "category": "Versicherungen",
+        "description": "Wohngebäudeversicherung, Haftpflichtversicherung"
+      },
+      "professionalFees": {
+        "category": "Beratungskosten",
+        "description": "Steuerberater und Anwalt im Zusammenhang mit der Immobilie"
+      },
+      "personalAllowance": {
+        "category": "Grundfreibetrag",
+        "description": "Steuerfreies Existenzminimum (rund 11.604 EUR)"
+      },
+      "splitting": {
+        "category": "Splittingtarif",
+        "description": "Ehegattensplitting für Verheiratete"
+      },
+      "specialExpenses": {
+        "category": "Sonderausgaben",
+        "description": "Kirchensteuer, Spenden usw."
+      }
+    }
+  },
+  "deadlines": {
+    "title": "Wichtige Fristen",
+    "items": {
+      "taxYear": "Steuerjahr: 1. Januar – 31. Dezember",
+      "filingSelf": "Abgabefrist (ohne Berater): 31. Juli des Folgejahres",
+      "filingAdviser": "Abgabefrist (mit Steuerberater): Ende Februar des übernächsten Jahres",
+      "prepayments": "Vorauszahlungsbescheid: vierteljährlich am 10. März, 10. Juni, 10. September und 10. Dezember"
+    }
+  },
+  "notes": {
+    "title": "Hinweise zu Ihrem Land"
+  },
+  "countries": {
+    "GB": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland hat das vorrangige Besteuerungsrecht. Das Vereinigte Königreich rechnet die deutsche Steuer an.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Das Vereinigte Königreich besteuert ebenfalls, rechnet aber an.",
+        "notes": "Nach dem Brexit: Das DBA gilt weiter. Ansässige im Vereinigten Königreich machen die Anrechnung über das Self Assessment geltend."
+      },
+      "notes": [
+        "Bei der HMRC können Sie im Self Assessment die Foreign Tax Credit Relief für die deutsche Steuer auf Mieteinnahmen beantragen.",
+        "Im Vereinigten Königreich gibt es keine Befreiung von der Capital Gains Tax für Immobilien im Ausland – die Anrechnung nach DBA gilt aber.",
+        "Prüfen Sie Wechselwirkungen mit dem Non-Resident Landlord Scheme, wenn Sie auch im Vereinigten Königreich vermieten."
+      ]
+    },
+    "US": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert Mieteinnahmen an der Quelle. Die USA gewähren den Foreign Tax Credit (FTC) über Form 1116.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Die USA besteuern das Welteinkommen ebenfalls, gewähren aber den FTC.",
+        "notes": "US-Staatsbürger und in den USA Ansässige müssen ihr Welteinkommen angeben. Für deutsche Bankkonten kann eine FATCA-Meldung nötig sein."
+      },
+      "notes": [
+        "US-Staatsbürger müssen IRS Form 1116 (Foreign Tax Credit) einreichen, um eine Doppelbesteuerung deutscher Mieteinnahmen zu vermeiden.",
+        "Eine FBAR-Meldung (FinCEN 114) ist Pflicht, wenn deutsche Bankkonten zusammen 10.000 $ übersteigen.",
+        "Für bestimmte ausländische Finanzwerte oberhalb der Schwellenwerte kann FATCA Form 8938 nötig sein."
+      ]
+    },
+    "FR": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland hat das alleinige Besteuerungsrecht. Frankreich stellt frei, wendet aber den Progressionsvorbehalt an (taux effectif).",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Frankreich stellt unter Progressionsvorbehalt frei.",
+        "notes": "Revisionsprotokoll von 2015. Frankreich wendet die Freistellung mit Progressionsvorbehalt an – deutsche Einkünfte erhöhen Ihren französischen Steuersatz."
+      },
+      "notes": [
+        "Frankreich stellt mit Progressionsvorbehalt frei: Deutsche Mieteinnahmen sind in Frankreich steuerfrei, erhöhen aber Ihren effektiven französischen Steuersatz.",
+        "Sie müssen die deutschen Einkünfte trotzdem in Ihrer französischen Erklärung (Formular 2047) für die Berechnung des Steuersatzes angeben.",
+        "Sozialabgaben (CSG/CRDS) fallen für in der EU/im EWR Ansässige nicht auf Einkünfte aus deutschen Immobilien an."
+      ]
+    },
+    "NL": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland hat das vorrangige Besteuerungsrecht. Die Niederlande stellen unter Progressionsvorbehalt frei.",
+        "capitalGainsRule": "Deutschland besteuert die Gewinne. Die Niederlande stellen unter Progressionsvorbehalt frei.",
+        "notes": "Die niederländische Box 3 (Vermögensteuer) kann trotzdem auf den Nettowert ausländischer Immobilien anfallen. Abkommen 2012 aktualisiert."
+      },
+      "notes": [
+        "Die Niederlande stellen deutsche Mieteinnahmen frei, der Wert Ihrer deutschen Immobilie fließt aber in Box 3 (Vermögensteuer) ein.",
+        "Die Steuer in Box 3 richtet sich nach einer fiktiven Rendite, nicht nach den tatsächlichen Mieteinnahmen – das kann zusätzliche niederländische Steuer auslösen.",
+        "Beantragen Sie in der niederländischen Erklärung die anteilige Freistellung, um eine doppelte Erfassung zu vermeiden."
+      ]
+    },
+    "TR": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert Mieteinnahmen an der Quelle. Die Türkei rechnet die deutsche Steuer an.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Die Türkei rechnet an.",
+        "notes": "Das Abkommen trat 2012 in Kraft. Die Türkei wendet für alle Einkunftsarten die Anrechnungsmethode an."
+      },
+      "notes": [
+        "In der Türkei Ansässige müssen ihr Welteinkommen einschließlich deutscher Mieteinnahmen in der jährlichen türkischen Steuererklärung angeben.",
+        "Die in Deutschland gezahlte Steuer kann auf die türkische Steuer angerechnet werden – bewahren Sie den Steuerbescheid als Nachweis auf.",
+        "In der Türkei gibt es einen Freibetrag für Mieteinnahmen (rund 33.000 TRY) – deutsche Mieteinnahmen können ihn übersteigen."
+      ]
+    },
+    "PL": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert die Mieteinnahmen. Polen stellt unter Progressionsvorbehalt frei.",
+        "capitalGainsRule": "Deutschland besteuert die Gewinne. Polen stellt unter Progressionsvorbehalt frei.",
+        "notes": "Das revidierte Abkommen von 2003 sieht die Freistellung mit Progressionsvorbehalt vor. Polen ist von der Anrechnung zur Freistellung gewechselt."
+      },
+      "notes": [
+        "Polen stellt deutsche Mieteinnahmen frei, berücksichtigt sie aber bei der Berechnung Ihres effektiven polnischen Steuersatzes.",
+        "Geben Sie deutsche Einkünfte auf PIT-36 mit der Anlage PIT/ZG für ausländische Einkünfte an.",
+        "Steuerberater in beiden Ländern kennen sich mit deutsch-polnischen Mieteinnahmen aus."
+      ]
+    },
+    "IT": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert Mieteinnahmen an der Quelle. Italien rechnet die deutsche Steuer an.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Italien rechnet an.",
+        "notes": "Abkommen von 1989 mit späteren Protokollen. Italien wendet die Anrechnungsmethode an."
+      },
+      "notes": [
+        "In Italien Ansässige müssen deutsche Mieteinnahmen in ihrer italienischen Steuererklärung angeben (Redditi PF, Quadro CR).",
+        "Credito d'imposta: Die deutsche Steuer wird auf die italienische IRPEF für dieselben Einkünfte angerechnet.",
+        "Die italienische IVIE (0,76 % des Katasterwerts) gilt für Immobilien im Ausland – sie kann die Gesamtsteuerlast erhöhen."
+      ]
+    },
+    "CN": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert Mieteinnahmen an der Quelle. China rechnet die deutsche Steuer an.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. China rechnet an.",
+        "notes": "Revidiertes Abkommen von 2014. China wendet die Anrechnungsmethode an. Devisenkontrollen können den Rücktransfer erschweren."
+      },
+      "notes": [
+        "Chinesische Devisenkontrollen (SAFE) begrenzen Überweisungen ins Ausland – planen Sie die Finanzierung des Kaufs sorgfältig.",
+        "In China Ansässige müssen ihr Welteinkommen angeben; die deutsche Steuer wird über die jährliche IIT-Erklärung angerechnet.",
+        "Prüfen Sie eine Struktur über eine Gesellschaft in Hongkong oder Singapur – lassen Sie sich von einem Berater für internationales Steuerrecht beraten."
+      ]
+    },
+    "RU": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert Mieteinnahmen an der Quelle. Russland rechnet die deutsche Steuer an.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Russland rechnet an.",
+        "notes": "Das DBA von 1996 gilt formal weiter. Die Anwendung in der Praxis kann durch Sanktionen beeinträchtigt sein – lassen Sie sich beraten."
+      },
+      "notes": [
+        "EU-Sanktionen können Bank- und Zahlungsverkehr einschränken – prüfen Sie vor Transaktionen die aktuelle Sanktionsliste.",
+        "Das DBA gilt formal, die Anrechnung kann in der Praxis aber auf Hürden in der Verwaltung stoßen.",
+        "In Russland Ansässige zahlen 13 % (15 % über 5 Mio. RUB) auf ihr Welteinkommen – die deutsche Anrechnung kann einen Teil oder alles davon abdecken."
+      ]
+    },
+    "IN": {
+      "dba": {
+        "rentalIncomeRule": "Deutschland besteuert Mieteinnahmen an der Quelle. Indien rechnet die deutsche Steuer nach Section 91 an.",
+        "capitalGainsRule": "Deutschland besteuert Gewinne aus Grundbesitz. Indien rechnet an.",
+        "notes": "Abkommen von 1995. Indien wendet die Anrechnungsmethode an. Das LRS (Liberalised Remittance Scheme) begrenzt Investitionen im Ausland auf 250.000 $ pro Jahr."
+      },
+      "notes": [
+        "Das LRS-Limit liegt bei 250.000 $ pro Person und Jahr für Investitionen im Ausland – planen Sie den Immobilienkauf entsprechend.",
+        "In Indien Ansässige müssen Auslandsvermögen in Schedule FA der ITR angeben; Verstöße werden mit Strafen geahndet.",
+        "Entlastung nach Section 91: Anrechnung der deutschen Steuer auf Mieteinnahmen, begrenzt auf die indische Steuer auf dieselben Einkünfte."
+      ]
+    }
+  },
+  "residents": {
+    "title": "Steuerliche Behandlung mit und ohne Wohnsitz in Deutschland",
+    "description": "Die wichtigsten Unterschiede zwischen unbeschränkter und beschränkter Steuerpflicht",
+    "columns": {
+      "aspect": "Punkt",
+      "resident": "Unbeschränkt steuerpflichtig",
+      "nonResident": "Beschränkt steuerpflichtig",
+      "favored": "Vorteil"
+    },
+    "favored": {
+      "resident": "Unbeschränkt",
+      "non-resident": "Beschränkt",
+      "neutral": "Gleich"
+    },
+    "rows": {
+      "filingForm": {
+        "aspect": "Steuererklärung",
+        "resident": "ESt 1 A (vollständige Erklärung mit allen Einkünften)",
+        "nonResident": "ESt 1 C (nur Einkünfte aus deutschen Quellen)"
+      },
+      "taxRate": {
+        "aspect": "Steuersatz",
+        "resident": "Progressiv von 14 % bis 45 % auf das Welteinkommen",
+        "nonResident": "Progressiv nur auf deutsche Einkünfte, ggf. zuzüglich Soli"
+      },
+      "basicAllowance": {
+        "aspect": "Grundfreibetrag",
+        "resident": "Rund 11.604 EUR steuerfrei",
+        "nonResident": "Nicht verfügbar (außer 90 % der Einkünfte stammen aus Deutschland)"
+      },
+      "depreciation": {
+        "aspect": "AfA",
+        "resident": "2 % linear auf den Gebäudewert",
+        "nonResident": "2 % linear auf den Gebäudewert (gleich)"
+      },
+      "mortgageInterest": {
+        "aspect": "Abzug der Darlehenszinsen",
+        "resident": "Voll abziehbar von den Mieteinnahmen",
+        "nonResident": "Voll abziehbar von den Mieteinnahmen (gleich)"
+      },
+      "lossOffset": {
+        "aspect": "Verlustverrechnung",
+        "resident": "Verluste mit anderen Einkunftsarten verrechenbar",
+        "nonResident": "Verluste nur mit deutschen Einkünften verrechenbar; keine grenzüberschreitende Verrechnung"
+      },
+      "gainsShort": {
+        "aspect": "Veräußerungsgewinne (< 10 Jahre)",
+        "resident": "Mit dem persönlichen Steuersatz besteuert",
+        "nonResident": "Zum progressiven Tarif besteuert, ggf. zuzüglich Soli"
+      },
+      "gainsLong": {
+        "aspect": "Veräußerungsgewinne (10+ Jahre)",
+        "resident": "Steuerfrei (Spekulationsfrist)",
+        "nonResident": "Steuerfrei (Spekulationsfrist gilt genauso)"
+      }
+    }
+  },
+  "education": {
+    "title": "Deutsche Steuerbegriffe für ausländische Investoren",
+    "description": "Die wichtigsten Begriffe und Regeln im Überblick",
+    "liability": {
+      "title": "Beschränkte und unbeschränkte Steuerpflicht",
+      "unlimited": "<strong>Unbeschränkt steuerpflichtig</strong> ist, wer in Deutschland einen Wohnsitz oder seinen gewöhnlichen Aufenthalt hat. Besteuert wird das Welteinkommen.",
+      "limited": "<strong>Beschränkt steuerpflichtig</strong> ist, wer keinen Wohnsitz in Deutschland hat, aber Einkünfte aus deutschen Quellen erzielt – etwa Mieteinnahmen aus einer deutschen Immobilie. Besteuert werden nur die deutschen Einkünfte.",
+      "option": "Beschränkt Steuerpflichtige können die Behandlung als unbeschränkt steuerpflichtig beantragen (§ 1 Abs. 3 EStG), wenn mindestens 90 % ihres Welteinkommens aus Deutschland stammen oder die nicht deutschen Einkünfte unter rund 11.604 EUR liegen."
+    },
+    "afa": {
+      "title": "AfA ohne Wohnsitz in Deutschland",
+      "depreciation": "<strong>Die AfA</strong> von 2 % pro Jahr (linear, nur auf den Gebäudeanteil) steht beschränkt Steuerpflichtigen genauso zu wie unbeschränkt Steuerpflichtigen. Für Gebäude, die nach 2023 fertiggestellt wurden, beträgt der Satz 3 %.",
+      "land": "Der Grundstückswert (meist 20–30 % des Kaufpreises) kann nicht abgeschrieben werden. Die Aufteilung ermitteln Sie über den Bodenrichtwert oder eine Kaufpreisaufteilung.",
+      "summary": "Mit der AfA setzen Sie den Gebäudeanteil des Kaufpreises über die Nutzungsdauer ab – das erzeugt buchhalterische Verluste, die Ihre steuerpflichtigen Mieteinnahmen senken."
+    },
+    "soli": {
+      "title": "Solidaritätszuschlag",
+      "surcharge": "Der <strong>Soli</strong> ist ein Zuschlag von 5,5 % auf die Einkommensteuer. Seit 2021 fällt er erst an, wenn Ihre Einkommensteuer über einer Freigrenze liegt.",
+      "nonResidents": "Beschränkt Steuerpflichtige können ihn auf deutsche Mieteinnahmen schulden, je nachdem, wie viel Einkommensteuer sie zahlen. Ein Steuerberater kann prüfen, ob er für Sie anfällt.",
+      "corporate": "Bei Kapitalgesellschaften (GmbH) fällt der Soli immer an: 15 % KSt + 5,5 % Soli = 15,825 % vor Gewerbesteuer."
+    },
+    "assumptions": "Auf Basis des deutschen Steuerrechts und der Doppelbesteuerungsabkommen, die sich häufig ändern. Ihre persönliche Situation, etwa mehrere Einkunftsquellen, besondere Abzüge oder Gesellschaftsstrukturen, kann Ihre Steuerlage deutlich verändern."
+  }
+}

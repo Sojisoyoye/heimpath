@@ -6,6 +6,7 @@
  */
 
 import { TrendingDown, TrendingUp } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { Card, CardContent } from "@/components/ui/card"
 import type { PropertyEvaluationPublic } from "@/models/propertyEvaluation"
@@ -25,7 +26,8 @@ interface IProps {
 
 /** Default component. Verdict headline and key figures. */
 function SharedEvaluationVerdict(props: Readonly<IProps>) {
-  const verdict = evaluationVerdict(props.evaluation)
+  const { t } = useTranslation("calculators")
+  const verdict = evaluationVerdict(t, props.evaluation)
   const Icon = verdict.isNegative ? TrendingDown : TrendingUp
 
   return (
@@ -42,7 +44,7 @@ function SharedEvaluationVerdict(props: Readonly<IProps>) {
             />
             <div>
               <p className="text-sm font-medium text-primary">
-                Verdict before tax
+                {t("sharedEvaluation.verdict.label")}
               </p>
               <h2
                 id="shared-verdict-heading"

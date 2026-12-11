@@ -1,10 +1,12 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { DEFAULT_STATE_CODE, GERMAN_STATES } from "@/common/constants"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { formatEur, parsePosFloat } from "@/common/utils"
+import { formatRate } from "@/common/utils/formatters"
 import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -279,26 +281,27 @@ function NumberRow(
 }
 
 function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
+  const { t } = useTranslation("calculators")
   return (
     <div className="space-y-10">
-      <CalculatorSection title="The flat and the rent" flush>
+      <CalculatorSection title={t("rentVsBuy.flatSection")} flush>
         <NumberRow
           id="rvb-price"
-          label="Property price (€)"
-          placeholder="e.g. 450,000"
+          label={t("rentVsBuy.priceLabel")}
+          placeholder={t("rentVsBuy.pricePlaceholder")}
           min={0}
           value={form.propertyPrice}
           onChange={(v) => onChange({ propertyPrice: v })}
         />
         <NumberRow
           id="rvb-rent"
-          label="Rent for a similar flat (€/month)"
-          placeholder="e.g. 1,800"
+          label={t("rentVsBuy.rentLabel")}
+          placeholder={t("rentVsBuy.rentPlaceholder")}
           min={0}
           value={form.monthlyRent}
           onChange={(v) => onChange({ monthlyRent: v })}
         />
-        <FormRow htmlFor="rvb-state" label="German state">
+        <FormRow htmlFor="rvb-state" label={t("rentVsBuy.stateLabel")}>
           <Select
             value={form.state}
             onValueChange={(v) => onChange({ state: v })}
@@ -309,7 +312,10 @@ function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
             <SelectContent>
               {GERMAN_STATES.map((st) => (
                 <SelectItem key={st.code} value={st.code}>
-                  {st.name} — {st.transferTaxRate}% Grunderwerbsteuer
+                  {t("rentVsBuy.stateOption", {
+                    name: st.name,
+                    rate: formatRate(st.transferTaxRate),
+                  })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -318,12 +324,12 @@ function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
       </CalculatorSection>
 
       <CalculatorSection
-        title="Loan and assumptions"
-        description="Typical values are filled in; change them to match your offer."
+        title={t("rentVsBuy.loanSection")}
+        description={t("rentVsBuy.loanDescription")}
       >
         <NumberRow
           id="rvb-down"
-          label="Down payment (%)"
+          label={t("rentVsBuy.downPaymentLabel")}
           min={0}
           max={100}
           value={form.downPaymentPct}
@@ -331,41 +337,41 @@ function RentVsBuyForm({ form, onChange }: Readonly<IFormProps>) {
         />
         <NumberRow
           id="rvb-rate"
-          label="Mortgage rate (%)"
+          label={t("rentVsBuy.rateLabel")}
           min={0}
           value={form.mortgageRatePct}
           onChange={(v) => onChange({ mortgageRatePct: v })}
         />
         <NumberRow
           id="rvb-term"
-          label="Loan term (years)"
+          label={t("rentVsBuy.termLabel")}
           min={1}
           value={form.loanTermYears}
           onChange={(v) => onChange({ loanTermYears: v })}
         />
         <NumberRow
           id="rvb-hold"
-          label="Years you stay"
+          label={t("rentVsBuy.holdingLabel")}
           min={1}
           value={form.holdingYears}
           onChange={(v) => onChange({ holdingYears: v })}
         />
         <NumberRow
           id="rvb-appre"
-          label="Value growth (% a year)"
+          label={t("rentVsBuy.appreciationLabel")}
           value={form.appreciationPct}
           onChange={(v) => onChange({ appreciationPct: v })}
         />
         <NumberRow
           id="rvb-alt"
-          label="Return on savings (% a year)"
+          label={t("rentVsBuy.altReturnLabel")}
           value={form.altReturnPct}
           onChange={(v) => onChange({ altReturnPct: v })}
         />
         <NumberRow
           id="rvb-hausgeld"
-          label="Hausgeld and running costs (€/month)"
-          hint="Service charge for flats (Hausgeld). Enter 0 for a house."
+          label={t("rentVsBuy.hausgeldLabel")}
+          hint={t("rentVsBuy.hausgeldHint")}
           min={0}
           value={form.hausgeldMonthly}
           onChange={(v) => onChange({ hausgeldMonthly: v })}
@@ -381,28 +387,33 @@ interface IResultProps {
 
 function RentVsBuyResult({ result }: Readonly<IResultProps>) {
   const { showSuccessToast, showErrorToast } = useCustomToast()
-
-  const verdictLabel = result.buyingWins
-    ? `Buying saves you ${formatEur(result.savingsAtHorizon)} over ${result.holdingYears} years`
-    : `Renting saves you ${formatEur(result.savingsAtHorizon)} over ${result.holdingYears} years`
+  const { t } = useTranslation("calculators")
+  const winner = result.buyingWins ? "buying" : "renting"
+  const amounts = {
+    amount: formatEur(result.savingsAtHorizon),
+    years: result.holdingYears,
+  }
 
   async function handleCopy() {
-    const winner = result.buyingWins ? "Buying" : "Renting"
     const lines = [
-      "Rent vs. Buy Analysis — HeimPath",
-      `At ${result.holdingYears}-year horizon: ${winner} wins`,
-      `Net cost of buying: ${formatEur(result.netCostBuying)}`,
-      `Net cost of renting: ${formatEur(result.netCostRenting)}`,
-      `Savings: ${formatEur(result.savingsAtHorizon)}`,
+      t("rentVsBuy.copy.title"),
+      t(`rentVsBuy.copy.${winner}Wins`, { years: result.holdingYears }),
+      t("rentVsBuy.copy.netBuying", {
+        amount: formatEur(result.netCostBuying),
+      }),
+      t("rentVsBuy.copy.netRenting", {
+        amount: formatEur(result.netCostRenting),
+      }),
+      t("rentVsBuy.copy.savings", { amount: amounts.amount }),
       result.breakEvenYear
-        ? `Break-even: year ${result.breakEvenYear}`
-        : `No break-even within ${NO_BREAK_EVEN_HORIZON} years`,
+        ? t("rentVsBuy.copy.breakEven", { year: result.breakEvenYear })
+        : t("rentVsBuy.copy.noBreakEven", { years: NO_BREAK_EVEN_HORIZON }),
     ]
     try {
       await navigator.clipboard.writeText(lines.join("\n"))
-      showSuccessToast("Analysis copied to clipboard")
+      showSuccessToast(t("rentVsBuy.copied"))
     } catch {
-      showErrorToast("Could not copy to clipboard")
+      showErrorToast(t("rentVsBuy.copyFailed"))
     }
   }
 
@@ -410,34 +421,34 @@ function RentVsBuyResult({ result }: Readonly<IResultProps>) {
     <div className="space-y-6" data-testid="rent-vs-buy-result">
       <div>
         <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] tabular-nums sm:text-2xl">
-          {verdictLabel}
+          {t(`rentVsBuy.verdict.${winner}`, amounts)}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Based on net cost after selling and what your savings could earn
+          {t("rentVsBuy.verdictBasis")}
         </p>
       </div>
 
       <KeyNumberStrip
         numbers={[
           {
-            label: "Monthly: buying",
+            label: t("rentVsBuy.monthlyBuying"),
             value: formatEur(result.monthlyBuyingCost),
-            note: "Loan, Hausgeld, upkeep",
+            note: t("rentVsBuy.monthlyBuyingNote"),
           },
           {
-            label: "Monthly: renting",
+            label: t("rentVsBuy.monthlyRenting"),
             value: formatEur(result.monthlyRentCost),
-            note: "Cold rent",
+            note: t("rentVsBuy.monthlyRentingNote"),
           },
           {
-            label: "Net cost of buying",
+            label: t("rentVsBuy.netBuying"),
             value: formatEur(result.netCostBuying),
-            note: "Paid out minus equity",
+            note: t("rentVsBuy.netBuyingNote"),
           },
           {
-            label: "Net cost of renting",
+            label: t("rentVsBuy.netRenting"),
             value: formatEur(result.netCostRenting),
-            note: "Rent minus savings growth",
+            note: t("rentVsBuy.netRentingNote"),
           },
         ]}
       />
@@ -445,28 +456,30 @@ function RentVsBuyResult({ result }: Readonly<IResultProps>) {
       <ResultRows
         rows={[
           {
-            label: "Break-even point",
+            label: t("rentVsBuy.breakEven"),
             hint: result.breakEvenYear
-              ? "Buying is cheaper from this year onward"
-              : `Buying does not break even within ${NO_BREAK_EVEN_HORIZON} years under these assumptions`,
+              ? t("rentVsBuy.breakEvenHint")
+              : t("rentVsBuy.noBreakEvenHint", {
+                  years: NO_BREAK_EVEN_HORIZON,
+                }),
             value: result.breakEvenYear
-              ? `Year ${result.breakEvenYear}`
-              : `>${NO_BREAK_EVEN_HORIZON} years`,
+              ? t("rentVsBuy.breakEvenYear", { year: result.breakEvenYear })
+              : t("rentVsBuy.noBreakEvenValue", {
+                  years: NO_BREAK_EVEN_HORIZON,
+                }),
             strong: true,
           },
         ]}
       />
 
       <p className="text-xs text-muted-foreground">
-        Net costs include all outflows less asset value at exit. A 1% annual
-        interior maintenance reserve (kitchen, bathroom, flooring) is added on
-        top of Hausgeld, which covers building-level costs. Renting opportunity
-        cost assumes down payment and closing costs are invested at the stated
-        return. This is not financial advice.
+        {t("rentVsBuy.assumptions", {
+          rate: formatRate(DEFAULT_MAINTENANCE_RATE * 100),
+        })}
       </p>
 
       <Button variant="outline" onClick={handleCopy}>
-        Copy analysis
+        {t("rentVsBuy.copyButton")}
       </Button>
 
       <PartnerCta category="mortgage" calculator="rent_vs_buy" />
@@ -479,6 +492,7 @@ function RentVsBuyResult({ result }: Readonly<IResultProps>) {
 ******************************************************************************/
 
 function RentVsBuyCalculator() {
+  const { t } = useTranslation("calculators")
   const [form, setForm] = useState<IFormState>(INITIAL_FORM)
 
   const result = computeResult(form)
@@ -493,13 +507,13 @@ function RentVsBuyCalculator() {
   return (
     <div className="space-y-10">
       <RentVsBuyForm form={form} onChange={handleChange} />
-      <CalculatorSection title="Buying or renting">
+      <CalculatorSection title={t("rentVsBuy.resultSection")}>
         <div aria-live="polite">
           {result ? (
             <RentVsBuyResult result={result} />
           ) : (
             <CalculatorEmptyState>
-              Enter a property price and a monthly rent to see the comparison.
+              {t("rentVsBuy.emptyState")}
             </CalculatorEmptyState>
           )}
         </div>
