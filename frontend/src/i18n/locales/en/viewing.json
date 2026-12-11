@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Viewing checklist - HeimPath",
+  "list": {
+    "title": "Viewing checklist",
+    "subtitle": "What to look at when you visit a flat, and what you found.",
+    "add": "Add a viewing",
+    "empty": "No viewings yet. Add one before you visit a flat and tick off the checklist as you go.",
+    "ariaLabel": "Your viewings",
+    "checked": "{{percent}} checked",
+    "delete": "Delete viewing"
+  },
+  "create": {
+    "title": "New Property Viewing",
+    "description": "Enter the property address to start your viewing checklist.",
+    "address": "Property Address",
+    "date": "Viewing Date (optional)",
+    "cancel": "Cancel",
+    "submit": "Create",
+    "creating": "Creating…"
+  },
+  "detail": {
+    "back": "Back",
+    "viewed": "Viewed {{date}}",
+    "saving": "Saving…",
+    "complete": "{{percent}} complete",
+    "print": "Print / PDF",
+    "addNote": "Add note...",
+    "generalNotes": "General Notes",
+    "generalNotesPlaceholder": "Overall impressions, questions for the agent, follow-up items…"
+  },
+  "page": {
+    "loading": "Loading…",
+    "notFound": "Viewing not found or failed to load.",
+    "backToList": "← Back to list",
+    "readOnly": "Your viewings are read-only without the HeimPath Pass. You can still open, print and delete them.",
+    "unlock": {
+      "tickOff": "Tick off checklist items and add notes",
+      "record": "Record new viewings"
+    },
+    "paywall": {
+      "title": "The viewing checklist comes with the HeimPath Pass",
+      "description": "Check every property you visit with the same list and keep your notes in one place."
+    }
+  },
+  "toast": {
+    "created": "Viewing created",
+    "initFailed": "Failed to initialise checklist",
+    "createFailed": "Failed to create viewing",
+    "deleted": "Viewing deleted",
+    "deleteFailed": "Failed to delete viewing"
+  },
+  "checklist": {
+    "structure": {
+      "label": "Structure & Condition",
+      "items": {
+        "roof": "Roof condition (no visible damage or sagging)",
+        "facade": "Facade free of cracks or staining",
+        "basement": "Basement dry (no moisture or mould)",
+        "windows": "Windows and doors fit, seal, and lock properly",
+        "floors": "Floors level and free of noticeable damage"
+      }
+    },
+    "utilities": {
+      "label": "Utilities & Systems",
+      "items": {
+        "heating": "Heating type and approximate age noted",
+        "hot_water": "Hot water system functioning and age noted",
+        "electrics": "Electrical panel age and capacity checked",
+        "broadband": "Broadband availability confirmed (fibre/DSL)",
+        "ventilation": "Ventilation adequate (no condensation or odours)"
+      }
+    },
+    "legal": {
+      "label": "Legal & Ownership",
+      "items": {
+        "grundbuch": "Grundbuch excerpt available and reviewed",
+        "teilung": "Teilungserklärung available (for WEG/condominium)",
+        "hausgeld": "No outstanding Hausgeld arrears confirmed",
+        "denkmal": "Listed building (Denkmalschutz) status clarified",
+        "easements": "Easements or encumbrances on the Grundbuch noted"
+      }
+    },
+    "paperwork": {
+      "label": "Paperwork & Documentation",
+      "items": {
+        "energieausweis": "Energieausweis (energy certificate) provided",
+        "floor_plan": "Accurate floor plan available",
+        "renovation": "Last renovation records available",
+        "hausgeld_abrechnung": "Hausgeldabrechnungen (last 3 years) available"
+      }
+    },
+    "neighbourhood": {
+      "label": "Neighbourhood & Location",
+      "items": {
+        "transport": "Public transport within walking distance",
+        "schools": "Schools and kindergartens accessible",
+        "supermarket": "Supermarket within reasonable distance",
+        "noise": "Noise level acceptable at time of visit",
+        "parking": "Parking situation assessed"
+      }
+    }
+  }
+}

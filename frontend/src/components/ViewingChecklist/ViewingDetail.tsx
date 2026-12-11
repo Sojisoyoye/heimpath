@@ -6,6 +6,8 @@ import {
   Printer,
 } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { formatRate } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -18,22 +20,12 @@ import type {
   PropertyViewing,
   PropertyViewingUpdate,
 } from "@/models/viewing"
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-function categoryPercent(category: ChecklistCategory): number {
-  if (category.items.length === 0) return 0
-  const checked = category.items.filter((i) => i.checked).length
-  return Math.round((checked / category.items.length) * 100)
-}
-
-function overallPercent(categories: ChecklistCategory[]): number {
-  const all = categories.flatMap((c) => c.items)
-  if (all.length === 0) return 0
-  return Math.round((all.filter((i) => i.checked).length / all.length) * 100)
-}
+import {
+  categoryLabel,
+  completionPercent,
+  formatViewingDate,
+  itemLabel,
+} from "./viewingFormat"
 
 /******************************************************************************
                               Components
@@ -48,11 +40,12 @@ function ItemNotesInput(
   }>,
 ) {
   const { notes: savedNotes, readOnly, onSave } = props
+  const { t } = useTranslation("viewing")
   const [localValue, setLocalValue] = useState(savedNotes)
 
   return (
     <Input
-      placeholder={readOnly ? "" : "Add note..."}
+      placeholder={readOnly ? "" : t("detail.addNote")}
       value={localValue}
       readOnly={readOnly}
       onChange={(e) => setLocalValue(e.target.value)}
@@ -76,8 +69,9 @@ function CategoryAccordion(
   }>,
 ) {
   const { category, readOnly, onItemChange } = props
+  const { t } = useTranslation("viewing")
   const [open, setOpen] = useState(true)
-  const pct = categoryPercent(category)
+  const pct = completionPercent([category])
 
   return (
     <div className="border rounded-lg overflow-hidden">
@@ -87,12 +81,12 @@ function CategoryAccordion(
         onClick={() => setOpen((v) => !v)}
       >
         <div className="flex items-center gap-3">
-          <span className="font-medium">{category.label}</span>
+          <span className="font-medium">{categoryLabel(t, category)}</span>
           <Badge
             variant={pct === 100 ? "default" : "secondary"}
             className="text-xs"
           >
-            {pct}%
+            {formatRate(pct)}
           </Badge>
         </div>
         {open ? (
@@ -120,7 +114,7 @@ function CategoryAccordion(
                   htmlFor={`${category.id}-${item.id}`}
                   className="cursor-pointer leading-snug"
                 >
-                  {item.label}
+                  {itemLabel(t, category.id, item)}
                 </Label>
               </div>
               {(!readOnly || item.notes) && (
@@ -155,7 +149,8 @@ interface IProps {
 function ViewingDetail(props: Readonly<IProps>) {
   const { viewing, isSaving, onBack, onUpdate, readOnly, notice } = props
   const [localNotes, setLocalNotes] = useState(viewing.notes ?? "")
-  const pct = overallPercent(viewing.checklistData)
+  const { t } = useTranslation("viewing")
+  const pct = completionPercent(viewing.checklistData)
 
   const handleItemChange = (
     categoryId: string,
@@ -191,7 +186,7 @@ function ViewingDetail(props: Readonly<IProps>) {
           className="mt-0.5 gap-1"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back
+          {t("detail.back")}
         </Button>
       </div>
 
@@ -200,25 +195,24 @@ function ViewingDetail(props: Readonly<IProps>) {
           <h2 className="text-xl font-bold">{viewing.address}</h2>
           {viewing.viewedAt && (
             <p className="text-muted-foreground text-sm mt-0.5">
-              Viewed{" "}
-              {new Date(viewing.viewedAt).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
+              {t("detail.viewed", {
+                date: formatViewingDate(viewing.viewedAt),
               })}
             </p>
           )}
         </div>
         <div className="flex items-center gap-3">
           {isSaving && (
-            <span className="text-xs text-muted-foreground">Saving…</span>
+            <span className="text-xs text-muted-foreground">
+              {t("detail.saving")}
+            </span>
           )}
           <Badge
             variant={pct === 100 ? "default" : "secondary"}
             className="text-sm px-3 py-1"
           >
             <CheckCircle2 className="h-4 w-4 mr-1.5" />
-            {pct}% complete
+            {t("detail.complete", { percent: formatRate(pct) })}
           </Badge>
           <Button
             variant="outline"
@@ -227,7 +221,7 @@ function ViewingDetail(props: Readonly<IProps>) {
             className="gap-2 print:hidden"
           >
             <Printer className="h-4 w-4" />
-            Print / PDF
+            {t("detail.print")}
           </Button>
         </div>
       </div>
@@ -243,7 +237,7 @@ function ViewingDetail(props: Readonly<IProps>) {
           />
         </div>
         <span className="text-sm text-muted-foreground w-10 text-right">
-          {pct}%
+          {formatRate(pct)}
         </span>
       </div>
 
@@ -261,9 +255,9 @@ function ViewingDetail(props: Readonly<IProps>) {
 
       {/* General notes */}
       <div className="space-y-2">
-        <Label>General Notes</Label>
+        <Label>{t("detail.generalNotes")}</Label>
         <Textarea
-          placeholder="Overall impressions, questions for the agent, follow-up items…"
+          placeholder={t("detail.generalNotesPlaceholder")}
           value={localNotes}
           onChange={(e) => setLocalNotes(e.target.value)}
           onBlur={handleNotesBlur}
