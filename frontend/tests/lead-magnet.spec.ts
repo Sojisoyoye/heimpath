@@ -40,10 +40,15 @@ test("An invalid confirmation link explains what to do", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("The checklist PDF is served", async ({ request }) => {
-  const res = await request.get(
-    "/downloads/heimpath-expat-buying-checklist-2026.pdf",
-  )
-  expect(res.ok()).toBeTruthy()
-  expect(res.headers()["content-type"]).toContain("pdf")
-})
+// One PDF per language, built by scripts/build-checklist-pdf.mjs; the backend
+// links the lead's (CHECKLIST_FILES in lead_service.py).
+for (const file of [
+  "heimpath-expat-buying-checklist-2026.pdf",
+  "heimpath-checkliste-immobilienkauf-2026.pdf",
+]) {
+  test(`The checklist PDF ${file} is served`, async ({ request }) => {
+    const res = await request.get(`/downloads/${file}`)
+    expect(res.ok()).toBeTruthy()
+    expect(res.headers()["content-type"]).toContain("pdf")
+  })
+}

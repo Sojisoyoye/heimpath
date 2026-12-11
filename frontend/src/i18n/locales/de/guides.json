@@ -329,9 +329,9 @@
   },
   "checklist": {
     "metaTitle": "Checkliste 2026 für den Immobilienkauf in Deutschland als Expat - HeimPath",
-    "metaDescription": "Kostenlose Checkliste auf zwei Seiten (auf Englisch) für den Wohnungskauf in Deutschland als Expat: Budget und Kaufnebenkosten, Unterlagen, Besichtigung, Notar und was nach der Unterschrift passiert.",
+    "metaDescription": "Kostenlose Checkliste auf zwei Seiten für den Wohnungskauf in Deutschland als Expat: Budget und Kaufnebenkosten, Unterlagen, Besichtigung, Notar und was nach der Unterschrift passiert.",
     "title": "Checkliste 2026 für den Immobilienkauf in Deutschland als Expat",
-    "subtitle": "Zwei Seiten auf Englisch, mit den deutschen Fachbegriffen, die Ihnen begegnen. Haken Sie jeden Punkt ab, vom Budget bis zur Schlüsselübergabe.",
+    "subtitle": "Zwei Seiten mit den Fachbegriffen, die Ihnen beim Kauf begegnen. Haken Sie jeden Punkt ab, vom Budget bis zur Schlüsselübergabe.",
     "inside": [
       "Ihr echtes Budget: Kaufpreis plus 5,5–12 % Kaufnebenkosten, mit Rechenbeispiel",
       "Die Unterlagen, die Sie vor einem Angebot anfordern sollten, und worauf Sie darin achten",
@@ -342,7 +342,7 @@
     ],
     "asOf": "Stand: Dezember 2026. Allgemeine Informationen, keine Rechts-, Steuer- oder Finanzierungsberatung.",
     "offer": {
-      "title": "Kostenlose Checkliste anfordern (auf Englisch)",
+      "title": "Kostenlose Checkliste anfordern",
       "email": "E-Mail",
       "loading": "Wird geladen …",
       "privacy": "Datenschutzerklärung",
@@ -353,7 +353,7 @@
       "metaTitle": "E-Mail-Adresse bestätigen - HeimPath",
       "readyTitle": "Ihre Checkliste ist bereit",
       "readyBody": "Den Link haben wir Ihnen auch per E-Mail geschickt. Danke für Ihre Bestätigung.",
-      "download": "Checkliste herunterladen (PDF, auf Englisch)",
+      "download": "Checkliste herunterladen (PDF)",
       "foundFlat": "Wohnung gefunden?",
       "evaluate": "Zahlen und Warnsignale prüfen",
       "brokenTitle": "Dieser Link funktioniert nicht",

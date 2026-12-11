@@ -34,6 +34,12 @@ logger = logging.getLogger(__name__)
 
 CHECKLIST_TITLE: str = email_copy("lead_checklist", "en")["checklist_title"]
 CHECKLIST_FILE = "heimpath-expat-buying-checklist-2026.pdf"
+# The checklist PDF per language, built by frontend/scripts/build-checklist-pdf.mjs
+# (the "file" in scripts/checklist/content.<lang>.json) into public/downloads.
+CHECKLIST_FILES = {
+    "en": CHECKLIST_FILE,
+    "de": "heimpath-checkliste-immobilienkauf-2026.pdf",
+}
 CONFIRM_VALID_DAYS = 7
 UNSUBSCRIBE_VALID_DAYS = 730
 
@@ -107,8 +113,10 @@ def normalise_email(email: str) -> str:
     return email.strip().lower()
 
 
-def download_url() -> str:
-    return f"{settings.FRONTEND_HOST.rstrip('/')}/downloads/{CHECKLIST_FILE}"
+def download_url(language: object = None) -> str:
+    """The checklist PDF in ``language`` (English if unsupported)."""
+    file = CHECKLIST_FILES[resolve_language(language)]
+    return f"{settings.FRONTEND_HOST.rstrip('/')}/downloads/{file}"
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +216,7 @@ def build_checklist_email(lead: Lead) -> tuple[EmailData, str]:
         template_name="lead_checklist.html",
         context={
             "t": fill(strings, checklist_title=title),
-            "download_url": download_url(),
+            "download_url": download_url(lead.language),
             "evaluate_url": f"{settings.FRONTEND_HOST.rstrip('/')}/evaluate",
             "unsubscribe_url": page,
             "unsubscribe_text": strings["lead_unsubscribe"],
@@ -305,7 +313,9 @@ def confirm(session: Session, token: str) -> ConfirmResult | None:
         from app.services import lead_drip_service
 
         lead_drip_service.enroll(session, lead)
-    return ConfirmResult(download_url=download_url(), newly_confirmed=newly_confirmed)
+    return ConfirmResult(
+        download_url=download_url(lead.language), newly_confirmed=newly_confirmed
+    )
 
 
 def unsubscribe(session: Session, token: str) -> bool:

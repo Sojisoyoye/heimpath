@@ -165,8 +165,10 @@ test.describe("German guide pages", () => {
       "Checkliste 2026 für den Immobilienkauf in Deutschland als Expat",
     )
     await expect(
-      page.getByText("Kostenlose Checkliste anfordern (auf Englisch)"),
+      page.getByText("Kostenlose Checkliste anfordern", { exact: true }),
     ).toBeVisible()
+    // The PDF is German too (#323): no "(auf Englisch)" labels left.
+    await expect(page.getByText(/auf Englisch/)).toHaveCount(0)
     await expect(
       page.getByRole("link", { name: "Datenschutzerklärung" }),
     ).toHaveAttribute("href", "/de/privacy")

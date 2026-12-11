@@ -1,7 +1,9 @@
 """Checklist lead magnet with double opt-in (task #315)."""
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pdfplumber
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
@@ -112,6 +114,7 @@ def test_confirm_sends_checklist_once(
     assert _lead(db, email).confirmed_at is not None  # type: ignore[union-attr]
     checklist = [m for m in sent if m["subject"].startswith("Your ")]
     assert len(checklist) == 1
+    assert f"/downloads/{lead_service.CHECKLIST_FILE}" in checklist[0]["html"]
     assert "/checklist/unsubscribe?token=" in checklist[0]["html"]
     assert "/leads/unsubscribe/one-click?token=" in checklist[0]["unsubscribe"]
 
@@ -233,10 +236,18 @@ def test_signup_stores_the_language_and_emails_in_it(
     # German leads get the German confirm and unsubscribe pages.
     assert "/de/checklist/confirm?token=" in sent[0]["html"]
 
-    client.post(f"{API}/confirm", json={"token": lead_service.confirm_token(lead.id)})
+    r = client.post(
+        f"{API}/confirm", json={"token": lead_service.confirm_token(lead.id)}
+    )
     assert sent[-1]["subject"].startswith("Ihre Expat-Checkliste 2026")
     assert "HeimPath-Tipps abbestellen" in sent[-1]["html"]
     assert "/de/checklist/unsubscribe?token=" in sent[-1]["html"]
+    # ... and the German checklist PDF, on the confirm page and in the email.
+    german_pdf = lead_service.CHECKLIST_FILES["de"]
+    assert r.json()["download_url"].endswith(f"/downloads/{german_pdf}")
+    assert f"/downloads/{german_pdf}" in sent[-1]["html"]
+    assert lead_service.CHECKLIST_FILE not in sent[-1]["html"]
+    assert "auf Englisch" not in sent[-1]["html"]
 
 
 def test_form_messages_follow_the_request_language(client: TestClient) -> None:
@@ -292,3 +303,29 @@ def test_signing_up_again_updates_the_language(
     assert [m["subject"] for m in sent] == [
         "Ihre Expat-Checkliste 2026 für den Immobilienkauf in Deutschland"
     ]
+
+
+DOWNLOADS = Path(__file__).resolve().parents[4] / "frontend" / "public" / "downloads"
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "2026 Expat Checklist for Buying Property in Germany"),
+        ("de", "Checkliste 2026 für den Immobilienkauf in Deutschland als Expat"),
+    ],
+)
+def test_each_language_has_its_checklist_pdf(language: str, expected: str) -> None:
+    """The file every lead language links exists, in that language, on two
+    pages. Built by frontend/scripts/build-checklist-pdf.mjs."""
+    path = DOWNLOADS / lead_service.CHECKLIST_FILES[language]
+    if not DOWNLOADS.is_dir():
+        pytest.skip("frontend/public/downloads is not checked out")
+    with pdfplumber.open(path) as pdf:
+        assert len(pdf.pages) == 2
+        text = " ".join((page.extract_text() or "") for page in pdf.pages)
+    assert expected in " ".join(text.split())
+    if language == "de":
+        assert "Grunderwerbsteuer" in text
+        assert "Fälligkeitsmitteilung" in text
+        assert "Before you start looking" not in text
