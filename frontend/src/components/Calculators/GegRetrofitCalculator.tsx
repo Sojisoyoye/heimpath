@@ -9,6 +9,7 @@
 
 import { Info, RefreshCw, Zap } from "lucide-react"
 import { useMemo, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import {
   Bar,
   BarChart,
@@ -20,7 +21,7 @@ import {
   YAxis,
 } from "recharts"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatRate } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -37,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { type AdvancedT, formatThousandsTick } from "./common/advancedFormat"
 import { FormRow } from "./common/FormRow"
 import { MetricCard } from "./common/MetricCard"
 
@@ -53,6 +55,21 @@ type BuildingYearBracket =
   | "1995-2009"
   | "2010plus"
 type HeatingSystem = "gas" | "oil" | "heatpump" | "district" | "other"
+type UpgradeId =
+  | "topFloor"
+  | "windowsTriple"
+  | "windows"
+  | "facade"
+  | "basement"
+  | "heatPump"
+  | "electrical"
+type SourceId =
+  | "topFloor"
+  | "fraunhofer"
+  | "bdew"
+  | "dena"
+  | "beg"
+  | "denaRoadmap"
 
 interface CalculatorInputs {
   energyClass: EnergyClass
@@ -63,13 +80,15 @@ interface CalculatorInputs {
 }
 
 interface UpgradeEstimate {
-  name: string
+  /** Key under gegRetrofit.upgrades. */
+  id: UpgradeId
   /** True only for a GModG retrofit duty; everything else is optional. */
   legalDuty: boolean
   costMinPerSqm: number
   costMaxPerSqm: number
   subsidyRate: number // fraction 0–1
-  source: string
+  /** Key under gegRetrofit.sources. */
+  source: SourceId
 }
 
 interface RetrofitResults {
@@ -89,7 +108,7 @@ interface RetrofitResults {
   totalNetMax: number
   monthlyAmortMin: number
   monthlyAmortMax: number
-  chartData: Array<{ name: string; gross: number; net: number }>
+  chartData: Array<{ id: UpgradeId; gross: number; net: number }>
 }
 
 interface IProps {
@@ -109,8 +128,6 @@ const AMORT_YEARS = 20
 const ENVELOPE_SUBSIDY = 0.15
 const HEAT_PUMP_SUBSIDY = 0.3
 
-const TOP_FLOOR_SOURCE = "GModG (formerly GEG § 47), dena 2024"
-
 const DEFAULT_INPUTS: CalculatorInputs = {
   energyClass: "F",
   sizeSqm: "",
@@ -128,200 +145,192 @@ const DEFAULT_INPUTS: CalculatorInputs = {
  */
 const UPGRADE_RULES: Record<
   EnergyClass,
-  Array<{
-    name: string
-    legalDuty: boolean
-    costMinPerSqm: number
-    costMaxPerSqm: number
-    subsidyRate: number
-    source: string
-    skipForHeating?: HeatingSystem[]
-  }>
+  Array<UpgradeEstimate & { skipForHeating?: HeatingSystem[] }>
 > = {
   "A+": [],
   A: [],
   B: [],
   C: [
     {
-      name: "Top floor ceiling / roof insulation",
+      id: "topFloor",
       legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
       subsidyRate: 0,
-      source: TOP_FLOOR_SOURCE,
+      source: "topFloor",
     },
   ],
   D: [
     {
-      name: "Top floor ceiling / roof insulation",
+      id: "topFloor",
       legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
       subsidyRate: 0,
-      source: TOP_FLOOR_SOURCE,
+      source: "topFloor",
     },
     {
-      name: "Window replacement (double to triple glazing)",
+      id: "windowsTriple",
       legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "Fraunhofer ISE 2023, BEG EM",
+      source: "fraunhofer",
     },
   ],
   E: [
     {
-      name: "Top floor ceiling / roof insulation",
+      id: "topFloor",
       legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
       subsidyRate: 0,
-      source: TOP_FLOOR_SOURCE,
+      source: "topFloor",
     },
     {
-      name: "Facade insulation (ETICS)",
+      id: "facade",
       legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 200,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "BDEW 2024, BEG EM",
+      source: "bdew",
     },
     {
-      name: "Window replacement",
+      id: "windows",
       legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "Fraunhofer ISE 2023, BEG EM",
+      source: "fraunhofer",
     },
   ],
   F: [
     {
-      name: "Top floor ceiling / roof insulation",
+      id: "topFloor",
       legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
       subsidyRate: 0,
-      source: TOP_FLOOR_SOURCE,
+      source: "topFloor",
     },
     {
-      name: "Facade insulation (ETICS)",
+      id: "facade",
       legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 200,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "BDEW 2024, BEG EM",
+      source: "bdew",
     },
     {
-      name: "Window replacement",
+      id: "windows",
       legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "Fraunhofer ISE 2023, BEG EM",
+      source: "fraunhofer",
     },
     {
-      name: "Heating upgrade to heat pump",
+      id: "heatPump",
       legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 150,
       subsidyRate: HEAT_PUMP_SUBSIDY,
-      source: "BEG EM 2026",
+      source: "beg",
       skipForHeating: ["heatpump", "district"],
     },
   ],
   G: [
     {
-      name: "Top floor ceiling / roof insulation",
+      id: "topFloor",
       legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
       subsidyRate: 0,
-      source: TOP_FLOOR_SOURCE,
+      source: "topFloor",
     },
     {
-      name: "Facade insulation (ETICS)",
+      id: "facade",
       legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 200,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "BDEW 2024, BEG EM",
+      source: "bdew",
     },
     {
-      name: "Basement ceiling insulation",
+      id: "basement",
       legalDuty: false,
       costMinPerSqm: 15,
       costMaxPerSqm: 40,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "dena 2024, BEG EM",
+      source: "dena",
     },
     {
-      name: "Window replacement",
+      id: "windows",
       legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "Fraunhofer ISE 2023, BEG EM",
+      source: "fraunhofer",
     },
     {
-      name: "Heating upgrade to heat pump",
+      id: "heatPump",
       legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 150,
       subsidyRate: HEAT_PUMP_SUBSIDY,
-      source: "BEG EM 2026",
+      source: "beg",
       skipForHeating: ["heatpump", "district"],
     },
   ],
   H: [
     {
-      name: "Top floor ceiling / roof insulation",
+      id: "topFloor",
       legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
       subsidyRate: 0,
-      source: TOP_FLOOR_SOURCE,
+      source: "topFloor",
     },
     {
-      name: "Facade insulation (ETICS)",
+      id: "facade",
       legalDuty: false,
       costMinPerSqm: 100,
       costMaxPerSqm: 220,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "BDEW 2024, BEG EM",
+      source: "bdew",
     },
     {
-      name: "Basement ceiling insulation",
+      id: "basement",
       legalDuty: false,
       costMinPerSqm: 15,
       costMaxPerSqm: 40,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "dena 2024, BEG EM",
+      source: "dena",
     },
     {
-      name: "Window replacement",
+      id: "windows",
       legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 100,
       subsidyRate: ENVELOPE_SUBSIDY,
-      source: "Fraunhofer ISE 2023, BEG EM",
+      source: "fraunhofer",
     },
     {
-      name: "Heating upgrade to heat pump",
+      id: "heatPump",
       legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 160,
       subsidyRate: HEAT_PUMP_SUBSIDY,
-      source: "BEG EM 2026",
+      source: "beg",
       skipForHeating: ["heatpump", "district"],
     },
     {
-      name: "Electrical infrastructure upgrade",
+      id: "electrical",
       legalDuty: false,
       costMinPerSqm: 20,
       costMaxPerSqm: 50,
       subsidyRate: 0,
-      source: "dena Renovation Roadmap 2023",
+      source: "denaRoadmap",
     },
   ],
 }
@@ -342,27 +351,20 @@ const TYPE_MULTIPLIER: Record<BuildingType, number> = {
   eigentumswohnung: 1,
 }
 
-const BUILDING_TYPE_LABELS: Record<BuildingType, string> = {
-  einfamilienhaus: "Single-family house (Einfamilienhaus)",
-  mehrfamilienhaus: "Multi-family house (Mehrfamilienhaus)",
-  eigentumswohnung: "Apartment / condo (Eigentumswohnung)",
-}
+const BUILDING_TYPES = Object.keys(TYPE_MULTIPLIER) as BuildingType[]
 
-const HEATING_LABELS: Record<HeatingSystem, string> = {
-  gas: "Gas heating",
-  oil: "Oil heating",
-  heatpump: "Heat pump (already installed)",
-  district: "District heating (Fernwärme)",
-  other: "Other / unknown",
-}
+const HEATING_SYSTEMS: HeatingSystem[] = [
+  "gas",
+  "oil",
+  "heatpump",
+  "district",
+  "other",
+]
 
-const YEAR_BRACKET_LABELS: Record<BuildingYearBracket, string> = {
-  pre1950: "Pre-1950",
-  "1950-1978": "1950–1978",
-  "1979-1994": "1979–1994",
-  "1995-2009": "1995–2009",
-  "2010plus": "2010 or later",
-}
+const YEAR_BRACKETS = Object.keys(AGE_MULTIPLIER) as BuildingYearBracket[]
+
+/** Educational columns (keys gegRetrofit.<id>Title / <id>Body). */
+const EDU_SECTIONS = ["eduLaw", "eduBoiler", "eduSubsidy"] as const
 
 const ENERGY_CLASSES: EnergyClass[] = [
   "A+",
@@ -415,7 +417,7 @@ function calculateGegCosts(inputs: CalculatorInputs): RetrofitResults | null {
   const monthlyAmortMax = Math.round(totalNetMax / (AMORT_YEARS * 12))
 
   const chartData = upgrades.map((u) => ({
-    name: u.name.length > 18 ? `${u.name.slice(0, 18)}…` : u.name,
+    id: u.id,
     gross: Math.round((u.grossMin + u.grossMax) / 2),
     net: Math.round((u.netMin + u.netMax) / 2),
   }))
@@ -443,6 +445,34 @@ function energyClassVariant(
   return "danger"
 }
 
+/** Chart label for an upgrade, cut to 18 characters. */
+function chartLabel(name: string): string {
+  return name.length > 18 ? `${name.slice(0, 18)}…` : name
+}
+
+/** Select option text for an energy class, with a hint at both ends. */
+function energyClassLabel(t: AdvancedT, ec: EnergyClass): string {
+  if (ec === "H")
+    return t("gegRetrofit.energyClassHighest", { energyClass: ec })
+  if (ec === "A+")
+    return t("gegRetrofit.energyClassLowest", { energyClass: ec })
+  return ec
+}
+
+/** "Legal duty if uninsulated · 15% BEG subsidy · source" under an upgrade. */
+function upgradeMeta(t: AdvancedT, u: UpgradeEstimate): string {
+  return t("gegRetrofit.upgradeMeta", {
+    duty: t(u.legalDuty ? "gegRetrofit.legalDuty" : "gegRetrofit.optional"),
+    subsidy:
+      u.subsidyRate > 0
+        ? t("gegRetrofit.subsidyRate", {
+            rate: formatRate(Math.round(u.subsidyRate * 100)),
+          })
+        : t("gegRetrofit.noSubsidy"),
+    source: t(`gegRetrofit.sources.${u.source}`),
+  })
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
@@ -450,6 +480,7 @@ function energyClassVariant(
 /** Default component. Energy retrofit cost estimator. */
 function GegRetrofitCalculator(props: Readonly<IProps>) {
   const { className } = props
+  const { t } = useTranslation("advancedCalculators")
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS)
 
   const results = useMemo(() => calculateGegCosts(inputs), [inputs])
@@ -465,7 +496,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
       return (
         <Card className="flex min-h-[200px] items-center justify-center">
           <p className="text-sm text-muted-foreground">
-            Enter property size to see retrofit estimates
+            {t("gegRetrofit.empty")}
           </p>
         </Card>
       )
@@ -473,9 +504,11 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
     if (!hasUpgrades) {
       return (
         <MetricCard
-          label={`Energy class ${inputs.energyClass}: no major upgrades expected`}
-          value="€0"
-          description="Efficient buildings rarely need energy upgrades. Still check that the top floor ceiling and heating pipes in unheated rooms are insulated."
+          label={t("gegRetrofit.noUpgrades", {
+            energyClass: inputs.energyClass,
+          })}
+          value={EUR.format(0)}
+          description={t("gegRetrofit.noUpgradesNote")}
           variant="success"
         />
       )
@@ -485,27 +518,27 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         {/* Summary KPIs */}
         <div className="grid grid-cols-2 gap-3">
           <MetricCard
-            label="Total gross cost (est.)"
+            label={t("gegRetrofit.grossTotal")}
             value={`${EUR.format(results.totalGrossMin)}–${EUR.format(results.totalGrossMax)}`}
-            description="Before BEG subsidies"
+            description={t("gegRetrofit.grossTotalNote")}
             variant={energyClassVariant(inputs.energyClass)}
           />
           <MetricCard
-            label="BEG subsidy (est.)"
+            label={t("gegRetrofit.subsidy")}
             value={EUR.format(results.totalSubsidy)}
-            description="BEG base rates (BAFA/KfW), before bonuses"
+            description={t("gegRetrofit.subsidyNote")}
             variant="success"
           />
           <MetricCard
-            label="Net cost after subsidy"
+            label={t("gegRetrofit.netTotal")}
             value={`${EUR.format(results.totalNetMin)}–${EUR.format(results.totalNetMax)}`}
-            description="Your estimated out-of-pocket cost"
+            description={t("gegRetrofit.netTotalNote")}
             variant={energyClassVariant(inputs.energyClass)}
           />
           <MetricCard
-            label={`Monthly cost (${AMORT_YEARS}yr amort.)`}
+            label={t("gegRetrofit.monthly", { years: AMORT_YEARS })}
             value={`${EUR.format(results.monthlyAmortMin)}–${EUR.format(results.monthlyAmortMax)}`}
-            description="Impact on monthly yield"
+            description={t("gegRetrofit.monthlyNote")}
             variant="default"
           />
         </div>
@@ -513,24 +546,22 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         {/* Upgrade list */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Upgrades to budget for</CardTitle>
+            <CardTitle className="text-sm">
+              {t("gegRetrofit.upgradesTitle")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="divide-y">
             {results.upgrades.map((u) => (
               <div
-                key={u.name}
+                key={u.id}
                 className="flex items-start justify-between gap-2 py-3 text-sm"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{u.name}</p>
+                  <p className="font-medium">
+                    {t(`gegRetrofit.upgrades.${u.id}`)}
+                  </p>
                   <p className="text-xs text-muted-foreground">
-                    {u.legalDuty
-                      ? "Legal duty if uninsulated · "
-                      : "Optional · "}
-                    {u.subsidyRate > 0
-                      ? `${Math.round(u.subsidyRate * 100)}% BEG subsidy`
-                      : "No subsidy"}{" "}
-                    · {u.source}
+                    {upgradeMeta(t, u)}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -538,7 +569,10 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                     {EUR.format(u.grossMin)}–{EUR.format(u.grossMax)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    net: {EUR.format(u.netMin)}–{EUR.format(u.netMax)}
+                    {t("gegRetrofit.netRange", {
+                      min: EUR.format(u.netMin),
+                      max: EUR.format(u.netMax),
+                    })}
                   </p>
                 </div>
               </div>
@@ -551,13 +585,16 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm">
-                Gross vs. Net Cost per Upgrade
+                {t("gegRetrofit.chartTitle")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart
-                  data={results.chartData}
+                  data={results.chartData.map((bar) => ({
+                    ...bar,
+                    name: chartLabel(t(`gegRetrofit.upgrades.${bar.id}`)),
+                  }))}
                   margin={{ top: 4, right: 8, bottom: 24, left: 8 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" />
@@ -568,20 +605,26 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                     textAnchor="end"
                   />
                   <YAxis
-                    tickFormatter={(v: number) =>
-                      v >= 1000 ? `${Math.round(v / 1000)}k` : String(v)
-                    }
+                    tickFormatter={(v: number) => formatThousandsTick(t, v)}
                     tick={{ fontSize: 11 }}
                   />
                   <Tooltip
                     formatter={(value, name) => [
                       EUR.format(Number(value)),
-                      name === "gross" ? "Gross cost" : "Net (after subsidy)",
+                      t(
+                        name === "gross"
+                          ? "gegRetrofit.gross"
+                          : "gegRetrofit.net",
+                      ),
                     ]}
                   />
                   <Legend
                     formatter={(value) =>
-                      value === "gross" ? "Gross cost" : "Net (after subsidy)"
+                      t(
+                        value === "gross"
+                          ? "gegRetrofit.gross"
+                          : "gegRetrofit.net",
+                      )
                     }
                   />
                   <Bar
@@ -612,14 +655,10 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <Zap className="h-5 w-5 text-muted-foreground" />
-            Energy Retrofit Estimator
+            {t("gegRetrofit.title")}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Estimate what energy upgrades would cost for a property. Enter the
-            energy class from the property's Energieausweis (energy performance
-            certificate). The building energy law (GModG, formerly GEG) only
-            requires insulating an uninsulated top floor ceiling and heating
-            pipes; every other upgrade here is optional.
+            {t("gegRetrofit.intro")}
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={handleReset}>
@@ -631,15 +670,17 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         {/* Inputs */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Property Details</CardTitle>
+            <CardTitle className="text-base">
+              {t("gegRetrofit.propertyDetails")}
+            </CardTitle>
             <CardDescription>
-              From the Energieausweis and property listing
+              {t("gegRetrofit.propertyDetailsDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormRow
-              label="Energy class (Energieausweis)"
-              tooltip="Found on the Energieausweis — required by law to be provided before sale"
+              label={t("gegRetrofit.energyClass")}
+              tooltip={t("gegRetrofit.energyClassTooltip")}
               required
             >
               <Select
@@ -654,9 +695,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                 <SelectContent>
                   {ENERGY_CLASSES.map((ec) => (
                     <SelectItem key={ec} value={ec}>
-                      {ec}
-                      {ec === "H" && " (highest energy use)"}
-                      {ec === "A+" && " (lowest energy use)"}
+                      {energyClassLabel(t, ec)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -664,16 +703,16 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
             </FormRow>
 
             <FormRow
-              label="Property size (m²)"
+              label={t("gegRetrofit.size")}
               htmlFor="sizeSqm"
               required
-              tooltip="Living area in square metres (Wohnfläche)"
+              tooltip={t("gegRetrofit.sizeTooltip")}
             >
               <Input
                 id="sizeSqm"
                 type="number"
                 min="10"
-                placeholder="e.g. 85"
+                placeholder={t("gegRetrofit.sizePlaceholder")}
                 value={inputs.sizeSqm}
                 onChange={(e) =>
                   setInputs((p) => ({ ...p, sizeSqm: e.target.value }))
@@ -681,7 +720,10 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
               />
             </FormRow>
 
-            <FormRow label="Building type" tooltip="Affects cost per m²">
+            <FormRow
+              label={t("gegRetrofit.buildingType")}
+              tooltip={t("gegRetrofit.buildingTypeTooltip")}
+            >
               <Select
                 value={inputs.buildingType}
                 onValueChange={(v) =>
@@ -695,13 +737,9 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(
-                    Object.entries(BUILDING_TYPE_LABELS) as Array<
-                      [BuildingType, string]
-                    >
-                  ).map(([k, label]) => (
+                  {BUILDING_TYPES.map((k) => (
                     <SelectItem key={k} value={k}>
-                      {label}
+                      {t(`gegRetrofit.buildingTypes.${k}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -709,8 +747,8 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
             </FormRow>
 
             <FormRow
-              label="Building year"
-              tooltip="Older buildings have higher retrofit complexity and cost"
+              label={t("gegRetrofit.buildingYear")}
+              tooltip={t("gegRetrofit.buildingYearTooltip")}
             >
               <Select
                 value={inputs.buildingYearBracket}
@@ -725,13 +763,9 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(
-                    Object.entries(YEAR_BRACKET_LABELS) as Array<
-                      [BuildingYearBracket, string]
-                    >
-                  ).map(([k, label]) => (
+                  {YEAR_BRACKETS.map((k) => (
                     <SelectItem key={k} value={k}>
-                      {label}
+                      {t(`gegRetrofit.yearBrackets.${k}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -739,8 +773,8 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
             </FormRow>
 
             <FormRow
-              label="Current heating system"
-              tooltip="With a heat pump or district heating, the optional heating upgrade is left out"
+              label={t("gegRetrofit.heating")}
+              tooltip={t("gegRetrofit.heatingTooltip")}
             >
               <Select
                 value={inputs.heatingSystem}
@@ -755,13 +789,9 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(
-                    Object.entries(HEATING_LABELS) as Array<
-                      [HeatingSystem, string]
-                    >
-                  ).map(([k, label]) => (
+                  {HEATING_SYSTEMS.map((k) => (
                     <SelectItem key={k} value={k}>
-                      {label}
+                      {t(`gegRetrofit.heatingSystems.${k}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -779,60 +809,32 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Info className="h-4 w-4" />
-            Legal duties & subsidies
+            {t("gegRetrofit.eduTitle")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <p className="font-medium text-foreground">
-                What the law still requires
-              </p>
-              <p>
-                If the top floor ceiling above heated rooms is uninsulated, it
-                (or the roof above it) must be insulated, and so must heating
-                and hot-water pipes in unheated rooms. After buying a one- or
-                two-family house, a new owner usually has{" "}
-                <strong>two years</strong> to do this.
-              </p>
-            </div>
-            <div>
-              <p className="font-medium text-foreground">
-                No forced boiler replacement
-              </p>
-              <p>
-                Since 29 July 2026 the Gebäudemodernisierungsgesetz (GModG)
-                replaces the GEG. The duty to replace oil and gas boilers after
-                30 years and the 65% renewable rule for new heating no longer
-                apply. A working heating system does not have to be replaced.
-              </p>
-            </div>
-            <div>
-              <p className="font-medium text-foreground">
-                BEG Subsidies (BAFA/KfW)
-              </p>
-              <p>
-                Base rates from 21 July 2026: <strong>15%</strong> for
-                insulation and windows, <strong>30%</strong> for a heat pump.
-                Owner-occupiers can get bonuses on top. Work done to meet a
-                legal duty is not funded. Apply before ordering works.
-              </p>
-            </div>
+            {EDU_SECTIONS.map((section) => (
+              <div key={section}>
+                <p className="font-medium text-foreground">
+                  {t(`gegRetrofit.${section}Title`)}
+                </p>
+                <p>
+                  <Trans
+                    t={t}
+                    i18nKey={`gegRetrofit.${section}Body`}
+                    components={{ strong: <strong /> }}
+                  />
+                </p>
+              </div>
+            ))}
           </div>
-          <p className="text-xs">
-            Sources: GModG (BGBl. 2026 I Nr. 226), BEG EM guideline of 17 July
-            2026, BDEW Energy Efficiency Report 2024, Fraunhofer ISE Cost Study
-            2023, dena Renovation Roadmap 2023. Subsidy rules change often:
-            check the current BAFA and KfW conditions before you apply.
-          </p>
+          <p className="text-xs">{t("gegRetrofit.eduSources")}</p>
         </CardContent>
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        Estimates based on published cost ranges — actual costs depend on
-        building condition, local labour markets, and contractor quotes.
-        Commission a certified Energieberater (energy consultant) for a binding
-        assessment before purchase.
+        {t("gegRetrofit.disclaimer")}
       </p>
     </div>
   )

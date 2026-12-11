@@ -8,6 +8,7 @@
  */
 
 import type { Locale } from "./locales"
+import deAdvancedCalculators from "./locales/de/advancedCalculators.json"
 import deAuth from "./locales/de/auth.json"
 import deCalculators from "./locales/de/calculators.json"
 import deCommon from "./locales/de/common.json"
@@ -30,6 +31,7 @@ import deStepGuides from "./locales/de/stepGuides.json"
 import deStepTools from "./locales/de/stepTools.json"
 import deTools from "./locales/de/tools.json"
 import deViewing from "./locales/de/viewing.json"
+import enAdvancedCalculators from "./locales/en/advancedCalculators.json"
 import enAuth from "./locales/en/auth.json"
 import enCalculators from "./locales/en/calculators.json"
 import enCommon from "./locales/en/common.json"
@@ -57,6 +59,7 @@ export const DEFAULT_NS = "common"
 
 export const resources = {
   en: {
+    advancedCalculators: enAdvancedCalculators,
     calculators: enCalculators,
     auth: enAuth,
     common: enCommon,
@@ -81,6 +84,7 @@ export const resources = {
     viewing: enViewing,
   },
   de: {
+    advancedCalculators: deAdvancedCalculators,
     calculators: deCalculators,
     auth: deAuth,
     common: deCommon,

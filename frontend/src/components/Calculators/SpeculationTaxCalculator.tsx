@@ -12,6 +12,7 @@ import {
   Scale,
 } from "lucide-react"
 import { useMemo, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import {
   Bar,
   BarChart,
@@ -23,7 +24,12 @@ import {
   YAxis,
 } from "recharts"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  formatNumber,
+  formatRate,
+  PERCENT_FORMATTER,
+} from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -37,6 +43,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
+import type { AdvancedT } from "./common/advancedFormat"
 import { FormRow } from "./common/FormRow"
 import { MetricCard } from "./common/MetricCard"
 
@@ -55,6 +62,9 @@ interface CalculatorInputs {
   isPrimaryResidence: boolean
 }
 
+/** Why a sale is tax-free (keys under speculationTax.exemption). */
+type ExemptionReason = "tenYear" | "primaryResidence" | "freigrenze"
+
 interface CalculationResults {
   totalAcquisitionCost: number
   netTaxableGain: number
@@ -62,7 +72,7 @@ interface CalculationResults {
   taxFreeYear: number
   yearsUntilTaxFree: number
   isExempt: boolean
-  exemptionReason: string | null
+  exemptionReason: ExemptionReason | null
   taxLiability: number
   effectiveTaxRate: number
   netProceeds: number
@@ -85,11 +95,8 @@ interface IProps {
 
 const CURRENCY_FORMATTER = EUR_FORMATTER_0
 
-const PERCENT_FORMATTER = new Intl.NumberFormat("en-IE", {
-  style: "percent",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-})
+/** Gains up to this amount are tax-free (Freigrenze, § 23 Abs. 3 EStG). */
+const FREIGRENZE = 600
 
 const DEFAULT_INPUTS: CalculatorInputs = {
   purchasePrice: "",
@@ -123,17 +130,21 @@ function getExemptionReason(
   holdingYears: number,
   isPrimaryResidence: boolean,
   netTaxableGain: number,
-): string | null {
-  if (holdingYears >= 10) return "10-year rule (§ 23 EStG)"
-  if (isPrimaryResidence) return "Primary residence exemption"
-  if (netTaxableGain <= 600) return "Below Freigrenze (€600 limit)"
+): ExemptionReason | null {
+  if (holdingYears >= 10) return "tenYear"
+  if (isPrimaryResidence) return "primaryResidence"
+  if (netTaxableGain <= FREIGRENZE) return "freigrenze"
   return null
 }
 
 /** Format Y-axis tick values as compact labels (M / k). */
-function formatAxisTick(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
-  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}k`
+function formatAxisTick(t: AdvancedT, v: number): string {
+  if (v >= 1_000_000) {
+    return t("shared.axisMillions", { value: formatNumber(v / 1_000_000, 1) })
+  }
+  if (v >= 1_000) {
+    return t("shared.axisThousands", { value: formatNumber(v / 1_000, 0) })
+  }
   return `${v}`
 }
 
@@ -167,7 +178,9 @@ function calculateSpeculationTax(
   const netTaxableGain = salePrice - sellingCosts - totalAcquisitionCost
 
   const isExempt =
-    holdingYears >= 10 || inputs.isPrimaryResidence || netTaxableGain <= 600
+    holdingYears >= 10 ||
+    inputs.isPrimaryResidence ||
+    netTaxableGain <= FREIGRENZE
   const exemptionReason = getExemptionReason(
     holdingYears,
     inputs.isPrimaryResidence,
@@ -185,7 +198,7 @@ function calculateSpeculationTax(
   const yearlyProjection = Array.from({ length: 12 }, (_, i) => {
     const hy = i + 1
     const taxIfSold =
-      hy >= 10 || inputs.isPrimaryResidence || netTaxableGain <= 600
+      hy >= 10 || inputs.isPrimaryResidence || netTaxableGain <= FREIGRENZE
         ? 0
         : Math.max(0, netTaxableGain) * (marginalTaxRate / 100)
     return {
@@ -217,14 +230,21 @@ function calculateSpeculationTax(
 ******************************************************************************/
 
 /** Exemption badge — shown when sale is tax-free. */
-function ExemptionBadge(props: Readonly<{ reason: string }>) {
+function ExemptionBadge(props: Readonly<{ reason: ExemptionReason }>) {
   const { reason } = props
+  const { t } = useTranslation("advancedCalculators")
   return (
     <div className="flex items-center gap-2 rounded-lg border border-border bg-muted px-4 py-3">
       <CheckCircle2 className="h-5 w-5 shrink-0 text-foreground" />
       <div>
-        <p className="text-sm font-semibold text-foreground">Tax-Free Sale</p>
-        <p className="text-xs text-muted-foreground">{reason}</p>
+        <p className="text-sm font-semibold text-foreground">
+          {t("speculationTax.taxFreeSale")}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {t(`speculationTax.exemption.${reason}`, {
+            amount: EUR_FORMATTER_0.format(FREIGRENZE),
+          })}
+        </p>
       </div>
     </div>
   )
@@ -234,12 +254,13 @@ function ExemptionBadge(props: Readonly<{ reason: string }>) {
 function TaxStatusBanner(
   props: Readonly<{
     isExempt: boolean
-    exemptionReason: string | null
+    exemptionReason: ExemptionReason | null
     holdingYears: number
     taxFreeYear: number
   }>,
 ) {
   const { isExempt, exemptionReason, holdingYears, taxFreeYear } = props
+  const { t } = useTranslation("advancedCalculators")
 
   if (isExempt && exemptionReason) {
     return <ExemptionBadge reason={exemptionReason} />
@@ -250,11 +271,14 @@ function TaxStatusBanner(
     <div className="flex items-start gap-2 rounded-lg border border-border bg-muted px-4 py-3">
       <AlertTriangle className="h-5 w-5 shrink-0 text-foreground mt-0.5" />
       <div>
-        <p className="text-sm font-semibold text-foreground">Taxable Sale</p>
+        <p className="text-sm font-semibold text-foreground">
+          {t("speculationTax.taxableSale")}
+        </p>
         <p className="text-xs text-muted-foreground">
-          Selling within {yearsLeft} more year{yearsLeft === 1 ? "" : "s"}{" "}
-          triggers speculation tax. Wait until {taxFreeYear} for a tax-free
-          exit.
+          {t("speculationTax.taxableSaleBody", {
+            count: yearsLeft,
+            year: taxFreeYear,
+          })}
         </p>
       </div>
     </div>
@@ -280,32 +304,39 @@ function HoldingPeriodInfo(
     effectiveTaxRate,
     netTaxableGain,
   } = props
+  const { t } = useTranslation("advancedCalculators")
 
   return (
     <div className="rounded-lg border p-4 space-y-1 text-sm">
       <div className="flex justify-between">
         <span className="text-muted-foreground">
-          Holding Period (estimated)
+          {t("speculationTax.holdingPeriod")}
         </span>
         <span className="font-medium">
-          {holdingYears} year{holdingYears === 1 ? "" : "s"}
+          {t("shared.yearCount", { count: holdingYears })}
         </span>
       </div>
       <div className="flex justify-between">
-        <span className="text-muted-foreground">Tax-Free From</span>
+        <span className="text-muted-foreground">
+          {t("speculationTax.taxFreeFrom")}
+        </span>
         <span className="font-medium">{taxFreeYear}</span>
       </div>
       {isExempt ? null : (
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Years Until Tax-Free</span>
+          <span className="text-muted-foreground">
+            {t("speculationTax.yearsUntilTaxFree")}
+          </span>
           <span className="font-medium">
-            {yearsUntilTaxFree} year{yearsUntilTaxFree === 1 ? "" : "s"}
+            {t("shared.yearCount", { count: yearsUntilTaxFree })}
           </span>
         </div>
       )}
       {isExempt || netTaxableGain <= 0 ? null : (
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Effective Tax Rate</span>
+          <span className="text-muted-foreground">
+            {t("speculationTax.effectiveTaxRate")}
+          </span>
           <span className="font-medium">
             {PERCENT_FORMATTER.format(effectiveTaxRate)}
           </span>
@@ -324,16 +355,17 @@ function ProjectionChart(
   }>,
 ) {
   const { projection, taxFreeYear, purchaseYear } = props
+  const { t } = useTranslation("advancedCalculators")
 
   const chartData = useMemo(
     () =>
       projection.map((p) => ({
-        name: `Yr ${p.holdingYears}`,
+        name: t("shared.yearShort", { year: p.holdingYears }),
         year: p.year,
         netProceeds: Math.round(p.netProceeds),
         taxLiability: Math.round(p.taxLiability),
       })),
-    [projection],
+    [projection, t],
   )
 
   return (
@@ -344,21 +376,31 @@ function ProjectionChart(
       >
         <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
         <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-        <YAxis tick={{ fontSize: 12 }} tickFormatter={formatAxisTick} />
+        <YAxis
+          tick={{ fontSize: 12 }}
+          tickFormatter={(v: number) => formatAxisTick(t, v)}
+        />
         <Tooltip
           formatter={(value, name) => {
-            const label =
-              name === "netProceeds" ? "Net Proceeds" : "Tax Liability"
+            const label = t(
+              name === "netProceeds"
+                ? "speculationTax.netProceeds"
+                : "speculationTax.taxLiability",
+            )
             return [CURRENCY_FORMATTER.format(Number(value)), label]
           }}
           labelFormatter={String}
         />
         <ReferenceLine
-          x={`Yr ${taxFreeYear - purchaseYear}`}
+          x={t("shared.yearShort", { year: taxFreeYear - purchaseYear })}
           stroke="var(--chart-1)"
           strokeWidth={2}
           strokeDasharray="4 4"
-          label={{ value: "Tax-Free", position: "top", fontSize: 11 }}
+          label={{
+            value: t("speculationTax.taxFree"),
+            position: "top",
+            fontSize: 11,
+          }}
         />
         <Bar
           dataKey="netProceeds"
@@ -381,6 +423,7 @@ function ProjectionChart(
 
 /** Default component. Speculation tax calculator (§ 23 EStG). */
 function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
+  const { t } = useTranslation("advancedCalculators")
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS)
 
   const results = useMemo(() => calculateSpeculationTax(inputs), [inputs])
@@ -416,34 +459,37 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Scale className="h-5 w-5" />
-              Speculation Tax Calculator
+              {t("speculationTax.title")}
             </CardTitle>
-            <CardDescription>
-              Estimate capital-gains tax on property sales within 10 years (§ 23
-              EStG)
-            </CardDescription>
+            <CardDescription>{t("speculationTax.description")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Purchase Details */}
             <div className="space-y-4">
               <h4 className="font-medium text-sm text-muted-foreground">
-                Purchase Details
+                {t("speculationTax.purchaseDetails")}
               </h4>
-              <FormRow htmlFor="purchasePrice" label="Purchase Price">
+              <FormRow
+                htmlFor="purchasePrice"
+                label={t("shared.purchasePrice")}
+              >
                 <div className="relative">
                   <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="purchasePrice"
                     type="text"
                     inputMode="numeric"
-                    placeholder="400,000"
+                    placeholder={formatNumber(400_000)}
                     value={priceDisplay(inputs.purchasePrice)}
                     onChange={(e) => handlePriceInput("purchasePrice", e)}
                     className="pl-9"
                   />
                 </div>
               </FormRow>
-              <FormRow htmlFor="purchaseYear" label="Purchase Year">
+              <FormRow
+                htmlFor="purchaseYear"
+                label={t("speculationTax.purchaseYear")}
+              >
                 <Input
                   id="purchaseYear"
                   type="text"
@@ -459,14 +505,18 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                   }
                 />
               </FormRow>
-              <FormRow htmlFor="purchaseCosts" label="Closing Costs" optional>
+              <FormRow
+                htmlFor="purchaseCosts"
+                label={t("speculationTax.closingCosts")}
+                optional
+              >
                 <div className="relative">
                   <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="purchaseCosts"
                     type="text"
                     inputMode="numeric"
-                    placeholder="30,000"
+                    placeholder={formatNumber(30_000)}
                     value={priceDisplay(inputs.purchaseCosts)}
                     onChange={(e) => handlePriceInput("purchaseCosts", e)}
                     className="pl-9"
@@ -475,7 +525,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="renovationCosts"
-                label="Renovation Costs"
+                label={t("speculationTax.renovationCosts")}
                 optional
               >
                 <div className="relative">
@@ -484,7 +534,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     id="renovationCosts"
                     type="text"
                     inputMode="numeric"
-                    placeholder="20,000"
+                    placeholder={formatNumber(20_000)}
                     value={priceDisplay(inputs.renovationCosts)}
                     onChange={(e) => handlePriceInput("renovationCosts", e)}
                     className="pl-9"
@@ -498,16 +548,19 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
             {/* Sale Details */}
             <div className="space-y-4">
               <h4 className="font-medium text-sm text-muted-foreground">
-                Planned Sale
+                {t("speculationTax.plannedSale")}
               </h4>
-              <FormRow htmlFor="salePrice" label="Sale Price">
+              <FormRow
+                htmlFor="salePrice"
+                label={t("speculationTax.salePrice")}
+              >
                 <div className="relative">
                   <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="salePrice"
                     type="text"
                     inputMode="numeric"
-                    placeholder="500,000"
+                    placeholder={formatNumber(500_000)}
                     value={priceDisplay(inputs.salePrice)}
                     onChange={(e) => handlePriceInput("salePrice", e)}
                     className="pl-9"
@@ -516,9 +569,9 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="sellingCosts"
-                label="Selling Costs"
+                label={t("speculationTax.sellingCosts")}
                 optional
-                tooltip="Broker commission, notary fees, etc."
+                tooltip={t("speculationTax.sellingCostsTooltip")}
               >
                 <div className="relative">
                   <Euro className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -526,7 +579,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     id="sellingCosts"
                     type="text"
                     inputMode="numeric"
-                    placeholder="15,000"
+                    placeholder={formatNumber(15_000)}
                     value={priceDisplay(inputs.sellingCosts)}
                     onChange={(e) => handlePriceInput("sellingCosts", e)}
                     className="pl-9"
@@ -540,12 +593,12 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
             {/* Tax Settings */}
             <div className="space-y-4">
               <h4 className="font-medium text-sm text-muted-foreground">
-                Tax Profile
+                {t("speculationTax.taxProfile")}
               </h4>
               <FormRow
                 htmlFor="marginalTaxRate"
-                label="Marginal Tax Rate (%)"
-                tooltip="Your German income tax top rate (§ 32a EStG). Common values: 42% (high earners), 45% (Reichensteuer)."
+                label={t("shared.marginalTaxRate")}
+                tooltip={t("speculationTax.marginalTaxRateTooltip")}
               >
                 <Input
                   id="marginalTaxRate"
@@ -561,7 +614,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
               </FormRow>
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
                 <span className="text-sm leading-tight sm:w-48 sm:shrink-0">
-                  Primary Residence
+                  {t("speculationTax.primaryResidence")}
                 </span>
                 <div className="flex items-center gap-3">
                   <Switch
@@ -575,8 +628,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     htmlFor="isPrimaryResidence"
                     className="text-sm text-muted-foreground cursor-pointer"
                   >
-                    Used as primary residence in year of sale + 2 preceding
-                    years
+                    {t("speculationTax.primaryResidenceHint")}
                   </label>
                 </div>
               </div>
@@ -584,7 +636,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
 
             <Button variant="outline" onClick={handleReset} className="gap-2">
               <RefreshCw className="h-4 w-4" />
-              Reset
+              {t("shared.reset")}
             </Button>
           </CardContent>
         </Card>
@@ -592,9 +644,9 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
         {/* Results Section */}
         <Card>
           <CardHeader>
-            <CardTitle>Tax Analysis</CardTitle>
+            <CardTitle>{t("speculationTax.resultTitle")}</CardTitle>
             <CardDescription>
-              Based on § 23 EStG — private sale (Privates Veräußerungsgeschäft)
+              {t("speculationTax.resultDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -610,30 +662,34 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                 {/* Key Metrics */}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <MetricCard
-                    label="Net Taxable Gain"
+                    label={t("speculationTax.netTaxableGain")}
                     value={CURRENCY_FORMATTER.format(results.netTaxableGain)}
-                    description="Sale price − costs − acquisition"
+                    description={t("speculationTax.netTaxableGainNote")}
                     variant={results.netTaxableGain > 0 ? "warning" : "default"}
                   />
                   <MetricCard
-                    label="Tax Liability"
+                    label={t("speculationTax.taxLiability")}
                     value={CURRENCY_FORMATTER.format(results.taxLiability)}
                     description={
                       results.isExempt
-                        ? "Exempt"
-                        : `At ${inputs.marginalTaxRate}% marginal rate`
+                        ? t("speculationTax.exempt")
+                        : t("shared.atMarginalRate", {
+                            rate: formatRate(
+                              parseNumber(inputs.marginalTaxRate),
+                            ),
+                          })
                     }
                     variant={results.taxLiability > 0 ? "danger" : "success"}
                   />
                   <MetricCard
-                    label="Net Proceeds"
+                    label={t("speculationTax.netProceeds")}
                     value={CURRENCY_FORMATTER.format(results.netProceeds)}
-                    description="After selling costs and tax"
+                    description={t("speculationTax.netProceedsNote")}
                   />
                   <MetricCard
-                    label="Net Profit"
+                    label={t("speculationTax.netProfit")}
                     value={CURRENCY_FORMATTER.format(results.netProfit)}
-                    description="Proceeds minus total acquisition cost"
+                    description={t("speculationTax.netProfitNote")}
                     variant={netProfitVariant(results.netProfit)}
                   />
                 </div>
@@ -642,10 +698,12 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
 
                 {/* Cost Breakdown */}
                 <div className="space-y-2">
-                  <h4 className="font-medium">Cost Breakdown</h4>
+                  <h4 className="font-medium">
+                    {t("speculationTax.costBreakdown")}
+                  </h4>
                   <div className="rounded-lg border p-4 space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span>Purchase Price</span>
+                      <span>{t("shared.purchasePrice")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(
                           parseNumber(inputs.purchasePrice),
@@ -654,7 +712,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     </div>
                     {parseNumber(inputs.purchaseCosts) > 0 && (
                       <div className="flex justify-between text-muted-foreground">
-                        <span>+ Closing Costs</span>
+                        <span>{t("speculationTax.plusClosingCosts")}</span>
                         <span>
                           {CURRENCY_FORMATTER.format(
                             parseNumber(inputs.purchaseCosts),
@@ -664,7 +722,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     )}
                     {parseNumber(inputs.renovationCosts) > 0 && (
                       <div className="flex justify-between text-muted-foreground">
-                        <span>+ Renovation Costs</span>
+                        <span>{t("speculationTax.plusRenovationCosts")}</span>
                         <span>
                           {CURRENCY_FORMATTER.format(
                             parseNumber(inputs.renovationCosts),
@@ -673,7 +731,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                       </div>
                     )}
                     <div className="flex justify-between font-medium border-t pt-2">
-                      <span>Total Acquisition Cost</span>
+                      <span>{t("speculationTax.totalAcquisitionCost")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(
                           results.totalAcquisitionCost,
@@ -681,7 +739,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                       </span>
                     </div>
                     <div className="flex justify-between pt-2">
-                      <span>Sale Price</span>
+                      <span>{t("speculationTax.salePrice")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(
                           parseNumber(inputs.salePrice),
@@ -690,7 +748,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     </div>
                     {parseNumber(inputs.sellingCosts) > 0 && (
                       <div className="flex justify-between text-muted-foreground">
-                        <span>− Selling Costs</span>
+                        <span>{t("speculationTax.minusSellingCosts")}</span>
                         <span>
                           {CURRENCY_FORMATTER.format(
                             parseNumber(inputs.sellingCosts),
@@ -699,13 +757,13 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                       </div>
                     )}
                     <div className="flex justify-between text-muted-foreground">
-                      <span>− Tax Liability</span>
+                      <span>{t("speculationTax.minusTaxLiability")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(results.taxLiability)}
                       </span>
                     </div>
                     <div className="flex justify-between font-medium border-t pt-2">
-                      <span>Net Proceeds</span>
+                      <span>{t("speculationTax.netProceeds")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(results.netProceeds)}
                       </span>
@@ -727,22 +785,16 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Scale className="h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  Enter a{" "}
-                  <span className="font-medium text-foreground">
-                    Purchase Price
-                  </span>
-                  ,{" "}
-                  <span className="font-medium text-foreground">
-                    Purchase Year
-                  </span>
-                  , and{" "}
-                  <span className="font-medium text-foreground">
-                    Sale Price
-                  </span>{" "}
-                  to see your tax analysis
+                  <Trans
+                    t={t}
+                    i18nKey="speculationTax.empty"
+                    components={{
+                      b: <span className="font-medium text-foreground" />,
+                    }}
+                  />
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Results update automatically as you type
+                  {t("shared.resultsUpdate")}
                 </p>
               </div>
             )}
@@ -754,10 +806,9 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
       {results && (
         <Card>
           <CardHeader>
-            <CardTitle>12-Year Net Proceeds Projection</CardTitle>
+            <CardTitle>{t("speculationTax.projectionTitle")}</CardTitle>
             <CardDescription>
-              Net proceeds (teal) vs. tax liability (grey) by year of sale — the
-              dashed line marks the tax-free threshold
+              {t("speculationTax.projectionDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -765,15 +816,15 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-4)]" />
-                <span>Net Proceeds</span>
+                <span>{t("speculationTax.netProceeds")}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-2)]" />
-                <span>Tax Liability</span>
+                <span>{t("speculationTax.taxLiability")}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-2.5 w-2.5 border-2 border-dashed border-foreground" />
-                <span>Tax-Free Threshold (Year 10)</span>
+                <span>{t("speculationTax.threshold")}</span>
               </span>
             </div>
 
@@ -788,23 +839,23 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
             {/* Projection Table */}
             <div>
               <h4 className="font-medium text-sm text-muted-foreground mb-3">
-                Year-by-Year Breakdown
+                {t("speculationTax.yearByYear")}
               </h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-muted-foreground">
                       <th className="py-2 text-left font-medium">
-                        Holding Year
+                        {t("speculationTax.holdingYear")}
                       </th>
                       <th className="py-2 text-left font-medium">
-                        Calendar Year
+                        {t("speculationTax.calendarYear")}
                       </th>
                       <th className="py-2 text-right font-medium">
-                        Tax Liability
+                        {t("speculationTax.taxLiability")}
                       </th>
                       <th className="py-2 text-right font-medium">
-                        Net Proceeds
+                        {t("speculationTax.netProceeds")}
                       </th>
                     </tr>
                   </thead>
@@ -818,11 +869,11 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                         )}
                       >
                         <td className="py-2 font-medium">
-                          Year {row.holdingYears}
+                          {t("shared.year", { year: row.holdingYears })}
                           {row.holdingYears === 10 && (
                             <Badge className="ml-2">
                               <Check aria-hidden="true" />
-                              Tax-Free
+                              {t("speculationTax.taxFree")}
                             </Badge>
                           )}
                         </td>
@@ -842,11 +893,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
               </div>
             </div>
 
-            <AssumptionsNote>
-              The § 23 EStG speculation tax is assessed at your personal
-              marginal income tax rate. Church tax (Kirchensteuer) and
-              solidarity surcharge (Solidaritätszuschlag) are not included.
-            </AssumptionsNote>
+            <AssumptionsNote>{t("speculationTax.assumptions")}</AssumptionsNote>
           </CardContent>
         </Card>
       )}

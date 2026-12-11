@@ -11,6 +11,7 @@ import {
   ShieldAlert,
 } from "lucide-react"
 import { useMemo, useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import {
   Bar,
   BarChart,
@@ -23,7 +24,7 @@ import {
   YAxis,
 } from "recharts"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatRate } from "@/common/utils/formatters"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { type AdvancedT, formatThousandsTick } from "./common/advancedFormat"
 import { FormRow } from "./common/FormRow"
 import { MetricCard } from "./common/MetricCard"
 
@@ -63,8 +65,10 @@ interface StressResults {
   recommendedBuffer: number
   bufferCoverageRatio: number
   verdict: "safe" | "warning" | "danger"
-  chartData: Array<{ name: string; value: number }>
+  chartData: Array<{ key: ChartBar; value: number }>
 }
+
+type ChartBar = "reserves" | "buffer"
 
 interface IProps {
   className?: string
@@ -76,12 +80,6 @@ interface IProps {
 
 const EUR = EUR_FORMATTER_0
 
-const VERDICT_LABEL: Record<StressResults["verdict"], string> = {
-  safe: "Reserves sufficient",
-  warning: "At risk — consider increasing reserves",
-  danger: "Critical — portfolio may not survive default scenario",
-}
-
 /** The user's reserves: teal, muted red only when they run out (critical).
  * The recommended buffer bar is grey. */
 const VERDICT_BAR_COLOR: Record<StressResults["verdict"], string> = {
@@ -89,6 +87,9 @@ const VERDICT_BAR_COLOR: Record<StressResults["verdict"], string> = {
   warning: "var(--chart-4)",
   danger: "var(--chart-5)",
 }
+
+/** Steps of a German eviction, in order (keys under tenantTrap.steps). */
+const EVICTION_STEPS = ["mahnung", "kuendigung", "klage", "vollzieher"] as const
 
 const DEFAULT_INPUTS: CalculatorInputs = {
   numUnits: "",
@@ -117,14 +118,16 @@ function verdictVariant(
   return "danger"
 }
 
-function formatMonths(months: number): string {
-  if (!Number.isFinite(months) || months <= 0) return "0 months"
-  if (months >= 120) return "10+ years"
+function formatMonths(t: AdvancedT, months: number): string {
+  if (!Number.isFinite(months) || months <= 0) {
+    return t("tenantTrap.duration.zero")
+  }
+  if (months >= 120) return t("tenantTrap.duration.tenPlus")
   const y = Math.floor(months / 12)
   const m = Math.round(months % 12)
-  if (y === 0) return `${m} month${m === 1 ? "" : "s"}`
-  if (m === 0) return `${y} year${y === 1 ? "" : "s"}`
-  return `${y}y ${m}m`
+  if (y === 0) return t("tenantTrap.duration.months", { count: m })
+  if (m === 0) return t("tenantTrap.duration.years", { count: y })
+  return t("tenantTrap.duration.yearsMonths", { years: y, months: m })
 }
 
 /** Calculate tenant-default stress test results. Returns null when required fields are missing. */
@@ -164,8 +167,8 @@ function calculateTenantStress(inputs: CalculatorInputs): StressResults | null {
       bufferCoverageRatio: Infinity,
       verdict: "safe",
       chartData: [
-        { name: "Cash Reserves", value: cashReserves },
-        { name: "Recommended Buffer", value: 0 },
+        { key: "reserves", value: cashReserves },
+        { key: "buffer", value: 0 },
       ],
     }
   }
@@ -193,9 +196,9 @@ function calculateTenantStress(inputs: CalculatorInputs): StressResults | null {
     verdict = "danger"
   }
 
-  const chartData = [
-    { name: "Cash Reserves", value: Math.round(cashReserves) },
-    { name: "Recommended Buffer", value: Math.round(recommendedBuffer) },
+  const chartData: StressResults["chartData"] = [
+    { key: "reserves", value: Math.round(cashReserves) },
+    { key: "buffer", value: Math.round(recommendedBuffer) },
   ]
 
   return {
@@ -219,9 +222,14 @@ function calculateTenantStress(inputs: CalculatorInputs): StressResults | null {
 /** Default component. Tenant default stress test calculator. */
 function TenantTrapCalculator(props: Readonly<IProps>) {
   const { className } = props
+  const { t } = useTranslation("advancedCalculators")
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS)
 
   const results = useMemo(() => calculateTenantStress(inputs), [inputs])
+  const chartData = results?.chartData.map((bar) => ({
+    ...bar,
+    name: t(`tenantTrap.chart.${bar.key}`),
+  }))
 
   function handleChange(field: keyof CalculatorInputs, value: string | number) {
     setInputs((prev) => ({ ...prev, [field]: value }))
@@ -238,11 +246,10 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <ShieldAlert className="h-5 w-5 text-muted-foreground" />
-            Tenant Default Stress Test
+            {t("tenantTrap.title")}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Model how long your portfolio survives if a percentage of tenants
-            stop paying — German evictions take 18–24 months.
+            {t("tenantTrap.intro")}
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={handleReset}>
@@ -254,49 +261,55 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
         {/* Inputs */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Portfolio Details</CardTitle>
+            <CardTitle className="text-base">
+              {t("tenantTrap.portfolioDetails")}
+            </CardTitle>
             <CardDescription>
-              Enter your portfolio and reserve figures
+              {t("tenantTrap.portfolioDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <FormRow label="Number of units" htmlFor="numUnits" required>
+            <FormRow
+              label={t("tenantTrap.numUnits")}
+              htmlFor="numUnits"
+              required
+            >
               <Input
                 id="numUnits"
                 type="number"
                 min="1"
-                placeholder="e.g. 5"
+                placeholder={t("tenantTrap.numUnitsPlaceholder")}
                 value={inputs.numUnits}
                 onChange={(e) => handleChange("numUnits", e.target.value)}
               />
             </FormRow>
 
             <FormRow
-              label="Avg monthly rent / unit"
+              label={t("tenantTrap.avgRent")}
               htmlFor="avgMonthlyRent"
               required
-              tooltip="Gross monthly rent collected per unit"
+              tooltip={t("tenantTrap.avgRentTooltip")}
             >
               <Input
                 id="avgMonthlyRent"
                 type="number"
                 min="0"
-                placeholder="e.g. 900"
+                placeholder={t("tenantTrap.avgRentPlaceholder")}
                 value={inputs.avgMonthlyRent}
                 onChange={(e) => handleChange("avgMonthlyRent", e.target.value)}
               />
             </FormRow>
 
             <FormRow
-              label="Avg mortgage payment / unit"
+              label={t("tenantTrap.avgMortgage")}
               htmlFor="avgMonthlyMortgage"
-              tooltip="Monthly mortgage instalment per unit (principal + interest)"
+              tooltip={t("tenantTrap.avgMortgageTooltip")}
             >
               <Input
                 id="avgMonthlyMortgage"
                 type="number"
                 min="0"
-                placeholder="e.g. 600"
+                placeholder={t("tenantTrap.avgMortgagePlaceholder")}
                 value={inputs.avgMonthlyMortgage}
                 onChange={(e) =>
                   handleChange("avgMonthlyMortgage", e.target.value)
@@ -305,15 +318,15 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
             </FormRow>
 
             <FormRow
-              label="Other fixed costs / unit"
+              label={t("tenantTrap.fixedCosts")}
               htmlFor="monthlyFixedCosts"
-              tooltip="Hausgeld (service charge), insurance, property tax — per unit per month"
+              tooltip={t("tenantTrap.fixedCostsTooltip")}
             >
               <Input
                 id="monthlyFixedCosts"
                 type="number"
                 min="0"
-                placeholder="e.g. 200"
+                placeholder={t("tenantTrap.fixedCostsPlaceholder")}
                 value={inputs.monthlyFixedCosts}
                 onChange={(e) =>
                   handleChange("monthlyFixedCosts", e.target.value)
@@ -322,16 +335,16 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
             </FormRow>
 
             <FormRow
-              label="Cash reserves / emergency fund"
+              label={t("tenantTrap.reserves")}
               htmlFor="cashReserves"
               required
-              tooltip="Total liquid reserves available to cover shortfalls"
+              tooltip={t("tenantTrap.reservesTooltip")}
             >
               <Input
                 id="cashReserves"
                 type="number"
                 min="0"
-                placeholder="e.g. 50000"
+                placeholder={t("tenantTrap.reservesPlaceholder")}
                 value={inputs.cashReserves}
                 onChange={(e) => handleChange("cashReserves", e.target.value)}
               />
@@ -340,9 +353,9 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
             <Separator />
 
             <FormRow
-              label="Non-paying tenants"
+              label={t("tenantTrap.nonPaying")}
               htmlFor="nonPayingPct"
-              tooltip="Percentage of units assumed to stop paying rent"
+              tooltip={t("tenantTrap.nonPayingTooltip")}
             >
               <div className="flex items-center gap-3">
                 <input
@@ -358,15 +371,15 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
                   className="flex-1 accent-primary"
                 />
                 <span className="w-12 text-right text-sm font-medium">
-                  {inputs.nonPayingPct}%
+                  {formatRate(inputs.nonPayingPct)}
                 </span>
               </div>
             </FormRow>
 
             <FormRow
-              label="Eviction duration (months)"
+              label={t("tenantTrap.evictionMonths")}
               htmlFor="evictionMonths"
-              tooltip="Typical German eviction: 18–24 months"
+              tooltip={t("tenantTrap.evictionMonthsTooltip")}
             >
               <Input
                 id="evictionMonths"
@@ -379,9 +392,9 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
             </FormRow>
 
             <FormRow
-              label="Legal cost per eviction"
+              label={t("tenantTrap.legalCost")}
               htmlFor="legalCostPerEviction"
-              tooltip="Solicitor + court fees per eviction, typically €3,000–8,000"
+              tooltip={t("tenantTrap.legalCostTooltip")}
             >
               <Input
                 id="legalCostPerEviction"
@@ -412,12 +425,13 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
                   <AlertTriangle className="h-4 w-4" />
                 )}
                 <AlertDescription className="font-medium">
-                  {VERDICT_LABEL[results.verdict]}
+                  {t(`tenantTrap.verdict.${results.verdict}`)}
                   {results.nonPayingUnits > 0 && (
                     <span className="ml-1 font-normal">
-                      — {results.nonPayingUnits} unit
-                      {results.nonPayingUnits === 1 ? "" : "s"} non-paying at{" "}
-                      {inputs.nonPayingPct}%
+                      {t("tenantTrap.nonPayingUnits", {
+                        count: results.nonPayingUnits,
+                        rate: formatRate(inputs.nonPayingPct),
+                      })}
                     </span>
                   )}
                 </AlertDescription>
@@ -426,39 +440,46 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
               {/* KPI cards */}
               <div className="grid grid-cols-2 gap-3">
                 <MetricCard
-                  label="Monthly income loss"
+                  label={t("tenantTrap.incomeLoss")}
                   value={EUR.format(results.monthlyIncomeLoss)}
-                  description={`${results.nonPayingUnits} units × ${EUR.format(parseNum(inputs.avgMonthlyRent))}`}
+                  description={t("tenantTrap.incomeLossNote", {
+                    count: results.nonPayingUnits,
+                    rent: EUR.format(parseNum(inputs.avgMonthlyRent)),
+                  })}
                   variant={
                     results.monthlyIncomeLoss === 0 ? "success" : "danger"
                   }
                 />
                 <MetricCard
-                  label="Monthly shortfall"
+                  label={t("tenantTrap.shortfall")}
                   value={EUR.format(results.monthlyNetShortfall)}
-                  description="After income loss, costs unchanged"
+                  description={t("tenantTrap.shortfallNote")}
                   variant={
                     results.monthlyNetShortfall === 0 ? "success" : "warning"
                   }
                 />
                 <MetricCard
-                  label="Reserves last (pre-legal)"
-                  value={formatMonths(results.monthsBeforeLegal)}
-                  description="Without legal costs"
+                  label={t("tenantTrap.preLegal")}
+                  value={formatMonths(t, results.monthsBeforeLegal)}
+                  description={t("tenantTrap.preLegalNote")}
                   variant={verdictVariant(results.verdict)}
                 />
                 <MetricCard
-                  label="Reserves last (post-legal)"
-                  value={formatMonths(results.monthsAfterLegal)}
-                  description={`After ${EUR.format(results.totalLegalCosts)} legal costs`}
+                  label={t("tenantTrap.postLegal")}
+                  value={formatMonths(t, results.monthsAfterLegal)}
+                  description={t("tenantTrap.postLegalNote", {
+                    amount: EUR.format(results.totalLegalCosts),
+                  })}
                   variant={verdictVariant(results.verdict)}
                 />
               </div>
 
               <MetricCard
-                label="Recommended buffer"
+                label={t("tenantTrap.buffer")}
                 value={EUR.format(results.recommendedBuffer)}
-                description={`${inputs.evictionMonths} months shortfall + legal costs`}
+                description={t("tenantTrap.bufferNote", {
+                  months: inputs.evictionMonths,
+                })}
                 variant={verdictVariant(results.verdict)}
               />
 
@@ -466,35 +487,33 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm">
-                    Reserves vs. Recommended Buffer
+                    {t("tenantTrap.chartTitle")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={180}>
                     <BarChart
-                      data={results.chartData}
+                      data={chartData}
                       margin={{ top: 4, right: 8, bottom: 4, left: 8 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                       <YAxis
-                        tickFormatter={(v: number) =>
-                          v >= 1000 ? `${Math.round(v / 1000)}k` : String(v)
-                        }
+                        tickFormatter={(v: number) => formatThousandsTick(t, v)}
                         tick={{ fontSize: 11 }}
                       />
                       <Tooltip
                         formatter={(value) => [
                           EUR.format(Number(value)),
-                          "Amount",
+                          t("tenantTrap.chart.amount"),
                         ]}
                       />
                       <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                         {results.chartData.map((entry) => (
                           <Cell
-                            key={entry.name}
+                            key={entry.key}
                             fill={
-                              entry.name === "Cash Reserves"
+                              entry.key === "reserves"
                                 ? VERDICT_BAR_COLOR[results.verdict]
                                 : "var(--chart-2)"
                             }
@@ -507,7 +526,7 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
                           stroke="var(--chart-1)"
                           strokeDasharray="4 4"
                           label={{
-                            value: "Buffer",
+                            value: t("tenantTrap.chart.bufferLine"),
                             position: "right",
                             fontSize: 10,
                           }}
@@ -521,7 +540,7 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
           ) : (
             <Card className="flex min-h-[200px] items-center justify-center">
               <p className="text-sm text-muted-foreground">
-                Enter portfolio details to run the stress test
+                {t("tenantTrap.empty")}
               </p>
             </Card>
           )}
@@ -533,51 +552,32 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Info className="h-4 w-4" />
-            German Eviction Timeline (Räumungsklage)
+            {t("tenantTrap.eduTitle")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <ol className="space-y-2 text-sm text-muted-foreground">
-            <li>
-              <span className="font-medium text-foreground">
-                1. Mahnung (Warning letter)
-              </span>{" "}
-              — Sent after first missed payment. Tenant given 2 weeks to pay.
-            </li>
-            <li>
-              <span className="font-medium text-foreground">
-                2. Kündigung (Notice to quit)
-              </span>{" "}
-              — After 2 months of arrears, landlord can issue termination. 3
-              month notice period.
-            </li>
-            <li>
-              <span className="font-medium text-foreground">
-                3. Räumungsklage (Eviction lawsuit)
-              </span>{" "}
-              — Filed at local court (Amtsgericht). Court proceedings: 6–18
-              months depending on Bundesland.
-            </li>
-            <li>
-              <span className="font-medium text-foreground">
-                4. Gerichtsvollzieher (Bailiff)
-              </span>{" "}
-              — Once a judgment is obtained, enforcement can take a further 2–6
-              months.
-            </li>
+            {EVICTION_STEPS.map((step) => (
+              <li key={step}>
+                <span className="font-medium text-foreground">
+                  {t(`tenantTrap.steps.${step}Title`)}
+                </span>{" "}
+                {t(`tenantTrap.steps.${step}Body`)}
+              </li>
+            ))}
           </ol>
           <p className="mt-3 text-xs text-muted-foreground">
-            Total timeline: typically <strong>18–24 months</strong> from first
-            missed payment to vacant possession. During this period, mortgage
-            and Hausgeld (service charge) obligations continue uninterrupted.
+            <Trans
+              t={t}
+              i18nKey="tenantTrap.eduTotal"
+              components={{ strong: <strong /> }}
+            />
           </p>
         </CardContent>
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        Scenario modelling only — actual timelines and costs vary by Bundesland
-        and individual circumstances. Consult a Rechtsanwalt (solicitor) for
-        specific legal advice.
+        {t("tenantTrap.disclaimer")}
       </p>
     </div>
   )
