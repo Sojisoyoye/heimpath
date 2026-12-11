@@ -1,0 +1,94 @@
+{
+  "lang": "en",
+  "file": "heimpath-expat-buying-checklist-2026.pdf",
+  "tagline": "heimpath.com · Know if a German flat is worth buying",
+  "title": "2026 Expat Checklist for Buying Property in Germany",
+  "lead": "Every step from budget to keys, with the costs and checks expats most often miss. Tick each box before you move on.",
+  "sections": [
+    {
+      "title": "1. Before you start looking",
+      "items": [
+        "Set your budget as <strong>purchase price + buying costs</strong>. Buying costs are 5.5–12% of the price and usually come from your savings.",
+        "Know your state's transfer tax <span class=\"de\">(Grunderwerbsteuer)</span>: 3.5% in Bavaria up to 6.5% in Brandenburg, NRW, Saarland and Schleswig-Holstein.",
+        "Get your free SCHUFA credit report and fix any errors early.",
+        "Check what banks need from you: permanent contract past probation, payslips, residence permit validity. A settlement permit widens your choice of banks.",
+        "Get a financing confirmation <span class=\"de\">(Finanzierungsbestätigung)</span> so sellers take your offer seriously.",
+        "Plan the monthly cost: loan payment + Hausgeld (service charge) + property tax <span class=\"de\">(Grundsteuer)</span> + a repair buffer."
+      ],
+      "box": {
+        "heading": "Buying costs at a glance (example: €400,000 flat)",
+        "table": [
+          ["Cost", "Typical rate", "Example"],
+          ["Transfer tax", "3.5–6.5%", "€14,000–26,000"],
+          ["Notary and land registry", "about 2%", "about €8,000"],
+          ["Agent, if involved", "up to 3.57%", "up to €14,280"]
+        ]
+      }
+    },
+    {
+      "title": "2. Shortlisting a flat",
+      "items": [
+        "Compare the price per m² with recent asking prices on the same street, not the city average.",
+        "Ask for the exposé, floor plan and energy certificate <span class=\"de\">(Energieausweis)</span>.",
+        "Ask for the land register extract <span class=\"de\">(Grundbuchauszug)</span>: check owner, mortgages and rights in sections II and III.",
+        "Check for a ground lease <span class=\"de\">(Erbbaurecht)</span>: remaining years, ground rent and how it is adjusted.",
+        "If the flat is let: ask about the lease, rent and how long the tenant has lived there. Moving in yourself may take years <span class=\"de\">(Eigenbedarf rules)</span>."
+      ]
+    },
+    {
+      "title": "3. Documents from the owners' association",
+      "items": [
+        "Declaration of division and community rules <span class=\"de\">(Teilungserklärung, Gemeinschaftsordnung)</span>: which parts are yours, your share (MEA), letting rules.",
+        "Minutes of the last three owners' meetings: planned works and disputes.",
+        "Current budget and last annual statements <span class=\"de\">(Wirtschaftsplan, Jahresabrechnung)</span>.",
+        "Size of the maintenance reserve <span class=\"de\">(Erhaltungsrücklage)</span> and any special levies already decided <span class=\"de\">(Sonderumlage)</span>.",
+        "Written confirmation from the property manager that the seller owes no Hausgeld."
+      ]
+    },
+    {
+      "title": "4. At the viewing",
+      "items": [
+        "Look for damp, mould and cracks, especially in the cellar, bathroom and window corners.",
+        "Ask the age of the heating, windows and roof. Old gas or oil heating may need replacing under the Building Energy Act <span class=\"de\">(GEG)</span>.",
+        "Check the common areas, stairwell and roof space: they show how well the building is run.",
+        "Visit at different times of day for noise, light and parking.",
+        "Ask what is included: fitted kitchen, parking space, cellar room."
+      ]
+    },
+    {
+      "title": "5. Offer and financing",
+      "items": [
+        "Run the numbers: total cost, monthly payment and, if you plan to let, the rental yield after costs.",
+        "Compare at least three mortgage offers; ask about special repayments <span class=\"de\">(Sondertilgung)</span> and the prepayment penalty if you might sell early.",
+        "Expect the bank to value the flat itself; a low valuation can reduce the loan.",
+        "Be careful with reservation agreements and fees: they are often not binding without a notary.",
+        "Agent commission: for flats and houses bought as a consumer, you pay at most half."
+      ]
+    },
+    {
+      "title": "6. The notary appointment",
+      "items": [
+        "As a consumer you receive the draft contract at least two weeks before signing. Use that time.",
+        "Get the draft translated or explained, and bring an interpreter if your German is not fluent. The notary must make sure you understand.",
+        "Check the price, payment due date, handover date and what happens if the seller is late.",
+        "List movable items (fitted kitchen, furniture) separately at a realistic value: no transfer tax is charged on them.",
+        "Confirm who pays special levies decided before the handover."
+      ]
+    },
+    {
+      "title": "7. After signing, until you get the keys",
+      "items": [
+        "Pay the transfer tax when the tax office's notice arrives, usually within a month.",
+        "Wait for the notary's payment notice <span class=\"de\">(Fälligkeitsmitteilung)</span> before paying the price.",
+        "Do a handover walk-through and sign a handover record: meter readings, keys, defects.",
+        "Register your address within two weeks if you move in <span class=\"de\">(Anmeldung)</span>.",
+        "Arrange home contents insurance; building insurance usually runs through the owners' association.",
+        "Expect the property tax notice from the city; note the dates for Hausgeld payments."
+      ],
+      "box": {
+        "html": "<strong>Found a flat?</strong> Check its numbers and red flags in minutes at <strong>heimpath.com/evaluate</strong>: purchase costs, monthly cashflow, and the questions to ask the seller."
+      }
+    }
+  ],
+  "footer": "As of December 2026. This checklist gives general information and is not legal, tax or financing advice. Rules and rates change; confirm details with a notary, Steuerberater or your bank before you decide. © 2026 HeimPath."
+}
