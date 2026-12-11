@@ -2,11 +2,12 @@
  * Evaluation Preview
  * A static example of the evaluation result for the landing hero: the meta
  * line, the verdict sentence, three key numbers and two "things to ask".
- * The figures are the Leipzig-Gohlis example from the approved mockup and
- * tests/evaluation-result.spec.ts, run through the result's own formatters
- * so the text matches what the product shows for the same inputs.
+ * The figures are the shared sample listing (Leipzig-Gohlis, Saxony; see
+ * sampleListing.ts) as the backend calculates it, run through the result's
+ * own formatters so the text matches what the try-before-buy demo shows.
  */
 
+import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { cn, formatMoney } from "@/common/utils"
@@ -21,6 +22,10 @@ import {
   formatPercent,
   type IVerdict,
 } from "@/components/Calculators/PropertyEvaluationCalculator/result/verdict"
+import {
+  SAMPLE_LISTING,
+  SAMPLE_RESULT,
+} from "@/components/Calculators/PropertyEvaluationCalculator/sampleListing"
 import { Logo } from "@/components/Common/Logo"
 import { Badge } from "@/components/ui/badge"
 
@@ -28,22 +33,16 @@ import { Badge } from "@/components/ui/badge"
                               Constants
 ******************************************************************************/
 
-// Inputs: 62 m², €189,000, €9.40/m² cold rent, €50 parking, Hausgeld €160
-// passed on and €75 not, 80% loan at 3.6% with 2% repayment. Results as the
-// backend returns them; the red flags (titles, asks and severities) are the
-// ones it raises for these inputs.
+// The sample listing and its result are shared with the try-before-buy demo
+// (/tools/roi-calculator?sample=1), so the preview and the demo show the same
+// numbers. The red flags (titles, asks and severities) are the ones the
+// backend raises for these inputs.
 const SAMPLE = {
-  area: "Leipzig-Gohlis",
-  squareMeters: 62,
-  purchasePrice: 189_000,
-  loanPercent: 80,
-  cashNeeded: 57_777,
-  monthlyAfterTax: -89.17,
-  monthlyBeforeTax: -147.8,
-  grossYield: 0.037,
-  // (−147.80 + 705.60) × 12 over price plus buying costs (€208,977)
-  netYield: 0.032,
-  flagCount: 3,
+  area: SAMPLE_LISTING.address,
+  squareMeters: SAMPLE_LISTING.squareMeters,
+  purchasePrice: SAMPLE_LISTING.purchasePrice,
+  loanPercent: SAMPLE_LISTING.loanPercent,
+  ...SAMPLE_RESULT,
   flags: [
     {
       code: "negative_cashflow",
@@ -55,6 +54,9 @@ const SAMPLE = {
     },
   ],
 } as const
+
+/** The demo: the calculator opened with the sample listing. */
+const DEMO_SEARCH = { sample: 1 } as const
 
 /** Built at render time so the amounts follow the active language. */
 function sampleVerdict(t: EvaluateT): IVerdict {
@@ -139,6 +141,7 @@ function KeyNumbers() {
             {n.label}
           </dt>
           <dd
+            data-testid="preview-key-value"
             className={cn(
               "mt-1 text-lg font-medium tabular-nums tracking-[-0.01em] sm:text-[22px]",
               n.isLoss && "text-destructive",
@@ -206,7 +209,10 @@ function ThingsToAsk() {
   )
 }
 
-/** Default component. The example result, framed like the app. */
+/**
+ * Default component. The example result, framed like the app. The card opens
+ * the same example in the calculator (the try-before-buy demo).
+ */
 function EvaluationPreview() {
   const { t } = useTranslation("landing")
   const { t: te } = useTranslation("evaluate")
@@ -215,7 +221,12 @@ function EvaluationPreview() {
 
   return (
     <figure className="w-full" data-testid="hero-evaluation-preview">
-      <div className="overflow-hidden rounded-lg border bg-card text-card-foreground">
+      <Link
+        to="/tools/roi-calculator"
+        search={DEMO_SEARCH}
+        aria-label={t("preview.openDemo")}
+        className="block overflow-hidden rounded-lg border bg-card text-card-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
         <div className="flex h-11 items-center justify-between border-b px-5">
           <span aria-hidden="true">
             <Logo variant="app" asLink={false} />
@@ -231,7 +242,7 @@ function EvaluationPreview() {
           <KeyNumbers />
           <ThingsToAsk />
         </div>
-      </div>
+      </Link>
       <figcaption className="mt-3 text-xs text-ink-3">
         {t("preview.caption")}
       </figcaption>
@@ -243,4 +254,4 @@ function EvaluationPreview() {
                               Export
 ******************************************************************************/
 
-export { EvaluationPreview }
+export { DEMO_SEARCH, EvaluationPreview }

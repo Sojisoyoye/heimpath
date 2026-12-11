@@ -64,6 +64,8 @@ interface IUmamiTracker {
 declare global {
   interface Window {
     umami?: IUmamiTracker
+    /** Dev server only: events are appended here when the array exists. */
+    __heimpathAnalyticsLog?: Array<[string, AnalyticsProps | undefined]>
     heimpathAnalyticsBeforeSend?: (
       type: string,
       payload: UmamiPayload,
@@ -208,14 +210,21 @@ export function initAnalytics(routeResolver: RouteResolver) {
 
 /**
  * Send a custom event from the catalog. A no-op when analytics is not
- * active. Events fired before the script loads are queued.
+ * active. Events fired before the script loads are queued. On the dev
+ * server, events are also appended to window.__heimpathAnalyticsLog if a
+ * test has created it.
  */
 export function track<
   E extends AnalyticsEventName,
   P extends IAnalyticsEventProps[E] = IAnalyticsEventProps[E],
 >(event: E, ...args: TrackArgs<E, P>) {
-  if (!isActive()) return
   const props = args[0] as AnalyticsProps | undefined
+  // Lets E2E tests see events without a configured provider. Opt-in (the
+  // test creates the array) and stripped from production builds.
+  if (import.meta.env.DEV && typeof window !== "undefined") {
+    window.__heimpathAnalyticsLog?.push([event, props])
+  }
+  if (!isActive()) return
   if (isScriptSettled) {
     window.umami?.track(event, props)
   } else if (queuedEvents.length < MAX_QUEUED_EVENTS) {

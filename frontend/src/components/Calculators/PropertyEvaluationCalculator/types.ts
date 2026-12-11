@@ -30,5 +30,12 @@ export interface PropertyEvaluationCalculatorProps {
   /** Off when the page shows its own title above the inputs. */
   showInputsTitle?: boolean
   onStepChange?: (step: "inputs" | "result") => void
+  /**
+   * Try-before-buy demo: open the result for the sample listing. Nothing is
+   * read from or written to the visitor's stored draft while it is shown.
+   */
+  sample?: boolean
+  /** Leave the demo for the visitor's own flat (shown with `sample`). */
+  onLeaveSample?: () => void
   className?: string
 }
