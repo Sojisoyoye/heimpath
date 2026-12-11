@@ -447,7 +447,7 @@ LAW_REPLACEMENTS: list[tuple[str, str, str, str]] = [
         "A landlord needs a 'legitimate interest' (berechtigtes Interesse), which is "
         "limited to three categories:",
         "A landlord needs a 'legitimate interest' (berechtigtes Interesse). § 573 Abs. 2 "
-        "BGB names three main examples; the list is not exhaustive (\"insbesondere\"):",
+        'BGB names three main examples; the list is not exhaustive ("insbesondere"):',
     ),
     # §§ 1 and 16 WEG: Erhaltungsrücklage
     (
@@ -679,7 +679,8 @@ RULING_DATES: list[tuple[str, datetime, datetime]] = [
 
 # Rulings whose case numbers belong to decisions on other matters
 # (V ZR 18/19: approval of a land transaction; V ZR 249/12: gross disproportion
-# between price and value). Removed if unchanged, restored on downgrade.
+# between price and value; VIII ZR 127/20 could not be found as a decision
+# with this holding). Removed if unchanged, restored on downgrade.
 REMOVED_RULINGS: list[dict[str, object]] = [
     {
         "law_citation": "§ 433 BGB",
@@ -713,6 +714,22 @@ REMOVED_RULINGS: list[dict[str, object]] = [
         "significance": (
             "Important for understanding that the notarization requirement, while strict, "
             "can be cured. However, relying on this healing is risky and not advisable."
+        ),
+    },
+    {
+        "law_citation": "§ 573 BGB",
+        "court_name": "Bundesgerichtshof (BGH)",
+        "case_number": "VIII ZR 127/20",
+        "ruling_date": datetime(2021, 3, 10, tzinfo=timezone.utc),
+        "title": "Eigenbedarf Must Be Genuine and Specific",
+        "summary": (
+            "The BGH confirmed that Eigenbedarf (personal use) claims must be genuine and specific at the "
+            "time of termination. A landlord cannot claim Eigenbedarf speculatively or for a vaguely defined "
+            "future need. The concrete circumstances must be stated in the termination letter."
+        ),
+        "significance": (
+            "Investors purchasing tenanted properties should be aware that claiming Eigenbedarf is subject to "
+            "strict scrutiny. Courts protect long-term tenants, especially elderly or vulnerable individuals."
         ),
     },
 ]

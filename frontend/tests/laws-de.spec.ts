@@ -51,7 +51,7 @@ test.describe("German laws", () => {
     ).toHaveCount(0)
   })
 
-  test("a law page under /de is German, with its rulings", async ({ page }) => {
+  test("a law page under /de is German", async ({ page }) => {
     const id = await lawId("§ 573 BGB")
     await page.goto(`/de/laws/${id}`)
     await expect(page.locator("html")).toHaveAttribute("lang", "de")
@@ -67,11 +67,16 @@ test.describe("German laws", () => {
       "href",
       `${SITE}/de/laws/${id}`,
     )
+  })
 
+  test("court rulings on a law page are German", async ({ page }) => {
+    await page.goto(`/de/laws/${await lawId("§ 558 BGB")}`)
     await page.getByRole("tab", { name: /Urteile/ }).click()
-    await expect(page.getByText("VIII ZR 127/20")).toBeVisible()
+    await expect(page.getByText("VIII ZR 217/14")).toBeVisible()
     await expect(
-      page.getByText("Der BGH bestätigte, dass Eigenbedarf", { exact: false }),
+      page.getByText("Der BGH bestätigte die Berliner Verordnung", {
+        exact: false,
+      }),
     ).toBeVisible()
   })
 

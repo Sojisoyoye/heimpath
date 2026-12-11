@@ -78,7 +78,7 @@ export const LAW_CATEGORIES = [
 export const COST_DEFAULTS = {
   NOTARY_FEE_PERCENT: 1.5,
   LAND_REGISTRY_FEE_PERCENT: 0.5,
-  AGENT_COMMISSION_PERCENT: 3.57, // Buyer's share of a split commission (§ 656c BGB)
+  AGENT_COMMISSION_PERCENT: 3.57, // Buyer's share of a split commission (§§ 656c, 656d BGB)
   RENOVATION_ESTIMATE_PERCENT: 5.0, // Estimated renovation costs
 } as const
 

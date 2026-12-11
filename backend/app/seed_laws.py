@@ -831,23 +831,6 @@ COURT_RULINGS: list[dict] = [
             "tenancies by at most 15% within three years, even if the local comparative rent is higher."
         ),
     },
-    # Rulings for § 573 BGB
-    {
-        "law_citation": "§ 573 BGB",
-        "court_name": "Bundesgerichtshof (BGH)",
-        "case_number": "VIII ZR 127/20",
-        "ruling_date": datetime(2021, 3, 10, tzinfo=timezone.utc),
-        "title": "Eigenbedarf Must Be Genuine and Specific",
-        "summary": (
-            "The BGH confirmed that Eigenbedarf (personal use) claims must be genuine and specific at the "
-            "time of termination. A landlord cannot claim Eigenbedarf speculatively or for a vaguely defined "
-            "future need. The concrete circumstances must be stated in the termination letter."
-        ),
-        "significance": (
-            "Investors purchasing tenanted properties should be aware that claiming Eigenbedarf is subject to "
-            "strict scrutiny. Courts protect long-term tenants, especially elderly or vulnerable individuals."
-        ),
-    },
     # Rulings for § 656c BGB
     {
         "law_citation": "§ 656c BGB",

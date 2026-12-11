@@ -225,21 +225,14 @@
     }
   },
   "§ 573 BGB": {
-    "source_hash": "dce23aa539aa299e",
+    "source_hash": "49f02e5256febd8f",
     "title_en": "Kündigung durch den Vermieter",
     "one_line_summary": "Vermieter können ein Mietverhältnis nur aus einem gesetzlich anerkannten Grund kündigen, etwa wegen Eigenbedarfs.",
     "short_summary": "§ 573 BGB schränkt das Kündigungsrecht des Vermieters bei Wohnraummietverhältnissen stark ein. Zulässige Gründe sind unter anderem Eigenbedarf, eine erhebliche Pflichtverletzung des Mieters oder eine Verwertungskündigung wegen wirtschaftlicher Nachteile. Die Kündigungsfristen betragen je nach Mietdauer 3 bis 9 Monate.",
     "detailed_explanation": "Der deutsche Mieterschutz macht es Vermietern sehr schwer, Wohnraummietverhältnisse zu kündigen. Ein Vermieter braucht ein berechtigtes Interesse. § 573 Abs. 2 BGB nennt drei wichtige Beispiele; die Aufzählung ist nicht abschließend („insbesondere“):\n\n1. Eigenbedarf: Der Vermieter oder nahe Familienangehörige benötigen die Wohnung für sich selbst. Der Bedarf muss ernsthaft und konkret sein – vorgeschobene oder auf Vorrat geltend gemachte Gründe weisen die Gerichte zurück.\n\n2. Erhebliche Pflichtverletzung: Der Mieter verletzt seine vertraglichen Pflichten schwerwiegend, etwa durch wiederholte Nichtzahlung der Miete oder erhebliche Beschädigungen.\n\n3. Wirtschaftliche Verwertung: Die Fortsetzung des Mietverhältnisses würde dem Vermieter erhebliche wirtschaftliche Nachteile bringen (von Gerichten nur sehr selten anerkannt).\n\nDie Kündigungsfristen hängen von der Mietdauer ab: 3 Monate bei bis zu 5 Jahren, 6 Monate bei 5–8 Jahren und 9 Monate bei Mietverhältnissen von mehr als 8 Jahren. Mieter können sich nach § 574 BGB auf einen Härtefall berufen (Sozialklausel).",
     "real_world_example": "Eine Investorin kauft eine vermietete Wohnung, um selbst einzuziehen. Sie kann Eigenbedarf geltend machen, muss aber nachweisen, dass der Bedarf ernsthaft besteht. Wohnt der Mieter seit 10 Jahren dort, beträgt die Kündigungsfrist 9 Monate. Beruft sich der ältere Mieter auf einen Härtefall, kann das Gericht das Mietverhältnis weiter verlängern.",
     "landlord_implications": "Prüfen Sie sorgfältig, ob Ihr Kündigungsgrund ausreicht. Gerichte prüfen Eigenbedarfskündigungen sehr genau. Rechnen Sie mit längeren Zeiträumen, wenn der Mieter sich wehrt.",
-    "tenant_implications": "Ohne gesetzlich anerkannten Grund kann Ihnen nicht gekündigt werden. Wenn Sie eine Kündigung erhalten, lassen Sie sich umgehend rechtlich beraten. Möglicherweise können Sie sich auf einen Härtefall berufen.",
-    "court_rulings": {
-      "VIII ZR 127/20": {
-        "title": "Eigenbedarf muss ernsthaft und konkret sein",
-        "summary": "Der BGH bestätigte, dass Eigenbedarf zum Zeitpunkt der Kündigung ernsthaft und konkret bestehen muss. Ein Vermieter kann Eigenbedarf nicht auf Vorrat oder für einen vage umrissenen künftigen Bedarf geltend machen. Die konkreten Umstände müssen im Kündigungsschreiben angegeben werden.",
-        "significance": "Investoren, die vermietete Immobilien kaufen, sollten wissen, dass Eigenbedarfskündigungen streng geprüft werden. Gerichte schützen langjährige Mieter, insbesondere ältere oder besonders schutzbedürftige Menschen."
-      }
-    }
+    "tenant_implications": "Ohne gesetzlich anerkannten Grund kann Ihnen nicht gekündigt werden. Wenn Sie eine Kündigung erhalten, lassen Sie sich umgehend rechtlich beraten. Möglicherweise können Sie sich auf einen Härtefall berufen."
   },
   "§ 1 WEG": {
     "source_hash": "f1cbd850d66f5618",
