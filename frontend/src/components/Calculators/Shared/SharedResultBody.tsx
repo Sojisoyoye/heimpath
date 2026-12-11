@@ -34,8 +34,10 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
     kindLabel,
     createdAt,
     disclaimerVariant,
+    disclaimerNote,
     cta,
     summary,
+    messages,
   } = props
   const { t } = useTranslation("calculators")
 
@@ -55,10 +57,13 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
 
   if (status !== "ready") {
     const key = MESSAGE_KEYS[status]
+    const copy = messages?.[status]
     return (
       <SharedResultMessage
-        heading={t(`common.shared.${key}Heading`)}
-        message={t(`common.shared.${key}Message`, { kind: kindLabel })}
+        heading={copy?.heading ?? t(`common.shared.${key}Heading`)}
+        message={
+          copy?.message ?? t(`common.shared.${key}Message`, { kind: kindLabel })
+        }
         cta={cta}
         onRetry={status === "error" ? props.onRetry : undefined}
       />
@@ -78,7 +83,9 @@ function SharedResultBody(props: Readonly<ISharedResultPageProps>) {
       {summary}
       {summary && cta}
       {props.children}
-      <LegalDisclaimer variant={disclaimerVariant} />
+      <LegalDisclaimer variant={disclaimerVariant}>
+        {disclaimerNote}
+      </LegalDisclaimer>
       {!summary && cta}
     </div>
   )

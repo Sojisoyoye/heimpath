@@ -43,6 +43,26 @@ export interface ContractAnalysis {
   expiresAt: string
 }
 
+/**
+ * Public preview behind a share link (GET /contracts/shared/{id}): the
+ * summary, the overall risk and the first clauses only. No owner data, no
+ * purchase price, no notary checklist.
+ */
+export interface ContractSharedPreview {
+  id: string
+  filename: string
+  shareId: string | null
+  summary: string | null
+  /** At most the first three clauses. */
+  analyzedClauses: ClauseExplanation[]
+  overallRiskAssessment: RiskLevel | null
+  /** Number of clauses in the full analysis. */
+  clauseCount: number
+  isTruncated: boolean
+  language?: AnalysisLanguage
+  createdAt: string
+}
+
 export interface ContractAnalysisListItem {
   id: string
   filename: string

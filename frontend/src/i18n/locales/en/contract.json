@@ -99,5 +99,26 @@
     "original": "Original (German)",
     "explanation": "Plain English",
     "explanationGerman": "Explanation (German)"
+  },
+  "shared": {
+    "pageTitle": "Shared Contract Analysis - HeimPath",
+    "pageDescription": "A Kaufvertrag analysis shared on HeimPath: summary, overall risk and the first clauses.",
+    "title": "Kaufvertrag analysis",
+    "kind": "contract analysis",
+    "writtenIn": {
+      "en": "Analysis written in English",
+      "de": "Analysis written in German"
+    },
+    "previewNote_one": "This preview shows {{shown}} of {{count}} clause.",
+    "previewNote_other": "This preview shows {{shown}} of {{count}} clauses.",
+    "notFoundHeading": "Shared analysis not found",
+    "notFoundMessage": "This link is invalid, was turned off by its owner, or the analysis was deleted.",
+    "unavailableHeading": "Not available",
+    "unavailableMessage": "Shared contract analyses are not available right now.",
+    "errorHeading": "Could not load this analysis",
+    "errorMessage": "Something went wrong while loading this shared analysis. Please try again.",
+    "ctaHeading": "Buying a property in Germany?",
+    "ctaDescription": "HeimPath explains each clause of a German purchase contract in plain language and points out the risks to raise with your notary. Create a free account to get started.",
+    "ctaLabel": "Try HeimPath for free"
   }
 }

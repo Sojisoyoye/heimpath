@@ -8,6 +8,7 @@ import { request } from "@/client/core/request"
 import type {
   ContractAnalysis,
   ContractAnalysisListResponse,
+  ContractSharedPreview,
 } from "@/models/contract"
 import { PATHS } from "./common/Paths"
 import { transformKeys } from "./common/transformKeys"
@@ -93,12 +94,12 @@ class ContractServiceClass {
   /**
    * Retrieve a shared contract analysis by share_id (no auth)
    */
-  async getSharedAnalysis(shareId: string): Promise<ContractAnalysis> {
+  async getSharedAnalysis(shareId: string): Promise<ContractSharedPreview> {
     const response = await request<Record<string, unknown>>(OpenAPI, {
       method: "GET",
       url: PATHS.CONTRACTS.SHARED(shareId),
     })
-    return transformKeys<ContractAnalysis>(response)
+    return transformKeys<ContractSharedPreview>(response)
   }
 }
 

@@ -4,16 +4,10 @@
  */
 
 import { useQuery } from "@tanstack/react-query"
-import { ApiError } from "@/client"
 import { isLoggedIn } from "@/hooks/useAuth"
 import { queryKeys } from "@/query/queryKeys"
 import { CalculatorService } from "@/services/CalculatorService"
-
-/** Retry share lookups on network/server errors, never on a 404 (revoked). */
-function retryUnlessNotFound(failureCount: number, error: Error): boolean {
-  if (error instanceof ApiError && error.status === 404) return false
-  return failureCount < 2
-}
+import { retryUnlessNotFound } from "./retryUnlessNotFound"
 
 /**
  * Get all German state transfer tax rates

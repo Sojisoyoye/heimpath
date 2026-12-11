@@ -16,12 +16,18 @@ from fastapi import (
     UploadFile,
     status,
 )
+from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import AsyncSessionDep, CurrentUser, RequestLanguage
 from app.core.config import settings
 from app.core.data_retention import get_document_expiry
-from app.models.document import Document, DocumentStatus, DocumentType
+from app.models.document import (
+    Document,
+    DocumentStatus,
+    DocumentTranslation,
+    DocumentType,
+)
 from app.schemas.document import (
     DocumentDetailResponse,
     DocumentListResponse,
@@ -31,6 +37,7 @@ from app.schemas.document import (
     DocumentTranslationResponse,
     DocumentUploadResponse,
     DocumentUsageResponse,
+    KaufvertragAnalysis,
 )
 from app.services import document_service, rate_limit_service
 from app.services.ai_language import normalize_language
@@ -50,23 +57,57 @@ MAX_USER_RETRIES = 3
 _DOCUMENT_UPGRADE_CTA = "Sign up to see the full translation — all pages, detected clauses, and risk warnings."
 
 
+def _parse_kaufvertrag_analysis(
+    data: dict | None, document_id: object
+) -> KaufvertragAnalysis | None:
+    """Validate the stored Kaufvertrag analysis; None when absent or malformed.
+
+    The AI output is stored as returned, so a malformed row must not break
+    the whole document response.
+    """
+    if not data:
+        return None
+    try:
+        return KaufvertragAnalysis.model_validate(data)
+    except ValidationError:
+        logger.warning(
+            "Stored Kaufvertrag analysis of document %s is malformed; omitted",
+            document_id,
+        )
+        return None
+
+
+def _build_translation_response(
+    t: DocumentTranslation,
+) -> DocumentTranslationResponse:
+    """Build DocumentTranslationResponse from a DocumentTranslation row."""
+    return DocumentTranslationResponse(
+        id=str(t.id),
+        document_id=str(t.document_id),
+        source_language=t.source_language,
+        target_language=t.target_language,
+        language=normalize_language(t.language),
+        translated_pages=t.translated_pages or [],
+        clauses_detected=t.clauses_detected or [],
+        risk_warnings=t.risk_warnings or [],
+        kaufvertrag_analysis=_parse_kaufvertrag_analysis(
+            t.kaufvertrag_analysis, t.document_id
+        ),
+        type_analysis=t.type_analysis or None,
+        glossary_links=t.glossary_links or [],
+        processing_started_at=t.processing_started_at,
+        processing_completed_at=t.processing_completed_at,
+        requires_manual_review=bool(t.requires_manual_review),
+        translation_confidence_score=t.translation_confidence_score,
+        partial_translation_coverage=t.partial_translation_coverage,
+    )
+
+
 def _build_detail_response(document: Document) -> DocumentDetailResponse:
     """Build DocumentDetailResponse from a Document model instance."""
     translation_response = None
     if document.translation:
-        t = document.translation
-        translation_response = DocumentTranslationResponse(
-            id=str(t.id),
-            document_id=str(t.document_id),
-            source_language=t.source_language,
-            target_language=t.target_language,
-            language=normalize_language(t.language),
-            translated_pages=t.translated_pages or [],
-            clauses_detected=t.clauses_detected or [],
-            risk_warnings=t.risk_warnings or [],
-            processing_started_at=t.processing_started_at,
-            processing_completed_at=t.processing_completed_at,
-        )
+        translation_response = _build_translation_response(document.translation)
 
     return DocumentDetailResponse(
         id=str(document.id),
@@ -430,19 +471,7 @@ async def get_document_translation(
             detail="Document translation is not yet completed",
         )
 
-    t = document.translation
-    return DocumentTranslationResponse(
-        id=str(t.id),
-        document_id=str(t.document_id),
-        source_language=t.source_language,
-        target_language=t.target_language,
-        language=normalize_language(t.language),
-        translated_pages=t.translated_pages or [],
-        clauses_detected=t.clauses_detected or [],
-        risk_warnings=t.risk_warnings or [],
-        processing_started_at=t.processing_started_at,
-        processing_completed_at=t.processing_completed_at,
-    )
+    return _build_translation_response(document.translation)
 
 
 @router.get("/{document_id}/status", response_model=DocumentStatusResponse)

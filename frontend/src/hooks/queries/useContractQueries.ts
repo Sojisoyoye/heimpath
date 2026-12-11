@@ -6,6 +6,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { queryKeys } from "@/query/queryKeys"
 import { ContractService } from "@/services/ContractService"
+import { retryUnlessNotFound } from "./retryUnlessNotFound"
 
 /**
  * Fetch the current user's list of contract analyses
@@ -31,10 +32,11 @@ export function useContractAnalysis(analysisId: string | undefined) {
 /**
  * Fetch a shared contract analysis by share_id (no auth required)
  */
-export function useSharedContractAnalysis(shareId: string | undefined) {
+export function useSharedContractAnalysis(shareId: string) {
   return useQuery({
-    queryKey: queryKeys.contracts.shared(shareId ?? ""),
-    queryFn: () => ContractService.getSharedAnalysis(shareId!),
+    queryKey: queryKeys.contracts.shared(shareId),
+    queryFn: () => ContractService.getSharedAnalysis(shareId),
     enabled: !!shareId,
+    retry: retryUnlessNotFound,
   })
 }
