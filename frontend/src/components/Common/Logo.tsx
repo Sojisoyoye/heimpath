@@ -20,7 +20,7 @@ function LogoIcon(props: Readonly<{ className?: string }>) {
       role="img"
       className={cn("flex items-center justify-center", props.className)}
     >
-      <span className="h-6 w-1.5 rounded-sm bg-primary" />
+      <span className="h-6 w-1.5 rounded-sm bg-primary [print-color-adjust:exact]" />
     </span>
   )
 }
@@ -29,7 +29,10 @@ function LogoIcon(props: Readonly<{ className?: string }>) {
 function LogoFull(props: Readonly<{ className?: string }>) {
   return (
     <span className={cn("flex items-center gap-2", props.className)}>
-      <span aria-hidden="true" className="h-6 w-1.5 rounded-sm bg-primary" />
+      <span
+        aria-hidden="true"
+        className="h-6 w-1.5 rounded-sm bg-primary [print-color-adjust:exact]"
+      />
       <span className="text-xl font-semibold tracking-tight text-foreground">
         HeimPath
       </span>
@@ -41,7 +44,10 @@ function LogoFull(props: Readonly<{ className?: string }>) {
 function LogoApp(props: Readonly<{ className?: string }>) {
   return (
     <span className={cn("flex items-center gap-2", props.className)}>
-      <span aria-hidden="true" className="h-5 w-1.5 rounded-sm bg-primary" />
+      <span
+        aria-hidden="true"
+        className="h-5 w-1.5 rounded-sm bg-primary [print-color-adjust:exact]"
+      />
       <span className="text-base font-semibold tracking-[-0.01em] text-foreground">
         HeimPath
       </span>

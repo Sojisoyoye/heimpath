@@ -21,6 +21,7 @@
   "detail": {
     "back": "Back",
     "viewed": "Viewed {{date}}",
+    "printed": "Printed {{date}}",
     "saving": "Saving…",
     "complete": "{{percent}} complete",
     "print": "Print / PDF",

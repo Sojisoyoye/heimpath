@@ -1,7 +1,7 @@
 {
   "lang": "en",
   "file": "heimpath-expat-buying-checklist-2026.pdf",
-  "tagline": "heimpath.com · Know if a German flat is worth buying",
+  "tagline": "heimpath.com · Know if a German apartment is worth buying",
   "title": "2026 Expat Checklist for Buying Property in Germany",
   "lead": "Every step from budget to keys, with the costs and checks expats most often miss. Tick each box before you move on.",
   "sections": [
@@ -16,7 +16,7 @@
         "Plan the monthly cost: loan payment + Hausgeld (service charge) + property tax <span class=\"de\">(Grundsteuer)</span> + a repair buffer."
       ],
       "box": {
-        "heading": "Buying costs at a glance (example: €400,000 flat)",
+        "heading": "Buying costs at a glance (example: €400,000 apartment)",
         "table": [
           ["Cost", "Typical rate", "Example"],
           ["Transfer tax", "3.5–6.5%", "€14,000–26,000"],
@@ -26,13 +26,13 @@
       }
     },
     {
-      "title": "2. Shortlisting a flat",
+      "title": "2. Shortlisting an apartment",
       "items": [
         "Compare the price per m² with recent asking prices on the same street, not the city average.",
         "Ask for the exposé, floor plan and energy certificate <span class=\"de\">(Energieausweis)</span>.",
         "Ask for the land register extract <span class=\"de\">(Grundbuchauszug)</span>: check owner, mortgages and rights in sections II and III.",
         "Check for a ground lease <span class=\"de\">(Erbbaurecht)</span>: remaining years, ground rent and how it is adjusted.",
-        "If the flat is let: ask about the lease, rent and how long the tenant has lived there. Moving in yourself may take years <span class=\"de\">(Eigenbedarf rules)</span>."
+        "If the apartment is rented out: ask about the lease, rent and how long the tenant has lived there. Moving in yourself may take years <span class=\"de\">(Eigenbedarf rules)</span>."
       ]
     },
     {
@@ -60,9 +60,9 @@
       "items": [
         "Run the numbers: total cost, monthly payment and, if you plan to let, the rental yield after costs.",
         "Compare at least three mortgage offers; ask about special repayments <span class=\"de\">(Sondertilgung)</span> and the prepayment penalty if you might sell early.",
-        "Expect the bank to value the flat itself; a low valuation can reduce the loan.",
+        "Expect the bank to value the apartment itself; a low valuation can reduce the loan.",
         "Be careful with reservation agreements and fees: they are often not binding without a notary.",
-        "Agent commission: for flats and houses bought as a consumer, you pay at most half."
+        "Agent commission: for apartments and houses bought as a consumer, you pay at most half."
       ]
     },
     {
@@ -86,7 +86,7 @@
         "Expect the property tax notice from the city; note the dates for Hausgeld payments."
       ],
       "box": {
-        "html": "<strong>Found a flat?</strong> Check its numbers and red flags in minutes at <strong>heimpath.com/evaluate</strong>: purchase costs, monthly cashflow, and the questions to ask the seller."
+        "html": "<strong>Found an apartment?</strong> Check its numbers and red flags in minutes at <strong>heimpath.com/evaluate</strong>: purchase costs, monthly cashflow, and the questions to ask the seller."
       }
     }
   ],

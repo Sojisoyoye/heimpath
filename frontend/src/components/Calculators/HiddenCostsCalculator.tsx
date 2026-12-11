@@ -308,7 +308,7 @@ function HiddenCostsCalculator(props: IProps) {
       PROPERTY_TYPES.find((t) => t.value === inputs.propertyType)?.label ??
       inputs.propertyType
 
-    generateHiddenCostsPdf(costs, {
+    void generateHiddenCostsPdf(costs, {
       state: inputs.state,
       stateName,
       propertyType: inputs.propertyType,
