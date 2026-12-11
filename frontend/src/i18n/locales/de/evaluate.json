@@ -5,6 +5,11 @@
     "pdfFailed": "Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
     "savedFallbackName": "Gespeicherte Immobilie"
   },
+  "sample": {
+    "label": "Beispielwohnung",
+    "note": "Beispielzahlen für eine Wohnung in Leipzig, kein echtes Inserat.",
+    "useOwn": "Eigene Wohnung eingeben"
+  },
   "form": {
     "srHeading": "Die Zahlen",
     "title": "Wohnung prüfen",

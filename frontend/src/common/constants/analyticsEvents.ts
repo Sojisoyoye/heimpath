@@ -18,6 +18,8 @@ export const ANALYTICS_EVENTS = {
   passPurchased: "pass_purchased",
   evaluationStarted: "evaluation_started",
   evaluationSaved: "evaluation_saved",
+  // The try-before-buy demo (sample flat) shows its result, once per visit.
+  demoResultViewed: "demo_result_viewed",
   pricingViewed: "pricing_viewed",
   leadMagnetDownloaded: "lead_magnet_downloaded",
   affiliateClicked: "affiliate_clicked",
@@ -72,6 +74,7 @@ export interface IAnalyticsEventProps {
   pass_purchased: undefined
   evaluation_started: undefined
   evaluation_saved: undefined
+  demo_result_viewed: undefined
   pricing_viewed: undefined
   lead_magnet_downloaded: undefined
   affiliate_clicked: {

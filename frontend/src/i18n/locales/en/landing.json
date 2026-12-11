@@ -5,6 +5,7 @@
   },
   "actions": {
     "checkFree": "Check a property for free",
+    "tryDemo": "Try it with a sample flat",
     "seeHow": "See how it works",
     "logIn": "Log in"
   },
@@ -36,6 +37,7 @@
   "preview": {
     "example": "Example",
     "caption": "Example result with sample figures. Yours uses the numbers you enter.",
+    "openDemo": "Open this example in the calculator",
     "cashNeeded": "Cash you need",
     "monthlyAfterTax": "Per month, after tax",
     "beforeTax": "{{amount}} before tax",

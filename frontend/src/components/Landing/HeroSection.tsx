@@ -10,7 +10,7 @@ import {
 } from "@/common/constants/passes"
 import { Button } from "@/components/ui/button"
 
-import { EvaluationPreview } from "./EvaluationPreview"
+import { DEMO_SEARCH, EvaluationPreview } from "./EvaluationPreview"
 
 /******************************************************************************
                               Constants
@@ -19,6 +19,9 @@ import { EvaluationPreview } from "./EvaluationPreview"
 /** The prerender fallback's VAT wording, as a translation key. */
 const VAT_KEY =
   VAT_NOTE === VAT_NOTES.kleinunternehmer ? "kleinunternehmer" : "inclusive"
+
+const TEXT_LINK =
+  "rounded-sm text-[15px] font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 /******************************************************************************
                               Components
@@ -37,7 +40,7 @@ function HeroSection() {
   })
 
   return (
-    <section className="border-b bg-background">
+    <section className="border-b bg-background" data-testid="landing-hero">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 pb-16 md:px-6 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:gap-20">
         <div className="max-w-xl">
           <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-balance text-foreground sm:text-5xl lg:text-[58px]">
@@ -50,13 +53,23 @@ function HeroSection() {
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             {/* The page's one primary action (copy deck §4). */}
-            <Button size="lg" className="h-11 px-6 text-[15px]" asChild>
+            <Button
+              size="lg"
+              className="h-11 px-6 text-[15px]"
+              asChild
+              data-primary-cta=""
+            >
               <Link to="/tools/roi-calculator">{t("actions.checkFree")}</Link>
             </Button>
-            <a
-              href="#features"
-              className="rounded-sm text-[15px] font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            {/* Secondary: the result for a sample flat, no typing needed. */}
+            <Link
+              to="/tools/roi-calculator"
+              search={DEMO_SEARCH}
+              className={TEXT_LINK}
             >
+              {t("actions.tryDemo")}
+            </Link>
+            <a href="#features" className={TEXT_LINK}>
               {t("actions.seeHow")}
             </a>
           </div>
