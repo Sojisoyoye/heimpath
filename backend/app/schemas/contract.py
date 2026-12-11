@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 from app.core.data_retention import get_document_expiry
 from app.core.legal import LEGAL_DISCLAIMER_TEXT
 
+LANGUAGE_DESCRIPTION = "Language the AI explanations are written in"
+
 _SHARED_UPGRADE_CTA = "Sign up to see the full analysis — all clauses, notary checklist, and risk assessment."
 
 # Must match contract_service.FREE_TIER_CLAUSE_LIMIT — kept here to avoid a
@@ -57,7 +59,7 @@ class ContractAnalysisResponse(BaseModel):
     clause_count: int
     is_truncated: bool
     language: Literal["en", "de"] = Field(
-        default="en", description="Language the AI explanations are written in"
+        default="en", description=LANGUAGE_DESCRIPTION
     )
     created_at: datetime
 
@@ -94,7 +96,7 @@ class ContractSharedPreviewResponse(BaseModel):
     requires_subscription: bool
     upgrade_cta: str
     language: Literal["en", "de"] = Field(
-        default="en", description="Language the AI explanations are written in"
+        default="en", description=LANGUAGE_DESCRIPTION
     )
     created_at: datetime
 
@@ -136,7 +138,7 @@ class ContractAnalysisListItem(BaseModel):
     overall_risk_assessment: str | None
     clause_count: int
     language: Literal["en", "de"] = Field(
-        default="en", description="Language the AI explanations are written in"
+        default="en", description=LANGUAGE_DESCRIPTION
     )
     created_at: datetime
 

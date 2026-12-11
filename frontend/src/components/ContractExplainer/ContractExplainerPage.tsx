@@ -478,7 +478,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           <div className="space-y-3">
             {clauses.map((clause, i) => (
               <ClauseCard
-                key={i}
+                key={`${clause.sectionName}-${clause.originalText.slice(0, 48)}`}
                 clause={clause}
                 index={i}
                 language={analysis.language ?? "en"}
