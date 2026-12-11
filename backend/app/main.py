@@ -154,7 +154,14 @@ if settings.all_cors_origins:
         allow_origins=settings.all_cors_origins,
         allow_credentials=True,
         allow_methods=["DELETE", "GET", "OPTIONS", "PATCH", "POST", "PUT"],
-        allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
+        # X-Turnstile-Token carries the signup bot check: without it the
+        # browser's preflight fails and signup shows a connection error.
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Requested-With",
+            "X-Turnstile-Token",
+        ],
     )
 
 # Extract real client IP from X-Forwarded-For set by the Caddy reverse proxy.
