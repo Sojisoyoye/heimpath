@@ -955,7 +955,7 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
             # Notary and land registry together come to about 1.5-2%.
             "notary_fees": "1-1.5%",
             "land_registry": "0.5%",
-            # §656c BGB: the buyer pays at most the seller's share; usually up to
+            # §§ 656c/656d BGB: the buyer pays at most the seller's share; usually up to
             # 3.57% incl. VAT.
             "agent_commission": "up to 3.57% (if applicable)",
         },

@@ -76,7 +76,7 @@ def _journey_scenarios() -> list[tuple[str, set[str], int]]:
 
 def test_law_count_matches_seeded_laws() -> None:
     citations = {law["citation"] for law in LAWS}
-    # Shown as an exact number ("19 German real estate laws"), so must match.
+    # Shown as an exact number ("20 German real estate laws"), so must match.
     assert len(citations) == _load_marketing()["lawCount"]["value"]
 
 

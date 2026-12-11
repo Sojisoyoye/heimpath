@@ -126,9 +126,15 @@ class TestGermanLawsApi:
         assert detail["tenant_implications"] == german["tenant_implications"]
         assert detail["title_de"] == "Ordentliche Kündigung des Vermieters"
         assert detail["citation"] == citation
+        assert detail["court_rulings"] == []
+
+    def test_court_ruling_in_german(self, client: TestClient) -> None:
+        detail = client.get(
+            f"{API}/laws/{_law_id(client, '§ 558 BGB')}", headers=DE
+        ).json()
         ruling = detail["court_rulings"][0]
-        assert ruling["case_number"] == "VIII ZR 127/20"
-        assert ruling["title"] == "Eigenbedarf muss ernsthaft und konkret sein"
+        assert ruling["case_number"] == "VIII ZR 217/14"
+        assert ruling["title"] == "Berliner Absenkung der Kappungsgrenze ist rechtmäßig"
         assert ruling["court_name"] == "Bundesgerichtshof (BGH)"
 
     def test_detail_with_state_variations_in_german(self, client: TestClient) -> None:

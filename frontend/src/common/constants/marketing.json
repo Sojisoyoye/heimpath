@@ -1,6 +1,6 @@
 {
   "lawCount": {
-    "value": 19,
+    "value": 20,
     "source": "Unique citations in backend/app/seed_laws.py (LAWS); exact match checked by test_marketing_claims.py"
   },
   "glossaryTermMinimum": {
