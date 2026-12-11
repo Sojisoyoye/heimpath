@@ -66,6 +66,17 @@ function formatPrice(v: string): string {
   return Number.isNaN(num) ? "" : formatNumber(num)
 }
 
+/** Accessibility and style props of an input, linked to its FormRow error. */
+function invalidProps(invalid: boolean, id: string) {
+  return invalid
+    ? {
+        "aria-invalid": true as const,
+        "aria-describedby": `${id}-error`,
+        className: "border-destructive",
+      }
+    : {}
+}
+
 /** Merge prefill values (e.g. from the landing page) into the form's default state. */
 function buildInitialFields(
   initialValues?: MortgageInitialValues,
@@ -178,17 +189,25 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
   }
 
   const isValid = !Object.values(errors).some(Boolean)
+  // Errors appear only after a submit attempt.
+  const shown = {
+    propertyPrice: showErrors && errors.propertyPrice,
+    interestRate: showErrors && errors.interestRate,
+    repaymentRate: showErrors && errors.repaymentRate,
+  }
 
   const handleSubmit = () => {
     if (!isValid) {
       setShowErrors(true)
       // Take the user to the first field that needs a value.
-      const firstInvalid = errors.propertyPrice
-        ? "propertyPrice"
-        : errors.interestRate
-          ? "interestRate"
-          : "initialRepaymentRate"
-      document.getElementById(firstInvalid)?.focus()
+      const firstInvalid = (
+        [
+          ["propertyPrice", errors.propertyPrice],
+          ["interestRate", errors.interestRate],
+          ["initialRepaymentRate", errors.repaymentRate],
+        ] as const
+      ).find(([, invalid]) => invalid)?.[0]
+      if (firstInvalid) document.getElementById(firstInvalid)?.focus()
       return
     }
     setShowErrors(false)
@@ -218,9 +237,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
           required
           label={t("mortgage.form.priceLabel")}
           error={
-            showErrors && errors.propertyPrice
-              ? t("mortgage.form.priceError")
-              : undefined
+            shown.propertyPrice ? t("mortgage.form.priceError") : undefined
           }
         >
           <Input
@@ -230,15 +247,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
             placeholder={t("mortgage.form.pricePlaceholder")}
             value={formatPrice(fields.propertyPrice)}
             onChange={handlePropertyPriceChange}
-            aria-invalid={showErrors && errors.propertyPrice ? true : undefined}
-            aria-describedby={
-              showErrors && errors.propertyPrice
-                ? "propertyPrice-error"
-                : undefined
-            }
-            className={cn(
-              showErrors && errors.propertyPrice && "border-destructive",
-            )}
+            {...invalidProps(shown.propertyPrice, "propertyPrice")}
           />
         </FormRow>
         <FormRow
@@ -281,9 +290,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
           label={t("mortgage.form.interestLabel")}
           tooltip={t("mortgage.form.interestTooltip")}
           error={
-            showErrors && errors.interestRate
-              ? t("mortgage.form.interestError")
-              : undefined
+            shown.interestRate ? t("mortgage.form.interestError") : undefined
           }
         >
           <div className="flex items-center gap-2">
@@ -295,17 +302,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
               step="0.1"
               value={fields.interestRate}
               onChange={(e) => update("interestRate", e.target.value)}
-              aria-invalid={
-                showErrors && errors.interestRate ? true : undefined
-              }
-              aria-describedby={
-                showErrors && errors.interestRate
-                  ? "interestRate-error"
-                  : undefined
-              }
-              className={cn(
-                showErrors && errors.interestRate && "border-destructive",
-              )}
+              {...invalidProps(shown.interestRate, "interestRate")}
             />
             <span className="text-sm text-muted-foreground">%</span>
           </div>
@@ -316,9 +313,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
           label={t("mortgage.form.repaymentLabel")}
           tooltip={t("mortgage.form.repaymentTooltip")}
           error={
-            showErrors && errors.repaymentRate
-              ? t("mortgage.form.repaymentError")
-              : undefined
+            shown.repaymentRate ? t("mortgage.form.repaymentError") : undefined
           }
         >
           <div className="flex items-center gap-2">
@@ -330,17 +325,7 @@ function MortgageAmortisationForm(props: Readonly<IProps>) {
               step="0.5"
               value={fields.initialRepaymentRate}
               onChange={(e) => update("initialRepaymentRate", e.target.value)}
-              aria-invalid={
-                showErrors && errors.repaymentRate ? true : undefined
-              }
-              aria-describedby={
-                showErrors && errors.repaymentRate
-                  ? "initialRepaymentRate-error"
-                  : undefined
-              }
-              className={cn(
-                showErrors && errors.repaymentRate && "border-destructive",
-              )}
+              {...invalidProps(shown.repaymentRate, "initialRepaymentRate")}
             />
             <span className="text-sm text-muted-foreground">%</span>
           </div>
