@@ -11,5 +11,13 @@
   "/articles",
   "/articles/*",
   "/tools",
-  "/tools/*"
+  "/tools/*",
+  "/mortgage-guide",
+  "/bank-account-guide",
+  "/mortgages",
+  "/mortgages/*",
+  "/guides",
+  "/guides/*",
+  "/checklist",
+  "/checklist/*"
 ]

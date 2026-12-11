@@ -4,7 +4,14 @@
  * Static content so the pages prerender without the backend. Figures are
  * deliberately given as ranges: lender criteria differ and change often.
  * Update MORTGAGE_PAGES_REVIEWED whenever the content is reviewed.
+ *
+ * The German text (task #323) lives in mortgageLandingPages.de.json, keyed
+ * by slug. Keep it in step with the English text here.
  */
+
+import type { Locale } from "@/i18n/locales"
+import { getLocale } from "@/i18n/locales"
+import germanPages from "./mortgageLandingPages.de.json"
 
 /******************************************************************************
                               Types
@@ -32,9 +39,16 @@ interface IMortgageLandingPage {
   faqs: ILandingFaq[]
 }
 
+/** The parts of a page that are text, per language. */
+type IMortgageLandingText = Omit<IMortgageLandingPage, "slug">
+
 /******************************************************************************
                               Constants
 ******************************************************************************/
+
+const TRANSLATIONS: Partial<
+  Record<Locale, Record<string, IMortgageLandingText>>
+> = { de: germanPages }
 
 const MORTGAGE_PAGES_REVIEWED = "2026-12-10"
 
@@ -226,6 +240,15 @@ function getMortgageLandingPage(
   return MORTGAGE_LANDING_PAGES.find((p) => p.slug === slug)
 }
 
+/** The page with its text in `locale` (English when there is none). */
+function localizeMortgageLandingPage(
+  page: IMortgageLandingPage,
+  locale: Locale = getLocale(),
+): IMortgageLandingPage {
+  const text = TRANSLATIONS[locale]?.[page.slug]
+  return text ? { ...text, slug: page.slug } : page
+}
+
 /******************************************************************************
                               Export
 ******************************************************************************/
@@ -235,4 +258,5 @@ export {
   MORTGAGE_LANDING_PAGES,
   MORTGAGE_PAGES_REVIEWED,
   getMortgageLandingPage,
+  localizeMortgageLandingPage,
 }

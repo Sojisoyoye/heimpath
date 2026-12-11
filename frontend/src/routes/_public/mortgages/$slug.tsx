@@ -1,6 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
-import { getMortgageLandingPage } from "@/common/constants/mortgageLandingPages"
+import {
+  getMortgageLandingPage,
+  localizeMortgageLandingPage,
+} from "@/common/constants/mortgageLandingPages"
 import { ogImageKey, seoMeta } from "@/common/seo"
 import NotFound from "@/components/Common/NotFound"
 import { MortgageLandingPage } from "@/components/Guides/MortgageLandingPage"
@@ -15,16 +18,17 @@ export const Route = createFileRoute("/_public/mortgages/$slug")({
     if (!page) throw notFound()
     return page
   },
-  head: ({ loaderData, params }) =>
-    loaderData
-      ? seoMeta({
-          title: loaderData.metaTitle,
-          description: loaderData.metaDescription,
-          path: `/mortgages/${params.slug}`,
-          image: ogImageKey(`mortgage-${params.slug}`, "mortgages"),
-          ogType: "article",
-        })
-      : {},
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return {}
+    const page = localizeMortgageLandingPage(loaderData)
+    return seoMeta({
+      title: page.metaTitle,
+      description: page.metaDescription,
+      path: `/mortgages/${params.slug}`,
+      image: ogImageKey(`mortgage-${params.slug}`, "mortgages"),
+      ogType: "article",
+    })
+  },
   component: MortgageLandingRoute,
   notFoundComponent: () => <NotFound />,
 })

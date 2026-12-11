@@ -372,9 +372,11 @@ def test_german_emails_link_the_german_pages() -> None:
 
     mortgages = drip.build_email(uuid.uuid4(), 1, "de")[0].html_content
     assert f"{host}/de/articles/mortgage-options-foreigners-germany?" in mortgages
-    # Pages without a German version keep their plain URL.
-    assert f"{host}/mortgages/eu-blue-card?" in mortgages
-    assert f"{host}/tools/mortgage-calculator?" in mortgages
+    assert f"{host}/de/mortgages/eu-blue-card?" in mortgages
+    assert "Blauer Karte EU (auf Englisch)" not in mortgages
+    assert f"{host}/de/tools/mortgage-calculator?" in mortgages
+    # The footer links the German unsubscribe page.
+    assert f"{host}/de/checklist/unsubscribe?token=" in mortgages
 
     hidden_costs = drip.build_email(uuid.uuid4(), 3, "de")[0].html_content
     assert f"{host}/de/glossary/hausgeld?" in hidden_costs

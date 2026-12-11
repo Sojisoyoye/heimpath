@@ -1,0 +1,262 @@
+{
+  "berlin": {
+    "name": "Berlin",
+    "newBuildNote": null,
+    "rentCap": {
+      "summary": "Die Mietpreisbremse gilt in allen Berliner Bezirken bis zum 31. Dezember 2029."
+    },
+    "overview": "In Berlin kaufen die meisten Expats ihre erste Wohnung in Deutschland. Den Markt prägen Eigentumswohnungen in Altbauten aus der Vorkriegszeit und in Nachkriegsbauten, und viele Wohnungen werden vermietet verkauft. Die Preise stiegen in den 2010er-Jahren am stärksten und sind heute stabiler, mit großen Unterschieden zwischen den Bezirken.",
+    "watchOut": [
+      "Viele Wohnungen werden vermietet verkauft. Sie übernehmen den Mietvertrag samt dem starken Mieterschutz und können also nicht einfach selbst einziehen.",
+      "Die Umwandlung von Mietshäusern in Eigentumswohnungen ist in großen Teilen der Stadt genehmigungspflichtig. Das begrenzt das Angebot an neu aufgeteilten Wohnungen.",
+      "Prüfen Sie die Erhaltungsrücklage und die letzten Protokolle der Eigentümerversammlung. Bei älteren Gebäuden stehen oft hohe Kosten für Fassade, Dach oder Heizung an."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Mitte und Prenzlauer Berg",
+        "note": "Zentral, sanierter Altbau, mit die teuersten Lagen."
+      },
+      {
+        "name": "Friedrichshain-Kreuzberg",
+        "note": "Beliebt bei jüngeren Käufern, lebendig, Preise deutlich über dem Stadtdurchschnitt."
+      },
+      {
+        "name": "Charlottenburg-Wilmersdorf",
+        "note": "Etablierter Westen, große Altbauwohnungen, stabile Werte."
+      },
+      {
+        "name": "Neukölln",
+        "note": "Die Preise sind schnell gestiegen; die Qualität schwankt von Straße zu Straße."
+      },
+      {
+        "name": "Pankow, Lichtenberg, Treptow-Köpenick",
+        "note": "Günstiger, grüner, beliebt bei Familien."
+      }
+    ],
+    "erbbaurecht": "Einige Grundstücke des Landes Berlin werden im Erbbaurecht vergeben, meist für Neubauten. Prüfen Sie vor der Unterschrift Abteilung II des Grundbuchauszugs."
+  },
+  "muenchen": {
+    "name": "München",
+    "newBuildNote": "Neubauten in zentralen Lagen liegen oft deutlich über 10.000 €/m².",
+    "rentCap": {
+      "summary": "Für München gilt die bayerische Mietpreisbremse, die bis zum 31. Dezember 2029 läuft."
+    },
+    "overview": "München ist der teuerste Immobilienmarkt Deutschlands. Bayern hat die niedrigste Grunderwerbsteuer (3,5 %), doch die Preise sind so hoch, dass die Kaufnebenkosten absolut trotzdem hoch ausfallen. Die Nachfrage treiben ein starker Arbeitsmarkt und knappes Bauland.",
+    "watchOut": [
+      "Kleine Wohnungen sind schnell verkauft. Halten Sie Ihre Finanzierungsbestätigung schon vor den Besichtigungen bereit.",
+      "Klären Sie, ob ein Tiefgaragenstellplatz zum Kauf gehört oder separat gekauft werden muss; in München kann er 30.000 € oder mehr kosten.",
+      "Viele Eigentümergemeinschaften planen energetische Sanierungen. Fragen Sie nach geplanten Sonderumlagen."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Altstadt-Lehel und Maxvorstadt",
+        "note": "Zentral und am teuersten."
+      },
+      {
+        "name": "Schwabing und Haidhausen",
+        "note": "Gefragte Altbauviertel mit hohen Preisen."
+      },
+      {
+        "name": "Sendling und Neuhausen",
+        "note": "Zentral, aber etwas günstiger als die Top-Lagen."
+      },
+      {
+        "name": "Pasing, Riem, Freiham",
+        "note": "Äußere Stadtteile mit mehr Neubauten und niedrigeren Preisen pro m²."
+      }
+    ],
+    "erbbaurecht": "Die Stadt und kirchliche Stiftungen vergeben manche Grundstücke im Erbbaurecht, auch bei geförderten Neubauprojekten. Banken finanzieren Erbbaurechtswohnungen weniger bereitwillig, prüfen Sie das Grundbuch also früh."
+  },
+  "hamburg": {
+    "name": "Hamburg",
+    "newBuildNote": null,
+    "rentCap": {
+      "summary": "Die Mietpreisbremse gilt im gesamten Hamburger Stadtgebiet bis zum 31. Dezember 2029."
+    },
+    "overview": "Hamburg ist der teuerste Markt Norddeutschlands, mit Gründerzeit-Altbauten rund um die Alster, Nachkriegsbauten und großen Neubaugebieten. Die Grunderwerbsteuer stieg 2023 auf 5,5 %.",
+    "watchOut": [
+      "Hamburg vergibt städtische Grundstücke zunehmend im Erbbaurecht, statt sie zu verkaufen. Manche Neubauwohnungen stehen daher auf Erbbaurechtsgrund.",
+      "Das Hochwasserrisiko ist je nach Lage unterschiedlich. Fragen Sie nach der Hochwasserzone und der Elementarschadenversicherung, besonders in Elbnähe.",
+      "Fragen Sie, wie das Gebäude beheizt wird. Viele Häuser haben noch alte Gaskessel, die nach dem Gebäudeenergiegesetz (GEG) ersetzt werden müssen, meist bezahlt aus der Rücklage oder über eine Sonderumlage."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Eppendorf, Winterhude, Harvestehude",
+        "note": "Klassischer Altbau nahe der Alster, Spitzenpreise."
+      },
+      {
+        "name": "Ottensen und Eimsbüttel",
+        "note": "Beliebt, dicht bebaut, Preise über dem Durchschnitt."
+      },
+      {
+        "name": "HafenCity",
+        "note": "Moderne Neubauten am Wasser, hohe Preise und hohes Hausgeld."
+      },
+      {
+        "name": "Barmbek, Wandsbek, Harburg, Wilhelmsburg",
+        "note": "Günstigere Optionen mit guter Verkehrsanbindung."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht ist in Hamburg verbreiteter als in den meisten Städten, weil die Stadt ihre Grundstücke lieber verpachtet. Vergleichen Sie vor dem Kauf den Erbbauzins, die Restlaufzeit und die Regeln für die Verlängerung."
+  },
+  "frankfurt": {
+    "name": "Frankfurt am Main",
+    "newBuildNote": "Die veröffentlichten Durchschnittswerte schwanken je nach Quelle stark, vor allem weil Neubauten und ältere Wohnungen unterschiedlich gemischt werden.",
+    "rentCap": {
+      "summary": "Für Frankfurt gilt die hessische Mietpreisbremse. Hessen hat seine Verordnung im November 2026 erneuert, nachdem Frankfurter Gerichte die vorherige Verlängerung infrage gestellt hatten. Prüfen Sie den aktuellen Stand, bevor Sie sich darauf verlassen."
+    },
+    "overview": "Die Finanzbranche bringt viele internationale Käufer nach Frankfurt. Die Stadt ist kompakt, daher zählt die Lage sehr: Im Westend und Nordend sind die Preise weit höher als in den äußeren Stadtteilen. Die Grunderwerbsteuer in Hessen beträgt 6 %.",
+    "watchOut": [
+      "Die Stadt und kirchliche Stiftungen besitzen viele Grundstücke, die im Erbbaurecht vergeben werden. Prüfen Sie das Grundbuch auf ein Erbbaurecht.",
+      "Einige südliche Stadtteile liegen unter Flugrouten. Sehen Sie sich vor dem Kauf die Lärmkarten an.",
+      "Hochhaus- und Neubauwohnungen haben oft ein hohes Hausgeld. Rechnen Sie es in Ihre monatlichen Kosten ein."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Westend und Nordend",
+        "note": "Repräsentative Altbauviertel mit den höchsten Preisen."
+      },
+      {
+        "name": "Sachsenhausen und Bornheim",
+        "note": "Beliebt, lebendig, Preise über dem Durchschnitt."
+      },
+      {
+        "name": "Europaviertel und Gallus",
+        "note": "Große Neubaugebiete nahe der Messe."
+      },
+      {
+        "name": "Höchst, Nied, Fechenheim",
+        "note": "Günstigere äußere Stadtteile mit unterschiedlicherer Qualität."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht ist in Frankfurt relativ verbreitet. Hinter einem niedrigen Kaufpreis kann ein hoher Erbbauzins stecken, vergleichen Sie also die gesamten monatlichen Kosten."
+  },
+  "koeln": {
+    "name": "Köln",
+    "newBuildNote": null,
+    "rentCap": {
+      "summary": "Köln steht in der Mieterschutzverordnung von Nordrhein-Westfalen; die Mietpreisbremse gilt bis zum 31. Dezember 2029."
+    },
+    "overview": "Köln ist die viertgrößte Stadt Deutschlands und der größte Markt in Nordrhein-Westfalen, das einen der höchsten Grunderwerbsteuersätze hat (6,5 %). Meist werden Wohnungen in Nachkriegsbauten gekauft; Altbau findet sich vor allem in den inneren Stadtteilen.",
+    "watchOut": [
+      "Teile der Stadt liegen in Hochwassergebieten des Rheins. Prüfen Sie die Hochwasserkarten und den Versicherungsschutz.",
+      "Nachkriegsbauten aus den 1950er- bis 1970er-Jahren müssen oft energetisch saniert werden. Prüfen Sie den Energieausweis und geplante Arbeiten.",
+      "Die Grunderwerbsteuer von 6,5 % plus Notar und Grundbuch ergibt rund 8,5 %, noch vor einer Maklerprovision."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Altstadt, Belgisches Viertel, Südstadt",
+        "note": "Zentraler Altbau, höchste Preise."
+      },
+      {
+        "name": "Ehrenfeld und Nippes",
+        "note": "Beliebt, gemischter Gebäudebestand, über dem Durchschnitt."
+      },
+      {
+        "name": "Sülz und Lindenthal",
+        "note": "Gefragt, nahe der Universität und dem Stadtwald."
+      },
+      {
+        "name": "Deutz, Kalk, Mülheim",
+        "note": "Rechtsrheinisch, günstiger, im schnellen Wandel."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht ist in Köln seltener als in Hamburg oder Frankfurt, aber kirchliche Grundstücke werden manchmal im Erbbaurecht vergeben. Prüfen Sie das Grundbuch."
+  },
+  "duesseldorf": {
+    "name": "Düsseldorf",
+    "newBuildNote": "Neubauten in Top-Lagen können über 7.500 €/m² kosten.",
+    "rentCap": {
+      "summary": "Düsseldorf steht in der Mieterschutzverordnung von Nordrhein-Westfalen; die Mietpreisbremse gilt bis zum 31. Dezember 2029."
+    },
+    "overview": "Düsseldorf ist die Landeshauptstadt von Nordrhein-Westfalen und Sitz vieler internationaler Unternehmen sowie einer großen japanischen Gemeinde. Die Preise gehören zu den höchsten im Land, und die Grunderwerbsteuer beträgt 6,5 %.",
+    "watchOut": [
+      "Neubauten in Top-Lagen sind deutlich teurer als Bestandswohnungen; vergleichen Sie Gleiches mit Gleichem.",
+      "Prüfen Sie das Hausgeld in größeren Anlagen, das Concierge- und Aufzugskosten enthalten kann.",
+      "Die Grunderwerbsteuer von 6,5 % plus Notar und Grundbuch ergibt rund 8,5 %, noch vor einer Maklerprovision."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Oberkassel",
+        "note": "Linksrheinisch, Altbau, mit die teuerste Lage."
+      },
+      {
+        "name": "Pempelfort und Derendorf",
+        "note": "Zentral, beliebt, Mischung aus Altbau und Neubau."
+      },
+      {
+        "name": "Bilk und Unterbilk",
+        "note": "Nahe Medienhafen und Universität, über dem Durchschnitt."
+      },
+      {
+        "name": "Flingern und Gerresheim",
+        "note": "Östliche Stadtteile, günstiger."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht ist in Düsseldorf nicht weit verbreitet, prüfen Sie das Grundbuch aber wie überall."
+  },
+  "stuttgart": {
+    "name": "Stuttgart",
+    "newBuildNote": "Halbhöhenlagen mit Aussicht kosten deutlich mehr als der Stadtdurchschnitt.",
+    "rentCap": {
+      "summary": "Für Stuttgart gilt die Mietpreisbremse von Baden-Württemberg. Die aktuelle Verordnung läuft bis Ende 2026; ab dem 1. Januar 2027 gilt eine Verlängerung bis zum 31. Dezember 2029."
+    },
+    "overview": "Stuttgart liegt in einem Talkessel, was das Bauland begrenzt und Lage und Hanglage wichtig macht. Die Autoindustrie prägt die lokale Wirtschaft. Die Grunderwerbsteuer in Baden-Württemberg beträgt 5 %.",
+    "watchOut": [
+      "Steile Hanggrundstücke können teure Zugänge und hohe Instandhaltung bedeuten. Prüfen Sie Treppen, Parkmöglichkeiten und Stützmauern.",
+      "Fragen Sie, ob die Eigentümergemeinschaft Arbeiten an Aufzügen oder Heizung plant; viele Gebäude aus den 1960er- und 1970er-Jahren müssen modernisiert werden.",
+      "Die Wege zur Arbeit hängen stark von der Lage im Talkessel ab; prüfen Sie die Anbindung an den Nahverkehr."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Stuttgart-West und Süd",
+        "note": "Dichte Altbauviertel, beliebt und über dem Durchschnitt."
+      },
+      {
+        "name": "Halbhöhenlagen (z. B. Killesberg)",
+        "note": "Aussicht und große Wohnungen, die höchsten Preise der Stadt."
+      },
+      {
+        "name": "Degerloch und Vaihingen",
+        "note": "Auf der Hochebene, ruhiger, gut für Familien."
+      },
+      {
+        "name": "Bad Cannstatt und Feuerbach",
+        "note": "Günstiger, gute Verkehrsanbindung."
+      }
+    ],
+    "erbbaurecht": "Auf manchen städtischen und kirchlichen Grundstücken gibt es Erbbaurechte. Prüfen Sie vor der Unterschrift das Grundbuch."
+  },
+  "leipzig": {
+    "name": "Leipzig",
+    "newBuildNote": "Neubauten und komplett sanierte Baudenkmäler liegen oft über 5.000 €/m².",
+    "rentCap": {
+      "summary": "Die sächsische Mietpreisbremse gilt in Leipzig bis zum 30. Juni 2027. Sachsen hat eine kürzere Laufzeit gewählt als die bundesrechtlich mögliche bis 2029."
+    },
+    "overview": "Leipzig ist eine der am schnellsten wachsenden Städte Ostdeutschlands, mit vielen Gründerzeit-Altbauten und Preisen, die noch deutlich unter denen westdeutscher Städte liegen. Sachsen hat die Grunderwerbsteuer 2023 von 3,5 % auf 5,5 % erhöht.",
+    "watchOut": [
+      "Viele sanierte Altbauwohnungen werden als Denkmalimmobilien mit Denkmal-AfA verkauft. Der Steuervorteil hilft nur, wenn Sie die Wohnung vermieten und in Deutschland einkommensteuerpflichtig sind; lassen Sie die Zahlen von einem Steuerberater prüfen.",
+      "Die Qualität der Sanierungen schwankt stark. Fragen Sie nach der Sanierungsdokumentation und dem Energieausweis.",
+      "Die Mieten sind niedriger als in westdeutschen Städten, prüfen Sie also, ob die Mietrendite nach Kosten noch aufgeht."
+    ],
+    "neighbourhoods": [
+      {
+        "name": "Südvorstadt und Connewitz",
+        "note": "Beliebt, lebendig, Preise über dem Durchschnitt."
+      },
+      {
+        "name": "Gohlis und Waldstraßenviertel",
+        "note": "Schöner Altbau, mit die teuersten Lagen."
+      },
+      {
+        "name": "Plagwitz und Schleußig",
+        "note": "Ehemaliges Industriegebiet an den Kanälen, gefragt."
+      },
+      {
+        "name": "Reudnitz, Volkmarsdorf, Grünau",
+        "note": "Günstiger; die Qualität schwankt."
+      }
+    ],
+    "erbbaurecht": "Erbbaurecht ist in Leipzig selten, prüfen Sie das Grundbuch aber wie überall."
+  }
+}

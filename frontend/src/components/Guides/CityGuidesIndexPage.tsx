@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { CITY_GUIDES } from "@/common/constants/cityGuides"
+import { CITY_GUIDES, localizeCityGuide } from "@/common/constants/cityGuides"
 import { TRANSFER_TAX_STATES } from "@/common/constants/grunderwerbsteuer"
 import { buildBreadcrumbJsonLd } from "@/common/structuredData"
 import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
@@ -26,7 +26,9 @@ function CityGuidesIndexPage() {
       data-testid="city-guides-index"
     >
       <JsonLd
-        data={buildBreadcrumbJsonLd([{ name: "City guides", path: "/guides" }])}
+        data={buildBreadcrumbJsonLd([
+          { name: t("breadcrumb.guides"), path: "/guides" },
+        ])}
       />
 
       <LearnBreadcrumb items={[{ label: t("breadcrumb.guides") }]} />
@@ -37,7 +39,8 @@ function CityGuidesIndexPage() {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {CITY_GUIDES.map((guide) => {
+        {CITY_GUIDES.map((c) => {
+          const guide = localizeCityGuide(c)
           const state = TRANSFER_TAX_STATES.find(
             (s) => s.code === guide.stateCode,
           )

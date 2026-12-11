@@ -1,0 +1,375 @@
+{
+  "tools": {
+    "runNumbers": "Rechnen Sie selbst nach",
+    "mortgageCalculator": "Finanzierungsrechner",
+    "buyingCostCalculator": "Kaufnebenkostenrechner",
+    "transferTaxByState": "Grunderwerbsteuer nach Bundesland",
+    "rentalReturnCalculator": "Renditerechner",
+    "rentVsBuyCalculator": "Rechner Mieten oder Kaufen"
+  },
+  "ctas": {
+    "hypofriendBody": "Hypofriend ist auf Baufinanzierungen für internationale Käufer in Deutschland spezialisiert und erteilt verbindliche Finanzierungszusagen online.",
+    "visitHypofriend": "Zu Hypofriend"
+  },
+  "city": {
+    "metaDescription": "Eine Wohnung in {{city}} kaufen als Expat: typische Preise pro m², Grunderwerbsteuer, Mietpreisbremse, Stadtteile und was Sie vor dem Kauf prüfen sollten.",
+    "headline": "Immobilie kaufen in {{city}}: ein Ratgeber für Expats",
+    "reviewed": "Zuletzt geprüft am {{date}}. Die Preise sind grobe Spannen der Angebotspreise aus öffentlichen Inseratsdaten und schwanken je nach Gebäude und Straße.",
+    "typicalPrice": "Typischer Preis, Bestandswohnungen",
+    "perSqmAsking": "pro m², Angebotspreis",
+    "exampleFlat": "Beispielwohnung mit {{size}} m²",
+    "exampleBeforeCosts": "mittlerer Preis, ohne Kaufnebenkosten",
+    "transferTax": "Grunderwerbsteuer ({{state}})",
+    "onExample": "{{amount}} für die Beispielwohnung",
+    "neighbourhoods": "Stadtteile",
+    "watchOut": "Worauf Sie in {{city}} achten sollten",
+    "rules": "Regeln, die Käufer betreffen",
+    "rentCapLabel": "Mietpreisbremse:",
+    "rentCapRule": "Wenn Sie die Wohnung vermieten möchten, darf die Miete bei Neuvermietung in der Regel höchstens 10 % über der ortsüblichen Vergleichsmiete liegen. Ausgenommen sind Neubauten, die nach dem 1. Oktober 2014 erstmals vermietet wurden, und umfassend modernisierte Wohnungen.",
+    "erbbaurechtLabel": "Erbbaurecht:",
+    "transferTaxLabel": "Grunderwerbsteuer:",
+    "transferTaxRate": "{{rate}} {{inState}}",
+    "transferTaxRateSince": "{{rate}} {{inState}} seit dem {{date}}",
+    "stateGuide": "Zum Ratgeber Grunderwerbsteuer {{state}}",
+    "buyingCostsIn": "Kaufnebenkosten in {{city}}",
+    "otherGuides": "Weitere Städte-Ratgeber"
+  },
+  "mortgagePage": {
+    "reviewed": "Zuletzt geprüft am {{date}}. Die Kriterien der Banken sind unterschiedlich und ändern sich häufig; verstehen Sie die Zahlen als typische Spannen.",
+    "faq": "Häufige Fragen",
+    "related": "Weiterlesen",
+    "prepaymentPenalty": "Vorfälligkeitsentschädigung erklärt"
+  },
+  "mortgageGuide": {
+    "metaTitle": "Baufinanzierung für ausländische Käufer - HeimPath",
+    "metaDescription": "Baufinanzierung in Deutschland nach Aufenthaltsstatus: typischer Beleihungsauslauf, Eigenkapital, nötige Unterlagen und der Ablauf der Finanzierung für ausländische Käufer.",
+    "breadcrumb": "Finanzierungsratgeber",
+    "title": "Ratgeber Baufinanzierung für ausländische Käufer",
+    "intro": "Erfahren Sie, welche Finanzierung Ihnen je nach Aufenthaltsstatus offensteht, welche Unterlagen Sie brauchen und wie der Antrag abläuft. Vor der Auszahlung des Darlehens benötigen Sie außerdem ein deutsches Bankkonto – <guideLink>siehe Ratgeber zum Bankkonto</guideLink>.",
+    "eligibilityHeading": "Finanzierung nach Aufenthaltsstatus",
+    "processHeading": "Typischer Ablauf der Finanzierung",
+    "calculatorHeading": "Budgetrechner",
+    "maxLtv": "Max. Beleihungsauslauf",
+    "downPayment": "Eigenkapital",
+    "bankAccess": "Zugang zu Banken",
+    "requiredDocuments": "Nötige Unterlagen",
+    "profiles": [
+      {
+        "label": "Deutsche Staatsangehörige",
+        "badge": "Voller Zugang",
+        "ltv": "Bis zu 100 % (meist 80–90 %)",
+        "downPayment": "10–20 %",
+        "bankAccess": "Alle deutschen Banken",
+        "notes": "Es gilt die übliche Schufa-Prüfung. Zugang zu den niedrigsten Zinsen und dem höchsten Beleihungsauslauf. Bei schwachem Schufa-Score gibt es trotzdem Einschränkungen.",
+        "documents": [
+          "Personalausweis oder Reisepass",
+          "Schufa-Bonitätsauskunft",
+          "Gehaltsabrechnungen der letzten 3 Monate",
+          "Steuerbescheide der letzten 2 Jahre",
+          "Kontoauszüge der letzten 3 Monate",
+          "Arbeitsvertrag"
+        ]
+      },
+      {
+        "label": "EU-/EWR-Staatsangehörige",
+        "badge": "Guter Zugang",
+        "ltv": "70–80 %",
+        "downPayment": "20–30 %",
+        "bankAccess": "Große Banken, mit Anmeldung",
+        "notes": "Voraussetzung sind eine Anmeldung in Deutschland und eine feste Anstellung in Deutschland. Ausländisches Einkommen wird mit zusätzlichen Nachweisen anerkannt.",
+        "documents": [
+          "EU-/EWR-Reisepass",
+          "Anmeldebestätigung",
+          "Gehaltsabrechnungen der letzten 3 Monate",
+          "Arbeitsvertrag (möglichst unbefristet)",
+          "Schufa-Auskunft oder vergleichbare Bonitätsauskunft",
+          "Kontoauszüge der letzten 3 Monate"
+        ]
+      },
+      {
+        "label": "Nicht-EU-Bürger mit Wohnsitz in Deutschland",
+        "badge": "Eingeschränkter Zugang",
+        "ltv": "60–70 %",
+        "downPayment": "30–40 %",
+        "bankAccess": "Spezialisierte Kreditgeber",
+        "notes": "Voraussetzung ist eine Niederlassungserlaubnis oder ein stabiler Aufenthaltstitel seit mindestens 2 Jahren. Manche Banken schließen bestimmte Staatsangehörigkeiten aus. Die Bearbeitung dauert meist länger.",
+        "documents": [
+          "Reisepass",
+          "Gültiger Aufenthaltstitel (möglichst mit 5+ Jahren Laufzeit, oder Niederlassungserlaubnis)",
+          "Anmeldebestätigung",
+          "Gehaltsabrechnungen der letzten 3 Monate",
+          "Arbeitsvertrag (mind. 2 Jahre Restlaufzeit)",
+          "Schufa- oder Bonitätsauskunft",
+          "Kontoauszüge der letzten 3 Monate",
+          "Steuerbescheide der letzten 2 Jahre"
+        ]
+      },
+      {
+        "label": "Ohne Wohnsitz in Deutschland (ausländische Käufer)",
+        "badge": "Stark eingeschränkt",
+        "ltv": "50–60 %",
+        "downPayment": "40–50 %",
+        "bankAccess": "Wenige spezialisierte Banken",
+        "notes": "Nur wenige Möglichkeiten. Berlin Hyp, DZ Bank und einige Volksbanken arbeiten mit Kunden ohne Wohnsitz in Deutschland. Eine deutsche Steueridentifikationsnummer ist Pflicht. Rechnen Sie mit höheren Zinsen und strengeren Einkommensnachweisen.",
+        "documents": [
+          "Reisepass",
+          "Deutsche Steueridentifikationsnummer",
+          "Steuererklärungen der letzten 3 Jahre (Heimatland)",
+          "Nachweis des ausländischen Einkommens (Gehaltsabrechnungen oder Geschäftsabschlüsse)",
+          "Kontoauszüge der letzten 3 Monate",
+          "Unabhängiges Wertgutachten der Immobilie",
+          "Nachweis über vorhandenes Vermögen / Eigenkapital"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "title": "Vorabprüfung",
+        "duration": "1–2 Wochen",
+        "description": "Unterlagen sammeln, Schufa-Auskunft einholen und von einem Vermittler oder einer Bank eine erste Einschätzung der Finanzierung bekommen. So kennen Sie Ihr realistisches Budget, bevor Sie mit der Suche beginnen."
+      },
+      {
+        "title": "Formeller Antrag",
+        "duration": "4–8 Wochen",
+        "description": "Vollständige Unterlagen beim Kreditgeber einreichen. Die Bank gibt eine Beleihungswertermittlung in Auftrag. Nach der Zusage erhalten Sie ein verbindliches Darlehensangebot."
+      },
+      {
+        "title": "Beurkundung und Auszahlung",
+        "duration": "2–4 Wochen",
+        "description": "Der Kaufvertrag wird beim Notar unterzeichnet. Das Darlehen wird zum Fälligkeitsdatum ausgezahlt – meist 2–6 Wochen nach der Beurkundung. Danach folgt die Eintragung im Grundbuch."
+      }
+    ],
+    "ctas": {
+      "calculatorTitle": "Berechnen Sie Ihr Budget",
+      "calculatorBody": "Geben Sie Ihr Einkommen und Ihre Ersparnisse ein und erhalten Sie eine persönliche Schätzung des maximalen Kaufpreises und der monatlichen Rate.",
+      "calculatorButton": "Zum Rechner",
+      "preApprovalTitle": "Verbindliche Finanzierungszusage einholen",
+      "rentVsBuyTitle": "Noch unsicher? Vergleichen Sie Mieten und Kaufen",
+      "rentVsBuyBody": "Vergleichen Sie die tatsächlichen langfristigen Kosten von Kaufen und Mieten – mit Vermögensaufbau, Kaufnebenkosten und dem, was Ihr Eigenkapital angelegt einbringen könnte."
+    }
+  },
+  "affordability": {
+    "title": "Budgetrechner",
+    "intro": "Geben Sie Ihre finanziellen Eckdaten ein und schätzen Sie, wie viel Sie in Deutschland finanzieren können. Das Ergebnis aktualisiert sich sofort.",
+    "empty": "Wählen Sie Ihren Aufenthaltsstatus und geben Sie Einkommen und Eigenkapital ein, um Ihre Schätzung zu sehen.",
+    "residencyLabel": "Aufenthaltsstatus",
+    "residencyPlaceholder": "Aufenthaltsstatus wählen",
+    "residency": {
+      "german-citizen": "Deutsche Staatsangehörige – {{ltv}} Beleihungsauslauf",
+      "eu-eea": "EU-/EWR-Staatsangehörige – {{ltv}} Beleihungsauslauf",
+      "non-eu-resident": "Nicht-EU-Bürger mit Wohnsitz in Deutschland – {{ltv}} Beleihungsauslauf",
+      "non-resident": "Ausländische Käufer ohne Wohnsitz in Deutschland – {{ltv}} Beleihungsauslauf"
+    },
+    "residencyHint": "Vorsichtige mittlere Werte – die tatsächlichen Angebote der Banken können abweichen. Die vollständigen Spannen finden Sie oben im Abschnitt zur Finanzierung nach Aufenthaltsstatus.",
+    "income": "Ihr Bruttojahreseinkommen (€)",
+    "incomePlaceholder": "z. B. 80000",
+    "includePartner": "Einkommen von Partner/in bzw. Mitantragsteller/in einbeziehen",
+    "partnerIncome": "Bruttojahreseinkommen Partner/in (€)",
+    "partnerPlaceholder": "z. B. 60000",
+    "equity": "Verfügbares Eigenkapital / Ersparnisse (€)",
+    "equityPlaceholder": "z. B. 120000",
+    "equityHint": "Muss das Eigenkapital plus ca. {{closingCosts}} Kaufnebenkosten abdecken",
+    "target": "Angestrebter Kaufpreis (€)",
+    "optional": "– optional",
+    "targetPlaceholder": "z. B. 450000",
+    "verdict": {
+      "green": "Gut finanzierbar",
+      "amber": "Grenzwertig – mit Vorsicht planen"
+    },
+    "incomeBound": "Ihr Einkommen ist die Grenze – mehr Eigenkapital erhöht diesen Höchstwert nicht.",
+    "maxProperty": "Max. Kaufpreis",
+    "maxLoan": "Max. Darlehensbetrag",
+    "monthlyPayment": "Geschätzte Monatsrate",
+    "terms": "{{rate}} p. a. · {{years}} Jahre",
+    "targetOk": "Ihr angestrebter Kaufpreis ist erreichbar.",
+    "blocker": {
+      "both": "Für Ihren Wunschpreis reichen weder Eigenkapital noch Einkommen",
+      "income": "Für Ihren Wunschpreis ist das Einkommen der begrenzende Faktor",
+      "equity": "Für Ihren Wunschpreis brauchen Sie mehr Eigenkapital"
+    },
+    "equityGap": "Sie brauchen etwa <strong>{{amount}}</strong> mehr Ersparnisse, um Eigenkapital und Kaufnebenkosten abzudecken.",
+    "incomeGap": "Die Monatsrate läge über der Grenze von {{dti}} Ihres Einkommens. Erwägen Sie einen niedrigeren Kaufpreis oder ein höheres Einkommen.",
+    "assumptions": "Die Schätzung geht von {{rate}} Festzins, {{years}} Jahren Laufzeit, einer Belastungsgrenze von {{dti}} des Einkommens und ca. {{closingCosts}} Kaufnebenkosten aus. Die tatsächlichen Entscheidungen der Banken weichen ab. Dies ist keine Finanzberatung.",
+    "copy": "Schätzung kopieren",
+    "copied": "Schätzung in die Zwischenablage kopiert",
+    "copyFailed": "Kopieren in die Zwischenablage nicht möglich",
+    "export": {
+      "heading": "Schätzung Finanzierungsbudget – HeimPath",
+      "maxProperty": "Max. Kaufpreis: {{amount}}",
+      "maxLoan": "Max. Darlehensbetrag: {{amount}}",
+      "monthlyPayment": "Geschätzte Monatsrate: {{amount}} ({{rate}} p. a., {{years}} Jahre)",
+      "verdict": "Ergebnis: {{verdict}}",
+      "equityGap": "Wunschpreis: zusätzliches Eigenkapital nötig: {{amount}}",
+      "incomeGap": "Wunschpreis: Monatsrate läge über der Grenze von {{dti}} des Einkommens"
+    }
+  },
+  "bankGuide": {
+    "metaTitle": "Deutsches Bankkonto ohne Wohnsitz in Deutschland - HeimPath",
+    "metaDescription": "So eröffnen Sie als ausländischer Käufer oder ohne Wohnsitz in Deutschland ein deutsches Bankkonto. N26, DKB, Deutsche Bank und Commerzbank im Vergleich, nötige Unterlagen und der Ablauf Schritt für Schritt.",
+    "breadcrumb": "Ratgeber Bankkonto",
+    "title": "Deutsches Bankkonto für ausländische Käufer",
+    "intro": "Für die Auszahlung des Darlehens, die Notarkosten und Lastschriften rund um die Immobilie brauchen Sie eine deutsche IBAN. Dieser Ratgeber zeigt, welche Banken Kunden ohne Wohnsitz in Deutschland annehmen und wie Sie vor dem Kauf ein Konto eröffnen.",
+    "startEarlyHeading": "Früh anfangen – planen Sie 4–8 Wochen ein",
+    "startEarlyBody": "Wer weder EU-Bürger ist noch in Deutschland wohnt, sollte die Kontoeröffnung angehen, sobald die Kaufentscheidung steht. Banken verlangen eine deutsche Steuer-ID (2–6 Wochen Wartezeit), und die Identitäts- und Geldwäscheprüfung kostet zusätzlich Zeit. Wenn Sie das parallel zur Immobiliensuche erledigen, vermeiden Sie Verzögerungen beim Notartermin.",
+    "comparisonHeading": "Banken im Vergleich",
+    "comparisonBody": "Deutsche Banken verlangen meist eine Meldeadresse (Anmeldung). Die vier Banken unten unterscheiden sich darin, wen sie als Kunden annehmen – prüfen Sie also zuerst die Zeile „Nimmt an“.",
+    "documentsHeading": "Nötige Unterlagen",
+    "processHeading": "Ablauf der Kontoeröffnung",
+    "accepts": "Nimmt an",
+    "accountFee": "Kontoführung",
+    "timeToOpen": "Dauer der Eröffnung",
+    "englishSupport": "Englischer Service",
+    "process": "Ablauf",
+    "banks": [
+      {
+        "name": "N26",
+        "badge": "Nur EU",
+        "accepts": "Personen mit Wohnsitz in der EU / im EWR",
+        "accountFee": "0–16,90 € pro Monat",
+        "timeToOpen": "5–10 Min. (VideoIdent)",
+        "englishSupport": "App komplett auf Englisch",
+        "process": "Komplett online – VideoIdent per Smartphone",
+        "notes": "Geeignet für Personen mit Wohnsitz in der EU. Kein Filialbesuch nötig. Kostenloses Basiskonto verfügbar. Antragsteller aus Nicht-EU-Staaten und ohne Wohnsitz in Deutschland werden nicht angenommen."
+      },
+      {
+        "name": "DKB (Deutsche Kreditbank)",
+        "badge": "Nur mit Wohnsitz in der EU",
+        "accepts": "Personen mit Wohnsitz in der EU und Anmeldung",
+        "accountFee": "0 € (kostenlos)",
+        "timeToOpen": "1–3 Werktage",
+        "englishSupport": "Nur Deutsch",
+        "process": "Online-Antrag + PostIdent in einer Postfiliale",
+        "notes": "Kostenloses Girokonto mit Visa-Karte. Setzt eine Meldeadresse in Deutschland (Anmeldung) voraus. Gut für EU-Bürger, die bereits in Deutschland leben."
+      },
+      {
+        "name": "Deutsche Bank",
+        "badge": "Auch für Nicht-EU-Bürger",
+        "accepts": "EU- und Nicht-EU-Bürger, mit und ohne Wohnsitz in Deutschland",
+        "accountFee": "5,90–12,90 € pro Monat",
+        "timeToOpen": "1–2 Wochen (Termin in der Filiale)",
+        "englishSupport": "Englisch in größeren Städten möglich",
+        "process": "Ohne Wohnsitz in Deutschland ist ein Termin in der Filiale nötig",
+        "notes": "Eine der wenigen großen Banken, die Kunden ohne Wohnsitz in Deutschland annehmen. Termin erforderlich. Für Nicht-EU-Bürger ohne Wohnsitz in Deutschland kann die Bearbeitung wegen der Identitäts- und Geldwäscheprüfung 2–4 Wochen dauern."
+      },
+      {
+        "name": "Commerzbank",
+        "badge": "Auch für Nicht-EU-Bürger",
+        "accepts": "EU- und Nicht-EU-Bürger, mit und ohne Wohnsitz in Deutschland",
+        "accountFee": "0–12,90 € pro Monat",
+        "timeToOpen": "1–2 Wochen (Termin in der Filiale)",
+        "englishSupport": "Englisch in größeren Städten möglich",
+        "process": "Termin in der Filiale; mit Wohnsitz in der EU auch online möglich",
+        "notes": "Dichtes Filialnetz in ganz Deutschland. Kostenloses Konto bei Gehaltseingang möglich. Ohne Wohnsitz in Deutschland sollten Sie rechtzeitig einen Termin vereinbaren und alle Unterlagen mitbringen."
+      }
+    ],
+    "requirements": [
+      {
+        "citizenshipType": "EU-/EWR-Staatsangehörige",
+        "badge": "Am einfachsten",
+        "documents": [
+          "Gültiger EU-/EWR-Reisepass oder Personalausweis",
+          "Deutsche Adresse (Anmeldebestätigung) – für DKB, Volksbank usw.",
+          "Steueridentifikationsnummer – optional, beschleunigt aber die Eröffnung"
+        ]
+      },
+      {
+        "citizenshipType": "Nicht-EU-Bürger mit Wohnsitz in Deutschland",
+        "badge": "Mittel",
+        "documents": [
+          "Reisepass",
+          "Gültiger Aufenthaltstitel",
+          "Anmeldebestätigung",
+          "Deutsche Steueridentifikationsnummer",
+          "Einkommensnachweis oder Arbeitsvertrag"
+        ]
+      },
+      {
+        "citizenshipType": "Nicht-EU-Bürger ohne Wohnsitz in Deutschland (ausländische Käufer)",
+        "badge": "Braucht Planung",
+        "documents": [
+          "Reisepass (ggf. als beglaubigte Kopie)",
+          "Deutsche Steueridentifikationsnummer – über das Finanzamt beantragen",
+          "Nachweis des Zwecks: Kaufvertrag, Schriftverkehr mit dem Notar",
+          "Kontoauszüge der letzten 3 Monate aus dem Heimatland",
+          "Einkommensnachweis (Gehaltsabrechnungen oder Steuererklärungen)",
+          "Adressnachweis im Heimatland"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "title": "Deutsche Steuer-ID besorgen",
+        "duration": "2–6 Wochen",
+        "description": "Beantragen Sie sie bei Ihrem Finanzamt oder, ohne Wohnsitz in Deutschland, über das Bundeszentralamt für Steuern. Banken fragen in der Regel nach der Steueridentifikationsnummer, und auch für den Immobilienbesitz wird sie gebraucht."
+      },
+      {
+        "title": "Bank wählen und Antrag stellen",
+        "duration": "1 Tag",
+        "description": "Mit Wohnsitz in der EU: online bei N26 oder DKB beantragen – die Identifizierung per VideoIdent oder PostIdent dauert nur Minuten. Nicht-EU-Bürger oder ohne Wohnsitz in Deutschland: Termin in einer Filiale der Deutschen Bank oder Commerzbank vereinbaren. Planen Sie 2–4 Wochen Vorlauf ein."
+      },
+      {
+        "title": "Identität bestätigen",
+        "duration": "1–3 Tage",
+        "description": "VideoIdent: Videoanruf mit einer Prüferin oder einem Prüfer über Ihr Smartphone. PostIdent: mit Ihren Unterlagen in eine Filiale der Deutschen Post gehen. Filiale: persönlicher Termin. Ohne Wohnsitz in Deutschland brauchen Sie meist PostIdent oder einen Termin in der Filiale."
+      },
+      {
+        "title": "IBAN und Karte erhalten",
+        "duration": "5–14 Werktage",
+        "description": "Nach der Prüfung erhalten Sie Ihre IBAN per Post oder E-Mail. Die Debit- bzw. Kreditkarte folgt innerhalb von 7–10 Werktagen. Ihre IBAN können Sie sofort an Notar und Kreditgeber weitergeben."
+      }
+    ],
+    "ctas": {
+      "mortgageGuideTitle": "Ratgeber Baufinanzierung für ausländische Käufer",
+      "mortgageGuideBody": "Erfahren Sie, welche Finanzierung, welcher Beleihungsauslauf und welche Unterlagen für Ihren Aufenthaltsstatus gelten.",
+      "mortgageGuideButton": "Zum Finanzierungsratgeber",
+      "preQualifyTitle": "Finanzierung vorab prüfen lassen",
+      "rentVsBuyTitle": "Noch unentschieden, ob Kaufen oder Mieten?",
+      "rentVsBuyBody": "Vergleichen Sie die tatsächlichen langfristigen Kosten von Kaufen und Mieten – mit Kaufnebenkosten, Vermögensaufbau und entgangener Rendite."
+    }
+  },
+  "checklist": {
+    "metaTitle": "Checkliste 2026 für den Immobilienkauf in Deutschland als Expat - HeimPath",
+    "metaDescription": "Kostenlose Checkliste auf zwei Seiten (auf Englisch) für den Wohnungskauf in Deutschland als Expat: Budget und Kaufnebenkosten, Unterlagen, Besichtigung, Notar und was nach der Unterschrift passiert.",
+    "title": "Checkliste 2026 für den Immobilienkauf in Deutschland als Expat",
+    "subtitle": "Zwei Seiten auf Englisch, mit den deutschen Fachbegriffen, die Ihnen begegnen. Haken Sie jeden Punkt ab, vom Budget bis zur Schlüsselübergabe.",
+    "inside": [
+      "Ihr echtes Budget: Kaufpreis plus 5,5–12 % Kaufnebenkosten, mit Rechenbeispiel",
+      "Die Unterlagen, die Sie vor einem Angebot anfordern sollten, und worauf Sie darin achten",
+      "Prüfpunkte bei der Besichtigung: Feuchtigkeit, Heizung, Fenster und Zustand des Gebäudes",
+      "Finanzierungsfragen, die zählen, wenn Sie Deutschland vielleicht wieder verlassen",
+      "Der Notartermin: die Zwei-Wochen-Frist für den Entwurf und was Sie prüfen sollten",
+      "Die sechs Schritte zwischen Unterschrift und Schlüsselübergabe"
+    ],
+    "asOf": "Stand: Dezember 2026. Allgemeine Informationen, keine Rechts-, Steuer- oder Finanzierungsberatung.",
+    "offer": {
+      "title": "Kostenlose Checkliste anfordern (auf Englisch)",
+      "email": "E-Mail",
+      "loading": "Wird geladen …",
+      "privacy": "Datenschutzerklärung",
+      "submit": "Checkliste per E-Mail erhalten",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    },
+    "confirm": {
+      "metaTitle": "E-Mail-Adresse bestätigen - HeimPath",
+      "readyTitle": "Ihre Checkliste ist bereit",
+      "readyBody": "Den Link haben wir Ihnen auch per E-Mail geschickt. Danke für Ihre Bestätigung.",
+      "download": "Checkliste herunterladen (PDF, auf Englisch)",
+      "foundFlat": "Wohnung gefunden?",
+      "evaluate": "Zahlen und Warnsignale prüfen",
+      "brokenTitle": "Dieser Link funktioniert nicht",
+      "requestAgain": "Bitte fordern Sie die Checkliste erneut an.",
+      "incomplete": "Der Link ist unvollständig. Bitte fordern Sie die Checkliste erneut an.",
+      "requestButton": "Checkliste anfordern",
+      "confirming": "Ihre E-Mail-Adresse wird bestätigt …"
+    },
+    "unsubscribe": {
+      "metaTitle": "Abmelden - HeimPath",
+      "title": "Von den HeimPath-Tipps abmelden",
+      "done": "Sie sind abgemeldet. Wir schicken Ihnen keine Tipps mehr.",
+      "body": "Sie erhalten dann keine E-Mails mit Tipps zum Kauf mehr. E-Mails zu Ihrem Konto, falls Sie eines haben, sind davon nicht betroffen.",
+      "button": "Abmelden",
+      "invalid": "Dieser Link ist ungültig.",
+      "incomplete": "Der Link ist unvollständig."
+    }
+  }
+}

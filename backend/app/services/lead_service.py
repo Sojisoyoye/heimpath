@@ -37,11 +37,56 @@ CHECKLIST_FILE = "heimpath-expat-buying-checklist-2026.pdf"
 CONFIRM_VALID_DAYS = 7
 UNSUBSCRIBE_VALID_DAYS = 730
 
-# Shown next to the checkbox and stored with every lead as proof of consent.
-# Change it only together with the frontend form and the privacy policy.
+# Shown next to the checkbox, in the form page's language, and stored with
+# every lead as proof of consent. Change it only together with the frontend
+# form and the privacy policy.
 CONSENT_TEXT = (
     "Send me the checklist and occasional emails with tips for buying property "
     "in Germany. I can unsubscribe at any time with one click."
+)
+CONSENT_TEXTS = {
+    "en": CONSENT_TEXT,
+    "de": (
+        "Senden Sie mir die Checkliste und gelegentlich E-Mails mit Tipps zum "
+        "Immobilienkauf in Deutschland. Ich kann mich jederzeit mit einem Klick "
+        "abmelden."
+    ),
+}
+
+
+def consent_text(language: object) -> str:
+    """The consent wording in ``language`` (English if unsupported)."""
+    return CONSENT_TEXTS[resolve_language(language)]
+
+
+# Public pages with a German version under /de, for the links in the lead
+# emails. Mirrors frontend/src/common/constants/localizedPages.json: German
+# recipients get the /de URL, since a public page without the prefix is
+# always shown in English.
+GERMAN_PAGES = (
+    "/",
+    "/pricing",
+    "/imprint",
+    "/privacy",
+    "/terms",
+    "/glossary",
+    "/laws",
+    "/articles",
+    "/tools",
+    "/mortgage-guide",
+    "/bank-account-guide",
+    "/mortgages",
+    "/guides",
+    "/checklist",
+)
+GERMAN_PAGE_PREFIXES = (
+    "/articles/",
+    "/glossary/",
+    "/laws/",
+    "/tools/",
+    "/mortgages/",
+    "/guides/",
+    "/checklist/",
 )
 
 _PURPOSE_CONFIRM = "lead_confirm"
@@ -92,6 +137,19 @@ def _read_token(token: str, purpose: str) -> uuid.UUID | None:
         return None
 
 
+def localized_path(path: str, language: str | None) -> str:
+    """``path`` with the /de prefix when the page exists in German."""
+    if resolve_language(language) == "de" and (
+        path in GERMAN_PAGES or path.startswith(GERMAN_PAGE_PREFIXES)
+    ):
+        return f"/de{path}"
+    return path
+
+
+def _frontend_url(path: str, language: str | None) -> str:
+    return f"{settings.FRONTEND_HOST.rstrip('/')}{localized_path(path, language)}"
+
+
 def confirm_token(lead_id: uuid.UUID) -> str:
     return _token(lead_id, _PURPOSE_CONFIRM, CONFIRM_VALID_DAYS)
 
@@ -100,10 +158,13 @@ def unsubscribe_token(lead_id: uuid.UUID) -> str:
     return _token(lead_id, _PURPOSE_UNSUBSCRIBE, UNSUBSCRIBE_VALID_DAYS)
 
 
-def unsubscribe_links(lead_id: uuid.UUID) -> tuple[str, str]:
-    """(page link for the email footer, one-click URL for List-Unsubscribe)."""
+def unsubscribe_links(
+    lead_id: uuid.UUID, language: str | None = None
+) -> tuple[str, str]:
+    """(page link for the email footer, one-click URL for List-Unsubscribe).
+    The page link is the German page for German leads."""
     token = unsubscribe_token(lead_id)
-    page = f"{settings.FRONTEND_HOST.rstrip('/')}/checklist/unsubscribe?token={token}"
+    page = f"{_frontend_url('/checklist/unsubscribe', language)}?token={token}"
     one_click = (
         f"{settings.backend_url.rstrip('/')}{settings.API_V1_STR}"
         f"/leads/unsubscribe/one-click?token={token}"
@@ -118,7 +179,7 @@ def unsubscribe_links(lead_id: uuid.UUID) -> tuple[str, str]:
 
 def build_confirm_email(lead: Lead) -> EmailData:
     link = (
-        f"{settings.FRONTEND_HOST.rstrip('/')}/checklist/confirm"
+        f"{_frontend_url('/checklist/confirm', lead.language)}"
         f"?token={confirm_token(lead.id)}"
     )
     strings = email_copy("lead_confirm", lead.language)
@@ -140,7 +201,7 @@ def build_confirm_email(lead: Lead) -> EmailData:
 
 def build_checklist_email(lead: Lead) -> tuple[EmailData, str]:
     """The download email and its one-click unsubscribe URL."""
-    page, one_click = unsubscribe_links(lead.id)
+    page, one_click = unsubscribe_links(lead.id, lead.language)
     strings = email_copy("lead_checklist", lead.language)
     title = strings["checklist_title"]
     html = render_email_template(
@@ -213,7 +274,8 @@ def request_checklist(
     if language is not None or lead.language is None:
         lead.language = resolve_language(language)
     lead.source = source[:50]
-    lead.consent_text = CONSENT_TEXT
+    # The wording the form showed, in the form page's language.
+    lead.consent_text = consent_text(language)
     lead.consent_at = now
     lead.confirmed_at = None
     lead.unsubscribed_at = None

@@ -2,11 +2,13 @@ import { useMutation } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Download } from "lucide-react"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 
 import { LeadsService } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { Button } from "@/components/ui/button"
 import { apiErrorMessage } from "@/hooks/queries/useBetaProgramQueries"
+import { i18next } from "@/i18n"
 import { track } from "@/lib/analytics"
 
 /******************************************************************************
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/_public/checklist/confirm")({
   }),
   head: () => ({
     meta: [
-      { title: "Confirm your email - HeimPath" },
+      { title: i18next.t("guides:checklist.confirm.metaTitle") },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/_public/checklist/confirm")({
 ******************************************************************************/
 
 function ConfirmPage() {
+  const { t } = useTranslation("guides")
   const { token } = Route.useSearch()
   const confirm = useMutation({
     mutationFn: (value: string) =>
@@ -46,9 +49,11 @@ function ConfirmPage() {
     <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
       {confirm.isSuccess ? (
         <>
-          <h1 className="text-2xl font-bold">Your checklist is ready</h1>
+          <h1 className="text-2xl font-bold">
+            {t("checklist.confirm.readyTitle")}
+          </h1>
           <p className="text-muted-foreground">
-            We also emailed you the link. Thanks for confirming.
+            {t("checklist.confirm.readyBody")}
           </p>
           <Button asChild size="lg">
             <a
@@ -58,33 +63,37 @@ function ConfirmPage() {
               onClick={() => track(ANALYTICS_EVENTS.leadMagnetDownloaded)}
             >
               <Download className="mr-2 h-4 w-4" aria-hidden />
-              Download the checklist (PDF)
+              {t("checklist.confirm.download")}
             </a>
           </Button>
           <p className="text-sm">
-            Found a flat?{" "}
+            {t("checklist.confirm.foundFlat")}{" "}
             <Link to="/evaluate" className="underline underline-offset-4">
-              Check its numbers and red flags
+              {t("checklist.confirm.evaluate")}
             </Link>
           </p>
         </>
       ) : confirm.isError || !token ? (
         <>
-          <h1 className="text-2xl font-bold">This link doesn't work</h1>
+          <h1 className="text-2xl font-bold">
+            {t("checklist.confirm.brokenTitle")}
+          </h1>
           <p className="text-muted-foreground" data-testid="confirm-error">
             {token
               ? apiErrorMessage(
                   confirm.error,
-                  "Please request the checklist again.",
+                  t("checklist.confirm.requestAgain"),
                 )
-              : "The link is incomplete. Please request the checklist again."}
+              : t("checklist.confirm.incomplete")}
           </p>
           <Button asChild variant="outline">
-            <Link to="/checklist">Request the checklist</Link>
+            <Link to="/checklist">{t("checklist.confirm.requestButton")}</Link>
           </Button>
         </>
       ) : (
-        <p className="text-muted-foreground">Confirming your email…</p>
+        <p className="text-muted-foreground">
+          {t("checklist.confirm.confirming")}
+        </p>
       )}
     </div>
   )

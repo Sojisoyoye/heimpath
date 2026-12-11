@@ -102,7 +102,7 @@
           "Die meisten Banken erwarten, dass Sie diese Kosten aus eigenen Mitteln zahlen und nicht über den Kredit. Planen Sie sie ein, bevor Sie sich Preise ansehen."
         ],
         "cta_label": "Kaufnebenkosten berechnen",
-        "links": ["Grunderwerbsteuer nach Bundesland (auf Englisch)"]
+        "links": ["Grunderwerbsteuer nach Bundesland"]
       },
       "mortgages": {
         "subject": "Baufinanzierung in Deutschland als Expat",
@@ -120,7 +120,7 @@
           "Ein Finanzierungsvermittler, der mit Expats arbeitet, kann mehrere Banken auf einmal vergleichen."
         ],
         "cta_label": "Möglichen Kreditbetrag berechnen",
-        "links": ["Baufinanzierung mit Blauer Karte EU (auf Englisch)", "Finanzierungsmöglichkeiten für Ausländer"]
+        "links": ["Baufinanzierung mit Blauer Karte EU", "Finanzierungsmöglichkeiten für Ausländer"]
       },
       "notary": {
         "subject": "Was beim Notar passiert",
