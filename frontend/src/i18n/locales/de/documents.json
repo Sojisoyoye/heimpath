@@ -1,0 +1,35 @@
+{
+  "types": {
+    "kaufvertrag": "Kaufvertrag",
+    "mietvertrag": "Mietvertrag",
+    "expose": "Exposé",
+    "nebenkostenabrechnung": "Nebenkostenabrechnung",
+    "grundbuchauszug": "Grundbuchauszug",
+    "teilungserklaerung": "Teilungserklärung",
+    "hausgeldabrechnung": "Hausgeldabrechnung",
+    "wohnungsgrundriss": "Wohnungsgrundriss",
+    "weg_protokolle": "WEG-Protokoll",
+    "unknown": "Dokument"
+  },
+  "shared": {
+    "pageTitle": "Geteilte Dokumentübersetzung - HeimPath",
+    "pageDescription": "Ein auf HeimPath übersetztes deutsches Immobiliendokument: die erste Seite auf Deutsch und Englisch.",
+    "kind": "Dokumentübersetzung",
+    "languagePair": "Übersetzung {{source}} → {{target}}",
+    "original": "Original ({{language}})",
+    "translation": "Übersetzung ({{language}})",
+    "noOriginalText": "Auf dieser Seite wurde kein Text erkannt.",
+    "noTranslation": "Für diese Seite liegt keine Übersetzung vor.",
+    "previewNote_one": "Diese Vorschau zeigt {{shown}} von {{count}} Seite.",
+    "previewNote_other": "Diese Vorschau zeigt {{shown}} von {{count}} Seiten.",
+    "notFoundHeading": "Geteiltes Dokument nicht gefunden",
+    "notFoundMessage": "Dieser Link ist ungültig, wurde vom Eigentümer deaktiviert oder das Dokument wurde gelöscht.",
+    "unavailableHeading": "Nicht verfügbar",
+    "unavailableMessage": "Geteilte Dokumentübersetzungen sind derzeit nicht verfügbar.",
+    "errorHeading": "Dokument konnte nicht geladen werden",
+    "errorMessage": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "ctaHeading": "Sie möchten ein deutsches Immobiliendokument verstehen?",
+    "ctaDescription": "HeimPath übersetzt deutsche Immobiliendokumente wie Kaufvertrag, Mietvertrag oder Grundbuchauszug ins Englische und markiert die Klauseln, die Sie prüfen sollten. Legen Sie dazu kostenlos ein Konto an.",
+    "ctaLabel": "HeimPath kostenlos testen"
+  }
+}

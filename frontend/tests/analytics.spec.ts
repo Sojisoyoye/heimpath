@@ -54,7 +54,10 @@ function redactionCases(origin: string) {
       page(`/shared/evaluation/${SECRET}`),
       expected("/shared/evaluation/$shareId"),
     ],
-    [page(`/documents/shared/${SECRET}`), expected("/404")],
+    [
+      page(`/documents/shared/${SECRET}`),
+      expected("/documents/shared/$shareId"),
+    ],
     [
       page(`/contract-explainer/shared/${SECRET}`),
       expected("/contract-explainer/shared/$shareId"),

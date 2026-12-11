@@ -248,3 +248,63 @@ def test_shared_preview_still_hides_analyses(client: TestClient, db: Session) ->
     assert translation["kaufvertrag_analysis"] is None
     assert translation["type_analysis"] is None
     assert translation["glossary_links"] == []
+
+
+def test_shared_preview_exposes_no_owner_data(client: TestClient, db: Session) -> None:
+    """The public share pins its field set and carries no owner data."""
+    headers, user_id = _user_headers(client, db)
+    document = _completed_document(db, user_id, DocumentType.MIETVERTRAG)
+    document.original_filename = "Mietvertrag Erika Mustermann Hauptstr 5.pdf"
+    document.error_message = "stale error"
+    db.add(document)
+    db.commit()
+    r = client.post(f"{BASE}/{document.id}/share", headers=headers)
+    share_id = r.json()["share_id"]
+
+    r = client.get(f"{BASE}/shared/{share_id}")
+
+    assert r.status_code == 200
+    data = r.json()
+    assert set(data) == {
+        "id",
+        "original_filename",
+        "file_size_bytes",
+        "page_count",
+        "document_type",
+        "status",
+        "error_message",
+        "share_id",
+        "journey_step_id",
+        "created_at",
+        "expires_at",
+        "translation",
+        "requires_subscription",
+        "upgrade_cta",
+    }
+    assert set(data["translation"]) == {
+        "id",
+        "document_id",
+        "source_language",
+        "target_language",
+        "language",
+        "translated_pages",
+        "clauses_detected",
+        "risk_warnings",
+        "kaufvertrag_analysis",
+        "type_analysis",
+        "glossary_links",
+        "processing_started_at",
+        "processing_completed_at",
+        "requires_manual_review",
+        "translation_confidence_score",
+        "partial_translation_coverage",
+        "disclaimer",
+    }
+    assert data["original_filename"] == "document.pdf"
+    assert data["journey_step_id"] is None
+    assert data["error_message"] is None
+    assert data["translation"]["language"] == "de"
+    body = r.text
+    assert "Mustermann" not in body
+    assert user_id not in body
+    assert "@" not in body

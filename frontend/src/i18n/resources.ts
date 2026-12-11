@@ -14,6 +14,7 @@ import deCommon from "./locales/de/common.json"
 import deContract from "./locales/de/contract.json"
 import deDashboard from "./locales/de/dashboard.json"
 import deDisclaimer from "./locales/de/disclaimer.json"
+import deDocuments from "./locales/de/documents.json"
 import deErrors from "./locales/de/errors.json"
 import deEvaluate from "./locales/de/evaluate.json"
 import deGuides from "./locales/de/guides.json"
@@ -35,6 +36,7 @@ import enCommon from "./locales/en/common.json"
 import enContract from "./locales/en/contract.json"
 import enDashboard from "./locales/en/dashboard.json"
 import enDisclaimer from "./locales/en/disclaimer.json"
+import enDocuments from "./locales/en/documents.json"
 import enErrors from "./locales/en/errors.json"
 import enEvaluate from "./locales/en/evaluate.json"
 import enGuides from "./locales/en/guides.json"
@@ -61,6 +63,7 @@ export const resources = {
     contract: enContract,
     dashboard: enDashboard,
     disclaimer: enDisclaimer,
+    documents: enDocuments,
     errors: enErrors,
     evaluate: enEvaluate,
     guides: enGuides,
@@ -84,6 +87,7 @@ export const resources = {
     contract: deContract,
     dashboard: deDashboard,
     disclaimer: deDisclaimer,
+    documents: deDocuments,
     errors: deErrors,
     evaluate: deEvaluate,
     guides: deGuides,
