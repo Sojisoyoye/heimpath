@@ -1,0 +1,117 @@
+{
+  "pageTitle": {
+    "list": "Expertenverzeichnis - HeimPath",
+    "detail": "Experte - HeimPath"
+  },
+  "page": {
+    "title": "Expertenverzeichnis",
+    "subtitle": "Finden Sie geprüfte zweisprachige Fachleute, die Sie beim Immobilienkauf in Deutschland unterstützen",
+    "loadErrorTitle": "Profil konnte nicht geladen werden",
+    "loadErrorBody": "Dieses Profil wurde nicht gefunden oder konnte nicht geladen werden."
+  },
+  "types": {
+    "lawyer": "Rechtsanwalt",
+    "notary": "Notar",
+    "tax_advisor": "Steuerberater",
+    "mortgage_broker": "Finanzierungsvermittler",
+    "real_estate_agent": "Immobilienmakler"
+  },
+  "services": {
+    "buying": "Kauf",
+    "selling": "Verkauf",
+    "rental": "Miete",
+    "tax": "Steuern",
+    "legal": "Recht"
+  },
+  "verified": "Geprüft",
+  "reviewCount_one": "{{count}} Bewertung",
+  "reviewCount_other": "{{count}} Bewertungen",
+  "stars": {
+    "display": "{{rating}} von {{max}} Sternen",
+    "rate_one": "Mit {{count}} Stern bewerten",
+    "rate_other": "Mit {{count}} Sternen bewerten"
+  },
+  "save": {
+    "add": "Experten merken",
+    "remove": "Aus der Merkliste entfernen"
+  },
+  "card": {
+    "recommendedBy": "Von {{percent}} empfohlen",
+    "viewProfile": "Profil ansehen →"
+  },
+  "filters": {
+    "title": "Filter",
+    "allTypes": "Alle Berufe",
+    "allCities": "Alle Städte",
+    "allLanguages": "Alle Sprachen",
+    "anyRating": "Jede Bewertung",
+    "minRating": "Ab {{rating}} Sternen",
+    "sortBy": "Sortieren nach",
+    "sort": {
+      "rating": "Beste Bewertung",
+      "reviews": "Meiste Bewertungen",
+      "recommended": "Am häufigsten empfohlen"
+    },
+    "clear": "Zurücksetzen"
+  },
+  "list": {
+    "loadError": "Die Experten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "emptyTitle": "Keine Experten gefunden",
+    "emptyBody": "Passen Sie Ihre Filter an, um Experten zu finden.",
+    "showing": "{{shown}} von {{total}} Experten"
+  },
+  "detail": {
+    "back": "Zurück zum Verzeichnis",
+    "about": "Profil",
+    "trustSignals": "Vertrauensmerkmale",
+    "recommendedRate": "{{percent}} Weiterempfehlung",
+    "basedOn_one": "Basierend auf {{count}} Bewertung",
+    "basedOn_other": "Basierend auf {{count}} Bewertungen",
+    "responseTimeScore": "Antwortzeit {{score}}/5",
+    "averageRating": "Durchschnittliche Bewertung",
+    "topServices": "Häufigste Leistungen",
+    "reviews": "Bewertungen ({{count}})",
+    "noReviews": "Noch keine Bewertungen. Schreiben Sie die erste!",
+    "contactInfo": "Kontakt",
+    "contact": "Experten kontaktieren",
+    "referralClicks_one": "{{count}} Vermittlungsklick",
+    "referralClicks_other": "{{count}} Vermittlungsklicks"
+  },
+  "review": {
+    "recommends": "Empfiehlt weiter",
+    "doesNotRecommend": "Empfiehlt nicht weiter",
+    "responseScore": "Antwortzeit: {{score}}/5"
+  },
+  "reviewForm": {
+    "loginPrompt": "Bitte melden Sie sich an, um eine Bewertung zu schreiben.",
+    "submitted": "Ihre Bewertung wurde gesendet.",
+    "submitError": "Ihre Bewertung konnte nicht gesendet werden. Möglicherweise haben Sie diesen Experten bereits bewertet.",
+    "title": "Bewertung schreiben",
+    "rating": "Bewertung",
+    "comment": "Kommentar (optional)",
+    "commentPlaceholder": "Teilen Sie Ihre Erfahrungen …",
+    "serviceUsed": "In Anspruch genommene Leistung (optional)",
+    "selectService": "Leistung auswählen",
+    "languageUsed": "Gesprochene Sprache (optional)",
+    "languagePlaceholder": "z. B. Englisch, Deutsch",
+    "wouldRecommend": "Würden Sie weiterempfehlen? (optional)",
+    "yes": "Ja",
+    "no": "Nein",
+    "responseTime": "Antwortzeit (optional)",
+    "submitting": "Wird gesendet …",
+    "submit": "Bewertung senden"
+  },
+  "contact": {
+    "title": "{{name}} kontaktieren",
+    "description": "Senden Sie diesem Experten direkt eine Nachricht. Ihre Anfrage wird per E-Mail zugestellt.",
+    "name": "Ihr Name",
+    "namePlaceholder": "Max Mustermann",
+    "email": "Ihre E-Mail-Adresse",
+    "emailPlaceholder": "sie@beispiel.de",
+    "message": "Nachricht",
+    "messagePlaceholder": "Beschreiben Sie, wobei Sie Unterstützung brauchen …",
+    "cancel": "Abbrechen",
+    "sending": "Wird gesendet …",
+    "send": "Anfrage senden"
+  }
+}

@@ -5,6 +5,7 @@
 
 import { Star } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 
 interface IProps {
@@ -38,6 +39,7 @@ function StarRating(props: Readonly<IProps>) {
     onRate,
   } = props
   const [hoverRating, setHoverRating] = useState(0)
+  const { t } = useTranslation("professionals")
 
   const displayRating = hoverRating || rating
 
@@ -45,7 +47,7 @@ function StarRating(props: Readonly<IProps>) {
     ? {}
     : {
         role: "img" as const,
-        "aria-label": `${rating} out of ${maxStars} stars`,
+        "aria-label": t("stars.display", { rating, max: maxStars }),
       }
 
   return (
@@ -76,7 +78,7 @@ function StarRating(props: Readonly<IProps>) {
           <button
             key={starValue}
             type="button"
-            aria-label={`Rate ${starValue} star${starValue > 1 ? "s" : ""}`}
+            aria-label={t("stars.rate", { count: starValue })}
             className="cursor-pointer hover:scale-110 transition-colors"
             onClick={() => onRate?.(starValue)}
             onMouseEnter={() => setHoverRating(starValue)}

@@ -4,6 +4,8 @@
  */
 
 import { Filter, X } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { formatNumber } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,7 +20,6 @@ import type {
   ProfessionalFilter,
   ProfessionalType,
 } from "@/models/professional"
-import { PROFESSIONAL_TYPE_LABELS } from "@/models/professional"
 
 interface IProps {
   filters: ProfessionalFilter
@@ -37,17 +38,9 @@ const PROFESSIONAL_TYPES: ProfessionalType[] = [
   "real_estate_agent",
 ]
 
-const MIN_RATINGS = [
-  { value: "3", label: "3+ stars" },
-  { value: "4", label: "4+ stars" },
-  { value: "4.5", label: "4.5+ stars" },
-]
+const MIN_RATINGS = [3, 4, 4.5]
 
-const SORT_OPTIONS = [
-  { value: "rating", label: "Highest rated" },
-  { value: "reviews", label: "Most reviewed" },
-  { value: "recommended", label: "Most recommended" },
-]
+const SORT_OPTIONS = ["rating", "reviews", "recommended"] as const
 
 /******************************************************************************
                               Components
@@ -57,6 +50,7 @@ const SORT_OPTIONS = [
 function ProfessionalFilters(props: Readonly<IProps>) {
   const { filters, onFiltersChange } = props
   const { data: filterOptions } = useProfessionalFilterOptions()
+  const { t } = useTranslation("professionals")
 
   const cities = filterOptions?.cities ?? []
   const languages = filterOptions?.languages ?? []
@@ -76,7 +70,7 @@ function ProfessionalFilters(props: Readonly<IProps>) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Filter className="h-4 w-4 text-muted-foreground" />
-        <span className="text-sm font-medium">Filters</span>
+        <span className="text-sm font-medium">{t("filters.title")}</span>
         {activeFilterCount > 0 && (
           <Badge variant="secondary" className="text-xs">
             {activeFilterCount}
@@ -96,13 +90,13 @@ function ProfessionalFilters(props: Readonly<IProps>) {
           }
         >
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="All types" />
+            <SelectValue placeholder={t("filters.allTypes")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All types</SelectItem>
+            <SelectItem value="all">{t("filters.allTypes")}</SelectItem>
             {PROFESSIONAL_TYPES.map((type) => (
               <SelectItem key={type} value={type}>
-                {PROFESSIONAL_TYPE_LABELS[type]}
+                {t(`types.${type}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -120,10 +114,10 @@ function ProfessionalFilters(props: Readonly<IProps>) {
           }
         >
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="All cities" />
+            <SelectValue placeholder={t("filters.allCities")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All cities</SelectItem>
+            <SelectItem value="all">{t("filters.allCities")}</SelectItem>
             {cities.map((city) => (
               <SelectItem key={city} value={city}>
                 {city}
@@ -144,10 +138,10 @@ function ProfessionalFilters(props: Readonly<IProps>) {
           }
         >
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="All languages" />
+            <SelectValue placeholder={t("filters.allLanguages")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All languages</SelectItem>
+            <SelectItem value="all">{t("filters.allLanguages")}</SelectItem>
             {languages.map((lang) => (
               <SelectItem key={lang} value={lang}>
                 {lang}
@@ -168,13 +162,13 @@ function ProfessionalFilters(props: Readonly<IProps>) {
           }
         >
           <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Any rating" />
+            <SelectValue placeholder={t("filters.anyRating")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Any rating</SelectItem>
+            <SelectItem value="all">{t("filters.anyRating")}</SelectItem>
             {MIN_RATINGS.map((r) => (
-              <SelectItem key={r.value} value={r.value}>
-                {r.label}
+              <SelectItem key={r} value={r.toString()}>
+                {t("filters.minRating", { rating: formatNumber(r) })}
               </SelectItem>
             ))}
           </SelectContent>
@@ -192,12 +186,12 @@ function ProfessionalFilters(props: Readonly<IProps>) {
           }
         >
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Sort by" />
+            <SelectValue placeholder={t("filters.sortBy")} />
           </SelectTrigger>
           <SelectContent>
             {SORT_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
+              <SelectItem key={opt} value={opt}>
+                {t(`filters.sort.${opt}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -212,7 +206,7 @@ function ProfessionalFilters(props: Readonly<IProps>) {
             className="text-muted-foreground"
           >
             <X className="h-4 w-4 mr-1" />
-            Clear
+            {t("filters.clear")}
           </Button>
         )}
       </div>

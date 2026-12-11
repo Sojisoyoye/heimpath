@@ -25,6 +25,7 @@ import deLegal from "./locales/de/legal.json"
 import deNotifications from "./locales/de/notifications.json"
 import dePlan from "./locales/de/plan.json"
 import dePricing from "./locales/de/pricing.json"
+import deProfessionals from "./locales/de/professionals.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
 import deStepGuides from "./locales/de/stepGuides.json"
@@ -48,6 +49,7 @@ import enLegal from "./locales/en/legal.json"
 import enNotifications from "./locales/en/notifications.json"
 import enPlan from "./locales/en/plan.json"
 import enPricing from "./locales/en/pricing.json"
+import enProfessionals from "./locales/en/professionals.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
 import enStepGuides from "./locales/en/stepGuides.json"
@@ -76,6 +78,7 @@ export const resources = {
     notifications: enNotifications,
     plan: enPlan,
     pricing: enPricing,
+    professionals: enProfessionals,
     settings: enSettings,
     shell: enShell,
     stepGuides: enStepGuides,
@@ -101,6 +104,7 @@ export const resources = {
     notifications: deNotifications,
     plan: dePlan,
     pricing: dePricing,
+    professionals: deProfessionals,
     settings: deSettings,
     shell: deShell,
     stepGuides: deStepGuides,

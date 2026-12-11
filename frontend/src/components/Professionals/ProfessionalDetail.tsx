@@ -17,6 +17,8 @@ import {
   ThumbsUp,
 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { formatDate, formatNumber, formatRate } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -29,10 +31,7 @@ import type {
   ProfessionalReview as ProfessionalReviewType,
   ServiceType,
 } from "@/models/professional"
-import {
-  PROFESSIONAL_TYPE_LABELS,
-  SERVICE_TYPE_LABELS,
-} from "@/models/professional"
+import { SERVICE_TYPE_LABELS } from "@/models/professional"
 import { ContactModal } from "./ContactModal"
 import { ReviewForm } from "./ReviewForm"
 import { StarRating } from "./StarRating"
@@ -43,23 +42,35 @@ interface IProps {
 }
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+/** Short numeric date, "12/11/2026" in English and "11.12.2026" in German. */
+const REVIEW_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Review item display. */
 function ReviewItem(props: Readonly<{ review: ProfessionalReviewType }>) {
   const { review } = props
+  const { t } = useTranslation("professionals")
 
   return (
     <div className="space-y-2 py-4">
       <div className="flex items-center gap-3 flex-wrap">
         <StarRating rating={review.rating} />
         <span className="text-xs text-muted-foreground">
-          {new Date(review.createdAt).toLocaleDateString()}
+          {formatDate(review.createdAt, REVIEW_DATE_FORMAT)}
         </span>
         {review.serviceUsed && (
           <Badge variant="outline" className="text-xs">
-            {SERVICE_TYPE_LABELS[review.serviceUsed]}
+            {t(`services.${review.serviceUsed}`)}
           </Badge>
         )}
         {review.languageUsed && (
@@ -72,13 +83,17 @@ function ReviewItem(props: Readonly<{ review: ProfessionalReviewType }>) {
             <ThumbsUp
               className={`h-3 w-3 ${review.wouldRecommend ? "" : "rotate-180"}`}
             />
-            {review.wouldRecommend ? "Recommends" : "Does not recommend"}
+            {review.wouldRecommend
+              ? t("review.recommends")
+              : t("review.doesNotRecommend")}
           </span>
         )}
         {review.responseTimeRating != null && (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="h-3 w-3" />
-            Response: {review.responseTimeRating}/5
+            {t("review.responseScore", {
+              score: formatNumber(review.responseTimeRating),
+            })}
           </span>
         )}
       </div>
@@ -95,6 +110,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
   const { user } = useAuth()
   const { mutate: trackClick } = useTrackClick()
   const [contactOpen, setContactOpen] = useState(false)
+  const { t } = useTranslation("professionals")
 
   if (isLoading || !professional) {
     return (
@@ -112,7 +128,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
       <Link to="/professionals">
         <Button variant="ghost" size="sm">
           <ArrowLeft className="h-4 w-4 mr-1" />
-          Back to directory
+          {t("detail.back")}
         </Button>
       </Link>
 
@@ -123,21 +139,19 @@ function ProfessionalDetail(props: Readonly<IProps>) {
           {professional.isVerified && (
             <Badge variant="outline">
               <BadgeCheck className="h-3.5 w-3.5 mr-1 text-primary" />
-              Verified
+              {t("verified")}
             </Badge>
           )}
         </div>
-        <Badge variant="outline">
-          {PROFESSIONAL_TYPE_LABELS[professional.type]}
-        </Badge>
+        <Badge variant="outline">{t(`types.${professional.type}`)}</Badge>
         <div className="flex items-center gap-2">
           <StarRating
             rating={Math.round(professional.averageRating)}
             size="md"
           />
           <span className="text-sm text-muted-foreground">
-            {professional.averageRating.toFixed(1)} ({professional.reviewCount}{" "}
-            {professional.reviewCount === 1 ? "review" : "reviews"})
+            {formatNumber(professional.averageRating, 1)} (
+            {t("reviewCount", { count: professional.reviewCount })})
           </span>
         </div>
       </div>
@@ -149,7 +163,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
           {professional.description && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">About</CardTitle>
+                <CardTitle className="text-lg">{t("detail.about")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -164,7 +178,9 @@ function ProfessionalDetail(props: Readonly<IProps>) {
             professional.reviewHighlights) && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Trust Signals</CardTitle>
+                <CardTitle className="text-lg">
+                  {t("detail.trustSignals")}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-6">
@@ -173,14 +189,16 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                       <ThumbsUp className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm font-medium">
-                          {Math.round(professional.recommendationRate)}%
-                          recommended
+                          {t("detail.recommendedRate", {
+                            percent: formatRate(
+                              Math.round(professional.recommendationRate),
+                            ),
+                          })}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Based on {professional.reviewCount}{" "}
-                          {professional.reviewCount === 1
-                            ? "review"
-                            : "reviews"}
+                          {t("detail.basedOn", {
+                            count: professional.reviewCount,
+                          })}
                         </p>
                       </div>
                     </div>
@@ -190,13 +208,15 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                       <Clock className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm font-medium">
-                          {professional.reviewHighlights.avgResponseTime.toFixed(
-                            1,
-                          )}
-                          /5 response time
+                          {t("detail.responseTimeScore", {
+                            score: formatNumber(
+                              professional.reviewHighlights.avgResponseTime,
+                              1,
+                            ),
+                          })}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          Average rating
+                          {t("detail.averageRating")}
                         </p>
                       </div>
                     </div>
@@ -204,7 +224,9 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                   {professional.reviewHighlights?.topServices &&
                     professional.reviewHighlights.topServices.length > 0 && (
                       <div>
-                        <p className="text-sm font-medium mb-1">Top services</p>
+                        <p className="text-sm font-medium mb-1">
+                          {t("detail.topServices")}
+                        </p>
                         <div className="flex gap-1.5">
                           {professional.reviewHighlights.topServices.map(
                             (svc) => (
@@ -213,7 +235,9 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                                 variant="outline"
                                 className="text-xs"
                               >
-                                {SERVICE_TYPE_LABELS[svc as ServiceType] ?? svc}
+                                {svc in SERVICE_TYPE_LABELS
+                                  ? t(`services.${svc as ServiceType}`)
+                                  : svc}
                               </Badge>
                             ),
                           )}
@@ -229,13 +253,13 @@ function ProfessionalDetail(props: Readonly<IProps>) {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">
-                Reviews ({professional.reviewCount})
+                {t("detail.reviews", { count: professional.reviewCount })}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {professional.reviews.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4">
-                  No reviews yet. Be the first to leave a review!
+                  {t("detail.noReviews")}
                 </p>
               ) : (
                 <div className="divide-y">
@@ -254,7 +278,9 @@ function ProfessionalDetail(props: Readonly<IProps>) {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Contact Information</CardTitle>
+              <CardTitle className="text-lg">
+                {t("detail.contactInfo")}
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center gap-2 text-sm">
@@ -311,15 +337,16 @@ function ProfessionalDetail(props: Readonly<IProps>) {
                 }}
               >
                 <MessageSquare className="h-4 w-4" />
-                Contact Professional
+                {t("detail.contact")}
               </Button>
 
               {user?.is_superuser && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                   <MousePointerClick className="h-3.5 w-3.5 shrink-0" />
                   <span>
-                    {professional.clickCount} referral click
-                    {professional.clickCount === 1 ? "" : "s"}
+                    {t("detail.referralClicks", {
+                      count: professional.clickCount,
+                    })}
                   </span>
                 </div>
               )}

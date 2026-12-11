@@ -4,6 +4,7 @@
  */
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -34,6 +35,7 @@ function ReviewForm(props: Readonly<IProps>) {
   const { professionalId } = props
   const { user } = useAuth()
   const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { t } = useTranslation("professionals")
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState("")
   const [serviceUsed, setServiceUsed] = useState<ServiceType | undefined>()
@@ -47,7 +49,7 @@ function ReviewForm(props: Readonly<IProps>) {
     return (
       <div className="rounded-lg border border-dashed p-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Please log in to leave a review.
+          {t("reviewForm.loginPrompt")}
         </p>
       </div>
     )
@@ -68,7 +70,7 @@ function ReviewForm(props: Readonly<IProps>) {
       },
       {
         onSuccess: () => {
-          showSuccessToast("Your review has been submitted.")
+          showSuccessToast(t("reviewForm.submitted"))
           setRating(0)
           setComment("")
           setServiceUsed(undefined)
@@ -77,9 +79,7 @@ function ReviewForm(props: Readonly<IProps>) {
           setResponseTimeRating(0)
         },
         onError: () => {
-          showErrorToast(
-            "Could not submit your review. You may have already reviewed this professional.",
-          )
+          showErrorToast(t("reviewForm.submitError"))
         },
       },
     )
@@ -87,20 +87,20 @@ function ReviewForm(props: Readonly<IProps>) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h3 className="text-lg font-semibold">Write a Review</h3>
+      <h3 className="text-lg font-semibold">{t("reviewForm.title")}</h3>
       <div className="space-y-2">
-        <span className="text-sm font-medium">Rating</span>
+        <span className="text-sm font-medium">{t("reviewForm.rating")}</span>
         <StarRating rating={rating} interactive size="md" onRate={setRating} />
       </div>
       <div className="space-y-2">
         <label htmlFor="review-comment" className="text-sm font-medium">
-          Comment (optional)
+          {t("reviewForm.comment")}
         </label>
         <Textarea
           id="review-comment"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Share your experience..."
+          placeholder={t("reviewForm.commentPlaceholder")}
           maxLength={2000}
           rows={4}
         />
@@ -109,7 +109,7 @@ function ReviewForm(props: Readonly<IProps>) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="service-used" className="text-sm font-medium">
-            Service used (optional)
+            {t("reviewForm.serviceUsed")}
           </label>
           <Select
             value={serviceUsed ?? "none"}
@@ -118,29 +118,31 @@ function ReviewForm(props: Readonly<IProps>) {
             }
           >
             <SelectTrigger id="service-used">
-              <SelectValue placeholder="Select service" />
+              <SelectValue placeholder={t("reviewForm.selectService")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Select service</SelectItem>
-              {(
-                Object.entries(SERVICE_TYPE_LABELS) as [ServiceType, string][]
-              ).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
+              <SelectItem value="none">
+                {t("reviewForm.selectService")}
+              </SelectItem>
+              {(Object.keys(SERVICE_TYPE_LABELS) as ServiceType[]).map(
+                (value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(`services.${value}`)}
+                  </SelectItem>
+                ),
+              )}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
           <label htmlFor="language-used" className="text-sm font-medium">
-            Language used (optional)
+            {t("reviewForm.languageUsed")}
           </label>
           <Input
             id="language-used"
             value={languageUsed}
             onChange={(e) => setLanguageUsed(e.target.value)}
-            placeholder="e.g. English, German"
+            placeholder={t("reviewForm.languagePlaceholder")}
             maxLength={100}
           />
         </div>
@@ -148,7 +150,7 @@ function ReviewForm(props: Readonly<IProps>) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <span className="text-sm font-medium">
-            Would you recommend? (optional)
+            {t("reviewForm.wouldRecommend")}
           </span>
           <div className="flex gap-2">
             <Button
@@ -159,7 +161,7 @@ function ReviewForm(props: Readonly<IProps>) {
                 setWouldRecommend(wouldRecommend === true ? undefined : true)
               }
             >
-              Yes
+              {t("reviewForm.yes")}
             </Button>
             <Button
               type="button"
@@ -169,12 +171,14 @@ function ReviewForm(props: Readonly<IProps>) {
                 setWouldRecommend(wouldRecommend === false ? undefined : false)
               }
             >
-              No
+              {t("reviewForm.no")}
             </Button>
           </div>
         </div>
         <div className="space-y-2">
-          <span className="text-sm font-medium">Response time (optional)</span>
+          <span className="text-sm font-medium">
+            {t("reviewForm.responseTime")}
+          </span>
           <StarRating
             rating={responseTimeRating}
             interactive
@@ -184,7 +188,9 @@ function ReviewForm(props: Readonly<IProps>) {
         </div>
       </div>
       <Button type="submit" disabled={rating === 0 || submitReview.isPending}>
-        {submitReview.isPending ? "Submitting..." : "Submit Review"}
+        {submitReview.isPending
+          ? t("reviewForm.submitting")
+          : t("reviewForm.submit")}
       </Button>
     </form>
   )
