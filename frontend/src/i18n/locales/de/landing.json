@@ -5,6 +5,7 @@
   },
   "actions": {
     "checkFree": "Immobilie kostenlos prüfen",
+    "tryDemo": "Mit einer Beispielwohnung ausprobieren",
     "seeHow": "So funktioniert’s",
     "logIn": "Anmelden"
   },
@@ -36,6 +37,7 @@
   "preview": {
     "example": "Beispiel",
     "caption": "Beispielergebnis mit Musterzahlen. Ihr Ergebnis beruht auf Ihren eigenen Angaben.",
+    "openDemo": "Dieses Beispiel im Rechner öffnen",
     "cashNeeded": "Nötiges Eigenkapital",
     "monthlyAfterTax": "Pro Monat, nach Steuern",
     "beforeTax": "{{amount}} vor Steuern",

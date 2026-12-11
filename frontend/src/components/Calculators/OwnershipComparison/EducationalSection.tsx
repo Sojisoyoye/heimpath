@@ -51,10 +51,10 @@ function EducationalSection() {
         <CardContent className="space-y-6 text-sm">
           {/* Private Ownership */}
           <div className="space-y-2">
-            <h4 className="font-semibold text-blue-700 dark:text-blue-400">
+            <h4 className="font-semibold text-foreground">
               Private Ownership (Privatvermögen)
             </h4>
-            <div className="rounded-lg bg-blue-50/50 dark:bg-blue-950/20 p-4 space-y-2">
+            <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
                 <strong>Rental income</strong> is taxed at your personal
                 marginal rate (up to 45%) plus 5.5% solidarity surcharge.
@@ -74,10 +74,10 @@ function EducationalSection() {
 
           {/* GmbH Ownership */}
           <div className="space-y-2">
-            <h4 className="font-semibold text-purple-700 dark:text-purple-400">
+            <h4 className="font-semibold text-foreground">
               GmbH Holding (Vermögensverwaltende GmbH)
             </h4>
-            <div className="rounded-lg bg-purple-50/50 dark:bg-purple-950/20 p-4 space-y-2">
+            <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
                 <strong>Rental income</strong> is taxed at 15%
                 Körperschaftsteuer + 5.5% Soli = 15.825%. A GmbH that only rents
@@ -133,7 +133,7 @@ function EducationalSection() {
                 <Link
                   to="/calculators"
                   search={{ tab: "tax-guide" }}
-                  className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 >
                   see the Cross-Border Tax Guide
                   <ArrowRight className="h-3 w-3" />

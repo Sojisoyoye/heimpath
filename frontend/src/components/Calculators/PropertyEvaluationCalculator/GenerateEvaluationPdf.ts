@@ -22,11 +22,14 @@ import {
   addHeader,
   addSectionTitle,
   addTable,
-  BRAND_BLUE,
+  BRAND_INK,
+  BRAND_RED,
+  BRAND_TEAL,
   CONTENT_WIDTH,
   ensureSpace,
   FOOTER_RESERVED_HEIGHT,
   PAGE_MARGIN,
+  ROW_GREY,
   TEXT_DARK,
   TEXT_MUTED,
   toPdfText,
@@ -40,9 +43,6 @@ import {
 const eur = (amount?: number) => toPdfText(formatEur(amount))
 const eur2 = (amount: number) => toPdfText(formatEur2(amount))
 
-const GREEN = [22, 163, 74] as const // #16a34a
-const RED = [98, 0, 0] as const // #620000 royal red
-
 /******************************************************************************
                               Functions
 ******************************************************************************/
@@ -55,10 +55,13 @@ function addCashflowHighlight(
 ): number {
   const boxHeight = 18
   const isPositive = results.monthlyCashflowAfterTax >= 0
-  const color: [number, number, number] = isPositive ? [...GREEN] : [...RED]
+  // Ink when positive; royal red only for a negative cashflow
+  const color: [number, number, number] = isPositive
+    ? [...BRAND_INK]
+    : [...BRAND_RED]
 
-  // Border box
-  doc.setDrawColor(color[0], color[1], color[2])
+  // Teal border box: the headline result
+  doc.setDrawColor(...BRAND_TEAL)
   doc.setLineWidth(0.6)
   doc.setFillColor(255, 255, 255)
   doc.rect(PAGE_MARGIN, y, CONTENT_WIDTH, boxHeight, "S")
@@ -166,8 +169,8 @@ function addOwnerCostHighlight(
   const boxHeight = 18
   const monthlyCost = results.totalHausgeldMonthly + results.monthlyDebtService
 
-  // Blue border box
-  doc.setDrawColor(...BRAND_BLUE)
+  // Teal border box: the headline result
+  doc.setDrawColor(...BRAND_TEAL)
   doc.setLineWidth(0.6)
   doc.setFillColor(255, 255, 255)
   doc.rect(PAGE_MARGIN, y, CONTENT_WIDTH, boxHeight, "S")
@@ -180,7 +183,7 @@ function addOwnerCostHighlight(
 
   // Value
   doc.setFontSize(16)
-  doc.setTextColor(...BRAND_BLUE)
+  doc.setTextColor(...BRAND_INK)
   doc.setFont("helvetica", "bold")
   doc.text(`${eur(monthlyCost)} / mo`, PAGE_MARGIN + 4, y + 14.5)
 
@@ -413,8 +416,8 @@ export function generateEvaluationPdf(
           textColor: [...TEXT_DARK] as [number, number, number],
         },
         headStyles: {
-          fillColor: [...BRAND_BLUE] as [number, number, number],
-          textColor: [255, 255, 255],
+          fillColor: [...ROW_GREY] as [number, number, number],
+          textColor: [...BRAND_INK] as [number, number, number],
           fontStyle: "bold",
         },
         columnStyles: {
@@ -427,7 +430,7 @@ export function generateEvaluationPdf(
           6: { halign: "right" },
         },
         alternateRowStyles: {
-          fillColor: [248, 250, 252],
+          fillColor: [...ROW_GREY] as [number, number, number],
         },
       })
     }

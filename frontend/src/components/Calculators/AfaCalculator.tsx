@@ -15,7 +15,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
@@ -227,7 +226,7 @@ function ProjectionChart(
         <Bar
           dataKey="cumulativeTaxSaving"
           radius={[3, 3, 0, 0]}
-          fill={Colors.Chart.Green}
+          fill="var(--chart-4)"
           fillOpacity={0.85}
         />
       </BarChart>
@@ -348,7 +347,7 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                       updateInput("constructionYear", e.target.value)
                     }
                   />
-                  <span className="text-sm font-medium text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                  <span className="text-sm font-medium text-foreground whitespace-nowrap">
                     → {afaRatePreview}% AfA
                   </span>
                 </div>
@@ -581,7 +580,7 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                     </div>
                     <div className="flex justify-between font-medium border-t pt-2">
                       <span>Annual AfA deduction</span>
-                      <span className="text-green-600">
+                      <span>
                         {CURRENCY_FORMATTER.format(results.afaPerYear)}
                       </span>
                     </div>
@@ -611,12 +610,7 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                         {CURRENCY_FORMATTER.format(results.totalWerbungskosten)}
                       </span>
                     </div>
-                    <div
-                      className={cn(
-                        "flex justify-between font-medium border-t pt-2",
-                        results.netTaxableIncome < 0 && "text-green-600",
-                      )}
-                    >
+                    <div className="flex justify-between font-medium border-t pt-2">
                       <span>Net taxable income</span>
                       <span>
                         {CURRENCY_DECIMAL_FORMATTER.format(
@@ -687,7 +681,7 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                         <td className="py-2 text-right">
                           {CURRENCY_FORMATTER.format(row.annualAfaDeduction)}
                         </td>
-                        <td className="py-2 text-right text-green-600 font-medium">
+                        <td className="py-2 text-right font-medium">
                           {CURRENCY_FORMATTER.format(row.cumulativeTaxSaving)}
                         </td>
                         <td className="py-2 text-right text-muted-foreground">

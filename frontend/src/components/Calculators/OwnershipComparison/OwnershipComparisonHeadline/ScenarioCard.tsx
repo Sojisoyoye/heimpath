@@ -3,10 +3,12 @@
  * Key figures of one ownership scenario (private or GmbH).
  */
 
+import { Check } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { cn, formatEur } from "@/common/utils"
 import { PERCENT_FORMATTER } from "@/common/utils/formatters"
+import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { distributionTaxOf } from "../exitTaxes"
 import type { IHeadlineScenario } from "./types"
@@ -34,17 +36,17 @@ function ScenarioCard(props: Readonly<IProps>) {
     <div
       className={cn(
         "space-y-3 rounded-lg border p-4",
-        isWinner &&
-          "border-green-300 bg-green-50/50 dark:border-green-800 dark:bg-green-950/20",
+        isWinner && "border-primary",
       )}
     >
       <div className="flex items-center gap-2 font-semibold">
         {icon}
         {title}
         {isWinner && (
-          <span className="ml-auto rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-400">
+          <Badge className="ml-auto">
+            <Check aria-hidden="true" />
             Better
-          </span>
+          </Badge>
         )}
       </div>
       <dl className="space-y-2 text-sm">
@@ -60,11 +62,7 @@ function ScenarioCard(props: Readonly<IProps>) {
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Capital Gains Tax</dt>
-          <dd
-            className={scenario.capitalGainsTax === 0 ? "text-green-600" : ""}
-          >
-            {formatEur(scenario.capitalGainsTax)}
-          </dd>
+          <dd>{formatEur(scenario.capitalGainsTax)}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Distribution Tax</dt>

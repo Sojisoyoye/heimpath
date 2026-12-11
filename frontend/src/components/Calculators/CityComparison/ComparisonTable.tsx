@@ -3,7 +3,7 @@
  * Displays side-by-side metrics for selected areas
  */
 
-import { TrendingUp } from "lucide-react"
+import { Check, TrendingUp } from "lucide-react"
 
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
@@ -26,6 +26,17 @@ const RENT_FORMATTER = EUR_FORMATTER_2
 /******************************************************************************
                               Components
 ******************************************************************************/
+
+/** Tick before the winning value in a row; colour no longer carries it. */
+function BestMark(props: Readonly<{ label: string }>) {
+  return (
+    <Check
+      role="img"
+      aria-label={props.label}
+      className="mr-1 inline h-3.5 w-3.5 align-[-2px]"
+    />
+  )
+}
 
 /** Trend badge */
 function TrendBadge(props: Readonly<{ trend: string | null }>) {
@@ -74,10 +85,12 @@ function ComparisonTable(props: Readonly<IProps>) {
                     key={d.key}
                     className={cn(
                       "py-3 text-right",
-                      d.avgPricePerSqm === bestPrice &&
-                        "text-green-600 font-semibold",
+                      d.avgPricePerSqm === bestPrice && "font-semibold",
                     )}
                   >
+                    {d.avgPricePerSqm === bestPrice && (
+                      <BestMark label="Lowest" />
+                    )}
                     {CURRENCY_FORMATTER.format(d.avgPricePerSqm)}
                   </td>
                 ))}
@@ -141,13 +154,18 @@ function ComparisonTable(props: Readonly<IProps>) {
                       "py-3 text-right",
                       bestYield != null &&
                         d.grossRentalYield === bestYield &&
-                        "text-green-600 font-semibold",
+                        "font-semibold",
                     )}
                   >
                     {d.grossRentalYield == null ? (
                       <Badge variant="outline">No data</Badge>
                     ) : (
-                      `${d.grossRentalYield}%`
+                      <>
+                        {d.grossRentalYield === bestYield && (
+                          <BestMark label="Highest" />
+                        )}
+                        {`${d.grossRentalYield}%`}
+                      </>
                     )}
                   </td>
                 ))}
@@ -161,10 +179,12 @@ function ComparisonTable(props: Readonly<IProps>) {
                     key={d.key}
                     className={cn(
                       "py-3 text-right",
-                      d.transferTaxRate === bestTax &&
-                        "text-green-600 font-semibold",
+                      d.transferTaxRate === bestTax && "font-semibold",
                     )}
                   >
+                    {d.transferTaxRate === bestTax && (
+                      <BestMark label="Lowest" />
+                    )}
                     {d.transferTaxRate}%
                   </td>
                 ))}
@@ -192,6 +212,10 @@ function ComparisonTable(props: Readonly<IProps>) {
             </tbody>
           </table>
         </div>
+        <p className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
+          <Check aria-hidden="true" className="h-3.5 w-3.5" />
+          marks the lowest price, the highest yield and the lowest transfer tax.
+        </p>
       </CardContent>
     </Card>
   )

@@ -31,9 +31,9 @@ function ExpensesSection(props: Readonly<IProps>) {
         {expenses.map((e) => (
           <div key={e.category} className="flex items-start gap-2 text-sm">
             {e.availableToNonResidents ? (
-              <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
             ) : (
-              <XCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
+              <XCircle className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
             )}
             <div>
               <span className="font-medium">{e.category}</span>
@@ -43,9 +43,9 @@ function ExpensesSection(props: Readonly<IProps>) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        <CheckCircle2 className="inline h-3 w-3 text-green-600 mr-1" />
+        <CheckCircle2 className="inline h-3 w-3 text-foreground mr-1" />
         Available to non-residents
-        <XCircle className="inline h-3 w-3 text-red-500 ml-3 mr-1" />
+        <XCircle className="inline h-3 w-3 text-muted-foreground ml-3 mr-1" />
         Residents only
       </p>
     </div>

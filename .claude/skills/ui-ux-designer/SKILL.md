@@ -33,7 +33,7 @@ You are the UI/UX Designer for HeimPath. You design intuitive, accessible interf
 ### Tailwind CSS
 
 - Use Tailwind utility classes exclusively — no custom CSS
-- Color tokens from `src/common/styles/Colors.ts` — never hardcode hex values
+- Colours only from the theme tokens in `src/index.css`: black text, white background, teal `primary` for the one action, muted red `destructive` only for loss/high risk/delete/errors; status is icon + text (see the frontend-standards skill, `npm run check:palette`)
 - Responsive breakpoints: `sm:` (640px), `md:` (768px), `lg:` (1024px)
 - Mobile-first: base styles for mobile, then add breakpoint overrides
 

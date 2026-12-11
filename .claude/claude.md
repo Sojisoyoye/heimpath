@@ -97,7 +97,7 @@ Based on [React-Ts-Best-Practices by seanpmaxwell](https://github.com/seanpmaxwe
 ### Styling
 
 - Tailwind utilities exclusively — no custom CSS
-- Color tokens in `src/common/styles/Colors.ts` — never hardcode hex
+- Colours only from the theme tokens in `src/index.css` — black text, white background, teal `primary` for the one action, muted red `destructive` as the only exception (loss, high risk, delete, errors). No raw palette classes or hex; `npm run check:palette` guards it. See the frontend-standards skill.
 - Mobile-first responsive: `sm:`, `md:`, `lg:` prefixes
 
 ### Naming

@@ -752,59 +752,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 **Principles:**
 
 - Use Tailwind utilities exclusively; avoid custom CSS
-- Keep color tokens in `src/common/styles/Colors.ts`, never hardcode hex
-- Group base colors, expose through semantic buckets
+- Colours only from the theme tokens in `src/index.css`: black text, white background, one
+  teal action colour (`primary`), and one muted red (`destructive`) as the only exception for
+  loss, high risk, delete and errors. Status is icon + text. No raw Tailwind palette classes
+  or hex palettes; `npm run check:palette` guards it (see the frontend-standards skill).
 - Mobile-first responsive: `sm:`, `md:`, `lg:` prefixes
-
-**Color Token Pattern:**
-
-```typescript
-// src/common/styles/Colors.ts
-const Base = {
-  Grey: {
-    UltraLight: "#f2f2f2",
-    Lighter: "#e5e5e5",
-    Default: "#808080",
-    Dark: "#a9a9a9",
-    UltraDark: "#0c0c0c",
-  },
-  Blue: {
-    Default: "#0066cc",
-    Light: "#4d94ff",
-    Dark: "#004d99",
-  },
-};
-
-export default {
-  Background: {
-    Default: Base.Grey.Default,
-    Hover: Base.Grey.Lighter,
-    Error: "#ff0000",
-  },
-  Text: {
-    Primary: Base.Grey.UltraDark,
-    Error: "#ff0000",
-  },
-};
-```
-
-**Using Tokens:**
-
-```typescript
-import Colors from '@src/common/styles/Colors';
-
-function StatusBadge({ status }: { status: 'success' | 'error' }) {
-  const bgColor = status === 'success'
-    ? Colors.Background.Default
-    : Colors.Background.Error;
-
-  return (
-    <div style={{ backgroundColor: bgColor }} className="px-3 py-1 rounded-full">
-      {status}
-    </div>
-  );
-}
-```
 
 **Common Patterns:**
 

@@ -5,6 +5,11 @@
     "pdfFailed": "Failed to generate PDF. Please try again.",
     "savedFallbackName": "Saved property"
   },
+  "sample": {
+    "label": "Sample flat",
+    "note": "Example figures for a flat in Leipzig, not a real listing.",
+    "useOwn": "Use your own flat"
+  },
   "form": {
     "srHeading": "The numbers",
     "title": "Check a flat",

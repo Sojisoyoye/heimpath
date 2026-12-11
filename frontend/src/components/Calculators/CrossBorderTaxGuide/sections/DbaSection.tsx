@@ -3,7 +3,7 @@
  * Shows double taxation agreement status and details
  */
 
-import { Shield } from "lucide-react"
+import { CheckCircle2, Shield, XCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import type { ICountryTaxData } from "../types"
 
@@ -30,17 +30,13 @@ function DbaSection(props: Readonly<IProps>) {
           Double Taxation Agreement (DBA)
         </h4>
         {dba.hasTreaty ? (
-          <Badge
-            variant="outline"
-            className="bg-green-50 text-green-700 border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-800"
-          >
+          <Badge variant="default">
+            <CheckCircle2 aria-hidden="true" />
             Active Treaty {dba.treatyYear && `(${dba.treatyYear})`}
           </Badge>
         ) : (
-          <Badge
-            variant="outline"
-            className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-800"
-          >
+          <Badge variant="default">
+            <XCircle aria-hidden="true" />
             No Treaty
           </Badge>
         )}

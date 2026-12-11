@@ -170,38 +170,48 @@ const [state, setState, resetState] = useSetState({
 ## Styling with Tailwind
 
 - Tailwind utilities exclusively; avoid custom CSS
-- Color tokens in `src/common/styles/Colors.ts`, never hardcode hex
+- Colours come only from the theme tokens in `src/index.css` (`text-foreground`,
+  `text-muted-foreground`, `text-ink-3`, `bg-muted`, `border-border`, `text-primary`,
+  `bg-primary/10`, `text-destructive`, `bg-destructive/10`, `var(--chart-N)` for charts).
+  Never hardcode hex in components.
 - Mobile-first responsive: `sm:`, `md:`, `lg:` prefixes
 
-**Calm palette (in-app redesign, `docs/product/in-app-ux-redesign.md` §4.3):** the theme
-tokens in `src/index.css` are white, near-black ink (`foreground`), greys (`muted-foreground`,
-`ink-3`, `border`), one teal (`primary`) and one muted red (`destructive`). Teal is only for
-the one primary action per screen, active progress and focus. Red is the one exception to
-"no colour" and means loss, high risk, error or delete, nothing else. Light is the default
-theme; dark is an opt-in under Appearance. Use `tabular-nums` on money and figures, and
-format money with `formatMoney` from `@/common/utils` ("€189,000").
+**Three-colour rule (viral plan decision c, `docs/product/viral-principles-audit.md` §1.2 c,
+§3.1; calm palette `docs/product/in-app-ux-redesign.md` §4.3):** black/ink text, white
+background, and **one action colour, teal `primary`**, used for the one primary/buy CTA per
+screen, the current or selected item, active progress and focus.
 
-**Color Token Pattern:**
-
-```typescript
-const Base = { Grey: { UltraLight: "#f2f2f2", Default: "#808080", UltraDark: "#0c0c0c" } };
-export default {
-  Background: { Default: Base.Grey.Default, Error: "#ff0000" },
-  Text: { Primary: Base.Grey.UltraDark, Error: "#ff0000" },
-};
-```
+- **The only exception is one muted red (`destructive`)**: destructive actions (delete),
+  high-risk flags, negative money values and form errors. Nothing else.
+- No other hue anywhere: no raw Tailwind palette classes (`bg-blue-500`, `text-green-600`,
+  `border-amber-200`, …) and no hex palettes. `npm run check:palette`
+  (`scripts/check-palette.mjs`) fails the build on any of them.
+- Status (good/OK/warning) is **icon + text**, not colour: e.g. `CheckCircle2` + "OK",
+  `AlertTriangle` + "Check", an outlined `<Badge>` with a label, signed numbers ("−€120/mo").
+- Notes and warning banners: `rounded-md border border-border bg-muted`, a grey icon, ink
+  title, `text-muted-foreground` body (see `LegalDisclaimer`).
+- Section colour coding → grey headers. Decorative icon tiles → `text-muted-foreground`
+  (or teal only for the current/primary item).
+- Charts: greys (`--chart-1` ink, `--chart-2`, `--chart-3`) plus teal (`--chart-4`) for the
+  series the user cares about; muted red (`--chart-5`) only for losses.
+- PDFs follow the same rule: ink/grey text, teal accents (`#007d70`), royal red (`#620000`)
+  only for negative values (`Calculators/common/PdfHelpers.ts`).
+- Light is the default theme; dark is an opt-in under Appearance. Use `tabular-nums` on money
+  and figures, and format money with `formatMoney` from `@/common/utils` ("€189,000").
+- Text contrast ≥ 4.5:1.
 
 **Common Tailwind Patterns:**
 
 ```jsx
-// Button
-"px-4 py-2 rounded-md font-medium transition-colors bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+// Primary button: use <Button> (default variant = teal primary)
 // Responsive grid
 "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
-// Form input
-"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-// Card
-"bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+// Note / warning box
+"flex gap-3 rounded-md border border-border bg-muted px-4 py-3 text-sm text-foreground"
+// Selected / winning card
+"rounded-lg border border-primary p-4"
+// Negative money
+"tabular-nums text-destructive"
 ```
 
 ## API Integration

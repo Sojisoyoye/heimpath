@@ -8,10 +8,12 @@
 import { Link } from "@tanstack/react-router"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { hasPaidAccess } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
 import { useCustomToast } from "@/hooks"
 import useAuth from "@/hooks/useAuth"
+import { track } from "@/lib/analytics"
 import { handleError } from "@/utils"
 import {
   clearStorage,
@@ -22,7 +24,9 @@ import {
 import { EvaluationInputs } from "./inputs/EvaluationInputs"
 import { EvaluationResult } from "./result/EvaluationResult"
 import { SavedEvaluationError } from "./result/SavedEvaluationError"
+import { SampleFlatNote } from "./SampleFlatNote"
 import { SavedEvaluations } from "./SavedEvaluations"
+import { createSampleState } from "./sampleListing"
 import type {
   PropertyEvaluationCalculatorProps,
   PropertyEvaluationState,
@@ -61,6 +65,8 @@ function PropertyEvaluationCalculator(
     headingLevel = 1,
     showInputsTitle = true,
     onStepChange,
+    sample = false,
+    onLeaveSample,
     className,
   } = props
 
@@ -68,16 +74,22 @@ function PropertyEvaluationCalculator(
   const isOwnerOccupier = propertyUse === "live_in"
   const storageKey = journeyId || "standalone"
 
+  // The demo's sample listing never comes from (or goes to) the stored draft,
+  // so trying it doesn't replace the visitor's own numbers.
   const [state, setState] = useState<PropertyEvaluationState>(() =>
-    loadFromStorage(
-      journeyId,
-      initialState,
-      initialPurchasePrice ?? initialBudget,
-      initialSquareMeters,
-      initialMonthlyRent,
-    ),
+    sample
+      ? createSampleState()
+      : loadFromStorage(
+          journeyId,
+          initialState,
+          initialPurchasePrice ?? initialBudget,
+          initialSquareMeters,
+          initialMonthlyRent,
+        ),
   )
-  const [step, setStep] = useState<Step>(evaluationId ? "result" : "inputs")
+  const [step, setStep] = useState<Step>(
+    evaluationId || sample ? "result" : "inputs",
+  )
   // A saved evaluation is open: its numbers don't replace the draft.
   const [viewingSaved, setViewingSaved] = useState(!!evaluationId)
   const pendingFocus = useRef<Step | null>(null)
@@ -124,8 +136,18 @@ function PropertyEvaluationCalculator(
   // the next "Check a property" starts empty (the numbers stay in memory for
   // Save, Edit and the PDF).
   useEffect(() => {
-    if (!viewingSaved && step === "inputs") saveToStorage(storageKey, state)
-  }, [storageKey, state, viewingSaved, step])
+    if (!sample && !viewingSaved && step === "inputs")
+      saveToStorage(storageKey, state)
+  }, [storageKey, state, viewingSaved, step, sample])
+
+  // The demo's result is on screen: count it once per visit.
+  const hasDemoResult = sample && step === "result" && !!results && !isStale
+  const demoTracked = useRef(false)
+  useEffect(() => {
+    if (!hasDemoResult || demoTracked.current) return
+    demoTracked.current = true
+    track(ANALYTICS_EVENTS.demoResultViewed)
+  }, [hasDemoResult])
 
   useEffect(() => {
     onStepChange?.(step)
@@ -157,6 +179,11 @@ function PropertyEvaluationCalculator(
   }
 
   const handleReset = () => {
+    // In the demo, starting again means leaving the sample for your own flat.
+    if (sample && onLeaveSample) {
+      onLeaveSample()
+      return
+    }
     const newState = createInitialState(
       initialState,
       initialBudget,
@@ -201,6 +228,7 @@ function PropertyEvaluationCalculator(
 
   return (
     <div className={cn("pt-2", className)}>
+      {sample && onLeaveSample && <SampleFlatNote onLeave={onLeaveSample} />}
       {journeyId && (
         <Link
           to="/journeys/$journeyId"
@@ -227,7 +255,7 @@ function PropertyEvaluationCalculator(
           onDismissImport={listingImport.dismissImport}
           onReset={handleReset}
           onSubmit={() => {
-            clearStorage(storageKey)
+            if (!sample) clearStorage(storageKey)
             goTo("result")
           }}
         >

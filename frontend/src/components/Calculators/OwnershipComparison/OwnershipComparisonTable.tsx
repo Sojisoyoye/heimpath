@@ -113,11 +113,7 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
                   <td className="py-2 text-right">
                     {CURRENCY.format(gmbh.cumulativeNetIncome)}
                   </td>
-                  <td
-                    className={`py-2 text-right font-medium ${
-                      diff > 0 ? "text-purple-600" : "text-blue-600"
-                    }`}
-                  >
+                  <td className="py-2 text-right font-medium">
                     {diff > 0 ? "+" : ""}
                     {CURRENCY.format(diff)}
                   </td>

@@ -3,19 +3,25 @@
  * Models portfolio cash-flow survival if a percentage of tenants stop paying
  */
 
-import { AlertTriangle, Info, RefreshCw, ShieldAlert } from "lucide-react"
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  RefreshCw,
+  ShieldAlert,
+} from "lucide-react"
 import { useMemo, useState } from "react"
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -76,10 +82,12 @@ const VERDICT_LABEL: Record<StressResults["verdict"], string> = {
   danger: "Critical — portfolio may not survive default scenario",
 }
 
+/** The user's reserves: teal, muted red only when they run out (critical).
+ * The recommended buffer bar is grey. */
 const VERDICT_BAR_COLOR: Record<StressResults["verdict"], string> = {
-  safe: Colors.Chart.Green,
-  warning: Colors.Chart.Amber,
-  danger: Colors.Chart.Red,
+  safe: "var(--chart-4)",
+  warning: "var(--chart-4)",
+  danger: "var(--chart-5)",
 }
 
 const DEFAULT_INPUTS: CalculatorInputs = {
@@ -229,7 +237,7 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <ShieldAlert className="h-5 w-5 text-amber-500" />
+            <ShieldAlert className="h-5 w-5 text-muted-foreground" />
             Tenant Default Stress Test
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -397,14 +405,12 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
                 variant={
                   results.verdict === "danger" ? "destructive" : "default"
                 }
-                className={cn(
-                  results.verdict === "safe" &&
-                    "border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30",
-                  results.verdict === "warning" &&
-                    "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30",
-                )}
               >
-                <AlertTriangle className="h-4 w-4" />
+                {results.verdict === "safe" ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4" />
+                )}
                 <AlertDescription className="font-medium">
                   {VERDICT_LABEL[results.verdict]}
                   {results.nonPayingUnits > 0 && (
@@ -483,15 +489,22 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
                           "Amount",
                         ]}
                       />
-                      <Bar
-                        dataKey="value"
-                        fill={VERDICT_BAR_COLOR[results.verdict]}
-                        radius={[4, 4, 0, 0]}
-                      />
+                      <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                        {results.chartData.map((entry) => (
+                          <Cell
+                            key={entry.name}
+                            fill={
+                              entry.name === "Cash Reserves"
+                                ? VERDICT_BAR_COLOR[results.verdict]
+                                : "var(--chart-2)"
+                            }
+                          />
+                        ))}
+                      </Bar>
                       {results.recommendedBuffer > 0 && (
                         <ReferenceLine
                           y={results.recommendedBuffer}
-                          stroke={Colors.Chart.Red}
+                          stroke="var(--chart-1)"
                           strokeDasharray="4 4"
                           label={{
                             value: "Buffer",
