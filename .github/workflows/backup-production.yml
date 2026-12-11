@@ -1,0 +1,192 @@
+name: Production database backup
+
+# Nightly backup of the production database (issue #417, H1). Before this
+# there was no backup at all: prod lives in the host's Postgres 16 on the
+# shared VPS, so losing the disk or a bad migration would lose every user.
+#
+# Each run:
+#   1. dumps the prod database on the server (pg_dump -Fc, read-only) into
+#      /opt/heimpath/backups, keeping the last 7 days there;
+#   2. copies the dump to the runner and restores it into a throwaway
+#      Postgres 16, so every backup is also a tested restore;
+#   3. encrypts it (AES-256, gpg) and uploads it to S3-compatible storage
+#      off the server (Cloudflare R2, Backblaze B2, ...), deleting copies
+#      older than BACKUP_RETENTION_DAYS (default 30).
+#
+# The plain dump never leaves the runner unencrypted and is not kept as an
+# artifact: it holds personal data.
+#
+# Settings (GitHub → Settings → Secrets and variables → Actions):
+#   variables: BACKUP_S3_ENDPOINT   e.g. https://<account-id>.r2.cloudflarestorage.com
+#              BACKUP_S3_BUCKET     e.g. heimpath-backups
+#              BACKUP_S3_REGION     optional, default "auto" (R2); B2 needs its region
+#              BACKUP_RETENTION_DAYS optional, default 30
+#   secrets:   BACKUP_S3_ACCESS_KEY_ID, BACKUP_S3_SECRET_ACCESS_KEY,
+#              BACKUP_ENCRYPTION_PASSPHRASE (keep a copy outside GitHub:
+#              without it the backups cannot be decrypted)
+# Until they are set, steps 1 and 2 still run and the upload step fails, so
+# the missing off-server copy shows up as a red run. Restoring is described
+# in docs/runbooks/backups.md.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every night at 02:41 UTC, a quiet hour.
+    - cron: "41 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      restore-test:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: restore-test
+          POSTGRES_DB: restore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      BACKUP_NAME: heimpath-prod-${{ github.run_id }}
+    steps:
+      - name: Set up SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+          printf 'Host vps\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/id_vps\n  StrictHostKeyChecking accept-new\n  ServerAliveInterval 30\n' \
+            "$VPS_HOST" > ~/.ssh/config
+
+      - name: Dump the production database on the server
+        run: |
+          ssh vps BACKUP_NAME="$BACKUP_NAME" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/heimpath
+          mkdir -p backups
+
+          # A one-off postgres:16 client on the prod compose network, with the
+          # prod .env (parsed by compose), so it reaches the host database the
+          # same way the backend does. Runs as the deploy user so it can prune
+          # its own files later.
+          OVERRIDE=$(mktemp --suffix=.yml)
+          trap 'rm -f "$OVERRIDE"' EXIT
+          cat > "$OVERRIDE" <<'YML'
+          services:
+            pg-backup:
+              image: postgres:16
+              env_file:
+                - .env
+              extra_hosts:
+                - "host.docker.internal:host-gateway"
+              networks:
+                - heimpath
+              volumes:
+                - ./backups:/backups
+              entrypoint: ["sh", "-c"]
+              command:
+                - >-
+                  PGPASSWORD="$$POSTGRES_PASSWORD" pg_dump -Fc --no-owner
+                  -h "$$POSTGRES_SERVER" -p "$${POSTGRES_PORT:-5432}"
+                  -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+                  -f "/backups/$$BACKUP_NAME.dump.partial"
+                  && mv "/backups/$$BACKUP_NAME.dump.partial" "/backups/$$BACKUP_NAME.dump"
+          YML
+
+          docker compose -f docker-compose.prod.yml -f "$OVERRIDE" run --rm --no-deps -T \
+            --user "$(id -u):$(id -g)" -e BACKUP_NAME="$BACKUP_NAME" pg-backup
+
+          ls -lh "backups/$BACKUP_NAME.dump"
+          # Keep a week on the server; the off-server copy keeps longer.
+          find backups -name 'heimpath-prod-*.dump' -mtime +6 -delete
+          find backups -name '*.partial' -mtime +0 -delete
+          echo "On-server backups:"; ls -1 backups | tail -n 10
+          df -h / | tail -1
+          REMOTE
+
+      - name: Copy the dump to the runner
+        run: |
+          scp "vps:/opt/heimpath/backups/$BACKUP_NAME.dump" .
+          ls -lh "$BACKUP_NAME.dump"
+
+      - name: Test the restore
+        run: |
+          docker run --rm --network host -v "$PWD:/w" -e PGPASSWORD=restore-test postgres:16 \
+            pg_restore -h localhost -U postgres -d restore_test --no-owner --no-privileges \
+            --exit-on-error "/w/$BACKUP_NAME.dump"
+          check() {
+            docker run --rm --network host -e PGPASSWORD=restore-test postgres:16 \
+              psql -h localhost -U postgres -d restore_test -tAc "$1"
+          }
+          revision=$(check "select version_num from alembic_version")
+          users=$(check 'select count(*) from "user"')
+          tables=$(check "select count(*) from information_schema.tables where table_schema = 'public'")
+          echo "Restored: alembic revision ${revision}, ${tables} tables, ${users} users"
+          if [ -z "$revision" ] || [ "$tables" -lt 10 ]; then
+            echo "::error::Restore test failed: the dump looks empty or incomplete"
+            exit 1
+          fi
+
+      - name: Encrypt and upload off the server
+        env:
+          BACKUP_S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_S3_REGION || 'auto' }}
+          RETENTION_DAYS: ${{ vars.BACKUP_RETENTION_DAYS || '30' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          # R2 and B2 reject the newer default checksum headers of the AWS CLI.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          missing=""
+          for v in BACKUP_S3_ENDPOINT BACKUP_S3_BUCKET AWS_ACCESS_KEY_ID \
+                   AWS_SECRET_ACCESS_KEY BACKUP_ENCRYPTION_PASSPHRASE; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Off-server backup storage is not configured (missing:${missing}). The dump was made and restore-tested, and is on the server under /opt/heimpath/backups only."
+            exit 1
+          fi
+
+          stamp=$(date -u +%Y%m%d-%H%M)
+          object="heimpath-prod/heimpath-prod-${stamp}.dump.gpg"
+          printf '%s' "$BACKUP_ENCRYPTION_PASSPHRASE" | gpg --batch --yes --quiet \
+            --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 \
+            -o "$BACKUP_NAME.dump.gpg" "$BACKUP_NAME.dump"
+          rm -f "$BACKUP_NAME.dump"
+
+          s3() { aws --endpoint-url "$BACKUP_S3_ENDPOINT" s3 "$@"; }
+          s3 cp --only-show-errors "$BACKUP_NAME.dump.gpg" "s3://${BACKUP_S3_BUCKET}/${object}"
+          echo "Uploaded s3://${BACKUP_S3_BUCKET}/${object}"
+
+          cutoff=$(date -u -d "-${RETENTION_DAYS} days" +%Y%m%d)
+          s3 ls "s3://${BACKUP_S3_BUCKET}/heimpath-prod/" | awk '{print $4}' | while read -r name; do
+            day=$(echo "$name" | sed -nE 's/^heimpath-prod-([0-9]{8})-.*/\1/p')
+            if [ -n "$day" ] && [ "$day" -lt "$cutoff" ]; then
+              s3 rm --only-show-errors "s3://${BACKUP_S3_BUCKET}/heimpath-prod/${name}"
+              echo "Deleted old backup ${name}"
+            fi
+          done
+          echo "Off-server backups:"
+          s3 ls "s3://${BACKUP_S3_BUCKET}/heimpath-prod/" | tail -n 5
+
+      - name: Clean up
+        if: always()
+        run: rm -f ./*.dump ./*.dump.gpg ~/.ssh/id_vps
