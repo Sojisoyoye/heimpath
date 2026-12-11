@@ -231,14 +231,18 @@ Each Vercel project has `VITE_API_URL` configured to point to the corresponding 
 - Production: `https://api.heimpath.com`
 - Staging: `https://api.staging.heimpath.com`
 
-Cookieless analytics (Umami Cloud, EU region) stays off until these build-time
-variables are set in the Vercel project settings (see `frontend/.env.example`):
+Cookieless analytics (Umami Cloud, EU region) is set at build time by
+`.github/workflows/deploy.yml` from GitHub Actions variables (see `frontend/.env.example`
+for the `VITE_UMAMI_*` names):
 
-| Variable | Production (`heimpath`) | Staging (`heimpath-staging`) |
-|----------|-------------------------|------------------------------|
-| `VITE_UMAMI_WEBSITE_ID` | Website ID from the Umami dashboard | Unset, or a separate staging website ID |
-| `VITE_UMAMI_SCRIPT_URL` | Script URL from the dashboard's tracking code | Same as production, if staging is tracked |
-| `VITE_UMAMI_DOMAINS` | Unset (defaults to `heimpath.com`) | `staging.heimpath.com`, only if staging is tracked |
+| Build value | Production (`heimpath`) | Staging (`heimpath-staging`) |
+|-------------|-------------------------|------------------------------|
+| `VITE_UMAMI_WEBSITE_ID` | `UMAMI_WEBSITE_ID`, else the built-in ID | `STAGING_UMAMI_WEBSITE_ID`, else the production ID |
+| `VITE_UMAMI_SCRIPT_URL` | `UMAMI_SCRIPT_URL`, else `https://cloud.umami.is/script.js` | Same as production |
+| `VITE_UMAMI_DOMAINS` | `UMAMI_DOMAINS`, else `heimpath.com` | `STAGING_UMAMI_DOMAINS`, else `staging.heimpath.com` |
+
+Staging is tracked. Create a second Umami website and set `STAGING_UMAMI_WEBSITE_ID` to keep
+test traffic out of production numbers, or set `STAGING_UMAMI_DOMAINS=none` to turn it off.
 
 Analytics needs both the ID and the script URL. Redeploy after changing them.
 Vercel sets no Content-Security-Policy. The nginx image and the Traefik labels do: give them
