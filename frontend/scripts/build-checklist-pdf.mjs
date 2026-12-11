@@ -17,7 +17,28 @@ const LANGUAGES = ["en", "de"]
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const checklistDir = resolve(scriptDir, "checklist")
 const downloadsDir = resolve(scriptDir, "../public/downloads")
+const fontDir = resolve(scriptDir, "../public/fonts/instrument-sans")
 const template = readFileSync(resolve(checklistDir, "checklist.html"), "utf8")
+
+// Instrument Sans, inlined because the page is set from a string (no origin
+// to load /fonts from). The static TTFs from build-pdf-fonts.py, not the
+// app's variable woff2: Chromium embeds variable fonts as Type 3 glyphs,
+// which many PDF viewers render with uneven letter spacing.
+const FONT_FACES = [
+  ["normal", 400, "InstrumentSans-Regular.ttf"],
+  ["normal", 600, "InstrumentSans-SemiBold.ttf"],
+  ["italic", 400, "InstrumentSans-Italic.ttf"],
+]
+
+function fontFaces() {
+  return FONT_FACES.map(([style, weight, file]) => {
+    const data = readFileSync(resolve(fontDir, file)).toString("base64")
+    return `@font-face {
+  font-family: "Instrument Sans"; font-style: ${style}; font-weight: ${weight};
+  src: url(data:font/ttf;base64,${data}) format("truetype");
+}`
+  }).join("\n")
+}
 
 // Content strings are trusted, hand-written HTML (<strong>, <span>, &nbsp;).
 const tag = (name, inner) => `<${name}>${inner}</${name}>`
@@ -31,17 +52,19 @@ function renderTable([head, ...body]) {
 }
 
 function renderBox(box) {
-  const inner = box.table
-    ? [tag("strong", box.heading), renderTable(box.table)].join("\n")
-    : box.html
-  return ['<div class="box">', inner, "</div>"].join("\n")
+  if (box.table) {
+    const inner = [tag("strong", box.heading), renderTable(box.table)]
+    return ['<div class="box box-table">', ...inner, "</div>"].join("\n")
+  }
+  return ['<div class="box box-cta">', box.html, "</div>"].join("\n")
 }
 
 function renderSection(section) {
   const items = section.items.map((item) => tag("li", item))
   const parts = [tag("h2", section.title), tag("ul", items.join("\n"))]
   if (section.box) parts.push(renderBox(section.box))
-  return parts.join("\n")
+  // A section stays on one page (the template avoids breaks inside it).
+  return tag("section", parts.join("\n"))
 }
 
 function renderChecklist(content) {
@@ -56,6 +79,7 @@ function renderChecklist(content) {
   return template.replaceAll(/%(\w+)%/g, (_, key) => values[key])
 }
 
+const fontCss = fontFaces()
 const requested = process.argv.slice(2)
 const languages = requested.length > 0 ? requested : LANGUAGES
 
@@ -71,6 +95,8 @@ for (const language of languages) {
   )
   const target = resolve(downloadsDir, content.file)
   await page.setContent(renderChecklist(content), { waitUntil: "networkidle" })
+  await page.addStyleTag({ content: fontCss })
+  await page.evaluate(() => document.fonts.ready)
   // German runs longer than English: a content file may shrink the page
   // slightly (scale < 1) to keep the checklist on two pages.
   await page.pdf({

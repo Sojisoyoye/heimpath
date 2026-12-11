@@ -17,9 +17,10 @@ import {
   YAxis,
 } from "recharts"
 
+import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 import { formatEur, formatMoney } from "@/common/utils"
 import { formatDate, formatNumber, formatRate } from "@/common/utils/formatters"
-import { Logo } from "@/components/Common/Logo"
+import { PrintFooter, PrintHeader } from "@/components/Common/PrintReport"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -140,19 +141,12 @@ function AnlageVTab(props: Readonly<IProps>) {
 
   return (
     <div className="space-y-6">
-      {/* Print-only header — hidden on screen, visible when printing */}
-      <div className="hidden print:block">
-        <Logo asLink={false} />
-        <div className="mt-3">
-          <h1 className="text-lg font-bold">
-            {t("anlageV.printTitle", { year: formatTaxYear(t, year) })}
-          </h1>
-          {propertyAddress && (
-            <p className="text-sm text-muted-foreground">{propertyAddress}</p>
-          )}
-        </div>
-        <hr className="mt-3" />
-      </div>
+      {/* Print-only header, as in the PDF reports */}
+      <PrintHeader
+        title={t("anlageV.printTitle", { year: formatTaxYear(t, year) })}
+        meta={propertyAddress}
+        date={t("anlageV.printGenerated", { date: printDate })}
+      />
 
       {/* Year selector + Export button — hidden on print */}
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
@@ -199,7 +193,7 @@ function AnlageVTab(props: Readonly<IProps>) {
       </Alert>
 
       {/* KPI cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3 print:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -292,7 +286,8 @@ function AnlageVTab(props: Readonly<IProps>) {
           <CardTitle>{t("anlageV.lineItems")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
+          {/* In print, rows as compact as the PDF reports' tables */}
+          <Table className="print:[&_td]:py-1.5 print:[&_th]:h-8">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("anlageV.line")}</TableHead>
@@ -331,11 +326,11 @@ function AnlageVTab(props: Readonly<IProps>) {
         {t("anlageV.disclaimer")}
       </p>
 
-      {/* Print-only footer — hidden on screen */}
-      <div className="hidden print:block mt-4 border-t pt-3 text-xs text-muted-foreground space-y-1">
-        <p>{t("anlageV.generatedBy", { date: printDate })}</p>
+      {/* Print-only footer, as in the PDF reports */}
+      <PrintFooter>
         <p>{t("anlageV.printDisclaimer")}</p>
-      </div>
+        <p>{PDF_DISCLAIMER_TEXT}</p>
+      </PrintFooter>
     </div>
   )
 }

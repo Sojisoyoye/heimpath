@@ -199,7 +199,7 @@ function PropertyEvaluationCalculator(
     if (!results) return
     try {
       const { generateEvaluationPdf } = await import("./GenerateEvaluationPdf")
-      generateEvaluationPdf(state, results, isOwnerOccupier)
+      await generateEvaluationPdf(state, results, isOwnerOccupier)
     } catch {
       showErrorToast(t("page.pdfFailed"))
     }

@@ -209,7 +209,7 @@
     "line": "Zeile",
     "netTaxableIncomeTotal": "Einkünfte aus Vermietung (§ 21 EStG)",
     "disclaimer": "Dies ist nur eine Schätzung. Die AfA beruht auf Kaufpreis und Baujahr – lassen Sie sich vor der Abgabe von einem Steuerberater beraten.",
-    "generatedBy": "Erstellt mit HeimPath · {{date}}",
+    "printGenerated": "Erstellt: {{date}}",
     "printDisclaimer": "Nur eine Schätzung – lassen Sie sich vor der Abgabe von einem Steuerberater beraten. Ersetzt keine steuerliche Beratung.",
     "thousandsEur": "{{sign}}{{value}} Tsd. €"
   }

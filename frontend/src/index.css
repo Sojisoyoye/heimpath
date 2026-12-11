@@ -223,11 +223,13 @@
 }
 
 /* ── Print styles ────────────────────────────────────────────────────────── */
-/* Applied when the user triggers window.print() from the Anlage V export    */
+/* Applied when the user saves the Anlage V summary or a viewing checklist as */
+/* a PDF (window.print()). Margins as in the calculator PDF reports; the     */
+/* header and footer are components/Common/PrintReport.tsx.                  */
 
 @page {
   size: A4;
-  margin: 15mm 20mm;
+  margin: 18mm 20mm;
 }
 
 @media print {
