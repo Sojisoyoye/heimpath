@@ -165,7 +165,7 @@ STEP_TEMPLATES: list[StepTemplate] = [
                 "is_required": False,
             },
         ],
-        related_laws=["GBO (Grundbuchordnung)", "EnEV (Energieeinsparverordnung)"],
+        related_laws=["GBO (Grundbuchordnung)", "GModG (Gebäudemodernisierungsgesetz)"],
     ),
     StepTemplate(
         step_number=4,
@@ -368,7 +368,7 @@ STEP_TEMPLATES: list[StepTemplate] = [
                 "is_required": False,
             },
         ],
-        related_laws=["GBO (Grundbuchordnung)", "EnEV (Energieeinsparverordnung)"],
+        related_laws=["GBO (Grundbuchordnung)", "GModG (Gebäudemodernisierungsgesetz)"],
     ),
     StepTemplate(
         step_number=11,
@@ -925,7 +925,7 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
         ],
         related_laws=[
             "GBO (Grundbuchordnung)",
-            "EnEV (Energieeinsparverordnung)",
+            "GModG (Gebäudemodernisierungsgesetz)",
         ],
     ),
     StepTemplate(
@@ -1202,7 +1202,7 @@ BUYING_STEP_TEMPLATES_V2: list[StepTemplate] = [
         ],
         related_laws=[
             "GBO (Grundbuchordnung)",
-            "EnEV (Energieeinsparverordnung)",
+            "GModG (Gebäudemodernisierungsgesetz)",
         ],
     ),
     StepTemplate(
@@ -1646,7 +1646,7 @@ BUYING_STEP_TEMPLATES_V3: list[StepTemplate] = [
             },
             {"task_key": "send_offer", "is_required": True},
         ],
-        related_laws=["GBO (Grundbuchordnung)", "GEG (Gebäudeenergiegesetz)"],
+        related_laws=["GBO (Grundbuchordnung)", "GModG (Gebäudemodernisierungsgesetz)"],
     ),
     _v3_step(
         "notary_contract",
