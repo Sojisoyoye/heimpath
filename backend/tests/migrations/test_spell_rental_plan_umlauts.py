@@ -1,4 +1,4 @@
-"""Migration b9d1f3h5j7l9: umlauts in the English text of saved rental plans."""
+"""Migration 6cff656f43e2: umlauts in the English text of saved rental plans."""
 
 from collections.abc import Generator
 
@@ -12,8 +12,8 @@ from app.schemas.journey import QuestionnaireAnswers
 from app.services.journey_service import generate_journey
 from tests.utils.user import create_random_user
 
-REVISION = "b9d1f3h5j7l9"
-PREVIOUS = "a8c0e2g4i6k8"
+REVISION = "6cff656f43e2"
+PREVIOUS = "b9d1f3h5j7l9"
 
 NEW_TITLE = "Register at Bürgeramt (Anmeldung) within 14 days of moving in"
 OLD_TITLE = "Register at Burgeramt (Anmeldung) within 14 days of moving in"

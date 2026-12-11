@@ -1,7 +1,7 @@
 """Spell the German words in saved rental plans with their umlauts (#323)
 
-Revision ID: b9d1f3h5j7l9
-Revises: a8c0e2g4i6k8
+Revision ID: 6cff656f43e2
+Revises: b9d1f3h5j7l9
 Create Date: 2026-12-11
 
 The English rental catalogue wrote German terms without umlauts
@@ -19,8 +19,8 @@ import json
 import sqlalchemy as sa
 from alembic import op
 
-revision = "b9d1f3h5j7l9"
-down_revision = "a8c0e2g4i6k8"
+revision = "6cff656f43e2"
+down_revision = "b9d1f3h5j7l9"
 branch_labels = None
 depends_on = None
 
