@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { hasPaidAccess } from "@/common/constants/passes"
 import {
   AccessCheckError,
@@ -18,6 +19,7 @@ import {
 import { useViewing, useViewings } from "@/hooks/queries/useViewingQueries"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
+import { i18next } from "@/i18n"
 import type { PropertyViewingUpdate } from "@/models/viewing"
 
 /******************************************************************************
@@ -26,6 +28,9 @@ import type { PropertyViewingUpdate } from "@/models/viewing"
 
 export const Route = createFileRoute("/_layout/viewing-checklist")({
   component: GatedViewingChecklistPage,
+  head: () => ({
+    meta: [{ title: i18next.t("viewing:pageTitle") }],
+  }),
   validateSearch: (search: Record<string, unknown>) => ({
     viewingId:
       typeof search.viewingId === "string" ? search.viewingId : undefined,
@@ -36,20 +41,15 @@ export const Route = createFileRoute("/_layout/viewing-checklist")({
                               Components
 ******************************************************************************/
 
-const UNLOCK_FEATURES = [
-  "Tick off checklist items and add notes",
-  "Record new viewings",
-]
-
 /** Without a pass, saved viewings stay readable and deletable (#312). */
 function ReadOnlyNotice() {
+  const { t } = useTranslation("viewing")
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        Your viewings are read-only without the HeimPath Pass. You can still
-        open, print and delete them.
-      </p>
-      <PassUnlockPanel features={UNLOCK_FEATURES} />
+      <p className="text-sm text-muted-foreground">{t("page.readOnly")}</p>
+      <PassUnlockPanel
+        features={[t("page.unlock.tickOff"), t("page.unlock.record")]}
+      />
     </div>
   )
 }
@@ -58,13 +58,14 @@ function DetailView(
   props: Readonly<{ viewingId: string; onBack: () => void; readOnly: boolean }>,
 ) {
   const { viewingId, onBack, readOnly } = props
+  const { t } = useTranslation("viewing")
   const { data: viewing, isLoading, isError } = useViewing(viewingId)
   const updateViewing = useUpdateViewing()
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
-        Loading…
+        {t("page.loading")}
       </div>
     )
   }
@@ -72,15 +73,13 @@ function DetailView(
   if (isError || !viewing) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center gap-4">
-        <p className="text-muted-foreground">
-          Viewing not found or failed to load.
-        </p>
+        <p className="text-muted-foreground">{t("page.notFound")}</p>
         <button
           type="button"
           onClick={onBack}
           className="rounded-sm text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
         >
-          ← Back to list
+          {t("page.backToList")}
         </button>
       </div>
     )
@@ -106,6 +105,7 @@ function ViewingChecklistPage(props: Readonly<{ readOnly?: boolean }>) {
   const navigate = useNavigate()
   const { viewingId } = Route.useSearch()
   const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { t } = useTranslation("viewing")
 
   const { data: list, isLoading } = useViewings()
   const createViewing = useCreateViewing()
@@ -137,13 +137,13 @@ function ViewingChecklistPage(props: Readonly<{ readOnly?: boolean }>) {
               onSuccess: () => {
                 setDialogOpen(false)
                 goToDetail(viewing.id)
-                showSuccessToast("Viewing created")
+                showSuccessToast(t("toast.created"))
               },
-              onError: () => showErrorToast("Failed to initialise checklist"),
+              onError: () => showErrorToast(t("toast.initFailed")),
             },
           )
         },
-        onError: () => showErrorToast("Failed to create viewing"),
+        onError: () => showErrorToast(t("toast.createFailed")),
       },
     )
   }
@@ -151,10 +151,10 @@ function ViewingChecklistPage(props: Readonly<{ readOnly?: boolean }>) {
   const handleDelete = (id: string) => {
     deleteViewing.mutate(id, {
       onSuccess: () => {
-        showSuccessToast("Viewing deleted")
+        showSuccessToast(t("toast.deleted"))
         if (viewingId === id) goToList()
       },
-      onError: () => showErrorToast("Failed to delete viewing"),
+      onError: () => showErrorToast(t("toast.deleteFailed")),
     })
   }
 
@@ -174,7 +174,7 @@ function ViewingChecklistPage(props: Readonly<{ readOnly?: boolean }>) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-16 text-muted-foreground">
-        Loading…
+        {t("page.loading")}
       </div>
     )
   }
@@ -203,10 +203,11 @@ function ViewingChecklistPage(props: Readonly<{ readOnly?: boolean }>) {
 }
 
 function Paywall() {
+  const { t } = useTranslation("viewing")
   return (
     <PassPaywall
-      title="The viewing checklist comes with the HeimPath Pass"
-      description="Check every property you visit with the same list and keep your notes in one place."
+      title={t("page.paywall.title")}
+      description={t("page.paywall.description")}
     />
   )
 }
