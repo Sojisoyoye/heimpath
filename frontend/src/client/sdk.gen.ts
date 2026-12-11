@@ -2714,7 +2714,7 @@ export class LawsService {
 export class LeadsService {
     /**
      * Get Consent Text
-     * The consent wording the form must show.
+     * The consent wording the form must show, in the request language.
      * @returns LeadConsentText Successful Response
      * @throws ApiError
      */
