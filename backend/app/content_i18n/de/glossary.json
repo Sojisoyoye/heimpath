@@ -385,7 +385,7 @@
     }
   },
   "sonderumlage": {
-    "source_hash": "4eb5a27170c2bdb0",
+    "source_hash": "91d831711691a760",
     "definition_short": "Eine einmalige Zahlung, die Wohnungseigentümer leisten müssen, wenn die Erhaltungsrücklage größere Kosten nicht decken kann.",
     "definition_long": "Über eine Sonderumlage entscheidet die Eigentümerversammlung, wenn geplante oder dringende Kosten, etwa für ein neues Dach, die Fassade oder die Heizung, höher sind als das, was die Erhaltungsrücklage bezahlen kann. Jeder Eigentümer zahlt im Verhältnis zu seinem Miteigentumsanteil, sofern die Gemeinschaftsordnung nichts anderes bestimmt.\n\nFür Käufer ist der Zeitpunkt entscheidend: Eine vor dem Kauf beschlossene Umlage kann erst danach fällig werden. Lesen Sie deshalb die aktuellen Versammlungsprotokolle und regeln Sie im Kaufvertrag, wer zahlt.",
     "example_usage": "Fragen Sie vor dem Kauf den Verwalter, ob bereits eine Sonderumlage beschlossen, aber noch nicht abgerufen wurde.",
@@ -394,7 +394,7 @@
       "risks": [
         "Eine vor Ihrem Kauf beschlossene Umlage kann nach dem Kauf fällig werden, und zahlen muss in der Regel, wer am Fälligkeitstag Eigentümer ist.",
         "Eine kleine Erhaltungsrücklage macht hohe Sonderumlagen wahrscheinlicher.",
-        "Bei älteren Gebäuden stehen oft Arbeiten an Dach, Fassade, Fenstern oder Heizung an; das Gebäudeenergiegesetz (GEG) drängt viele Gemeinschaften, alte Heizungen auszutauschen.",
+        "Bei älteren Gebäuden stehen oft Arbeiten an Dach, Fassade, Fenstern oder Heizung an; der Austausch einer alten Heizung gehört zu den größeren Kosten.",
         "Seit der WEG-Reform 2020 genügt für die meisten Erhaltungsbeschlüsse die einfache Mehrheit – Sie können also überstimmt werden."
       ],
       "questions": [

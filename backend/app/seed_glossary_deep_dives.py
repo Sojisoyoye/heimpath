@@ -41,7 +41,7 @@ DEEP_DIVES: dict[str, dict] = {
         "risks": [
             "A levy decided before you buy can fall due after the purchase, and the owner at the due date usually pays it.",
             "A small maintenance reserve makes large levies more likely.",
-            "Older buildings often face roof, façade, window or heating work; the Building Energy Act (GEG) is pushing many associations to replace old heating systems.",
+            "Older buildings often face roof, façade, window or heating work, and replacing an old heating system is one of the larger costs.",
             "Since the 2020 reform of the condominium law (WEG), most maintenance decisions need only a simple majority, so you can be outvoted.",
         ],
         "questions": [
