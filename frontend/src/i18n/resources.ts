@@ -25,6 +25,7 @@ import deLegal from "./locales/de/legal.json"
 import deNotifications from "./locales/de/notifications.json"
 import deOwnership from "./locales/de/ownership.json"
 import dePlan from "./locales/de/plan.json"
+import dePortfolio from "./locales/de/portfolio.json"
 import dePricing from "./locales/de/pricing.json"
 import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
@@ -50,6 +51,7 @@ import enLegal from "./locales/en/legal.json"
 import enNotifications from "./locales/en/notifications.json"
 import enOwnership from "./locales/en/ownership.json"
 import enPlan from "./locales/en/plan.json"
+import enPortfolio from "./locales/en/portfolio.json"
 import enPricing from "./locales/en/pricing.json"
 import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
@@ -80,6 +82,7 @@ export const resources = {
     notifications: enNotifications,
     ownership: enOwnership,
     plan: enPlan,
+    portfolio: enPortfolio,
     pricing: enPricing,
     settings: enSettings,
     shell: enShell,
@@ -107,6 +110,7 @@ export const resources = {
     notifications: deNotifications,
     ownership: deOwnership,
     plan: dePlan,
+    portfolio: dePortfolio,
     pricing: dePricing,
     settings: deSettings,
     shell: deShell,

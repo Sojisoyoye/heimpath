@@ -5,6 +5,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -120,12 +121,13 @@ function HighlightedText({
 /** Default component. Side-by-side translation viewer with page nav. */
 function TranslationViewer(props: Readonly<IProps>) {
   const { pages, glossaryLinks = [] } = props
+  const { t } = useTranslation("documents")
   const [currentPage, setCurrentPage] = useState(0)
 
   if (!pages.length) {
     return (
       <div className="text-center text-sm text-muted-foreground py-8">
-        No translated content available
+        {t("viewer.noContent")}
       </div>
     )
   }
@@ -139,7 +141,7 @@ function TranslationViewer(props: Readonly<IProps>) {
         {/* Page navigation */}
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-medium">
-            Page {page.pageNumber} of {pages.length}
+            {t("pageOf", { page: page.pageNumber, total: pages.length })}
           </h3>
           <div className="flex items-center gap-2">
             <Button
@@ -168,7 +170,7 @@ function TranslationViewer(props: Readonly<IProps>) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Original (German)
+                {t("viewer.original")}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -180,7 +182,7 @@ function TranslationViewer(props: Readonly<IProps>) {
                     pageNumber={page.pageNumber}
                   />
                 ) : (
-                  "No text extracted from this page"
+                  t("viewer.noText")
                 )}
               </div>
             </CardContent>
@@ -189,13 +191,12 @@ function TranslationViewer(props: Readonly<IProps>) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Translation (English)
+                {t("viewer.translation")}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-sm whitespace-pre-wrap leading-relaxed max-h-[600px] overflow-y-auto">
-                {page.translatedText ||
-                  "No translation available for this page"}
+                {page.translatedText || t("viewer.noTranslation")}
               </div>
             </CardContent>
           </Card>

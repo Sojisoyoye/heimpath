@@ -3,8 +3,10 @@
  * Annual rental income tax summary — Anlage V (§ 21 EStG)
  */
 
+import type { TFunction } from "i18next"
 import { AlertTriangle, Info, Printer } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import {
   Bar,
   BarChart,
@@ -17,6 +19,7 @@ import {
 
 import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
 import { formatEur, formatMoney } from "@/common/utils"
+import { formatDate, formatNumber, formatRate } from "@/common/utils/formatters"
 import { PrintFooter, PrintHeader } from "@/components/Common/PrintReport"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -54,16 +57,20 @@ const AVAILABLE_YEARS = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i)
                               Functions
 ******************************************************************************/
 
+type PortfolioT = TFunction<"portfolio">
+
 /** "2026 (YTD)" for the current year, the plain year otherwise. */
-function formatTaxYear(y: number): string {
-  return y === CURRENT_YEAR ? `${y} (YTD)` : String(y)
+function formatTaxYear(t: PortfolioT, y: number): string {
+  return y === CURRENT_YEAR ? t("anlageV.yearToDate", { year: y }) : String(y)
 }
 
 /** Chart axis label in whole euros, thousands as "€5k" (with a real minus sign). */
-function formatEurShort(v: number): string {
+function formatEurShort(t: PortfolioT, v: number): string {
   if (Math.abs(v) >= 1000) {
-    const sign = v < 0 ? "\u2212" : ""
-    return `${sign}€${Math.round(Math.abs(v) / 1000)}k`
+    return t("anlageV.thousandsEur", {
+      sign: v < 0 ? "\u2212" : "",
+      value: formatNumber(Math.round(Math.abs(v) / 1000)),
+    })
   }
   return formatMoney(v)
 }
@@ -75,6 +82,7 @@ function formatEurShort(v: number): string {
 /** Default component. Anlage V rental income tax summary for a given year. */
 function AnlageVTab(props: Readonly<IProps>) {
   const { propertyId, propertyAddress } = props
+  const { t } = useTranslation("portfolio")
   const [year, setYear] = useState(DEFAULT_YEAR)
   const { data, isLoading, isError } = usePortfolioTaxSummary(propertyId, year)
 
@@ -82,10 +90,8 @@ function AnlageVTab(props: Readonly<IProps>) {
     return (
       <Alert variant="destructive">
         <AlertTriangle className="h-4 w-4" />
-        <AlertTitle>Failed to load tax summary</AlertTitle>
-        <AlertDescription>
-          There was an error loading the tax summary. Please try again.
-        </AlertDescription>
+        <AlertTitle>{t("anlageV.loadErrorTitle")}</AlertTitle>
+        <AlertDescription>{t("anlageV.loadErrorBody")}</AlertDescription>
       </Alert>
     )
   }
@@ -108,11 +114,10 @@ function AnlageVTab(props: Readonly<IProps>) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">
-          No tax summary available
+          {t("anlageV.emptyTitle")}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add rental income and expense transactions to generate your Anlage V
-          summary.
+          {t("anlageV.emptyBody")}
         </p>
       </div>
     )
@@ -121,34 +126,33 @@ function AnlageVTab(props: Readonly<IProps>) {
   const isRentalLoss = data.netTaxableIncome < 0
   const netColor = "text-foreground"
 
-  const printDate = new Date().toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  })
+  const printDate = formatDate(new Date().toISOString())
 
   // Use total income (gross rent + other income) so chartData aligns with
   // net_taxable_income = total_income - total_werbungskosten.
   const totalIncome = data.grossRentIncome + data.otherIncome
   const chartData = [
-    { name: "Total Income", amount: totalIncome },
-    { name: "Total Werbungskosten", amount: data.totalWerbungskosten },
+    { name: t("anlageV.totalIncome"), amount: totalIncome },
+    {
+      name: t("anlageV.totalWerbungskosten"),
+      amount: data.totalWerbungskosten,
+    },
   ]
 
   return (
     <div className="space-y-6">
       {/* Print-only header, as in the PDF reports */}
       <PrintHeader
-        title={`Anlage V Summary — Tax Year ${formatTaxYear(year)}`}
+        title={t("anlageV.printTitle", { year: formatTaxYear(t, year) })}
         meta={propertyAddress}
-        date={`Generated: ${printDate}`}
+        date={t("anlageV.printGenerated", { date: printDate })}
       />
 
       {/* Year selector + Export button — hidden on print */}
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-muted-foreground">
-            Tax year:
+            {t("anlageV.taxYear")}
           </span>
           {AVAILABLE_YEARS.map((y) => (
             <Button
@@ -157,13 +161,13 @@ function AnlageVTab(props: Readonly<IProps>) {
               size="sm"
               onClick={() => setYear(y)}
             >
-              {formatTaxYear(y)}
+              {formatTaxYear(t, y)}
             </Button>
           ))}
         </div>
         <Button variant="outline" size="sm" onClick={() => window.print()}>
           <Printer className="mr-2 h-4 w-4" />
-          Export as PDF
+          {t("anlageV.exportPdf")}
         </Button>
       </div>
 
@@ -174,12 +178,16 @@ function AnlageVTab(props: Readonly<IProps>) {
           {/* One paragraph: the description is a grid, so bare text and
               <strong> children would each land on their own row. */}
           <p>
-            This summary helps you prepare <strong>Anlage V (§ 21 EStG)</strong>{" "}
-            for your German tax return. AfA is calculated at{" "}
-            <strong>{data.afaRatePercent}%</strong> on building value{" "}
-            <strong>{formatEur(data.buildingValue)}</strong> (land share:{" "}
-            {data.landSharePercent}%). Consult a Steuerberater for your final
-            filing.
+            <Trans
+              t={t}
+              i18nKey="anlageV.info"
+              values={{
+                rate: formatRate(data.afaRatePercent),
+                buildingValue: formatEur(data.buildingValue),
+                landShare: formatRate(data.landSharePercent),
+              }}
+              components={{ strong: <strong /> }}
+            />
           </p>
         </AlertDescription>
       </Alert>
@@ -189,21 +197,23 @@ function AnlageVTab(props: Readonly<IProps>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Gross Rent Income
+              {t("anlageV.grossRentIncome")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
               {formatEur(data.grossRentIncome)}
             </p>
-            <p className="text-xs text-muted-foreground">Zeile 9 — Anlage V</p>
+            <p className="text-xs text-muted-foreground">
+              {t("anlageV.line9")}
+            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Werbungskosten
+              {t("anlageV.totalWerbungskosten")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -211,7 +221,7 @@ function AnlageVTab(props: Readonly<IProps>) {
               {formatMoney(-data.totalWerbungskosten)}
             </p>
             <p className="text-xs text-muted-foreground">
-              incl. AfA {formatEur(data.afaDeduction)}
+              {t("anlageV.inclAfa", { amount: formatEur(data.afaDeduction) })}
             </p>
           </CardContent>
         </Card>
@@ -219,7 +229,7 @@ function AnlageVTab(props: Readonly<IProps>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Net Taxable Income
+              {t("anlageV.netTaxableIncome")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -228,7 +238,7 @@ function AnlageVTab(props: Readonly<IProps>) {
             </p>
             {isRentalLoss && (
               <p className="text-xs text-muted-foreground">
-                Rental loss — reduces other income
+                {t("anlageV.rentalLoss")}
               </p>
             )}
           </CardContent>
@@ -238,7 +248,9 @@ function AnlageVTab(props: Readonly<IProps>) {
       {/* Income vs Werbungskosten chart — hidden on print */}
       <Card className="print:hidden">
         <CardHeader>
-          <CardTitle>Income vs. Werbungskosten {formatTaxYear(year)}</CardTitle>
+          <CardTitle>
+            {t("anlageV.chartTitle", { year: formatTaxYear(t, year) })}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={180}>
@@ -248,7 +260,10 @@ function AnlageVTab(props: Readonly<IProps>) {
             >
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-              <YAxis tickFormatter={formatEurShort} tick={{ fontSize: 12 }} />
+              <YAxis
+                tickFormatter={(v: number) => formatEurShort(t, v)}
+                tick={{ fontSize: 12 }}
+              />
               <Tooltip
                 formatter={(value, name) => [
                   formatEur(Number(value)),
@@ -268,16 +283,18 @@ function AnlageVTab(props: Readonly<IProps>) {
       {/* Anlage V line-item table */}
       <Card>
         <CardHeader>
-          <CardTitle>Anlage V Line Items</CardTitle>
+          <CardTitle>{t("anlageV.lineItems")}</CardTitle>
         </CardHeader>
         <CardContent>
           {/* In print, rows as compact as the PDF reports' tables */}
           <Table className="print:[&_td]:py-1.5 print:[&_th]:h-8">
             <TableHeader>
               <TableRow>
-                <TableHead>Zeile</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>{t("anlageV.line")}</TableHead>
+                <TableHead>{t("common.description")}</TableHead>
+                <TableHead className="text-right">
+                  {t("common.amount")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -294,7 +311,7 @@ function AnlageVTab(props: Readonly<IProps>) {
               ))}
               <TableRow className="border-t-2 font-bold">
                 <TableCell />
-                <TableCell>Net Taxable Income (§ 21 EStG)</TableCell>
+                <TableCell>{t("anlageV.netTaxableIncomeTotal")}</TableCell>
                 <TableCell className={`text-right ${netColor}`}>
                   {formatEur(data.netTaxableIncome)}
                 </TableCell>
@@ -306,16 +323,12 @@ function AnlageVTab(props: Readonly<IProps>) {
 
       {/* Screen-only disclaimer */}
       <p className="text-xs text-muted-foreground print:hidden">
-        This is an estimate only. AfA is based on purchase price and building
-        year — consult a licensed Steuerberater (tax advisor) before filing.
+        {t("anlageV.disclaimer")}
       </p>
 
       {/* Print-only footer, as in the PDF reports */}
       <PrintFooter>
-        <p>
-          Estimate only — consult a licensed Steuerberater before filing. Not a
-          substitute for professional tax advice.
-        </p>
+        <p>{t("anlageV.printDisclaimer")}</p>
         <p>{PDF_DISCLAIMER_TEXT}</p>
       </PrintFooter>
     </div>

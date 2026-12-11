@@ -12,6 +12,7 @@ import {
   Square,
 } from "lucide-react"
 import { useCallback, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,6 +20,7 @@ import type {
   KaufvertragAnalysis,
   NotaryQuestion as NotaryQuestionModel,
 } from "@/models/document"
+import { levelLabel, riskBadgeLabel } from "./labels"
 
 interface IProps {
   analysis: KaufvertragAnalysis
@@ -48,6 +50,7 @@ interface INotaryChecklistProps {
 /** Notary checklist with interactive checkboxes. */
 function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
   const { questions } = props
+  const { t } = useTranslation("documents")
   const [checkedQuestions, setCheckedQuestions] = useState<Set<number>>(
     new Set(),
   )
@@ -68,7 +71,7 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium">
-          What to Ask Your Notary
+          {t("analysis.notaryChecklist")}
           <Badge variant="outline" className="ml-2 text-xs">
             {checkedQuestions.size}/{questions.length}
           </Badge>
@@ -100,7 +103,7 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
                 </p>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="outline" className="text-xs">
-                    {item.priority}
+                    {levelLabel(t, item.priority)}
                   </Badge>
                   <span className="text-xs text-muted-foreground">
                     {item.relatedClause}
@@ -118,8 +121,11 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
 /** Default component. AI-analyzed Kaufvertrag clauses and notary checklist. */
 function ClauseAnalysis(props: Readonly<IProps>) {
   const { analysis, language = "en" } = props
+  const { t } = useTranslation("documents")
   const explanationLabel =
-    language === "de" ? "Explanation (German)" : "Plain English Explanation"
+    language === "de"
+      ? t("analysis.explanationDe")
+      : t("analysis.explanationEn")
   const [expandedClauses, setExpandedClauses] = useState<Set<number>>(new Set())
 
   const toggleClause = useCallback((index: number) => {
@@ -142,7 +148,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
           <div className="flex items-center gap-2 mb-3">
             <Bot className="h-4 w-4 text-muted-foreground" />
             <span className="text-xs text-muted-foreground">
-              AI-generated analysis — always verify with your notary
+              {t("analysis.aiNotary")}
             </span>
           </div>
           <div className="flex items-start gap-3">
@@ -153,7 +159,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                 RISK_LEVEL_STYLES[analysis.overallRiskAssessment],
               )}
             >
-              {analysis.overallRiskAssessment} risk
+              {riskBadgeLabel(t, analysis.overallRiskAssessment)}
             </Badge>
             <p className="text-sm text-muted-foreground">
               {analysis.overallRiskExplanation}
@@ -166,7 +172,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">
-            Contract Summary
+            {t("analysis.contractSummary")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -178,7 +184,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">
-            Analyzed Clauses
+            {t("analysis.analyzedClauses")}
             <Badge variant="outline" className="ml-2 text-xs">
               {analysis.analyzedClauses.length}
             </Badge>
@@ -210,7 +216,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                   <div className="flex items-center gap-2 shrink-0 ml-2">
                     {clause.pageNumber && (
                       <span className="text-xs text-muted-foreground">
-                        p.{clause.pageNumber}
+                        {t("analysis.pageShort", { page: clause.pageNumber })}
                       </span>
                     )}
                     {clause.isUnusual && (
@@ -223,7 +229,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                         RISK_LEVEL_STYLES[clause.riskLevel],
                       )}
                     >
-                      {clause.riskLevel}
+                      {levelLabel(t, clause.riskLevel)}
                     </Badge>
                   </div>
                 </button>
@@ -232,7 +238,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                   <div className="px-3 pb-3 space-y-3 border-t pt-3">
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">
-                        Original German
+                        {t("analysis.originalGerman")}
                       </p>
                       <p className="text-sm">{clause.originalText}</p>
                     </div>
@@ -246,14 +252,14 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">
-                        Risk Assessment
+                        {t("analysis.riskAssessment")}
                       </p>
                       <p className="text-sm">{clause.riskReason}</p>
                     </div>
                     {clause.unusualTerms.length > 0 && (
                       <div>
                         <p className="text-xs text-muted-foreground mb-1">
-                          Unusual Terms
+                          {t("analysis.unusualTerms")}
                         </p>
                         <div className="flex flex-wrap gap-1">
                           {clause.unusualTerms.map((term) => (
