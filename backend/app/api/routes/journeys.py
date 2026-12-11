@@ -49,6 +49,7 @@ from app.services.journey_service import (
     StepNotFoundError,
 )
 from app.services.market_data import compute_market_insights
+from app.services.notification_i18n import notification_copy, per_language
 
 # A pass feature (#312): DELETE stays open so anyone can remove their data.
 router = APIRouter(
@@ -408,9 +409,15 @@ async def update_step_status(
             session,
             user_id=current_user.id,
             type=NotificationType.STEP_COMPLETED,
-            title="Step Completed",
-            message=f'You completed "{step.title}" in your property journey.',
             action_url=f"/journeys/{journey_id}",
+            **notification_copy(
+                "step_completed",
+                step_title=per_language(
+                    lambda lang: step.title
+                    if lang == "en"
+                    else svc.localize_step(step, journey, lang)[0]
+                ),
+            ),
         )
 
     return _build_step_response(step, journey, language)

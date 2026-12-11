@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { HiddenCostsCalculator } from "@/components/Calculators"
 import { ToolsPageLayout } from "@/components/Tools/ToolsPageLayout"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -34,8 +36,8 @@ export const Route = createFileRoute("/tools/property-cost-calculator")({
   }),
   head: () => ({
     ...toolsMeta(
-      "German Property Purchase Cost Calculator - HeimPath",
-      "Calculate the total cost of buying property in Germany. Includes transfer tax, notary fees, land registry, agent commission, and renovation estimates by state.",
+      i18next.t("tools:pages.propertyCost.meta.title"),
+      i18next.t("tools:pages.propertyCost.meta.description"),
       "/tools/property-cost-calculator",
       "tool-property-cost-calculator",
     ),
@@ -48,12 +50,13 @@ export const Route = createFileRoute("/tools/property-cost-calculator")({
 
 function PropertyCostCalculatorPage() {
   const initialValues = Route.useSearch()
+  const { t } = useTranslation("tools")
 
   return (
     <ToolsPageLayout
       disclaimerVariant="tax"
-      title="German property purchase cost calculator"
-      description="See what you pay on top of the price in any of the 16 states: transfer tax, notary, land registry and agent."
+      title={t("pages.propertyCost.title")}
+      description={t("pages.propertyCost.description")}
     >
       <HiddenCostsCalculator initialValues={initialValues} />
     </ToolsPageLayout>

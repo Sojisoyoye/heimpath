@@ -78,6 +78,7 @@ from app.services import (
 )
 from app.services.document_service import validate_pdf_bytes
 from app.services.entitlements import has_paid_access, saved_evaluation_limit
+from app.services.notification_i18n import notification_copy
 
 router = APIRouter(prefix="/calculators", tags=["calculators"])
 
@@ -156,9 +157,8 @@ async def save_calculation(
         session,
         user_id=current_user.id,
         type=NotificationType.CALCULATION_SAVED,
-        title="Calculation Saved",
-        message=f"Your hidden cost calculation for {request.state_code} has been saved.",
         action_url=f"/calculators?tab=costs&saved={calculation.id}",
+        **notification_copy("hidden_costs_saved", state_code=request.state_code),
     )
 
     return HiddenCostCalculationResponse.model_validate(calculation)
@@ -298,9 +298,8 @@ async def save_roi_calculation(
         session,
         user_id=current_user.id,
         type=NotificationType.CALCULATION_SAVED,
-        title="ROI Calculation Saved",
-        message="Your ROI analysis has been saved.",
         action_url=f"/calculators?tab=roi&saved={calculation.id}",
+        **notification_copy("roi_saved"),
     )
 
     return ROICalculationResponse.model_validate(calculation)
@@ -617,9 +616,8 @@ async def save_property_evaluation(
         session,
         user_id=current_user.id,
         type=NotificationType.CALCULATION_SAVED,
-        title="Property Evaluation Saved",
-        message="Your property evaluation has been saved.",
         action_url=f"/evaluate?evaluation={evaluation.id}",
+        **notification_copy("evaluation_saved"),
     )
 
     return _evaluation_for(current_user, evaluation)
@@ -802,9 +800,8 @@ async def save_ownership_comparison(
         session,
         user_id=current_user.id,
         type=NotificationType.CALCULATION_SAVED,
-        title="Ownership Comparison Saved",
-        message="Your GmbH vs. private ownership comparison has been saved.",
         action_url=f"/calculators?tab=ownership&saved={comparison.id}",
+        **notification_copy("ownership_comparison_saved"),
     )
 
     return OwnershipComparisonSavedResponse.model_validate(comparison)

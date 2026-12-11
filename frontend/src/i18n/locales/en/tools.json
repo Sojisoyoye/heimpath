@@ -1,0 +1,235 @@
+{
+  "breadcrumb": {
+    "tools": "Tools"
+  },
+  "index": {
+    "meta": {
+      "title": "Free German Property Calculators - HeimPath",
+      "description": "Free calculators for buying property in Germany. Estimate hidden costs, mortgage payments, and rental ROI — no sign-up required."
+    },
+    "title": "Free German Property Calculators",
+    "intro": "Plan your property purchase in Germany with our free tools — no sign-up required.",
+    "cards": {
+      "propertyCost": {
+        "title": "Property cost calculator",
+        "description": "Estimate the true cost of buying property in Germany — transfer tax, notary fees, agent commission, and more."
+      },
+      "mortgage": {
+        "title": "Mortgage calculator",
+        "description": "Calculate monthly payments, view an amortisation schedule, and compare interest rates for German mortgages."
+      },
+      "roi": {
+        "title": "ROI calculator",
+        "description": "Free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model."
+      },
+      "rentVsBuy": {
+        "title": "Rent vs. buy calculator",
+        "description": "Compare the net long-term cost of renting versus buying in Germany — including closing costs, equity, and investment opportunity cost."
+      },
+      "transferTax": {
+        "title": "Transfer tax by state",
+        "description": "Grunderwerbsteuer rates in all 16 German states, from {{min}} to {{max}}, with worked examples for each state."
+      }
+    }
+  },
+  "pages": {
+    "mortgage": {
+      "meta": {
+        "title": "German Mortgage Calculator with Amortisation Schedule - HeimPath",
+        "description": "Calculate monthly mortgage payments for German property. View a full amortisation schedule and compare interest rates side by side."
+      },
+      "title": "German mortgage calculator",
+      "description": "See your monthly payment, a year-by-year repayment schedule and what is left to refinance when the fixed rate ends."
+    },
+    "propertyCost": {
+      "meta": {
+        "title": "German Property Purchase Cost Calculator - HeimPath",
+        "description": "Calculate the total cost of buying property in Germany. Includes transfer tax, notary fees, land registry, agent commission, and renovation estimates by state."
+      },
+      "title": "German property purchase cost calculator",
+      "description": "See what you pay on top of the price in any of the 16 states: transfer tax, notary, land registry and agent."
+    },
+    "rentVsBuy": {
+      "meta": {
+        "title": "Rent vs. Buy Calculator Germany - HeimPath",
+        "description": "Compare the true long-term cost of renting versus buying property in Germany. Accounts for Grunderwerbsteuer, closing costs, mortgage payments, equity, and investment opportunity cost."
+      },
+      "title": "Rent vs. buy calculator",
+      "description": "See whether buying or renting costs you less over the years, counting buying costs, the loan, your equity and what your savings could earn instead."
+    },
+    "roi": {
+      "meta": {
+        "title": "German Rental Property ROI Calculator - HeimPath",
+        "description": "Analyse a rental investment in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag."
+      },
+      "title": "German Rental Property ROI Calculator",
+      "description": "Evaluate a rental property in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model with tax and equity, all red flags and the PDF."
+    }
+  },
+  "cta": {
+    "title": "Keep your numbers in one place",
+    "body": "A free account saves the flats you check and your buying plan, so you can come back to them and compare.",
+    "signUp": "Create a free account",
+    "logIn": "Log in",
+    "save": "Create a free account to save this result and share it with a link.",
+    "saveButton": "Sign up to save"
+  },
+  "transferTax": {
+    "name": "Grunderwerbsteuer",
+    "index": {
+      "meta": {
+        "title": "Grunderwerbsteuer 2026: Rates in All 16 German States - HeimPath",
+        "description": "Property transfer tax (Grunderwerbsteuer) in every German state, from {{min}} in Bavaria to {{max}}. Worked examples and a free cost calculator in English."
+      },
+      "title": "Grunderwerbsteuer 2026: rates in all 16 German states",
+      "intro": "Every property purchase in Germany is subject to transfer tax (Grunderwerbsteuer). Each state sets its own rate, from {{min}} in Bavaria to {{max}}. Pick your state for a worked example, the full cost calculator and common questions.",
+      "state": "State",
+      "rate": "Rate",
+      "taxOn": "Tax on {{price}}",
+      "since": "Since",
+      "unchanged": "unchanged"
+    },
+    "state": {
+      "meta": {
+        "title": "Grunderwerbsteuer {{state}} 2026: {{rate}} Transfer Tax - HeimPath",
+        "description": "Property transfer tax in {{state}} ({{germanName}}) is {{rate}}. See what you pay at common prices, calculate your total buying costs and get answers in English."
+      },
+      "title": "Grunderwerbsteuer in {{state}}: {{rate}}",
+      "intro": "Property transfer tax in {{germanName}} is <rate>{{rate}}</rate> of the purchase price{{since}}. On a {{price}} flat you pay {{tax}}.",
+      "introSince": " (since {{date}})",
+      "whatYouPay": "What you pay in {{state}}",
+      "table": {
+        "price": "Purchase price",
+        "tax": "Transfer tax ({{rate}})",
+        "other": "+ notary and land registry (~{{rate}})"
+      },
+      "calculate": {
+        "title": "Calculate your total buying costs",
+        "body": "The calculator is set to {{state}}. Enter your price to see transfer tax, notary, land registry and agent fees together."
+      },
+      "otherCosts": {
+        "title": "Other buying costs in {{state}}",
+        "notary": "Notary (Notar): about {{rate}} of the price, set by law (GNotKG) and the same in every state.",
+        "landRegistry": "Land registry (Grundbuch): about {{rate}}.",
+        "agent": "Estate agent (Makler), if one is involved: since December 2020 the buyer pays at most half the commission, typically up to {{rate}} including VAT."
+      },
+      "faqTitle": "Frequently asked questions",
+      "otherStates": "Rates in other states"
+    },
+    "faq": {
+      "amount": {
+        "question": "How much is Grunderwerbsteuer in {{state}}?",
+        "answer": "The rate in {{state}} ({{germanName}}) is {{rate}} of the purchase price. On a {{price}} property that is {{tax}}. {{history}}"
+      },
+      "history": {
+        "unchanged": "The rate has stayed at {{rate}} since states were allowed to set their own rates in 2006.",
+        "raised": "{{state}} raised the rate from {{from}} to {{to}} on {{date}}.",
+        "cut": "{{state}} cut the rate from {{from}} to {{to}} on {{date}}."
+      },
+      "payment": {
+        "question": "When and how do I pay the transfer tax?",
+        "answer": "After the purchase contract is notarised, the notary reports the sale to the tax office (Finanzamt), which sends you a tax assessment. Payment is usually due within one month. Only once it is paid does the tax office issue the clearance certificate (Unbedenklichkeitsbescheinigung) that lets the land registry record you as the owner."
+      },
+      "reduce": {
+        "question": "Can I reduce the Grunderwerbsteuer legally?",
+        "answer": "The tax is charged on the price of the property itself. Movable items such as a fitted kitchen or furniture can be listed separately in the contract at a realistic value, and that part is not taxed. The values must be plausible; the tax office can challenge inflated amounts."
+      },
+      "exemption": {
+        "question": "Is there a first-time buyer exemption?",
+        "answer": "No. As of 2026 there is no first-time buyer exemption in {{state}} or anywhere else in Germany. Purchases between spouses or registered partners and from parents to children are exempt, as are purchases below {{limit}}."
+      },
+      "compare": {
+        "question": "How does {{state}} compare with other states?",
+        "lowest": "{{state}} has the lowest rate in Germany.",
+        "highest": "{{state}} shares the highest rate in Germany with {{peers}}.",
+        "middle": "{{cheaper}} than {{state}}{{same}}. Rates range from {{min}} in Bavaria to {{max}}.",
+        "cheaper_one": "Only 1 state charges less",
+        "cheaper_other": "{{count}} states charge less",
+        "same_one": ", and {{count}} others charge the same",
+        "same_other": ", and {{count}} others charge the same"
+      }
+    }
+  },
+  "states": {
+    "BW": {
+      "name": "Baden-Württemberg",
+      "in": "in Baden-Württemberg",
+      "highlight": "Stuttgart, Heidelberg and Freiburg have high property prices, so the 5% rate still adds up to large sums on a typical purchase."
+    },
+    "BY": {
+      "name": "Bavaria",
+      "in": "in Bavaria",
+      "highlight": "Bavaria has never raised its rate: at 3.5% it is the lowest in Germany. Munich property prices are among the highest in Germany, though, so the absolute amount is often still large."
+    },
+    "BE": {
+      "name": "Berlin",
+      "in": "in Berlin",
+      "highlight": "In Berlin, typical purchases are condominiums (Eigentumswohnungen) in older buildings."
+    },
+    "BB": {
+      "name": "Brandenburg",
+      "in": "in Brandenburg",
+      "highlight": "Buyers priced out of Berlin often look at Potsdam and the commuter belt in Brandenburg, which has one of the highest rates in Germany."
+    },
+    "HB": {
+      "name": "Bremen",
+      "in": "in Bremen",
+      "highlight": "Bremen raised its rate from 5.0% to 5.5% on 1 July 2025. Some older calculators still show the old rate."
+    },
+    "HH": {
+      "name": "Hamburg",
+      "in": "in Hamburg",
+      "highlight": "Hamburg raised its rate from 4.5% to 5.5% at the start of 2023. Prices are among the highest in northern Germany."
+    },
+    "HE": {
+      "name": "Hesse",
+      "in": "in Hesse",
+      "highlight": "Frankfurt's finance sector draws international buyers to Hesse, where the rate has been 6% since 2014."
+    },
+    "MV": {
+      "name": "Mecklenburg-Western Pomerania",
+      "in": "in Mecklenburg-Western Pomerania",
+      "highlight": "Mecklenburg-Western Pomerania is popular for holiday homes on the Baltic coast. Rostock and Schwerin are its main city markets."
+    },
+    "NI": {
+      "name": "Lower Saxony",
+      "in": "in Lower Saxony",
+      "highlight": "Lower Saxony's 5% rate is in the lower half of the range. Hanover, Brunswick and Osnabrück are the largest markets."
+    },
+    "NW": {
+      "name": "North Rhine-Westphalia",
+      "in": "in North Rhine-Westphalia",
+      "highlight": "North Rhine-Westphalia has the largest population of any German state, covering Cologne, Düsseldorf and the Ruhr. Its rate is among the highest."
+    },
+    "RP": {
+      "name": "Rhineland-Palatinate",
+      "in": "in Rhineland-Palatinate",
+      "highlight": "Rhineland-Palatinate's 5% rate applies in Mainz, the state capital, as well as Koblenz and Trier."
+    },
+    "SL": {
+      "name": "Saarland",
+      "in": "in Saarland",
+      "highlight": "Saarland has some of the lowest property prices in western Germany, but one of the highest transfer tax rates."
+    },
+    "SN": {
+      "name": "Saxony",
+      "in": "in Saxony",
+      "highlight": "Saxony raised its rate from 3.5% to 5.5% at the start of 2023. Leipzig and Dresden are its main markets."
+    },
+    "ST": {
+      "name": "Saxony-Anhalt",
+      "in": "in Saxony-Anhalt",
+      "highlight": "Saxony-Anhalt has comparatively low prices. Halle (near Leipzig) and Magdeburg are its largest cities."
+    },
+    "SH": {
+      "name": "Schleswig-Holstein",
+      "in": "in Schleswig-Holstein",
+      "highlight": "Schleswig-Holstein covers Kiel, Lübeck and the Hamburg commuter belt, and has one of the highest rates in Germany."
+    },
+    "TH": {
+      "name": "Thuringia",
+      "in": "in Thuringia",
+      "highlight": "Thuringia cut its rate from 6.5% to 5.0% on 1 January 2024, one of the few reductions anywhere in Germany."
+    }
+  }
+}

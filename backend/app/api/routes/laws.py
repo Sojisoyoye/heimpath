@@ -74,6 +74,7 @@ from app.services.legal_service import (
 from app.services.legal_service import (
     update_law as svc_update_law,
 )
+from app.services.notification_i18n import notification_copy
 
 router = APIRouter(prefix="/laws", tags=["laws"])
 
@@ -392,9 +393,11 @@ async def create_bookmark(
         session,
         user_id=current_user.id,
         type=NotificationType.LAW_BOOKMARKED,
-        title="Law Bookmarked",
-        message=f'You bookmarked "{bookmark.law.title_en}".',
         action_url=f"/laws/{law_id}",
+        **notification_copy(
+            "law_bookmarked",
+            law_title={"en": bookmark.law.title_en, "de": bookmark.law.title_de},
+        ),
     )
 
     return BookmarkResponse(

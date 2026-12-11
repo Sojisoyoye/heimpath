@@ -27,6 +27,7 @@ from app.schemas.dashboard import (
     SavedDocumentSummary,
 )
 from app.services import journey_service
+from app.services.notification_i18n import activity_label
 
 # (user_id_str, limit, language) -> (monotonic_timestamp, cached_items)
 _timeline_cache: dict[tuple[str, int, str], tuple[float, list]] = {}
@@ -300,7 +301,7 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.JOURNEY_STARTED,
-                title="Started journey",
+                title=activity_label("journey_started", language),
                 description=j.title,
                 entity_id=j.id,
                 timestamp=j.started_at,
@@ -323,7 +324,7 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.STEP_COMPLETED,
-                title="Completed step",
+                title=activity_label("step_completed", language),
                 description=journey_service.localize_step(step, journey, language)[0],
                 entity_id=step.id,
                 timestamp=step.completed_at,
@@ -341,7 +342,7 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.DOCUMENT_UPLOADED,
-                title="Uploaded document",
+                title=activity_label("document_uploaded", language),
                 description=doc.original_filename,
                 entity_id=doc.id,
                 timestamp=doc.created_at,
@@ -359,8 +360,9 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.CALCULATION_SAVED,
-                title="Saved calculation",
-                description=calc.name or "Hidden costs calculation",
+                title=activity_label("calculation_saved", language),
+                description=calc.name
+                or activity_label("calculation_saved_default", language),
                 entity_id=calc.id,
                 timestamp=calc.created_at,
             )
@@ -377,8 +379,9 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.ROI_CALCULATED,
-                title="ROI analysis",
-                description=calc.name or "ROI calculation",
+                title=activity_label("roi_calculated", language),
+                description=calc.name
+                or activity_label("roi_calculated_default", language),
                 entity_id=calc.id,
                 timestamp=calc.created_at,
             )
@@ -395,8 +398,9 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.FINANCING_ASSESSED,
-                title="Financing assessment",
-                description=calc.name or "Financing eligibility",
+                title=activity_label("financing_assessed", language),
+                description=calc.name
+                or activity_label("financing_assessed_default", language),
                 entity_id=calc.id,
                 timestamp=calc.created_at,
             )
@@ -414,8 +418,8 @@ def build_activity_timeline(
         items.append(
             ActivityItem(
                 activity_type=ActivityType.LAW_BOOKMARKED,
-                title="Bookmarked law",
-                description=f"{law.citation} — {law.title_en}",
+                title=activity_label("law_bookmarked", language),
+                description=f"{law.citation} — {_law_title(law, language)}",
                 entity_id=bookmark.id,
                 timestamp=bookmark.created_at,
             )
@@ -436,6 +440,13 @@ def build_activity_timeline(
 
     _timeline_cache[cache_key] = (now_mono, result)
     return list(result)  # return a copy so callers cannot corrupt the cache
+
+
+def _law_title(law: Law, language: str) -> str:
+    """A law's title for the activity feed: the German original in German."""
+    if language == "de" and law.title_de:
+        return str(law.title_de)
+    return str(law.title_en)
 
 
 def _count_documents_this_month(

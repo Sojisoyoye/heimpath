@@ -1,0 +1,235 @@
+{
+  "breadcrumb": {
+    "tools": "Rechner"
+  },
+  "index": {
+    "meta": {
+      "title": "Kostenlose Immobilienrechner für Deutschland – HeimPath",
+      "description": "Kostenlose Rechner für den Immobilienkauf: Kaufnebenkosten, Baufinanzierung, Mietrendite und Mieten oder kaufen im Vergleich. Ohne Anmeldung nutzbar."
+    },
+    "title": "Kostenlose Immobilienrechner",
+    "intro": "Planen Sie Ihren Immobilienkauf in Deutschland mit unseren kostenlosen Rechnern – ganz ohne Anmeldung.",
+    "cards": {
+      "propertyCost": {
+        "title": "Kaufnebenkostenrechner",
+        "description": "Was der Kauf wirklich kostet: Grunderwerbsteuer, Notar- und Grundbuchkosten, Maklerprovision und mehr."
+      },
+      "mortgage": {
+        "title": "Baufinanzierungsrechner",
+        "description": "Monatliche Rate berechnen, Tilgungsplan ansehen und Zinsangebote für Ihre Baufinanzierung vergleichen."
+      },
+      "roi": {
+        "title": "Renditerechner",
+        "description": "Kostenlos: monatlicher Cashflow nach Steuern, nötiges Eigenkapital, Brutto- und Nettomietrendite und das wichtigste Warnsignal. Der HeimPath Pass ergänzt die Mehrjahresrechnung."
+      },
+      "rentVsBuy": {
+        "title": "Mieten oder kaufen?",
+        "description": "Vergleichen Sie die Kosten von Miete und Eigentum über die Jahre – mit Kaufnebenkosten, Eigenkapital und der Rendite, die Ihr Geld sonst erzielen könnte."
+      },
+      "transferTax": {
+        "title": "Grunderwerbsteuer nach Bundesland",
+        "description": "Die Grunderwerbsteuersätze aller 16 Bundesländer, von {{min}} bis {{max}}, mit Rechenbeispielen für jedes Land."
+      }
+    }
+  },
+  "pages": {
+    "mortgage": {
+      "meta": {
+        "title": "Baufinanzierung Rechner mit Tilgungsplan – HeimPath",
+        "description": "Berechnen Sie die monatliche Rate Ihrer Baufinanzierung, sehen Sie den vollständigen Tilgungsplan und vergleichen Sie Zinsangebote direkt nebeneinander."
+      },
+      "title": "Baufinanzierungsrechner",
+      "description": "Sehen Sie Ihre monatliche Rate, den Tilgungsplan Jahr für Jahr und die Restschuld am Ende der Zinsbindung."
+    },
+    "propertyCost": {
+      "meta": {
+        "title": "Kaufnebenkosten Rechner für alle Bundesländer – HeimPath",
+        "description": "Berechnen Sie die Kaufnebenkosten Ihrer Immobilie: Grunderwerbsteuer, Notar, Grundbuch, Maklerprovision und Renovierungskosten – für jedes Bundesland."
+      },
+      "title": "Kaufnebenkostenrechner",
+      "description": "Sehen Sie, was in jedem der 16 Bundesländer zum Kaufpreis hinzukommt: Grunderwerbsteuer, Notar, Grundbuch und Makler."
+    },
+    "rentVsBuy": {
+      "meta": {
+        "title": "Mieten oder kaufen? Der Vergleichsrechner – HeimPath",
+        "description": "Mieten oder kaufen: Vergleichen Sie die langfristigen Kosten in Deutschland – mit Grunderwerbsteuer, Kaufnebenkosten, Kreditrate, Eigenkapital und der entgangenen Rendite Ihres Ersparten."
+      },
+      "title": "Mieten oder kaufen?",
+      "description": "Sehen Sie, ob Kaufen oder Mieten Sie über die Jahre weniger kostet – mit Kaufnebenkosten, Kredit, Eigenkapital und dem, was Ihr Erspartes sonst erwirtschaften könnte."
+    },
+    "roi": {
+      "meta": {
+        "title": "Mietrendite berechnen: Renditerechner für Kapitalanleger – HeimPath",
+        "description": "Prüfen Sie eine vermietete Immobilie kostenlos: monatlicher Cashflow nach Steuern, nötiges Eigenkapital, Brutto- und Nettomietrendite und das wichtigste Warnsignal."
+      },
+      "title": "Mietrendite berechnen",
+      "description": "Prüfen Sie eine Kapitalanlage kostenlos: monatlicher Cashflow nach Steuern, nötiges Eigenkapital, Brutto- und Nettomietrendite und das wichtigste Warnsignal. Der HeimPath Pass ergänzt die Mehrjahresrechnung mit Steuern und Vermögensaufbau, alle Warnsignale und das PDF."
+    }
+  },
+  "cta": {
+    "title": "Alle Zahlen an einem Ort",
+    "body": "Mit einem kostenlosen Konto speichern Sie geprüfte Immobilien und Ihren Kaufplan, damit Sie später darauf zurückkommen und vergleichen können.",
+    "signUp": "Kostenloses Konto erstellen",
+    "logIn": "Anmelden",
+    "save": "Erstellen Sie ein kostenloses Konto, um dieses Ergebnis zu speichern und per Link zu teilen.",
+    "saveButton": "Registrieren und speichern"
+  },
+  "transferTax": {
+    "name": "Grunderwerbsteuer",
+    "index": {
+      "meta": {
+        "title": "Grunderwerbsteuer 2026: Sätze aller 16 Bundesländer – HeimPath",
+        "description": "Grunderwerbsteuer in allen Bundesländern im Überblick: von {{min}} in Bayern bis {{max}}. Mit Rechenbeispielen und kostenlosem Grunderwerbsteuer-Rechner."
+      },
+      "title": "Grunderwerbsteuer 2026: Sätze aller 16 Bundesländer",
+      "intro": "Beim Kauf einer Immobilie in Deutschland fällt immer Grunderwerbsteuer an. Den Satz legt jedes Bundesland selbst fest – von {{min}} in Bayern bis {{max}}. Wählen Sie Ihr Bundesland für ein Rechenbeispiel, den Kaufnebenkostenrechner und Antworten auf häufige Fragen.",
+      "state": "Bundesland",
+      "rate": "Steuersatz",
+      "taxOn": "Steuer bei {{price}}",
+      "since": "Seit",
+      "unchanged": "unverändert"
+    },
+    "state": {
+      "meta": {
+        "title": "Grunderwerbsteuer {{state}} 2026: {{rate}} berechnen – HeimPath",
+        "description": "Die Grunderwerbsteuer {{inState}} beträgt {{rate}}. Rechenbeispiele für gängige Kaufpreise, Kaufnebenkosten berechnen und Antworten auf häufige Fragen."
+      },
+      "title": "Grunderwerbsteuer {{inState}}: {{rate}}",
+      "intro": "Die Grunderwerbsteuer {{inState}} beträgt <rate>{{rate}}</rate> des Kaufpreises{{since}}. Für eine Wohnung zu {{price}} zahlen Sie {{tax}}.",
+      "introSince": " (seit dem {{date}})",
+      "whatYouPay": "Was Sie {{inState}} zahlen",
+      "table": {
+        "price": "Kaufpreis",
+        "tax": "Grunderwerbsteuer ({{rate}})",
+        "other": "+ Notar und Grundbuch (~{{rate}})"
+      },
+      "calculate": {
+        "title": "Kaufnebenkosten berechnen",
+        "body": "Der Rechner ist auf {{state}} eingestellt. Geben Sie Ihren Kaufpreis ein und sehen Sie Grunderwerbsteuer, Notar, Grundbuch und Makler auf einen Blick."
+      },
+      "otherCosts": {
+        "title": "Weitere Kaufnebenkosten {{inState}}",
+        "notary": "Notar: rund {{rate}} des Kaufpreises, gesetzlich geregelt (GNotKG) und in jedem Bundesland gleich.",
+        "landRegistry": "Grundbuch: rund {{rate}}.",
+        "agent": "Makler, falls beteiligt: Seit Dezember 2020 zahlen Käufer höchstens die Hälfte der Provision, üblich sind bis zu {{rate}} inklusive Mehrwertsteuer."
+      },
+      "faqTitle": "Häufige Fragen",
+      "otherStates": "Sätze in anderen Bundesländern"
+    },
+    "faq": {
+      "amount": {
+        "question": "Wie hoch ist die Grunderwerbsteuer {{inState}}?",
+        "answer": "Der Steuersatz {{inState}} beträgt {{rate}} des Kaufpreises. Bei einer Immobilie für {{price}} sind das {{tax}}. {{history}}"
+      },
+      "history": {
+        "unchanged": "Der Satz liegt unverändert bei {{rate}}, seit die Länder ihn 2006 selbst festlegen dürfen.",
+        "raised": "Zum {{date}} wurde der Satz von {{from}} auf {{to}} angehoben.",
+        "cut": "Zum {{date}} wurde der Satz von {{from}} auf {{to}} gesenkt."
+      },
+      "payment": {
+        "question": "Wann und wie zahle ich die Grunderwerbsteuer?",
+        "answer": "Nach der Beurkundung des Kaufvertrags meldet der Notar den Kauf dem Finanzamt, das Ihnen den Steuerbescheid schickt. Die Steuer ist in der Regel innerhalb eines Monats fällig. Erst nach der Zahlung stellt das Finanzamt die Unbedenklichkeitsbescheinigung aus, ohne die das Grundbuchamt Sie nicht als Eigentümer eintragen kann."
+      },
+      "reduce": {
+        "question": "Kann ich die Grunderwerbsteuer legal senken?",
+        "answer": "Die Steuer fällt auf den Preis der Immobilie selbst an. Bewegliche Gegenstände wie eine Einbauküche oder Möbel können Sie im Kaufvertrag gesondert mit einem realistischen Wert ausweisen; dieser Teil ist steuerfrei. Die Werte müssen plausibel sein, überhöhte Beträge kann das Finanzamt beanstanden."
+      },
+      "exemption": {
+        "question": "Gibt es eine Befreiung für Erstkäufer?",
+        "answer": "Nein. Stand 2026 gibt es weder {{inState}} noch sonst in Deutschland eine Befreiung für Erstkäufer. Steuerfrei sind Käufe zwischen Ehe- oder eingetragenen Lebenspartnern, Übertragungen von Eltern auf ihre Kinder und Käufe unter {{limit}}."
+      },
+      "compare": {
+        "question": "Wie hoch ist der Satz {{inState}} im Vergleich zu anderen Bundesländern?",
+        "lowest": "Mit {{rate}} hat {{state}} den niedrigsten Satz in Deutschland.",
+        "highest": "Mit {{rate}} gilt hier der höchste Satz in Deutschland – ebenso {{peers}}.",
+        "middle": "{{cheaper}} als {{inState}}{{same}}. Die Sätze reichen von {{min}} in Bayern bis {{max}}.",
+        "cheaper_one": "Nur in einem Bundesland ist der Satz niedriger",
+        "cheaper_other": "In {{count}} Bundesländern ist der Satz niedriger",
+        "same_one": ", in einem weiteren ist er gleich hoch",
+        "same_other": ", in {{count}} weiteren ist er gleich hoch"
+      }
+    }
+  },
+  "states": {
+    "BW": {
+      "name": "Baden-Württemberg",
+      "in": "in Baden-Württemberg",
+      "highlight": "Stuttgart, Heidelberg und Freiburg haben hohe Immobilienpreise, sodass auch 5 % bei einem typischen Kauf eine große Summe ergeben."
+    },
+    "BY": {
+      "name": "Bayern",
+      "in": "in Bayern",
+      "highlight": "Bayern hat seinen Satz nie erhöht: Mit 3,5 % ist er der niedrigste in Deutschland. Die Immobilienpreise in München gehören allerdings zu den höchsten im Land, sodass der Betrag oft trotzdem hoch ist."
+    },
+    "BE": {
+      "name": "Berlin",
+      "in": "in Berlin",
+      "highlight": "In Berlin werden vor allem Eigentumswohnungen in Altbauten gekauft."
+    },
+    "BB": {
+      "name": "Brandenburg",
+      "in": "in Brandenburg",
+      "highlight": "Wem Berlin zu teuer ist, sucht oft in Potsdam und im Berliner Umland – und damit in Brandenburg, das einen der höchsten Sätze in Deutschland hat."
+    },
+    "HB": {
+      "name": "Bremen",
+      "in": "in Bremen",
+      "highlight": "Bremen hat den Satz zum 1. Juli 2025 von 5,0 % auf 5,5 % erhöht. Manche ältere Rechner zeigen noch den alten Satz."
+    },
+    "HH": {
+      "name": "Hamburg",
+      "in": "in Hamburg",
+      "highlight": "Hamburg hat den Satz Anfang 2023 von 4,5 % auf 5,5 % erhöht. Die Preise gehören zu den höchsten in Norddeutschland."
+    },
+    "HE": {
+      "name": "Hessen",
+      "in": "in Hessen",
+      "highlight": "Der Finanzplatz Frankfurt zieht internationale Käufer nach Hessen, wo der Satz seit 2014 bei 6 % liegt."
+    },
+    "MV": {
+      "name": "Mecklenburg-Vorpommern",
+      "in": "in Mecklenburg-Vorpommern",
+      "highlight": "Mecklenburg-Vorpommern ist für Ferienimmobilien an der Ostseeküste beliebt. Rostock und Schwerin sind die wichtigsten städtischen Märkte."
+    },
+    "NI": {
+      "name": "Niedersachsen",
+      "in": "in Niedersachsen",
+      "highlight": "Mit 5 % liegt Niedersachsen in der unteren Hälfte der Spanne. Hannover, Braunschweig und Osnabrück sind die größten Märkte."
+    },
+    "NW": {
+      "name": "Nordrhein-Westfalen",
+      "in": "in Nordrhein-Westfalen",
+      "highlight": "Nordrhein-Westfalen ist das bevölkerungsreichste Bundesland, mit Köln, Düsseldorf und dem Ruhrgebiet. Sein Satz gehört zu den höchsten."
+    },
+    "RP": {
+      "name": "Rheinland-Pfalz",
+      "in": "in Rheinland-Pfalz",
+      "highlight": "Der Satz von 5 % gilt in der Landeshauptstadt Mainz ebenso wie in Koblenz und Trier."
+    },
+    "SL": {
+      "name": "das Saarland",
+      "in": "im Saarland",
+      "highlight": "Das Saarland hat einige der niedrigsten Immobilienpreise in Westdeutschland, aber einen der höchsten Grunderwerbsteuersätze."
+    },
+    "SN": {
+      "name": "Sachsen",
+      "in": "in Sachsen",
+      "highlight": "Sachsen hat den Satz Anfang 2023 von 3,5 % auf 5,5 % erhöht. Leipzig und Dresden sind die wichtigsten Märkte."
+    },
+    "ST": {
+      "name": "Sachsen-Anhalt",
+      "in": "in Sachsen-Anhalt",
+      "highlight": "Sachsen-Anhalt hat vergleichsweise niedrige Preise. Halle (bei Leipzig) und Magdeburg sind die größten Städte."
+    },
+    "SH": {
+      "name": "Schleswig-Holstein",
+      "in": "in Schleswig-Holstein",
+      "highlight": "Zu Schleswig-Holstein gehören Kiel, Lübeck und das Hamburger Umland. Der Satz gehört zu den höchsten in Deutschland."
+    },
+    "TH": {
+      "name": "Thüringen",
+      "in": "in Thüringen",
+      "highlight": "Thüringen hat den Satz zum 1. Januar 2024 von 6,5 % auf 5,0 % gesenkt – eine der wenigen Senkungen in ganz Deutschland."
+    }
+  }
+}

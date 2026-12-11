@@ -7,7 +7,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import RedirectResponse
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, RequestLanguage, SessionDep
 from app.core.config import settings
 from app.models import Message
 from app.schemas.notification import (
@@ -27,6 +27,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 async def list_notifications(
     current_user: CurrentUser,
     session: SessionDep,
+    language: RequestLanguage,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
     unread_only: Annotated[bool, Query()] = False,
@@ -38,6 +39,7 @@ async def list_notifications(
         limit=limit,
         offset=offset,
         unread_only=unread_only,
+        language=language,
     )
 
 
@@ -77,6 +79,7 @@ async def mark_notification_read(
     notification_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
+    language: RequestLanguage,
 ) -> NotificationResponse:
     """Mark a single notification as read."""
     notification = notification_service.mark_as_read(
@@ -87,15 +90,7 @@ async def mark_notification_read(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Notification not found",
         )
-    return NotificationResponse(
-        id=notification.id,
-        type=notification.type,
-        title=notification.title,
-        message=notification.message,
-        is_read=notification.is_read,
-        action_url=notification.action_url,
-        created_at=notification.created_at,
-    )
+    return notification_service.notification_response(notification, language)
 
 
 @router.delete(

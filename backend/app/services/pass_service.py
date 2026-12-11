@@ -29,6 +29,7 @@ from app.core.config import settings
 from app.core.passes import PassDefinition, get_pass
 from app.models import PassPurchase, SubscriptionTier, User
 from app.models.notification import NotificationType
+from app.services.notification_i18n import date_value, notification_copy
 
 logger = logging.getLogger(__name__)
 
@@ -492,13 +493,10 @@ def process_pass_expiries(session: Session) -> dict[str, int]:
                 session,
                 user_id=user_id,
                 type=NotificationType.SUBSCRIPTION_EXPIRING,
-                title=f"Your HeimPath Pass ends on {ends_local:%d %B %Y}",
-                message=(
-                    "Your access ends soon. Your saved data stays in your account. "
-                    "Buy the pass again any time; the new period starts when your "
-                    "current one ends, so you lose no days."
-                ),
                 action_url="/settings?tab=plan",
+                **notification_copy(
+                    "pass_expiring", ends_on=date_value(ends_local.date())
+                ),
             )
             reminded += 1
         except Exception:

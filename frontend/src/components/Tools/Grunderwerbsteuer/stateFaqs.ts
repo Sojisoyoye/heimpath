@@ -1,5 +1,7 @@
 /**
- * FAQ and structured-data builders for the state Grunderwerbsteuer pages.
+ * FAQ, wording and structured-data builders for the state Grunderwerbsteuer
+ * pages. Copy lives in the `tools` namespace; numbers and dates follow the
+ * active language (English keeps "€400,000", "5.5%", "1 July 2025").
  */
 
 import {
@@ -10,6 +12,9 @@ import {
   TRANSFER_TAX_STATES,
   transferTaxFor,
 } from "@/common/constants/grunderwerbsteuer"
+import { formatMoney } from "@/common/utils/formatters"
+import { getDateLocale, getLocale, i18next } from "@/i18n"
+import type { Resources } from "@/i18n/resources"
 
 /******************************************************************************
                               Types
@@ -20,12 +25,16 @@ interface IFaq {
   answer: string
 }
 
+type StateCode = keyof Resources["tools"]["states"]
+
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
 const EXAMPLE_PRICE = 400_000
 const EXAMPLE_PRICES = [250_000, 400_000, 600_000] as const
+/** Purchases below this price are exempt from transfer tax. */
+const EXEMPTION_LIMIT = 2_500
 
 /******************************************************************************
                               Functions
@@ -37,78 +46,155 @@ const euro = new Intl.NumberFormat("en-GB", {
   maximumFractionDigits: 0,
 })
 
+const germanRate = new Intl.NumberFormat("de-DE", {
+  style: "percent",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+function isEnglish(): boolean {
+  return getLocale() === "en"
+}
+
 function formatEuro(amount: number): string {
-  return euro.format(amount)
+  return isEnglish() ? euro.format(amount) : formatMoney(amount)
 }
 
+/** A rate in percent with one decimal: "5.5%", "5,5 %". */
 function formatRate(rate: number): string {
-  return `${rate.toFixed(1)}%`
+  return isEnglish() ? `${rate.toFixed(1)}%` : germanRate.format(rate / 100)
 }
 
-/** "1 July 2025" from an ISO date. */
+/** "1 July 2025" / "1. Juli 2025" from an ISO date. */
 function formatSince(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  })
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(
+    isEnglish() ? "en-GB" : getDateLocale(),
+    {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    },
+  )
+}
+
+/** The state's name for tables and links: "Bavaria" / "Bayern". */
+function stateLabel(state: ITransferTaxState): string {
+  return isEnglish() ? state.nameEn : state.name
+}
+
+/** The state's name inside a sentence ("das Saarland" in German). */
+function stateInSentence(state: ITransferTaxState): string {
+  return i18next.t(`tools:states.${state.code as StateCode}.name`)
+}
+
+/** "in Bavaria" / "im Saarland". */
+function inState(state: ITransferTaxState): string {
+  return i18next.t(`tools:states.${state.code as StateCode}.in`)
+}
+
+/** One or two sentences unique to the state, used in the intro. */
+function stateHighlight(state: ITransferTaxState): string {
+  return i18next.t(`tools:states.${state.code as StateCode}.highlight`)
+}
+
+/**
+ * The other states with the highest rate: "Brandenburg, Saarland" in
+ * English, "in Brandenburg und im Saarland" in German.
+ */
+function highestRatePeers(state: ITransferTaxState): string {
+  const peers = TRANSFER_TAX_STATES.filter(
+    (s) => s.rate === MAX_TRANSFER_TAX_RATE && s.code !== state.code,
+  )
+  if (isEnglish()) return peers.map((s) => s.nameEn).join(", ")
+  const phrases = peers.map(inState)
+  const last = phrases.pop()
+  return phrases.length > 0 ? `${phrases.join(", ")} und ${last}` : `${last}`
 }
 
 function comparisonSentence(state: ITransferTaxState): string {
+  const names = { state: stateInSentence(state), inState: inState(state) }
+  const rate = formatRate(state.rate)
   if (state.rate === MIN_TRANSFER_TAX_RATE) {
-    return `${state.nameEn} has the lowest rate in Germany.`
+    return i18next.t("tools:transferTax.faq.compare.lowest", { ...names, rate })
   }
   if (state.rate === MAX_TRANSFER_TAX_RATE) {
-    const peers = TRANSFER_TAX_STATES.filter(
-      (s) => s.rate === MAX_TRANSFER_TAX_RATE && s.code !== state.code,
-    ).map((s) => s.nameEn)
-    return `${state.nameEn} shares the highest rate in Germany with ${peers.join(", ")}.`
+    return i18next.t("tools:transferTax.faq.compare.highest", {
+      ...names,
+      rate,
+      peers: highestRatePeers(state),
+    })
   }
   const cheaper = cheapnessRank(state.rate) - 1
   const same = TRANSFER_TAX_STATES.filter(
     (s) => s.rate === state.rate && s.code !== state.code,
   ).length
-  const cheaperText =
-    cheaper === 1
-      ? "Only 1 state charges less"
-      : `${cheaper} states charge less`
-  const sameText = same > 0 ? `, and ${same} others charge the same` : ""
-  return `${cheaperText} than ${state.nameEn}${sameText}. Rates range from ${formatRate(MIN_TRANSFER_TAX_RATE)} in Bavaria to ${formatRate(MAX_TRANSFER_TAX_RATE)}.`
+  return i18next.t("tools:transferTax.faq.compare.middle", {
+    ...names,
+    cheaper: i18next.t("tools:transferTax.faq.compare.cheaper", {
+      count: cheaper,
+    }),
+    same:
+      same > 0
+        ? i18next.t("tools:transferTax.faq.compare.same", { count: same })
+        : "",
+    min: formatRate(MIN_TRANSFER_TAX_RATE),
+    max: formatRate(MAX_TRANSFER_TAX_RATE),
+  })
 }
 
 function rateHistorySentence(state: ITransferTaxState): string {
   if (!state.since || state.previousRate === null) {
-    return `The rate has stayed at ${formatRate(state.rate)} since states were allowed to set their own rates in 2006.`
+    return i18next.t("tools:transferTax.faq.history.unchanged", {
+      rate: formatRate(state.rate),
+    })
   }
-  const direction = state.rate > state.previousRate ? "raised" : "cut"
-  return `${state.nameEn} ${direction} the rate from ${formatRate(state.previousRate)} to ${formatRate(state.rate)} on ${formatSince(state.since)}.`
+  const values = {
+    state: stateInSentence(state),
+    from: formatRate(state.previousRate),
+    to: formatRate(state.rate),
+    date: formatSince(state.since),
+  }
+  return state.rate > state.previousRate
+    ? i18next.t("tools:transferTax.faq.history.raised", values)
+    : i18next.t("tools:transferTax.faq.history.cut", values)
 }
 
 function buildStateFaqs(state: ITransferTaxState): IFaq[] {
-  const exampleTax = formatEuro(transferTaxFor(EXAMPLE_PRICE, state.rate))
+  const names = {
+    state: stateInSentence(state),
+    inState: inState(state),
+    germanName: state.name,
+  }
 
   return [
     {
-      question: `How much is Grunderwerbsteuer in ${state.nameEn}?`,
-      answer: `The rate in ${state.nameEn} (${state.name}) is ${formatRate(state.rate)} of the purchase price. On a ${formatEuro(EXAMPLE_PRICE)} property that is ${exampleTax}. ${rateHistorySentence(state)}`,
+      question: i18next.t("tools:transferTax.faq.amount.question", names),
+      answer: i18next.t("tools:transferTax.faq.amount.answer", {
+        ...names,
+        rate: formatRate(state.rate),
+        price: formatEuro(EXAMPLE_PRICE),
+        tax: formatEuro(transferTaxFor(EXAMPLE_PRICE, state.rate)),
+        history: rateHistorySentence(state),
+      }),
     },
     {
-      question: "When and how do I pay the transfer tax?",
-      answer:
-        "After the purchase contract is notarised, the notary reports the sale to the tax office (Finanzamt), which sends you a tax assessment. Payment is usually due within one month. Only once it is paid does the tax office issue the clearance certificate (Unbedenklichkeitsbescheinigung) that lets the land registry record you as the owner.",
+      question: i18next.t("tools:transferTax.faq.payment.question"),
+      answer: i18next.t("tools:transferTax.faq.payment.answer"),
     },
     {
-      question: "Can I reduce the Grunderwerbsteuer legally?",
-      answer:
-        "The tax is charged on the price of the property itself. Movable items such as a fitted kitchen or furniture can be listed separately in the contract at a realistic value, and that part is not taxed. The values must be plausible; the tax office can challenge inflated amounts.",
+      question: i18next.t("tools:transferTax.faq.reduce.question"),
+      answer: i18next.t("tools:transferTax.faq.reduce.answer"),
     },
     {
-      question: "Is there a first-time buyer exemption?",
-      answer: `No. As of 2026 there is no first-time buyer exemption in ${state.nameEn} or anywhere else in Germany. Purchases between spouses or registered partners and from parents to children are exempt, as are purchases below €2,500.`,
+      question: i18next.t("tools:transferTax.faq.exemption.question"),
+      answer: i18next.t("tools:transferTax.faq.exemption.answer", {
+        ...names,
+        limit: formatEuro(EXEMPTION_LIMIT),
+      }),
     },
     {
-      question: `How does ${state.nameEn} compare with other states?`,
+      question: i18next.t("tools:transferTax.faq.compare.question", names),
       answer: comparisonSentence(state),
     },
   ]
@@ -137,6 +223,10 @@ export {
   formatEuro,
   formatRate,
   formatSince,
+  stateLabel,
+  stateInSentence,
+  inState,
+  stateHighlight,
   buildStateFaqs,
   buildFaqJsonLd,
 }

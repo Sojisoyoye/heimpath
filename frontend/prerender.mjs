@@ -99,7 +99,13 @@ const ROUTES = [
 const LOCALIZED_PAGES = germanEnabled(scriptDir)
   ? readLocalizedPages(scriptDir)
   : []
-const GERMAN_ROUTES = exactPages(LOCALIZED_PAGES).map(germanPath)
+// Static routes matching a "/*" prefix ("/tools/*") get a German version too.
+const GERMAN_ROUTES = [
+  ...new Set([
+    ...exactPages(LOCALIZED_PAGES),
+    ...ROUTES.filter((url) => isLocalizedPage(LOCALIZED_PAGES, url)),
+  ]),
+].map(germanPath)
 const GERMAN_CONTENT_ROUTES = CONTENT_ROUTES.filter((url) =>
   isLocalizedPage(LOCALIZED_PAGES, url),
 ).map(germanPath)
