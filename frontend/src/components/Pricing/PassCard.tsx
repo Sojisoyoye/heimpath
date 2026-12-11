@@ -5,10 +5,11 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import type { TFunction } from "i18next"
 import { Check, Loader2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { Trans, useTranslation } from "react-i18next"
-
+import type { PassCode } from "@/client"
 import {
   formatPassPrice,
   IMMEDIATE_START_CONSENT_TEXT,
@@ -48,12 +49,83 @@ interface IProps {
                               Components
 ******************************************************************************/
 
+interface IPassButtonProps {
+  code: PassCode
+  loggedIn: boolean
+  availabilityKnown: boolean
+  available: boolean
+  consent: boolean
+  buyLabel: string
+  signupRedirect: string
+}
+
+/** Signed-in label: opening, loading, not on sale yet, or the buy text. */
+function signedInLabel(
+  t: TFunction<"pricing">,
+  props: IPassButtonProps,
+  pending: boolean,
+): ReactNode {
+  if (pending) {
+    return (
+      <>
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        {t("card.opening")}
+      </>
+    )
+  }
+  if (!props.availabilityKnown) return t("card.loading")
+  if (!props.available) return t("card.availableSoon")
+  return props.buyLabel
+}
+
+/** The card's one action: buy, wait for availability, or create an account. */
+function PassButton(props: Readonly<IPassButtonProps>) {
+  const { code, loggedIn, availabilityKnown, available, consent } = props
+  const { t } = useTranslation("pricing")
+  const checkout = useStartPassCheckout()
+
+  if (loggedIn) {
+    return (
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={
+          checkout.isPending || !availabilityKnown || !available || !consent
+        }
+        onClick={() => checkout.mutate(code)}
+        data-testid={`buy-pass-${code}`}
+      >
+        {signedInLabel(t, props, checkout.isPending)}
+      </Button>
+    )
+  }
+  if (availabilityKnown && !available) {
+    // Not on sale yet: don't send visitors to sign up for it.
+    return (
+      <Button
+        size="lg"
+        className="w-full"
+        disabled
+        data-testid={`buy-pass-${code}`}
+      >
+        {t("card.availableSoon")}
+      </Button>
+    )
+  }
+  return (
+    <Button size="lg" className="w-full" asChild>
+      <Link to="/signup" search={{ redirect: props.signupRedirect }}>
+        {t("card.createAccount")}
+      </Link>
+    </Button>
+  )
+}
+
 /** Default component. The pass with price, features and the buy button. */
 function PassCard(props: IProps) {
   const { signupRedirect = "/pricing", className } = props
   const { t } = useTranslation("pricing")
   const { data } = usePasses()
-  const checkout = useStartPassCheckout()
   const { data: plan } = useCurrentPlan()
   // Read the auth cookie after mount so the prerendered (anonymous) markup
   // hydrates cleanly before switching to the signed-in button.
@@ -68,7 +140,6 @@ function PassCard(props: IProps) {
   const livePass = data?.data[0]
   const pass = livePass ?? PASS_FALLBACK
   const availabilityKnown = livePass !== undefined
-  const soldOut = availabilityKnown && !pass.available
   const isExtending = Boolean(plan?.pass_code)
   const term = passTerm(pass.duration_months)
   const price = formatPassPrice(pass.price_eur_cents)
@@ -123,49 +194,15 @@ function PassCard(props: IProps) {
             <span>{IMMEDIATE_START_CONSENT_TEXT}</span>
           </label>
         )}
-        {loggedIn ? (
-          <Button
-            size="lg"
-            className="w-full"
-            disabled={
-              checkout.isPending ||
-              !availabilityKnown ||
-              !pass.available ||
-              !consent
-            }
-            onClick={() => checkout.mutate(pass.code)}
-            data-testid={`buy-pass-${pass.code}`}
-          >
-            {checkout.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("card.opening")}
-              </>
-            ) : !availabilityKnown ? (
-              t("card.loading")
-            ) : !pass.available ? (
-              t("card.availableSoon")
-            ) : (
-              buyLabel
-            )}
-          </Button>
-        ) : soldOut ? (
-          // Not on sale yet: don't send visitors to sign up for it.
-          <Button
-            size="lg"
-            className="w-full"
-            disabled
-            data-testid={`buy-pass-${pass.code}`}
-          >
-            {t("card.availableSoon")}
-          </Button>
-        ) : (
-          <Button size="lg" className="w-full" asChild>
-            <Link to="/signup" search={{ redirect: signupRedirect }}>
-              {t("card.createAccount")}
-            </Link>
-          </Button>
-        )}
+        <PassButton
+          code={pass.code}
+          loggedIn={loggedIn}
+          availabilityKnown={availabilityKnown}
+          available={pass.available}
+          consent={consent}
+          buyLabel={buyLabel}
+          signupRedirect={signupRedirect}
+        />
         <p className="text-center text-xs text-muted-foreground">
           {t("card.noRenewal")}
           {pass.lifetime ? " " : ` ${t("card.extends")} `}
