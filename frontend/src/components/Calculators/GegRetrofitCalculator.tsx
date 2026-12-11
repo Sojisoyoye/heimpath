@@ -210,11 +210,11 @@ const UPGRADE_RULES: Record<
     },
     {
       name: "Heating system upgrade to heat pump",
-      mandatoryByYear: 2034,
+      mandatoryByYear: null,
       costMinPerSqm: 80,
       costMaxPerSqm: 150,
       subsidyRate: 0.35,
-      source: "GEG § 71, BEG BEW 2024",
+      source: "KfW heating grant (programme 458)",
       skipForHeating: ["heatpump", "district"],
     },
   ],
@@ -253,11 +253,11 @@ const UPGRADE_RULES: Record<
     },
     {
       name: "Heating system upgrade to heat pump",
-      mandatoryByYear: 2034,
+      mandatoryByYear: null,
       costMinPerSqm: 80,
       costMaxPerSqm: 150,
       subsidyRate: 0.35,
-      source: "GEG § 71, BEG BEW 2024",
+      source: "KfW heating grant (programme 458)",
       skipForHeating: ["heatpump", "district"],
     },
   ],
@@ -296,11 +296,11 @@ const UPGRADE_RULES: Record<
     },
     {
       name: "Heating system upgrade to heat pump",
-      mandatoryByYear: 2034,
+      mandatoryByYear: null,
       costMinPerSqm: 80,
       costMaxPerSqm: 160,
       subsidyRate: 0.35,
-      source: "GEG § 71, BEG BEW 2024",
+      source: "KfW heating grant (programme 458)",
       skipForHeating: ["heatpump", "district"],
     },
     {
@@ -724,7 +724,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
 
             <FormRow
               label="Current heating system"
-              tooltip="Heat pump and district heating may be exempt from GEG § 71 mandate"
+              tooltip="With a heat pump or district heating, the heat pump upgrade is left out of the estimate"
             >
               <Select
                 value={inputs.heatingSystem}
@@ -780,12 +780,16 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
             </div>
             <div>
               <p className="font-medium text-foreground">
-                GEG § 71 — Heating mandate
+                Heating after the 2026 reform
               </p>
               <p>
-                New heating installations from 2024 must be at least 65%
-                renewable energy. Gas and oil boiler replacements trigger the
-                heat pump requirement by <strong>2034</strong>.
+                Since 29 July 2026 the GEG is called the
+                Gebäudemodernisierungsgesetz (GModG). The reform abolished the
+                duty to replace certain oil and gas boilers after 30 years, so a
+                working heating system does not have to be replaced because of
+                its age. The heat pump line above is an optional upgrade, not a
+                legal duty. Check the current rules with an energy advisor
+                before you replace a heating system.
               </p>
             </div>
             <div>
