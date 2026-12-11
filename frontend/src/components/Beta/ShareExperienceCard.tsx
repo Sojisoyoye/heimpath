@@ -1,5 +1,6 @@
 import { MessageSquareQuote } from "lucide-react"
 import { type FormEvent, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -26,6 +27,7 @@ const MAX_QUOTE = 600
 
 /** In-app testimonial form; quotes are published only after review (#320). */
 function ShareExperienceCard() {
+  const { t } = useTranslation("settings")
   const { data } = usePublicTestimonials()
   const submit = useSubmitTestimonial()
   const [quote, setQuote] = useState("")
@@ -56,55 +58,60 @@ function ShareExperienceCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <MessageSquareQuote className="h-4 w-4" aria-hidden />
-          Share your experience
+          {t("beta.testimonial.title")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {submit.isSuccess ? (
           <output className="block" data-testid="testimonial-success">
-            Thank you. We read every quote and publish it only after a review.
+            {t("beta.testimonial.success")}
           </output>
         ) : (
           <form onSubmit={onSubmit} className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Did HeimPath help with your purchase? A short quote helps other
-              expats decide.
+              {t("beta.testimonial.intro")}
             </p>
             <div className="space-y-1.5">
-              <Label htmlFor="testimonial-quote">Your quote</Label>
+              <Label htmlFor="testimonial-quote">
+                {t("beta.testimonial.quoteLabel")}
+              </Label>
               <Textarea
                 id="testimonial-quote"
                 value={quote}
                 onChange={(e) => setQuote(e.target.value)}
                 maxLength={MAX_QUOTE}
                 rows={4}
-                placeholder="What did HeimPath help you spot or decide?"
+                placeholder={t("beta.testimonial.quotePlaceholder")}
               />
               <p className="text-xs text-muted-foreground">
                 {quoteLength < MIN_QUOTE
-                  ? `At least ${MIN_QUOTE} characters`
+                  ? t("beta.testimonial.minChars", { count: MIN_QUOTE })
                   : `${quoteLength}/${MAX_QUOTE}`}
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="testimonial-name">Name as shown</Label>
+                <Label htmlFor="testimonial-name">
+                  {t("beta.testimonial.nameLabel")}
+                </Label>
                 <Input
                   id="testimonial-name"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   maxLength={80}
-                  placeholder="First name and initial, e.g. Priya S."
+                  placeholder={t("beta.testimonial.namePlaceholder")}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="testimonial-city">City (optional)</Label>
+                <Label htmlFor="testimonial-city">
+                  {t("beta.testimonial.cityLabel")}
+                </Label>
                 <Input
                   id="testimonial-city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   maxLength={80}
-                  placeholder="e.g. Berlin"
+                  placeholder={t("beta.testimonial.cityPlaceholder")}
                 />
               </div>
             </div>
@@ -119,7 +126,7 @@ function ShareExperienceCard() {
                 htmlFor="testimonial-consent"
                 className="text-sm leading-snug font-normal"
               >
-                {data?.consent_text ?? "Loading consent text…"}
+                {data?.consent_text ?? t("beta.testimonial.consentLoading")}
               </Label>
             </div>
             <LoadingButton
@@ -127,14 +134,11 @@ function ShareExperienceCard() {
               loading={submit.isPending}
               disabled={!canSubmit}
             >
-              Send for review
+              {t("beta.testimonial.submit")}
             </LoadingButton>
             {submit.isError && (
               <p role="alert" className="text-sm text-destructive">
-                {apiErrorMessage(
-                  submit.error,
-                  "Something went wrong. Please try again.",
-                )}
+                {apiErrorMessage(submit.error, t("beta.testimonial.error"))}
               </p>
             )}
           </form>

@@ -1,8 +1,19 @@
+import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { expect, test } from "@playwright/test"
+import { loadEnv } from "vite"
 
+import { AuthService, OpenAPI, UsersService } from "../src/client"
 import { createPassCodes, createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
+
+const FRONTEND_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+)
+const env = loadEnv("development", FRONTEND_DIR, "VITE_")
+const GERMAN_ON = env.VITE_FEATURE_GERMAN_ENABLED === "true"
 
 // A fresh user without a pass, logged in through the UI.
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -52,4 +63,43 @@ test("An invalid beta code shows an error", async ({ page }) => {
   await expect(page.getByTestId("redeem-error")).toHaveText(
     "This code is not valid.",
   )
+})
+
+test("The beta cards are in German for a German-speaking user", async ({
+  page,
+}) => {
+  test.skip(!GERMAN_ON, "German UI is off in this build")
+  const email = randomEmail()
+  const password = randomPassword()
+  await createUser({ email, password })
+  const { access_token } = await AuthService.login({
+    requestBody: { email, password },
+  })
+  OpenAPI.TOKEN = access_token
+  try {
+    await UsersService.updateUserMe({
+      requestBody: { preferred_language: "de" },
+    })
+  } finally {
+    OpenAPI.TOKEN = undefined
+  }
+  const [code] = await createPassCodes(1)
+
+  await logInUser(page, email, password)
+  await page.goto("/settings?tab=plan")
+
+  const card = page.getByTestId("redeem-code-card")
+  await expect(card).toContainText("Hast du einen Beta-Code?")
+  await card.getByLabel("Code").fill(code)
+  await card.getByRole("button", { name: "Einlösen" }).click()
+  await expect(page.getByTestId("redeem-success")).toContainText(
+    "Code eingelöst",
+  )
+
+  const share = page.getByTestId("share-experience-card")
+  await expect(share).toContainText("Erfahrung teilen")
+  await expect(share.getByLabel("Dein Zitat")).toBeVisible()
+  await expect(
+    share.getByRole("button", { name: "Zur Prüfung senden" }),
+  ).toBeVisible()
 })
