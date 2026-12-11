@@ -180,7 +180,8 @@ def test_pitch_while_offer_open(
     paragraphs = re.findall(r'color:#000000;">([^<]*)</div>', html)
     at = next(i for i, p in enumerate(paragraphs) if price in p)
     assert paragraphs[at + 1] == line.format(limit=limit)
-    assert "remaining" not in html and "verfügbar" not in html
+    assert "remaining" not in html
+    assert "verfügbar" not in html
 
 
 @pytest.mark.parametrize("state", NO_OFFER_STATES)
@@ -197,7 +198,8 @@ def test_pitch_without_open_offer_is_unchanged(
     html = _pitch(db, language)
     assert ("€89 (" if language == "en" else f"89{NBSP}€ (") in html
     assert ("€59" if language == "en" else f"59{NBSP}€") not in html
-    assert "Launch price" not in html and "Einführungspreis" not in html
+    assert "Launch price" not in html
+    assert "Einführungspreis" not in html
     # Byte for byte as without the offer (tokens differ per call).
     assert _strip_tokens(html) == _strip_tokens(before)
 
@@ -282,8 +284,10 @@ def test_expiry_button_without_open_offer(
     _no_offer(state, db, monkeypatch, prices)
     html = _expiry_email(db, language)
     assert label in html
-    assert "€59" not in html and f"59{NBSP}€" not in html
-    assert "Launch price" not in html and "Einführungspreis" not in html
+    assert "€59" not in html
+    assert f"59{NBSP}€" not in html
+    assert "Launch price" not in html
+    assert "Einführungspreis" not in html
 
 
 def test_expiry_button_without_session_shows_regular_price(
