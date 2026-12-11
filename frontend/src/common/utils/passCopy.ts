@@ -75,6 +75,24 @@ function passOffer(
   })
 }
 
+/**
+ * "Launch price for the first 100 buyers, then €89. 12 left." while the
+ * launch offer is active, else null. Deliberately no struck-through regular
+ * price and no "save"/"discount" wording: the regular price has not been
+ * charged before, so a reduction claim would mislead (PAngV §11, UWG §5).
+ */
+function passLaunchNote(
+  pass: Pick<PassResponse, "launch_offer">,
+): string | null {
+  const offer = pass.launch_offer
+  if (!offer?.active) return null
+  return i18next.t("pricing:card.launchOffer", {
+    limit: offer.limit,
+    regular: formatPassPrice(offer.regular_price_eur_cents),
+    remaining: offer.remaining,
+  })
+}
+
 /** A pass feature from the API in the active language. */
 function passFeature(feature: string): string {
   if (isEnglish()) return feature
@@ -99,6 +117,7 @@ function passTagline(tagline: string): string {
 export {
   passDuration,
   passFeature,
+  passLaunchNote,
   passOffer,
   passTagline,
   passTerm,

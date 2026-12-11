@@ -56,6 +56,7 @@
   },
   "card": {
     "tagline": "Full evaluations and a buying plan for your whole purchase.",
+    "launchOffer": "Launch price for the first {{limit}} buyers, then {{regular}}. {{remaining}} left.",
     "features": {
       "evaluation": "Full evaluation: multi-year model, all red flags, PDF and exposé email",
       "save": "Save and share evaluations",

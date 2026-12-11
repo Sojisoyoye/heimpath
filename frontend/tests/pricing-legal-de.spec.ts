@@ -46,6 +46,29 @@ async function expectGermanHead(page: Page, bare: string) {
 test.describe("German pricing and legal pages", () => {
   test.skip(!GERMAN_ON, "German version is off in this build")
 
+  test("/de/pricing shows the launch offer line in German", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/subscriptions/passes", async (route) => {
+      const response = await route.fetch()
+      const body = await response.json()
+      body.data[0].price_eur_cents = 5900
+      body.data[0].launch_offer = {
+        active: true,
+        price_eur_cents: 5900,
+        regular_price_eur_cents: 8900,
+        limit: 100,
+        remaining: 37,
+      }
+      await route.fulfill({ response, json: body })
+    })
+    await page.goto("/de/pricing")
+    await expect(page.getByTestId("pass-card-buyer")).toContainText(/59\s€/)
+    await expect(page.getByTestId("pass-launch-offer")).toHaveText(
+      /^Einführungspreis für die ersten 100 Käufer, danach 89\s€\. Noch 37 verfügbar\.$/,
+    )
+  })
+
   test("/de/pricing is in German with the same price", async ({ page }) => {
     await page.goto("/de/pricing")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(

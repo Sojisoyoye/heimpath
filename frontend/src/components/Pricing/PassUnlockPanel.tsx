@@ -10,6 +10,7 @@ import { useEffect, useState } from "react"
 
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
+import { passLaunchNote } from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -25,6 +26,7 @@ function PassUnlockPanel(props: IProps) {
   const { features, className } = props
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
+  const launchNote = passLaunchNote(pass)
   // Read the auth cookie after mount so prerendered markup hydrates cleanly.
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
@@ -38,6 +40,9 @@ function PassUnlockPanel(props: IProps) {
         <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Unlock with the HeimPath Pass – {formatPassOffer(pass)}</span>
       </p>
+      {launchNote && (
+        <p className="mt-1 pl-6 text-sm text-muted-foreground">{launchNote}</p>
+      )}
       <ul className="mt-2 list-disc space-y-0.5 pl-10 text-sm text-muted-foreground">
         {features.map((feature) => (
           <li key={feature}>{feature}</li>

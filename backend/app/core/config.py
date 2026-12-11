@@ -164,6 +164,12 @@ class Settings(BaseSettings):
     STRIPE_PASS_PRICE_ID: str | None = None
     # Display price in EUR; must match the Stripe price (tax-inclusive).
     PASS_PRICE_EUR: int = 89
+    # Launch offer: a second one-time EUR price (LAUNCH_OFFER_PRICE_EUR) sold
+    # to the first LAUNCH_OFFER_LIMIT paid buyers, then the regular price
+    # again. Unset STRIPE_LAUNCH_PRICE_ID = no offer. See launch_offer_service.
+    STRIPE_LAUNCH_PRICE_ID: str | None = None
+    LAUNCH_OFFER_PRICE_EUR: int = 59
+    LAUNCH_OFFER_LIMIT: int = 100
     # Months of access per purchase. 0 (or empty) = lifetime access.
     PASS_DURATION_MONTHS: int | None = 12
     # Days before a pass expires that the renewal reminder is sent.

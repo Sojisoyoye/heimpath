@@ -3723,6 +3723,8 @@ export class SubscriptionsService {
      * List Passes
      * List the one-time pass for the pricing page. Public; no login needed.
      *
+     * ``price_eur_cents`` is what checkout charges now: the launch price while
+     * the launch offer is active (see ``launch_offer``), else the regular price.
      * ``available`` is false when the pass has no Stripe price configured, or
      * when the Stripe price does not match the displayed price (checked once,
      * see pass_price_check), so the page never offers a broken checkout.

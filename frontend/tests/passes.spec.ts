@@ -11,11 +11,28 @@
  * show as "Available soon". The webhook flow has backend tests.
  */
 
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 
 import { createLapsedUserWithData, createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
+
+/** The backend serves the launch price as price_eur_cents plus the offer. */
+async function mockLaunchOffer(page: Page) {
+  await page.route("**/api/v1/subscriptions/passes", async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    body.data[0].price_eur_cents = 5900
+    body.data[0].launch_offer = {
+      active: true,
+      price_eur_cents: 5900,
+      regular_price_eur_cents: 8900,
+      limit: 100,
+      remaining: 37,
+    }
+    await route.fulfill({ response, json: body })
+  })
+}
 
 test.describe("pricing page", () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -43,6 +60,23 @@ test.describe("pricing page", () => {
     ]) {
       await expect(page.getByText(q)).toBeVisible()
     }
+  })
+
+  test("launch offer shows the launch price without a reduction claim", async ({
+    page,
+  }) => {
+    await mockLaunchOffer(page)
+    await page.goto("/pricing")
+    const card = page.getByTestId("pass-card-buyer")
+    await expect(card).toContainText("€59")
+    await expect(page.getByTestId("pass-launch-offer")).toHaveText(
+      "Launch price for the first 100 buyers, then €89. 37 left.",
+    )
+    // €89 only as the later price: never struck through, never a saving.
+    await expect(card.locator("s, del, .line-through")).toHaveCount(0)
+    await expect(
+      card.getByText(/discount|\bsale\b|you save|reduced|was €89/i),
+    ).toHaveCount(0)
   })
 
   test("terms explain the pro-rata withdrawal and include the form", async ({

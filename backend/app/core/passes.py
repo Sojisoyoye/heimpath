@@ -62,6 +62,16 @@ class PassDefinition:
         return settings.STRIPE_PASS_PRICE_ID
 
     @property
+    def launch_price_id(self) -> str | None:
+        """The launch offer's Stripe price, sold as the same pass."""
+        return settings.STRIPE_LAUNCH_PRICE_ID
+
+    @property
+    def launch_price_eur_cents(self) -> int:
+        """Display price while the launch offer runs."""
+        return int(settings.LAUNCH_OFFER_PRICE_EUR) * 100
+
+    @property
     def live_features(self) -> list[str]:
         """Only what the pass actually unlocks (UWG §5): no free features."""
         features = [
@@ -151,7 +161,10 @@ def get_pass(code: str | PassCode | None) -> PassDefinition | None:
 
 
 def get_pass_for_price(price_id: str | None) -> PassDefinition | None:
-    """The pass if ``price_id`` is its Stripe price (verified server-side)."""
-    if price_id and THE_PASS.stripe_price_id and price_id == THE_PASS.stripe_price_id:
+    """The pass if ``price_id`` is one of its Stripe prices (verified server-side).
+
+    The launch offer price sells the same pass, so it is recognised too.
+    """
+    if price_id and price_id in (THE_PASS.stripe_price_id, THE_PASS.launch_price_id):
         return THE_PASS
     return None
