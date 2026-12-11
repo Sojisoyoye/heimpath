@@ -16,5 +16,12 @@
     "copied": "Link copied",
     "copyFailed": "Could not copy",
     "email": "Email"
+  },
+  "leadGen": {
+    "title": "Get more from HeimPath",
+    "signUp": "Sign Up",
+    "logIn": "Log in",
+    "regionLabel": "Sign up prompt",
+    "defaultMessage": "Create an account to bookmark articles and customize your feed."
   }
 }
