@@ -20,6 +20,7 @@ from app.core.circuit_breakers import anthropic_breaker
 from app.core.circuit_breakers import async_call as _breaker_async_call
 from app.core.config import settings
 from app.core.reliability import anthropic_retry
+from app.services.ai_language import normalize_language, with_language
 
 if TYPE_CHECKING:
     import anthropic
@@ -129,12 +130,14 @@ def _build_clauses_text(clauses: list[dict]) -> str:
 
 
 @anthropic_retry
-def _call_claude(client: anthropic.Anthropic, clauses_text: str) -> str:
+def _call_claude(
+    client: anthropic.Anthropic, clauses_text: str, language: str = "en"
+) -> str:
     """Make a synchronous API call to Claude for clause risk annotation."""
     message = client.messages.create(
         model=settings.LLM_MODEL,
         max_tokens=settings.LLM_MAX_TOKENS,
-        system=_SYSTEM_PROMPT,
+        system=with_language(_SYSTEM_PROMPT, language),
         messages=[
             {
                 "role": "user",
@@ -189,7 +192,7 @@ def _parse_risk_response(text: str, expected_count: int) -> list[dict] | None:
     return data
 
 
-async def analyze_clause_risks(clauses: list[dict]) -> list[dict]:
+async def analyze_clause_risks(clauses: list[dict], language: str = "en") -> list[dict]:
     """Enrich detected clauses with AI-powered risk levels, explanations, and confidence.
 
     Takes the regex-detected clause list and returns a copy where each item
@@ -204,6 +207,8 @@ async def analyze_clause_risks(clauses: list[dict]) -> list[dict]:
         clauses: List of clause dicts (from regex detection). Each must have
             at minimum ``clause_type``, ``original_text``, ``page_number``,
             and ``risk_level`` keys.
+        language: Language of ``risk_reason`` ("en" or "de"); the scores and
+            levels are language-neutral.
 
     Returns:
         Enhanced clause list. Original list returned with heuristic confidence
@@ -225,7 +230,12 @@ async def analyze_clause_risks(clauses: list[dict]) -> list[dict]:
 
     try:
         raw = await _breaker_async_call(
-            anthropic_breaker, asyncio.to_thread, _call_claude, client, clauses_text
+            anthropic_breaker,
+            asyncio.to_thread,
+            _call_claude,
+            client,
+            clauses_text,
+            normalize_language(language),
         )
         annotations = _parse_risk_response(raw, len(batch))
     except pybreaker.CircuitBreakerError:

@@ -22,6 +22,7 @@ from app.core.circuit_breakers import async_call as _breaker_async_call
 from app.core.config import settings
 from app.core.reliability import anthropic_retry
 from app.schemas.listing_import import ListingExtraction
+from app.services.ai_language import normalize_language, with_language
 from app.services.market_data import GERMAN_STATES
 
 if TYPE_CHECKING:
@@ -56,7 +57,7 @@ umlagefähig (allocable) and nicht umlagefähig (non-allocable), report both.
 - state_code: two-letter German state code derived from the city or postcode \
 (BE Berlin, BY Bayern, HH Hamburg, HE Hessen, NW Nordrhein-Westfalen, \
 BW Baden-Württemberg, SN Sachsen, ...).
-- notes: up to 6 short English facts a buyer should check (Erbbaurecht, \
+- notes: up to 6 short facts a buyer should check (Erbbaurecht, \
 planned or past Sonderumlage, Denkmalschutz, energy class, rented with \
 tenant, needs renovation, Nießbrauch/Wohnrecht). Plain sentences."""
 
@@ -141,7 +142,9 @@ def extract_pdf_text(file_bytes: bytes) -> str:
 
 
 @anthropic_retry
-def _call_claude(client: anthropic.Anthropic, text: str) -> dict[str, Any]:
+def _call_claude(
+    client: anthropic.Anthropic, text: str, language: str = "en"
+) -> dict[str, Any]:
     """Ask Claude for the structured listing facts via the record_listing tool.
 
     Current models reject a forced tool_choice, so the tool is offered with
@@ -153,7 +156,7 @@ def _call_claude(client: anthropic.Anthropic, text: str) -> dict[str, Any]:
         # simple, so low effort keeps it fast and cheap.
         max_tokens=8000,
         output_config={"effort": "low"},
-        system=_SYSTEM_PROMPT,
+        system=with_language(_SYSTEM_PROMPT, language),
         tools=[_TOOL],
         tool_choice={"type": "auto"},
         messages=[
@@ -172,9 +175,12 @@ def _call_claude(client: anthropic.Anthropic, text: str) -> dict[str, Any]:
     raise ValueError("No tool_use block in Anthropic response")
 
 
-def normalise_extraction(raw: dict[str, Any]) -> ListingExtraction:
+def normalise_extraction(
+    raw: dict[str, Any], language: str = "en"
+) -> ListingExtraction:
     """Validate and sanity-check Claude's output into a ListingExtraction."""
     data = {k: v for k, v in raw.items() if v not in (None, "", [])}
+    data["language"] = normalize_language(language)
 
     code = str(data.get("state_code", "")).upper()
     data["state_code"] = code if code in GERMAN_STATES else None
@@ -200,8 +206,11 @@ def normalise_extraction(raw: dict[str, Any]) -> ListingExtraction:
     return ListingExtraction.model_validate(data)
 
 
-async def extract_listing(text: str) -> ListingExtraction:
+async def extract_listing(text: str, language: str = "en") -> ListingExtraction:
     """Extract evaluation fields from listing text.
+
+    Numbers are language-neutral; the free-text ``notes`` are written in
+    ``language`` ("en" or "de"), which the result reports back.
 
     Raises:
         ValueError: if the text is too short to be a listing.
@@ -218,7 +227,12 @@ async def extract_listing(text: str) -> ListingExtraction:
 
     try:
         raw = await _breaker_async_call(
-            anthropic_breaker, asyncio.to_thread, _call_claude, client, cleaned
+            anthropic_breaker,
+            asyncio.to_thread,
+            _call_claude,
+            client,
+            cleaned,
+            normalize_language(language),
         )
     except pybreaker.CircuitBreakerError as exc:
         raise ListingImportUnavailableError(UNAVAILABLE_MESSAGE) from exc
@@ -228,10 +242,12 @@ async def extract_listing(text: str) -> ListingExtraction:
             "We couldn't read this listing right now. Please try again."
         ) from exc
 
-    return normalise_extraction(raw)
+    return normalise_extraction(raw, language)
 
 
-async def extract_listing_from_pdf(file_bytes: bytes) -> ListingExtraction:
+async def extract_listing_from_pdf(
+    file_bytes: bytes, language: str = "en"
+) -> ListingExtraction:
     """Extract evaluation fields from an exposé PDF."""
     text = await asyncio.to_thread(extract_pdf_text, file_bytes)
     if len(text.strip()) < MIN_INPUT_CHARS:
@@ -239,4 +255,4 @@ async def extract_listing_from_pdf(file_bytes: bytes) -> ListingExtraction:
             "No readable text found in this PDF. If it is a scan, paste the "
             "listing text instead."
         )
-    return await extract_listing(text)
+    return await extract_listing(text, language)

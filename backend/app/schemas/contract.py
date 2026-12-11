@@ -56,6 +56,9 @@ class ContractAnalysisResponse(BaseModel):
     purchase_price: float | None = None
     clause_count: int
     is_truncated: bool
+    language: Literal["en", "de"] = Field(
+        default="en", description="Language the AI explanations are written in"
+    )
     created_at: datetime
 
     @computed_field  # type: ignore[prop-decorator]
@@ -90,6 +93,9 @@ class ContractSharedPreviewResponse(BaseModel):
     is_truncated: bool
     requires_subscription: bool
     upgrade_cta: str
+    language: Literal["en", "de"] = Field(
+        default="en", description="Language the AI explanations are written in"
+    )
     created_at: datetime
 
     @computed_field  # type: ignore[prop-decorator]
@@ -114,6 +120,7 @@ class ContractSharedPreviewResponse(BaseModel):
             is_truncated=r.clause_count > _SHARED_PREVIEW_CLAUSE_LIMIT,
             requires_subscription=True,
             upgrade_cta=_SHARED_UPGRADE_CTA,
+            language=r.language,
             created_at=r.created_at,
         )
 
@@ -128,6 +135,9 @@ class ContractAnalysisListItem(BaseModel):
     share_id: str | None
     overall_risk_assessment: str | None
     clause_count: int
+    language: Literal["en", "de"] = Field(
+        default="en", description="Language the AI explanations are written in"
+    )
     created_at: datetime
 
     @computed_field  # type: ignore[prop-decorator]

@@ -1585,6 +1585,13 @@ export const ContractAnalysisListItemSchema = {
             type: 'integer',
             title: 'Clause Count'
         },
+        language: {
+            type: 'string',
+            enum: ['en', 'de'],
+            title: 'Language',
+            description: 'Language the AI explanations are written in',
+            default: 'en'
+        },
         created_at: {
             type: 'string',
             format: 'date-time',
@@ -1734,6 +1741,13 @@ export const ContractAnalysisResponseSchema = {
             type: 'boolean',
             title: 'Is Truncated'
         },
+        language: {
+            type: 'string',
+            enum: ['en', 'de'],
+            title: 'Language',
+            description: 'Language the AI explanations are written in',
+            default: 'en'
+        },
         created_at: {
             type: 'string',
             format: 'date-time',
@@ -1825,6 +1839,13 @@ export const ContractSharedPreviewResponseSchema = {
         upgrade_cta: {
             type: 'string',
             title: 'Upgrade Cta'
+        },
+        language: {
+            type: 'string',
+            enum: ['en', 'de'],
+            title: 'Language',
+            description: 'Language the AI explanations are written in',
+            default: 'en'
         },
         created_at: {
             type: 'string',
@@ -2624,6 +2645,13 @@ export const DocumentTranslationResponseSchema = {
         target_language: {
             type: 'string',
             title: 'Target Language'
+        },
+        language: {
+            type: 'string',
+            enum: ['en', 'de'],
+            title: 'Language',
+            description: 'Language the AI analyses are written in',
+            default: 'en'
         },
         translated_pages: {
             items: {
@@ -6387,6 +6415,13 @@ export const ListingExtractionSchema = {
             type: 'array',
             maxItems: 6,
             title: 'Notes'
+        },
+        language: {
+            type: 'string',
+            enum: ['en', 'de'],
+            title: 'Language',
+            description: 'Language the free-text notes are written in',
+            default: 'en'
         }
     },
     type: 'object',

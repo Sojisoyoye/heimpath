@@ -22,6 +22,8 @@ import type {
 
 interface IProps {
   analysis: KaufvertragAnalysis
+  /** Language the analysis was written in; older results are English. */
+  language?: "en" | "de"
 }
 
 /******************************************************************************
@@ -115,7 +117,9 @@ function NotaryChecklist(props: Readonly<INotaryChecklistProps>) {
 
 /** Default component. AI-analyzed Kaufvertrag clauses and notary checklist. */
 function ClauseAnalysis(props: Readonly<IProps>) {
-  const { analysis } = props
+  const { analysis, language = "en" } = props
+  const explanationLabel =
+    language === "de" ? "Explanation (German)" : "Plain English Explanation"
   const [expandedClauses, setExpandedClauses] = useState<Set<number>>(new Set())
 
   const toggleClause = useCallback((index: number) => {
@@ -234,7 +238,7 @@ function ClauseAnalysis(props: Readonly<IProps>) {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">
-                        Plain English Explanation
+                        {explanationLabel}
                       </p>
                       <p className="text-sm">
                         {clause.plainEnglishExplanation}

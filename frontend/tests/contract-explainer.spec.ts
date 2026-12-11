@@ -165,6 +165,60 @@ test("an analysis with no clauses shows an explanatory empty state", async ({
   await expect(page.getByText("0 clauses analyzed")).toHaveCount(0)
 })
 
+/** One clause, as the API returns it; `language` is left out on old rows. */
+function oneClauseAnalysis(language?: "en" | "de") {
+  return {
+    ...EMPTY_ANALYSIS,
+    ...(language ? { language } : {}),
+    analyzed_clauses: [
+      {
+        section_name: "Kaufpreis",
+        section_name_en: language === "de" ? "Kaufpreis" : "Purchase price",
+        original_text: "Der Kaufpreis beträgt 350.000 EUR.",
+        plain_english_explanation:
+          language === "de"
+            ? "Der Kaufpreis beträgt 350.000 EUR."
+            : "The price is EUR 350,000.",
+        risk_level: "low",
+        risk_reason: "",
+        is_unusual: false,
+        unusual_terms: [],
+        page_number: null,
+      },
+    ],
+    clause_count: 1,
+  }
+}
+
+/** Analyse pasted text in the English UI and return the explanation label. */
+async function englishExplanationLabel(page: Page, json: unknown) {
+  await mockApi(page, () => ({ status: 201, json }))
+  await signIn(page)
+  await page.goto("/contract-explainer")
+  await page.getByRole("tab", { name: "Paste text" }).click()
+  await page
+    .getByPlaceholder(/Paste the German Kaufvertrag text/)
+    .fill(CONTRACT_TEXT)
+  await page.getByRole("button", { name: "Analyze text" }).click()
+  return page.getByTestId("clause-explanation-label")
+}
+
+test("the explanation label follows the analysis language, not the UI", async ({
+  page,
+}) => {
+  const label = await englishExplanationLabel(page, oneClauseAnalysis("de"))
+  await expect(label).toHaveText("Explanation (German)")
+  await expect(page.getByText("1. Kaufpreis")).toBeVisible()
+})
+
+test("an analysis saved without a language is labelled English", async ({
+  page,
+}) => {
+  const label = await englishExplanationLabel(page, oneClauseAnalysis())
+  await expect(label).toHaveText("Plain English")
+  await expect(page.getByText("1. Purchase price")).toBeVisible()
+})
+
 test.describe("German", () => {
   test.skip(!isFlagOn("GERMAN"), "German version is off in this build")
 
@@ -242,5 +296,35 @@ test.describe("German", () => {
     await expect(
       page.getByRole("button", { name: /Weiteren Vertrag analysieren/ }),
     ).toBeVisible()
+    // An analysis without a stored language was written in English.
+    await expect(page.getByTestId("clause-explanation-label")).toHaveText(
+      "Erklärung (Englisch)",
+    )
+  })
+
+  test("a German analysis is requested in German and labelled German", async ({
+    page,
+  }) => {
+    await mockApi(
+      page,
+      () => ({ status: 201, json: oneClauseAnalysis("de") }),
+      GERMAN_USER,
+    )
+    const analyse = page.waitForRequest((request) =>
+      request.url().includes("/contracts/analyze-text"),
+    )
+    await signIn(page)
+    await page.goto("/contract-explainer")
+
+    await page.getByRole("tab", { name: "Text einfügen" }).click()
+    await page.getByPlaceholder(/Text des Kaufvertrags/).fill(CONTRACT_TEXT)
+    await page.getByRole("button", { name: "Text analysieren" }).click()
+
+    const request = await analyse
+    expect(request.headers()["accept-language"]).toMatch(/^de\b/)
+    await expect(page.getByTestId("clause-explanation-label")).toHaveText(
+      "Erklärung",
+    )
+    await expect(page.getByText("in verständlichem Deutsch")).toBeVisible()
   })
 })

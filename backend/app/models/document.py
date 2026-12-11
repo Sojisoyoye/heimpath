@@ -159,6 +159,10 @@ class DocumentTranslation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Translation metadata
     source_language = Column(String(10), nullable=False, default="de")
     target_language = Column(String(10), nullable=False, default="en")
+    # Language of the AI analyses (clause risk reasons, Kaufvertrag and
+    # document-type analyses). The page translation stays German -> English
+    # (target_language); rows from before the column existed are English.
+    language = Column(String(5), nullable=False, default="en", server_default="en")
 
     # Translation content (JSON)
     translated_pages = Column(

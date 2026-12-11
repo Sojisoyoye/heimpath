@@ -208,6 +208,8 @@ export interface DocumentTranslation {
   documentId: string
   sourceLanguage: string
   targetLanguage: string
+  /** Language of the AI analyses; older results have none (English). */
+  language?: "en" | "de"
   translatedPages: TranslatedPage[]
   clausesDetected: DetectedClause[]
   riskWarnings: DocumentRiskWarning[]

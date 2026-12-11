@@ -477,7 +477,12 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           </h3>
           <div className="space-y-3">
             {clauses.map((clause, i) => (
-              <ClauseCard key={i} clause={clause} index={i} />
+              <ClauseCard
+                key={i}
+                clause={clause}
+                index={i}
+                language={analysis.language ?? "en"}
+              />
             ))}
             {analysis.isTruncated && <UpgradeCta hiddenCount={hiddenCount} />}
           </div>

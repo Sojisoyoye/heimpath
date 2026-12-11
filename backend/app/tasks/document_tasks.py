@@ -38,8 +38,13 @@ _NON_RETRYABLE = (ValueError, TypeError)
     max_retries=_CELERY_MAX_RETRIES,
     default_retry_delay=60,
 )
-def process_document_task(self, document_id_str: str) -> None:  # type: ignore[misc]
+def process_document_task(  # type: ignore[misc]
+    self, document_id_str: str, language: str = "en"
+) -> None:
     """Run process_document() inside asyncio.run() (Celery workers are sync).
+
+    ``language`` is the language of the AI analyses; tasks queued before it
+    existed carry no value and get English.
 
     Note: asyncio.run() creates a new event loop per task. This is correct for
     the default prefork pool. Do NOT switch to the gevent or eventlet pool — both
@@ -53,6 +58,7 @@ def process_document_task(self, document_id_str: str) -> None:  # type: ignore[m
         await document_service.process_document(
             document_id=uuid.UUID(document_id_str),
             session_factory=AsyncSessionLocal,
+            language=language,
         )
 
     try:

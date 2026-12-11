@@ -19,6 +19,7 @@ from app.core.circuit_breakers import anthropic_breaker
 from app.core.circuit_breakers import async_call as _breaker_async_call
 from app.core.config import settings
 from app.core.reliability import anthropic_retry
+from app.services.ai_language import normalize_language, with_language
 
 if TYPE_CHECKING:
     import anthropic
@@ -151,12 +152,14 @@ def _build_document_text(pages: list[dict]) -> str:
 
 
 @anthropic_retry
-def _call_claude(client: anthropic.Anthropic, document_type: str, text: str) -> str:
+def _call_claude(
+    client: anthropic.Anthropic, document_type: str, text: str, language: str = "en"
+) -> str:
     """Make a synchronous API call to Claude for document type analysis."""
     message = client.messages.create(
         model=settings.LLM_MODEL,
         max_tokens=settings.LLM_MAX_TOKENS,
-        system=_SYSTEM_PROMPTS[document_type],
+        system=with_language(_SYSTEM_PROMPTS[document_type], language),
         messages=[
             {
                 "role": "user",
@@ -193,12 +196,16 @@ def _parse_response(text: str, required_keys: set[str]) -> dict | None:
     return data
 
 
-async def analyze_document_type(pages: list[dict], document_type: str) -> dict | None:
+async def analyze_document_type(
+    pages: list[dict], document_type: str, language: str = "en"
+) -> dict | None:
     """Analyse a document using Claude AI based on its type.
 
     Args:
         pages: List of page dicts with 'page_number' and 'original_text'.
         document_type: The document type string (must be in SUPPORTED_TYPES).
+        language: Language of the descriptive text ("en" or "de"); names,
+            amounts, dates and quotes from the document are kept as found.
 
     Returns:
         Analysis dict, or None if analysis is unavailable (unsupported type,
@@ -228,6 +235,7 @@ async def analyze_document_type(pages: list[dict], document_type: str) -> dict |
             client,
             document_type,
             text,
+            normalize_language(language),
         )
         return _parse_response(raw, _REQUIRED_KEYS[document_type])
     except pybreaker.CircuitBreakerError:

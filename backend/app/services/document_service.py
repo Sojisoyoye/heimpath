@@ -30,6 +30,7 @@ from app.models.document import (
 )
 from app.models.notification import Notification, NotificationType
 from app.schemas.translation import SupportedLanguage
+from app.services.ai_language import normalize_language
 from app.services.clause_analyzer_service import analyze_kaufvertrag
 from app.services.clause_risk_analyzer_service import analyze_clause_risks
 from app.services.document_type_analyzer_service import analyze_document_type
@@ -330,14 +331,21 @@ async def save_upload(
     return document
 
 
-async def process_document(document_id: uuid.UUID, session_factory) -> None:  # type: ignore[type-arg]
+async def process_document(  # type: ignore[type-arg]
+    document_id: uuid.UUID,
+    session_factory,
+    language: str = "en",
+) -> None:
     """Background task: extract text, translate, detect clauses, save results.
 
     Args:
         document_id: ID of the document to process.
         session_factory: Async session factory (AsyncSessionLocal) for
             creating a new session outside the request lifecycle.
+        language: Language of the AI analyses ("en" or "de"). The page
+            translation itself stays German -> English.
     """
+    language = normalize_language(language)
     async with session_factory() as session:
         try:
             # Load document
@@ -484,20 +492,20 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                     unique_warnings.append(w)
 
             # AI-powered clause risk annotation (all document types)
-            all_clauses = await analyze_clause_risks(all_clauses)
+            all_clauses = await analyze_clause_risks(all_clauses, language)
 
             # AI analysis for Kaufvertrag documents
             kaufvertrag_analysis_data = None
             if document.document_type == DocumentType.KAUFVERTRAG.value:
                 kaufvertrag_analysis_data = await analyze_kaufvertrag(
-                    pages, document.document_type
+                    pages, document.document_type, language
                 )
 
             # AI analysis for other typed document types
             type_analysis_data = None
             if document.document_type in TYPED_ANALYSIS_TYPES:
                 type_analysis_data = await analyze_document_type(
-                    pages, document.document_type
+                    pages, document.document_type, language
                 )
 
             # Link glossary terms found in the original German text
@@ -508,6 +516,7 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                 document_id=document_id,
                 source_language="de",
                 target_language="en",
+                language=language,
                 translated_pages=pages,
                 clauses_detected=all_clauses,
                 risk_warnings=unique_warnings,
