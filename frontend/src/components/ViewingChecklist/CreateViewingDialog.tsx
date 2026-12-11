@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -25,6 +26,7 @@ interface IProps {
 /** Dialog for creating a new property viewing record. */
 function CreateViewingDialog(props: Readonly<IProps>) {
   const { open, isCreating, onClose, onCreate } = props
+  const { t } = useTranslation("viewing")
   const [address, setAddress] = useState("")
   const [viewedAt, setViewedAt] = useState("")
 
@@ -40,14 +42,12 @@ function CreateViewingDialog(props: Readonly<IProps>) {
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Property Viewing</DialogTitle>
-          <DialogDescription>
-            Enter the property address to start your viewing checklist.
-          </DialogDescription>
+          <DialogTitle>{t("create.title")}</DialogTitle>
+          <DialogDescription>{t("create.description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="address">Property Address</Label>
+            <Label htmlFor="address">{t("create.address")}</Label>
             <Input
               id="address"
               placeholder="Musterstraße 1, 10115 Berlin"
@@ -58,7 +58,7 @@ function CreateViewingDialog(props: Readonly<IProps>) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="viewedAt">Viewing Date (optional)</Label>
+            <Label htmlFor="viewedAt">{t("create.date")}</Label>
             <Input
               id="viewedAt"
               type="date"
@@ -68,10 +68,10 @@ function CreateViewingDialog(props: Readonly<IProps>) {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("create.cancel")}
             </Button>
             <Button type="submit" disabled={!address.trim() || isCreating}>
-              {isCreating ? "Creating…" : "Create"}
+              {isCreating ? t("create.creating") : t("create.submit")}
             </Button>
           </DialogFooter>
         </form>

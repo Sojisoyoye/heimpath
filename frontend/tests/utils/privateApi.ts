@@ -16,9 +16,12 @@ OpenAPI.BASE = process.env.BACKEND_URL ?? "http://localhost:8000"
 export const createUser = async ({
   email,
   password,
+  paid = false,
 }: {
   email: string
   password: string
+  /** Paid access, through the superuser flag. */
+  paid?: boolean
 }) => {
   const tokenResponse = await AuthService.login({
     requestBody: {
@@ -35,6 +38,7 @@ export const createUser = async ({
         email,
         password,
         email_verified: true,
+        is_superuser: paid,
         full_name: "Test User",
       },
     })
