@@ -1,4 +1,6 @@
-"""Check once that the Stripe pass price matches what we display (#312).
+"""Check once that a Stripe pass price matches what we display (#312).
+
+Used for the regular price and for the launch offer price.
 
 The pricing page shows PASS_PRICE_EUR with the VAT_MODE wording; checkout
 charges the Stripe price. If they disagree (amount, currency, one-time, or
@@ -62,8 +64,10 @@ def pass_price_ok(
     if problems:
         logger.error(
             "Stripe pass price %s does not match the displayed price: %s. "
-            "The pass is unavailable until STRIPE_PASS_PRICE_ID, PASS_PRICE_EUR "
-            "or VAT_MODE are fixed.",
+            "This price is not sold until the price ID setting "
+            "(STRIPE_PASS_PRICE_ID or STRIPE_LAUNCH_PRICE_ID), its display "
+            "price (PASS_PRICE_EUR or LAUNCH_OFFER_PRICE_EUR) or VAT_MODE "
+            "are fixed.",
             price_id,
             "; ".join(problems),
         )

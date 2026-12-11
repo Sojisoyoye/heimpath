@@ -8,7 +8,9 @@ import {
   VAT_NOTE,
   VAT_NOTES,
 } from "@/common/constants/passes"
+import { passLaunchNote } from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
+import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 
 import { DEMO_SEARCH, EvaluationPreview } from "./EvaluationPreview"
 
@@ -31,13 +33,18 @@ const TEXT_LINK =
  * of the result the free check gives you (copy deck §1–§4). */
 function HeroSection() {
   const { t } = useTranslation("landing")
+  // Prerendered with the fallback; the live price (e.g. the launch offer)
+  // replaces it once the API answers.
+  const { data } = usePasses()
+  const pass = data?.data[0] ?? PASS_FALLBACK
   // English keeps the shared offer wording; German gets its own sentence.
   const offer = t("hero.offer", {
-    offer: formatPassOffer(PASS_FALLBACK),
-    price: formatPassPrice(PASS_FALLBACK.price_eur_cents),
-    months: PASS_FALLBACK.duration_months,
+    offer: formatPassOffer({ ...pass, vat_note: VAT_NOTE }),
+    price: formatPassPrice(pass.price_eur_cents),
+    months: pass.duration_months,
     vat: t(`hero.vat.${VAT_KEY}`),
   })
+  const launchNote = passLaunchNote(pass)
 
   return (
     <section className="border-b bg-background" data-testid="landing-hero">
@@ -74,7 +81,10 @@ function HeroSection() {
             </a>
           </div>
 
-          <p className="mt-4 text-sm text-pretty text-ink-3">{offer}</p>
+          <p className="mt-4 text-sm text-pretty text-ink-3">
+            {offer}
+            {launchNote && ` ${launchNote}`}
+          </p>
         </div>
 
         <EvaluationPreview />

@@ -278,6 +278,18 @@ Once the backend is running, you can access:
   dashboard, not in code). Checkout also shows the term above the pay button.
   `/subscriptions/passes` checks the price once per process: on a mismatch it
   logs an error and shows the pass as unavailable (checkout answers 503).
+- **Launch offer.** With `STRIPE_LAUNCH_PRICE_ID` set (a second one-time EUR
+  price on the same product, amount `LAUNCH_OFFER_PRICE_EUR`, default 59),
+  checkout sells the pass at that price until `LAUNCH_OFFER_LIMIT` (default
+  100) launch passes are sold, then at `PASS_PRICE_EUR` again, without a
+  deploy. Sold launch passes are counted from `pass_purchase`: paid rows at the
+  launch amount that were not fully refunded (`app/services/launch_offer_service.py`).
+  Places are not reserved during checkout, so concurrent buyers can take the
+  offer a few sales past the limit. `/subscriptions/passes` returns the current
+  price and `launch_offer`; if the launch price fails the Stripe check, the
+  regular price is sold. Order confirmations show the amount actually paid. To
+  end the offer early, remove `STRIPE_LAUNCH_PRICE_ID` from the server env file
+  (the deploy sync never deletes a key) or set `LAUNCH_OFFER_LIMIT=0`.
 - **VAT wording.** `VAT_MODE=inclusive` labels prices "incl. VAT";
   `VAT_MODE=kleinunternehmer` labels them "no VAT is charged under §19 UStG
   (small business)" and needs `STRIPE_AUTOMATIC_TAX=false` (otherwise the pass
@@ -378,6 +390,9 @@ Key backend environment variables:
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook verification |
 | `STRIPE_PASS_PRICE_ID` | One-time EUR price (tax-inclusive) for the HeimPath Pass |
 | `PASS_PRICE_EUR` | Display price of the pass in EUR (default 89) |
+| `STRIPE_LAUNCH_PRICE_ID` | One-time EUR price for the launch offer (optional; unset = no offer) |
+| `LAUNCH_OFFER_PRICE_EUR` | Launch offer price in EUR (default 59) |
+| `LAUNCH_OFFER_LIMIT` | Buyers who get the launch price (default 100) |
 | `PASS_DURATION_MONTHS` | Months of access per purchase (default 12; 0 or empty = lifetime) |
 | `STRIPE_AUTOMATIC_TAX` | Let Stripe Tax compute VAT at checkout (default true) |
 | `VAT_MODE` | Price label: `inclusive` ("incl. VAT", default) or `kleinunternehmer` (§19 UStG) |

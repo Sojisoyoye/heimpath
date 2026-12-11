@@ -78,6 +78,8 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PASS_PRICE_ID: ${{ vars.STRIPE_PASS_PRICE_ID }}
+          # Launch offer price (unset = no launch offer).
+          STRIPE_LAUNCH_PRICE_ID: ${{ vars.STRIPE_LAUNCH_PRICE_ID }}
           VAT_MODE: ${{ vars.VAT_MODE }}
           STRIPE_AUTOMATIC_TAX: ${{ vars.STRIPE_AUTOMATIC_TAX }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
@@ -87,7 +89,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL,TURNSTILE_SECRET_KEY
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,STRIPE_LAUNCH_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL,TURNSTILE_SECRET_KEY
           script: |
             set -e
             cd /opt/heimpath
@@ -109,8 +111,8 @@ jobs:
               echo "${name} synced to ${ENV_FILE}"
             }
             for key in LLM_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
-                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX LLM_MODEL \
-                       TURNSTILE_SECRET_KEY; do
+                       STRIPE_PASS_PRICE_ID STRIPE_LAUNCH_PRICE_ID VAT_MODE \
+                       STRIPE_AUTOMATIC_TAX LLM_MODEL TURNSTILE_SECRET_KEY; do
               sync_env "$key"
             done
 
@@ -229,6 +231,7 @@ jobs:
           PROD_STRIPE_SECRET_KEY: ${{ secrets.PROD_STRIPE_SECRET_KEY }}
           PROD_STRIPE_WEBHOOK_SECRET: ${{ secrets.PROD_STRIPE_WEBHOOK_SECRET }}
           PROD_STRIPE_PASS_PRICE_ID: ${{ vars.PROD_STRIPE_PASS_PRICE_ID }}
+          PROD_STRIPE_LAUNCH_PRICE_ID: ${{ vars.PROD_STRIPE_LAUNCH_PRICE_ID }}
         run: |
           fail=0
           case "$PROD_STRIPE_SECRET_KEY" in
@@ -245,6 +248,11 @@ jobs:
             price_*) ;;
             "") echo "::error::Variable PROD_STRIPE_PASS_PRICE_ID is not set"; fail=1 ;;
             *) echo "::error::PROD_STRIPE_PASS_PRICE_ID must start with price_"; fail=1 ;;
+          esac
+          # Optional: the launch offer runs only while this is set.
+          case "$PROD_STRIPE_LAUNCH_PRICE_ID" in
+            price_*|"") ;;
+            *) echo "::error::PROD_STRIPE_LAUNCH_PRICE_ID must start with price_"; fail=1 ;;
           esac
           exit "$fail"
 
@@ -296,6 +304,8 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.PROD_STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.PROD_STRIPE_WEBHOOK_SECRET }}
           STRIPE_PASS_PRICE_ID: ${{ vars.PROD_STRIPE_PASS_PRICE_ID }}
+          # Launch offer price (unset = no launch offer).
+          STRIPE_LAUNCH_PRICE_ID: ${{ vars.PROD_STRIPE_LAUNCH_PRICE_ID }}
           # Kleinunternehmer (§19 UStG): no VAT charged, so no Stripe Tax.
           # Fixed here so production never falls back to "incl. VAT" wording.
           VAT_MODE: kleinunternehmer
@@ -304,7 +314,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,STRIPE_LAUNCH_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
           script: |
             set -e
             cd /opt/heimpath
@@ -326,8 +336,8 @@ jobs:
               echo "${name} synced to ${ENV_FILE}"
             }
             for key in LLM_API_KEY TURNSTILE_SECRET_KEY STRIPE_SECRET_KEY \
-                       STRIPE_WEBHOOK_SECRET STRIPE_PASS_PRICE_ID VAT_MODE \
-                       STRIPE_AUTOMATIC_TAX; do
+                       STRIPE_WEBHOOK_SECRET STRIPE_PASS_PRICE_ID \
+                       STRIPE_LAUNCH_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX; do
               sync_env "$key"
             done
 

@@ -10,7 +10,7 @@ import logging
 import re
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from markupsafe import Markup
 from sqlalchemy.orm import Session
@@ -58,8 +58,17 @@ def _seller_context() -> dict[str, str]:
     return {f"seller_{key}": value for key, value in seller_details().items()}
 
 
-def _offer(definition: PassDefinition | None) -> str:
-    """'€89 for 12 months, incl. VAT' as on the pricing page."""
+def _euros(cents: int) -> str:
+    """'€89', or '€89.50' for a price with cents."""
+    return f"€{cents // 100}" if cents % 100 == 0 else f"€{cents / 100:.2f}"
+
+
+def _offer(definition: PassDefinition | None, price_cents: int | None = None) -> str:
+    """'€89 for 12 months, incl. VAT' as on the pricing page.
+
+    ``price_cents`` is the amount actually paid (e.g. the launch price);
+    without it the regular price is shown.
+    """
     if definition is None:
         return vat_note()
     term = (
@@ -67,14 +76,17 @@ def _offer(definition: PassDefinition | None) -> str:
         if definition.duration_months is None
         else f"for {definition.duration_months} months"
     )
-    return f"€{definition.price_eur_cents // 100} {term}, {vat_note()}"
+    cents = price_cents or definition.price_eur_cents
+    return f"{_euros(cents)} {term}, {vat_note()}"
 
 
 def _months(months: int) -> str:
     return "1 month" if months == 1 else f"{months} months"
 
 
-def _example_pass(definition: PassDefinition | None) -> str:
+def _example_pass(
+    definition: PassDefinition | None, price_cents: int | None = None
+) -> str:
     """'the €89 pass for 12 months', the pro-rata example in terms §5."""
     if definition is None:
         return "the pass"
@@ -83,7 +95,8 @@ def _example_pass(definition: PassDefinition | None) -> str:
         if definition.duration_months is None
         else f"for {_months(definition.duration_months)}"
     )
-    return f"the €{definition.price_eur_cents // 100} pass {term}"
+    cents = price_cents or definition.price_eur_cents
+    return f"the {_euros(cents)} pass {term}"
 
 
 def _example_period(definition: PassDefinition | None) -> str:
@@ -93,19 +106,21 @@ def _example_period(definition: PassDefinition | None) -> str:
     return f"the {_months(definition.duration_months)}"
 
 
-def render_terms_html() -> str:
+def render_terms_html(price_cents: int | None = None) -> str:
     """The terms of service as HTML for the confirmation email (§312f(2) BGB).
 
     app/legal/terms.html, generated from the /terms page source; prices, VAT
-    wording and seller details are filled in here.
+    wording and seller details are filled in here. ``price_cents`` is the
+    amount the buyer paid (the launch price during the launch offer); the
+    regular price is used without it.
     """
     template = _TERMS_FILE.read_text(encoding="utf-8")
     return render_email_template_string(
         template,
         {
-            "offer": _offer(THE_PASS),
+            "offer": _offer(THE_PASS, price_cents),
             "vat_note": vat_note(),
-            "example_pass": _example_pass(THE_PASS),
+            "example_pass": _example_pass(THE_PASS, price_cents),
             "example_period": _example_period(THE_PASS),
             **_seller_context(),
         },
@@ -156,6 +171,7 @@ def build_confirmation_email(
         consented_at=format_datetime(consent_at, language) if consent_at else "",
         **_seller_context(),
     )
+    paid_cents = cast(int, purchase.amount_cents)
     features = list(
         purchase.features or (definition.live_features if definition else [])
     )
@@ -175,7 +191,8 @@ def build_confirmation_email(
             "consent_text": IMMEDIATE_START_CONSENT_TEXT,
             **_seller_context(),
             "terms_url": f"{settings.FRONTEND_HOST.rstrip('/')}/terms",
-            "terms_html": Markup(render_terms_html()),
+            # The terms as agreed: with the price this buyer paid.
+            "terms_html": Markup(render_terms_html(paid_cents or None)),
         },
         language=language,
     )

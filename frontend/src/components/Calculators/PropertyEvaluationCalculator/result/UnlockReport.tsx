@@ -11,7 +11,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { formatPassPrice, PASS_FALLBACK } from "@/common/constants/passes"
-import { passOffer } from "@/common/utils/passCopy"
+import { passLaunchNote, passOffer } from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -79,6 +79,7 @@ function UnlockReport(props: IProps) {
   const unlockText = t("paywall.unlock", {
     price: formatPassPrice(pass.price_eur_cents),
   })
+  const launchNote = passLaunchNote(pass)
   // Read the auth cookie after mount so prerendered markup hydrates cleanly.
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
@@ -117,6 +118,7 @@ function UnlockReport(props: IProps) {
         </Button>
         <p className="mt-2 text-[13px] text-ink-3">
           {t("paywall.oneTime", { offer: passOffer(pass) })}
+          {launchNote && ` ${launchNote}`}
         </p>
       </div>
     </section>

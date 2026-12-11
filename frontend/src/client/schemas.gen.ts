@@ -5249,6 +5249,35 @@ export const LanguageDetectionResponseSchema = {
     }
 } as const;
 
+export const LaunchOfferResponseSchema = {
+    properties: {
+        active: {
+            type: 'boolean',
+            title: 'Active'
+        },
+        price_eur_cents: {
+            type: 'integer',
+            title: 'Price Eur Cents'
+        },
+        regular_price_eur_cents: {
+            type: 'integer',
+            title: 'Regular Price Eur Cents'
+        },
+        limit: {
+            type: 'integer',
+            title: 'Limit'
+        },
+        remaining: {
+            type: 'integer',
+            title: 'Remaining'
+        }
+    },
+    type: 'object',
+    required: ['active', 'price_eur_cents', 'regular_price_eur_cents', 'limit', 'remaining'],
+    title: 'LaunchOfferResponse',
+    description: 'The launch offer: a lower price for the first buyers, then the regular one.'
+} as const;
+
 export const LawCategorySchema = {
     type: 'string',
     enum: ['buying_process', 'costs_and_taxes', 'rental_law', 'condominium', 'agent_regulations'],
@@ -7595,6 +7624,16 @@ export const PassResponseSchema = {
         vat_note: {
             type: 'string',
             title: 'Vat Note'
+        },
+        launch_offer: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/LaunchOfferResponse'
+                },
+                {
+                    type: 'null'
+                }
+            ]
         }
     },
     type: 'object',

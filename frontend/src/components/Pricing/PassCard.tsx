@@ -18,6 +18,7 @@ import {
 import { cn } from "@/common/utils"
 import {
   passFeature,
+  passLaunchNote,
   passTagline,
   passTerm,
   passVatNote,
@@ -143,6 +144,7 @@ function PassCard(props: IProps) {
   const isExtending = Boolean(plan?.pass_code)
   const term = passTerm(pass.duration_months)
   const price = formatPassPrice(pass.price_eur_cents)
+  const launchNote = passLaunchNote(pass)
   // BGB §312j(3): the button must say that clicking it means paying.
   const buyKey = isExtending ? "card.buyMore" : "card.buy"
   const buyLabel = pass.lifetime
@@ -164,6 +166,14 @@ function PassCard(props: IProps) {
         <p className="text-xs text-muted-foreground">
           {passVatNote(pass.vat_note ?? undefined)}
         </p>
+        {launchNote && (
+          <p
+            className="mt-2 text-sm font-medium"
+            data-testid="pass-launch-offer"
+          >
+            {launchNote}
+          </p>
+        )}
       </CardHeader>
       <CardContent className="flex-1">
         <ul className="space-y-2.5">
