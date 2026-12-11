@@ -38,10 +38,14 @@ function useDocumentActions() {
   const shareDocument = useCallback(
     (id: string) => {
       shareMutation.mutate(id, {
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
           const url = `${window.location.origin}/documents/shared/${data.shareId}`
-          navigator.clipboard.writeText(url)
-          showSuccessToast(t("actions.shareCopied"))
+          try {
+            await navigator.clipboard.writeText(url)
+            showSuccessToast(t("actions.shareCopied"))
+          } catch {
+            showErrorToast(t("actions.shareFailed"))
+          }
         },
         onError: () => showErrorToast(t("actions.shareFailed")),
       })
