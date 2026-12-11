@@ -6,6 +6,7 @@
 import { AlertCircle, AlertTriangle, Info } from "lucide-react"
 
 import { cn } from "@/common/utils"
+import { ProfessionalsLink } from "@/components/Professionals"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { DocumentRiskWarning } from "@/models/document"
@@ -134,6 +135,7 @@ function RiskWarnings(props: IProps) {
           </Card>
         )
       })}
+      <ProfessionalsLink topic="contract" />
     </div>
   )
 }

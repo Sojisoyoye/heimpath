@@ -63,7 +63,12 @@ function PassCard(props: IProps) {
   // pre-ticked.
   const [consent, setConsent] = useState(false)
 
-  const pass = data?.data[0] ?? PASS_FALLBACK
+  // The fallback keeps prerendered pages useful, but it can't say whether the
+  // pass is on sale: only the API's answer can show "Available soon".
+  const livePass = data?.data[0]
+  const pass = livePass ?? PASS_FALLBACK
+  const availabilityKnown = livePass !== undefined
+  const soldOut = availabilityKnown && !pass.available
   const isExtending = Boolean(plan?.pass_code)
   const term = passTerm(pass.duration_months)
   const price = formatPassPrice(pass.price_eur_cents)
@@ -122,7 +127,12 @@ function PassCard(props: IProps) {
           <Button
             size="lg"
             className="w-full"
-            disabled={checkout.isPending || !pass.available || !consent}
+            disabled={
+              checkout.isPending ||
+              !availabilityKnown ||
+              !pass.available ||
+              !consent
+            }
             onClick={() => checkout.mutate(pass.code)}
             data-testid={`buy-pass-${pass.code}`}
           >
@@ -131,13 +141,15 @@ function PassCard(props: IProps) {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 {t("card.opening")}
               </>
+            ) : !availabilityKnown ? (
+              t("card.loading")
             ) : !pass.available ? (
               t("card.availableSoon")
             ) : (
               buyLabel
             )}
           </Button>
-        ) : !pass.available ? (
+        ) : soldOut ? (
           // Not on sale yet: don't send visitors to sign up for it.
           <Button
             size="lg"

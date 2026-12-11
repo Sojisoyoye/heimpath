@@ -7,7 +7,10 @@ import { UserCheck } from "lucide-react"
 import { useMemo, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProfessionals, useSavedProfessionals } from "@/hooks/queries"
-import type { ProfessionalFilter } from "@/models/professional"
+import type {
+  ProfessionalFilter,
+  ProfessionalType,
+} from "@/models/professional"
 import { ProfessionalCard } from "./ProfessionalCard"
 import { ProfessionalFilters } from "./ProfessionalFilters"
 
@@ -28,11 +31,18 @@ function ProfessionalCardSkeleton() {
   )
 }
 
+interface IProps {
+  /** Type filter to start with (from the page's ?type=). */
+  initialType?: ProfessionalType
+}
+
 /** Default component. Professional directory list with filters. */
-function ProfessionalList() {
+function ProfessionalList(props: Readonly<IProps>) {
+  const { initialType } = props
   const [filters, setFilters] = useState<ProfessionalFilter>({
     page: 1,
     pageSize: 20,
+    type: initialType,
   })
 
   const { data, isLoading, error } = useProfessionals(filters)

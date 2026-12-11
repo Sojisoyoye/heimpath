@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   COST_DEFAULTS,
+  DEFAULT_STATE_CODE,
   GERMAN_STATES,
   PROPERTY_TYPES,
 } from "@/common/constants"
@@ -197,7 +198,7 @@ function buildInitialInputs(
     propertyPrice: initialValues?.propertyPrice
       ? String(initialValues.propertyPrice)
       : "",
-    state: initialValues?.state ?? "BY",
+    state: initialValues?.state ?? DEFAULT_STATE_CODE,
     propertyType: initialValues?.propertyType ?? "apartment",
     includeAgent: initialValues?.includeAgent ?? true,
     renovationLevel: "light",
@@ -417,6 +418,7 @@ function HiddenCostsCalculator(props: IProps) {
         >
           <Switch
             id="includeAgent"
+            aria-label={t("hiddenCosts.agentLabel")}
             checked={inputs.includeAgent}
             onCheckedChange={(v) => updateInput("includeAgent", v)}
           />
@@ -431,6 +433,7 @@ function HiddenCostsCalculator(props: IProps) {
         >
           <Switch
             id="includeMoving"
+            aria-label={t("hiddenCosts.movingLabel")}
             checked={inputs.includeMoving}
             onCheckedChange={(v) => updateInput("includeMoving", v)}
           />

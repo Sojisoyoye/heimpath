@@ -8,9 +8,10 @@ import { cn } from "@/common/utils"
 import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
 import { Separator } from "@/components/ui/separator"
-import { changeLocale, getLocale, type Locale } from "@/i18n"
+import { getLocale, type Locale } from "@/i18n"
 import type enLanding from "@/i18n/locales/en/landing.json"
 import { publicPath } from "@/i18n/routing"
+import { useChangeLocale } from "@/i18n/useLanguage"
 
 type FooterColumnKey = keyof typeof enLanding.footer.columns
 type FooterLinkKey = keyof typeof enLanding.footer.links
@@ -110,17 +111,22 @@ function FooterLink(props: { href: string; children: React.ReactNode }) {
 }
 
 /** Switch language on a plain click; modified clicks open the URL. */
-function switchLanguage(event: MouseEvent<HTMLAnchorElement>, locale: Locale) {
+function switchLanguage(
+  event: MouseEvent<HTMLAnchorElement>,
+  locale: Locale,
+  switchLocale: (next: Locale) => Promise<void>,
+) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey)
     return
   event.preventDefault()
-  void changeLocale(locale)
+  void switchLocale(locale)
 }
 
 /** "English · Deutsch": switches language and remembers it on this device;
  * main.tsx then moves the address bar between / and /de. */
 function LanguageLinks() {
   const { t, i18n } = useTranslation("landing")
+  const switchLocale = useChangeLocale()
 
   return (
     <nav
@@ -145,7 +151,7 @@ function LanguageLinks() {
               lang={locale}
               hrefLang={locale}
               aria-current={current ? "true" : undefined}
-              onClick={(event) => switchLanguage(event, locale)}
+              onClick={(event) => switchLanguage(event, locale, switchLocale)}
               className={cn(
                 LINK_CLASS,
                 current && "font-medium text-foreground",

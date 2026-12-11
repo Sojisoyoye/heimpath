@@ -25,7 +25,7 @@
       "stateOption": "{{name}} ({{rate}} transfer tax)",
       "squareMeters": "Living space (m²)",
       "squareMetersTooltip": "Total usable living area in square meters, as listed in the property exposé (Wohnfläche)",
-      "squareMetersPlaceholder": "e.g., 25.7",
+      "squareMetersPlaceholder": "e.g. 62",
       "purchasePrice": "Purchase price (€)",
       "purchasePricePlaceholder": "e.g., 240,000",
       "pricePerSqm": "Price per m²",

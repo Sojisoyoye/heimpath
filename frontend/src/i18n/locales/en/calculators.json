@@ -83,6 +83,8 @@
     "saving": "Saving…",
     "delete": "Delete",
     "deleteItem": "Delete {{label}}",
+    "moreAbout": "More about {{label}}",
+    "moreInfo": "More information",
     "propertyTypes": {
       "apartment": "Apartment (Eigentumswohnung)",
       "house": "House (Einfamilienhaus)",

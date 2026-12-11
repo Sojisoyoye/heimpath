@@ -4,6 +4,8 @@
 
 import { TRANSFER_TAX_STATES } from "./grunderwerbsteuer"
 
+export { DEFAULT_STATE_CODE } from "./grunderwerbsteuer"
+
 // German states for property location selection. Rates come from the single
 // Grunderwerbsteuer source (grunderwerbsteuer.ts / transferTaxStates.json).
 export const GERMAN_STATES = TRANSFER_TAX_STATES.map(

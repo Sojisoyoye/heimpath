@@ -6,6 +6,7 @@
 import { Save } from "lucide-react"
 import { useState } from "react"
 
+import { ProfessionalsLink } from "@/components/Professionals"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -52,6 +53,8 @@ function OwnershipComparisonResults(props: Readonly<IProps>) {
   return (
     <div className="space-y-6">
       <OwnershipComparisonHeadline results={results} />
+
+      <ProfessionalsLink topic="tax" />
 
       <Separator />
 

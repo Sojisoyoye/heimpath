@@ -42,6 +42,12 @@ interface IStateContent {
 
 const TRANSFER_TAX_STATES: readonly ITransferTaxState[] = rawStates
 
+/**
+ * State preselected in calculators and previews when nothing else (a prefill,
+ * a listing, a saved value) names one. Berlin, the most searched market.
+ */
+const DEFAULT_STATE_CODE = "BE"
+
 const MIN_TRANSFER_TAX_RATE = Math.min(...rawStates.map((s) => s.rate))
 const MAX_TRANSFER_TAX_RATE = Math.max(...rawStates.map((s) => s.rate))
 
@@ -147,6 +153,7 @@ function cheapnessRank(rate: number): number {
 
 export type { ITransferTaxState, IStateContent }
 export {
+  DEFAULT_STATE_CODE,
   TRANSFER_TAX_STATES,
   MIN_TRANSFER_TAX_RATE,
   MAX_TRANSFER_TAX_RATE,

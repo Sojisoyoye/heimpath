@@ -23,5 +23,19 @@
     "logIn": "Anmelden",
     "regionLabel": "Hinweis zur Registrierung",
     "defaultMessage": "Erstellen Sie ein Konto, um Artikel zu speichern und Ihre Übersicht anzupassen."
+  },
+  "professionalsLink": {
+    "tax": {
+      "hint": "Ein Steuerberater kann diese Zahlen mit Ihrer steuerlichen Situation abgleichen.",
+      "link": "Steuerberater finden"
+    },
+    "tenancy": {
+      "hint": "Ein Anwalt für Mietrecht kann prüfen, ob die Miete in Ihrem Fall zulässig ist.",
+      "link": "Anwalt für Mietrecht finden"
+    },
+    "contract": {
+      "hint": "Ein Rechtsanwalt kann diese Punkte vor der Unterschrift mit Ihnen durchgehen.",
+      "link": "Rechtsanwalt finden"
+    }
   }
 }

@@ -19,6 +19,7 @@ import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
+import { ProfessionalsLink } from "@/components/Professionals"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -709,6 +710,8 @@ function AfaCalculator({ className }: Readonly<IProps>) {
               may also be depreciable. The 3% AfA rate applies to buildings
               completed on or after 1 January 2023 (Jahressteuergesetz 2022).
             </AssumptionsNote>
+
+            <ProfessionalsLink topic="tax" />
           </CardContent>
         </Card>
       )}

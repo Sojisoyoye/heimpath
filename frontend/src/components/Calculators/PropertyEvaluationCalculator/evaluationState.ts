@@ -2,7 +2,7 @@
  * Evaluation state: defaults and the copy kept in localStorage.
  */
 
-import { GERMAN_STATES } from "@/common/constants"
+import { DEFAULT_STATE_CODE, GERMAN_STATES } from "@/common/constants"
 import { EVALUATION_DEFAULTS } from "@/common/constants/propertyEvaluation"
 import type { PropertyEvaluationState } from "./types"
 
@@ -23,8 +23,30 @@ function getTransferTaxRate(stateCode?: string): number {
   return state?.transferTaxRate || 5.0
 }
 
-/** Create initial state with defaults. */
+/**
+ * Create initial state with defaults. A new form starts in the default state
+ * (Berlin) unless a prefill names one.
+ */
 export function createInitialState(
+  initialStateCode?: string,
+  initialBudget?: number,
+  initialSquareMeters?: number,
+  initialMonthlyRent?: number,
+): PropertyEvaluationState {
+  return buildState(
+    initialStateCode ?? DEFAULT_STATE_CODE,
+    initialBudget,
+    initialSquareMeters,
+    initialMonthlyRent,
+  )
+}
+
+/**
+ * Defaults for every field, with the given state (or none). Merges with
+ * stored drafts and saved evaluations use this, so a record that never had a
+ * state doesn't get one next to its own transfer tax.
+ */
+function buildState(
   initialStateCode?: string,
   initialBudget?: number,
   initialSquareMeters?: number,
@@ -118,17 +140,24 @@ export function loadFromStorage(
         parsed?.rent &&
         !("allocableCostsPerSqm" in parsed.rent)
       ) {
-        // Merge defaults for any missing new fields (backward compat)
+        // Merge defaults for any missing new fields (backward compat). A
+        // draft without a state keeps it empty: its transfer tax is its own.
+        const base = buildState(
+          initialStateCode,
+          initialBudget,
+          initialSquareMeters,
+          initialMonthlyRent,
+        )
         return {
-          ...defaults,
+          ...base,
           ...parsed,
-          rent: { ...defaults.rent, ...parsed.rent },
-          propertyInfo: { ...defaults.propertyInfo, ...parsed.propertyInfo },
+          rent: { ...base.rent, ...parsed.rent },
+          propertyInfo: { ...base.propertyInfo, ...parsed.propertyInfo },
           operatingCosts: {
-            ...defaults.operatingCosts,
+            ...base.operatingCosts,
             ...parsed.operatingCosts,
           },
-          financing: { ...defaults.financing, ...parsed.financing },
+          financing: { ...base.financing, ...parsed.financing },
         } as PropertyEvaluationState
       }
       // Old format detected: discard and use fresh defaults
@@ -166,7 +195,7 @@ export function clearStorage(journeyId: string): void {
 export function withDefaults(
   inputs: PropertyEvaluationState,
 ): PropertyEvaluationState {
-  const defaults = createInitialState(inputs.propertyInfo?.stateCode)
+  const defaults = buildState(inputs.propertyInfo?.stateCode)
   return {
     propertyInfo: { ...defaults.propertyInfo, ...inputs.propertyInfo },
     rent: { ...defaults.rent, ...inputs.rent },

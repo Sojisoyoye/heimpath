@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { GERMAN_STATES } from "@/common/constants"
+import { DEFAULT_STATE_CODE, GERMAN_STATES } from "@/common/constants"
 import {
   ANALYTICS_CALCULATORS,
   ANALYTICS_EVENTS,
@@ -31,13 +31,12 @@ import { FormRow } from "../common/FormRow"
 
 const NOTARY_AND_REGISTRATION_RATE = 0.02 // ~2% fixed across all states
 const DEFAULT_MAINTENANCE_RATE = 0.01 // 1% of property value p.a.
-const DEFAULT_STATE = "NI" // Niedersachsen — median Grunderwerbsteuer (5%)
 const NO_BREAK_EVEN_HORIZON = 30 // years to search for break-even
 
 const INITIAL_FORM: IFormState = {
   propertyPrice: "",
   monthlyRent: "",
-  state: DEFAULT_STATE,
+  state: DEFAULT_STATE_CODE,
   downPaymentPct: "20",
   mortgageRatePct: "3.8",
   loanTermYears: "25",
