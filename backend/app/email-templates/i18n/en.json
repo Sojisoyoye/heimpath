@@ -83,6 +83,7 @@
     "read_more": "Read more:",
     "access_lifetime": "lifetime access",
     "access_months": "{months} months of access",
+    "launch_offer": "Launch price for the first {limit} buyers, then {regular}.",
     "emails": {
       "closing_costs": {
         "subject": "The costs on top of the price (Kaufnebenkosten)",

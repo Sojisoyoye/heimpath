@@ -318,13 +318,18 @@ def action_label(
     notification_type: NotificationType,
     action_url: str | None,
     language: str | None = None,
+    session: Session | None = None,
 ) -> str | None:
-    """The email button label for a notification, or None without a link."""
+    """The email button label for a notification, or None without a link.
+
+    ``session`` lets the pass expiry button quote the price checkout charges
+    now; without it the button shows the regular price.
+    """
     if not action_url:
         return None
     strings = email_copy("notification", language)
     if notification_type == NotificationType.SUBSCRIPTION_EXPIRING:
-        return _extend_pass_label(strings, language)
+        return _extend_pass_label(strings, language, session)
     path = urlsplit(action_url)._replace(scheme="", netloc="").geturl()
     for prefix, key in _ACTION_LABELS:
         if path.startswith(prefix):
@@ -332,11 +337,17 @@ def action_label(
     return str(strings["action_default"])
 
 
-def _extend_pass_label(strings: dict[str, Any], language: str | None) -> str:
-    """'Extend 12 months – €89' for the pass expiry reminder (audit §2.9)."""
+def _extend_pass_label(
+    strings: dict[str, Any], language: str | None, session: Session | None
+) -> str:
+    """'Extend 12 months – €89' for the pass expiry reminder (audit §2.9),
+    with the price checkout would charge now (the launch price while the
+    launch offer is open)."""
     from app.core.passes import THE_PASS
+    from app.services import pass_pricing
 
-    price = format_eur(THE_PASS.price_eur_cents // 100, language)
+    cents = pass_pricing.price_for_email(session, THE_PASS).price_eur_cents
+    price = format_eur(cents / 100, language)
     months = THE_PASS.duration_months
     if months is None:
         return str(strings["action_buy_pass"]).format(price=price)
@@ -400,7 +411,9 @@ def _send_notification_email(
                 "title": title,
                 "message": message,
                 "action_url": _absolute_url(action_url),
-                "action_text": action_label(notification_type, action_url, language),
+                "action_text": action_label(
+                    notification_type, action_url, language, session
+                ),
                 "unsubscribe_url": unsubscribe_url,
             },
             language=language,

@@ -85,6 +85,7 @@
     "read_more": "Weiterlesen:",
     "access_lifetime": "unbegrenzten Zugang",
     "access_months": "{months} Monate Zugang",
+    "launch_offer": "Einführungspreis für die ersten {limit} Käufer, danach {regular}.",
     "disclaimer": "HeimPath bietet ausschließlich allgemeine Informationen. Das ist keine Rechtsdienstleistung (§ 2 RDG) und keine Hilfeleistung in Steuersachen (StBerG) und ersetzt weder Notar noch Rechtsanwalt oder Steuerberater. Alle Zahlen sind Schätzungen. Lassen Sie sich für Ihre persönliche Situation von einer qualifizierten Fachperson beraten.",
     "emails": {
       "closing_costs": {
