@@ -74,6 +74,7 @@
     "buyLifetime": "Buy now – {{price}}, lifetime access",
     "opening": "Opening checkout…",
     "availableSoon": "Available soon",
+    "loading": "Checking availability…",
     "createAccount": "Create account to buy",
     "noRenewal": "No subscription and no automatic renewal.",
     "extends": "Buying again while your pass is active adds the new period after the current one ends.",

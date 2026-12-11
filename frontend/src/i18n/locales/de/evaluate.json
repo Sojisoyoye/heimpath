@@ -25,7 +25,7 @@
       "stateOption": "{{name}} ({{rate}} Grunderwerbsteuer)",
       "squareMeters": "Wohnfläche (m²)",
       "squareMetersTooltip": "Gesamte Wohnfläche in Quadratmetern, wie im Exposé angegeben",
-      "squareMetersPlaceholder": "z. B. 25,7",
+      "squareMetersPlaceholder": "z. B. 62",
       "purchasePrice": "Kaufpreis (€)",
       "purchasePricePlaceholder": "z. B. 240.000",
       "pricePerSqm": "Preis pro m²",

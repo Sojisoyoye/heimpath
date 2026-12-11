@@ -8,7 +8,11 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { COST_DEFAULTS, GERMAN_STATES } from "@/common/constants"
+import {
+  COST_DEFAULTS,
+  DEFAULT_STATE_CODE,
+  GERMAN_STATES,
+} from "@/common/constants"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -29,7 +33,7 @@ import { CURRENCY_FORMATTER, PreviewMetric } from "./PreviewMetric"
 function PurchaseCostPreview() {
   const { t } = useTranslation("landing")
   const [propertyPrice, setPropertyPrice] = useState("450000")
-  const [state, setState] = useState("BE")
+  const [state, setState] = useState(DEFAULT_STATE_CODE)
 
   const price = Number.parseFloat(propertyPrice) || 0
   const stateInfo = GERMAN_STATES.find((s) => s.code === state)

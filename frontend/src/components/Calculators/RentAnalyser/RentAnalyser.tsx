@@ -7,6 +7,7 @@
 
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { ProfessionalsLink } from "@/components/Professionals"
 import { CalculatorSection } from "../common/CalculatorLayout"
 import { MarketRentSection } from "./MarketRentSection"
 import { RentCeilingSection } from "./RentCeilingSection"
@@ -51,6 +52,8 @@ function RentAnalyser() {
           onBuildingYearChange={setBuildingYear}
         />
       </CalculatorSection>
+
+      <ProfessionalsLink topic="tenancy" />
     </div>
   )
 }

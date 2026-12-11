@@ -83,6 +83,8 @@
     "saving": "Wird gespeichert …",
     "delete": "Löschen",
     "deleteItem": "{{label}} löschen",
+    "moreAbout": "Mehr zu {{label}}",
+    "moreInfo": "Weitere Informationen",
     "propertyTypes": {
       "apartment": "Eigentumswohnung",
       "house": "Einfamilienhaus",

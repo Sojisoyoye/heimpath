@@ -21,7 +21,7 @@ interface IProps {
 ******************************************************************************/
 
 /** View counts below this are noise, not a signal. */
-const MIN_VIEWS_SHOWN = 10
+const MIN_VIEWS_SHOWN = 100
 
 /******************************************************************************
                               Functions

@@ -158,13 +158,20 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
         <BreadcrumbList className="text-[13px]">
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link to="/tools">{t("breadcrumb.tools")}</Link>
+              <Link to="/tools" activeOptions={{ exact: true }}>
+                {t("breadcrumb.tools")}
+              </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link to="/tools/grunderwerbsteuer">{t("transferTax.name")}</Link>
+              <Link
+                to="/tools/grunderwerbsteuer"
+                activeOptions={{ exact: true }}
+              >
+                {t("transferTax.name")}
+              </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />

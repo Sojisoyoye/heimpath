@@ -17,6 +17,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
+import { DEFAULT_STATE_CODE } from "@/common/constants"
 import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
@@ -210,14 +211,15 @@ const CITY_PRESETS: Record<
 const WOHNUNG_MESSZAHL_FEDERAL = 0.34
 
 const DEFAULT_INPUTS: CalculatorInputs = {
-  state: "BY",
+  state: DEFAULT_STATE_CODE,
   propertyType: "wohnung",
   grundsteuerwert: "",
   livingArea: "",
   landArea: "",
   bwLandArea: "",
   bodenrichtwert: "",
-  hebesatz: "535",
+  // The default state's first city (Berlin: 810).
+  hebesatz: String(CITY_PRESETS[DEFAULT_STATE_CODE]?.[0]?.hebesatz ?? 500),
   purchasePrice: "",
 }
 

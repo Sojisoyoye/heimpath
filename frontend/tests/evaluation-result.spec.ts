@@ -24,6 +24,10 @@ async function fillGohlis(page: Page, { owner = false } = {}) {
     await page.locator("#rentPerSqm").fill("9.4")
     await page.locator("#parkingRent").fill("50")
   }
+  // The form starts in Berlin (6%); keep the 5% of GOHLIS_INPUTS so both
+  // paths give the same result.
+  await page.locator("button[aria-controls='transaction-fees']").click()
+  await page.locator("#transferTax").fill("5")
   await page.locator("#hausgeldAllocable").fill("160")
   await page.locator("#hausgeldNonAllocable").fill("75")
   await page.locator("#loanPercent").fill("80")

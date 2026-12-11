@@ -34,5 +34,19 @@
     "logIn": "Log in",
     "regionLabel": "Sign up prompt",
     "defaultMessage": "Create an account to bookmark articles and customize your feed."
+  },
+  "professionalsLink": {
+    "tax": {
+      "hint": "A tax adviser can check these numbers against your own tax situation.",
+      "link": "Find a tax adviser (Steuerberater)"
+    },
+    "tenancy": {
+      "hint": "A lawyer for tenancy law can check whether the rent is allowed in your case.",
+      "link": "Find a tenancy lawyer (Mietrecht)"
+    },
+    "contract": {
+      "hint": "A lawyer can go through these points with you before you sign.",
+      "link": "Find a lawyer (Rechtsanwalt)"
+    }
   }
 }

@@ -31,22 +31,22 @@ function FormRow(props: IProps) {
     props
   return (
     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-      {/* Block, not the Label's default flex: the text, "(optional)" and the
-          info icon wrap as one line of text, so the icon always sits right
-          after the last word, also when the label breaks onto two lines. */}
-      <Label
-        htmlFor={htmlFor}
-        className="block leading-snug sm:w-48 sm:shrink-0"
-      >
-        {label}
-        {required && <span className="text-destructive ml-0.5">*</span>}
-        {optional && (
-          <span className="ml-1 font-normal text-muted-foreground">
-            {t("common.optional")}
-          </span>
-        )}
-        {tooltip && <FieldTooltip text={tooltip} />}
-      </Label>
+      {/* Block wrapper, inline Label: the text, "(optional)" and the info
+          icon wrap as one line of text, so the icon always sits right after
+          the last word. The icon stays outside the Label so its button name
+          ("More about …") is not added to the input's accessible name. */}
+      <div className="block leading-snug sm:w-48 sm:shrink-0">
+        <Label htmlFor={htmlFor} className="inline leading-snug">
+          {label}
+          {required && <span className="text-destructive ml-0.5">*</span>}
+          {optional && (
+            <span className="ml-1 font-normal text-muted-foreground">
+              {t("common.optional")}
+            </span>
+          )}
+        </Label>
+        {tooltip && <FieldTooltip text={tooltip} label={label} />}
+      </div>
       <div className="min-w-0 sm:flex-1">
         {children}
         {hint && !error && (

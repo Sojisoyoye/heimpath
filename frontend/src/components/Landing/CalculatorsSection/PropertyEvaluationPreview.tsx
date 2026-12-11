@@ -9,7 +9,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { GERMAN_STATES } from "@/common/constants"
+import { DEFAULT_STATE_CODE, GERMAN_STATES } from "@/common/constants"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,7 +31,7 @@ function PropertyEvaluationPreview() {
   const [propertyPrice, setPropertyPrice] = useState("350000")
   const [squareMeters, setSquareMeters] = useState("75")
   const [monthlyRent, setMonthlyRent] = useState("900")
-  const [state, setState] = useState("BE")
+  const [state, setState] = useState(DEFAULT_STATE_CODE)
 
   const price = Number.parseFloat(propertyPrice) || 0
   const size = Number.parseFloat(squareMeters) || 0

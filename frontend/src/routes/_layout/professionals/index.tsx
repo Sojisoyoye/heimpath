@@ -7,6 +7,23 @@ import { createFileRoute } from "@tanstack/react-router"
 import { UserCheck } from "lucide-react"
 import { requireFeature } from "@/common/utils/featureGuard"
 import { ProfessionalList } from "@/components/Professionals"
+import {
+  PROFESSIONAL_TYPE_LABELS,
+  type ProfessionalType,
+} from "@/models/professional"
+
+interface IProfessionalsSearch {
+  /** Pre-selects the type filter, e.g. from a calculator result. */
+  type?: ProfessionalType
+}
+
+/** Keep `type` only when it names a known professional type. */
+function validateSearch(search: Record<string, unknown>): IProfessionalsSearch {
+  const { type } = search
+  return typeof type === "string" && type in PROFESSIONAL_TYPE_LABELS
+    ? { type: type as ProfessionalType }
+    : {}
+}
 
 /******************************************************************************
                               Route
@@ -15,6 +32,7 @@ import { ProfessionalList } from "@/components/Professionals"
 export const Route = createFileRoute("/_layout/professionals/")({
   component: ProfessionalsPage,
   beforeLoad: requireFeature("professionals"),
+  validateSearch,
   head: () => ({
     meta: [{ title: "Professional Directory - HeimPath" }],
   }),
@@ -26,6 +44,7 @@ export const Route = createFileRoute("/_layout/professionals/")({
 
 /** Default component. Professionals listing page. */
 function ProfessionalsPage() {
+  const { type } = Route.useSearch()
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -41,7 +60,7 @@ function ProfessionalsPage() {
       </div>
 
       {/* List */}
-      <ProfessionalList />
+      <ProfessionalList initialType={type} />
     </div>
   )
 }

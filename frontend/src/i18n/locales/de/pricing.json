@@ -74,6 +74,7 @@
     "buyLifetime": "Jetzt kaufen – {{price}}, lebenslanger Zugang",
     "opening": "Kasse wird geöffnet …",
     "availableSoon": "Bald verfügbar",
+    "loading": "Verfügbarkeit wird geprüft…",
     "createAccount": "Konto erstellen und kaufen",
     "noRenewal": "Kein Abo und keine automatische Verlängerung.",
     "extends": "Kaufen Sie erneut, während Ihr Pass noch läuft, beginnt der neue Zeitraum, wenn der aktuelle endet.",

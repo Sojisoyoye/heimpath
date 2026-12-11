@@ -88,12 +88,20 @@ function CompanyDetails() {
         <p>{entity.representative}</p>
       </LegalSection>
 
-      {entity.registerNumber && (
+      {(entity.registerCourt || entity.registerNumber) && (
         <LegalSection title={t("imprint.register.title")}>
           <p>
-            {t("imprint.register.court")} {entity.registerCourt}
-            <br />
-            {t("imprint.register.number")} {entity.registerNumber}
+            {entity.registerCourt && (
+              <>
+                {t("imprint.register.court")} {entity.registerCourt}
+              </>
+            )}
+            {entity.registerCourt && entity.registerNumber && <br />}
+            {entity.registerNumber && (
+              <>
+                {t("imprint.register.number")} {entity.registerNumber}
+              </>
+            )}
           </p>
         </LegalSection>
       )}
