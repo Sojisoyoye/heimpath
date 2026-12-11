@@ -50,10 +50,10 @@ function TaxEducationalSection() {
         <CardContent className="space-y-6 text-sm">
           {/* Beschränkte vs Unbeschränkte Steuerpflicht */}
           <div className="space-y-2">
-            <h4 className="font-semibold text-blue-700 dark:text-blue-400">
+            <h4 className="font-semibold text-foreground">
               Beschränkte vs. Unbeschränkte Steuerpflicht
             </h4>
-            <div className="rounded-lg bg-blue-50/50 dark:bg-blue-950/20 p-4 space-y-2">
+            <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
                 <strong>Unbeschränkte Steuerpflicht</strong> (unlimited tax
                 liability) applies to individuals who are resident in Germany or
@@ -76,10 +76,10 @@ function TaxEducationalSection() {
 
           {/* AfA for Non-Residents */}
           <div className="space-y-2">
-            <h4 className="font-semibold text-purple-700 dark:text-purple-400">
+            <h4 className="font-semibold text-foreground">
               AfA (Absetzung für Abnutzung) for Non-Residents
             </h4>
-            <div className="rounded-lg bg-purple-50/50 dark:bg-purple-950/20 p-4 space-y-2">
+            <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
                 <strong>Depreciation</strong> at 2% per year (linear, on the
                 building portion only) is available to non-residents just like
@@ -100,10 +100,10 @@ function TaxEducationalSection() {
 
           {/* Solidaritätszuschlag */}
           <div className="space-y-2">
-            <h4 className="font-semibold text-green-700 dark:text-green-400">
+            <h4 className="font-semibold text-foreground">
               Solidaritätszuschlag (Solidarity Surcharge)
             </h4>
-            <div className="rounded-lg bg-green-50/50 dark:bg-green-950/20 p-4 space-y-2">
+            <div className="rounded-lg bg-muted p-4 space-y-2">
               <p>
                 The <strong>Soli</strong> is a 5.5% surcharge on top of income
                 tax. Since 2021, it applies only once your income tax is above

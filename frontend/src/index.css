@@ -93,7 +93,15 @@
 :root {
   /* Calm palette (docs/product/in-app-ux-redesign.md §4.3): white page, near-black ink,
      greys, one teal for the primary action and one royal red for loss, risk, errors and
-     delete. White on --primary is 5.0:1, royal red text on white 14:1 (WCAG AAA). */
+     delete. White on --primary is 5.0:1, royal red text on white 14:1 (WCAG AAA).
+
+     Three-colour rule (docs/product/viral-principles-audit.md §1.2 c, §3.1): black text,
+     white background, one action colour (--primary, teal) for the primary/buy CTA and the
+     current or selected item. The ONLY exception is --destructive (muted red): destructive
+     actions, high-risk flags, negative money and form errors. Status is icon + text, charts
+     use the greys plus teal below (--chart-5 only for losses). Use these tokens, never raw
+     Tailwind palette classes in a hue (bg-<hue>-<shade>) or hex; scripts/check-palette.mjs
+     (npm run check:palette, pre-commit) enforces it. */
   --radius: 0.5rem;
   --background: #ffffff;
   --foreground: #111113; /* ink */

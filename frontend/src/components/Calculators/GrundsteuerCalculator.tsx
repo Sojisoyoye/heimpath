@@ -18,7 +18,6 @@ import {
   YAxis,
 } from "recharts"
 import { DEFAULT_STATE_CODE } from "@/common/constants"
-import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
@@ -397,11 +396,9 @@ function calculateGrundsteuer(
 function ModelBadge(props: Readonly<{ label: string }>) {
   const { label } = props
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/20 px-3 py-1">
-      <Home className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-      <span className="text-xs font-medium text-blue-700 dark:text-blue-300">
-        {label}
-      </span>
+    <div className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1">
+      <Home className="h-3.5 w-3.5 text-muted-foreground" />
+      <span className="text-xs font-medium text-foreground">{label}</span>
     </div>
   )
 }
@@ -437,8 +434,8 @@ function CityComparisonChart(
               key={entry.city}
               fill={
                 entry.hebesatz === selectedHebesatz
-                  ? Colors.Chart.Blue
-                  : Colors.Chart.Purple
+                  ? "var(--chart-4)"
+                  : "var(--chart-2)"
               }
               fillOpacity={0.85}
             />
@@ -839,7 +836,7 @@ function GrundsteuerCalculator({ className }: Readonly<IProps>) {
                     )}
                     <div className="flex justify-between font-medium border-t pt-2">
                       <span>Annual Grundsteuer</span>
-                      <span className="text-amber-600">
+                      <span>
                         {CURRENCY_DECIMAL_FORMATTER.format(results.annualTax)}
                       </span>
                     </div>
@@ -927,7 +924,7 @@ function GrundsteuerCalculator({ className }: Readonly<IProps>) {
                         className={cn(
                           "border-b",
                           row.hebesatz === results.hebesatz &&
-                            "bg-blue-50 dark:bg-blue-950/20 font-medium",
+                            "bg-muted font-medium",
                         )}
                       >
                         <td className="py-2">{row.city}</td>

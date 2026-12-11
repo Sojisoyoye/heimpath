@@ -8,6 +8,7 @@ import { useState } from "react"
 
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
+import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardContent,
@@ -84,7 +85,9 @@ function StateComparison(props: IProps) {
                   inputMode="numeric"
                   placeholder="Enter property price"
                   value={
-                    priceInput ? formatNumber(parseInt(priceInput, 10)) : ""
+                    priceInput
+                      ? formatNumber(Number.parseInt(priceInput, 10))
+                      : ""
                   }
                   onChange={handlePriceChange}
                   className="pl-9"
@@ -111,16 +114,16 @@ function StateComparison(props: IProps) {
           {/* Highlights */}
           <div className="grid gap-4 sm:grid-cols-2">
             {cheapest && (
-              <Card className="border-green-200 dark:border-green-800">
+              <Card>
                 <CardContent className="pt-6">
-                  <div className="flex items-center gap-2 text-green-600 mb-2">
+                  <div className="flex items-center gap-2 text-muted-foreground mb-2">
                     <TrendingDown className="h-4 w-4" />
                     <span className="text-sm font-medium">
                       Lowest total cost
                     </span>
                   </div>
                   <p className="font-semibold">{cheapest.stateName}</p>
-                  <p className="text-2xl font-bold text-green-600">
+                  <p className="text-2xl font-bold">
                     {CURRENCY_FORMATTER.format(cheapest.totalCost)}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -130,16 +133,16 @@ function StateComparison(props: IProps) {
               </Card>
             )}
             {mostExpensive && (
-              <Card className="border-red-200 dark:border-red-800">
+              <Card>
                 <CardContent className="pt-6">
-                  <div className="flex items-center gap-2 text-red-600 mb-2">
+                  <div className="flex items-center gap-2 text-muted-foreground mb-2">
                     <TrendingUp className="h-4 w-4" />
                     <span className="text-sm font-medium">
                       Highest total cost
                     </span>
                   </div>
                   <p className="font-semibold">{mostExpensive.stateName}</p>
-                  <p className="text-2xl font-bold text-red-600">
+                  <p className="text-2xl font-bold">
                     {CURRENCY_FORMATTER.format(mostExpensive.totalCost)}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -180,11 +183,22 @@ function StateComparison(props: IProps) {
                           key={item.stateCode}
                           className={cn(
                             "border-b last:border-0",
-                            isCheapest && "bg-green-50 dark:bg-green-950/20",
-                            isMostExpensive && "bg-red-50 dark:bg-red-950/20",
+                            (isCheapest || isMostExpensive) && "bg-muted",
                           )}
                         >
-                          <td className="py-3 font-medium">{item.stateName}</td>
+                          <td className="py-3 font-medium">
+                            {item.stateName}
+                            {isCheapest && (
+                              <Badge variant="outline" className="ml-2">
+                                Lowest
+                              </Badge>
+                            )}
+                            {isMostExpensive && (
+                              <Badge variant="outline" className="ml-2">
+                                Highest
+                              </Badge>
+                            )}
+                          </td>
                           <td className="py-3 text-right">
                             {item.transferTaxRate}%
                           </td>

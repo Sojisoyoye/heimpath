@@ -11,12 +11,17 @@ import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
                               Constants
 ******************************************************************************/
 
-/** Accent for PDF section rules and totals; to be replaced by the calm palette (phase 3). */
-export const BRAND_BLUE = [21, 93, 252] as const // #155DFC
-const BRAND_INK = [17, 17, 19] as const // #111113 — the in-app wordmark
-const BRAND_TEAL = [0, 125, 112] as const // #007d70 — the in-app logo bar (--primary)
-export const TEXT_DARK = [17, 24, 39] as const // #111827
-export const TEXT_MUTED = [107, 114, 128] as const // #6b7280
+/*
+ * Three-colour rule, as in the app (src/index.css): ink and greys, one teal
+ * accent for the headline result, and royal red only for negative money.
+ */
+export const BRAND_INK = [17, 17, 19] as const // #111113 — --foreground, wordmark
+export const BRAND_TEAL = [0, 125, 112] as const // #007d70 — --primary, logo bar
+export const BRAND_RED = [98, 0, 0] as const // #620000 — --destructive, losses only
+export const TEXT_DARK = BRAND_INK
+export const TEXT_MUTED = [91, 91, 99] as const // #5b5b63 — --muted-foreground
+export const RULE_GREY = [212, 212, 216] as const // #d4d4d8 — --input
+export const ROW_GREY = [246, 246, 247] as const // #f6f6f7 — --muted
 export const PAGE_MARGIN = 20
 export const CONTENT_WIDTH = 170 // A4 width (210) minus 2 * margin
 /** Space kept free at the page bottom for the disclaimer + branding footer. */
@@ -71,9 +76,9 @@ export function addHeader(
   doc.text(`Generated: ${date}`, PAGE_MARGIN, y)
   y += 4
 
-  // Blue divider
-  doc.setDrawColor(...BRAND_BLUE)
-  doc.setLineWidth(0.8)
+  // Grey divider
+  doc.setDrawColor(...RULE_GREY)
+  doc.setLineWidth(0.4)
   doc.line(PAGE_MARGIN, y, PAGE_MARGIN + CONTENT_WIDTH, y)
   y += 6
 
@@ -84,7 +89,7 @@ export function addHeader(
 export function addSectionTitle(doc: jsPDF, title: string, y: number): number {
   doc.setFontSize(11)
   doc.setFont("helvetica", "bold")
-  doc.setTextColor(...BRAND_BLUE)
+  doc.setTextColor(...BRAND_INK)
   doc.text(title, PAGE_MARGIN, y)
   return y + 2
 }
@@ -120,7 +125,7 @@ export function addTable(
       },
     },
     alternateRowStyles: {
-      fillColor: [248, 250, 252], // slate-50
+      fillColor: [...ROW_GREY] as [number, number, number],
     },
   })
 
@@ -147,7 +152,7 @@ export function addFooter(doc: jsPDF): void {
     // Branding + page number
     doc.setFontSize(8)
     doc.setFont("helvetica", "bold")
-    doc.setTextColor(...BRAND_BLUE)
+    doc.setTextColor(...BRAND_INK)
     doc.text("HeimPath", PAGE_MARGIN, pageHeight - 8)
     doc.setFont("helvetica", "normal")
     doc.setTextColor(...TEXT_MUTED)
