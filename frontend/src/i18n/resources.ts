@@ -16,6 +16,7 @@ import deDashboard from "./locales/de/dashboard.json"
 import deDisclaimer from "./locales/de/disclaimer.json"
 import deErrors from "./locales/de/errors.json"
 import deEvaluate from "./locales/de/evaluate.json"
+import deGuides from "./locales/de/guides.json"
 import deLanding from "./locales/de/landing.json"
 import deLearn from "./locales/de/learn.json"
 import deLegal from "./locales/de/legal.json"
@@ -36,6 +37,7 @@ import enDashboard from "./locales/en/dashboard.json"
 import enDisclaimer from "./locales/en/disclaimer.json"
 import enErrors from "./locales/en/errors.json"
 import enEvaluate from "./locales/en/evaluate.json"
+import enGuides from "./locales/en/guides.json"
 import enLanding from "./locales/en/landing.json"
 import enLearn from "./locales/en/learn.json"
 import enLegal from "./locales/en/legal.json"
@@ -61,6 +63,7 @@ export const resources = {
     disclaimer: enDisclaimer,
     errors: enErrors,
     evaluate: enEvaluate,
+    guides: enGuides,
     landing: enLanding,
     learn: enLearn,
     legal: enLegal,
@@ -83,6 +86,7 @@ export const resources = {
     disclaimer: deDisclaimer,
     errors: deErrors,
     evaluate: deEvaluate,
+    guides: deGuides,
     landing: deLanding,
     learn: deLearn,
     legal: deLegal,

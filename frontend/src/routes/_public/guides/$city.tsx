@@ -1,6 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router"
 
-import { getCityGuideBySlug } from "@/common/constants/cityGuides"
+import {
+  getCityGuideBySlug,
+  localizeCityGuide,
+} from "@/common/constants/cityGuides"
 import { ogImageKey, seoMeta } from "@/common/seo"
 import NotFound from "@/components/Common/NotFound"
 import {
@@ -19,18 +22,17 @@ export const Route = createFileRoute("/_public/guides/$city")({
     if (!guide) throw notFound()
     return guide
   },
-  head: ({ loaderData, params }) =>
-    loaderData
-      ? seoMeta({
-          title: i18next.t("learn:guides.cityMetaTitle", {
-            city: loaderData.name,
-          }),
-          description: cityGuideDescription(loaderData),
-          path: `/guides/${params.city}`,
-          image: ogImageKey(`guide-${params.city}`, "guides"),
-          ogType: "article",
-        })
-      : {},
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return {}
+    const guide = localizeCityGuide(loaderData)
+    return seoMeta({
+      title: i18next.t("learn:guides.cityMetaTitle", { city: guide.name }),
+      description: cityGuideDescription(guide),
+      path: `/guides/${params.city}`,
+      image: ogImageKey(`guide-${params.city}`, "guides"),
+      ogType: "article",
+    })
+  },
   component: CityGuideRoute,
   notFoundComponent: () => <NotFound />,
 })

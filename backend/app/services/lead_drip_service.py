@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.legal import COMBINED_DISCLAIMER_TEXT
 from app.core.passes import PassCode, get_pass, vat_note
-from app.email_i18n import email_copy, fill, format_eur, resolve_language
+from app.email_i18n import email_copy, fill, format_eur
 from app.models import DripEnrollment, Lead, User
 from app.services import lead_service
 from app.services.pass_service import active_pass
@@ -94,23 +94,6 @@ EMAILS: tuple[DripEmail, ...] = (
 )
 
 
-# Public pages with a German version under /de, for the paths these emails
-# link to. Mirrors frontend/src/common/constants/localizedPages.json: German
-# recipients get the /de URL, since a public page without the prefix is
-# always shown in English.
-GERMAN_PAGES = ("/pricing",)
-GERMAN_PAGE_PREFIXES = ("/articles/", "/glossary/")
-
-
-def _localized(path: str, language: str | None) -> str:
-    """``path`` with the /de prefix when the page exists in German."""
-    if resolve_language(language) == "de" and (
-        path in GERMAN_PAGES or path.startswith(GERMAN_PAGE_PREFIXES)
-    ):
-        return f"/de{path}"
-    return path
-
-
 def _pitch_values(strings: dict[str, Any], language: str | None) -> dict[str, str]:
     """Price, duration and VAT wording for the pass pitch, from the settings."""
     definition = get_pass(PassCode.BUYER)
@@ -140,7 +123,7 @@ def _with_utm(path: str, key: str, language: str | None) -> str:
             "utm_content": key,
         }
     )
-    return f"{settings.FRONTEND_HOST.rstrip('/')}{_localized(path, language)}?{query}"
+    return f"{settings.FRONTEND_HOST.rstrip('/')}{lead_service.localized_path(path, language)}?{query}"
 
 
 def build_email(
@@ -152,7 +135,7 @@ def build_email(
     strings = email_copy("lead_drip", language)
     text = strings["emails"][email.key]
     values = _pitch_values(strings, language) if email.key == "pass" else {}
-    page, one_click = lead_service.unsubscribe_links(lead_id)
+    page, one_click = lead_service.unsubscribe_links(lead_id, language)
     context: dict[str, Any] = {
         "t": fill(strings, step_number=step + 1, step_total=step_count()),
         "heading": text["heading"],

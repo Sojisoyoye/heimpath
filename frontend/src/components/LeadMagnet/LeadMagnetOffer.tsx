@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { FileCheck2 } from "lucide-react"
 import { type FormEvent, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { LeadsService } from "@/client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { apiErrorMessage } from "@/hooks/queries/useBetaProgramQueries"
 import { getLocale } from "@/i18n/locales"
+import { publicPath } from "@/i18n/routing"
 
 /******************************************************************************
                               Types
@@ -46,11 +48,15 @@ function utmFromUrl(): Record<string, string> {
  */
 function LeadMagnetOffer(props: Readonly<IProps>) {
   const { source, className } = props
+  const { t } = useTranslation("guides")
+  const locale = getLocale()
+  const privacyHref = publicPath("/privacy", locale)
   const [email, setEmail] = useState("")
   const [consent, setConsent] = useState(false)
   const [website, setWebsite] = useState("")
   const { data: consentInfo } = useQuery({
-    queryKey: ["leads", "consent"],
+    // The API answers in the request language (Accept-Language).
+    queryKey: ["leads", "consent", locale],
     queryFn: () => LeadsService.getConsentText(),
     staleTime: 60 * 60 * 1000,
   })
@@ -63,7 +69,7 @@ function LeadMagnetOffer(props: Readonly<IProps>) {
           source,
           website: website || null,
           // The checklist and tip emails go out in the page's language.
-          language: getLocale(),
+          language: locale,
           ...utmFromUrl(),
         },
       }),
@@ -82,7 +88,7 @@ function LeadMagnetOffer(props: Readonly<IProps>) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <FileCheck2 className="h-5 w-5" aria-hidden />
-          Get the free checklist
+          {t("checklist.offer.title")}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -93,7 +99,7 @@ function LeadMagnetOffer(props: Readonly<IProps>) {
         ) : (
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="lead-email">Email</Label>
+              <Label htmlFor="lead-email">{t("checklist.offer.email")}</Label>
               <Input
                 id="lead-email"
                 type="email"
@@ -127,9 +133,12 @@ function LeadMagnetOffer(props: Readonly<IProps>) {
                 className="text-sm leading-snug font-normal"
               >
                 <span>
-                  {consentInfo?.consent_text ?? "Loading…"}{" "}
-                  <a href="/privacy" className="underline underline-offset-4">
-                    Privacy policy
+                  {consentInfo?.consent_text ?? t("checklist.offer.loading")}{" "}
+                  <a
+                    href={privacyHref}
+                    className="underline underline-offset-4"
+                  >
+                    {t("checklist.offer.privacy")}
                   </a>
                 </span>
               </Label>
@@ -140,14 +149,11 @@ function LeadMagnetOffer(props: Readonly<IProps>) {
               disabled={!canSubmit}
               className="w-full sm:w-auto"
             >
-              Email me the checklist
+              {t("checklist.offer.submit")}
             </LoadingButton>
             {submit.isError && (
               <p role="alert" className="text-sm text-destructive">
-                {apiErrorMessage(
-                  submit.error,
-                  "Something went wrong. Please try again.",
-                )}
+                {apiErrorMessage(submit.error, t("checklist.offer.error"))}
               </p>
             )}
           </form>

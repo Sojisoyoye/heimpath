@@ -42,7 +42,7 @@ test.describe("German landing page", () => {
     await expect(page.locator("#free-library")).toHaveCount(0)
     await expect(page.getByText("in plain English")).toHaveCount(0)
     await expect(
-      page.getByRole("link", { name: "Städteführer (auf Englisch)" }).first(),
+      page.getByRole("link", { name: "Städteführer", exact: true }).first(),
     ).toBeVisible()
   })
 

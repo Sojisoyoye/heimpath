@@ -130,9 +130,8 @@ test.describe("German glossary", () => {
     await expect(
       footer.getByRole("link", { name: "Gesetze", exact: true }),
     ).toHaveAttribute("href", "/de/laws")
-    // City guides are not translated yet.
     await expect(
-      footer.getByRole("link", { name: "Städteführer (auf Englisch)" }),
-    ).toBeVisible()
+      footer.getByRole("link", { name: "Städteführer", exact: true }),
+    ).toHaveAttribute("href", "/de/guides")
   })
 })

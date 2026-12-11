@@ -228,11 +228,30 @@ def test_signup_stores_the_language_and_emails_in_it(
     lead = _lead(db, email)
     assert lead is not None
     assert lead.language == "de"
+    assert lead.consent_text == lead_service.CONSENT_TEXTS["de"]
     assert sent[0]["subject"] == "Jetzt bestätigen und Checkliste erhalten"
+    # German leads get the German confirm and unsubscribe pages.
+    assert "/de/checklist/confirm?token=" in sent[0]["html"]
 
     client.post(f"{API}/confirm", json={"token": lead_service.confirm_token(lead.id)})
     assert sent[-1]["subject"].startswith("Ihre Expat-Checkliste 2026")
     assert "HeimPath-Tipps abbestellen" in sent[-1]["html"]
+    assert "/de/checklist/unsubscribe?token=" in sent[-1]["html"]
+
+
+def test_form_messages_follow_the_request_language(client: TestClient) -> None:
+    german = {"Accept-Language": "de"}
+    body = client.get(f"{API}/consent", headers=german).json()
+    assert body["consent_text"] == lead_service.CONSENT_TEXTS["de"]
+
+    r = client.post(
+        f"{API}/", json={"email": random_email(), "consent": False}, headers=german
+    )
+    assert r.status_code == 400
+    assert r.json()["detail"]["message"].startswith("Bitte setzen Sie das Häkchen")
+
+    r = client.post(f"{API}/confirm", json={"token": "nope"}, headers=german)
+    assert r.json()["detail"]["message"].startswith("Dieser Link ist ungültig")
 
 
 def test_signup_without_language_is_english(
@@ -243,7 +262,9 @@ def test_signup_without_language_is_english(
     lead = _lead(db, email)
     assert lead is not None
     assert lead.language == "en"
+    assert lead.consent_text == lead_service.CONSENT_TEXT
     assert sent[0]["subject"] == "Confirm to get your checklist"
+    assert "/de/" not in sent[0]["html"]
 
 
 @pytest.mark.usefixtures("sent")

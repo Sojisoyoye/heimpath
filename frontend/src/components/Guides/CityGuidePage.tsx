@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router"
 import { AlertTriangle, Calculator, MapPin, Scale } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import {
   CITY_GUIDES,
   CITY_GUIDES_REVIEWED,
   type ICityGuide,
+  localizeCityGuide,
 } from "@/common/constants/cityGuides"
 import {
   TRANSFER_TAX_STATES,
@@ -21,9 +23,12 @@ import {
   formatEuro,
   formatRate,
   formatSince,
+  inState,
+  stateLabel,
 } from "@/components/Tools/Grunderwerbsteuer/stateFaqs"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Types
@@ -43,8 +48,9 @@ const EXAMPLE_SIZE_SQM = 70
                               Functions
 ******************************************************************************/
 
+/** Meta description; pass the guide in the page's language. */
 function cityGuideDescription(guide: ICityGuide): string {
-  return `Buying a flat in ${guide.name} as an expat: typical prices per m², transfer tax, rent cap, neighbourhoods and what to check before you buy. In English.`
+  return i18next.t("guides:city.metaDescription", { city: guide.name })
 }
 
 /******************************************************************************
@@ -54,6 +60,7 @@ function cityGuideDescription(guide: ICityGuide): string {
 /** Key numbers: price per m², example flat and transfer tax. */
 function KeyFacts(props: Readonly<IProps>) {
   const { guide } = props
+  const { t } = useTranslation("guides")
   const state = TRANSFER_TAX_STATES.find((s) => s.code === guide.stateCode)
   const midPrice =
     Math.round(
@@ -67,7 +74,7 @@ function KeyFacts(props: Readonly<IProps>) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Typical price, existing flats
+            {t("city.typicalPrice")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -75,19 +82,21 @@ function KeyFacts(props: Readonly<IProps>) {
             {formatEuro(guide.pricePerSqm.min)}–
             {formatEuro(guide.pricePerSqm.max)}
           </p>
-          <p className="text-sm text-muted-foreground">per m², asking price</p>
+          <p className="text-sm text-muted-foreground">
+            {t("city.perSqmAsking")}
+          </p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Example {EXAMPLE_SIZE_SQM} m² flat
+            {t("city.exampleFlat", { size: EXAMPLE_SIZE_SQM })}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-2xl font-bold">≈ {formatEuro(midPrice)}</p>
           <p className="text-sm text-muted-foreground">
-            mid-range price, before buying costs
+            {t("city.exampleBeforeCosts")}
           </p>
         </CardContent>
       </Card>
@@ -95,7 +104,7 @@ function KeyFacts(props: Readonly<IProps>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Transfer tax ({state.nameEn})
+              {t("city.transferTax", { state: stateLabel(state) })}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -103,8 +112,9 @@ function KeyFacts(props: Readonly<IProps>) {
               {formatRate(state.rate)}
             </p>
             <p className="text-sm text-muted-foreground">
-              {formatEuro(transferTaxFor(midPrice, state.rate))} on the example
-              flat
+              {t("city.onExample", {
+                amount: formatEuro(transferTaxFor(midPrice, state.rate)),
+              })}
             </p>
           </CardContent>
         </Card>
@@ -115,11 +125,15 @@ function KeyFacts(props: Readonly<IProps>) {
 
 /** Public SEO guide for buying property in one city. */
 function CityGuidePage(props: Readonly<IProps>) {
-  const { guide } = props
+  const { t } = useTranslation(["guides", "learn"])
+  const guide = localizeCityGuide(props.guide)
   const state = TRANSFER_TAX_STATES.find((s) => s.code === guide.stateCode)
   const path = `/guides/${guide.slug}`
-  const headline = `Buying property in ${guide.name}: a guide for expats`
-  const others = CITY_GUIDES.filter((c) => c.slug !== guide.slug)
+  const headline = t("city.headline", { city: guide.name })
+  const others = CITY_GUIDES.filter((c) => c.slug !== guide.slug).map((c) =>
+    localizeCityGuide(c),
+  )
+  const guidesLabel = t("learn:breadcrumb.guides")
 
   return (
     <article
@@ -136,22 +150,20 @@ function CityGuidePage(props: Readonly<IProps>) {
       />
       <JsonLd
         data={buildBreadcrumbJsonLd([
-          { name: "City guides", path: "/guides" },
+          { name: guidesLabel, path: "/guides" },
           { name: guide.name, path },
         ])}
       />
 
       <LearnBreadcrumb
-        items={[{ label: "City guides", to: "/guides" }, { label: guide.name }]}
+        items={[{ label: guidesLabel, to: "/guides" }, { label: guide.name }]}
       />
 
       <header className="space-y-3">
         <h1 className={PAGE_TITLE_CLASS}>{headline}</h1>
         <p className="text-lg text-muted-foreground">{guide.overview}</p>
         <p className="text-sm text-muted-foreground">
-          Last reviewed {formatSince(CITY_GUIDES_REVIEWED)}. Prices are rough
-          asking-price ranges from public listing data and vary by building and
-          street.
+          {t("city.reviewed", { date: formatSince(CITY_GUIDES_REVIEWED) })}
         </p>
       </header>
 
@@ -163,7 +175,7 @@ function CityGuidePage(props: Readonly<IProps>) {
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <MapPin className="h-5 w-5 text-primary" aria-hidden />
-          Neighbourhoods
+          {t("city.neighbourhoods")}
         </h2>
         <ul className="space-y-2">
           {guide.neighbourhoods.map((n) => (
@@ -178,7 +190,7 @@ function CityGuidePage(props: Readonly<IProps>) {
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <AlertTriangle className="h-5 w-5 text-primary" aria-hidden />
-          What to watch out for in {guide.name}
+          {t("city.watchOut", { city: guide.name })}
         </h2>
         <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
           {guide.watchOut.map((w) => (
@@ -190,37 +202,43 @@ function CityGuidePage(props: Readonly<IProps>) {
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <Scale className="h-5 w-5 text-primary" aria-hidden />
-          Rules that affect buyers
+          {t("city.rules")}
         </h2>
         <div className="space-y-3 text-muted-foreground">
           <p>
             <span className="font-medium text-foreground">
-              Rent cap (Mietpreisbremse):
+              {t("city.rentCapLabel")}
             </span>{" "}
-            {guide.rentCap.summary} If you plan to let the flat, new rents are
-            generally limited to 10% above the local reference rent (ortsübliche
-            Vergleichsmiete). New builds first let after 1 October 2014 and
-            comprehensively modernised flats are exempt.
+            {guide.rentCap.summary} {t("city.rentCapRule")}
           </p>
           <p>
             <span className="font-medium text-foreground">
-              Ground lease (Erbbaurecht):
+              {t("city.erbbaurechtLabel")}
             </span>{" "}
             {guide.erbbaurecht}
           </p>
           {state && (
             <p>
               <span className="font-medium text-foreground">
-                Transfer tax (Grunderwerbsteuer):
+                {t("city.transferTaxLabel")}
               </span>{" "}
-              {formatRate(state.rate)} in {state.nameEn}
-              {state.since ? ` since ${formatSince(state.since)}` : ""}.{" "}
+              {state.since
+                ? t("city.transferTaxRateSince", {
+                    rate: formatRate(state.rate),
+                    inState: inState(state),
+                    date: formatSince(state.since),
+                  })
+                : t("city.transferTaxRate", {
+                    rate: formatRate(state.rate),
+                    inState: inState(state),
+                  })}
+              .{" "}
               <Link
                 to="/tools/grunderwerbsteuer/$state"
                 params={{ state: state.slug }}
                 className="text-primary hover:underline"
               >
-                See the {state.nameEn} transfer tax guide
+                {t("city.stateGuide", { state: stateLabel(state) })}
               </Link>
               .
             </p>
@@ -231,7 +249,7 @@ function CityGuidePage(props: Readonly<IProps>) {
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <Calculator className="h-5 w-5 text-primary" aria-hidden />
-          Run your numbers
+          {t("tools.runNumbers")}
         </h2>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
@@ -239,20 +257,24 @@ function CityGuidePage(props: Readonly<IProps>) {
               to="/tools/property-cost-calculator"
               search={{ state: guide.stateCode }}
             >
-              Buying costs in {guide.name}
+              {t("city.buyingCostsIn", { city: guide.name })}
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/tools/mortgage-calculator">Mortgage calculator</Link>
+            <Link to="/tools/mortgage-calculator">
+              {t("tools.mortgageCalculator")}
+            </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/tools/roi-calculator">Rental return calculator</Link>
+            <Link to="/tools/roi-calculator">
+              {t("tools.rentalReturnCalculator")}
+            </Link>
           </Button>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Other city guides</h2>
+        <h2 className="text-2xl font-semibold">{t("city.otherGuides")}</h2>
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {others.map((c) => (
             <li key={c.slug}>

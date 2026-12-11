@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { LeadsService } from "@/client"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { apiErrorMessage } from "@/hooks/queries/useBetaProgramQueries"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/_public/checklist/unsubscribe")({
   }),
   head: () => ({
     meta: [
-      { title: "Unsubscribe - HeimPath" },
+      { title: i18next.t("guides:checklist.unsubscribe.metaTitle") },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/_public/checklist/unsubscribe")({
  * automatically and must not unsubscribe anyone.
  */
 function UnsubscribePage() {
+  const { t } = useTranslation("guides")
   const { token } = Route.useSearch()
   const unsubscribe = useMutation({
     mutationFn: (value: string) =>
@@ -39,29 +42,31 @@ function UnsubscribePage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
-      <h1 className="text-2xl font-bold">Unsubscribe from HeimPath tips</h1>
+      <h1 className="text-2xl font-bold">{t("checklist.unsubscribe.title")}</h1>
       {unsubscribe.isSuccess ? (
         <output className="block" data-testid="unsubscribe-success">
-          You're unsubscribed. We won't email you tips again.
+          {t("checklist.unsubscribe.done")}
         </output>
       ) : (
         <>
           <p className="text-muted-foreground">
-            You'll stop getting emails with buying tips. Your account emails, if
-            you have an account, are not affected.
+            {t("checklist.unsubscribe.body")}
           </p>
           <LoadingButton
             loading={unsubscribe.isPending}
             disabled={!token}
             onClick={() => token && unsubscribe.mutate(token)}
           >
-            Unsubscribe
+            {t("checklist.unsubscribe.button")}
           </LoadingButton>
           {(unsubscribe.isError || !token) && (
             <p role="alert" className="text-sm text-destructive">
               {token
-                ? apiErrorMessage(unsubscribe.error, "This link is invalid.")
-                : "The link is incomplete."}
+                ? apiErrorMessage(
+                    unsubscribe.error,
+                    t("checklist.unsubscribe.invalid"),
+                  )
+                : t("checklist.unsubscribe.incomplete")}
             </p>
           )}
         </>

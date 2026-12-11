@@ -3,6 +3,7 @@ import { Calculator, Check } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import {
   type IMortgageLandingPage,
+  localizeMortgageLandingPage,
   MORTGAGE_LANDING_PAGES,
   MORTGAGE_PAGES_REVIEWED,
 } from "@/common/constants/mortgageLandingPages"
@@ -36,9 +37,13 @@ interface IProps {
 
 /** Public long-tail mortgage landing page (#319). */
 function MortgageLandingPage(props: Readonly<IProps>) {
-  const { page } = props
+  const { t } = useTranslation(["guides", "learn"])
+  const page = localizeMortgageLandingPage(props.page)
   const path = `/mortgages/${page.slug}`
-  const others = MORTGAGE_LANDING_PAGES.filter((p) => p.slug !== page.slug)
+  const others = MORTGAGE_LANDING_PAGES.filter((p) => p.slug !== page.slug).map(
+    (p) => localizeMortgageLandingPage(p),
+  )
+  const mortgagesLabel = t("learn:breadcrumb.mortgages")
 
   return (
     <article
@@ -56,14 +61,14 @@ function MortgageLandingPage(props: Readonly<IProps>) {
       <JsonLd data={buildFaqJsonLd(page.faqs)} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
-          { name: "Mortgages", path: "/mortgages" },
+          { name: mortgagesLabel, path: "/mortgages" },
           { name: page.title, path },
         ])}
       />
 
       <LearnBreadcrumb
         items={[
-          { label: "Mortgages", to: "/mortgages" },
+          { label: mortgagesLabel, to: "/mortgages" },
           { label: page.title },
         ]}
       />
@@ -72,8 +77,9 @@ function MortgageLandingPage(props: Readonly<IProps>) {
         <h1 className={PAGE_TITLE_CLASS}>{page.title}</h1>
         <p className="text-lg text-muted-foreground">{page.intro}</p>
         <p className="text-sm text-muted-foreground">
-          Last reviewed {formatSince(MORTGAGE_PAGES_REVIEWED)}. Lender criteria
-          vary and change often; treat figures as typical ranges.
+          {t("mortgagePage.reviewed", {
+            date: formatSince(MORTGAGE_PAGES_REVIEWED),
+          })}
         </p>
       </header>
 
@@ -114,25 +120,29 @@ function MortgageLandingPage(props: Readonly<IProps>) {
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-2xl font-semibold">
           <Calculator className="h-5 w-5 text-primary" aria-hidden />
-          Run your numbers
+          {t("tools.runNumbers")}
         </h2>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link to="/tools/mortgage-calculator">Mortgage calculator</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/tools/property-cost-calculator">
-              Buying cost calculator
+            <Link to="/tools/mortgage-calculator">
+              {t("tools.mortgageCalculator")}
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/tools/grunderwerbsteuer">Transfer tax by state</Link>
+            <Link to="/tools/property-cost-calculator">
+              {t("tools.buyingCostCalculator")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/tools/grunderwerbsteuer">
+              {t("tools.transferTaxByState")}
+            </Link>
           </Button>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Frequently asked questions</h2>
+        <h2 className="text-2xl font-semibold">{t("mortgagePage.faq")}</h2>
         {page.faqs.map((faq) => (
           <div key={faq.question} className="space-y-1">
             <h3 className="font-semibold">{faq.question}</h3>
@@ -143,7 +153,9 @@ function MortgageLandingPage(props: Readonly<IProps>) {
 
       {others.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-2xl font-semibold">Related</h2>
+          <h2 className="text-2xl font-semibold">
+            {t("mortgagePage.related")}
+          </h2>
           <ul className="space-y-2">
             {others.map((p) => (
               <li key={p.slug}>
@@ -162,7 +174,7 @@ function MortgageLandingPage(props: Readonly<IProps>) {
                 params={{ slug: "vorfaelligkeitsentschaedigung" }}
                 className="text-primary hover:underline"
               >
-                Prepayment penalty (Vorfälligkeitsentschädigung) explained
+                {t("mortgagePage.prepaymentPenalty")}
               </Link>
             </li>
           </ul>
@@ -177,12 +189,15 @@ function MortgageLandingPage(props: Readonly<IProps>) {
 /** Index of the mortgage landing pages. */
 function MortgageLandingIndex() {
   const { t } = useTranslation("learn")
+  const pages = MORTGAGE_LANDING_PAGES.map((p) =>
+    localizeMortgageLandingPage(p),
+  )
 
   return (
     <div className="mx-auto max-w-4xl space-y-8" data-testid="mortgages-index">
       <JsonLd
         data={buildBreadcrumbJsonLd([
-          { name: "Mortgages", path: "/mortgages" },
+          { name: t("breadcrumb.mortgages"), path: "/mortgages" },
         ])}
       />
       <LearnBreadcrumb items={[{ label: t("breadcrumb.mortgages") }]} />
@@ -193,7 +208,7 @@ function MortgageLandingIndex() {
         </p>
       </header>
       <ul className="border-t">
-        {MORTGAGE_LANDING_PAGES.map((p) => (
+        {pages.map((p) => (
           <li key={p.slug}>
             <NavCard
               layout="row"

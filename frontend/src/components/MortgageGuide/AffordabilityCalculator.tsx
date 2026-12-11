@@ -5,8 +5,9 @@
 
 import { AlertTriangle, Calculator, CheckCircle2, Copy } from "lucide-react"
 import { useState } from "react"
-import { FINANCIAL_EXPORT_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
+import { Trans, useTranslation } from "react-i18next"
 import { formatEur, parsePosFloat } from "@/common/utils"
+import { formatRate } from "@/common/utils/formatters"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { PartnerCta } from "@/components/Partners"
 import { Button } from "@/components/ui/button"
@@ -30,39 +31,48 @@ const ANNUAL_RATE = 0.038 // Typical fixed rate, Apr 2026
 const LOAN_MONTHS = 300 // 25-year standard term
 const CLOSING_COST_RATE = 0.11 // Grunderwerbsteuer + notary + agent
 const DTI_LIMIT = 0.35 // German banks: max 35% gross income to debt
+const LOAN_YEARS = LOAN_MONTHS / 12
 
 // Conservative midpoint LTV values per residency; full ranges shown in the
-// eligibility guide above (RESIDENCY_PROFILES in mortgage-guide.tsx).
-const LTV_BY_RESIDENCY: Record<string, number> = {
+// eligibility guide above (mortgageGuide.profiles in the guides namespace).
+const LTV_BY_RESIDENCY = {
   "german-citizen": 0.8,
   "eu-eea": 0.75,
   "non-eu-resident": 0.65,
   "non-resident": 0.55,
-}
+} as const satisfies Record<string, number>
 
-const RESIDENCY_OPTIONS = [
-  { value: "german-citizen", label: "German citizen — 80% LTV" },
-  { value: "eu-eea", label: "EU / EEA citizen — 75% LTV" },
-  { value: "non-eu-resident", label: "Non-EU resident in Germany — 65% LTV" },
-  { value: "non-resident", label: "Non-resident foreign buyer — 55% LTV" },
-]
+type Residency = keyof typeof LTV_BY_RESIDENCY
+
+const RESIDENCIES = Object.keys(LTV_BY_RESIDENCY) as Residency[]
 
 const VERDICT_CONFIG = {
-  green: {
-    Icon: CheckCircle2,
-    iconClass: "text-primary",
-    label: "Comfortably affordable",
-  },
-  amber: {
-    Icon: AlertTriangle,
-    iconClass: "text-foreground",
-    label: "Borderline — proceed with caution",
-  },
+  green: { Icon: CheckCircle2, iconClass: "text-primary" },
+  amber: { Icon: AlertTriangle, iconClass: "text-foreground" },
 } as const
 
 /******************************************************************************
                               Pure helpers
 ******************************************************************************/
+
+function isResidency(value: string): value is Residency {
+  return value in LTV_BY_RESIDENCY
+}
+
+/** A fraction as a percentage in the active language: 0.038 -> "3.8%". */
+function percent(fraction: number): string {
+  return formatRate(Math.round(fraction * 1000) / 10)
+}
+
+/** Rate, term, DTI and closing-cost values for the copy. */
+function assumptionValues() {
+  return {
+    rate: percent(ANNUAL_RATE),
+    years: LOAN_YEARS,
+    dti: percent(DTI_LIMIT),
+    closingCosts: percent(CLOSING_COST_RATE),
+  }
+}
 
 function annuityPayment(principal: number): number {
   const r = ANNUAL_RATE / 12
@@ -108,8 +118,8 @@ interface IResult {
 ******************************************************************************/
 
 function computeResult(form: IFormState): IResult | null {
+  if (!isResidency(form.residency)) return null // not selected yet
   const ltv = LTV_BY_RESIDENCY[form.residency]
-  if (!ltv) return null // residency not selected yet
 
   const income = parsePosFloat(form.income)
   const partner = form.showPartner ? parsePosFloat(form.partnerIncome) : 0
@@ -175,38 +185,45 @@ function AffordabilityForm({
   form,
   onChange,
 }: Readonly<IAffordabilityFormProps>) {
+  const { t } = useTranslation("guides")
+
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="calc-residency">Residency status</Label>
+        <Label htmlFor="calc-residency">
+          {t("affordability.residencyLabel")}
+        </Label>
         <Select
           value={form.residency}
           onValueChange={(v) => onChange({ residency: v })}
         >
           <SelectTrigger id="calc-residency">
-            <SelectValue placeholder="Select your residency status" />
+            <SelectValue
+              placeholder={t("affordability.residencyPlaceholder")}
+            />
           </SelectTrigger>
           <SelectContent>
-            {RESIDENCY_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
+            {RESIDENCIES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {t(`affordability.residency.${value}`, {
+                  ltv: percent(LTV_BY_RESIDENCY[value]),
+                })}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
-          Conservative midpoint values — actual bank offers may vary. See the
-          eligibility guide above for full LTV ranges.
+          {t("affordability.residencyHint")}
         </p>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="calc-income">Your gross annual income (€)</Label>
+        <Label htmlFor="calc-income">{t("affordability.income")}</Label>
         <Input
           id="calc-income"
           type="number"
           min={0}
-          placeholder="e.g. 80000"
+          placeholder={t("affordability.incomePlaceholder")}
           value={form.income}
           onChange={(e) => onChange({ income: e.target.value })}
         />
@@ -220,18 +237,18 @@ function AffordabilityForm({
             checked={form.showPartner}
             onChange={(e) => onChange({ showPartner: e.target.checked })}
           />
-          Include partner / co-borrower income
+          {t("affordability.includePartner")}
         </label>
         {form.showPartner && (
           <div className="space-y-1.5 pl-6">
             <Label htmlFor="calc-partner">
-              Partner gross annual income (€)
+              {t("affordability.partnerIncome")}
             </Label>
             <Input
               id="calc-partner"
               type="number"
               min={0}
-              placeholder="e.g. 60000"
+              placeholder={t("affordability.partnerPlaceholder")}
               value={form.partnerIncome}
               onChange={(e) => onChange({ partnerIncome: e.target.value })}
             />
@@ -240,30 +257,34 @@ function AffordabilityForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="calc-equity">Available equity / savings (€)</Label>
+        <Label htmlFor="calc-equity">{t("affordability.equity")}</Label>
         <Input
           id="calc-equity"
           type="number"
           min={0}
-          placeholder="e.g. 120000"
+          placeholder={t("affordability.equityPlaceholder")}
           value={form.equity}
           onChange={(e) => onChange({ equity: e.target.value })}
         />
         <p className="text-xs text-muted-foreground">
-          Must cover the down payment plus ~11% closing costs
+          {t("affordability.equityHint", {
+            closingCosts: percent(CLOSING_COST_RATE),
+          })}
         </p>
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="calc-target">
-          Target property price (€){" "}
-          <span className="font-normal text-muted-foreground">— optional</span>
+          {t("affordability.target")}{" "}
+          <span className="font-normal text-muted-foreground">
+            {t("affordability.optional")}
+          </span>
         </Label>
         <Input
           id="calc-target"
           type="number"
           min={0}
-          placeholder="e.g. 450000"
+          placeholder={t("affordability.targetPlaceholder")}
           value={form.targetPrice}
           onChange={(e) => onChange({ targetPrice: e.target.value })}
         />
@@ -281,40 +302,46 @@ function AffordabilityResult({
   result,
   hasTarget,
 }: Readonly<IAffordabilityResultProps>) {
+  const { t } = useTranslation(["guides", "disclaimer"])
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const config = VERDICT_CONFIG[result.verdict]
   const { Icon } = config
+  const verdictLabel = t(`affordability.verdict.${result.verdict}`)
+  const values = assumptionValues()
+  const equityShort =
+    result.targetBlocker === "equity" || result.targetBlocker === "both"
+  const incomeShort =
+    result.targetBlocker === "income" || result.targetBlocker === "both"
 
   async function handleCopy() {
     const lines = [
-      "Mortgage Affordability Estimate — HeimPath",
-      `Max property price: ${formatEur(result.maxProperty)}`,
-      `Max loan amount:    ${formatEur(result.maxLoan)}`,
-      `Est. monthly payment: ${formatEur(result.monthlyPayment)} (3.8% p.a., 25 yrs)`,
-      `Verdict: ${config.label}`,
+      t("affordability.export.heading"),
+      t("affordability.export.maxProperty", {
+        amount: formatEur(result.maxProperty),
+      }),
+      t("affordability.export.maxLoan", { amount: formatEur(result.maxLoan) }),
+      t("affordability.export.monthlyPayment", {
+        ...values,
+        amount: formatEur(result.monthlyPayment),
+      }),
+      t("affordability.export.verdict", { verdict: verdictLabel }),
     ]
-    if (hasTarget && result.targetBlocker !== null) {
-      if (
-        result.targetBlocker === "equity" ||
-        result.targetBlocker === "both"
-      ) {
-        lines.push(
-          `Target: extra equity needed: ${formatEur(result.targetGap)}`,
-        )
-      }
-      if (
-        result.targetBlocker === "income" ||
-        result.targetBlocker === "both"
-      ) {
-        lines.push("Target: monthly repayment would exceed 35% income limit")
-      }
+    if (hasTarget && equityShort) {
+      lines.push(
+        t("affordability.export.equityGap", {
+          amount: formatEur(result.targetGap),
+        }),
+      )
     }
-    lines.push("", FINANCIAL_EXPORT_DISCLAIMER_TEXT)
+    if (hasTarget && incomeShort) {
+      lines.push(t("affordability.export.incomeGap", values))
+    }
+    lines.push("", t("disclaimer:financialExport"))
     try {
       await navigator.clipboard.writeText(lines.join("\n"))
-      showSuccessToast("Estimate copied to clipboard")
+      showSuccessToast(t("affordability.copied"))
     } catch {
-      showErrorToast("Could not copy to clipboard")
+      showErrorToast(t("affordability.copyFailed"))
     }
   }
 
@@ -326,34 +353,42 @@ function AffordabilityResult({
             aria-hidden="true"
             className={`h-5 w-5 shrink-0 ${config.iconClass}`}
           />
-          {config.label}
+          {verdictLabel}
         </div>
         {result.isIncomeBound && (
           <p className="mt-1 pl-7 text-xs text-muted-foreground">
-            Income is your limit — increasing equity won't raise this maximum.
+            {t("affordability.incomeBound")}
           </p>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border p-3">
-          <p className="text-xs text-muted-foreground">Max property price</p>
+          <p className="text-xs text-muted-foreground">
+            {t("affordability.maxProperty")}
+          </p>
           <p className="mt-1 text-lg font-semibold tabular-nums">
             {formatEur(result.maxProperty)}
           </p>
         </div>
         <div className="rounded-lg border p-3">
-          <p className="text-xs text-muted-foreground">Max loan amount</p>
+          <p className="text-xs text-muted-foreground">
+            {t("affordability.maxLoan")}
+          </p>
           <p className="mt-1 text-lg font-semibold tabular-nums">
             {formatEur(result.maxLoan)}
           </p>
         </div>
         <div className="rounded-lg border p-3">
-          <p className="text-xs text-muted-foreground">Est. monthly payment</p>
+          <p className="text-xs text-muted-foreground">
+            {t("affordability.monthlyPayment")}
+          </p>
           <p className="mt-1 text-lg font-semibold tabular-nums">
             {formatEur(result.monthlyPayment)}
           </p>
-          <p className="text-xs text-muted-foreground">3.8% p.a. · 25 yrs</p>
+          <p className="text-xs text-muted-foreground">
+            {t("affordability.terms", values)}
+          </p>
         </div>
       </div>
 
@@ -365,7 +400,7 @@ function AffordabilityResult({
                 aria-hidden="true"
                 className="h-4 w-4 shrink-0 text-primary"
               />
-              Your target property price is within reach.
+              {t("affordability.targetOk")}
             </p>
           ) : (
             <div className="text-sm">
@@ -374,25 +409,21 @@ function AffordabilityResult({
                   aria-hidden="true"
                   className="h-4 w-4 shrink-0"
                 />
-                {result.targetBlocker === "both"
-                  ? "Both equity and income are insufficient for your target"
-                  : result.targetBlocker === "income"
-                    ? "Income is the limiting factor for your target"
-                    : "Additional equity needed for your target"}
+                {t(`affordability.blocker.${result.targetBlocker}`)}
               </p>
-              {(result.targetBlocker === "equity" ||
-                result.targetBlocker === "both") && (
+              {equityShort && (
                 <p className="mt-1 pl-6">
-                  You need approximately{" "}
-                  <strong>{formatEur(result.targetGap)}</strong> more in savings
-                  to cover the down payment and closing costs.
+                  <Trans
+                    t={t}
+                    i18nKey="affordability.equityGap"
+                    values={{ amount: formatEur(result.targetGap) }}
+                    components={{ strong: <strong /> }}
+                  />
                 </p>
               )}
-              {(result.targetBlocker === "income" ||
-                result.targetBlocker === "both") && (
+              {incomeShort && (
                 <p className="mt-1 pl-6">
-                  The monthly repayment would exceed your 35% income limit.
-                  Consider a lower target price or a higher income.
+                  {t("affordability.incomeGap", values)}
                 </p>
               )}
             </div>
@@ -401,14 +432,12 @@ function AffordabilityResult({
       )}
 
       <p className="text-xs text-muted-foreground">
-        Estimates assume 3.8% fixed rate, 25-year term, 35% DTI limit, and ~11%
-        closing costs. Actual lender decisions vary. This is not financial
-        advice.
+        {t("affordability.assumptions", values)}
       </p>
 
       <Button variant="outline" size="sm" onClick={handleCopy}>
         <Copy className="mr-1.5 h-4 w-4" />
-        Copy estimate
+        {t("affordability.copy")}
       </Button>
 
       <PartnerCta
@@ -435,6 +464,7 @@ const INITIAL_FORM: IFormState = {
 
 /** Interactive mortgage affordability calculator embedded in the mortgage guide. */
 function AffordabilityCalculator() {
+  const { t } = useTranslation("guides")
   const [form, setForm] = useState<IFormState>(INITIAL_FORM)
 
   const result = computeResult(form)
@@ -449,11 +479,10 @@ function AffordabilityCalculator() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Calculator aria-hidden="true" className="h-5 w-5 text-primary" />
-          Affordability calculator
+          {t("affordability.title")}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Enter your financials to estimate how much you can borrow in Germany.
-          Results update in real time.
+          {t("affordability.intro")}
         </p>
       </CardHeader>
       <CardContent>
@@ -463,8 +492,7 @@ function AffordabilityCalculator() {
             <AffordabilityResult result={result} hasTarget={hasTarget} />
           ) : (
             <div className="flex items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-              Select your residency status and enter your income and equity to
-              see your estimate.
+              {t("affordability.empty")}
             </div>
           )}
         </div>

@@ -1,0 +1,375 @@
+{
+  "tools": {
+    "runNumbers": "Run your numbers",
+    "mortgageCalculator": "Mortgage calculator",
+    "buyingCostCalculator": "Buying cost calculator",
+    "transferTaxByState": "Transfer tax by state",
+    "rentalReturnCalculator": "Rental return calculator",
+    "rentVsBuyCalculator": "Rent vs. buy calculator"
+  },
+  "ctas": {
+    "hypofriendBody": "Hypofriend specialises in German mortgages for international buyers and provides binding pre-approvals online.",
+    "visitHypofriend": "Visit Hypofriend"
+  },
+  "city": {
+    "metaDescription": "Buying a flat in {{city}} as an expat: typical prices per m², transfer tax, rent cap, neighbourhoods and what to check before you buy. In English.",
+    "headline": "Buying property in {{city}}: a guide for expats",
+    "reviewed": "Last reviewed {{date}}. Prices are rough asking-price ranges from public listing data and vary by building and street.",
+    "typicalPrice": "Typical price, existing flats",
+    "perSqmAsking": "per m², asking price",
+    "exampleFlat": "Example {{size}} m² flat",
+    "exampleBeforeCosts": "mid-range price, before buying costs",
+    "transferTax": "Transfer tax ({{state}})",
+    "onExample": "{{amount}} on the example flat",
+    "neighbourhoods": "Neighbourhoods",
+    "watchOut": "What to watch out for in {{city}}",
+    "rules": "Rules that affect buyers",
+    "rentCapLabel": "Rent cap (Mietpreisbremse):",
+    "rentCapRule": "If you plan to let the flat, new rents are generally limited to 10% above the local reference rent (ortsübliche Vergleichsmiete). New builds first let after 1 October 2014 and comprehensively modernised flats are exempt.",
+    "erbbaurechtLabel": "Ground lease (Erbbaurecht):",
+    "transferTaxLabel": "Transfer tax (Grunderwerbsteuer):",
+    "transferTaxRate": "{{rate}} {{inState}}",
+    "transferTaxRateSince": "{{rate}} {{inState}} since {{date}}",
+    "stateGuide": "See the {{state}} transfer tax guide",
+    "buyingCostsIn": "Buying costs in {{city}}",
+    "otherGuides": "Other city guides"
+  },
+  "mortgagePage": {
+    "reviewed": "Last reviewed {{date}}. Lender criteria vary and change often; treat figures as typical ranges.",
+    "faq": "Frequently asked questions",
+    "related": "Related",
+    "prepaymentPenalty": "Prepayment penalty (Vorfälligkeitsentschädigung) explained"
+  },
+  "mortgageGuide": {
+    "metaTitle": "Mortgage Guide for Foreign Buyers - HeimPath",
+    "metaDescription": "German mortgage eligibility by residency status: typical loan-to-value, down payment, required documents and the application process for foreign buyers.",
+    "breadcrumb": "Mortgage guide",
+    "title": "German mortgage guide for foreign buyers",
+    "intro": "Understand mortgage eligibility, required documents, and the application process based on your residency status. You'll also need a German bank account before mortgage disbursement — <guideLink>see the bank account guide</guideLink>.",
+    "eligibilityHeading": "Eligibility by residency status",
+    "processHeading": "Typical mortgage process",
+    "calculatorHeading": "Affordability calculator",
+    "maxLtv": "Max LTV",
+    "downPayment": "Down payment",
+    "bankAccess": "Bank access",
+    "requiredDocuments": "Required documents",
+    "profiles": [
+      {
+        "label": "German citizen",
+        "badge": "Full access",
+        "ltv": "Up to 100% (typically 80–90%)",
+        "downPayment": "10–20%",
+        "bankAccess": "All German banks",
+        "notes": "Full Schufa scoring applies. Access to the lowest rates and highest LTV ratios. Buyers with low Schufa scores still face restrictions.",
+        "documents": [
+          "Personalausweis or passport",
+          "Schufa Bonitätsauskunft",
+          "Last 3 months' payslips",
+          "Last 2 years' tax assessments",
+          "3 months' bank statements",
+          "Employment contract"
+        ]
+      },
+      {
+        "label": "EU / EEA citizen",
+        "badge": "Good access",
+        "ltv": "70–80%",
+        "downPayment": "20–30%",
+        "bankAccess": "Major banks with Anmeldung",
+        "notes": "Must have German Anmeldung (registered residence) and stable German employment. Foreign income accepted with additional documentation.",
+        "documents": [
+          "EU/EEA passport",
+          "Anmeldebestätigung (residence registration)",
+          "Last 3 months' payslips",
+          "Employment contract (permanent preferred)",
+          "Schufa or equivalent credit report",
+          "3 months' bank statements"
+        ]
+      },
+      {
+        "label": "Non-EU resident in Germany",
+        "badge": "Limited access",
+        "ltv": "60–70%",
+        "downPayment": "30–40%",
+        "bankAccess": "Specialist lenders",
+        "notes": "Niederlassungserlaubnis (permanent residence) or at least 2 years on a stable Aufenthaltstitel required. Some banks exclude certain nationalities. Longer processing times typical.",
+        "documents": [
+          "Passport",
+          "Valid Aufenthaltstitel (5+ years preferred, or Niederlassungserlaubnis)",
+          "Anmeldebestätigung",
+          "Last 3 months' payslips",
+          "Employment contract (min. 2 years remaining)",
+          "Schufa or credit report",
+          "3 months' bank statements",
+          "Last 2 years' tax assessments"
+        ]
+      },
+      {
+        "label": "Non-resident (foreign buyer)",
+        "badge": "Restricted access",
+        "ltv": "50–60%",
+        "downPayment": "40–50%",
+        "bankAccess": "A few specialist banks",
+        "notes": "Limited options. Berlin Hyp, DZ Bank, and some Volksbank branches work with non-residents. A German tax ID (Steueridentifikationsnummer) is required. Expect higher interest rates and more stringent income documentation.",
+        "documents": [
+          "Passport",
+          "German tax ID (Steueridentifikationsnummer)",
+          "Last 3 years' tax returns (home country)",
+          "Proof of foreign income (payslips or business accounts)",
+          "3 months' bank statements",
+          "Independent property valuation report (Gutachten)",
+          "Proof of existing assets / equity"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "title": "Pre-qualification",
+        "duration": "1–2 weeks",
+        "description": "Gather documents, obtain Schufa report, and get an initial mortgage pre-qualification from a broker or bank. This gives you a realistic budget before you start searching."
+      },
+      {
+        "title": "Formal application",
+        "duration": "4–8 weeks",
+        "description": "Submit full documentation to the lender. Bank orders a property valuation (Beleihungswertermittlung). Binding mortgage offer (Darlehensangebot) issued after approval."
+      },
+      {
+        "title": "Notarisation & drawdown",
+        "duration": "2–4 weeks",
+        "description": "Purchase contract signed at a notary (Notar). Mortgage drawdown triggered on the Fälligkeitsdatum — typically 2–6 weeks after notarisation. Land register (Grundbuch) update follows."
+      }
+    ],
+    "ctas": {
+      "calculatorTitle": "Calculate your affordability",
+      "calculatorBody": "Enter your income and savings to get a personalised estimate of the maximum property price and monthly payment.",
+      "calculatorButton": "Try the calculator",
+      "preApprovalTitle": "Get a binding pre-approval",
+      "rentVsBuyTitle": "Still unsure? Run a rent vs. buy comparison",
+      "rentVsBuyBody": "Compare the true long-term cost of buying versus renting — accounting for equity, closing costs, and what your down payment could earn if invested instead."
+    }
+  },
+  "affordability": {
+    "title": "Affordability calculator",
+    "intro": "Enter your financials to estimate how much you can borrow in Germany. Results update in real time.",
+    "empty": "Select your residency status and enter your income and equity to see your estimate.",
+    "residencyLabel": "Residency status",
+    "residencyPlaceholder": "Select your residency status",
+    "residency": {
+      "german-citizen": "German citizen — {{ltv}} LTV",
+      "eu-eea": "EU / EEA citizen — {{ltv}} LTV",
+      "non-eu-resident": "Non-EU resident in Germany — {{ltv}} LTV",
+      "non-resident": "Non-resident foreign buyer — {{ltv}} LTV"
+    },
+    "residencyHint": "Conservative midpoint values — actual bank offers may vary. See the eligibility guide above for full LTV ranges.",
+    "income": "Your gross annual income (€)",
+    "incomePlaceholder": "e.g. 80000",
+    "includePartner": "Include partner / co-borrower income",
+    "partnerIncome": "Partner gross annual income (€)",
+    "partnerPlaceholder": "e.g. 60000",
+    "equity": "Available equity / savings (€)",
+    "equityPlaceholder": "e.g. 120000",
+    "equityHint": "Must cover the down payment plus ~{{closingCosts}} closing costs",
+    "target": "Target property price (€)",
+    "optional": "— optional",
+    "targetPlaceholder": "e.g. 450000",
+    "verdict": {
+      "green": "Comfortably affordable",
+      "amber": "Borderline — proceed with caution"
+    },
+    "incomeBound": "Income is your limit — increasing equity won't raise this maximum.",
+    "maxProperty": "Max property price",
+    "maxLoan": "Max loan amount",
+    "monthlyPayment": "Est. monthly payment",
+    "terms": "{{rate}} p.a. · {{years}} yrs",
+    "targetOk": "Your target property price is within reach.",
+    "blocker": {
+      "both": "Both equity and income are insufficient for your target",
+      "income": "Income is the limiting factor for your target",
+      "equity": "Additional equity needed for your target"
+    },
+    "equityGap": "You need approximately <strong>{{amount}}</strong> more in savings to cover the down payment and closing costs.",
+    "incomeGap": "The monthly repayment would exceed your {{dti}} income limit. Consider a lower target price or a higher income.",
+    "assumptions": "Estimates assume {{rate}} fixed rate, {{years}}-year term, {{dti}} DTI limit, and ~{{closingCosts}} closing costs. Actual lender decisions vary. This is not financial advice.",
+    "copy": "Copy estimate",
+    "copied": "Estimate copied to clipboard",
+    "copyFailed": "Could not copy to clipboard",
+    "export": {
+      "heading": "Mortgage Affordability Estimate — HeimPath",
+      "maxProperty": "Max property price: {{amount}}",
+      "maxLoan": "Max loan amount:    {{amount}}",
+      "monthlyPayment": "Est. monthly payment: {{amount}} ({{rate}} p.a., {{years}} yrs)",
+      "verdict": "Verdict: {{verdict}}",
+      "equityGap": "Target: extra equity needed: {{amount}}",
+      "incomeGap": "Target: monthly repayment would exceed {{dti}} income limit"
+    }
+  },
+  "bankGuide": {
+    "metaTitle": "German Bank Account for Non-Residents & Foreign Buyers - HeimPath",
+    "metaDescription": "How to open a German bank account as a foreign buyer or non-resident. Compare N26, DKB, Deutsche Bank and Commerzbank, required documents, and step-by-step process.",
+    "breadcrumb": "Bank account guide",
+    "title": "German bank account for foreign buyers",
+    "intro": "A German IBAN is required to receive mortgage disbursements, pay notary fees, and set up property-related direct debits. This guide explains which banks accept non-residents and how to open an account before your purchase.",
+    "startEarlyHeading": "Start early — allow 4–8 weeks",
+    "startEarlyBody": "Non-EU non-residents should begin the bank account process as soon as they decide to buy. Banks require a German tax ID (2–6 weeks to obtain) and KYC checks add further time. Running this in parallel with your property search avoids delays at the notary appointment.",
+    "comparisonHeading": "Bank comparison",
+    "comparisonBody": "German banks usually require a registered address (Anmeldung). The four banks below differ in who they accept, so check the \"Accepts\" line first.",
+    "documentsHeading": "Required documents",
+    "processHeading": "Opening process",
+    "accepts": "Accepts",
+    "accountFee": "Account fee",
+    "timeToOpen": "Time to open",
+    "englishSupport": "English support",
+    "process": "Process",
+    "banks": [
+      {
+        "name": "N26",
+        "badge": "EU only",
+        "accepts": "EU / EEA residents",
+        "accountFee": "€0 – €16.90/mo",
+        "timeToOpen": "5–10 min (VideoIdent)",
+        "englishSupport": "Full English app",
+        "process": "100% online — VideoIdent via smartphone",
+        "notes": "Suits EU residents. No branch visits. Free tier available. Non-EU applicants and non-residents are not accepted."
+      },
+      {
+        "name": "DKB (Deutsche Kreditbank)",
+        "badge": "EU residents only",
+        "accepts": "EU residents with Anmeldung",
+        "accountFee": "€0 (free)",
+        "timeToOpen": "1–3 business days",
+        "englishSupport": "German only",
+        "process": "Online application + PostIdent at a post office",
+        "notes": "Free current account with Visa card. Requires a registered German address (Anmeldung). Good for EU residents already in Germany."
+      },
+      {
+        "name": "Deutsche Bank",
+        "badge": "Non-EU accepted",
+        "accepts": "EU and non-EU, residents and non-residents",
+        "accountFee": "€5.90 – €12.90/mo",
+        "timeToOpen": "1–2 weeks (branch appointment)",
+        "englishSupport": "English available in major cities",
+        "process": "Branch appointment required for non-residents",
+        "notes": "One of the few major banks accepting non-residents. Appointment required. Processing for non-EU non-residents can take 2–4 weeks due to KYC checks."
+      },
+      {
+        "name": "Commerzbank",
+        "badge": "Non-EU accepted",
+        "accepts": "EU and non-EU, residents and non-residents",
+        "accountFee": "€0 – €12.90/mo",
+        "timeToOpen": "1–2 weeks (branch appointment)",
+        "englishSupport": "English available in major cities",
+        "process": "Branch appointment; online possible for EU residents",
+        "notes": "Wide branch network across Germany. Free tier available for salary accounts. Non-residents should book an appointment in advance and bring full documentation."
+      }
+    ],
+    "requirements": [
+      {
+        "citizenshipType": "EU / EEA citizen",
+        "badge": "Easiest",
+        "documents": [
+          "Valid EU/EEA passport or national ID",
+          "German address (Anmeldebestätigung) — for DKB, Volksbank, etc.",
+          "Tax ID (Steueridentifikationsnummer) — optional but speeds up process"
+        ]
+      },
+      {
+        "citizenshipType": "Non-EU resident in Germany",
+        "badge": "Moderate",
+        "documents": [
+          "Passport",
+          "Valid Aufenthaltstitel (residence permit)",
+          "Anmeldebestätigung (registered address certificate)",
+          "German tax ID (Steueridentifikationsnummer)",
+          "Proof of income or employment contract"
+        ]
+      },
+      {
+        "citizenshipType": "Non-EU non-resident (foreign buyer)",
+        "badge": "Requires planning",
+        "documents": [
+          "Passport (certified copy may be required)",
+          "German tax ID (Steueridentifikationsnummer) — apply via Finanzamt",
+          "Proof of purpose: purchase agreement, notary correspondence",
+          "Last 3 months' bank statements from home country",
+          "Proof of income (payslips or tax returns)",
+          "Home country address proof"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "title": "Get your German tax ID",
+        "duration": "2–6 weeks",
+        "description": "Apply at your local Finanzamt (tax office) or, for non-residents, via the Bundeszentralamt für Steuern. Banks usually ask for the Steueridentifikationsnummer, and it is also needed for property ownership."
+      },
+      {
+        "title": "Choose a bank and apply",
+        "duration": "1 day",
+        "description": "EU residents: apply online at N26 or DKB — VideoIdent or PostIdent verification takes minutes. Non-EU or non-residents: book a branch appointment at Deutsche Bank or Commerzbank. Allow 2–4 weeks lead time."
+      },
+      {
+        "title": "Complete identity verification",
+        "duration": "1–3 days",
+        "description": "VideoIdent: video call with a verification agent via your smartphone. PostIdent: visit any Deutsche Post branch with your documents. Branch: in-person appointment. Non-residents typically need PostIdent or branch."
+      },
+      {
+        "title": "Receive your IBAN and card",
+        "duration": "5–14 business days",
+        "description": "Once verified, your IBAN arrives by post or email. The debit/credit card follows within 7–10 business days. You can share your IBAN with your notary and mortgage lender immediately upon receipt."
+      }
+    ],
+    "ctas": {
+      "mortgageGuideTitle": "Mortgage guide for foreign buyers",
+      "mortgageGuideBody": "Understand mortgage eligibility, LTV limits, and required documents based on your residency status.",
+      "mortgageGuideButton": "View mortgage guide",
+      "preQualifyTitle": "Pre-qualify for a mortgage",
+      "rentVsBuyTitle": "Still deciding whether to buy or rent?",
+      "rentVsBuyBody": "Compare the true long-term cost of buying versus renting — including closing costs, equity, and investment opportunity cost."
+    }
+  },
+  "checklist": {
+    "metaTitle": "2026 Expat Checklist for Buying Property in Germany - HeimPath",
+    "metaDescription": "A free two-page checklist for buying a flat in Germany as an expat: budget and buying costs, documents to request, viewing checks, the notary and what happens after signing.",
+    "title": "2026 Expat Checklist for Buying Property in Germany",
+    "subtitle": "Two pages, in English, with the German terms you will meet. Tick each box from budget to keys.",
+    "inside": [
+      "Your real budget: price plus 5.5–12% buying costs, with a worked example",
+      "The documents to request before you make an offer, and what to look for in them",
+      "Viewing checks for damp, heating, windows and the state of the building",
+      "Mortgage questions that matter if you might leave Germany",
+      "The notary appointment: the two-week draft rule and what to check",
+      "The six steps between signing and getting the keys"
+    ],
+    "asOf": "As of December 2026. General information, not legal, tax or financing advice.",
+    "offer": {
+      "title": "Get the free checklist",
+      "email": "Email",
+      "loading": "Loading…",
+      "privacy": "Privacy policy",
+      "submit": "Email me the checklist",
+      "error": "Something went wrong. Please try again."
+    },
+    "confirm": {
+      "metaTitle": "Confirm your email - HeimPath",
+      "readyTitle": "Your checklist is ready",
+      "readyBody": "We also emailed you the link. Thanks for confirming.",
+      "download": "Download the checklist (PDF)",
+      "foundFlat": "Found a flat?",
+      "evaluate": "Check its numbers and red flags",
+      "brokenTitle": "This link doesn't work",
+      "requestAgain": "Please request the checklist again.",
+      "incomplete": "The link is incomplete. Please request the checklist again.",
+      "requestButton": "Request the checklist",
+      "confirming": "Confirming your email…"
+    },
+    "unsubscribe": {
+      "metaTitle": "Unsubscribe - HeimPath",
+      "title": "Unsubscribe from HeimPath tips",
+      "done": "You're unsubscribed. We won't email you tips again.",
+      "body": "You'll stop getting emails with buying tips. Your account emails, if you have an account, are not affected.",
+      "button": "Unsubscribe",
+      "invalid": "This link is invalid.",
+      "incomplete": "The link is incomplete."
+    }
+  }
+}
