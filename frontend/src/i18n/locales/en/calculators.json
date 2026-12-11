@@ -636,10 +636,10 @@
     }
   },
   "rentVsBuy": {
-    "flatSection": "The flat and the rent",
+    "flatSection": "The apartment and the rent",
     "priceLabel": "Property price (€)",
     "pricePlaceholder": "e.g. 450,000",
-    "rentLabel": "Rent for a similar flat (€/month)",
+    "rentLabel": "Rent for a similar apartment (€/month)",
     "rentPlaceholder": "e.g. 1,800",
     "stateLabel": "German state",
     "stateOption": "{{name}} — {{rate}} Grunderwerbsteuer",
@@ -652,7 +652,7 @@
     "appreciationLabel": "Value growth (% a year)",
     "altReturnLabel": "Return on savings (% a year)",
     "hausgeldLabel": "Hausgeld and running costs (€/month)",
-    "hausgeldHint": "Service charge for flats (Hausgeld). Enter 0 for a house.",
+    "hausgeldHint": "Service charge for apartments (Hausgeld). Enter 0 for a house.",
     "resultSection": "Buying or renting",
     "emptyState": "Enter a property price and a monthly rent to see the comparison.",
     "verdict": {
@@ -720,7 +720,7 @@
     },
     "verdict": {
       "label": "Verdict before tax",
-      "owning": "Owning this flat: {{amount}} a month before tax",
+      "owning": "Owning this apartment: {{amount}} a month before tax",
       "covers": "Rent covers costs and loan: {{amount}} a month before tax",
       "doesNotCover": "Rent does not cover costs and loan: {{amount}} a month before tax",
       "monthlyResult": "Monthly result before tax",
