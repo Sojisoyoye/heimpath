@@ -13,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import type { OwnershipComparisonResult } from "@/models/ownershipComparison"
 
@@ -58,11 +57,11 @@ function OwnershipComparisonChart(props: Readonly<IProps>) {
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-500" />{" "}
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-2)]" />{" "}
           Private
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-purple-500" />{" "}
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-4)]" />{" "}
           GmbH
         </span>
       </div>
@@ -85,8 +84,8 @@ function OwnershipComparisonChart(props: Readonly<IProps>) {
             type="monotone"
             dataKey="private"
             name="private"
-            stroke={Colors.Chart.Blue}
-            fill={Colors.Chart.Blue}
+            stroke="var(--chart-2)"
+            fill="var(--chart-2)"
             fillOpacity={0.1}
             strokeWidth={2}
           />
@@ -94,8 +93,8 @@ function OwnershipComparisonChart(props: Readonly<IProps>) {
             type="monotone"
             dataKey="gmbh"
             name="gmbh"
-            stroke={Colors.Chart.Purple}
-            fill={Colors.Chart.Purple}
+            stroke="var(--chart-4)"
+            fill="var(--chart-4)"
             fillOpacity={0.1}
             strokeWidth={2}
           />

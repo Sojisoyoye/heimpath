@@ -16,7 +16,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
@@ -572,13 +571,13 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                   />
                   <Bar
                     dataKey="gross"
-                    fill={Colors.Chart.Amber}
+                    fill="var(--chart-2)"
                     radius={[4, 4, 0, 0]}
                     name="gross"
                   />
                   <Bar
                     dataKey="net"
-                    fill={Colors.Chart.Blue}
+                    fill="var(--chart-4)"
                     radius={[4, 4, 0, 0]}
                     name="net"
                   />
@@ -597,7 +596,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <Zap className="h-5 w-5 text-amber-500" />
+            <Zap className="h-5 w-5 text-muted-foreground" />
             GEG Energy Retrofit Estimator
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

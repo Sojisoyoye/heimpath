@@ -3,7 +3,14 @@
  * Calculates German capital-gains tax liability on property sales within 10 years
  */
 
-import { AlertTriangle, Euro, RefreshCw, Scale } from "lucide-react"
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Euro,
+  RefreshCw,
+  Scale,
+} from "lucide-react"
 import { useMemo, useState } from "react"
 import {
   Bar,
@@ -15,10 +22,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
 import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -213,13 +220,11 @@ function calculateSpeculationTax(
 function ExemptionBadge(props: Readonly<{ reason: string }>) {
   const { reason } = props
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/20 px-4 py-3">
-      <Scale className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400" />
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-muted px-4 py-3">
+      <CheckCircle2 className="h-5 w-5 shrink-0 text-foreground" />
       <div>
-        <p className="text-sm font-semibold text-green-800 dark:text-green-300">
-          Tax-Free Sale
-        </p>
-        <p className="text-xs text-green-700 dark:text-green-400">{reason}</p>
+        <p className="text-sm font-semibold text-foreground">Tax-Free Sale</p>
+        <p className="text-xs text-muted-foreground">{reason}</p>
       </div>
     </div>
   )
@@ -242,13 +247,11 @@ function TaxStatusBanner(
 
   const yearsLeft = 10 - holdingYears
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/20 px-4 py-3">
-      <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+    <div className="flex items-start gap-2 rounded-lg border border-border bg-muted px-4 py-3">
+      <AlertTriangle className="h-5 w-5 shrink-0 text-foreground mt-0.5" />
       <div>
-        <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-          Taxable Sale
-        </p>
-        <p className="text-xs text-amber-700 dark:text-amber-400">
+        <p className="text-sm font-semibold text-foreground">Taxable Sale</p>
+        <p className="text-xs text-muted-foreground">
           Selling within {yearsLeft} more year{yearsLeft === 1 ? "" : "s"}{" "}
           triggers speculation tax. Wait until {taxFreeYear} for a tax-free
           exit.
@@ -295,7 +298,7 @@ function HoldingPeriodInfo(
       {isExempt ? null : (
         <div className="flex justify-between">
           <span className="text-muted-foreground">Years Until Tax-Free</span>
-          <span className="font-medium text-amber-600">
+          <span className="font-medium">
             {yearsUntilTaxFree} year{yearsUntilTaxFree === 1 ? "" : "s"}
           </span>
         </div>
@@ -352,7 +355,7 @@ function ProjectionChart(
         />
         <ReferenceLine
           x={`Yr ${taxFreeYear - purchaseYear}`}
-          stroke={Colors.Chart.Green}
+          stroke="var(--chart-1)"
           strokeWidth={2}
           strokeDasharray="4 4"
           label={{ value: "Tax-Free", position: "top", fontSize: 11 }}
@@ -361,14 +364,14 @@ function ProjectionChart(
           dataKey="netProceeds"
           name="netProceeds"
           stackId="proceeds"
-          fill={Colors.Chart.Blue}
+          fill="var(--chart-4)"
           fillOpacity={0.85}
         />
         <Bar
           dataKey="taxLiability"
           name="taxLiability"
           stackId="proceeds"
-          fill={Colors.Chart.Amber}
+          fill="var(--chart-2)"
           fillOpacity={0.85}
         />
       </BarChart>
@@ -697,23 +700,13 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                     )}
                     <div className="flex justify-between text-muted-foreground">
                       <span>− Tax Liability</span>
-                      <span
-                        className={
-                          results.taxLiability > 0 ? "text-red-600" : ""
-                        }
-                      >
+                      <span>
                         {CURRENCY_FORMATTER.format(results.taxLiability)}
                       </span>
                     </div>
                     <div className="flex justify-between font-medium border-t pt-2">
                       <span>Net Proceeds</span>
-                      <span
-                        className={
-                          results.netProceeds > results.totalAcquisitionCost
-                            ? "text-green-600"
-                            : ""
-                        }
-                      >
+                      <span>
                         {CURRENCY_FORMATTER.format(results.netProceeds)}
                       </span>
                     </div>
@@ -763,23 +756,23 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
           <CardHeader>
             <CardTitle>12-Year Net Proceeds Projection</CardTitle>
             <CardDescription>
-              Net proceeds (blue) vs. tax liability (amber) by year of sale —
-              dashed green line marks the tax-free threshold
+              Net proceeds (teal) vs. tax liability (grey) by year of sale — the
+              dashed line marks the tax-free threshold
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Chart Legend */}
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-blue-500" />
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-4)]" />
                 <span>Net Proceeds</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
+                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-2)]" />
                 <span>Tax Liability</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 border-2 border-dashed border-green-500" />
+                <span className="inline-block h-2.5 w-2.5 border-2 border-dashed border-foreground" />
                 <span>Tax-Free Threshold (Year 10)</span>
               </span>
             </div>
@@ -821,31 +814,23 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
                         key={row.year}
                         className={cn(
                           "border-b",
-                          row.holdingYears >= 10 &&
-                            "bg-green-50 dark:bg-green-950/20",
+                          row.holdingYears >= 10 && "bg-muted",
                         )}
                       >
                         <td className="py-2 font-medium">
                           Year {row.holdingYears}
                           {row.holdingYears === 10 && (
-                            <span className="ml-2 text-xs text-green-600 font-semibold">
+                            <Badge className="ml-2">
+                              <Check aria-hidden="true" />
                               Tax-Free
-                            </span>
+                            </Badge>
                           )}
                         </td>
                         <td className="py-2 text-muted-foreground">
                           {row.year}
                         </td>
                         <td className="py-2 text-right">
-                          <span
-                            className={
-                              row.taxLiability > 0
-                                ? "text-red-600"
-                                : "text-green-600"
-                            }
-                          >
-                            {CURRENCY_FORMATTER.format(row.taxLiability)}
-                          </span>
+                          {CURRENCY_FORMATTER.format(row.taxLiability)}
                         </td>
                         <td className="py-2 text-right font-medium">
                           {CURRENCY_FORMATTER.format(row.netProceeds)}

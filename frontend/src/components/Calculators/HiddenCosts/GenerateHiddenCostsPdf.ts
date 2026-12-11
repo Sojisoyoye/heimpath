@@ -10,7 +10,8 @@ import {
   addHeader,
   addSectionTitle,
   addTable,
-  BRAND_BLUE,
+  BRAND_INK,
+  BRAND_TEAL,
   CONTENT_WIDTH,
   PAGE_MARGIN,
   TEXT_MUTED,
@@ -70,8 +71,8 @@ function addTotalCostHighlight(
 ): number {
   const boxHeight = 18
 
-  // Blue border box
-  doc.setDrawColor(...BRAND_BLUE)
+  // Teal border box: the headline result
+  doc.setDrawColor(...BRAND_TEAL)
   doc.setLineWidth(0.6)
   doc.setFillColor(255, 255, 255)
   doc.rect(PAGE_MARGIN, y, CONTENT_WIDTH, boxHeight, "S")
@@ -84,7 +85,7 @@ function addTotalCostHighlight(
 
   // Value
   doc.setFontSize(16)
-  doc.setTextColor(...BRAND_BLUE)
+  doc.setTextColor(...BRAND_INK)
   doc.setFont("helvetica", "bold")
   doc.text(EUR.format(costs.totalCostOfOwnership), PAGE_MARGIN + 4, y + 14.5)
 

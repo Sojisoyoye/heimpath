@@ -26,8 +26,8 @@ import { RESIDENT_VS_NON_RESIDENT } from "./countryTaxData"
 ******************************************************************************/
 
 const FAVORED_STYLES = {
-  resident: "text-blue-700 dark:text-blue-400",
-  "non-resident": "text-purple-700 dark:text-purple-400",
+  resident: "text-foreground",
+  "non-resident": "text-foreground",
   neutral: "text-muted-foreground",
 } as const
 

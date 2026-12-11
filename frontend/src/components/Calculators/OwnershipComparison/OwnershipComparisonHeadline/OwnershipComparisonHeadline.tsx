@@ -6,7 +6,7 @@
 
 import { Building2, TrendingDown, TrendingUp, User } from "lucide-react"
 
-import { cn, formatEur } from "@/common/utils"
+import { formatEur } from "@/common/utils"
 import { ScenarioCard } from "./ScenarioCard"
 import type { IHeadlineResult } from "./types"
 
@@ -46,14 +46,7 @@ function OwnershipComparisonHeadline(props: Readonly<IProps>) {
   return (
     <div className="space-y-6">
       {/* Recommendation banner */}
-      <div
-        className={cn(
-          "flex items-center gap-2 rounded-lg p-3 text-sm font-medium",
-          gmbhWins
-            ? "bg-purple-50 text-purple-800 dark:bg-purple-950/20 dark:text-purple-300"
-            : "bg-blue-50 text-blue-800 dark:bg-blue-950/20 dark:text-blue-300",
-        )}
-      >
+      <div className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm font-medium text-foreground">
         {gmbhWins ? (
           <Building2 aria-hidden="true" className="h-4 w-4 shrink-0" />
         ) : (
@@ -69,11 +62,14 @@ function OwnershipComparisonHeadline(props: Readonly<IProps>) {
         </p>
         <p className="flex items-center justify-center gap-1 text-2xl font-bold">
           {gmbhWins ? (
-            <TrendingUp aria-hidden="true" className="h-5 w-5 text-green-600" />
+            <TrendingUp
+              aria-hidden="true"
+              className="h-5 w-5 text-foreground"
+            />
           ) : (
             <TrendingDown
               aria-hidden="true"
-              className="h-5 w-5 text-blue-600"
+              className="h-5 w-5 text-foreground"
             />
           )}
           {formatEur(advantage)}
@@ -87,14 +83,22 @@ function OwnershipComparisonHeadline(props: Readonly<IProps>) {
       <div className="grid gap-4 sm:grid-cols-2">
         <ScenarioCard
           title="Private"
-          icon={<User aria-hidden="true" className="h-4 w-4 text-blue-600" />}
+          icon={
+            <User
+              aria-hidden="true"
+              className="h-4 w-4 text-muted-foreground"
+            />
+          }
           scenario={results.private}
           isWinner={!gmbhWins}
         />
         <ScenarioCard
           title="GmbH"
           icon={
-            <Building2 aria-hidden="true" className="h-4 w-4 text-purple-600" />
+            <Building2
+              aria-hidden="true"
+              className="h-4 w-4 text-muted-foreground"
+            />
           }
           scenario={results.gmbh}
           isWinner={gmbhWins}

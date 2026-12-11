@@ -34,6 +34,13 @@ repos:
         language: system
         files: ^frontend/(src/.*\.(ts|tsx)|scripts/(check-weak-words\.mjs|weak-words-allowlist\.json))$
 
+      - id: check-palette
+        name: check three-colour palette in frontend
+        entry: node frontend/scripts/check-palette.mjs
+        pass_filenames: false
+        language: system
+        files: ^frontend/(src/.*\.(ts|tsx|css)|scripts/check-palette\.mjs)$
+
       - id: local-ruff-check
         name: ruff check
         entry: uv run ruff check --force-exclude --fix --exit-non-zero-on-fix
