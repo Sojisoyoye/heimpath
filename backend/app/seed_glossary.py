@@ -877,7 +877,7 @@ TERMS: list[dict] = [
             "(ortsübliche Vergleichsmiete). It is central to Mietpreisbremse enforcement and is "
             "one of the ways a landlord can justify a rent increase up to the local comparative "
             "rent; § 558a BGB also allows a rent database (Mietdatenbank), an expert opinion or "
-            "three comparable flats. If a qualified Mietspiegel exists, the landlord must also "
+            "three comparable apartments. If a qualified Mietspiegel exists, the landlord must also "
             "state its figures in the rent increase request."
         ),
         "example_usage": "According to the Berlin Mietspiegel, the comparable rent for our apartment type is €9.50/m², so the landlord's increase request was justified.",
@@ -1003,16 +1003,16 @@ TERMS: list[dict] = [
         "category": GlossaryCategory.LEGAL.value,
         "definition_short": "A long-term right to own a building on land that belongs to someone else, in return for an annual ground rent.",
         "definition_long": (
-            "With an Erbbaurecht you own the building or flat, but not the land under it. The "
+            "With an Erbbaurecht you own the building or apartment, but not the land under it. The "
             "landowner, often a city, church or foundation, grants the right for a fixed term, "
             "typically 60 to 99 years, in return for an annual ground rent (Erbbauzins). The "
             "rules are set by the Erbbaurechtsgesetz (ErbbauRG) and the individual contract, "
             "which is registered in its own land register (Erbbaugrundbuch).\n\n"
-            "Leasehold flats are usually cheaper to buy, but the ground rent adds to running "
+            "Leasehold apartments are usually cheaper to buy, but the ground rent adds to running "
             "costs, the remaining term affects value and financing, and selling or mortgaging "
             "often needs the landowner's consent."
         ),
-        "example_usage": "The flat is cheap because it is on Erbbaurecht land with 45 years left, so check the ground rent and whether your bank will lend on it.",
+        "example_usage": "The apartment is cheap because it is on Erbbaurecht land with 45 years left, so check the ground rent and whether your bank will lend on it.",
         "related_terms": ["grundbuch", "kaufvertrag", "grundstueck"],
     },
     {

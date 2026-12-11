@@ -5,6 +5,7 @@
 
 import { Building2, Check, ChevronDown, MapPin, Search } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
@@ -26,6 +27,7 @@ interface IProps {
 function AreaSelector(props: Readonly<IProps>) {
   const { areas, selected, maxSelections, onToggle } = props
   const [open, setOpen] = useState(false)
+  const { t } = useTranslation("calculators")
   const [search, setSearch] = useState("")
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -79,8 +81,8 @@ function AreaSelector(props: Readonly<IProps>) {
       >
         <span className="text-muted-foreground">
           {selected.length === 0
-            ? "Select 2–4 cities to compare..."
-            : `${selected.length} selected`}
+            ? t("cityComparison.selectorPlaceholder")
+            : t("cityComparison.selected", { number: selected.length })}
         </span>
         <ChevronDown
           className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
@@ -93,7 +95,7 @@ function AreaSelector(props: Readonly<IProps>) {
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search cities or states..."
+                placeholder={t("cityComparison.searchPlaceholder")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-8 h-8"
@@ -142,7 +144,7 @@ function AreaSelector(props: Readonly<IProps>) {
                       </span>
                       {area.areaType === "state" && (
                         <Badge variant="secondary" className="ml-auto text-xs">
-                          State
+                          {t("cityComparison.stateBadge")}
                         </Badge>
                       )}
                     </button>
@@ -152,7 +154,7 @@ function AreaSelector(props: Readonly<IProps>) {
             ))}
             {filtered.size === 0 && (
               <p className="py-4 text-center text-sm text-muted-foreground">
-                No areas found.
+                {t("cityComparison.noAreas")}
               </p>
             )}
           </div>

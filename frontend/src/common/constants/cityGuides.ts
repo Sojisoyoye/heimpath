@@ -3,7 +3,7 @@
  *
  * Content lives in cityGuides.json so the Node build scripts (prerender.mjs,
  * scripts/generate-sitemap.mjs) can read the slug list without a TS loader.
- * Prices are rough asking-price ranges for existing flats, reconciled from
+ * Prices are rough asking-price ranges for existing apartments, reconciled from
  * several public sources; rent-cap status was checked against state
  * regulations. Update CITY_GUIDES_REVIEWED whenever the content is reviewed.
  *
@@ -31,7 +31,7 @@ interface ICityGuide {
   name: string
   /** Two-letter state code, matches TRANSFER_TAX_STATES. */
   stateCode: string
-  /** Typical asking price range for existing flats, €/m². */
+  /** Typical asking price range for existing apartments, €/m². */
   pricePerSqm: { min: number; max: number }
   newBuildNote: string | null
   rentCap: {

@@ -4,6 +4,7 @@
  */
 
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import {
   Tooltip,
   TooltipContent,
@@ -22,6 +23,7 @@ interface IProps {
 
 /** Wraps a German legal term with a hover tooltip showing its definition. */
 function GlossaryTermTooltip({ term, glossaryLink }: Readonly<IProps>) {
+  const { t } = useTranslation("documents")
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -40,7 +42,7 @@ function GlossaryTermTooltip({ term, glossaryLink }: Readonly<IProps>) {
           params={{ slug: glossaryLink.slug }}
           className="text-xs text-primary hover:underline mt-1 block"
         >
-          View full entry →
+          {t("viewer.viewFullEntry")}
         </Link>
       </TooltipContent>
     </Tooltip>

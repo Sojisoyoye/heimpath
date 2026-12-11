@@ -5,7 +5,9 @@
  */
 
 import { AlertTriangle, Bot } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
+import { formatMoney, formatNumber } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type {
@@ -19,6 +21,7 @@ import type {
   WegRiskFlag,
   WohnungsgrundrissAnalysis,
 } from "@/models/document"
+import { levelLabel } from "./labels"
 
 interface IProps {
   documentType: DocumentType
@@ -47,6 +50,15 @@ const RESERVE_ASSESSMENT_STYLES: Record<
 }
 
 /******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** "€1,200", or a dash when the document does not say. */
+function formatOptionalMoney(amount: number | null): string {
+  return amount === null ? "—" : formatMoney(amount)
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
@@ -57,11 +69,14 @@ interface IRiskFlagsProps {
 /** Risk flags table shared across all document type views. */
 function RiskFlagsTable(props: Readonly<IRiskFlagsProps>) {
   const { flags } = props
+  const { t } = useTranslation("documents")
   if (!flags.length) return null
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">Risk Flags</CardTitle>
+        <CardTitle className="text-sm font-medium">
+          {t("analysis.riskFlags")}
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         {flags.map((f) => (
@@ -73,7 +88,7 @@ function RiskFlagsTable(props: Readonly<IRiskFlagsProps>) {
               variant="outline"
               className={cn("text-xs shrink-0", RISK_LEVEL_STYLES[f.riskLevel])}
             >
-              {f.riskLevel}
+              {levelLabel(t, f.riskLevel)}
             </Badge>
             <div>
               <p className="text-sm font-medium">{f.flag}</p>
@@ -89,12 +104,13 @@ function RiskFlagsTable(props: Readonly<IRiskFlagsProps>) {
 /** Land registry (Grundbuchauszug) structured view. */
 function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
   const { data } = props
+  const { t } = useTranslation("documents")
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">
-            Property Description
+            {t("analysis.grundbuch.propertyDescription")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -104,7 +120,7 @@ function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">
-            Abteilung I — Owners
+            {t("analysis.grundbuch.owners")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-1">
@@ -120,7 +136,9 @@ function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
             </div>
           ))}
           {!data.abteilung1.owners.length && (
-            <p className="text-sm text-muted-foreground">No owners listed</p>
+            <p className="text-sm text-muted-foreground">
+              {t("analysis.grundbuch.noOwners")}
+            </p>
           )}
         </CardContent>
       </Card>
@@ -128,7 +146,7 @@ function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Abteilung II — Encumbrances
+              {t("analysis.grundbuch.encumbrances")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -147,7 +165,7 @@ function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Abteilung III — Charges
+              {t("analysis.grundbuch.charges")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -159,7 +177,7 @@ function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
                 <span className="font-medium">{c.type}</span>
                 <span className="text-muted-foreground">{c.creditor}</span>
                 {c.amountEur !== null && (
-                  <span>€{c.amountEur.toLocaleString()}</span>
+                  <span>{formatMoney(c.amountEur)}</span>
                 )}
               </div>
             ))}
@@ -174,17 +192,20 @@ function GrundbuchView(props: Readonly<{ data: GrundbuchAnalysis }>) {
 /** Declaration of division (Teilungserklärung) structured view. */
 function TeilungsView(props: Readonly<{ data: TeilungserklaerungAnalysis }>) {
   const { data } = props
+  const { t } = useTranslation("documents")
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Unit Details</CardTitle>
+          <CardTitle className="text-sm font-medium">
+            {t("analysis.teilung.unitDetails")}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <p className="text-sm">{data.unitDescription}</p>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              Miteigentumsanteil:
+              {t("analysis.teilung.share")}
             </span>
             <Badge variant="outline" className="text-xs">
               {data.miteigentumsanteil}
@@ -196,7 +217,7 @@ function TeilungsView(props: Readonly<{ data: TeilungserklaerungAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Private Property (Sondereigentum)
+              {t("analysis.teilung.privateProperty")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
@@ -214,7 +235,7 @@ function TeilungsView(props: Readonly<{ data: TeilungserklaerungAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Common Property (Gemeinschaftseigentum)
+              {t("analysis.teilung.commonProperty")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -236,45 +257,58 @@ function TeilungsView(props: Readonly<{ data: TeilungserklaerungAnalysis }>) {
 /** Rental agreement (Mietvertrag) structured view. */
 function MietvertragView(props: Readonly<{ data: MietvertragAnalysis }>) {
   const { data } = props
+  const { t } = useTranslation("documents")
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium">Key Terms</CardTitle>
+          <CardTitle className="text-sm font-medium">
+            {t("analysis.miet.keyTerms")}
+          </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div>
-            <p className="text-xs text-muted-foreground">Monthly Rent</p>
+            <p className="text-xs text-muted-foreground">
+              {t("analysis.miet.monthlyRent")}
+            </p>
             <p className="text-sm font-medium">
-              {data.monthlyRentEur === null
-                ? "—"
-                : `€${data.monthlyRentEur.toLocaleString()}`}
+              {formatOptionalMoney(data.monthlyRentEur)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Deposit</p>
+            <p className="text-xs text-muted-foreground">
+              {t("analysis.miet.deposit")}
+            </p>
             <p className="text-sm font-medium">
-              {data.depositEur === null
-                ? "—"
-                : `€${data.depositEur.toLocaleString()}`}
+              {formatOptionalMoney(data.depositEur)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Notice Period</p>
+            <p className="text-xs text-muted-foreground">
+              {t("analysis.miet.noticePeriod")}
+            </p>
             <p className="text-sm font-medium">
               {data.noticePeriodMonths === null
                 ? "—"
-                : `${data.noticePeriodMonths} months`}
+                : t("analysis.miet.noticeMonths", {
+                    count: data.noticePeriodMonths,
+                  })}
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Lease Start</p>
+            <p className="text-xs text-muted-foreground">
+              {t("analysis.miet.leaseStart")}
+            </p>
             <p className="text-sm font-medium">{data.leaseStart ?? "—"}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Lease End</p>
+            <p className="text-xs text-muted-foreground">
+              {t("analysis.miet.leaseEnd")}
+            </p>
             <p className="text-sm font-medium">
-              {data.isUnlimited ? "Unlimited" : (data.leaseEnd ?? "—")}
+              {data.isUnlimited
+                ? t("analysis.miet.unlimited")
+                : (data.leaseEnd ?? "—")}
             </p>
           </div>
         </CardContent>
@@ -283,7 +317,7 @@ function MietvertragView(props: Readonly<{ data: MietvertragAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Special Agreements
+              {t("analysis.miet.specialAgreements")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -305,15 +339,18 @@ function MietvertragView(props: Readonly<{ data: MietvertragAnalysis }>) {
 /** Floor plan (Wohnungsgrundriss) structured view. */
 function GrundrissView(props: Readonly<{ data: WohnungsgrundrissAnalysis }>) {
   const { data } = props
+  const { t } = useTranslation("documents")
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">
-            Rooms
+            {t("analysis.grundriss.rooms")}
             {data.totalAreaSqm !== null && (
               <span className="ml-2 text-xs font-normal text-muted-foreground">
-                Total: {data.totalAreaSqm} m²
+                {t("analysis.grundriss.total", {
+                  area: formatNumber(data.totalAreaSqm),
+                })}
               </span>
             )}
           </CardTitle>
@@ -330,7 +367,9 @@ function GrundrissView(props: Readonly<{ data: WohnungsgrundrissAnalysis }>) {
                   <span className="text-muted-foreground">({r.nameDe})</span>
                 </span>
                 {r.areaSqm !== null && (
-                  <span className="text-muted-foreground">{r.areaSqm} m²</span>
+                  <span className="text-muted-foreground">
+                    {formatNumber(r.areaSqm)} m²
+                  </span>
                 )}
               </div>
             ))}
@@ -340,7 +379,9 @@ function GrundrissView(props: Readonly<{ data: WohnungsgrundrissAnalysis }>) {
       {data.features.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Features</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {t("analysis.grundriss.features")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {data.features.map((f) => (
@@ -362,6 +403,7 @@ interface IWegRiskFlagProps {
 /** Single WEG risk flag with source quotes. */
 function WegRiskFlagRow(props: Readonly<IWegRiskFlagProps>) {
   const { flag } = props
+  const { t } = useTranslation("documents")
   return (
     <div className="space-y-1">
       <div className="flex items-start gap-2">
@@ -369,7 +411,7 @@ function WegRiskFlagRow(props: Readonly<IWegRiskFlagProps>) {
           variant="outline"
           className={cn("text-xs shrink-0", RISK_LEVEL_STYLES[flag.riskLevel])}
         >
-          {flag.riskLevel}
+          {levelLabel(t, flag.riskLevel)}
         </Badge>
         <div>
           <p className="text-sm font-medium">{flag.flag}</p>
@@ -391,6 +433,7 @@ function WegRiskFlagRow(props: Readonly<IWegRiskFlagProps>) {
 /** WEG meeting minutes (Protokolle) structured audit view. */
 function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
   const { data } = props
+  const { t } = useTranslation("documents")
   const hasNoIssues =
     !data.lowConfidenceWarning &&
     data.riskFlags.length === 0 &&
@@ -403,8 +446,7 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
         <div className="flex items-start gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0 text-primary mt-0.5" />
           <p className="text-xs text-muted-foreground">
-            Low confidence — this document may contain OCR artifacts or be from
-            a scanned/handwritten source. Verify findings manually.
+            {t("analysis.weg.lowConfidence")}
           </p>
         </div>
       )}
@@ -412,8 +454,7 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
         <Card>
           <CardContent className="pt-4">
             <p className="text-sm text-muted-foreground">
-              No significant risk flags, upcoming costs, or disputes found in
-              this Protokoll.
+              {t("analysis.weg.noIssues")}
             </p>
           </CardContent>
         </Card>
@@ -421,7 +462,9 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
       {data.riskFlags.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Risk Flags</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {t("analysis.riskFlags")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {data.riskFlags.map((f) => (
@@ -434,14 +477,14 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Maintenance Reserve (Instandhaltungsrücklage)
+              {t("analysis.weg.reserve")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="flex items-center gap-3">
               {data.reserveAssessment.reserveBalanceEur !== null && (
                 <span className="text-sm font-medium">
-                  €{data.reserveAssessment.reserveBalanceEur.toLocaleString()}
+                  {formatMoney(data.reserveAssessment.reserveBalanceEur)}
                 </span>
               )}
               <Badge
@@ -451,7 +494,9 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
                   RESERVE_ASSESSMENT_STYLES[data.reserveAssessment.assessment],
                 )}
               >
-                {data.reserveAssessment.assessment}
+                {t(
+                  `analysis.weg.reserveAssessment.${data.reserveAssessment.assessment}`,
+                )}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -464,7 +509,7 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Upcoming Costs
+              {t("analysis.weg.upcomingCosts")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -475,7 +520,7 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
                   <div className="text-right shrink-0">
                     {cost.estimatedEur !== null && (
                       <p className="text-sm">
-                        €{cost.estimatedEur.toLocaleString()}
+                        {formatMoney(cost.estimatedEur)}
                       </p>
                     )}
                     {cost.timeline && (
@@ -502,7 +547,7 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">
-              Legal Disputes
+              {t("analysis.weg.disputes")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -536,6 +581,7 @@ function WegProtokolleView(props: Readonly<{ data: WegProtokolleAnalysis }>) {
 /** Default component. Type-specific AI analysis viewer. */
 function TypeAnalysis(props: Readonly<IProps>) {
   const { documentType, typeAnalysis } = props
+  const { t } = useTranslation("documents")
   return (
     <div className="space-y-6">
       <Card>
@@ -543,8 +589,7 @@ function TypeAnalysis(props: Readonly<IProps>) {
           <div className="flex items-center gap-2">
             <Bot className="h-4 w-4 text-muted-foreground" />
             <span className="text-xs text-muted-foreground">
-              AI-generated analysis — always verify with a qualified
-              professional
+              {t("analysis.aiProfessional")}
             </span>
           </div>
         </CardContent>

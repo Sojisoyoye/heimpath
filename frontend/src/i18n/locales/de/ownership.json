@@ -1,0 +1,159 @@
+{
+  "labels": {
+    "private": "Privat"
+  },
+  "toasts": {
+    "saved": "Eigentumsvergleich gespeichert",
+    "deleted": "Vergleich gelöscht"
+  },
+  "recommendations": {
+    "gmbh": "In Ihrem Szenario ist die GmbH steuerlich günstiger",
+    "private": "In Ihrem Szenario ist das Privatvermögen steuerlich günstiger",
+    "similar": "Beide Strukturen führen zu ähnlichen Ergebnissen"
+  },
+  "results": {
+    "title": "Ergebnis des Vergleichs",
+    "description": "GmbH oder Privatvermögen im Vergleich",
+    "emptyState": "Geben Sie die Immobiliendaten ein und wählen Sie „Eigentumsformen vergleichen“, um das Ergebnis zu sehen"
+  },
+  "projections": {
+    "title": "Prognose Jahr für Jahr",
+    "description": "Kumulierte Nettoeinnahmen über die Haltedauer im Vergleich"
+  },
+  "form": {
+    "title": "GmbH oder Privatvermögen",
+    "description": "Vergleichen Sie, wie steuerlich günstig Sie Immobilien in einer GmbH oder privat halten",
+    "propertyDetails": "Immobilien",
+    "numProperties": "Anzahl der Immobilien",
+    "totalPropertyValue": "Gesamtwert der Immobilien (€)",
+    "totalPropertyValuePlaceholder": "1.000.000",
+    "annualRentalIncome": "Jährliche Mieteinnahmen (€)",
+    "annualRentalIncomePlaceholder": "60.000",
+    "investorProfile": "Ihr Profil",
+    "marginalTaxRate": "Grenzsteuersatz (%)",
+    "marginalTaxRateTooltip": "Ihr persönlicher Einkommensteuersatz (bis 45 %)",
+    "holdingPeriod": "Haltedauer (Jahre)",
+    "holdingPeriodTooltip": "Privat sind Veräußerungsgewinne nach 10 Jahren steuerfrei",
+    "annualAppreciation": "Jährliche Wertsteigerung (%)",
+    "gmbhTaxSetup": "Besteuerung der GmbH",
+    "exitStructure": "Wie die GmbH verkauft",
+    "exitStructureTooltip": "Asset Deal: Die GmbH verkauft die Immobilie und zahlt Körperschaftsteuer auf den gesamten Gewinn. Share Deal: Sie halten die Immobilien-GmbH über eine Holding-GmbH, die ihre Anteile verkauft; nur 5 % des Gewinns werden besteuert (§ 8b KStG).",
+    "exitStructures": {
+      "asset_deal": "Asset Deal: Die GmbH verkauft die Immobilie",
+      "share_deal": "Share Deal: Eine Holding-GmbH verkauft die Immobilien-GmbH"
+    },
+    "extendedReduction": "Erweiterte Grundstückskürzung",
+    "extendedReductionTooltip": "Eine GmbH, die nur eigenen Grundbesitz vermietet, zahlt auf ihren Mietgewinn keine Gewerbesteuer (§ 9 Nr. 1 S. 2 GewStG). Schalten Sie dies aus, wenn die GmbH auch anderweitig tätig ist.",
+    "extendedReductionOn": "Reine Vermietungs-GmbH, keine Gewerbesteuer",
+    "extendedReductionOff": "Gewerbesteuer fällt an",
+    "advanced": "Weitere Einstellungen",
+    "buildingShare": "Gebäudeanteil (%)",
+    "buildingShareTooltip": "Anteil des Immobilienwerts, der auf das Gebäude entfällt (für die AfA)",
+    "afaRate": "AfA-Satz (%)",
+    "afaRateTooltip": "Jährlicher AfA-Satz – bei Wohnimmobilien meist 2 %",
+    "rentIncrease": "Mietsteigerung (% pro Jahr)",
+    "hebesatz": "Gewerbesteuer-Hebesatz (%)",
+    "hebesatzTooltip": "Hebesatz der Gemeinde (z. B. 400 in Berlin). Gilt, wenn die erweiterte Grundstückskürzung ausgeschaltet ist, sowie für die besteuerten 5 % eines Share Deals.",
+    "setupCost": "Gründungskosten der GmbH (€)",
+    "accountingCost": "Jährliche Buchhaltungskosten (€)",
+    "calculating": "Wird berechnet …",
+    "submit": "Eigentumsformen vergleichen",
+    "reset": "Zurücksetzen"
+  },
+  "save": {
+    "nameLabel": "Name des Vergleichs",
+    "namePlaceholder": "Vergleich benennen (optional)",
+    "saving": "Wird gespeichert …",
+    "button": "Vergleich speichern"
+  },
+  "saved": {
+    "title": "Gespeicherte Vergleiche"
+  },
+  "chart": {
+    "year": "J. {{year}}"
+  },
+  "headline": {
+    "breakEven": "Der Miet-Cashflow der GmbH erreicht in Jahr {{year}} den Break-even (vor Steuern beim Verkauf)",
+    "gmbhAdvantage": "Vorteil GmbH",
+    "privateAdvantage": "Vorteil Privatvermögen"
+  },
+  "scenario": {
+    "better": "Günstiger",
+    "effectiveTaxRate": "Effektiver Steuersatz",
+    "totalNetRentalIncome": "Netto-Mieteinnahmen gesamt",
+    "capitalGainsTax": "Steuer auf den Veräußerungsgewinn",
+    "distributionTax": "Steuer auf Ausschüttungen",
+    "netExitProceeds": "Nettoerlös beim Verkauf",
+    "totalWealth": "Gesamtvermögen"
+  },
+  "table": {
+    "title": "Detaillierte Aufstellung",
+    "year": "Jahr",
+    "yearN": "Jahr {{year}}",
+    "rentalIncome": "Mieteinnahmen",
+    "privateTax": "Steuer privat",
+    "privateNet": "Netto privat",
+    "gmbhTax": "Steuer GmbH",
+    "gmbhNet": "Netto GmbH",
+    "difference": "Differenz",
+    "atExit": "Beim Verkauf",
+    "exitBreakdown": "Verkauf im Detail",
+    "exitRows": {
+      "exitValue": "Wert beim Verkauf",
+      "gainTax": "Steuer auf den Gewinn",
+      "distributionTax": "Steuer auf Ausschüttungen",
+      "netExit": "Nettoerlös beim Verkauf"
+    },
+    "exitNote": {
+      "withTradeTax": "zuzüglich Gewerbesteuer",
+      "noTradeTax": "ohne Gewerbesteuer (erweiterte Grundstückskürzung)",
+      "shareDeal": "Share Deal über eine Holding-GmbH: 5 % des Gewinns werden besteuert (§ 8b KStG).",
+      "assetDeal": "Asset Deal: Die GmbH zahlt 15,825 % Körperschaftsteuer auf den Gewinn, {{tradeTax}}.",
+      "full": "{{gainTax}} Die Steuer auf Ausschüttungen ist die Kapitalertragsteuer von 26,375 %, die anfällt, wenn der Verkaufserlös und die in der GmbH verbliebenen Mietgewinne über Ihre Einlage hinaus an Sie ausgezahlt werden."
+    }
+  },
+  "education": {
+    "title": "GmbH oder Privatvermögen: die Grundlagen",
+    "description": "Die wichtigsten steuerlichen Unterschiede für Immobilieninvestoren in Deutschland",
+    "private": {
+      "title": "Privatvermögen",
+      "rentalIncome": "<strong>Mieteinnahmen</strong> werden mit Ihrem persönlichen Grenzsteuersatz (bis 45 %) zuzüglich 5,5 % Solidaritätszuschlag besteuert. AfA und Darlehenszinsen sind absetzbar.",
+      "capitalGains": "<strong>Veräußerungsgewinne</strong> sind nach einer Haltedauer von 10 Jahren (Spekulationsfrist) steuerfrei. Bei einem Verkauf vor Ablauf von 10 Jahren wird der Gewinn mit Ihrem persönlichen Grenzsteuersatz besteuert.",
+      "suits": "Passt zu: niedrigeren Steuersätzen, langfristigem Halten (10+ Jahre), Anlegern mit einer einzelnen Immobilie."
+    },
+    "gmbh": {
+      "title": "Vermögensverwaltende GmbH",
+      "rentalIncome": "<strong>Mieteinnahmen</strong> werden mit 15 % Körperschaftsteuer + 5,5 % Soli = 15,825 % besteuert. Eine GmbH, die nur eigenen Grundbesitz vermietet, kann die erweiterte Grundstückskürzung nutzen und zahlt keine Gewerbesteuer; sonst kommen rund 14 % Gewerbesteuer hinzu (insgesamt rund 29,8 %). Dazu kommen jährliche Buchhaltungskosten (rund 4.000 pro Jahr).",
+      "selling": "<strong>Beim Verkauf</strong> gibt es keine 10-jährige Frist. Verkauft die GmbH die Immobilie selbst (Asset Deal), wird der Gewinn mit demselben Körperschaftsteuersatz besteuert. Nur wenn eine Holding-GmbH die Anteile der Immobilien-GmbH verkauft (Share Deal), greift § 8b KStG: 5 % des Gewinns sind steuerpflichtig, effektiv etwa 1,5 %.",
+      "distributions": "<strong>Ausschüttungen</strong> an Gesellschafter unterliegen 26,375 % Kapitalertragsteuer (25 % + 5,5 % Soli).",
+      "suits": "Passt zu: höheren Steuersätzen (ab 42 %), mehreren Immobilien, Anlegern, die Gewinne in der GmbH reinvestieren."
+    },
+    "factors": {
+      "title": "Die wichtigsten Entscheidungskriterien",
+      "taxRate": "Je höher Ihr persönlicher Steuersatz, desto mehr spart eine GmbH bei der Besteuerung der Mieteinnahmen",
+      "longHold": "Privatvermögen liegt vorn, wenn Sie 10+ Jahre halten (steuerfreie Veräußerungsgewinne) und einen niedrigen Steuersatz haben",
+      "overhead": "Eine GmbH hat feste Kosten (Gründung rund 3.500, Buchhaltung rund 4.000 pro Jahr), die die Steuerersparnis ausgleichen muss",
+      "distributions": "Ausschüttungen aus der GmbH kosten 26,375 % Steuer – wer in der GmbH reinvestiert, schiebt sie auf",
+      "adviser": "Lassen Sie Ihre Situation von einem Steuerberater prüfen",
+      "nonResident": "Anleger ohne Wohnsitz in Deutschland: Das DBA kann beeinflussen, wie Ausschüttungen der GmbH in Ihrem Heimatland besteuert werden – <link>zum Steuerleitfaden für das Ausland<arrow /></link>"
+    },
+    "assumptions": "Auf Basis vereinfachter deutscher Steuerregeln. Ihre tatsächliche Steuerlast hängt von Ihrer persönlichen Situation ab. Kirchensteuer, regionale Unterschiede und besondere Abzüge sind nicht berücksichtigt."
+  },
+  "shared": {
+    "kindLabel": "Eigentumsvergleich",
+    "titleFallback": "Vergleich GmbH oder Privatvermögen",
+    "result": "Ergebnis",
+    "aheadAtExit": "Beim Verkauf vorn",
+    "structures": {
+      "gmbh": "GmbH",
+      "private": "Privatvermögen",
+      "similar": "Beide ähnlich"
+    },
+    "advantage": "Vorteil beim Gesamtvermögen",
+    "notMeaningful": "Nicht aussagekräftig",
+    "breakEven": "Break-even des GmbH-Cashflows (vor Steuern beim Verkauf)",
+    "breakEvenYear": "Jahr {{year}}",
+    "noBreakEven": "Nicht innerhalb der Haltedauer",
+    "privacyNote": "Geteilte Vergleiche zeigen nur relative Ergebnisse. Eurobeträge und Annahmen bleiben privat."
+  }
+}

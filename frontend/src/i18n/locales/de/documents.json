@@ -35,5 +35,223 @@
     "ctaHeading": "Sie möchten ein deutsches Immobiliendokument verstehen?",
     "ctaDescription": "HeimPath übersetzt deutsche Immobiliendokumente wie Kaufvertrag, Mietvertrag oder Grundbuchauszug ins Englische und markiert die Klauseln, die Sie prüfen sollten. Legen Sie dazu kostenlos ein Konto an.",
     "ctaLabel": "HeimPath kostenlos testen"
+  },
+  "unknownType": "Unbekannt",
+  "pages_one": "{{count}} Seite",
+  "pages_other": "{{count}} Seiten",
+  "pageNumber": "Seite {{page}}",
+  "pageOf": "Seite {{page}} von {{total}}",
+  "autoDelete": "Wird innerhalb von 24 Stunden nach dem {{date}} automatisch gelöscht",
+  "retentionNotice": "Hochgeladene Dokumente werden etwa {{days}} Tage nach dem Hochladen automatisch gelöscht.",
+  "status": {
+    "uploaded": "Hochgeladen",
+    "processing": "In Bearbeitung",
+    "completed": "Abgeschlossen",
+    "failed": "Fehlgeschlagen"
+  },
+  "level": {
+    "high": "hoch",
+    "medium": "mittel",
+    "low": "niedrig"
+  },
+  "riskBadge": {
+    "high": "hohes Risiko",
+    "medium": "mittleres Risiko",
+    "low": "geringes Risiko"
+  },
+  "riskGroup": {
+    "high": "Hohes Risiko",
+    "medium": "Mittleres Risiko",
+    "low": "Geringes Risiko"
+  },
+  "page": {
+    "metaTitle": "Dokumente - HeimPath",
+    "detailMetaTitle": "Dokumentdetails - HeimPath",
+    "title": "Dokumentübersetzung",
+    "subtitle": "Laden Sie deutsche Immobiliendokumente als PDF hoch und lassen Sie sie übersetzen und analysieren",
+    "supportedHeading": "Was Sie hochladen können",
+    "yourDocuments": "Ihre Dokumente",
+    "supported": {
+      "kaufvertrag": {
+        "title": "Kaufvertrag",
+        "description": "Vollständige Übersetzung und Analyse Klausel für Klausel. Wir markieren ungewöhnliche Regelungen, Pflichten des Verkäufers und finanzielle Risiken."
+      },
+      "grundbuch": {
+        "title": "Grundbuchauszug",
+        "description": "Übersetzung der Eigentumsverhältnisse, Grundpfandrechte, Dienstbarkeiten und Belastungen – unverzichtbar vor jedem Kauf."
+      },
+      "teilungserklaerung": {
+        "title": "Teilungserklärung",
+        "description": "Erklärt Ihren Miteigentumsanteil, die gemeinschaftlichen Kosten und Ihre Nutzungsrechte in einem Mehrparteienhaus."
+      },
+      "mietvertrag": {
+        "title": "Mietvertrag",
+        "description": "Vollständige Übersetzung mit Hinweisen zu Miete, Kündigungsfristen, Kaution und Pflichten des Mieters."
+      },
+      "wegProtokoll": {
+        "title": "WEG-Protokoll",
+        "description": "Zusammenfassung der Beschlüsse zu gemeinschaftlichen Kosten, geplanten Maßnahmen und Regeln der Eigentümergemeinschaft."
+      }
+    }
+  },
+  "actions": {
+    "share": "Teilen",
+    "delete": "Löschen",
+    "back": "Zurück",
+    "confirmDelete": "Möchten Sie dieses Dokument wirklich löschen?",
+    "deleted": "Dokument gelöscht",
+    "deleteFailed": "Dokument konnte nicht gelöscht werden",
+    "shareCopied": "Link zum Teilen in die Zwischenablage kopiert",
+    "shareFailed": "Link zum Teilen konnte nicht erstellt werden"
+  },
+  "detail": {
+    "loadErrorTitle": "Dokument konnte nicht geladen werden",
+    "loadErrorMessage": "Das Dokument wurde nicht gefunden oder beim Laden ist ein Fehler aufgetreten.",
+    "manualReviewTitle": "Manuelle Prüfung empfohlen",
+    "manualReviewBody": "Die Übersetzungsqualität dieses Dokuments liegt unter unserem Schwellenwert. Wichtige Klauseln sind möglicherweise nicht korrekt übersetzt. Lassen Sie das deutsche Original von einem qualifizierten Übersetzer oder einer Rechtsanwältin bzw. einem Rechtsanwalt prüfen, bevor Sie Entscheidungen treffen.",
+    "tabs": {
+      "translation": "Übersetzung",
+      "clauses": "Klauseln ({{number}})",
+      "warnings": "Warnhinweise ({{number}})",
+      "analysis": "KI-Analyse"
+    }
+  },
+  "list": {
+    "loadError": "Dokumente konnten nicht geladen werden",
+    "loadErrorMessage": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "retry": "Erneut versuchen",
+    "searchPlaceholder": "Dokumente durchsuchen …",
+    "typePlaceholder": "Dokumenttyp",
+    "statusPlaceholder": "Status",
+    "allTypes": "Alle Typen",
+    "allStatuses": "Alle Status",
+    "noResults": "Keine Dokumente gefunden",
+    "noDocuments": "Noch keine Dokumente",
+    "adjustFilters": "Passen Sie Ihre Filter an",
+    "uploadFirst": "Laden Sie Ihr erstes Dokument hoch, um loszulegen",
+    "previous": "Zurück",
+    "next": "Weiter"
+  },
+  "upload": {
+    "pageLimit": "Seitenlimit: {{limit}} Seiten pro Dokument ({{plan}})",
+    "planFree": "kostenloses Konto",
+    "planPass": "HeimPath Pass",
+    "upgrade": "Mit dem HeimPath Pass mehr Seiten nutzen",
+    "onlyPdf": "Es werden nur PDF-Dateien akzeptiert",
+    "tooLarge": "Die Datei ist größer als die maximal erlaubten {{size}} MB",
+    "uploading": "Dokument wird hochgeladen …",
+    "dropHere": "PDF hierher ziehen oder zum Auswählen klicken",
+    "hint": "Deutsche Immobiliendokumente bis {{size}} MB",
+    "failed": "Hochladen fehlgeschlagen. Bitte versuchen Sie es erneut."
+  },
+  "processing": {
+    "noneTitle": "Die Übersetzung konnte nicht abgeschlossen werden",
+    "noneBody_one": "0 von {{count}} Seite übersetzt – das Dokument enthält möglicherweise nur Bilder oder wird nicht unterstützt",
+    "noneBody_other": "0 von {{count}} Seiten übersetzt – das Dokument enthält möglicherweise nur Bilder oder wird nicht unterstützt",
+    "partialTitle": "Teilweise übersetzt",
+    "partialBody_one": "{{translated}} von {{count}} Seite übersetzt – einige Seiten enthalten möglicherweise nur Bilder",
+    "partialBody_other": "{{translated}} von {{count}} Seiten übersetzt – einige Seiten enthalten möglicherweise nur Bilder",
+    "doneTitle": "Übersetzung abgeschlossen",
+    "doneBody_one": "{{count}} Seite übersetzt",
+    "doneBody_other": "{{count}} Seiten übersetzt",
+    "failed": "Verarbeitung fehlgeschlagen",
+    "queued": "Wartet auf Verarbeitung …",
+    "translating": "Dokument wird übersetzt …",
+    "inProgress_one": "{{count}} Seite wird verarbeitet. Das kann einen Moment dauern.",
+    "inProgress_other": "{{count}} Seiten werden verarbeitet. Das kann einen Moment dauern."
+  },
+  "viewer": {
+    "noContent": "Keine übersetzten Inhalte verfügbar",
+    "original": "Original (Deutsch)",
+    "translation": "Übersetzung (Englisch)",
+    "noText": "Auf dieser Seite wurde kein Text erkannt",
+    "noTranslation": "Für diese Seite liegt keine Übersetzung vor",
+    "viewFullEntry": "Vollständigen Eintrag ansehen →"
+  },
+  "clauses": {
+    "none": "Keine rechtlichen Klauseln erkannt",
+    "types": {
+      "purchase_price": "Kaufpreis",
+      "deadline": "Frist",
+      "warranty_exclusion": "Gewährleistungsausschluss",
+      "special_condition": "Sondervereinbarung",
+      "financial_term": "Finanzielle Regelung"
+    },
+    "highRisk_one": "{{count}} Klausel mit hohem Risiko gefunden – vor der Unterschrift prüfen",
+    "highRisk_other": "{{count}} Klauseln mit hohem Risiko gefunden – vor der Unterschrift prüfen",
+    "needAttention_one": "{{count}} Klausel erfordert Aufmerksamkeit",
+    "needAttention_other": "{{count}} Klauseln erfordern Aufmerksamkeit",
+    "complex_one": "{{count}} Klausel enthält komplexe juristische Formulierungen",
+    "complex_other": "{{count}} Klauseln enthalten komplexe juristische Formulierungen",
+    "complexAdvice": "für eine verlässliche Auslegung fragen Sie eine Fachperson",
+    "mayVary": "Die Übersetzung kann abweichen – mit dem Originaltext abgleichen",
+    "scoreLabel": "Sicherheit: {{score}}",
+    "complexLabel": "Komplexe juristische Sprache",
+    "complexTooltip": "Veraltetes oder sehr spezielles Juristendeutsch – lassen Sie diese Klausel von einer Fachperson prüfen",
+    "hideExplanation": "Erklärung ausblenden",
+    "showExplanation": "Erklärung anzeigen",
+    "original": "Original",
+    "translation": "Übersetzung",
+    "whyRisk": "Warum diese Risikostufe?"
+  },
+  "warnings": {
+    "none": "Keine Risikohinweise erkannt"
+  },
+  "analysis": {
+    "aiNotary": "KI-generierte Analyse – prüfen Sie sie immer mit Ihrem Notar",
+    "aiProfessional": "KI-generierte Analyse – lassen Sie sie immer von einer qualifizierten Fachperson prüfen",
+    "contractSummary": "Zusammenfassung des Vertrags",
+    "analyzedClauses": "Analysierte Klauseln",
+    "notaryChecklist": "Fragen an Ihren Notar",
+    "pageShort": "S. {{page}}",
+    "originalGerman": "Deutsches Original",
+    "explanationDe": "Erklärung",
+    "explanationEn": "Erklärung (Englisch)",
+    "riskAssessment": "Risikoeinschätzung",
+    "unusualTerms": "Ungewöhnliche Begriffe",
+    "riskFlags": "Risikohinweise",
+    "grundbuch": {
+      "propertyDescription": "Beschreibung des Grundstücks",
+      "owners": "Abteilung I – Eigentümer",
+      "noOwners": "Keine Eigentümer eingetragen",
+      "encumbrances": "Abteilung II – Lasten und Beschränkungen",
+      "charges": "Abteilung III – Grundpfandrechte"
+    },
+    "teilung": {
+      "unitDetails": "Angaben zur Einheit",
+      "share": "Miteigentumsanteil:",
+      "privateProperty": "Sondereigentum",
+      "commonProperty": "Gemeinschaftseigentum"
+    },
+    "miet": {
+      "keyTerms": "Wichtige Vertragsdaten",
+      "monthlyRent": "Monatliche Miete",
+      "deposit": "Kaution",
+      "noticePeriod": "Kündigungsfrist",
+      "noticeMonths_one": "{{count}} Monat",
+      "noticeMonths_other": "{{count}} Monate",
+      "leaseStart": "Mietbeginn",
+      "leaseEnd": "Mietende",
+      "unlimited": "Unbefristet",
+      "specialAgreements": "Sondervereinbarungen"
+    },
+    "grundriss": {
+      "rooms": "Räume",
+      "total": "Gesamt: {{area}} m²",
+      "features": "Ausstattung"
+    },
+    "weg": {
+      "lowConfidence": "Geringe Sicherheit – das Dokument enthält möglicherweise OCR-Fehler oder stammt aus einer gescannten bzw. handschriftlichen Vorlage. Prüfen Sie die Ergebnisse selbst.",
+      "noIssues": "In diesem Protokoll wurden keine wesentlichen Risiken, anstehenden Kosten oder Rechtsstreitigkeiten gefunden.",
+      "reserve": "Instandhaltungsrücklage",
+      "reserveAssessment": {
+        "adequate": "ausreichend",
+        "low": "niedrig",
+        "critical": "kritisch",
+        "unknown": "unbekannt"
+      },
+      "upcomingCosts": "Anstehende Kosten",
+      "disputes": "Rechtsstreitigkeiten"
+    }
   }
 }

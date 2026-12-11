@@ -102,7 +102,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
           "Last three to six payslips and, if available, your latest German tax assessment",
           "Bank statements showing your savings and regular income",
           "SCHUFA report (free copy via the SCHUFA website)",
-          "Property documents: exposé, floor plan, land register extract, and for flats the declaration of division and recent owners' meeting minutes",
+          "Property documents: exposé, floor plan, land register extract, and for apartments the declaration of division and recent owners' meeting minutes",
         ],
       },
       {
@@ -137,7 +137,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
           "Income earned in Germany usually counts if your partner is a co-borrower. Foreign income is often counted only partly, or not at all.",
       },
       {
-        question: "Can I buy a flat to let with a Blue Card?",
+        question: "Can I buy an apartment to let with a Blue Card?",
         answer:
           "Yes, but banks usually ask for more of your own money for an investment property than for a home you live in.",
       },
@@ -162,7 +162,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
       {
         heading: "100% vs 110% financing",
         paragraphs: [
-          "On a €400,000 flat, buying costs are roughly €22,000 to €48,000, depending on the state and whether an agent is involved. A 100% loan is €400,000 and you pay the buying costs yourself. A 110% loan is about €440,000 and also covers the buying costs.",
+          "On a €400,000 apartment, buying costs are roughly €22,000 to €48,000, depending on the state and whether an agent is involved. A 100% loan is €400,000 and you pay the buying costs yourself. A 110% loan is about €440,000 and also covers the buying costs.",
         ],
       },
       {
@@ -194,7 +194,7 @@ const MORTGAGE_LANDING_PAGES: readonly IMortgageLandingPage[] = [
         heading: "Alternatives",
         bullets: [
           "Save the buying costs first and finance 100% of the price; the rate is noticeably better.",
-          "Look at states with lower transfer tax, or flats sold without an agent.",
+          "Look at states with lower transfer tax, or apartments sold without an agent.",
           "Choose a cheaper property so the loan stays at or below 90% of the value.",
           "Wait for permanent residence if you are close; more banks will lend on better terms.",
         ],

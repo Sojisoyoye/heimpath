@@ -168,7 +168,7 @@ CASES: list[tuple[str, Callable[[], str], str | None, bool]] = [
         "See my evaluation",
         True,
     ),
-    ("weekly_digest", _digest_html, "Evaluate your next flat", True),
+    ("weekly_digest", _digest_html, "Evaluate your next apartment", True),
     ("pass_payment_failed", _payment_failed_html, "Try the payment again", False),
     *[
         (
@@ -243,7 +243,7 @@ def test_test_email_template_exists() -> None:
 
 def test_verify_email_subject_and_link() -> None:
     email = generate_email_verification_email("a&b@example.com", "tok", 24)
-    assert email.subject == "Confirm your email to start checking flats"
+    assert email.subject == "Confirm your email to start checking apartments"
     assert f"{_frontend()}/verify-email?token=tok" in email.html_content
     assert "a&amp;b@example.com" in email.html_content  # escaped
     assert "expires in 24 hours" in email.html_content

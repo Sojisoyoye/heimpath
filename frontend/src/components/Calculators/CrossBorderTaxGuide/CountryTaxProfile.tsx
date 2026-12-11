@@ -4,6 +4,8 @@
  * filing requirements, deductible expenses, and deadlines
  */
 
+import { useTranslation } from "react-i18next"
+
 import {
   Card,
   CardContent,
@@ -11,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { countryName } from "./countryName"
 import {
   DbaSection,
   DeadlinesSection,
@@ -35,25 +38,26 @@ interface IProps {
 
 function CountryTaxProfile(props: Readonly<IProps>) {
   const { country } = props
+  const { t, i18n } = useTranslation("taxGuide")
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <span className="text-xl">{country.flag}</span>
-          {country.name} — Tax Profile
+          {t("profile.title", {
+            country: countryName(country, i18n.language),
+          })}
         </CardTitle>
-        <CardDescription>
-          Double taxation treaty details and German tax obligations
-        </CardDescription>
+        <CardDescription>{t("profile.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <DbaSection dba={country.dba} />
+        <DbaSection code={country.code} dba={country.dba} />
         <WithholdingSection withholding={country.withholding} />
-        <FilingSection filings={country.filings} />
-        <ExpensesSection expenses={country.expenses} />
-        <DeadlinesSection deadlines={country.deadlines} />
-        {country.notes.length > 0 && <NotesSection notes={country.notes} />}
+        <FilingSection />
+        <ExpensesSection />
+        <DeadlinesSection />
+        <NotesSection code={country.code} />
       </CardContent>
     </Card>
   )

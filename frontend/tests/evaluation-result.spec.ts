@@ -104,7 +104,7 @@ test.describe("evaluate: two steps", () => {
     page,
   }) => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Check a flat",
+      "Check an apartment",
     )
     await expect(visiblePrimaryCtas(page)).toHaveCount(1)
     await expect(visiblePrimaryCtas(page)).toHaveText("See the result")
@@ -117,7 +117,7 @@ test.describe("evaluate: two steps", () => {
     await page.getByRole("button", { name: "See the result" }).click()
 
     const verdict = page.getByTestId("evaluation-verdict")
-    await expect(verdict).toHaveText("This flat costs you €89 a month.", {
+    await expect(verdict).toHaveText("This apartment costs you €89 a month.", {
       timeout: 15000,
     })
     await expect(verdict).toHaveAttribute("data-tone", "loss")
@@ -302,7 +302,7 @@ test.describe("evaluate: a saved evaluation from your properties", () => {
         crumb.getByRole("link", { name: "Your properties" }),
       ).toHaveAttribute("href", "/dashboard")
       await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-        "This flat costs you €89 a month.",
+        "This apartment costs you €89 a month.",
         { timeout: 15000 },
       )
       // Already saved: the save button says so.
@@ -356,10 +356,10 @@ test.describe("evaluate: a saved evaluation from your properties", () => {
     await page.goto("/evaluate?evaluation=00000000-0000-4000-8000-000000000000")
     const error = page.getByTestId("saved-evaluation-error")
     await expect(error).toContainText("We can't open this property")
-    await error.getByRole("link", { name: "Check a new flat" }).click()
+    await error.getByRole("link", { name: "Check a new apartment" }).click()
     await expect(page).toHaveURL(/\/evaluate$/)
     await expect(
-      page.getByRole("heading", { name: "Check a flat" }),
+      page.getByRole("heading", { name: "Check an apartment" }),
     ).toBeVisible()
   })
 })
@@ -453,7 +453,7 @@ test.describe("evaluate: when the calculation fails", () => {
     fail = false
     await error.getByRole("button", { name: "Try again" }).click()
     await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-      "This flat costs you €89 a month.",
+      "This apartment costs you €89 a month.",
       { timeout: 15000 },
     )
   })
@@ -473,7 +473,7 @@ test.describe("evaluate: focus follows the step", () => {
 
     await page.getByRole("button", { name: "Change the numbers" }).click()
     await expect(
-      page.getByRole("heading", { level: 1, name: "Check a flat" }),
+      page.getByRole("heading", { level: 1, name: "Check an apartment" }),
     ).toBeFocused()
   })
 })
@@ -497,7 +497,7 @@ test.describe("evaluate: owner-occupier", () => {
 
     const verdict = page.getByTestId("evaluation-verdict")
     await expect(verdict).toHaveText(
-      /^Owning this flat costs €941 a month\.$/,
+      /^Owning this apartment costs €941 a month\.$/,
       {
         timeout: 15000,
       },
@@ -537,7 +537,7 @@ test.describe("evaluate: a lapsed pass holder", () => {
       GOHLIS_INPUTS.name,
     )
     await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-      "This flat costs you €89 a month.",
+      "This apartment costs you €89 a month.",
       { timeout: 15000 },
     )
     // The free part, gated as before: one unlock section, no breakdown.

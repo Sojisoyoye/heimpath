@@ -1,5 +1,5 @@
 /**
- * Sample listing: the Leipzig-Gohlis flat from the approved mockup. The
+ * Sample listing: the Leipzig-Gohlis apartment from the approved mockup. The
  * landing hero's preview shows its result, and the try-before-buy demo
  * (/tools/roi-calculator?sample=1) opens the evaluation with the same
  * inputs, so both read from here and can't drift apart.

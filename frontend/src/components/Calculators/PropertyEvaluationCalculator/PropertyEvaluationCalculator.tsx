@@ -179,7 +179,7 @@ function PropertyEvaluationCalculator(
   }
 
   const handleReset = () => {
-    // In the demo, starting again means leaving the sample for your own flat.
+    // In the demo, starting again means leaving the sample for your own apartment.
     if (sample && onLeaveSample) {
       onLeaveSample()
       return

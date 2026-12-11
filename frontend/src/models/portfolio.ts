@@ -25,16 +25,17 @@ export type CostCategory =
   | "maintenance"
   | "misc"
 
-export const COST_CATEGORY_LABELS: Record<CostCategory, string> = {
-  hausgeld: "Hausgeld",
-  grundsteuer: "Grundsteuer",
-  insurance: "Insurance",
-  heating: "Heating",
-  water: "Water",
-  electricity: "Electricity",
-  maintenance: "Maintenance",
-  misc: "Miscellaneous",
-}
+/** Cost categories in display order; labels live in portfolio:costCategories. */
+export const COST_CATEGORIES: CostCategory[] = [
+  "hausgeld",
+  "grundsteuer",
+  "insurance",
+  "heating",
+  "water",
+  "electricity",
+  "maintenance",
+  "misc",
+]
 
 export interface PortfolioProperty {
   id: string

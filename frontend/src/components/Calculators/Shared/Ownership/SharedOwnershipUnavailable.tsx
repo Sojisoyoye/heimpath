@@ -4,12 +4,10 @@
  * feature flag is off. Makes no API call.
  */
 
+import { useTranslation } from "react-i18next"
+
 import { SharedResultCta } from "../SharedResultCta"
 import { SharedResultPage } from "../SharedResultPage"
-import {
-  OWNERSHIP_KIND_LABEL,
-  OWNERSHIP_TITLE_FALLBACK,
-} from "./SharedOwnershipContent"
 
 /******************************************************************************
                               Components
@@ -17,11 +15,12 @@ import {
 
 /** Default component. "Not available" page with a generic CTA. */
 function SharedOwnershipUnavailable() {
+  const { t } = useTranslation("ownership")
   return (
     <SharedResultPage
       status="unavailable"
-      title={OWNERSHIP_TITLE_FALLBACK}
-      kindLabel={OWNERSHIP_KIND_LABEL}
+      title={t("shared.titleFallback")}
+      kindLabel={t("shared.kindLabel")}
       disclaimerVariant="tax"
       cta={<SharedResultCta />}
     />

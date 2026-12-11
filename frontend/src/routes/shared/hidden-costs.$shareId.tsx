@@ -28,7 +28,7 @@ export const Route = createFileRoute("/shared/hidden-costs/$shareId")({
     sharedResultHead({
       title: "Shared Hidden Cost Calculation - HeimPath",
       description:
-        "A calculation of the buying costs of a flat in Germany, shared on HeimPath.",
+        "A calculation of the buying costs of an apartment in Germany, shared on HeimPath.",
     }),
 })
 

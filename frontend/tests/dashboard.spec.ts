@@ -28,7 +28,7 @@ const DORTMUND: ISeedEvaluation = {
 }
 
 const COLUMNS = [
-  "Flat",
+  "Apartment",
   "Price",
   "Cash you need",
   "Per month, after tax",
@@ -48,7 +48,7 @@ async function logInWithEvaluations(
   await logInUser(page, email, password)
 }
 
-/** The row of the desktop table for a flat. */
+/** The row of the desktop table for an apartment. */
 const rowFor = (page: Page, name: string) =>
   page.getByTestId("property-row").filter({ hasText: name })
 
@@ -62,7 +62,7 @@ test.describe("Your properties (desktop)", () => {
       page.getByRole("heading", { level: 1, name: "Your properties" }),
     ).toBeVisible()
     await expect(page.getByTestId("dashboard-subtitle")).toHaveText(
-      /^2 flats checked\. The last one on \d{1,2} [A-Z][a-z]+\.$/,
+      /^2 apartments checked\. The last one on \d{1,2} [A-Z][a-z]+\.$/,
     )
 
     const table = page.getByRole("table", { name: "Your properties" })
@@ -94,7 +94,7 @@ test.describe("Your properties (desktop)", () => {
     // Exactly one primary action on the screen.
     await expect(page.locator("[data-primary-cta]")).toHaveCount(1)
     await expect(page.locator("[data-primary-cta]")).toHaveText(
-      "Check a new flat",
+      "Check a new apartment",
     )
   })
 
@@ -106,7 +106,7 @@ test.describe("Your properties (desktop)", () => {
 
   test("the primary action opens the evaluation", async ({ page }) => {
     await logInWithEvaluations(page, [LEIPZIG], true)
-    await page.getByRole("link", { name: "Check a new flat" }).click()
+    await page.getByRole("link", { name: "Check a new apartment" }).click()
     await expect(page).toHaveURL(/\/evaluate$/)
   })
 
@@ -136,12 +136,15 @@ test.describe("Your properties (desktop)", () => {
 
     const empty = page.getByTestId("dashboard-empty")
     await expect(
-      empty.getByRole("heading", { level: 1, name: "Check your first flat" }),
+      empty.getByRole("heading", {
+        level: 1,
+        name: "Check your first apartment",
+      }),
     ).toBeVisible()
     // No onboarding dialog: the first evaluation is the onboarding.
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await expect(
-      empty.getByRole("link", { name: "Check a new flat" }),
+      empty.getByRole("link", { name: "Check a new apartment" }),
     ).toBeVisible()
     await expect(page.getByRole("table")).toHaveCount(0)
     await expect(empty.locator("svg")).toHaveCount(0)

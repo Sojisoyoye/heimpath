@@ -1,7 +1,7 @@
 {
   "hub": {
     "pageTitle": "Calculators",
-    "intro": "Work out what a flat costs to buy, what you can borrow and what rent it can earn.",
+    "intro": "Work out what an apartment costs to buy, what you can borrow and what rent it can earn.",
     "all": "All",
     "backToProperty": "Your property",
     "categories": {
@@ -72,7 +72,7 @@
       "costs": "See what you pay on top of the price: transfer tax, notary, land registry and agent.",
       "eligibility": "See which lenders finance a buyer in your situation, and roughly how much they lend.",
       "mortgage": "See your monthly payment, how the loan shrinks and what is left when the fixed rate ends.",
-      "rent-analyser": "See the usual rent for a flat and whether a rent is above the legal cap."
+      "rent-analyser": "See the usual rent for an apartment and whether a rent is above the legal cap."
     }
   },
   "common": {
@@ -136,9 +136,9 @@
       "savedOn": " · Saved {{date}}",
       "tryAgain": "Try again",
       "home": "Go to the homepage",
-      "ctaLabel": "Check your own flat for free",
-      "ctaHeading": "Is the flat you want a good deal?",
-      "ctaDescription": "Enter the price and rent of any flat in Germany and see the monthly cashflow, the cash you need and the yield. No account needed.",
+      "ctaLabel": "Check your own apartment for free",
+      "ctaHeading": "Is the apartment you want a good deal?",
+      "ctaDescription": "Enter the price and rent of any apartment in Germany and see the monthly cashflow, the cash you need and the yield. No account needed.",
       "inputs": "Inputs",
       "yes": "Yes",
       "no": "No"
@@ -588,7 +588,7 @@
         "medium": "Medium confidence",
         "low": "Low confidence"
       },
-      "evaluationHint": "Use this rent to see what a flat earns you.",
+      "evaluationHint": "Use this rent to see what an apartment earns you.",
       "evaluationLink": "Open the property evaluation",
       "freshness_one": "Estimates are based on Mietspiegel data last updated on {{date}} ({{count}} days ago).",
       "freshness_other": "Estimates are based on Mietspiegel data last updated on {{date}} ({{count}} days ago).",
@@ -605,7 +605,7 @@
         "frankfurt": "Frankfurt"
       },
       "postcodePlaceholder": "e.g. 10115",
-      "flatSize": "Flat size (m²)",
+      "flatSize": "Apartment size (m²)",
       "buildingYearPlaceholder": "e.g. 1990",
       "buildingYearTooltip": "Older buildings have a lower Mietspiegel reference rent; the same age classes as the market rent above",
       "rent": "Monthly cold rent (€)",
@@ -613,7 +613,7 @@
       "checking": "Checking…",
       "submit": "Check the rent",
       "failed": "Check failed — verify the postcode and city",
-      "empty": "Fill in the rent and the flat to check it against the cap.",
+      "empty": "Fill in the rent and the apartment to check it against the cap.",
       "verdict": {
         "OVER_LIMIT": "This rent is over the legal limit",
         "AT_RISK": "This rent is close to the legal limit",
@@ -625,7 +625,7 @@
       "legalCeiling": "Legal ceiling",
       "referenceRent": "Reference rent (Mietspiegel)",
       "perSqmValue": "{{value}} €/m²",
-      "flatSizeRow": "Flat size",
+      "flatSizeRow": "Apartment size",
       "sizeValue": "{{size}} m²",
       "overpayment": "Overpayment",
       "overpaymentHint": "Charged above the legal ceiling each month",
@@ -634,5 +634,158 @@
       "source": "Source: {{source}}.",
       "referenceNote": "The cap uses the Mietspiegel reference rent for your postcode area, adjusted for building age the same way as the market rent above. The market rent uses the city-wide average, so the two figures can differ."
     }
+  },
+  "rentVsBuy": {
+    "flatSection": "The apartment and the rent",
+    "priceLabel": "Property price (€)",
+    "pricePlaceholder": "e.g. 450,000",
+    "rentLabel": "Rent for a similar apartment (€/month)",
+    "rentPlaceholder": "e.g. 1,800",
+    "stateLabel": "German state",
+    "stateOption": "{{name}} — {{rate}} Grunderwerbsteuer",
+    "loanSection": "Loan and assumptions",
+    "loanDescription": "Typical values are filled in; change them to match your offer.",
+    "downPaymentLabel": "Down payment (%)",
+    "rateLabel": "Mortgage rate (%)",
+    "termLabel": "Loan term (years)",
+    "holdingLabel": "Years you stay",
+    "appreciationLabel": "Value growth (% a year)",
+    "altReturnLabel": "Return on savings (% a year)",
+    "hausgeldLabel": "Hausgeld and running costs (€/month)",
+    "hausgeldHint": "Service charge for apartments (Hausgeld). Enter 0 for a house.",
+    "resultSection": "Buying or renting",
+    "emptyState": "Enter a property price and a monthly rent to see the comparison.",
+    "verdict": {
+      "buying": "Buying saves you {{amount}} over {{years}} years",
+      "renting": "Renting saves you {{amount}} over {{years}} years"
+    },
+    "verdictBasis": "Based on net cost after selling and what your savings could earn",
+    "monthlyBuying": "Monthly: buying",
+    "monthlyBuyingNote": "Loan, Hausgeld, upkeep",
+    "monthlyRenting": "Monthly: renting",
+    "monthlyRentingNote": "Cold rent",
+    "netBuying": "Net cost of buying",
+    "netBuyingNote": "Paid out minus equity",
+    "netRenting": "Net cost of renting",
+    "netRentingNote": "Rent minus savings growth",
+    "breakEven": "Break-even point",
+    "breakEvenHint": "Buying is cheaper from this year onward",
+    "noBreakEvenHint": "Buying does not break even within {{years}} years under these assumptions",
+    "breakEvenYear": "Year {{year}}",
+    "noBreakEvenValue": ">{{years}} years",
+    "assumptions": "Net costs include all outflows less asset value at exit. A {{rate}} annual interior maintenance reserve (kitchen, bathroom, flooring) is added on top of Hausgeld, which covers building-level costs. Renting opportunity cost assumes down payment and closing costs are invested at the stated return. This is not financial advice.",
+    "copyButton": "Copy analysis",
+    "copied": "Analysis copied to clipboard",
+    "copyFailed": "Could not copy to clipboard",
+    "copy": {
+      "title": "Rent vs. Buy Analysis — HeimPath",
+      "buyingWins": "At {{years}}-year horizon: Buying wins",
+      "rentingWins": "At {{years}}-year horizon: Renting wins",
+      "netBuying": "Net cost of buying: {{amount}}",
+      "netRenting": "Net cost of renting: {{amount}}",
+      "savings": "Savings: {{amount}}",
+      "breakEven": "Break-even: year {{year}}",
+      "noBreakEven": "No break-even within {{years}} years"
+    }
+  },
+  "sharedEvaluation": {
+    "percent": "{{value}}%",
+    "factor": "{{value}}x",
+    "squareMeters": "{{value}} m²",
+    "taxNote": "Tax effects depend on the owner's personal situation and are not shown on shared links.",
+    "groups": {
+      "purchase": "Purchase",
+      "runningCosts": "Running Costs",
+      "rentAndRunningCosts": "Rent and Running Costs",
+      "financing": "Financing",
+      "returns": "Returns before tax"
+    },
+    "fields": {
+      "size": "Size",
+      "purchasePrice": "Purchase Price",
+      "pricePerM2": "Price / m²",
+      "closingCosts": "Closing Costs",
+      "totalInvestment": "Total Investment",
+      "coldRent": "Cold Rent / month",
+      "warmRent": "Warm Rent / month",
+      "hausgeld": "Hausgeld / month",
+      "nonAllocable": "Non-allocable / month",
+      "loan": "Loan",
+      "interestRate": "Interest Rate",
+      "loanPayment": "Loan Payment / month",
+      "grossYield": "Gross Rental Yield",
+      "priceToRent": "Price-to-Rent Factor",
+      "monthlyResult": "Monthly Result (before tax)",
+      "monthlyCashflow": "Monthly Cashflow (before tax)"
+    },
+    "verdict": {
+      "label": "Verdict before tax",
+      "owning": "Owning this apartment: {{amount}} a month before tax",
+      "covers": "Rent covers costs and loan: {{amount}} a month before tax",
+      "doesNotCover": "Rent does not cover costs and loan: {{amount}} a month before tax",
+      "monthlyResult": "Monthly result before tax",
+      "monthlyCashflow": "Monthly cashflow before tax",
+      "perMonth": "{{amount}} / month",
+      "purchasePrice": "Purchase price",
+      "pricePerM2": "Price per m²",
+      "grossYield": "Gross rental yield"
+    }
+  },
+  "cityComparison": {
+    "title": "Compare Cities",
+    "description": "Select 2–4 cities or states to compare market data side by side",
+    "loadingAreas": "Loading areas...",
+    "selectAtLeast": "Select at least {{min}} areas to compare.",
+    "stale": "Market data was last updated on <strong>{{date}}</strong> ({{days}} days ago). Figures may not reflect current market conditions.",
+    "loadingComparison": "Loading comparison...",
+    "emptyState": "Select cities above to compare market data",
+    "selectorPlaceholder": "Select 2–4 cities to compare...",
+    "selected": "{{number}} selected",
+    "searchPlaceholder": "Search cities or states...",
+    "stateBadge": "State",
+    "noAreas": "No areas found.",
+    "metric": "Metric",
+    "lowest": "Lowest",
+    "highest": "Highest",
+    "noData": "No data",
+    "rows": {
+      "avgPrice": "Avg. Price/m²",
+      "priceRange": "Price Range",
+      "avgRent": "Avg. Rent/m²",
+      "rentRange": "Rent Range",
+      "grossYield": "Gross Yield",
+      "transferTax": "Transfer Tax",
+      "agentFee": "Agent Fee",
+      "trend": "Trend"
+    },
+    "trends": {
+      "rising": "rising",
+      "stable": "stable",
+      "falling": "falling"
+    },
+    "legend": "marks the lowest price, the highest yield and the lowest transfer tax."
+  },
+  "stateComparison": {
+    "title": "Compare All States",
+    "description": "See how hidden costs vary across all 16 German states",
+    "priceLabel": "Property Price",
+    "pricePlaceholder": "Enter property price",
+    "includeAgent": "Include Agent",
+    "lowestTotal": "Lowest total cost",
+    "highestTotal": "Highest total cost",
+    "transferTaxRate": "{{rate}} transfer tax",
+    "columns": {
+      "state": "State",
+      "taxRate": "Tax Rate",
+      "transferTax": "Transfer Tax",
+      "notary": "Notary",
+      "registry": "Registry",
+      "agent": "Agent",
+      "total": "Total"
+    },
+    "lowest": "Lowest",
+    "highest": "Highest",
+    "loading": "Loading comparison...",
+    "emptyState": "Enter a property price to compare costs across all states"
   }
 }

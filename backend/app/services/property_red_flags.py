@@ -111,7 +111,7 @@ def _above_market(res: EvaluationResult, state_code: str | None) -> RedFlag | No
             f"the state average of {_eur(avg)}/m². Prime areas can justify "
             "this, but check recent sales nearby."
         ),
-        ask="Which comparable flats in the building or street sold recently, and for how much?",
+        ask="Which comparable apartments in the building or street sold recently, and for how much?",
     )
 
 
@@ -131,7 +131,7 @@ def _rent_above_market(inp: EvaluationInputs, state_code: str | None) -> RedFlag
             f"state (up to €{rent_max:.2f}/m²). Rent caps (Mietpreisbremse) "
             "may also limit what you can charge."
         ),
-        ask="Is the flat rented today? Ask for the current lease and rent.",
+        ask="Is the apartment rented today? Ask for the current lease and rent.",
     )
 
 

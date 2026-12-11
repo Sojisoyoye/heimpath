@@ -5,6 +5,7 @@
 
 import { ExternalLink, X } from "lucide-react"
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 
 /******************************************************************************
@@ -25,6 +26,7 @@ interface IProps {
 
 /** Dismissible banner recommending Rentflow for large portfolios (6+ properties). */
 function RentflowBanner({ propertyCount }: Readonly<IProps>) {
+  const { t } = useTranslation("portfolio")
   const [dismissed, setDismissed] = React.useState<boolean>(
     () => localStorage.getItem(STORAGE_KEY) === "true",
   )
@@ -41,10 +43,9 @@ function RentflowBanner({ propertyCount }: Readonly<IProps>) {
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
         <p className="text-sm text-muted-foreground">
           <span className="font-medium text-foreground">
-            Managing {propertyCount}+ properties?
+            {t("rentflow.heading", { number: propertyCount })}
           </span>{" "}
-          Rentflow connects to 1,100+ German banks for automatic rent tracking
-          and DATEV-ready accounting.
+          {t("rentflow.body")}
         </p>
         <Button
           variant="link"
@@ -58,14 +59,14 @@ function RentflowBanner({ propertyCount }: Readonly<IProps>) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1"
           >
-            Learn about Rentflow
+            {t("rentflow.learnMore")}
             <ExternalLink className="h-4 w-4 text-primary" />
           </a>
         </Button>
       </div>
       <button
         type="button"
-        aria-label="Dismiss Rentflow suggestion"
+        aria-label={t("rentflow.dismiss")}
         onClick={handleDismiss}
         className="shrink-0 text-muted-foreground hover:text-foreground"
       >

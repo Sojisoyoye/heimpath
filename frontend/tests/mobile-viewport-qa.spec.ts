@@ -46,7 +46,7 @@ test.describe("Mobile viewport QA (393×852)", () => {
     const heading = page.locator("h1").first()
     await expect(heading).toBeVisible({ timeout: 10_000 })
     await expect(heading).toHaveText(
-      /^(Your properties|Check your first flat)$/,
+      /^(Your properties|Check your first apartment)$/,
     )
   })
 

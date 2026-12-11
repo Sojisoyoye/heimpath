@@ -6,9 +6,10 @@
 import { Link, useNavigate } from "@tanstack/react-router"
 import { ArrowLeft, Edit, MapPin, Plus, Trash2 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { formatEur } from "@/common/utils"
-import { formatDate } from "@/common/utils/formatters"
+import { formatDate, formatNumber } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -63,6 +64,7 @@ const formatShortDate = (dateStr: string | null) =>
 /** Default component. Property detail page with transactions. */
 function PropertyDetailPage(props: Readonly<IProps>) {
   const { propertyId } = props
+  const { t } = useTranslation("portfolio")
   const navigate = useNavigate()
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
@@ -88,8 +90,8 @@ function PropertyDetailPage(props: Readonly<IProps>) {
     await updateProperty.mutateAsync(
       { id: propertyId, input },
       {
-        onSuccess: () => showSuccessToast("Property updated"),
-        onError: () => showErrorToast("Failed to update property"),
+        onSuccess: () => showSuccessToast(t("detail.updated")),
+        onError: () => showErrorToast(t("detail.updateFailed")),
       },
     )
   }
@@ -97,11 +99,11 @@ function PropertyDetailPage(props: Readonly<IProps>) {
   const handleDelete = () => {
     deleteProperty.mutate(propertyId, {
       onSuccess: () => {
-        showSuccessToast("Property deleted")
+        showSuccessToast(t("detail.deleted"))
         navigate({ to: "/portfolio" })
       },
       onError: () => {
-        showErrorToast("Failed to delete property")
+        showErrorToast(t("detail.deleteFailed"))
         setShowDeleteConfirm(false)
       },
     })
@@ -111,8 +113,8 @@ function PropertyDetailPage(props: Readonly<IProps>) {
     await createTransaction.mutateAsync(
       { propertyId, input },
       {
-        onSuccess: () => showSuccessToast("Transaction added"),
-        onError: () => showErrorToast("Failed to add transaction"),
+        onSuccess: () => showSuccessToast(t("detail.transactionAdded")),
+        onError: () => showErrorToast(t("detail.transactionAddFailed")),
       },
     )
   }
@@ -121,8 +123,8 @@ function PropertyDetailPage(props: Readonly<IProps>) {
     deleteTransaction.mutate(
       { transactionId, propertyId },
       {
-        onSuccess: () => showSuccessToast("Transaction deleted"),
-        onError: () => showErrorToast("Failed to delete transaction"),
+        onSuccess: () => showSuccessToast(t("detail.transactionDeleted")),
+        onError: () => showErrorToast(t("detail.transactionDeleteFailed")),
       },
     )
   }
@@ -132,10 +134,10 @@ function PropertyDetailPage(props: Readonly<IProps>) {
       <div className="flex flex-col items-center justify-center py-12">
         <div className="rounded-lg border p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Failed to load property
+            {t("detail.loadErrorTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            The property could not be found or there was an error loading it.
+            {t("detail.loadErrorBody")}
           </p>
         </div>
       </div>
@@ -155,28 +157,22 @@ function PropertyDetailPage(props: Readonly<IProps>) {
   return (
     <div className="space-y-6">
       {/* Back + Header — hidden on print */}
-      <div className="flex items-start justify-between print:hidden">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 print:hidden">
         <div>
           <Link
             to="/portfolio"
             className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Portfolio
+            {t("detail.back")}
           </Link>
           <h1 className="text-2xl font-bold">{property.address}</h1>
           <div className="mt-1 flex items-center gap-2 text-muted-foreground">
             <MapPin className="h-4 w-4" />
             {property.postcode} {property.city}
-            {property.isVacant ? (
-              <Badge variant="outline" className="ml-2">
-                Vacant
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="ml-2">
-                Occupied
-              </Badge>
-            )}
+            <Badge variant="outline" className="ml-2">
+              {property.isVacant ? t("common.vacant") : t("common.occupied")}
+            </Badge>
           </div>
         </div>
         <div className="flex gap-2">
@@ -185,7 +181,7 @@ function PropertyDetailPage(props: Readonly<IProps>) {
             trigger={
               <Button variant="outline" size="sm">
                 <Edit className="mr-2 h-4 w-4" />
-                Edit
+                {t("detail.edit")}
               </Button>
             }
             onSubmit={handleUpdate}
@@ -199,16 +195,22 @@ function PropertyDetailPage(props: Readonly<IProps>) {
             disabled={deleteProperty.isPending}
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Delete
+            {t("detail.delete")}
           </Button>
         </div>
       </div>
 
       <Tabs defaultValue="overview">
         <TabsList className="print:hidden">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="running-costs">Running Costs</TabsTrigger>
-          <TabsTrigger value="tax-summary">Tax Summary</TabsTrigger>
+          <TabsTrigger value="overview">
+            {t("detail.tabs.overview")}
+          </TabsTrigger>
+          <TabsTrigger value="running-costs">
+            {t("detail.tabs.runningCosts")}
+          </TabsTrigger>
+          <TabsTrigger value="tax-summary">
+            {t("detail.tabs.taxSummary")}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
@@ -217,7 +219,7 @@ function PropertyDetailPage(props: Readonly<IProps>) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Purchase Price
+                  {t("common.purchasePrice")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -226,7 +228,9 @@ function PropertyDetailPage(props: Readonly<IProps>) {
                 </p>
                 {property.currentValueEstimate && (
                   <p className="text-sm text-muted-foreground">
-                    Est. value: {formatEur(property.currentValueEstimate)}
+                    {t("detail.estimatedValue", {
+                      value: formatEur(property.currentValueEstimate),
+                    })}
                   </p>
                 )}
               </CardContent>
@@ -234,32 +238,36 @@ function PropertyDetailPage(props: Readonly<IProps>) {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Size & Year
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">{property.squareMeters} m²</p>
-                {property.buildingYear && (
-                  <p className="text-sm text-muted-foreground">
-                    Built in {property.buildingYear}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Tenant
+                  {t("detail.sizeAndYear")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-bold">
-                  {property.tenantName ?? "No tenant"}
+                  {formatNumber(property.squareMeters)} m²
+                </p>
+                {property.buildingYear && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("detail.builtIn", { year: property.buildingYear })}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  {t("detail.tenant")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold">
+                  {property.tenantName ?? t("detail.noTenant")}
                 </p>
                 {property.leaseStartDate && (
                   <p className="text-sm text-muted-foreground">
-                    Lease: {formatShortDate(property.leaseStartDate)} -{" "}
-                    {formatShortDate(property.leaseEndDate)}
+                    {t("detail.lease", {
+                      start: formatShortDate(property.leaseStartDate),
+                      end: formatShortDate(property.leaseEndDate),
+                    })}
                   </p>
                 )}
               </CardContent>
@@ -270,19 +278,25 @@ function PropertyDetailPage(props: Readonly<IProps>) {
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
               <CardContent className="pt-6">
-                <p className="text-sm text-muted-foreground">Total Income</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("detail.totalIncome")}
+                </p>
                 <p className="text-xl font-bold">+{formatEur(totalIncome)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <p className="text-sm text-muted-foreground">Total Expenses</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("detail.totalExpenses")}
+                </p>
                 <p className="text-xl font-bold">-{formatEur(totalExpenses)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-6">
-                <p className="text-sm text-muted-foreground">Net Cash Flow</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("common.netCashFlow")}
+                </p>
                 <p
                   className={`text-xl font-bold ${
                     totalIncome - totalExpenses >= 0
@@ -299,12 +313,12 @@ function PropertyDetailPage(props: Readonly<IProps>) {
           {/* Transactions */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Transactions</CardTitle>
+              <CardTitle>{t("detail.transactions")}</CardTitle>
               <TransactionFormModal
                 trigger={
                   <Button size="sm">
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Transaction
+                    {t("common.addTransaction")}
                   </Button>
                 }
                 onSubmit={handleCreateTransaction}
@@ -324,7 +338,7 @@ function PropertyDetailPage(props: Readonly<IProps>) {
           {property.notes && (
             <Card>
               <CardHeader>
-                <CardTitle>Notes</CardTitle>
+                <CardTitle>{t("detail.notes")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="whitespace-pre-wrap text-sm text-muted-foreground">
@@ -351,16 +365,13 @@ function PropertyDetailPage(props: Readonly<IProps>) {
       <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete Property</DialogTitle>
-            <DialogDescription>
-              This will permanently delete this property and all its
-              transactions. This action cannot be undone.
-            </DialogDescription>
+            <DialogTitle>{t("detail.deleteTitle")}</DialogTitle>
+            <DialogDescription>{t("detail.deleteBody")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline" disabled={deleteProperty.isPending}>
-                Cancel
+                {t("common.cancel")}
               </Button>
             </DialogClose>
             <Button
@@ -368,7 +379,9 @@ function PropertyDetailPage(props: Readonly<IProps>) {
               onClick={handleDelete}
               disabled={deleteProperty.isPending}
             >
-              {deleteProperty.isPending ? "Deleting..." : "Delete Property"}
+              {deleteProperty.isPending
+                ? t("detail.deleting")
+                : t("detail.deleteTitle")}
             </Button>
           </DialogFooter>
         </DialogContent>

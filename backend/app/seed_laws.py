@@ -465,7 +465,7 @@ LAWS: list[dict] = [
             "the rent to match the local comparative rent level, which is determined by the local Mietspiegel "
             "(rent index), comparable properties, or expert opinions.\n\n"
             "The landlord must justify the increase in text form (§ 558a BGB), for example by referring "
-            "to the Mietspiegel, a rent database, an expert opinion or three comparable flats; if a "
+            "to the Mietspiegel, a rent database, an expert opinion or three comparable apartments; if a "
             "qualified Mietspiegel exists, its figures must be stated in the request. The "
             "tenant has a reflection period and can either agree or refuse. If the tenant refuses, the landlord "
             "must seek court approval.\n\n"

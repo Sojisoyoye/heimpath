@@ -5,6 +5,7 @@
 
 import { AlertTriangle, Building2, X } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
@@ -39,6 +40,7 @@ const MIN_SELECTIONS = 2
 function CityComparison(props: Readonly<IProps>) {
   const { className } = props
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])
+  const { t } = useTranslation("calculators")
 
   const { data: areas, isLoading: areasLoading } = useAreas()
   const { data: comparison, isLoading: comparisonLoading } =
@@ -67,15 +69,15 @@ function CityComparison(props: Readonly<IProps>) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
-            Compare Cities
+            {t("cityComparison.title")}
           </CardTitle>
-          <CardDescription>
-            Select 2–4 cities or states to compare market data side by side
-          </CardDescription>
+          <CardDescription>{t("cityComparison.description")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {areasLoading ? (
-            <p className="text-sm text-muted-foreground">Loading areas...</p>
+            <p className="text-sm text-muted-foreground">
+              {t("cityComparison.loadingAreas")}
+            </p>
           ) : (
             areas && (
               <AreaSelector
@@ -110,7 +112,7 @@ function CityComparison(props: Readonly<IProps>) {
 
           {selectedKeys.length > 0 && selectedKeys.length < MIN_SELECTIONS && (
             <p className="text-sm text-muted-foreground">
-              Select at least {MIN_SELECTIONS} areas to compare.
+              {t("cityComparison.selectAtLeast", { min: MIN_SELECTIONS })}
             </p>
           )}
         </CardContent>
@@ -121,10 +123,15 @@ function CityComparison(props: Readonly<IProps>) {
         <div className="flex items-center gap-2 rounded-md border border-border bg-muted px-4 py-3 text-sm text-foreground">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
-            Market data was last updated on{" "}
-            <strong>{comparison.dataFreshness.lastUpdated}</strong> (
-            {comparison.dataFreshness.ageDays} days ago). Figures may not
-            reflect current market conditions.
+            <Trans
+              t={t}
+              i18nKey="cityComparison.stale"
+              values={{
+                date: comparison.dataFreshness.lastUpdated,
+                days: comparison.dataFreshness.ageDays,
+              }}
+              components={{ strong: <strong /> }}
+            />
           </span>
         </div>
       )}
@@ -137,7 +144,9 @@ function CityComparison(props: Readonly<IProps>) {
       {selectedKeys.length >= MIN_SELECTIONS && comparisonLoading && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Loading comparison...</p>
+            <p className="text-muted-foreground">
+              {t("cityComparison.loadingComparison")}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -147,7 +156,7 @@ function CityComparison(props: Readonly<IProps>) {
           <CardContent className="py-12 text-center">
             <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <p className="text-muted-foreground">
-              Select cities above to compare market data
+              {t("cityComparison.emptyState")}
             </p>
           </CardContent>
         </Card>

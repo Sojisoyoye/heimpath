@@ -4,6 +4,7 @@
  */
 
 import { ArrowLeftRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import {
   Card,
   CardContent,
@@ -31,55 +32,53 @@ const FAVORED_STYLES = {
   neutral: "text-muted-foreground",
 } as const
 
-const FAVORED_LABELS = {
-  resident: "Resident",
-  "non-resident": "Non-resident",
-  neutral: "Equal",
-} as const
-
 /******************************************************************************
                               Components
 ******************************************************************************/
 
 function ResidentComparison() {
+  const { t } = useTranslation("taxGuide")
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <ArrowLeftRight className="h-5 w-5" />
-          Resident vs. Non-Resident Tax Treatment
+          {t("residents.title")}
         </CardTitle>
-        <CardDescription>
-          Key differences between full tax residents (unbeschränkt
-          steuerpflichtig) and non-residents (beschränkt steuerpflichtig)
-        </CardDescription>
+        <CardDescription>{t("residents.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-1/4">Aspect</TableHead>
-                <TableHead>Resident</TableHead>
-                <TableHead>Non-Resident</TableHead>
-                <TableHead className="text-center">Favored</TableHead>
+                <TableHead className="w-1/4">
+                  {t("residents.columns.aspect")}
+                </TableHead>
+                <TableHead>{t("residents.columns.resident")}</TableHead>
+                <TableHead>{t("residents.columns.nonResident")}</TableHead>
+                <TableHead className="text-center">
+                  {t("residents.columns.favored")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {RESIDENT_VS_NON_RESIDENT.map((row) => (
                 <TableRow key={row.aspect}>
-                  <TableCell className="font-medium">{row.aspect}</TableCell>
-                  <TableCell className="text-sm">
-                    {row.residentTreatment}
+                  <TableCell className="font-medium">
+                    {t(`residents.rows.${row.aspect}.aspect`)}
                   </TableCell>
                   <TableCell className="text-sm">
-                    {row.nonResidentTreatment}
+                    {t(`residents.rows.${row.aspect}.resident`)}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {t(`residents.rows.${row.aspect}.nonResident`)}
                   </TableCell>
                   <TableCell className="text-center">
                     <span
                       className={`text-xs font-medium ${FAVORED_STYLES[row.favored]}`}
                     >
-                      {FAVORED_LABELS[row.favored]}
+                      {t(`residents.favored.${row.favored}`)}
                     </span>
                   </TableCell>
                 </TableRow>

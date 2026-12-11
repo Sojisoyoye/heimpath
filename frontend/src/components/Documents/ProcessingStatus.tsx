@@ -6,6 +6,7 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { AlertCircle, Check, Loader2 } from "lucide-react"
 import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
 import { useDocumentStatus } from "@/hooks/queries"
 import type { DocumentStatus } from "@/models/document"
 import { queryKeys } from "@/query/queryKeys"
@@ -23,9 +24,10 @@ interface IProps {
 ******************************************************************************/
 
 /** Default component. Document processing status indicator. */
-function ProcessingStatus(props: IProps) {
+function ProcessingStatus(props: Readonly<IProps>) {
   const { documentId, status, pageCount, translatedPageCount, errorMessage } =
     props
+  const { t } = useTranslation("documents")
   const queryClient = useQueryClient()
 
   const isProcessing = status === "uploaded" || status === "processing"
@@ -56,12 +58,9 @@ function ProcessingStatus(props: IProps) {
         <div className="flex items-center gap-3 rounded-lg border p-4">
           <AlertCircle className="h-5 w-5 text-primary shrink-0" />
           <div>
-            <p className="text-sm font-medium">
-              Translation could not be completed
-            </p>
+            <p className="text-sm font-medium">{t("processing.noneTitle")}</p>
             <p className="text-xs text-muted-foreground">
-              0 of {pageCount} {pageCount === 1 ? "page" : "pages"} were
-              translated — the document may be image-only or unsupported
+              {t("processing.noneBody", { count: pageCount })}
             </p>
           </div>
         </div>
@@ -73,10 +72,14 @@ function ProcessingStatus(props: IProps) {
         <div className="flex items-center gap-3 rounded-lg border p-4">
           <AlertCircle className="h-5 w-5 text-primary shrink-0" />
           <div>
-            <p className="text-sm font-medium">Partially translated</p>
+            <p className="text-sm font-medium">
+              {t("processing.partialTitle")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              {knownCount} of {pageCount} {pageCount === 1 ? "page" : "pages"}{" "}
-              translated — some pages may be image-only
+              {t("processing.partialBody", {
+                translated: knownCount,
+                count: pageCount,
+              })}
             </p>
           </div>
         </div>
@@ -87,9 +90,9 @@ function ProcessingStatus(props: IProps) {
       <div className="flex items-center gap-3 rounded-lg border p-4">
         <Check className="h-5 w-5 text-primary shrink-0" />
         <div>
-          <p className="text-sm font-medium">Translation completed</p>
+          <p className="text-sm font-medium">{t("processing.doneTitle")}</p>
           <p className="text-xs text-muted-foreground">
-            {pageCount} {pageCount === 1 ? "page" : "pages"} translated
+            {t("processing.doneBody", { count: pageCount })}
           </p>
         </div>
       </div>
@@ -102,7 +105,7 @@ function ProcessingStatus(props: IProps) {
         <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
         <div>
           <p className="text-sm font-medium text-destructive">
-            Processing failed
+            {t("processing.failed")}
           </p>
           {errorMessage && (
             <p className="text-xs text-muted-foreground mt-1">{errorMessage}</p>
@@ -118,12 +121,11 @@ function ProcessingStatus(props: IProps) {
       <div>
         <p className="text-sm font-medium">
           {currentStatus === "uploaded"
-            ? "Queued for processing..."
-            : "Translating document..."}
+            ? t("processing.queued")
+            : t("processing.translating")}
         </p>
         <p className="text-xs text-muted-foreground">
-          Processing {pageCount} {pageCount === 1 ? "page" : "pages"}. This may
-          take a moment.
+          {t("processing.inProgress", { count: pageCount })}
         </p>
       </div>
     </div>

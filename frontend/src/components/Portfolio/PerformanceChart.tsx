@@ -4,7 +4,9 @@
  * Shows ghost/placeholder state with sample data when no transactions exist.
  */
 
+import type { TFunction } from "i18next"
 import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Area,
   AreaChart,
@@ -17,6 +19,7 @@ import {
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useIsMobile } from "@/hooks/useMobile"
+import { getDateLocale, getNumberLocale } from "@/i18n/locales"
 import type { PortfolioPerformance } from "@/models/portfolio"
 
 interface IProps {
@@ -29,22 +32,25 @@ interface IProps {
 
 const CURRENCY = EUR_FORMATTER_0
 
-const SHORT_MONTH = new Intl.DateTimeFormat("en", { month: "short" })
-
+/** Placeholder months (Jan–Dec) shown behind the empty-state overlay. */
 const SAMPLE_DATA = [
-  { label: "Jan", income: 2400, expenses: 1800, netCashFlow: 600 },
-  { label: "Feb", income: 2400, expenses: 1600, netCashFlow: 800 },
-  { label: "Mar", income: 2400, expenses: 2100, netCashFlow: 300 },
-  { label: "Apr", income: 2400, expenses: 1700, netCashFlow: 700 },
-  { label: "May", income: 3600, expenses: 1900, netCashFlow: 1700 },
-  { label: "Jun", income: 3600, expenses: 2200, netCashFlow: 1400 },
-  { label: "Jul", income: 3600, expenses: 1800, netCashFlow: 1800 },
-  { label: "Aug", income: 3600, expenses: 2500, netCashFlow: 1100 },
-  { label: "Sep", income: 3600, expenses: 1700, netCashFlow: 1900 },
-  { label: "Oct", income: 4800, expenses: 2000, netCashFlow: 2800 },
-  { label: "Nov", income: 4800, expenses: 2300, netCashFlow: 2500 },
-  { label: "Dec", income: 4800, expenses: 2100, netCashFlow: 2700 },
+  { month: "2026-01", income: 2400, expenses: 1800, netCashFlow: 600 },
+  { month: "2026-02", income: 2400, expenses: 1600, netCashFlow: 800 },
+  { month: "2026-03", income: 2400, expenses: 2100, netCashFlow: 300 },
+  { month: "2026-04", income: 2400, expenses: 1700, netCashFlow: 700 },
+  { month: "2026-05", income: 3600, expenses: 1900, netCashFlow: 1700 },
+  { month: "2026-06", income: 3600, expenses: 2200, netCashFlow: 1400 },
+  { month: "2026-07", income: 3600, expenses: 1800, netCashFlow: 1800 },
+  { month: "2026-08", income: 3600, expenses: 2500, netCashFlow: 1100 },
+  { month: "2026-09", income: 3600, expenses: 1700, netCashFlow: 1900 },
+  { month: "2026-10", income: 4800, expenses: 2000, netCashFlow: 2800 },
+  { month: "2026-11", income: 4800, expenses: 2300, netCashFlow: 2500 },
+  { month: "2026-12", income: 4800, expenses: 2100, netCashFlow: 2700 },
 ]
+
+const SERIES_KEYS = ["income", "expenses", "netCashFlow"] as const
+
+type SeriesKey = (typeof SERIES_KEYS)[number]
 
 /******************************************************************************
                               Functions
@@ -52,18 +58,33 @@ const SAMPLE_DATA = [
 
 // Up to two decimals so nice tick steps stay distinct: 1050 -> "1.05k",
 // 1400 -> "1.4k" (rounding to whole thousands showed "1k" twice).
-const TICK_NUMBER = new Intl.NumberFormat("en", { maximumFractionDigits: 2 })
+function formatTickNumber(v: number): string {
+  return v.toLocaleString(getNumberLocale(), { maximumFractionDigits: 2 })
+}
 
-function formatYAxisTick(v: number): string {
+function formatYAxisTick(t: TFunction<"portfolio">, v: number): string {
   const sign = v < 0 ? "\u2212" : ""
   const abs = Math.abs(v)
-  if (abs >= 1_000_000) return `${sign}${TICK_NUMBER.format(abs / 1_000_000)}M`
-  if (abs >= 1_000) return `${sign}${TICK_NUMBER.format(abs / 1_000)}k`
-  return `${sign}${TICK_NUMBER.format(abs)}`
+  if (abs >= 1_000_000) {
+    const value = formatTickNumber(abs / 1_000_000)
+    return `${sign}${t("common.tickM", { value })}`
+  }
+  if (abs >= 1_000) {
+    const value = formatTickNumber(abs / 1_000)
+    return `${sign}${t("common.tickK", { value })}`
+  }
+  return `${sign}${formatTickNumber(abs)}`
 }
 
 function formatMonthLabel(month: string): string {
-  return SHORT_MONTH.format(new Date(`${month}-01`))
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString(getDateLocale(), {
+    month: "short",
+    timeZone: "UTC",
+  })
+}
+
+function isSeriesKey(value: string): value is SeriesKey {
+  return (SERIES_KEYS as readonly string[]).includes(value)
 }
 
 /******************************************************************************
@@ -72,6 +93,7 @@ function formatMonthLabel(month: string): string {
 
 /** Legend row above the chart. */
 function ChartLegend() {
+  const { t } = useTranslation("portfolio")
   return (
     <div className="flex flex-wrap items-center gap-4 text-xs">
       <span className="flex items-center gap-1.5">
@@ -79,21 +101,21 @@ function ChartLegend() {
           className="inline-block h-2.5 w-2.5 rounded-full"
           style={{ backgroundColor: "var(--chart-1)" }}
         />
-        Income
+        {t("common.income")}
       </span>
       <span className="flex items-center gap-1.5">
         <span
           className="inline-block h-2.5 w-2.5 rounded-full"
           style={{ backgroundColor: "var(--chart-2)" }}
         />
-        Expenses
+        {t("common.expenses")}
       </span>
       <span className="flex items-center gap-1.5">
         <span
           className="inline-block h-2.5 w-2.5 rounded-full"
           style={{ backgroundColor: "var(--chart-4)" }}
         />
-        Net Cash Flow
+        {t("common.netCashFlow")}
       </span>
     </div>
   )
@@ -101,13 +123,13 @@ function ChartLegend() {
 
 /** Ghost overlay shown when there is no transaction data. */
 function GhostOverlay() {
+  const { t } = useTranslation("portfolio")
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/60 backdrop-blur-[2px]">
       <div className="text-center">
-        <p className="text-sm font-medium">No transaction data yet</p>
+        <p className="text-sm font-medium">{t("chart.emptyTitle")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Add properties and record transactions to see your portfolio
-          performance
+          {t("chart.emptyBody")}
         </p>
       </div>
     </div>
@@ -118,22 +140,29 @@ function GhostOverlay() {
 function PerformanceChart(props: Readonly<IProps>) {
   const { performance } = props
   const isMobile = useIsMobile()
+  const { t, i18n } = useTranslation("portfolio")
+  const seriesLabels: Record<SeriesKey, string> = {
+    income: t("common.income"),
+    expenses: t("common.expenses"),
+    netCashFlow: t("common.netCashFlow"),
+  }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: month labels follow the language
   const chartData = useMemo(() => {
-    if (!performance.hasData) return SAMPLE_DATA
-    return performance.months.map((m) => ({
+    const months = performance.hasData ? performance.months : SAMPLE_DATA
+    return months.map((m) => ({
       label: formatMonthLabel(m.month),
       income: m.income,
       expenses: m.expenses,
       netCashFlow: m.netCashFlow,
     }))
-  }, [performance])
+  }, [performance, i18n.language])
 
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-base font-semibold">
-          Performance (12 months)
+          {t("chart.title")}
         </CardTitle>
         <ChartLegend />
       </CardHeader>
@@ -150,20 +179,16 @@ function PerformanceChart(props: Readonly<IProps>) {
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                 <YAxis
                   tick={{ fontSize: 12 }}
-                  tickFormatter={formatYAxisTick}
+                  tickFormatter={(v: number) => formatYAxisTick(t, v)}
                   allowDecimals={false}
                   hide={isMobile}
                 />
                 <Tooltip
                   formatter={(value, name) => {
-                    const labels: Record<string, string> = {
-                      income: "Income",
-                      expenses: "Expenses",
-                      netCashFlow: "Net Cash Flow",
-                    }
+                    const key = String(name)
                     return [
                       CURRENCY.format(Number(value)),
-                      labels[String(name)] ?? name,
+                      isSeriesKey(key) ? seriesLabels[key] : key,
                     ]
                   }}
                   labelFormatter={String}
