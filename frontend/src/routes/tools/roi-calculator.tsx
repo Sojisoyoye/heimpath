@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { PropertyEvaluationCalculator } from "@/components/Calculators"
 import { ToolsPageLayout } from "@/components/Tools/ToolsPageLayout"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Functions
@@ -36,8 +38,8 @@ export const Route = createFileRoute("/tools/roi-calculator")({
   }),
   head: () => ({
     ...toolsMeta(
-      "German Rental Property ROI Calculator - HeimPath",
-      "Analyse a rental investment in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag.",
+      i18next.t("tools:pages.roi.meta.title"),
+      i18next.t("tools:pages.roi.meta.description"),
       "/tools/roi-calculator",
       "tool-roi-calculator",
     ),
@@ -50,6 +52,7 @@ export const Route = createFileRoute("/tools/roi-calculator")({
 
 function ROICalculatorPage() {
   const { purchasePrice, state, squareMeters, monthlyRent } = Route.useSearch()
+  const { t } = useTranslation("tools")
   // The result's verdict is the page's h1, so the tool title shows on the
   // inputs step (and in the prerendered page) only.
   const [step, setStep] = useState<"inputs" | "result">("inputs")
@@ -58,8 +61,8 @@ function ROICalculatorPage() {
     <ToolsPageLayout
       showHeader={step === "inputs"}
       width={step === "result" ? "wide" : "default"}
-      title="German Rental Property ROI Calculator"
-      description="Evaluate a rental property in Germany for free: monthly cashflow after tax, cash needed, gross and net yield and the top red flag. The HeimPath Pass adds the multi-year model with tax and equity, all red flags and the PDF."
+      title={t("pages.roi.title")}
+      description={t("pages.roi.description")}
     >
       <PropertyEvaluationCalculator
         initialPurchasePrice={purchasePrice}

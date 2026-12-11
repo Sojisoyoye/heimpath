@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { MortgageAmortisation } from "@/components/Calculators"
 import { ToolsPageLayout } from "@/components/Tools/ToolsPageLayout"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Functions
@@ -37,8 +39,8 @@ export const Route = createFileRoute("/tools/mortgage-calculator")({
   }),
   head: () => ({
     ...toolsMeta(
-      "German Mortgage Calculator with Amortisation Schedule - HeimPath",
-      "Calculate monthly mortgage payments for German property. View a full amortisation schedule and compare interest rates side by side.",
+      i18next.t("tools:pages.mortgage.meta.title"),
+      i18next.t("tools:pages.mortgage.meta.description"),
       "/tools/mortgage-calculator",
       "tool-mortgage-calculator",
     ),
@@ -51,12 +53,13 @@ export const Route = createFileRoute("/tools/mortgage-calculator")({
 
 function MortgageCalculatorPage() {
   const initialValues = Route.useSearch()
+  const { t } = useTranslation("tools")
 
   return (
     <ToolsPageLayout
       disclaimerVariant="financial"
-      title="German mortgage calculator"
-      description="See your monthly payment, a year-by-year repayment schedule and what is left to refinance when the fixed rate ends."
+      title={t("pages.mortgage.title")}
+      description={t("pages.mortgage.description")}
     >
       <MortgageAmortisation initialValues={initialValues} />
     </ToolsPageLayout>

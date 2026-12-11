@@ -4,7 +4,13 @@ import { getTransferTaxStateBySlug } from "@/common/constants/grunderwerbsteuer"
 import { ogImageKey } from "@/common/seo"
 import NotFound from "@/components/Common/NotFound"
 import { StateTransferTaxPage } from "@/components/Tools/Grunderwerbsteuer/StateTransferTaxPage"
+import {
+  formatRate,
+  inState,
+  stateLabel,
+} from "@/components/Tools/Grunderwerbsteuer/stateFaqs"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -18,10 +24,15 @@ export const Route = createFileRoute("/tools/grunderwerbsteuer/$state")({
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return {}
-    const rate = `${loaderData.rate.toFixed(1)}%`
+    const values = {
+      state: stateLabel(loaderData),
+      inState: inState(loaderData),
+      germanName: loaderData.name,
+      rate: formatRate(loaderData.rate),
+    }
     return toolsMeta(
-      `Grunderwerbsteuer ${loaderData.nameEn} 2026: ${rate} Transfer Tax - HeimPath`,
-      `Property transfer tax in ${loaderData.nameEn} (${loaderData.name}) is ${rate}. See what you pay at common prices, calculate your total buying costs and get answers in English.`,
+      i18next.t("tools:transferTax.state.meta.title", values),
+      i18next.t("tools:transferTax.state.meta.description", values),
       `/tools/grunderwerbsteuer/${params.state}`,
       ogImageKey(`grunderwerbsteuer-${params.state}`, "grunderwerbsteuer"),
     )
