@@ -7,5 +7,7 @@
   "/glossary",
   "/glossary/*",
   "/laws",
-  "/laws/*"
+  "/laws/*",
+  "/articles",
+  "/articles/*"
 ]

@@ -16,6 +16,7 @@ export type ContentType = "glossary" | "laws" | "articles"
 export const TRANSLATED_CONTENT_TYPES: readonly ContentType[] = [
   "glossary",
   "laws",
+  "articles",
 ]
 
 type InEnglishNotes = Record<`${ContentType}InEnglish`, string>

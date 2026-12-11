@@ -360,3 +360,21 @@ def test_pitch_states_price_duration_and_vat() -> None:
     data, _ = drip.build_email(uuid.uuid4(), 4)
     assert f"€{settings.PASS_PRICE_EUR}" in data.html_content
     assert "does not renew" in data.html_content
+
+
+def test_german_emails_link_the_german_pages() -> None:
+    host = settings.FRONTEND_HOST.rstrip("/")
+    notary_de = drip.build_email(uuid.uuid4(), 2, "de")[0].html_content
+    notary_en = drip.build_email(uuid.uuid4(), 2, "en")[0].html_content
+    assert f"{host}/de/articles/understanding-german-notary-process?" in notary_de
+    assert f"{host}/articles/understanding-german-notary-process?" in notary_en
+    assert "/de/" not in notary_en
+
+    mortgages = drip.build_email(uuid.uuid4(), 1, "de")[0].html_content
+    assert f"{host}/de/articles/mortgage-options-foreigners-germany?" in mortgages
+    # Pages without a German version keep their plain URL.
+    assert f"{host}/mortgages/eu-blue-card?" in mortgages
+    assert f"{host}/tools/mortgage-calculator?" in mortgages
+
+    hidden_costs = drip.build_email(uuid.uuid4(), 3, "de")[0].html_content
+    assert f"{host}/de/glossary/hausgeld?" in hidden_costs
