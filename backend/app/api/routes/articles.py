@@ -8,10 +8,12 @@ from sqlmodel import Session
 from app.api.deps import (
     CurrentUser,
     OptionalCurrentUser,
+    RequestLanguage,
     get_current_active_superuser,
     get_db,
 )
-from app.models.article import ArticleCategory, DifficultyLevel
+from app.content_i18n import localize
+from app.models.article import Article, ArticleCategory, DifficultyLevel
 from app.schemas.article import (
     ArticleCategoryInfo,
     ArticleCreateRequest,
@@ -29,6 +31,12 @@ from app.services import article_service
 router = APIRouter(prefix="/articles", tags=["articles"])
 
 
+def _summary(article: Article, language: str) -> ArticleSummary:
+    """An article's summary schema in ``language`` (English when untranslated)."""
+    summary = ArticleSummary.model_validate(article)
+    return localize("articles", summary, article, language)
+
+
 # ---------------------------------------------------------------------------
 # Public endpoints (no auth required)
 # ---------------------------------------------------------------------------
@@ -36,6 +44,7 @@ router = APIRouter(prefix="/articles", tags=["articles"])
 
 @router.get("/", response_model=ArticleListResponse)
 async def list_articles(
+    language: RequestLanguage,
     session: Session = Depends(get_db),
     category: ArticleCategory | None = None,
     difficulty_level: DifficultyLevel | None = None,
@@ -50,7 +59,7 @@ async def list_articles(
         page=page,
         page_size=page_size,
     )
-    summaries = [ArticleSummary.model_validate(a) for a in articles]
+    summaries = [_summary(a, language) for a in articles]
     return ArticleListResponse(
         data=summaries,
         count=len(summaries),
@@ -62,15 +71,16 @@ async def list_articles(
 
 @router.get("/search", response_model=ArticleSearchResponse)
 async def search_articles(
+    language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
     limit: int = Query(20, ge=1, le=100),
     session: Session = Depends(get_db),
 ) -> ArticleSearchResponse:
     """Search articles using full-text search."""
-    results = article_service.search_articles(session, q, limit)
+    results = article_service.search_articles(session, q, limit, language)
     search_results = []
     for article, score in results:
-        summary = ArticleSummary.model_validate(article)
+        summary = _summary(article, language)
         search_results.append(
             ArticleSearchResult(
                 **summary.model_dump(),
@@ -96,6 +106,7 @@ async def get_categories(
 async def get_article(
     slug: str,
     current_user: OptionalCurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> ArticleDetailResponse:
     """Get article detail by slug. Increments view count."""
@@ -118,9 +129,9 @@ async def get_article(
 
     # Get related articles
     related = article_service.get_related_articles(session, article)
-    related_summaries = [ArticleSummary.model_validate(a) for a in related]
+    related_summaries = [_summary(a, language) for a in related]
 
-    return ArticleDetailResponse(
+    detail = ArticleDetailResponse(
         **ArticleSummary.model_validate(article).model_dump(),
         meta_description=article.meta_description,
         status=article.status,
@@ -134,6 +145,7 @@ async def get_article(
         user_rating=rating_stats["user_rating"],
         related_articles=related_summaries,
     )
+    return localize("articles", detail, article, language)
 
 
 # ---------------------------------------------------------------------------

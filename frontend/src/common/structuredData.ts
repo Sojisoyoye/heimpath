@@ -4,6 +4,8 @@
  */
 
 import { SITE_URL } from "@/common/seo"
+import { getLocale } from "@/i18n/locales"
+import { publicPath } from "@/i18n/routing"
 
 /******************************************************************************
                               Types
@@ -34,6 +36,11 @@ interface IDefinedTermOptions {
                               Functions
 ******************************************************************************/
 
+/** Absolute URL of a page in the current language (/de where one exists). */
+function pageUrl(path: string): string {
+  return `${SITE_URL}${publicPath(path, getLocale())}`
+}
+
 function buildBreadcrumbJsonLd(items: IBreadcrumb[]) {
   return {
     "@context": "https://schema.org",
@@ -42,7 +49,7 @@ function buildBreadcrumbJsonLd(items: IBreadcrumb[]) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${SITE_URL}${item.path}`,
+      item: pageUrl(item.path),
     })),
   }
 }
@@ -58,7 +65,7 @@ function buildArticleJsonLd(options: IArticleOptions) {
     "@type": "Article",
     headline: options.headline,
     description: options.description,
-    mainEntityOfPage: `${SITE_URL}${options.path}`,
+    mainEntityOfPage: pageUrl(options.path),
     dateModified: options.dateModified,
     author: organization,
     publisher: organization,
@@ -72,11 +79,11 @@ function buildDefinedTermJsonLd(options: IDefinedTermOptions) {
     name: options.name,
     alternateName: options.alternateName,
     description: options.description,
-    url: `${SITE_URL}${options.path}`,
+    url: pageUrl(options.path),
     inDefinedTermSet: {
       "@type": "DefinedTermSet",
       name: "HeimPath German Real Estate Glossary",
-      url: `${SITE_URL}/glossary`,
+      url: pageUrl("/glossary"),
     },
   }
 }

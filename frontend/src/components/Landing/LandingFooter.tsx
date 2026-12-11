@@ -3,6 +3,7 @@ import type { MouseEvent } from "react"
 import { Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { FEATURES } from "@/common/constants/features"
+import { inEnglishNotes } from "@/common/constants/translatedContent"
 import { cn } from "@/common/utils"
 import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
@@ -186,7 +187,7 @@ function LandingFooter() {
                 {links.map(([label, href]) => (
                   <li key={label}>
                     <FooterLink href={href}>
-                      {t(`footer.links.${label}`)}
+                      {t(`footer.links.${label}`, inEnglishNotes())}
                     </FooterLink>
                   </li>
                 ))}

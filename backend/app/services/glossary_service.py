@@ -3,6 +3,7 @@
 from sqlalchemy import func, select, text
 from sqlmodel import Session
 
+from app.content_i18n import translated_matches
 from app.models.glossary import GlossaryCategory, GlossaryTerm
 
 
@@ -81,17 +82,40 @@ def search_terms(
     session: Session,
     query_text: str,
     limit: int = 20,
+    language: str = "en",
 ) -> list[GlossaryTerm]:
     """Search glossary terms using full-text search.
+
+    In a language other than English, terms whose up-to-date translation
+    contains every word of the query are added after the full-text matches.
 
     Args:
         session: Database session
         query_text: Search query
         limit: Maximum results
+        language: Reader's language
 
     Returns:
         List of matching glossary terms ordered by relevance
     """
+    terms = _full_text_search(session, query_text, limit)
+    return terms + translated_matches(
+        session,
+        GlossaryTerm,
+        "glossary",
+        query_text,
+        language,
+        exclude=[t.slug for t in terms],
+        limit=limit - len(terms),
+    )
+
+
+def _full_text_search(
+    session: Session,
+    query_text: str,
+    limit: int,
+) -> list[GlossaryTerm]:
+    """Glossary terms matching ``query_text`` in the search vector, by rank."""
     search_query = text("""
         SELECT
             glossary_term.id,

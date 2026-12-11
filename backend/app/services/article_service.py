@@ -6,6 +6,7 @@ import uuid
 from sqlalchemy import func, select, text
 from sqlmodel import Session
 
+from app.content_i18n import translated_matches
 from app.models.article import (
     Article,
     ArticleCategory,
@@ -109,8 +110,33 @@ def search_articles(
     session: Session,
     query_text: str,
     limit: int = 20,
+    language: str = "en",
 ) -> list[tuple[Article, float]]:
-    """Search articles using full-text search."""
+    """Search published articles using full-text search.
+
+    In a language other than English, articles whose up-to-date translation
+    contains every word of the query follow the full-text matches (score 0).
+    """
+    results = _full_text_search_articles(session, query_text, limit)
+    extra = translated_matches(
+        session,
+        Article,
+        "articles",
+        query_text,
+        language,
+        exclude=[article.slug for article, _ in results],
+        limit=limit - len(results),
+        where=[Article.status == ArticleStatus.PUBLISHED.value],
+    )
+    return results + [(article, 0.0) for article in extra]
+
+
+def _full_text_search_articles(
+    session: Session,
+    query_text: str,
+    limit: int,
+) -> list[tuple[Article, float]]:
+    """Published articles matching ``query_text`` in the search vector."""
     search_query = text("""
         SELECT
             article.id,

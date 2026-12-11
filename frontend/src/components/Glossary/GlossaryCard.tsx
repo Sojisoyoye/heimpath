@@ -17,13 +17,28 @@ interface IProps {
 }
 
 /******************************************************************************
+                              Functions
+******************************************************************************/
+
+/**
+ * The term's English equivalent, shown on English pages only: German pages
+ * use the German term on its own, without an English gloss.
+ */
+function englishEquivalent(
+  termEn: string,
+  language: string,
+): string | undefined {
+  return language === "en" ? termEn : undefined
+}
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Default component. Glossary term summary card. */
 function GlossaryCard(props: Readonly<IProps>) {
   const { term, showCategory = true, layout = "card", className } = props
-  const { t } = useTranslation("learn")
+  const { t, i18n } = useTranslation("learn")
 
   return (
     <NavCard
@@ -31,7 +46,7 @@ function GlossaryCard(props: Readonly<IProps>) {
       title={term.termDe}
       to="/glossary/$slug"
       params={{ slug: term.slug }}
-      meta={term.termEn}
+      meta={englishEquivalent(term.termEn, i18n.language)}
       description={term.definitionShort}
       tags={
         showCategory
@@ -47,4 +62,4 @@ function GlossaryCard(props: Readonly<IProps>) {
                               Export
 ******************************************************************************/
 
-export { GlossaryCard }
+export { englishEquivalent, GlossaryCard }

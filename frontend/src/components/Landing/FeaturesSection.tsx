@@ -6,6 +6,7 @@ import {
   TrendingUp,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { inEnglishNotes } from "@/common/constants/translatedContent"
 
 import { AnimateIn } from "./AnimateIn"
 
@@ -55,7 +56,10 @@ function FeaturesSection() {
                         {t(`features.items.${feature.key}.title`)}
                       </h3>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {t(`features.items.${feature.key}.description`)}
+                        {t(
+                          `features.items.${feature.key}.description`,
+                          inEnglishNotes(),
+                        )}
                       </p>
                     </div>
                   </div>

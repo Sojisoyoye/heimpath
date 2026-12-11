@@ -1,0 +1,430 @@
+{
+  "kaufvertrag": {
+    "source_hash": "a88c12291e343ffd",
+    "definition_short": "Der rechtsverbindliche Vertrag über den Kauf oder Verkauf einer Immobilie in Deutschland.",
+    "definition_long": "Der Kaufvertrag ist die förmliche Vereinbarung zwischen Käufer und Verkäufer über ein Immobiliengeschäft. In Deutschland muss jeder Kaufvertrag über eine Immobilie notariell beurkundet werden, um wirksam zu sein (§ 311b BGB). Der Vertrag regelt Kaufpreis, Zahlungsbedingungen, Übergabetermin sowie etwaige Bedingungen und Belastungen.\n\nDer Notar entwirft den Vertrag, liest ihn beiden Parteien vor und stellt sicher, dass beide Seiten ihre Pflichten verstehen. Nach der Unterzeichnung leitet der Notar die Eigentumsumschreibung ein, einschließlich der Eintragungen im Grundbuch und der Mitteilungen an das Finanzamt.",
+    "example_usage": "Bevor Sie den Kaufvertrag unterschreiben, sollten Sie jede Klausel verstehen – der Notar liest ihn auf Deutsch vor, Sie können aber vorab einen übersetzten Entwurf anfordern."
+  },
+  "notar": {
+    "source_hash": "6edd92a56268cdb5",
+    "definition_short": "Ein unabhängiger Träger eines öffentlichen Amtes, der Immobiliengeschäfte beglaubigt und beurkundet.",
+    "definition_long": "In Deutschland ist der Notar ein juristisch ausgebildeter Träger eines öffentlichen Amtes, der bei jedem Immobiliengeschäft eine zentrale Rolle spielt. Anders als Notare in vielen anderen Ländern sind deutsche Notare hoch qualifizierte Juristen und zur Unparteilichkeit verpflichtet – sie vertreten weder Käufer noch Verkäufer, sondern sorgen dafür, dass das Geschäft rechtmäßig abläuft.\n\nDer Notar entwirft den Kaufvertrag, prüft die Identität der Beteiligten, erläutert die rechtlichen Folgen, verwaltet das Notaranderkonto und kümmert sich um die Eintragung im Grundbuch. Die Notargebühren sind gesetzlich geregelt und liegen in der Regel bei 1,0–1,5 % des Kaufpreises.",
+    "example_usage": "Der Notar setzt einen Beurkundungstermin an, bei dem der gesamte Kaufvertrag vorgelesen wird – das schreibt das deutsche Recht vor."
+  },
+  "grundbuch": {
+    "source_hash": "a69496ba85d199be",
+    "definition_short": "Das amtliche öffentliche Register, in dem Eigentum und Belastungen von Grundstücken eingetragen sind.",
+    "definition_long": "Das Grundbuch ist das amtliche Register für Grundstücke in Deutschland und wird von den örtlichen Amtsgerichten geführt. Es gibt verbindlich Auskunft über Eigentum, Grundpfandrechte, Dienstbarkeiten und andere Rechte oder Beschränkungen, die mit einem Grundstück verbunden sind.\n\nDas Grundbuch ist in drei Abteilungen gegliedert: Abteilung I nennt den oder die aktuellen Eigentümer, Abteilung II enthält Lasten und Beschränkungen (z. B. Wegerechte oder Baubeschränkungen) und Abteilung III Hypotheken und Grundschulden. Das Eigentum geht rechtlich erst über, wenn der neue Eigentümer in Abteilung I eingetragen ist.",
+    "example_usage": "Fordern Sie vor dem Kauf immer einen aktuellen Grundbuchauszug an – er zeigt alle Grundpfandrechte und Belastungen der Immobilie."
+  },
+  "grundbuchauszug": {
+    "source_hash": "31ce900c60869657",
+    "definition_short": "Eine amtliche Abschrift des Grundbucheintrags einer bestimmten Immobilie.",
+    "definition_long": "Ein Grundbuchauszug ist ein beglaubigter Auszug aus dem Grundbuch, der alle eingetragenen Angaben zu einer Immobilie zeigt. Für die sorgfältige Prüfung vor dem Kauf einer Immobilie ist er unverzichtbar.\n\nDer Auszug zeigt den aktuellen Eigentümer, die Größe des Grundstücks, etwaige Grundpfandrechte, Dienstbarkeiten und Baubeschränkungen. Sie erhalten ihn beim örtlichen Grundbuchamt, wenn Sie ein berechtigtes Interesse nachweisen, oder über Ihren Notar. Auch Banken verlangen für einen Finanzierungsantrag einen aktuellen Grundbuchauszug.",
+    "example_usage": "Die Bank verlangte für den Finanzierungsantrag einen aktuellen Grundbuchauszug, der nicht älter als drei Monate sein durfte."
+  },
+  "auflassung": {
+    "source_hash": "5b7eec2aa930a618",
+    "definition_short": "Die förmliche Einigung von Käufer und Verkäufer über den Übergang des Eigentums an einer Immobilie.",
+    "definition_long": "Die Auflassung ist die vor einem Notar abgegebene Erklärung von Käufer und Verkäufer, dass sie sich über den Übergang des Eigentums an der Immobilie einig sind. Sie ist im deutschen Immobilienrecht zwingend vorgeschrieben (§ 925 BGB) und vom Kaufvertrag selbst zu unterscheiden.\n\nIn der Regel ist die Auflassung im Kaufvertrag enthalten, wird aber erst wirksam, wenn bestimmte Voraussetzungen erfüllt sind (Zahlung, steuerliche Unbedenklichkeit). Danach beantragt der Notar die Eigentumsumschreibung im Grundbuch. Zum Schutz des Anspruchs des Käufers wird meist sofort eine Auflassungsvormerkung eingetragen.",
+    "example_usage": "Die Auflassungsvormerkung wurde im Grundbuch eingetragen, um unseren Anspruch aus dem Kauf bis zur vollständigen Eigentumsumschreibung zu sichern."
+  },
+  "vorkaufsrecht": {
+    "source_hash": "b5a49c7601d4e90e",
+    "definition_short": "Ein Recht, eine Immobilie zu kaufen, bevor sie an jemand anderen verkauft werden kann.",
+    "definition_long": "Das Vorkaufsrecht ist ein Recht zum vorrangigen Kauf, das Mietern, Gemeinden oder anderen Berechtigten zustehen kann. Wird eine Immobilie mit bestehendem Vorkaufsrecht verkauft, kann der Berechtigte eintreten und die Immobilie zu den Bedingungen kaufen, die mit dem ursprünglichen Käufer vereinbart wurden.\n\nGemeinden haben in bestimmten Gebieten der Stadtentwicklung häufig ein gesetzliches Vorkaufsrecht. Mieter haben ein Vorkaufsrecht, wenn ihre Mietwohnung in eine Eigentumswohnung umgewandelt und zum ersten Mal verkauft wird (§ 577 BGB). Der Notar muss im Rahmen der Abwicklung prüfen, ob Vorkaufsrechte bestehen, und die Berechtigten benachrichtigen.",
+    "example_usage": "Die Gemeinde verzichtete auf ihr Vorkaufsrecht, sodass der Verkauf wie geplant ablaufen konnte."
+  },
+  "makler": {
+    "source_hash": "684297ea83a31ae1",
+    "definition_short": "Ein zugelassener Fachmann, der den Verkauf oder die Vermietung von Immobilien vermittelt.",
+    "definition_long": "Ein Makler bringt Käufer und Verkäufer (oder Vermieter und Mieter) zusammen. In Deutschland brauchen Makler eine Gewerbeerlaubnis nach § 34c GewO und müssen besondere Vorschriften einhalten.\n\nSeit Dezember 2020 regeln §§ 656a–656d BGB die Provision beim Kauf einer Wohnung oder eines Einfamilienhauses: Ist der Makler für Käufer und Verkäufer tätig, wird die Provision zu gleichen Teilen geteilt; hat nur der Verkäufer den Makler beauftragt, darf vom Käufer höchstens die Hälfte verlangt werden, und zwar erst, wenn der Verkäufer seinen Anteil gezahlt hat. (Das Bestellerprinzip, nach dem zahlt, wer den Makler beauftragt, gilt bei der Vermietung.) Die Provisionssätze unterscheiden sich je nach Bundesland und liegen meist bei 3–7 % des Kaufpreises (aufgeteilt zwischen Käufer und Verkäufer). Der Makler erhält seine Provision nur, wenn das Geschäft erfolgreich abgeschlossen wird.",
+    "example_usage": "Unser Makler fand drei passende Wohnungen und vereinbarte innerhalb einer Woche Besichtigungen."
+  },
+  "expos": {
+    "source_hash": "4918fab4cad07039",
+    "definition_short": "Eine ausführliche Objektbeschreibung, die der Makler oder Verkäufer erstellt.",
+    "definition_long": "Ein Exposé ist eine umfassende Beschreibung einer Immobilie, die zum Kauf oder zur Miete angeboten wird. Es enthält in der Regel Fotos, Grundrisse, Angaben zur Lage, technische Daten, Werte aus dem Energieausweis und den Angebotspreis.\n\nEin gutes Exposé nennt Wohnfläche, Grundstücksfläche, Baujahr, bisherige Renovierungen, Energieeffizienzklasse, monatliche Kosten (bei Wohnungen das Hausgeld) und den Zustand der Immobilie. Es ist das wichtigste Vermarktungsdokument des Maklers und oft die erste Information, die Kaufinteressenten erhalten.",
+    "example_usage": "Das Exposé zeigte eine geräumige 3-Zimmer-Wohnung, doch uns fiel auf, dass die Energieeffizienzklasse recht schlecht war."
+  },
+  "teilungserklaerung": {
+    "source_hash": "4010c0a78417897d",
+    "definition_short": "Das rechtliche Dokument, das die einzelnen Eigentumseinheiten innerhalb einer Wohnanlage festlegt.",
+    "definition_long": "Die Teilungserklärung ist das grundlegende rechtliche Dokument jeder Anlage mit Eigentumswohnungen. Sie teilt die Immobilie in einzelne Einheiten (Sondereigentum) und gemeinschaftliche Bereiche (Gemeinschaftseigentum) auf und legt die Rechte und Pflichten jedes Eigentümers fest.\n\nSie bestimmt, was zu jeder Einheit gehört, die Regeln für die gemeinsame Nutzung, die Verteilungsschlüssel für die Kosten (Miteigentumsanteile) und etwaige Sondernutzungsrechte. Lesen Sie sie vor dem Kauf einer Wohnung sorgfältig, denn sie bestimmt, was Sie an Ihrer Einheit verändern dürfen und welchen Anteil an den gemeinschaftlichen Kosten Sie tragen. Änderungen erfordern die Zustimmung aller Eigentümer.",
+    "example_usage": "Aus der Teilungserklärung ging hervor, dass der Stellplatz als Sondernutzungsrecht und nicht als Sondereigentum zugeordnet war.",
+    "deep_dive": {
+      "example": "Eine Erdgeschosswohnung wird mit eigenem Garten angeboten. Laut Teilungserklärung ist der Garten jedoch Gemeinschaftseigentum ohne Sondernutzungsrecht für die Wohnung. Die anderen Eigentümer dürfen ihn also nutzen und könnten beschließen, seine Nutzung zu ändern.",
+      "risks": [
+        "Bereiche, die Sie für Ihre halten (Garten, Stellplatz, Dachboden, Keller), können Gemeinschaftseigentum ohne Sondernutzungsrecht sein.",
+        "Der Miteigentumsanteil (MEA) bestimmt Ihren Anteil an den Kosten und oft auch Ihr Stimmgewicht.",
+        "Die Gemeinschaftsordnung kann gewerbliche Nutzung, Kurzzeitvermietung, Haustiere oder Umbauten einschränken.",
+        "Fenster, Balkone und die tragende Bausubstanz sind meist Gemeinschaftseigentum; Änderungen brauchen deshalb die Zustimmung der Eigentümer."
+      ],
+      "questions": [
+        "Kann ich die Teilungserklärung, die Gemeinschaftsordnung und alle Nachträge einsehen?",
+        "Wie hoch ist der Miteigentumsanteil (MEA) meiner Wohnung?",
+        "Welche Sondernutzungsrechte gehören zur Wohnung (Garten, Stellplatz, Keller)?",
+        "Gibt es Einschränkungen bei Vermietung, Kurzzeitvermietung oder Nutzung als Büro?",
+        "Entspricht die Wohnung, wie sie heute ist, den Plänen in der Teilungserklärung?"
+      ]
+    }
+  },
+  "energieausweis": {
+    "source_hash": "4f863a132b4b5eec",
+    "definition_short": "Ein Ausweis, der die Energieeffizienz eines Gebäudes bewertet.",
+    "definition_long": "Der Energieausweis ist ein standardisiertes Dokument, das die Energieeffizienz eines Gebäudes bewertet. Er ist in Deutschland bei jedem Verkauf und jeder Neuvermietung gesetzlich vorgeschrieben. Es gibt zwei Arten: den Bedarfsausweis (berechnet aus den baulichen Merkmalen des Gebäudes) und den Verbrauchsausweis (auf Grundlage der tatsächlichen Verbrauchsdaten).\n\nDer Ausweis verwendet eine Farbskala von Grün (effizient) bis Rot (ineffizient) mit Energiekennwerten in kWh/(m²·a). Gebäude, die vor 1977 gebaut und seither nicht umfassend saniert wurden, schneiden meist schlecht ab. Verkäufer müssen den Ausweis bei Besichtigungen vorlegen, und die Energieeffizienzklasse muss in Immobilienanzeigen angegeben werden.",
+    "example_usage": "Laut Energieausweis lag das Haus in Effizienzklasse F – ein Hinweis auf hohe Heizkosten und möglichen Sanierungsbedarf."
+  },
+  "grunderwerbsteuer": {
+    "source_hash": "53865df109a3a343",
+    "definition_short": "Eine einmalige Steuer, die der Käufer beim Erwerb einer Immobilie in Deutschland zahlt.",
+    "definition_long": "Die Grunderwerbsteuer wird beim Kauf einer Immobilie erhoben. Der Steuersatz hängt vom Bundesland ab und liegt zwischen 3,5 % und 6,5 % des Kaufpreises. Sie gehört zu den größten Kaufnebenkosten eines Immobilienkaufs.\n\nDie Steuer entsteht mit dem notariell beurkundeten Kaufvertrag und muss bezahlt sein, bevor die Eigentumsumschreibung abgeschlossen werden kann. Nach der Zahlung stellt das Finanzamt die Unbedenklichkeitsbescheinigung aus, die für die Eintragung im Grundbuch erforderlich ist. Die Steuer kann nicht über das Darlehen finanziert werden – sie muss aus den eigenen Mitteln des Käufers kommen.",
+    "example_usage": "In Berlin beträgt die Grunderwerbsteuer 6,0 %. Für eine Wohnung zu 400.000 € zahlen Sie also allein 24.000 € Grunderwerbsteuer."
+  },
+  "notarkosten": {
+    "source_hash": "3a0f72d4e3b22b5c",
+    "definition_short": "Die Gebühren des Notars für die Beurkundung des Immobiliengeschäfts.",
+    "definition_long": "Notarkosten sind die Gebühren, die der Notar für seine Tätigkeit bei einem Immobiliengeschäft berechnet. Sie sind im Gerichts- und Notarkostengesetz (GNotKG) gesetzlich festgelegt und nicht verhandelbar.\n\nDie Notarkosten betragen in der Regel etwa 1,0–1,5 % des Kaufpreises. Sie umfassen den Vertragsentwurf, den Beurkundungstermin, die Verwaltung des Treuhandkontos sowie die Korrespondenz mit Grundbuchamt und Finanzamt. Für die Eintragung einer Grundschuld (Grundschuldbestellung) können zusätzliche Gebühren anfallen. Die Notarkosten trägt in der Regel der Käufer.",
+    "example_usage": "Die Notarkosten für unsere Wohnung zu 350.000 € beliefen sich auf rund 4.200 €, einschließlich der Grundschuldbestellung für das Darlehen."
+  },
+  "grundsteuer": {
+    "source_hash": "b1031f292e6bd293",
+    "definition_short": "Eine jährliche Steuer der Gemeinde, die Immobilieneigentümer in Deutschland zahlen.",
+    "definition_long": "Die Grundsteuer ist die laufende Steuer, die jeder Immobilieneigentümer in Deutschland an seine Gemeinde zahlt. Sie richtet sich nach dem festgestellten Wert der Immobilie und dem örtlichen Hebesatz, den jede Gemeinde selbst festlegt.\n\nNach einer umfassenden Reform (gültig ab 2025) unterscheidet sich die Berechnung je nach Bundesland. Das Bundesmodell berücksichtigt den Wert der Immobilie, die Grundstücksfläche und das Alter des Gebäudes. Die Steuer beträgt meist einige hundert bis mehrere tausend Euro im Jahr. Bei vermieteten Immobilien können Vermieter die Grundsteuer als Teil der Nebenkosten auf die Mieter umlegen.",
+    "example_usage": "Die Grundsteuer für die Wohnung betrug 480 € im Jahr und war in den monatlichen Nebenkosten des Mieters enthalten."
+  },
+  "maklerprovision": {
+    "source_hash": "8e596f1457790a4e",
+    "definition_short": "Die Provision, die der Makler bei erfolgreichem Verkauf erhält.",
+    "definition_long": "Die Maklerprovision ist die Vergütung des Maklers für die Vermittlung eines Immobilienverkaufs. Seit Dezember 2020 muss bei Wohnimmobilien derjenige, der den Makler beauftragt hat, mindestens die Hälfte der Provision zahlen.\n\nDie Provisionssätze unterscheiden sich je nach Region: In den meisten Bundesländern liegen sie bei 3,0–3,57 % für jede Partei (Käufer und Verkäufer), insgesamt also bei 6–7,14 % einschließlich Mehrwertsteuer. In einigen Bundesländern zahlt traditionell der Verkäufer die gesamte Provision. Fällig wird die Provision erst, wenn der Kaufvertrag beurkundet und rechtswirksam ist.",
+    "example_usage": "Die Maklerprovision betrug für Käufer und Verkäufer je 3,57 % und erhöhte unsere Kaufkosten um 12.495 €."
+  },
+  "nebenkosten": {
+    "source_hash": "ce56a5b04937ec4a",
+    "definition_short": "Die zusätzlichen Kosten, die beim Immobilienkauf zum Kaufpreis hinzukommen.",
+    "definition_long": "Nebenkosten (beim Kauf auch Kaufnebenkosten genannt) sind die Kosten, die zusätzlich zum Kaufpreis einer Immobilie anfallen. Für Käufer machen sie in der Regel 7–15 % des Kaufpreises aus und umfassen die Grunderwerbsteuer (3,5–6,5 %), Notar- und Grundbuchkosten (ca. 1,5–2 %) und die Maklerprovision (0–3,57 %).\n\nBei der Miete bezeichnet der Begriff die Kosten, die zur Kaltmiete hinzukommen, etwa für Heizung, Wasser, Müllabfuhr, Gebäudeversicherung und Grundsteuer. Sie werden jährlich in der Nebenkostenabrechnung aufgeschlüsselt.",
+    "example_usage": "Bei einem Kaufpreis von 300.000 € in Bayern sollten Sie mit rund 30.000–35.000 € Nebenkosten rechnen."
+  },
+  "hausgeld": {
+    "source_hash": "0d1366d0ef60110e",
+    "definition_short": "Monatliche Zahlung der Wohnungseigentümer für Verwaltung und Instandhaltung des Gebäudes.",
+    "definition_long": "Das Hausgeld ist die monatliche Zahlung, mit der Eigentümer einer Eigentumswohnung die Kosten für Verwaltung und Instandhaltung des Gebäudes decken. Es richtet sich nach dem Miteigentumsanteil jedes Eigentümers, wie er in der Teilungserklärung festgelegt ist.\n\nDas Hausgeld deckt in der Regel Hausverwaltung, Reinigung, Instandhaltung, Versicherungen, Heizkosten für Gemeinschaftsflächen, die Instandhaltungsrücklage und teilweise auch Wasser und Heizung. Es liegt meist zwischen 2 und 5 € pro Quadratmeter und Monat. Wenn Sie die Wohnung vermieten, können Sie einen Teil der Kosten (aber nicht alle) auf den Mieter umlegen.",
+    "example_usage": "Das Hausgeld für die 70-m²-Wohnung betrug 280 € im Monat, davon flossen 70 € in die Instandhaltungsrücklage.",
+    "deep_dive": {
+      "example": "Für eine 75-m²-Wohnung fallen 330 € Hausgeld im Monat an. Rund 210 € entfallen auf laufende Kosten wie Reinigung, Gebäudeversicherung, Wasser und Hausmeister, die Sie auf einen Mieter umlegen können. Die übrigen 120 € decken die Vergütung des Verwalters und die Erhaltungsrücklage, die Sie selbst tragen.",
+      "risks": [
+        "Nur ein Teil des Hausgelds lässt sich auf Mieter umlegen; Verwaltervergütung, Zahlungen in die Rücklage und Reparaturen tragen Sie selbst.",
+        "Die Jahresabrechnung kann zu Nachzahlungen führen, wenn die Kosten höher waren als geplant.",
+        "Steigende Energie- und Versicherungskosten treiben das Hausgeld nach oben.",
+        "Zahlen andere Eigentümer ihr Hausgeld nicht, schwächt das die Finanzen der Gemeinschaft."
+      ],
+      "questions": [
+        "Wie hoch ist das monatliche Hausgeld derzeit, und welcher Teil davon wird auf Mieter umgelegt?",
+        "Kann ich den aktuellen Wirtschaftsplan und die letzten zwei oder drei Jahresabrechnungen sehen?",
+        "Wie viel fließt monatlich in die Erhaltungsrücklage?",
+        "Hat der Verkäufer Hausgeldrückstände? Lassen Sie sich das vom Verwalter schriftlich bestätigen.",
+        "Ist das Hausgeld zuletzt gestiegen, und sind Erhöhungen geplant?"
+      ]
+    }
+  },
+  "grundschuld": {
+    "source_hash": "43a5da0864bb50b3",
+    "definition_short": "Ein im Grundbuch eingetragenes Sicherungsrecht, das ein Immobiliendarlehen absichert.",
+    "definition_long": "Eine Grundschuld ist ein Grundpfandrecht, das in Abteilung III des Grundbuchs als Sicherheit für ein Immobiliendarlehen eingetragen wird. Anders als eine Hypothek ist die Grundschuld nicht unmittelbar an ein bestimmtes Darlehen gebunden – sie bleibt auch nach der Rückzahlung des Darlehens bestehen und kann deshalb für spätere Finanzierungen wieder genutzt werden.\n\nDie meisten deutschen Banken bevorzugen wegen dieser Flexibilität die Grundschuld gegenüber der Hypothek. Die Eintragung veranlasst der Notar (Grundschuldbestellung); sie kostet etwa 0,3–0,5 % des Darlehensbetrags. Ist das Darlehen vollständig zurückgezahlt, kann der Eigentümer die Grundschuld löschen lassen oder für eine spätere Nutzung stehen lassen.",
+    "example_usage": "Die Bank verlangte die Eintragung einer Grundschuld über 250.000 € im Grundbuch, bevor sie das Darlehen auszahlte."
+  },
+  "darlehen": {
+    "source_hash": "a6d1ad2cbd5c5e23",
+    "definition_short": "Ein Kredit einer Bank zur Finanzierung eines Immobilienkaufs.",
+    "definition_long": "Ein Darlehen (auch Immobiliendarlehen oder Baudarlehen) ist ein Kredit einer Bank oder eines anderen Finanzinstituts, mit dem ein Immobilienkauf finanziert wird. Deutsche Immobilienkredite haben Besonderheiten, die sich von denen vieler anderer Länder unterscheiden.\n\nTypisch sind eine Zinsbindung von meist 10–15 Jahren, eine anfängliche Tilgung von üblicherweise 2–3 % und die Voraussetzung, Eigenkapital einzubringen. Nach Ablauf der Zinsbindung wird die Restschuld zu den dann aktuellen Zinsen weiterfinanziert. Deutsche Banken verlangen in der Regel, dass der Kreditnehmer alle Kaufnebenkosten aus eigenen Mitteln bezahlt.",
+    "example_usage": "Wir haben ein Darlehen über 280.000 € mit 10 Jahren Zinsbindung, 3,2 % Zinsen und 2 % anfänglicher Tilgung abgeschlossen."
+  },
+  "tilgung": {
+    "source_hash": "d9a7ff5a13ff4017",
+    "definition_short": "Der Teil der Darlehensrate, mit dem die Darlehensschuld verringert wird.",
+    "definition_long": "Tilgung bezeichnet die Rückzahlung der Darlehenssumme. In Deutschland sind die meisten Immobilienkredite als Annuitätendarlehen gestaltet: Die monatliche Rate bleibt gleich, aber das Verhältnis von Zins- und Tilgungsanteil verschiebt sich mit der Zeit.\n\nDie anfängliche Tilgungsrate liegt meist bei 2–3 % der Darlehenssumme pro Jahr. Eine höhere Tilgung bedeutet eine schnellere Rückzahlung, aber höhere Monatsraten. Manche Darlehen erlauben jährliche Sondertilgungen von 5–10 % ohne Gebühren. Die meisten Banken verlangen eine Tilgung von mindestens 1 %.",
+    "example_usage": "Mit 2 % Tilgung auf unser Darlehen über 300.000 € lag unser monatlicher Tilgungsanteil anfangs bei 500 € und stieg jedes Jahr, weil der Zinsanteil sank."
+  },
+  "zinsbindung": {
+    "source_hash": "7606a338e6a97d5d",
+    "definition_short": "Der Zeitraum, für den der Zinssatz eines Immobiliendarlehens fest vereinbart und garantiert ist.",
+    "definition_long": "Die Zinsbindung ist der Zeitraum, für den der Zinssatz eines deutschen Immobiliendarlehens festgeschrieben ist. In dieser Zeit ändert sich der Zinssatz nicht, wie auch immer sich der Markt entwickelt. Üblich sind 5, 10, 15 oder 20 Jahre; am häufigsten werden 10 Jahre gewählt.\n\nEine längere Zinsbindung bietet mehr Planungssicherheit, ist aber meist mit einem etwas höheren Zinssatz verbunden. Nach Ablauf der Zinsbindung muss die Restschuld zu den dann geltenden Zinsen weiterfinanziert werden – das nennt man Anschlussfinanzierung. Nach deutschem Recht können Kreditnehmer jedes Immobiliendarlehen nach 10 Jahren mit einer Frist von 6 Monaten kündigen (§ 489 BGB), unabhängig von der vereinbarten Zinsbindung.",
+    "example_usage": "Wir haben 15 Jahre Zinsbindung zu 3,5 % gewählt, um unseren Zinssatz zu sichern und das Risiko bei der Anschlussfinanzierung zu vermeiden."
+  },
+  "beleihungsauslauf": {
+    "source_hash": "0898815c02de7b13",
+    "definition_short": "Das Verhältnis des Darlehensbetrags zum Beleihungswert der Immobilie.",
+    "definition_long": "Der Beleihungsauslauf (auch LTV, Loan-to-Value) ist das Verhältnis zwischen dem Darlehensbetrag und dem von der Bank ermittelten Beleihungswert der Immobilie. Banken legen anhand dieser Kennzahl Darlehenskonditionen und Zinssätze fest.\n\nDeutsche Banken setzen den Beleihungswert meist vorsichtig an (80–90 % des Marktwerts). Je niedriger der Beleihungsauslauf, desto besser der Zinssatz. Die meisten Banken bieten ihre besten Zinsen unterhalb von 60 % Beleihungsauslauf an und verlangen für günstige Konditionen mindestens 20–30 % Eigenkapital. Darlehen über 80 % Beleihungsauslauf sind möglich, aber mit deutlich höheren Zinsen und strengeren Anforderungen verbunden.",
+    "example_usage": "Mit 30 % Eigenkapital lag unser Beleihungsauslauf bei 70 % – damit bekamen wir die beste Zinsstufe der Bank."
+  },
+  "eigenkapital": {
+    "source_hash": "ab65a5e86721cd80",
+    "definition_short": "Die eigenen Mittel des Käufers, mit denen er einen Teil des Immobilienkaufs finanziert.",
+    "definition_long": "Eigenkapital ist das eigene Geld des Käufers, das in den Immobilienkauf fließt – also der Teil, der nicht über ein Bankdarlehen finanziert wird. Deutsche Banken verlangen in der Regel, dass Käufer mindestens die Kaufnebenkosten (7–15 % des Kaufpreises) aus Eigenkapital bezahlen; die meisten empfehlen 20–30 % der Gesamtkosten.\n\nAls Eigenkapital kommen Ersparnisse, Wertpapiere, das in vorhandenen Immobilien gebundene Vermögen, Schenkungen aus der Familie und Bausparverträge infrage. Mehr Eigenkapital führt zu besseren Darlehenskonditionen (niedrigerer Beleihungsauslauf). Eine Vollfinanzierung (ohne Eigenkapital) ist in Deutschland selten und Kreditnehmern mit sehr gutem Einkommen und hervorragender Bonität vorbehalten.",
+    "example_usage": "Wir hatten 100.000 € Eigenkapital – genug für 20 % Anzahlung plus alle Kaufnebenkosten für unsere Wohnung zu 400.000 €."
+  },
+  "sondertilgung": {
+    "source_hash": "0d195bee32af10a4",
+    "definition_short": "Eine zusätzliche Zahlung auf die Darlehensschuld außerhalb des regulären Tilgungsplans.",
+    "definition_long": "Eine Sondertilgung ist eine zusätzliche, außerplanmäßige Rückzahlung, die über die reguläre monatliche Tilgung hinausgeht. Die meisten deutschen Darlehensverträge erlauben jährliche Sondertilgungen von 5–10 % der ursprünglichen Darlehenssumme ohne Gebühren.\n\nSondertilgungen können die gesamten Zinskosten deutlich senken und die Laufzeit verkürzen. Manche Banken verlangen für höhere Sondertilgungsrechte einen kleinen Zinsaufschlag. Tilgen Sie mehr als vertraglich vereinbart, kann die Bank eine Vorfälligkeitsentschädigung verlangen.",
+    "example_usage": "Mit unserem Jahresbonus haben wir eine Sondertilgung von 15.000 € geleistet und die Laufzeit unseres Darlehens um fast zwei Jahre verkürzt."
+  },
+  "finanzierungsvollmacht": {
+    "source_hash": "685fb94df0a5769f",
+    "definition_short": "Eine Vollmacht, mit der die Bank schon vor dem Eigentumsübergang eine Grundschuld auf die Immobilie eintragen lassen kann.",
+    "definition_long": "Eine Finanzierungsvollmacht ist eine Vollmacht im Kaufvertrag, die es der Bank des Käufers ermöglicht, schon vor dem vollständigen Eigentumsübergang eine Grundschuld auf die Immobilie eintragen zu lassen. Das ist bei deutschen Immobilienkäufen gängige Praxis.\n\nOhne diese Vollmacht könnte die Bank das Darlehen nicht absichern, weil der Käufer noch nicht als Eigentümer eingetragen ist. Der Verkäufer erteilt die Vollmacht im notariell beurkundeten Kaufvertrag und ermöglicht der Bank so die Finanzierung. Die Grundschuld wird zusammen mit der Eigentumsumschreibung im Grundbuch eingetragen.",
+    "example_usage": "Dank der Finanzierungsvollmacht im Kaufvertrag konnte unsere Bank die Grundschuld direkt nach der Unterzeichnung eintragen lassen."
+  },
+  "annuitaetendarlehen": {
+    "source_hash": "37f03a02c672681f",
+    "definition_short": "Die häufigste Darlehensart in Deutschland, mit gleichbleibenden Monatsraten.",
+    "definition_long": "Ein Annuitätendarlehen ist die übliche Form der Immobilienfinanzierung in Deutschland: Der Kreditnehmer zahlt während der Zinsbindung einen gleichbleibenden monatlichen Betrag (Annuität). Jede Rate besteht aus einem Zinsanteil und einem Tilgungsanteil.\n\nMit der Zeit sinkt der Zinsanteil und der Tilgungsanteil steigt, weil die Restschuld kleiner wird. Das Darlehen wird also im Laufe der Zeit immer schneller zurückgezahlt. Die anfängliche Aufteilung ergibt sich aus der vereinbarten Tilgungsrate – bei 3 % Zinsen und 2 % anfänglicher Tilgung beträgt die jährliche Rate zum Beispiel 5 % der ursprünglichen Darlehenssumme.",
+    "example_usage": "Unser Annuitätendarlehen hat eine Monatsrate von 1.400 € – derzeit 700 € Zinsen und 700 € Tilgung."
+  },
+  "bgb": {
+    "source_hash": "73ff5a132b3fcd90",
+    "definition_short": "Das grundlegende Gesetzbuch des Zivilrechts, das Verträge, Eigentum und Schuldverhältnisse in Deutschland regelt.",
+    "definition_long": "Das Bürgerliche Gesetzbuch (BGB) ist das deutsche Zivilgesetzbuch und wurde 1900 erlassen. Es ist die wichtigste Quelle des Privatrechts und regelt Vertragsbeziehungen, Eigentumsrechte, Familienrecht und Erbrecht. Für Immobilien sind vor allem Buch 2 (Schuldrecht, insbesondere Kaufverträge) und Buch 3 (Sachenrecht) wichtig.\n\nWichtige Vorschriften des BGB für Immobilienkäufer sind § 433 (Pflichten aus dem Kaufvertrag), § 311b (Beurkundungspflicht), §§ 434–441 (Gewährleistung für Mängel), §§ 535–580a (Mietrecht) und § 925 (Auflassung). Wer die einschlägigen Vorschriften des BGB kennt, weiß als ausländischer Käufer besser über seine Rechte und Pflichten Bescheid.",
+    "example_usage": "Nach § 311b BGB müssen alle Kaufverträge über Immobilien notariell beurkundet werden, um rechtsverbindlich zu sein."
+  },
+  "weg": {
+    "source_hash": "3c9d457e56dc1d47",
+    "definition_short": "Das Gesetz über Wohnungseigentum, die Rechte der Miteigentümer und die Verwaltung des Gebäudes.",
+    "definition_long": "Das Wohnungseigentumsgesetz (WEG) regelt in Deutschland das Wohnungseigentum. Es legt die Rechte und Pflichten der Wohnungseigentümer, die Verwaltung des Gemeinschaftseigentums und die Entscheidungsfindung in der Eigentümergemeinschaft fest.\n\nWichtige Regelungen des WEG betreffen die Unterscheidung zwischen Sondereigentum und Gemeinschaftseigentum, das Stimmrecht in Eigentümerversammlungen, die Rolle des Verwalters, die Erhaltungspflichten und die Instandhaltungsrücklage. Das WEG wurde 2020 grundlegend reformiert.",
+    "example_usage": "Nach dem WEG erfordern größere Sanierungen am Gebäude einen Beschluss der Eigentümerversammlung."
+  },
+  "mietrecht": {
+    "source_hash": "5303f3615672c5b2",
+    "definition_short": "Die Gesamtheit der Vorschriften für Mietverhältnisse zwischen Vermietern und Mietern in Deutschland.",
+    "definition_long": "Das Mietrecht umfasst alle gesetzlichen Vorschriften für Mietverhältnisse in Deutschland; die wichtigsten stehen in §§ 535–580a BGB. Im Vergleich zu vielen anderen Ländern ist das deutsche Mietrecht ausgesprochen mieterfreundlich und schützt stark vor Mieterhöhungen und Räumungen.\n\nZu den wichtigsten Punkten gehören die Mietpreisbremse in ausgewiesenen Gebieten, enge Grenzen für Mieterhöhungen (höchstens 20 % innerhalb von 3 Jahren bzw. 15 % in angespannten Wohnungsmärkten), ein starker Kündigungsschutz, eine Obergrenze für die Kaution (höchstens drei Monatskaltmieten) und genaue Regeln für die Umlage der Betriebskosten (Nebenkostenabrechnung).",
+    "example_usage": "Nach deutschem Mietrecht kann der Vermieter nur aus bestimmten gesetzlichen Gründen kündigen, etwa wegen Eigenbedarfs."
+  },
+  "eigentuemergemeinschaft": {
+    "source_hash": "3bf8c29f0e09d260",
+    "definition_short": "Die Gemeinschaft aller Wohnungseigentümer in einer Wohnanlage.",
+    "definition_long": "Die Eigentümergemeinschaft (auch Wohnungseigentümergemeinschaft oder WEG) ist der rechtlich gebildete Zusammenschluss aller Wohnungseigentümer in einer Wohnanlage. Sie entsteht automatisch mit der Eintragung der Teilungserklärung, und jeder Käufer einer Wohnung wird Mitglied.\n\nDie Eigentümergemeinschaft entscheidet in der jährlichen Eigentümerversammlung über Verwaltung, Instandhaltung und gemeinsame Kosten. Beschlüsse werden in der Regel mit einfacher Mehrheit gefasst. Die laufende Verwaltung übernimmt ein professioneller Verwalter. Lesen Sie vor dem Kauf einer Wohnung die Protokolle der Versammlungen, um anstehende Kosten und etwaige Streitigkeiten zu erkennen.",
+    "example_usage": "Die Eigentümergemeinschaft beschloss, die Heizungsanlage des Gebäudes zu erneuern; die Kosten wurden nach Miteigentumsanteilen verteilt."
+  },
+  "gewaehrleistung": {
+    "source_hash": "98b0332fa5f60576",
+    "definition_short": "Die gesetzliche Haftung des Verkäufers für Mängel, die beim Verkauf an der Immobilie bestehen.",
+    "definition_long": "Die Gewährleistung ist die Pflicht des Verkäufers, für Mängel einzustehen, die beim Verkauf der Immobilie bereits vorhanden waren. Nach §§ 434–441 BGB haftet der Verkäufer für Sachmängel und Rechtsmängel.\n\nIn der Praxis enthalten die meisten Kaufverträge über gebrauchte Wohnimmobilien einen Gewährleistungsausschluss. Für Mängel, die er arglistig verschwiegen hat, kann der Verkäufer seine Haftung jedoch nicht ausschließen. Bei Neubauten beträgt die Gewährleistungsfrist in der Regel 5 Jahre. Käufer sollten die Immobilie vor dem Kauf immer gründlich prüfen.",
+    "example_usage": "Trotz des Gewährleistungsausschlusses im Vertrag konnten wir Schadensersatz verlangen, weil der Verkäufer den Wasserschaden verschwiegen hatte."
+  },
+  "ruecktrittsrecht": {
+    "source_hash": "5f32810d9b4ad267",
+    "definition_short": "Das Recht, unter bestimmten Umständen von einem Kaufvertrag zurückzutreten.",
+    "definition_long": "Das Rücktrittsrecht ist das Recht, sich von einem Vertrag wieder zu lösen. Im deutschen Immobilienrecht gibt es nach der Beurkundung des Kaufvertrags grundsätzlich keine automatische Bedenkzeit. Ein Rücktritt ist jedoch unter bestimmten gesetzlichen oder vertraglichen Voraussetzungen möglich.\n\nGründe für einen Rücktritt sind etwa Betrug oder verschwiegene Mängel durch den Verkäufer, die Nichtzahlung durch den Käufer (die ein Rücktrittsrecht des Verkäufers auslöst), vertraglich vereinbarte Bedingungen (z. B. ein Finanzierungsvorbehalt) oder die Nichterfüllung innerhalb einer gesetzten Frist. Die zweiwöchige Frist zwischen dem Erhalt des Vertragsentwurfs und dem Beurkundungstermin (§ 17 BeurkG) dient Käufern als informeller Schutz.",
+    "example_usage": "Wir haben einen Finanzierungsvorbehalt in den Kaufvertrag aufgenommen, der uns ein Rücktrittsrecht gibt, falls unser Darlehensantrag abgelehnt wird."
+  },
+  "mietvertrag": {
+    "source_hash": "d9ea84a0389460e0",
+    "definition_short": "Der schriftliche Vertrag zwischen Vermieter und Mieter über die Vermietung einer Immobilie.",
+    "definition_long": "Der Mietvertrag ist die Vereinbarung zwischen Vermieter und Mieter. Mündliche Vereinbarungen sind zwar grundsätzlich wirksam, üblich und dringend zu empfehlen ist aber ein schriftlicher Vertrag. Das deutsche Mietrecht (§§ 535–580a BGB) schützt Mieter umfassend, und zwar unabhängig davon, was im Vertrag steht.\n\nEin üblicher Mietvertrag regelt die Miethöhe (Kaltmiete plus Nebenkosten), die Kaution, die Mietdauer (meist unbefristet), die Kündigungsfristen, die erlaubte Nutzung, die Renovierungspflichten (Schönheitsreparaturen) und die Hausordnung. Unwirksame Klauseln in einem Mietvertrag gelten schlicht nicht – der Mieter ist durch zwingende gesetzliche Vorschriften geschützt.",
+    "example_usage": "Unser Mietvertrag sieht eine Kaltmiete von 900 € plus 200 € Nebenkosten vor, insgesamt also 1.100 € Miete im Monat."
+  },
+  "kaltmiete": {
+    "source_hash": "d0dc834a41264c44",
+    "definition_short": "Die monatliche Grundmiete ohne Nebenkosten.",
+    "definition_long": "Die Kaltmiete ist die monatliche Grundmiete für eine Immobilie ohne Nebenkosten wie Heizung, Wasser, Müllabfuhr und Gebäudeversicherung. Sie ist der Kern der Miete und die Grundlage für die Berechnung von Mieterhöhungen.\n\nAuf die Kaltmiete beziehen sich Vermieter und Vergleichsinstrumente wie der Mietspiegel, wenn sie Mietpreise vergleichen. Die Mietpreisbremse und die Grenzen für Mieterhöhungen gelten für die Kaltmiete. Auch die höchstzulässige Kaution wird nach ihr berechnet: drei Monatskaltmieten.",
+    "example_usage": "Laut Mietspiegel liegt die durchschnittliche Kaltmiete in unserer Gegend bei 12 €/m²; unsere Wohnung lag mit 11 €/m² unter dem Marktniveau."
+  },
+  "warmmiete": {
+    "source_hash": "687f57ba9845161a",
+    "definition_short": "Die gesamte Monatsmiete aus Kaltmiete und allen Nebenkosten.",
+    "definition_long": "Die Warmmiete ist die gesamte monatliche Mietzahlung: die Kaltmiete plus die Nebenkosten (unter anderem für Heizung, Wasser, Müllabfuhr und Versicherungen). Das ist der Betrag, den der Mieter tatsächlich jeden Monat zahlt.\n\nDer Nebenkostenanteil der Warmmiete ist in der Regel eine Vorauszahlung (Nebenkostenvorauszahlung). Einmal im Jahr muss der Vermieter eine ausführliche Nebenkostenabrechnung vorlegen, die den tatsächlichen Kosten die geleisteten Zahlungen gegenüberstellt. Daraus kann sich für den Mieter eine Erstattung oder eine Nachzahlung ergeben.",
+    "example_usage": "Unsere Warmmiete beträgt 1.200 € im Monat – 950 € Kaltmiete plus 250 € Nebenkostenvorauszahlung."
+  },
+  "kaution": {
+    "source_hash": "de1bfeaaf055f76e",
+    "definition_short": "Eine rückzahlbare Sicherheit, die der Mieter für das Mietverhältnis leistet.",
+    "definition_long": "Die Kaution (auch Mietkaution) ist die Sicherheit, die ein Mieter zu Beginn des Mietverhältnisses leistet. Das Gesetz begrenzt sie auf höchstens drei Monatskaltmieten (Nettokaltmiete ohne Nebenkosten). Der Mieter darf sie in drei gleichen monatlichen Raten zahlen.\n\nDer Vermieter muss die Kaution auf einem eigenen Sparkonto (Kautionskonto) anlegen und darf sie nicht mit seinem eigenen Geld vermischen. Die Zinsen stehen dem Mieter zu. Nach dem Auszug hat der Vermieter eine angemessene Frist (meist 3–6 Monate), um die Kaution zurückzuzahlen, nachdem er berechtigte Forderungen für Schäden oder Mietrückstände abgezogen hat.",
+    "example_usage": "Unsere Kaution betrug drei Monatskaltmieten (2.700 €), die wir in drei Raten zu je 900 € gezahlt haben."
+  },
+  "nebenkostenabrechnung": {
+    "source_hash": "fafa96def503ca71",
+    "definition_short": "Die jährliche, aufgeschlüsselte Abrechnung der tatsächlichen Nebenkosten durch den Vermieter.",
+    "definition_long": "Die Nebenkostenabrechnung ist die jährliche Abrechnung, die der Vermieter dem Mieter vorlegen muss und in der die im Abrechnungszeitraum tatsächlich angefallenen Nebenkosten aufgeschlüsselt sind. Der Vermieter muss sie innerhalb von 12 Monaten nach Ende des Abrechnungszeitraums zustellen – danach kann er vom Mieter keine Nachzahlung mehr verlangen.\n\nDie Abrechnung muss jede Kostenart, den Gesamtbetrag, den Umlageschlüssel (z. B. nach Fläche, nach Personen oder nach Verbrauch) und den Anteil des Mieters aufführen. Umgelegt werden dürfen nur Kosten, die in der Betriebskostenverordnung aufgeführt sind. Mieter haben das Recht, die zugrunde liegenden Belege einzusehen.",
+    "example_usage": "Laut Nebenkostenabrechnung hatten wir 340 € zu viel gezahlt, die der Vermieter auf unser Konto zurücküberwies."
+  },
+  "staffelmiete": {
+    "source_hash": "1591919f6ebc459f",
+    "definition_short": "Eine Mietvereinbarung mit im Voraus festgelegten Mieterhöhungen in bestimmten Abständen.",
+    "definition_long": "Bei einer Staffelmiete werden künftige Mieterhöhungen schon bei Vertragsschluss im Mietvertrag festgelegt. Die Erhöhungen werden als feste Beträge oder Prozentsätze in bestimmten Abständen (meist jährlich) vereinbart.\n\nFür Vermieter liegt der Vorteil in planbar steigenden Einnahmen ohne förmliches Mieterhöhungsverfahren. Mieter wissen genau, welche Kosten auf sie zukommen. Während der Staffelmiete darf der Vermieter keine weiteren Mieterhöhungen verlangen (etwa unter Berufung auf den Mietspiegel). Anpassungen der Betriebskosten sind jedoch weiterhin möglich. Die Mietpreisbremse gilt für die Ausgangsmiete, nicht aber für die vereinbarten Staffeln.",
+    "example_usage": "Unsere Staffelmiete beginnt bei 1.000 € Kaltmiete und steigt fünf Jahre lang um 30 € pro Jahr."
+  },
+  "eigenbedarf": {
+    "source_hash": "393ad05f0bfaf563",
+    "definition_short": "Der gesetzliche Grund, aus dem ein Vermieter kündigen kann, um die Wohnung selbst zu nutzen.",
+    "definition_long": "Eigenbedarf ist in Deutschland der häufigste gesetzliche Grund, aus dem ein Vermieter ein Wohnraummietverhältnis kündigt. Der Vermieter muss darlegen, dass er selbst oder nahe Familienangehörige die Wohnung zur eigenen Nutzung benötigen. Das ist streng geregelt, um Missbrauch zu verhindern.\n\nDer Vermieter muss schriftlich und mit ausführlicher Begründung kündigen; die Kündigungsfrist hängt von der Dauer des Mietverhältnisses ab (3–9 Monate). Der Mieter kann widersprechen, wenn die Kündigung für ihn eine unzumutbare Härte bedeuten würde (Härtefallklausel). Wer Eigenbedarf nur vortäuscht – also gar nicht selbst einzieht –, kann dem früheren Mieter gegenüber schadensersatzpflichtig werden.",
+    "example_usage": "Der Vermieter kündigte wegen Eigenbedarfs, weil seine Tochter die Wohnung für ihr Studium brauchte – mit einer Frist von 6 Monaten.",
+    "deep_dive": {
+      "example": "Sie kaufen eine vermietete Wohnung, um selbst einzuziehen. Der Mieter wohnt seit acht Jahren dort, die Kündigungsfrist beträgt also neun Monate. Das Haus wurde erst nach dem Einzug des Mieters in Eigentumswohnungen aufgeteilt, und die Stadt hat die Sperrfrist nach der Umwandlung verlängert – Sie können daher bis zu zehn Jahre nach dem ersten Verkauf nicht wegen Eigenbedarfs kündigen.",
+      "risks": [
+        "Für eine Eigenbedarfskündigung brauchen Sie einen echten, konkreten Grund; vage Pläne genügen nicht.",
+        "Die Kündigungsfrist beträgt je nach Dauer des Mietverhältnisses drei, sechs oder neun Monate.",
+        "Wurde die Wohnung nach dem Einzug des Mieters in eine Eigentumswohnung umgewandelt, gilt eine Sperrfrist von mindestens drei Jahren, in vielen Großstädten, darunter Berlin, verlängert auf bis zu zehn Jahre.",
+        "Der Mieter kann wegen einer Härte widersprechen (Alter, Krankheit, lange Wohndauer), was Ihren Einzug verzögern oder verhindern kann.",
+        "Wer Eigenbedarf geltend macht und dann nicht einzieht, kann sich schadensersatzpflichtig machen."
+      ],
+      "questions": [
+        "Wann hat das aktuelle Mietverhältnis begonnen, und wie hoch ist die Miete?",
+        "Wann wurde das Haus in Eigentumswohnungen aufgeteilt, und wann wurde die Wohnung zum ersten Mal verkauft?",
+        "Ist der Mieter älter, krank oder aus anderen Gründen voraussichtlich ein Härtefall?",
+        "Hat der Verkäufer bereits gekündigt, und wie hat der Mieter reagiert?",
+        "Verlängert eine örtliche Verordnung hier die Sperrfrist nach der Umwandlung?"
+      ]
+    }
+  },
+  "eigentumswohnung": {
+    "source_hash": "e043841b67de2c8c",
+    "definition_short": "Eine Wohnung im Einzeleigentum innerhalb eines Gebäudes mit mehreren Wohnungen.",
+    "definition_long": "Eine Eigentumswohnung (ETW) ist eine Wohnung im Privateigentum innerhalb eines größeren Gebäudes. Der Eigentümer hat Sondereigentum an seiner Wohnung und einen Miteigentumsanteil am Gemeinschaftseigentum wie Treppenhaus, Dach und Fassade.\n\nWer eine Eigentumswohnung besitzt, gehört einer Eigentümergemeinschaft an und zahlt monatlich Hausgeld für Verwaltung und Instandhaltung des Gebäudes. Die Eigentumsverhältnisse sind in der Teilungserklärung festgelegt. Eigentumswohnungen sind in deutschen Städten die häufigste Form der Immobilienanlage.",
+    "example_usage": "Wir haben in Hamburg eine 3-Zimmer-Eigentumswohnung gekauft – 85 m² mit Balkon und Tiefgaragenstellplatz."
+  },
+  "einfamilienhaus": {
+    "source_hash": "e7c157a3585dc350",
+    "definition_short": "Ein freistehendes Haus für eine Familie auf einem eigenen Grundstück.",
+    "definition_long": "Ein Einfamilienhaus (EFH) ist ein eigenständiges, freistehendes Haus für eine einzelne Familie. Es steht auf einem eigenen Grundstück, sodass der Eigentümer allein über Gebäude und Grundstück bestimmt. Es gibt weder eine Eigentümergemeinschaft noch eine gemeinsame Verwaltung.\n\nEinfamilienhäuser sind vor allem in Vororten und ländlichen Gegenden verbreitet. Sie bieten ein Höchstmaß an Privatsphäre und Gestaltungsfreiheit, sind aber mit höheren Instandhaltungskosten und mehr Verantwortung verbunden. Zu den Varianten gehören Reihenhaus, Doppelhaushälfte und freistehendes Haus.",
+    "example_usage": "Wir haben am Stadtrand ein Einfamilienhaus mit 500 m² Grundstück und Garage gefunden."
+  },
+  "mehrfamilienhaus": {
+    "source_hash": "3a5853f693ac1f5b",
+    "definition_short": "Ein Wohngebäude mit mehreren abgeschlossenen Wohnungen, meist als Kapitalanlage.",
+    "definition_long": "Ein Mehrfamilienhaus (MFH) ist ein Wohngebäude mit mehreren abgeschlossenen Wohnungen, das in der Regel einer einzigen Person oder Gesellschaft gehört. Anders als bei Eigentumswohnungen ist das gesamte Gebäude eine einzige Immobilie – es gibt weder eine Teilungserklärung noch eine Eigentümergemeinschaft.\n\nMehrfamilienhäuser sind als Kapitalanlage beliebt, weil sie Mieteinnahmen aus mehreren Wohnungen bringen und die Verwaltung an einem Ort bündeln. Sie erfordern mehr Kapital, bieten aber im Vergleich zu einzelnen Wohnungen bessere Renditen und eine breitere Risikostreuung. Die Verwaltung übernimmt meist eine Hausverwaltung.",
+    "example_usage": "Der Investor kaufte ein Mehrfamilienhaus mit 8 Wohnungen, das eine Bruttomietrendite von 5,2 % erzielt."
+  },
+  "grundstueck": {
+    "source_hash": "a61a267e7cba1246",
+    "definition_short": "Eine abgegrenzte Bodenfläche, die im Grundbuch als eigene Einheit eingetragen ist.",
+    "definition_long": "Ein Grundstück ist eine rechtlich abgegrenzte Bodenfläche, die im Grundbuch unter einer eigenen Nummer eingetragen ist. Es wird über seine Flurstücksnummer im örtlichen Liegenschaftskataster bestimmt. Ein Grundstück kann bebaut oder unbebaut sein.\n\nWenn Sie ein Grundstück zum Bauen kaufen, prüfen Sie den Bebauungsplan, um zu wissen, was gebaut werden darf, außerdem die Bewertung des Bodenwerts und mögliche Altlasten. Für den Kauf von Grundstücken gelten dieselbe Grunderwerbsteuer und dieselbe Beurkundungspflicht wie für den Kauf von Gebäuden.",
+    "example_usage": "Wir haben ein 600 m² großes Grundstück in einem B-Plan-Gebiet für Einfamilienhäuser gekauft und einen Bauantrag gestellt."
+  },
+  "gewerbeimmobilie": {
+    "source_hash": "091488a907ed12f4",
+    "definition_short": "Eine Immobilie, die gewerblich statt zum Wohnen genutzt wird.",
+    "definition_long": "Eine Gewerbeimmobilie ist jede Immobilie, die gewerblich genutzt wird, darunter Büroimmobilien, Einzelhandelsflächen, Industrieimmobilien und gemischt genutzte Objekte.\n\nFür Gewerbeimmobilien gelten andere Regeln als für Wohnimmobilien: Gewerbemietverträge bieten Mietern weniger Schutz, die Mietpreisbremse gilt nicht, und die Vertragsbedingungen sind frei verhandelbar. Auf gewerbliche Mieten kann optional Umsatzsteuer erhoben werden, was für vorsteuerabzugsberechtigte Mieter von Vorteil ist. Gewerbeimmobilien bieten in der Regel höhere Renditen, bergen aber ein größeres Marktrisiko.",
+    "example_usage": "Die Gewerbeimmobilie im Erdgeschoss unseres Hauses ist mit einem Gewerbemietvertrag über 10 Jahre an eine Apotheke vermietet."
+  },
+  "denkmalgeschuetztes-gebaeude": {
+    "source_hash": "f213a161ff4a2112",
+    "definition_short": "Ein Gebäude unter Denkmalschutz: Veränderungen sind nur eingeschränkt möglich, dafür gibt es Steuervorteile.",
+    "definition_long": "Ein denkmalgeschütztes Gebäude ist von der örtlichen Denkmalschutzbehörde als Baudenkmal eingestuft. Jede Veränderung, Renovierung und selbst kleine Eingriffe an der Fassade oder an historisch bedeutsamen Elementen im Inneren müssen genehmigt werden.\n\nDie Auflagen können teuer und zeitaufwendig sein, doch Baudenkmale bieten erhebliche Steuervorteile: Selbstnutzer können Sanierungskosten über 10 Jahre steuerlich absetzen (§ 10f EStG), Kapitalanleger können über 12 Jahre erhöhte Abschreibungen geltend machen (§ 7i EStG). Diese Steuervorteile können denkmalgeschützte Immobilien trotz höherer Sanierungskosten zu einer attraktiven Kapitalanlage machen.",
+    "example_usage": "Für neue Fenster in unserem denkmalgeschützten Gebäude brauchten wir eine besondere Genehmigung, doch die Steuervorteile glichen die höheren Kosten aus."
+  },
+  "bautraeger": {
+    "source_hash": "1445319bc1a65a92",
+    "definition_short": "Ein Unternehmen, das Immobilien baut oder saniert, um sie an Käufer zu verkaufen.",
+    "definition_long": "Ein Bauträger errichtet auf eigenem Grundstück neue Wohn- oder Gewerbeimmobilien, um sie an einzelne Käufer zu verkaufen. Anders als einem Generalunternehmer gehört dem Bauträger das Grundstück, und er verkauft Grundstück und fertiges Gebäude zusammen.\n\nDer Kauf vom Bauträger ist durch die Makler- und Bauträgerverordnung (MaBV) geregelt, die Käufer durch Ratenzahlungen nach Baufortschritt schützt. Der Bauträger leistet Gewähr für Baumängel (meist 5 Jahre). Käufer sollten vor der Unterschrift die bisherigen Projekte und die finanzielle Stabilität des Bauträgers sowie die Baubeschreibung prüfen.",
+    "example_usage": "Wir haben eine Neubauwohnung vom Bauträger gekauft und die Zahlungen gemäß MaBV auf 7 Bauabschnitte verteilt."
+  },
+  "mietspiegel": {
+    "source_hash": "1413a3220526b65e",
+    "definition_short": "Eine amtliche Übersicht über die ortsüblichen Mieten vergleichbarer Wohnungen.",
+    "definition_long": "Der Mietspiegel ist eine amtliche oder qualifizierte Übersicht über die üblichen Mieten in einer Gemeinde und dient als Grundlage für die Festlegung von Mieten und bei Streit über Mieterhöhungen. Er weist Durchschnittsmieten (Kaltmiete pro m²) nach Merkmalen wie Größe, Baujahr, Zustand und Lage der Wohnung aus.\n\nEs gibt zwei Arten: den einfachen Mietspiegel (auf Grundlage von Erhebungen) und den qualifizierten Mietspiegel (nach wissenschaftlichen Grundsätzen erstellt). Der Mietspiegel ist das wichtigste Instrument, um festzustellen, ob eine Miete im Rahmen der ortsüblichen Vergleichsmiete liegt. Vermieter müssen sich bei Mieterhöhungsverlangen auf ihn beziehen, und er ist zentral für die Durchsetzung der Mietpreisbremse.",
+    "example_usage": "Laut Berliner Mietspiegel liegt die Vergleichsmiete für unseren Wohnungstyp bei 9,50 €/m², das Mieterhöhungsverlangen des Vermieters war also berechtigt."
+  },
+  "mietpreisbremse": {
+    "source_hash": "376f0e90f9d10908",
+    "definition_short": "Eine Regelung, die neue Mieten in ausgewiesenen Gebieten auf höchstens 10 % über dem ortsüblichen Niveau begrenzt.",
+    "definition_long": "Die Mietpreisbremse begrenzt die Miete, die ein Vermieter in ausgewiesenen angespannten Wohnungsmärkten bei einer Neuvermietung verlangen darf. Die Miete zu Beginn des Mietverhältnisses darf die ortsübliche Vergleichsmiete laut Mietspiegel höchstens um 10 % übersteigen.\n\nAusnahmen gelten für Neubauten (Erstbezug), umfassend modernisierte Wohnungen und Fälle, in denen schon die Miete des Vormieters über der Grenze lag. Die Regelung gilt in vielen deutschen Großstädten (Berlin, München, Hamburg usw.) und wurde mehrfach verlängert. Verstößt der Vermieter gegen die Mietpreisbremse, können Mieter zu viel gezahlte Miete zurückfordern.",
+    "example_usage": "Dank der Mietpreisbremse in München durfte der Vermieter nur 14,50 €/m² statt der gewünschten 17 €/m² verlangen."
+  },
+  "wohnflaeche": {
+    "source_hash": "ea7c79e757cfb227",
+    "definition_short": "Die nach festen Vorschriften berechnete Fläche der Wohnräume einer Immobilie.",
+    "definition_long": "Die Wohnfläche einer Immobilie wird nach bestimmten deutschen Vorschriften berechnet – vor allem nach der Wohnflächenverordnung (WoFlV). Zimmer, Küchen und Bäder zählen mit ihrer vollen Grundfläche, für Balkone (25–50 %), Räume mit geringer Deckenhöhe und unbeheizte Flächen gelten dagegen andere Anrechnungssätze.\n\nDie angegebene Wohnfläche ist rechtlich bedeutsam: Weicht sie um mehr als 10 % von der tatsächlichen Fläche ab, kann das eine Mietminderung oder eine Anpassung des Kaufpreises rechtfertigen. Käufer und Mieter sollten die angegebene Wohnfläche überprüfen, denn verschiedene Messverfahren können zu unterschiedlichen Ergebnissen führen. Die Wohnfläche bestimmt den Anteil am Hausgeld, Mietvergleiche und den Wert der Immobilie.",
+    "example_usage": "Im Exposé standen 85 m² Wohnfläche, doch unsere eigene Messung nach der WoFlV ergab nur 79 m²."
+  },
+  "instandhaltungsruecklage": {
+    "source_hash": "1ba7444a9b8bb95e",
+    "definition_short": "Eine verpflichtende Rücklage der Wohnungseigentümer für künftige Instandhaltung und Reparaturen am Gebäude.",
+    "definition_long": "Die Instandhaltungsrücklage (seit der WEG-Reform 2020 auch Erhaltungsrücklage) ist eine Rücklage, in die Wohnungseigentümer als Teil ihres Hausgelds einzahlen müssen. Sie wird für künftige Instandhaltung, Reparaturen und Sanierungen am Gebäude angespart.\n\nEmpfohlen werden 7–12 € pro m² und Jahr, je nach Alter und Zustand des Gebäudes. Prüfen Sie beim Kauf einer Wohnung den aktuellen Stand der Instandhaltungsrücklage – ein geringer Bestand kann auf bevorstehende Sonderumlagen für aufgeschobene Instandhaltung hinweisen. Beim Verkauf der Wohnung wird die Rücklage nicht ausgezahlt; sie geht mit der Immobilie auf den Käufer über.",
+    "example_usage": "Die Eigentümergemeinschaft hatte eine Instandhaltungsrücklage von 180.000 € – ein gesunder Betrag für das Gebäude mit 20 Einheiten."
+  },
+  "zwangsversteigerung": {
+    "source_hash": "28b8483822303046",
+    "definition_short": "Eine gerichtlich angeordnete öffentliche Versteigerung einer Immobilie, meist weil ein Darlehen nicht mehr bedient wird.",
+    "definition_long": "Die Zwangsversteigerung ist ein gerichtlich überwachter Zwangsverkauf einer Immobilie, den meist ein Gläubiger (in der Regel eine Bank) beantragt, wenn der Eigentümer sein Darlehen nicht mehr bedient. Die Versteigerung findet am örtlichen Amtsgericht statt und ist öffentlich.\n\nVersteigerte Immobilien können deutlich unter dem Marktwert zu haben sein, bergen aber Risiken: kaum Gelegenheit zur Besichtigung, keine Gewährleistung des Verkäufers, bestehende Mietverhältnisse bleiben bestehen, und Sie müssen sofort eine Sicherheit von 10 % des Verkehrswerts leisten. Das Mindestgebot im ersten Termin liegt bei 50 % des Verkehrswerts (in besonderen Fällen 7/10). Die Finanzierung muss vorher gesichert sein.",
+    "example_usage": "Wir haben die Wohnung bei einer Zwangsversteigerung für 75 % des Verkehrswerts ersteigert und gegenüber dem Marktpreis über 80.000 € gespart."
+  },
+  "baulast": {
+    "source_hash": "895b9946515eaced",
+    "definition_short": "Eine öffentlich-rechtliche Verpflichtung, die auf einem Grundstück lastet und seine Nutzung oder Bebauung einschränkt.",
+    "definition_long": "Eine Baulast ist eine freiwillige Verpflichtung eines Grundstückseigentümers gegenüber dem Bauamt, auf seinem Grundstück etwas zu tun, zu dulden oder zu unterlassen. Anders als Eintragungen im Grundbuch werden Baulasten in einem eigenen Baulastenverzeichnis geführt, das das Bauamt verwaltet.\n\nTypische Beispiele sind ein Wegerecht zugunsten eines Nachbargrundstücks, die Einhaltung von Mindestabständen zwischen Gebäuden oder die Verpflichtung, eine bestimmte Zahl von Stellplätzen vorzuhalten. Baulasten binden auch alle künftigen Eigentümer. Holen Sie vor dem Kauf immer eine Baulastenauskunft beim örtlichen Bauamt ein – diese Beschränkungen sind im Grundbuch nicht zu sehen.",
+    "example_usage": "Die Baulastenauskunft ergab eine Baulast, nach der wir 3 Meter Abstand zur Grundstücksgrenze einhalten müssen."
+  },
+  "schufa": {
+    "source_hash": "8e28877f31407dbd",
+    "definition_short": "Die wichtigste Auskunftei in Deutschland, entscheidend für Immobilienkredite und Mietwohnungen.",
+    "definition_long": "Die Schufa (Schutzgemeinschaft für allgemeine Kreditsicherung) ist die wichtigste Wirtschaftsauskunftei in Deutschland, vergleichbar mit Kreditauskunfteien in anderen Ländern. Eine Schufa-Auskunft (Bonitätsauskunft) wird für praktisch jeden Antrag auf ein Immobiliendarlehen und für viele Mietbewerbungen verlangt.\n\nDer Schufa-Score reicht von 0 bis 100; je höher der Wert, desto besser die Kreditwürdigkeit. Einfluss haben unter anderem das bisherige Zahlungsverhalten, bestehende Kreditkonten und die Beständigkeit der Wohnadresse. Ausländische Käufer, die neu in Deutschland sind, haben oft noch keinen Schufa-Eintrag, was den Darlehensantrag erschweren kann. Einmal im Jahr können Sie bei der Schufa kostenlos eine Selbstauskunft (Datenkopie) anfordern.",
+    "example_usage": "Die Bank verlangte für den Darlehensantrag eine Schufa-Auskunft – unser Score von 97 half uns, günstige Konditionen zu bekommen."
+  },
+  "erbbaurecht": {
+    "source_hash": "2126b5b436de26f9",
+    "definition_short": "Ein langfristiges Recht, gegen einen jährlichen Erbbauzins Eigentümer eines Gebäudes auf fremdem Grund und Boden zu sein.",
+    "definition_long": "Beim Erbbaurecht gehört Ihnen das Haus oder die Wohnung, nicht aber das Grundstück darunter. Der Grundstückseigentümer, oft eine Stadt, Kirche oder Stiftung, räumt das Recht für eine feste Laufzeit ein, meist 60 bis 99 Jahre, und erhält dafür einen jährlichen Erbbauzins. Die Regeln ergeben sich aus dem Erbbaurechtsgesetz (ErbbauRG) und dem jeweiligen Vertrag, der in einem eigenen Grundbuch (Erbbaugrundbuch) eingetragen wird.\n\nWohnungen im Erbbaurecht sind meist günstiger zu kaufen, doch der Erbbauzins erhöht die laufenden Kosten, die Restlaufzeit beeinflusst Wert und Finanzierung, und für Verkauf oder Beleihung ist oft die Zustimmung des Grundstückseigentümers nötig.",
+    "example_usage": "Die Wohnung ist günstig, weil sie im Erbbaurecht mit 45 Jahren Restlaufzeit steht. Prüfen Sie also den Erbbauzins und ob Ihre Bank sie finanziert.",
+    "deep_dive": {
+      "example": "Eine 70-m²-Wohnung wird für 280.000 € angeboten, rund 25 % unter vergleichbaren Wohnungen in der Nähe. Sie steht im Erbbaurecht auf dem Grundstück einer kirchlichen Stiftung, mit 52 Jahren Restlaufzeit und einem an die Inflation gekoppelten Erbbauzins von 190 € im Monat. In zehn Jahren kostet allein der Erbbauzins fast 23.000 €, und die schrumpfende Restlaufzeit macht es später schwerer, die Wohnung zu verkaufen und zu finanzieren.",
+      "risks": [
+        "Der Erbbauzins ist meist an einen Index gekoppelt und kann mit der Inflation steigen.",
+        "Banken leihen weniger oder gar nichts, wenn die Restlaufzeit kurz ist (oft weniger als 30 bis 40 Jahre über die Darlehenslaufzeit hinaus).",
+        "Für Verkauf, Vermietung oder Beleihung der Wohnung ist oft die Zustimmung des Grundstückseigentümers nötig.",
+        "Verstoßen Sie schwer gegen den Vertrag, etwa indem Sie zwei Jahre lang keinen Erbbauzins zahlen, kann der Grundstückseigentümer die Immobilie vorzeitig zurückfordern (Heimfall).",
+        "Am Ende der Laufzeit geht das Gebäude auf den Grundstückseigentümer über, der die im Vertrag festgelegte Entschädigung zahlt – sie kann deutlich unter dem Marktwert liegen."
+      ],
+      "questions": [
+        "Wie viele Jahre läuft das Erbbaurecht noch, und lässt es sich verlängern?",
+        "Wie hoch ist der aktuelle Erbbauzins, und wie und wann wird er angepasst?",
+        "Wem gehört das Grundstück: der Stadt, einer Kirche, einer Stiftung oder einer Privatperson?",
+        "Wofür ist die Zustimmung des Grundstückseigentümers nötig (Verkauf, Vermietung, Beleihung, Umbau)?",
+        "Welche Entschädigung gibt es für das Gebäude, wenn die Laufzeit endet?",
+        "Würde der Grundstückseigentümer das Grundstück an die Eigentümer verkaufen?"
+      ]
+    }
+  },
+  "sonderumlage": {
+    "source_hash": "4eb5a27170c2bdb0",
+    "definition_short": "Eine einmalige Zahlung, die Wohnungseigentümer leisten müssen, wenn die Erhaltungsrücklage größere Kosten nicht decken kann.",
+    "definition_long": "Über eine Sonderumlage entscheidet die Eigentümerversammlung, wenn geplante oder dringende Kosten, etwa für ein neues Dach, die Fassade oder die Heizung, höher sind als das, was die Erhaltungsrücklage bezahlen kann. Jeder Eigentümer zahlt im Verhältnis zu seinem Miteigentumsanteil, sofern die Gemeinschaftsordnung nichts anderes bestimmt.\n\nFür Käufer ist der Zeitpunkt entscheidend: Eine vor dem Kauf beschlossene Umlage kann erst danach fällig werden. Lesen Sie deshalb die aktuellen Versammlungsprotokolle und regeln Sie im Kaufvertrag, wer zahlt.",
+    "example_usage": "Fragen Sie vor dem Kauf den Verwalter, ob bereits eine Sonderumlage beschlossen, aber noch nicht abgerufen wurde.",
+    "deep_dive": {
+      "example": "Die Eigentümerversammlung beschließt, das Dach für 240.000 € zu erneuern. In der Erhaltungsrücklage liegen 90.000 €, die übrigen 150.000 € werden deshalb als Sonderumlage erhoben. Zu Ihrer Wohnung gehören 85/1.000 Miteigentumsanteile, Ihr Anteil beträgt also 12.750 €, zahlbar innerhalb von drei Monaten.",
+      "risks": [
+        "Eine vor Ihrem Kauf beschlossene Umlage kann nach dem Kauf fällig werden, und zahlen muss in der Regel, wer am Fälligkeitstag Eigentümer ist.",
+        "Eine kleine Erhaltungsrücklage macht hohe Sonderumlagen wahrscheinlicher.",
+        "Bei älteren Gebäuden stehen oft Arbeiten an Dach, Fassade, Fenstern oder Heizung an; das Gebäudeenergiegesetz (GEG) drängt viele Gemeinschaften, alte Heizungen auszutauschen.",
+        "Seit der WEG-Reform 2020 genügt für die meisten Erhaltungsbeschlüsse die einfache Mehrheit – Sie können also überstimmt werden."
+      ],
+      "questions": [
+        "Kann ich die Protokolle der letzten drei Eigentümerversammlungen und die Beschluss-Sammlung einsehen?",
+        "Wie hoch ist die Erhaltungsrücklage, insgesamt und pro Quadratmeter?",
+        "Gibt es bereits beschlossene Sonderumlagen, die noch nicht fällig sind?",
+        "Welche größeren Arbeiten sind geplant oder im Gespräch (Dach, Fassade, Heizung, Aufzüge, Fenster)?",
+        "Regelt der Kaufvertrag, wer vor der Übergabe beschlossene Sonderumlagen zahlt?"
+      ]
+    }
+  },
+  "vorfaelligkeitsentschaedigung": {
+    "source_hash": "471802ec1c1bd379",
+    "definition_short": "Die Gebühr, die eine Bank verlangt, wenn Sie ein Darlehen mit festem Zinssatz vor Ablauf der Zinsbindung zurückzahlen.",
+    "definition_long": "Bei deutschen Immobiliendarlehen ist der Zinssatz meist für 10 bis 20 Jahre festgeschrieben. Zahlen Sie vorzeitig zurück, etwa weil Sie die Immobilie verkaufen, kann die Bank eine Vorfälligkeitsentschädigung verlangen, um die ihr entgehenden Zinsen auszugleichen. Die Höhe hängt von der restlichen Zinsbindung, der Restschuld und davon ab, wie stark sich die Marktzinsen verändert haben.\n\nZehn Jahre nach der vollständigen Auszahlung des Darlehens können Sie es mit einer Frist von sechs Monaten ohne Entschädigung zurückzahlen (§ 489 BGB). Auch jährliche Sondertilgungsrechte verringern die Restschuld ohne Gebühr.",
+    "example_usage": "Wenn Sie Deutschland in wenigen Jahren vielleicht wieder verlassen, fragen Sie nach Sondertilgung und Vorfälligkeitsentschädigung, bevor Sie sich für 15 Jahre Zinsbindung entscheiden.",
+    "deep_dive": {
+      "example": "Sie haben ein Darlehen über 300.000 € mit 3,8 % Zinsen und 15 Jahren Zinsbindung aufgenommen. Nach sechs Jahren werden Sie ins Ausland versetzt und verkaufen die Wohnung. Die Marktzinsen sind gesunken, der Bank entgehen also Zinsen, mit denen sie gerechnet hat, und sie verlangt eine Vorfälligkeitsentschädigung, die schnell fünfstellig werden kann.",
+      "risks": [
+        "Ein Verkauf während der Zinsbindung löst meist eine Vorfälligkeitsentschädigung aus – wichtig, wenn Sie Deutschland vielleicht wieder verlassen.",
+        "Die Entschädigung fällt höher aus, wenn die Marktzinsen seit Vertragsabschluss gesunken sind.",
+        "Zehn Jahre nach der vollständigen Auszahlung können Sie das Darlehen mit einer Frist von sechs Monaten ohne Entschädigung zurückzahlen, auch wenn die Zinsbindung länger läuft."
+      ],
+      "questions": [
+        "Wie viel kann ich jährlich ohne Entschädigung zurückzahlen (Sondertilgung), zum Beispiel 5 % des Darlehens?",
+        "Kann das Darlehen auf eine neue Immobilie übertragen werden, wenn ich verkaufe und neu kaufe (Objekttausch)?",
+        "Kann ein Käufer das Darlehen übernehmen?",
+        "Wie würde die Entschädigung berechnet, und kann ich ein Beispiel sehen?",
+        "Lohnt sich eine kürzere Zinsbindung, wenn ich bedenke, wie lange ich voraussichtlich bleibe?"
+      ]
+    }
+  }
+}

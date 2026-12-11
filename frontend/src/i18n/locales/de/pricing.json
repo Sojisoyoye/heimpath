@@ -21,9 +21,9 @@
     "heading": "Kostenlos, ohne Anmeldung",
     "tools": [
       "Rechner für Mieten oder Kaufen, Finanzierung, Kaufnebenkosten und Rendite",
-      "Glossar mit Immobilienbegriffen (auf Englisch)",
-      "{{count}} Immobiliengesetze verständlich erklärt (auf Englisch)",
-      "Artikel und Kaufratgeber (auf Englisch)"
+      "Glossar mit Immobilienbegriffen{{glossaryInEnglish}}",
+      "{{count}} Immobiliengesetze verständlich erklärt{{lawsInEnglish}}",
+      "Artikel und Kaufratgeber{{articlesInEnglish}}"
     ],
     "link": "Zu den kostenlosen Rechnern"
   },

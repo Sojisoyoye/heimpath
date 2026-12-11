@@ -4,7 +4,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { loadEnv } from "vite"
+import {
+  exactPages,
+  germanEnabled,
+  germanPath,
+  isLocalizedPage,
+  readLocalizedPages,
+} from "./scripts/localizedPages.mjs"
 
 // Suppress React's "act" warning in Node environment
 process.env.IS_REACT_ACT_ENVIRONMENT = "false"
@@ -87,17 +93,17 @@ const ROUTES = [
 ]
 
 // German versions (task #323), only when the build has the German flag on:
-// the pages in localizedPages.json again under /de.
-const env = { ...loadEnv("production", scriptDir, "VITE_"), ...process.env }
-const GERMAN_ROUTES =
-  env.VITE_FEATURE_GERMAN_ENABLED === "true"
-    ? JSON.parse(
-        readFileSync(
-          resolve(scriptDir, "src/common/constants/localizedPages.json"),
-          "utf-8",
-        ),
-      ).map((path) => (path === "/" ? "/de" : `/de${path}`))
-    : []
+// the pages in localizedPages.json again under /de, and the content pages
+// matching its "/*" prefixes (glossary terms), whose data the API then
+// returns in German.
+const LOCALIZED_PAGES = germanEnabled(scriptDir)
+  ? readLocalizedPages(scriptDir)
+  : []
+const GERMAN_ROUTES = exactPages(LOCALIZED_PAGES).map(germanPath)
+const GERMAN_CONTENT_ROUTES = CONTENT_ROUTES.filter((url) =>
+  isLocalizedPage(LOCALIZED_PAGES, url),
+).map(germanPath)
+const ALL_CONTENT_ROUTES = [...CONTENT_ROUTES, ...GERMAN_CONTENT_ROUTES]
 
 const META_KEY = /<meta\s[^>]*?\b(property|name)="([^"]+)"[^>]*>/g
 
@@ -144,16 +150,17 @@ async function backendReachable() {
   }
 }
 
-const contentRoutes = (await backendReachable()) ? CONTENT_ROUTES : []
-if (CONTENT_ROUTES.length > 0 && contentRoutes.length === 0) {
+const contentRoutes = (await backendReachable()) ? ALL_CONTENT_ROUTES : []
+if (ALL_CONTENT_ROUTES.length > 0 && contentRoutes.length === 0) {
   console.warn(
-    `  - backend at ${API_BASE} is unreachable; skipping ${CONTENT_ROUTES.length} content pages`,
+    `  - backend at ${API_BASE} is unreachable; skipping ${ALL_CONTENT_ROUTES.length} content pages`,
   )
 }
-let skipped = CONTENT_ROUTES.length - contentRoutes.length
+let skipped = ALL_CONTENT_ROUTES.length - contentRoutes.length
+const contentSet = new Set(ALL_CONTENT_ROUTES)
 
 for (const url of [...ROUTES, ...GERMAN_ROUTES, ...contentRoutes]) {
-  const isContent = CONTENT_ROUTES.includes(url)
+  const isContent = contentSet.has(url)
   try {
     const { html: appHtml, hasData } = await renderPage(url, {
       apiBase: API_BASE,
@@ -189,7 +196,7 @@ for (const url of [...ROUTES, ...GERMAN_ROUTES, ...contentRoutes]) {
     // Use replacer functions to prevent $ sequences in content (e.g. $$, $&)
     // from being misinterpreted as String.replace capture-group specials.
     let html = template.replace("<!--app-html-->", () => bodyHtml)
-    if (GERMAN_ROUTES.includes(url)) {
+    if (url === "/de" || url.startsWith("/de/")) {
       html = html.replace('<html lang="en">', '<html lang="de">')
     }
 
@@ -231,5 +238,5 @@ for (const url of [...ROUTES, ...GERMAN_ROUTES, ...contentRoutes]) {
 }
 
 console.log(
-  `\nSSG complete — ${ROUTES.length + GERMAN_ROUTES.length} static and ${CONTENT_ROUTES.length} content routes attempted, ${skipped} content routes skipped.`,
+  `\nSSG complete — ${ROUTES.length + GERMAN_ROUTES.length} static and ${ALL_CONTENT_ROUTES.length} content routes attempted, ${skipped} content routes skipped.`,
 )

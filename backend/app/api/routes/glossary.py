@@ -8,7 +8,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.api.deps import SessionDep, get_current_active_superuser
+from app.api.deps import RequestLanguage, SessionDep, get_current_active_superuser
+from app.content_i18n import localize
 from app.models import User
 from app.models.glossary import GlossaryCategory, GlossaryTerm
 from app.schemas.glossary import (
@@ -49,9 +50,9 @@ _CATEGORY_NAMES = {
 }
 
 
-def _term_to_summary(term: GlossaryTerm) -> GlossaryTermSummary:
-    """Convert a GlossaryTerm model to a summary schema."""
-    return GlossaryTermSummary(
+def _term_to_summary(term: GlossaryTerm, language: str = "en") -> GlossaryTermSummary:
+    """Convert a GlossaryTerm model to a summary schema in ``language``."""
+    summary = GlossaryTermSummary(
         id=term.id,
         term_de=term.term_de,
         term_en=term.term_en,
@@ -59,11 +60,13 @@ def _term_to_summary(term: GlossaryTerm) -> GlossaryTermSummary:
         definition_short=term.definition_short,
         category=GlossaryCategory(term.category),
     )
+    return localize("glossary", summary, term, language)
 
 
 @router.get("/")
 async def list_terms(
     session: SessionDep,
+    language: RequestLanguage,
     category: GlossaryCategory | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -74,7 +77,7 @@ async def list_terms(
     terms, total = get_terms(session, category=category, page=page, page_size=page_size)
 
     return GlossaryListResponse(
-        data=[_term_to_summary(t) for t in terms],
+        data=[_term_to_summary(t, language) for t in terms],
         total=total,
         page=page,
         page_size=page_size,
@@ -85,18 +88,20 @@ async def list_terms(
 async def search_glossary(
     q: Annotated[str, Query(min_length=2, description="Search query")],
     session: SessionDep,
+    language: RequestLanguage,
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> GlossarySearchResponse:
     """
     Search glossary terms using full-text search.
 
-    Searches across German terms, English translations, and definitions.
+    Searches across German terms, English translations, and definitions, and
+    in the reader's language across the translated definitions.
     """
-    terms = search_terms(session, q, limit)
+    terms = search_terms(session, q, limit, language)
 
     return GlossarySearchResponse(
         query=q,
-        results=[_term_to_summary(t) for t in terms],
+        results=[_term_to_summary(t, language) for t in terms],
         total=len(terms),
     )
 
@@ -126,6 +131,7 @@ async def list_categories(
 async def get_term(
     slug: str,
     session: SessionDep,
+    language: RequestLanguage,
 ) -> GlossaryTermDetail:
     """
     Get a specific glossary term with full details and resolved related terms.
@@ -142,7 +148,7 @@ async def get_term(
     related_slugs = term.related_terms or []
     related = get_related_terms(session, related_slugs)
 
-    return GlossaryTermDetail(
+    detail = GlossaryTermDetail(
         id=term.id,
         term_de=term.term_de,
         term_en=term.term_en,
@@ -152,8 +158,9 @@ async def get_term(
         category=GlossaryCategory(term.category),
         example_usage=term.example_usage,
         deep_dive=term.deep_dive,
-        related_terms=[_term_to_summary(r) for r in related],
+        related_terms=[_term_to_summary(r, language) for r in related],
     )
+    return localize("glossary", detail, term, language)
 
 
 # ---------------------------------------------------------------------------

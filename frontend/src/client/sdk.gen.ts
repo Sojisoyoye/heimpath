@@ -2096,7 +2096,8 @@ export class GlossaryService {
      * Search Glossary
      * Search glossary terms using full-text search.
      *
-     * Searches across German terms, English translations, and definitions.
+     * Searches across German terms, English translations, and definitions, and
+     * in the reader's language across the translated definitions.
      * @param data The data for the request.
      * @param data.q Search query
      * @param data.limit

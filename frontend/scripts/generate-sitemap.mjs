@@ -9,9 +9,23 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import {
+  germanEnabled,
+  germanPath,
+  isLocalizedPage,
+  readLocalizedPages,
+} from "./localizedPages.mjs"
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const SITEMAP_PATH = resolve(scriptDir, "../public/sitemap.xml")
+
+// German versions (task #323): with the German flag on, every page listed in
+// localizedPages.json (glossary terms included) gets a /de entry, and both
+// entries name each other as hreflang alternates. Off: no /de entries.
+const GERMAN_ON = germanEnabled(resolve(scriptDir, ".."))
+const LOCALIZED_PAGES = GERMAN_ON
+  ? readLocalizedPages(resolve(scriptDir, ".."))
+  : []
 
 // Kept in sync with SITE_URL in src/common/seo.ts — duplicated rather than
 // imported because this is a plain Node script run outside the Vite/TS build
@@ -142,20 +156,51 @@ function escapeXml(value) {
     .replaceAll("'", "&apos;")
 }
 
-function buildUrlEntry({ loc, changefreq, priority }) {
+function buildUrlEntry({ loc, changefreq, priority }, alternates = []) {
   return [
     "  <url>",
     `    <loc>${escapeXml(`${SITE_ORIGIN}${loc}`)}</loc>`,
     `    <lastmod>${TODAY}</lastmod>`,
     `    <changefreq>${changefreq}</changefreq>`,
     `    <priority>${priority}</priority>`,
+    ...alternates,
     "  </url>",
   ].join("\n")
 }
 
+/** hreflang links between the English and German version of a page. */
+function alternateLinks(loc) {
+  const english = `${SITE_ORIGIN}${loc}`
+  const german = `${SITE_ORIGIN}${germanPath(loc)}`
+  return [
+    ["en", english],
+    ["de", german],
+    ["x-default", english],
+  ].map(
+    ([lang, href]) =>
+      `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(href)}"/>`,
+  )
+}
+
+/** Each URL, followed by its German version where one exists. */
+function withGermanVersions(urls) {
+  return urls.flatMap((url) => {
+    if (!isLocalizedPage(LOCALIZED_PAGES, url.loc)) return [{ url }]
+    const alternates = alternateLinks(url.loc)
+    return [
+      { url, alternates },
+      { url: { ...url, loc: germanPath(url.loc) }, alternates },
+    ]
+  })
+}
+
 function buildSitemapXml(urls) {
-  const body = urls.map(buildUrlEntry).join("\n")
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+  const entries = withGermanVersions(urls)
+  const body = entries
+    .map(({ url, alternates }) => buildUrlEntry(url, alternates))
+    .join("\n")
+  const xhtml = GERMAN_ON ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ""
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${xhtml}>\n${body}\n</urlset>\n`
 }
 
 /**

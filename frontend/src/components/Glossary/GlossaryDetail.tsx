@@ -16,7 +16,7 @@ import type {
   GlossaryDeepDive,
   GlossaryTermDetail as GlossaryTermDetailType,
 } from "@/models/glossary"
-import { GlossaryCard } from "./GlossaryCard"
+import { englishEquivalent, GlossaryCard } from "./GlossaryCard"
 
 interface IProps {
   term?: GlossaryTermDetailType
@@ -106,11 +106,12 @@ function DeepDive(props: Readonly<{ deepDive: GlossaryDeepDive }>) {
 /** Default component. Full glossary term detail view. */
 function GlossaryDetail(props: Readonly<IProps>) {
   const { term, isLoading, className } = props
-  const { t } = useTranslation("learn")
+  const { t, i18n } = useTranslation("learn")
 
   if (isLoading || !term) {
     return <GlossaryDetailSkeleton />
   }
+  const englishTerm = englishEquivalent(term.termEn, i18n.language)
 
   return (
     <article className={cn("mx-auto max-w-4xl space-y-8", className)}>
@@ -131,8 +132,13 @@ function GlossaryDetail(props: Readonly<IProps>) {
       />
 
       <header className="space-y-3">
-        <h1 className={PAGE_TITLE_CLASS}>{term.termDe}</h1>
-        <p className="text-lg text-muted-foreground">{term.termEn}</p>
+        {/* Long compounds (Vorfälligkeitsentschädigung) wrap on phones. */}
+        <h1 className={cn(PAGE_TITLE_CLASS, "hyphens-auto break-words")}>
+          {term.termDe}
+        </h1>
+        {englishTerm && (
+          <p className="text-lg text-muted-foreground">{englishTerm}</p>
+        )}
         <p className="text-sm text-muted-foreground">
           {t(`glossary.categories.${term.category}`)}
         </p>

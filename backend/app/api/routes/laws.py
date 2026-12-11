@@ -12,12 +12,14 @@ from sqlmodel import Session
 from app.api.deps import (
     CurrentUser,
     OptionalCurrentUser,
+    RequestLanguage,
     SessionDep,
     get_current_active_superuser,
     get_db,
 )
+from app.content_i18n import localize, localize_child
 from app.models import User
-from app.models.legal import LawCategory, PropertyTypeApplicability
+from app.models.legal import Law, LawCategory, PropertyTypeApplicability
 from app.models.notification import NotificationType
 from app.schemas.legal import (
     BookmarkCreate,
@@ -78,8 +80,22 @@ router = APIRouter(prefix="/laws", tags=["laws"])
 _SuperUserDep = Annotated[User, Depends(get_current_active_superuser)]
 
 
+def _law_summary(law: Law, language: str) -> LawSummary:
+    """A law's summary schema in ``language`` (English when untranslated)."""
+    summary = LawSummary(
+        id=law.id,
+        citation=law.citation,
+        title_en=law.title_en,
+        category=LawCategory(law.category),
+        property_type=PropertyTypeApplicability(law.property_type),
+        one_line_summary=law.one_line_summary,
+    )
+    return localize("laws", summary, law, language)
+
+
 @router.get("/", response_model=LawListResponse)
 async def list_laws(
+    language: RequestLanguage,
     session: Session = Depends(get_db),
     category: LawCategory | None = None,
     property_type: PropertyTypeApplicability | None = None,
@@ -105,17 +121,7 @@ async def list_laws(
 
     laws, total = get_laws(session, filters)
 
-    law_summaries = [
-        LawSummary(
-            id=law.id,
-            citation=law.citation,
-            title_en=law.title_en,
-            category=LawCategory(law.category),
-            property_type=PropertyTypeApplicability(law.property_type),
-            one_line_summary=law.one_line_summary,
-        )
-        for law in laws
-    ]
+    law_summaries = [_law_summary(law, language) for law in laws]
 
     return LawListResponse(
         data=law_summaries,
@@ -128,6 +134,7 @@ async def list_laws(
 
 @router.get("/search", response_model=LawSearchResponse)
 async def search_laws(
+    language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
     limit: int = Query(20, ge=1, le=50),
     session: Session = Depends(get_db),
@@ -138,16 +145,11 @@ async def search_laws(
     Searches across titles, summaries, and detailed explanations.
     Returns results ranked by relevance.
     """
-    results = svc_search_laws(session, q, limit)
+    results = svc_search_laws(session, q, limit, language)
 
     search_results = [
         LawSearchResult(
-            id=law.id,
-            citation=law.citation,
-            title_en=law.title_en,
-            category=LawCategory(law.category),
-            property_type=PropertyTypeApplicability(law.property_type),
-            one_line_summary=law.one_line_summary,
+            **_law_summary(law, language).model_dump(),
             relevance_score=min(score, 1.0),  # Normalize to 0-1
             matched_fields=[],  # TODO: Add matched field tracking
         )
@@ -194,6 +196,7 @@ def _get_category_description(category: LawCategory) -> str:
 )
 async def get_laws_for_journey_step(
     step_content_key: str,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> JourneyStepLawsResponse:
     """
@@ -205,14 +208,7 @@ async def get_laws_for_journey_step(
 
     law_responses = [
         JourneyStepLawResponse(
-            law=LawSummary(
-                id=law.id,
-                citation=law.citation,
-                title_en=law.title_en,
-                category=LawCategory(law.category),
-                property_type=PropertyTypeApplicability(law.property_type),
-                one_line_summary=law.one_line_summary,
-            ),
+            law=_law_summary(law, language),
             relevance_score=score,
         )
         for law, score in results
@@ -228,6 +224,7 @@ async def get_laws_for_journey_step(
 @router.get("/bookmarks", response_model=BookmarkListResponse)
 async def get_bookmarks(
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> BookmarkListResponse:
     """
@@ -241,14 +238,7 @@ async def get_bookmarks(
             law_id=bookmark.law_id,
             notes=bookmark.notes,
             created_at=bookmark.created_at,
-            law=LawSummary(
-                id=bookmark.law.id,
-                citation=bookmark.law.citation,
-                title_en=bookmark.law.title_en,
-                category=LawCategory(bookmark.law.category),
-                property_type=PropertyTypeApplicability(bookmark.law.property_type),
-                one_line_summary=bookmark.law.one_line_summary,
-            ),
+            law=_law_summary(bookmark.law, language),
         )
         for bookmark in bookmarks
     ]
@@ -262,6 +252,7 @@ async def get_bookmarks(
 @router.get("/{law_id}", response_model=LawDetailResponse)
 async def get_law(
     law_id: uuid.UUID,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
     current_user: OptionalCurrentUser = None,
 ) -> LawDetailResponse:
@@ -281,15 +272,7 @@ async def get_law(
     # Get related laws
     related_laws = get_related_laws(session, law_id)
     related_law_summaries = [
-        LawSummary(
-            id=related.id,
-            citation=related.citation,
-            title_en=related.title_en,
-            category=LawCategory(related.category),
-            property_type=PropertyTypeApplicability(related.property_type),
-            one_line_summary=related.one_line_summary,
-        )
-        for related in related_laws
+        _law_summary(related, language) for related in related_laws
     ]
 
     # Check bookmark status
@@ -299,34 +282,48 @@ async def get_law(
 
     # Build court rulings response
     court_rulings = [
-        CourtRulingResponse(
-            id=ruling.id,
-            court_name=ruling.court_name,
-            case_number=ruling.case_number,
-            ruling_date=ruling.ruling_date,
-            title=ruling.title,
-            summary=ruling.summary,
-            significance=ruling.significance,
-            source_url=ruling.source_url,
+        localize_child(
+            "laws",
+            "court_rulings",
+            CourtRulingResponse(
+                id=ruling.id,
+                court_name=ruling.court_name,
+                case_number=ruling.case_number,
+                ruling_date=ruling.ruling_date,
+                title=ruling.title,
+                summary=ruling.summary,
+                significance=ruling.significance,
+                source_url=ruling.source_url,
+            ),
+            law,
+            ruling,
+            language,
         )
         for ruling in law.court_rulings
     ]
 
     # Build state variations response
     state_variations = [
-        StateVariationResponse(
-            id=variation.id,
-            state_code=variation.state_code,
-            state_name=variation.state_name,
-            variation_title=variation.variation_title,
-            variation_value=variation.variation_value,
-            variation_description=variation.variation_description,
-            effective_date=variation.effective_date,
+        localize_child(
+            "laws",
+            "state_variations",
+            StateVariationResponse(
+                id=variation.id,
+                state_code=variation.state_code,
+                state_name=variation.state_name,
+                variation_title=variation.variation_title,
+                variation_value=variation.variation_value,
+                variation_description=variation.variation_description,
+                effective_date=variation.effective_date,
+            ),
+            law,
+            variation,
+            language,
         )
         for variation in law.state_variations
     ]
 
-    return LawDetailResponse(
+    detail = LawDetailResponse(
         id=law.id,
         citation=law.citation,
         title_de=law.title_de,
@@ -352,6 +349,7 @@ async def get_law(
         related_laws=related_law_summaries,
         is_bookmarked=law_is_bookmarked,
     )
+    return localize("laws", detail, law, language)
 
 
 @router.post(
@@ -363,6 +361,7 @@ async def create_bookmark(
     law_id: uuid.UUID,
     request: BookmarkCreate,
     current_user: CurrentUser,
+    language: RequestLanguage,
     session: Session = Depends(get_db),
 ) -> BookmarkResponse:
     """
@@ -403,14 +402,7 @@ async def create_bookmark(
         law_id=bookmark.law_id,
         notes=bookmark.notes,
         created_at=bookmark.created_at,
-        law=LawSummary(
-            id=bookmark.law.id,
-            citation=bookmark.law.citation,
-            title_en=bookmark.law.title_en,
-            category=LawCategory(bookmark.law.category),
-            property_type=PropertyTypeApplicability(bookmark.law.property_type),
-            one_line_summary=bookmark.law.one_line_summary,
-        ),
+        law=_law_summary(bookmark.law, language),
     )
 
 

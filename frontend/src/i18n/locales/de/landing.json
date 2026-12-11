@@ -17,8 +17,8 @@
     "home": "Startseite",
     "tools": "Kostenlose Rechner",
     "guides": "Städteführer (auf Englisch)",
-    "laws": "Gesetze (auf Englisch)",
-    "glossary": "Glossar (auf Englisch)",
+    "laws": "Gesetze{{lawsInEnglish}}",
+    "glossary": "Glossar{{glossaryInEnglish}}",
     "pricing": "Preise",
     "light": "Hell",
     "dark": "Dunkel",
@@ -124,7 +124,7 @@
       },
       "law": {
         "title": "Deutsches Immobilienrecht",
-        "description": "Verständliche Leitfäden (auf Englisch) zu den Gesetzen, die für Käufer wichtig sind."
+        "description": "Verständliche Leitfäden{{lawsInEnglish}} zu den Gesetzen, die für Käufer wichtig sind."
       }
     }
   },
@@ -180,7 +180,7 @@
       "transferTax": "Grunderwerbsteuer für jedes Bundesland",
       "allStates": "Alle {{states}} Bundesländer",
       "legal": "Rechtliche Erklärungen",
-      "laws": "{{laws}} Gesetze verständlich erklärt (auf Englisch)",
+      "laws": "{{laws}} Gesetze verständlich erklärt{{lawsInEnglish}}",
       "evaluation": "Immobilienbewertung",
       "evaluationValue": "Cashflow, Rendite & Kosten",
       "plan": "Kaufplan Schritt für Schritt",
@@ -217,8 +217,8 @@
       "mortgageCalculator": "Finanzierungsrechner",
       "roiCalculator": "Renditerechner",
       "guides": "Städteführer (auf Englisch)",
-      "laws": "Gesetze (auf Englisch)",
-      "glossary": "Glossar (auf Englisch)",
+      "laws": "Gesetze{{lawsInEnglish}}",
+      "glossary": "Glossar{{glossaryInEnglish}}",
       "contact": "Kontakt",
       "terms": "AGB",
       "privacy": "Datenschutz",
