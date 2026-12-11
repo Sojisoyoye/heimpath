@@ -297,6 +297,19 @@ class TestDeepDive:
             assert parsed.risks
             assert parsed.questions
 
+    def test_slugify_transliterates_accents(self) -> None:
+        assert _slugify("Exposé") == "expose"
+        assert _slugify("Vorfälligkeitsentschädigung") == (
+            "vorfaelligkeitsentschaedigung"
+        )
+        assert _slugify("Grundstück") == "grundstueck"
+        assert _slugify("Straße") == "strasse"
+
+    def test_every_related_term_links_to_a_seeded_term(self) -> None:
+        seeded_slugs = {_slugify(t["term_de"]) for t in TERMS}
+        related = {r for t in TERMS for r in t.get("related_terms", [])}
+        assert related <= seeded_slugs
+
     def test_seed_backfills_existing_terms_without_overwriting(
         self, db: Session
     ) -> None:

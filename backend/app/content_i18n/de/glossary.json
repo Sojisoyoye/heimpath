@@ -12,9 +12,9 @@
     "example_usage": "Der Notar setzt einen Beurkundungstermin an, bei dem der gesamte Kaufvertrag vorgelesen wird – das schreibt das deutsche Recht vor."
   },
   "grundbuch": {
-    "source_hash": "a69496ba85d199be",
+    "source_hash": "bacc9c06b34f20c9",
     "definition_short": "Das amtliche öffentliche Register, in dem Eigentum und Belastungen von Grundstücken eingetragen sind.",
-    "definition_long": "Das Grundbuch ist das amtliche Register für Grundstücke in Deutschland und wird von den örtlichen Amtsgerichten geführt. Es gibt verbindlich Auskunft über Eigentum, Grundpfandrechte, Dienstbarkeiten und andere Rechte oder Beschränkungen, die mit einem Grundstück verbunden sind.\n\nDas Grundbuch ist in drei Abteilungen gegliedert: Abteilung I nennt den oder die aktuellen Eigentümer, Abteilung II enthält Lasten und Beschränkungen (z. B. Wegerechte oder Baubeschränkungen) und Abteilung III Hypotheken und Grundschulden. Das Eigentum geht rechtlich erst über, wenn der neue Eigentümer in Abteilung I eingetragen ist.",
+    "definition_long": "Das Grundbuch ist das amtliche Register für Grundstücke in Deutschland und wird von den örtlichen Amtsgerichten geführt. Es gibt verbindlich Auskunft über Eigentum, Grundpfandrechte, Dienstbarkeiten und andere Rechte oder Beschränkungen, die mit einem Grundstück verbunden sind.\n\nNeben dem Bestandsverzeichnis hat das Grundbuch drei Abteilungen: Abteilung I nennt den oder die aktuellen Eigentümer, Abteilung II enthält Lasten und Beschränkungen (z. B. Wegerechte oder Baubeschränkungen) und Abteilung III Hypotheken und Grundschulden. Das Eigentum geht rechtlich erst über, wenn der neue Eigentümer in Abteilung I eingetragen ist.",
     "example_usage": "Fordern Sie vor dem Kauf immer einen aktuellen Grundbuchauszug an – er zeigt alle Grundpfandrechte und Belastungen der Immobilie."
   },
   "grundbuchauszug": {
@@ -41,7 +41,7 @@
     "definition_long": "Ein Makler bringt Käufer und Verkäufer (oder Vermieter und Mieter) zusammen. In Deutschland brauchen Makler eine Gewerbeerlaubnis nach § 34c GewO und müssen besondere Vorschriften einhalten.\n\nSeit Dezember 2020 regeln §§ 656a–656d BGB die Provision beim Kauf einer Wohnung oder eines Einfamilienhauses: Ist der Makler für Käufer und Verkäufer tätig, wird die Provision zu gleichen Teilen geteilt; hat nur der Verkäufer den Makler beauftragt, darf vom Käufer höchstens die Hälfte verlangt werden, und zwar erst, wenn der Verkäufer seinen Anteil gezahlt hat. (Das Bestellerprinzip, nach dem zahlt, wer den Makler beauftragt, gilt bei der Vermietung.) Die Provisionssätze unterscheiden sich je nach Bundesland und liegen meist bei 3–7 % des Kaufpreises (aufgeteilt zwischen Käufer und Verkäufer). Der Makler erhält seine Provision nur, wenn das Geschäft erfolgreich abgeschlossen wird.",
     "example_usage": "Unser Makler fand drei passende Wohnungen und vereinbarte innerhalb einer Woche Besichtigungen."
   },
-  "expos": {
+  "expose": {
     "source_hash": "4918fab4cad07039",
     "definition_short": "Eine ausführliche Objektbeschreibung, die der Makler oder Verkäufer erstellt.",
     "definition_long": "Ein Exposé ist eine umfassende Beschreibung einer Immobilie, die zum Kauf oder zur Miete angeboten wird. Es enthält in der Regel Fotos, Grundrisse, Angaben zur Lage, technische Daten, Werte aus dem Energieausweis und den Angebotspreis.\n\nEin gutes Exposé nennt Wohnfläche, Grundstücksfläche, Baujahr, bisherige Renovierungen, Energieeffizienzklasse, monatliche Kosten (bei Wohnungen das Hausgeld) und den Zustand der Immobilie. Es ist das wichtigste Vermarktungsdokument des Maklers und oft die erste Information, die Kaufinteressenten erhalten.",
@@ -76,9 +76,9 @@
     "example_usage": "Laut Energieausweis lag das Haus in Effizienzklasse F – ein Hinweis auf hohe Heizkosten und möglichen Sanierungsbedarf."
   },
   "grunderwerbsteuer": {
-    "source_hash": "53865df109a3a343",
+    "source_hash": "35362ec07fcd3b9d",
     "definition_short": "Eine einmalige Steuer, die der Käufer beim Erwerb einer Immobilie in Deutschland zahlt.",
-    "definition_long": "Die Grunderwerbsteuer wird beim Kauf einer Immobilie erhoben. Der Steuersatz hängt vom Bundesland ab und liegt zwischen 3,5 % und 6,5 % des Kaufpreises. Sie gehört zu den größten Kaufnebenkosten eines Immobilienkaufs.\n\nDie Steuer entsteht mit dem notariell beurkundeten Kaufvertrag und muss bezahlt sein, bevor die Eigentumsumschreibung abgeschlossen werden kann. Nach der Zahlung stellt das Finanzamt die Unbedenklichkeitsbescheinigung aus, die für die Eintragung im Grundbuch erforderlich ist. Die Steuer kann nicht über das Darlehen finanziert werden – sie muss aus den eigenen Mitteln des Käufers kommen.",
+    "definition_long": "Die Grunderwerbsteuer wird beim Kauf einer Immobilie erhoben. Der Steuersatz hängt vom Bundesland ab und liegt zwischen 3,5 % und 6,5 % des Kaufpreises. Sie gehört zu den größten Kaufnebenkosten eines Immobilienkaufs.\n\nDie Steuer entsteht mit dem notariell beurkundeten Kaufvertrag und muss bezahlt sein, bevor die Eigentumsumschreibung abgeschlossen werden kann. Nach der Zahlung stellt das Finanzamt die Unbedenklichkeitsbescheinigung aus, die für die Eintragung im Grundbuch erforderlich ist. Banken erwarten in der Regel, dass Sie die Kaufnebenkosten einschließlich der Grunderwerbsteuer aus eigenen Mitteln bezahlen; manche Banken finanzieren bis zu 110 % des Kaufpreises einschließlich der Kaufnebenkosten, allerdings zu höheren Zinsen.",
     "example_usage": "In Berlin beträgt die Grunderwerbsteuer 6,0 %. Für eine Wohnung zu 400.000 € zahlen Sie also allein 24.000 € Grunderwerbsteuer."
   },
   "notarkosten": {
@@ -94,9 +94,9 @@
     "example_usage": "Die Grundsteuer für die Wohnung betrug 480 € im Jahr und war in den monatlichen Nebenkosten des Mieters enthalten."
   },
   "maklerprovision": {
-    "source_hash": "8e596f1457790a4e",
+    "source_hash": "9099acd28ae19db5",
     "definition_short": "Die Provision, die der Makler bei erfolgreichem Verkauf erhält.",
-    "definition_long": "Die Maklerprovision ist die Vergütung des Maklers für die Vermittlung eines Immobilienverkaufs. Seit Dezember 2020 muss bei Wohnimmobilien derjenige, der den Makler beauftragt hat, mindestens die Hälfte der Provision zahlen.\n\nDie Provisionssätze unterscheiden sich je nach Region: In den meisten Bundesländern liegen sie bei 3,0–3,57 % für jede Partei (Käufer und Verkäufer), insgesamt also bei 6–7,14 % einschließlich Mehrwertsteuer. In einigen Bundesländern zahlt traditionell der Verkäufer die gesamte Provision. Fällig wird die Provision erst, wenn der Kaufvertrag beurkundet und rechtswirksam ist.",
+    "definition_long": "Die Maklerprovision ist die Vergütung des Maklers für die Vermittlung eines Immobilienverkaufs. Seit Dezember 2020 regeln §§ 656a–656d BGB die Provision, wenn ein Verbraucher eine Wohnung oder ein Einfamilienhaus kauft: Ist der Makler für Käufer und Verkäufer tätig, wird die Provision zu gleichen Teilen geteilt; hat nur der Verkäufer den Makler beauftragt, darf vom Käufer höchstens die Hälfte verlangt werden, und zwar erst, wenn der Verkäufer seinen Anteil gezahlt hat. (Das Bestellerprinzip, nach dem zahlt, wer den Makler beauftragt, gilt bei der Vermietung.)\n\nDie Provisionssätze unterscheiden sich je nach Region: In den meisten Bundesländern liegen sie bei 3,0–3,57 % für jede Partei (Käufer und Verkäufer), insgesamt also bei 6–7,14 % einschließlich Mehrwertsteuer. In einigen Bundesländern zahlt traditionell der Verkäufer die gesamte Provision. Fällig wird die Provision erst, wenn der Kaufvertrag beurkundet und rechtswirksam ist.",
     "example_usage": "Die Maklerprovision betrug für Käufer und Verkäufer je 3,57 % und erhöhte unsere Kaufkosten um 12.495 €."
   },
   "nebenkosten": {
@@ -158,10 +158,10 @@
     "example_usage": "Mit 30 % Eigenkapital lag unser Beleihungsauslauf bei 70 % – damit bekamen wir die beste Zinsstufe der Bank."
   },
   "eigenkapital": {
-    "source_hash": "ab65a5e86721cd80",
+    "source_hash": "ffc25c844f84cbb8",
     "definition_short": "Die eigenen Mittel des Käufers, mit denen er einen Teil des Immobilienkaufs finanziert.",
     "definition_long": "Eigenkapital ist das eigene Geld des Käufers, das in den Immobilienkauf fließt – also der Teil, der nicht über ein Bankdarlehen finanziert wird. Deutsche Banken verlangen in der Regel, dass Käufer mindestens die Kaufnebenkosten (7–15 % des Kaufpreises) aus Eigenkapital bezahlen; die meisten empfehlen 20–30 % der Gesamtkosten.\n\nAls Eigenkapital kommen Ersparnisse, Wertpapiere, das in vorhandenen Immobilien gebundene Vermögen, Schenkungen aus der Familie und Bausparverträge infrage. Mehr Eigenkapital führt zu besseren Darlehenskonditionen (niedrigerer Beleihungsauslauf). Eine Vollfinanzierung (ohne Eigenkapital) ist in Deutschland selten und Kreditnehmern mit sehr gutem Einkommen und hervorragender Bonität vorbehalten.",
-    "example_usage": "Wir hatten 100.000 € Eigenkapital – genug für 20 % Anzahlung plus alle Kaufnebenkosten für unsere Wohnung zu 400.000 €."
+    "example_usage": "Für unsere Wohnung zu 400.000 € brauchten wir rund 120.000 € Eigenkapital: 80.000 € für 20 % Anzahlung plus rund 40.000 € (etwa 10 %) für die Kaufnebenkosten."
   },
   "sondertilgung": {
     "source_hash": "0d195bee32af10a4",
@@ -182,9 +182,9 @@
     "example_usage": "Unser Annuitätendarlehen hat eine Monatsrate von 1.400 € – derzeit 700 € Zinsen und 700 € Tilgung."
   },
   "bgb": {
-    "source_hash": "73ff5a132b3fcd90",
+    "source_hash": "a262597b9f9590be",
     "definition_short": "Das grundlegende Gesetzbuch des Zivilrechts, das Verträge, Eigentum und Schuldverhältnisse in Deutschland regelt.",
-    "definition_long": "Das Bürgerliche Gesetzbuch (BGB) ist das deutsche Zivilgesetzbuch und wurde 1900 erlassen. Es ist die wichtigste Quelle des Privatrechts und regelt Vertragsbeziehungen, Eigentumsrechte, Familienrecht und Erbrecht. Für Immobilien sind vor allem Buch 2 (Schuldrecht, insbesondere Kaufverträge) und Buch 3 (Sachenrecht) wichtig.\n\nWichtige Vorschriften des BGB für Immobilienkäufer sind § 433 (Pflichten aus dem Kaufvertrag), § 311b (Beurkundungspflicht), §§ 434–441 (Gewährleistung für Mängel), §§ 535–580a (Mietrecht) und § 925 (Auflassung). Wer die einschlägigen Vorschriften des BGB kennt, weiß als ausländischer Käufer besser über seine Rechte und Pflichten Bescheid.",
+    "definition_long": "Das Bürgerliche Gesetzbuch (BGB) ist das deutsche Zivilgesetzbuch; es wurde 1896 erlassen und gilt seit dem 1. Januar 1900. Es ist die wichtigste Quelle des Privatrechts und regelt Vertragsbeziehungen, Eigentumsrechte, Familienrecht und Erbrecht. Für Immobilien sind vor allem Buch 2 (Schuldrecht, insbesondere Kaufverträge) und Buch 3 (Sachenrecht) wichtig.\n\nWichtige Vorschriften des BGB für Immobilienkäufer sind § 433 (Pflichten aus dem Kaufvertrag), § 311b (Beurkundungspflicht), §§ 434–441 (Gewährleistung für Mängel), §§ 535–580a (Mietrecht) und § 925 (Auflassung). Wer die einschlägigen Vorschriften des BGB kennt, weiß als ausländischer Käufer besser über seine Rechte und Pflichten Bescheid.",
     "example_usage": "Nach § 311b BGB müssen alle Kaufverträge über Immobilien notariell beurkundet werden, um rechtsverbindlich zu sein."
   },
   "weg": {
@@ -248,9 +248,9 @@
     "example_usage": "Laut Nebenkostenabrechnung hatten wir 340 € zu viel gezahlt, die der Vermieter auf unser Konto zurücküberwies."
   },
   "staffelmiete": {
-    "source_hash": "1591919f6ebc459f",
+    "source_hash": "32a9d8ade622c34a",
     "definition_short": "Eine Mietvereinbarung mit im Voraus festgelegten Mieterhöhungen in bestimmten Abständen.",
-    "definition_long": "Bei einer Staffelmiete werden künftige Mieterhöhungen schon bei Vertragsschluss im Mietvertrag festgelegt. Die Erhöhungen werden als feste Beträge oder Prozentsätze in bestimmten Abständen (meist jährlich) vereinbart.\n\nFür Vermieter liegt der Vorteil in planbar steigenden Einnahmen ohne förmliches Mieterhöhungsverfahren. Mieter wissen genau, welche Kosten auf sie zukommen. Während der Staffelmiete darf der Vermieter keine weiteren Mieterhöhungen verlangen (etwa unter Berufung auf den Mietspiegel). Anpassungen der Betriebskosten sind jedoch weiterhin möglich. Die Mietpreisbremse gilt für die Ausgangsmiete, nicht aber für die vereinbarten Staffeln.",
+    "definition_long": "Bei einer Staffelmiete werden künftige Mieterhöhungen schon bei Vertragsschluss im Mietvertrag festgelegt. Die Staffeln werden in bestimmten Abständen (meist jährlich) festgelegt und müssen als Betrag in Euro angegeben werden, entweder als neue Miete oder als Erhöhungsbetrag, nicht als Prozentsatz (§ 557a BGB).\n\nFür Vermieter liegt der Vorteil in planbar steigenden Einnahmen ohne förmliches Mieterhöhungsverfahren. Mieter wissen genau, welche Kosten auf sie zukommen. Während der Staffelmiete darf der Vermieter keine weiteren Mieterhöhungen verlangen (etwa unter Berufung auf den Mietspiegel). Anpassungen der Betriebskosten sind jedoch weiterhin möglich. Wo die Mietpreisbremse gilt, erfasst sie nicht nur die Ausgangsmiete, sondern jede Staffel: Jede Staffel wird an der ortsüblichen Vergleichsmiete zu dem Zeitpunkt gemessen, zu dem sie wirksam wird (§ 557a Abs. 4 BGB).",
     "example_usage": "Unsere Staffelmiete beginnt bei 1.000 € Kaltmiete und steigt fünf Jahre lang um 30 € pro Jahr."
   },
   "eigenbedarf": {
@@ -283,9 +283,9 @@
     "example_usage": "Wir haben in Hamburg eine 3-Zimmer-Eigentumswohnung gekauft – 85 m² mit Balkon und Tiefgaragenstellplatz."
   },
   "einfamilienhaus": {
-    "source_hash": "e7c157a3585dc350",
-    "definition_short": "Ein freistehendes Haus für eine Familie auf einem eigenen Grundstück.",
-    "definition_long": "Ein Einfamilienhaus (EFH) ist ein eigenständiges, freistehendes Haus für eine einzelne Familie. Es steht auf einem eigenen Grundstück, sodass der Eigentümer allein über Gebäude und Grundstück bestimmt. Es gibt weder eine Eigentümergemeinschaft noch eine gemeinsame Verwaltung.\n\nEinfamilienhäuser sind vor allem in Vororten und ländlichen Gegenden verbreitet. Sie bieten ein Höchstmaß an Privatsphäre und Gestaltungsfreiheit, sind aber mit höheren Instandhaltungskosten und mehr Verantwortung verbunden. Zu den Varianten gehören Reihenhaus, Doppelhaushälfte und freistehendes Haus.",
+    "source_hash": "8c48a07900a286ae",
+    "definition_short": "Ein Haus für einen einzelnen Haushalt auf einem eigenen Grundstück.",
+    "definition_long": "Ein Einfamilienhaus (EFH) ist ein Haus für einen einzelnen Haushalt, das frei stehen oder an ein Nachbarhaus angebaut sein kann. Es steht auf einem eigenen Grundstück, sodass der Eigentümer allein über Gebäude und Grundstück bestimmt. Es gibt weder eine Eigentümergemeinschaft noch eine gemeinsame Verwaltung.\n\nEinfamilienhäuser sind vor allem in Vororten und ländlichen Gegenden verbreitet. Sie bieten ein Höchstmaß an Privatsphäre und Gestaltungsfreiheit, sind aber mit höheren Instandhaltungskosten und mehr Verantwortung verbunden. Zu den Varianten gehören Reihenhaus, Doppelhaushälfte und freistehendes Haus.",
     "example_usage": "Wir haben am Stadtrand ein Einfamilienhaus mit 500 m² Grundstück und Garage gefunden."
   },
   "mehrfamilienhaus": {
@@ -319,9 +319,9 @@
     "example_usage": "Wir haben eine Neubauwohnung vom Bauträger gekauft und die Zahlungen gemäß MaBV auf 7 Bauabschnitte verteilt."
   },
   "mietspiegel": {
-    "source_hash": "1413a3220526b65e",
+    "source_hash": "73043ccad3ffe916",
     "definition_short": "Eine amtliche Übersicht über die ortsüblichen Mieten vergleichbarer Wohnungen.",
-    "definition_long": "Der Mietspiegel ist eine amtliche oder qualifizierte Übersicht über die üblichen Mieten in einer Gemeinde und dient als Grundlage für die Festlegung von Mieten und bei Streit über Mieterhöhungen. Er weist Durchschnittsmieten (Kaltmiete pro m²) nach Merkmalen wie Größe, Baujahr, Zustand und Lage der Wohnung aus.\n\nEs gibt zwei Arten: den einfachen Mietspiegel (auf Grundlage von Erhebungen) und den qualifizierten Mietspiegel (nach wissenschaftlichen Grundsätzen erstellt). Der Mietspiegel ist das wichtigste Instrument, um festzustellen, ob eine Miete im Rahmen der ortsüblichen Vergleichsmiete liegt. Vermieter müssen sich bei Mieterhöhungsverlangen auf ihn beziehen, und er ist zentral für die Durchsetzung der Mietpreisbremse.",
+    "definition_long": "Der Mietspiegel ist eine amtliche oder qualifizierte Übersicht über die üblichen Mieten in einer Gemeinde und dient als Grundlage für die Festlegung von Mieten und bei Streit über Mieterhöhungen. Er weist Durchschnittsmieten (Kaltmiete pro m²) nach Merkmalen wie Größe, Baujahr, Zustand und Lage der Wohnung aus.\n\nEs gibt zwei Arten: den einfachen Mietspiegel (auf Grundlage von Erhebungen) und den qualifizierten Mietspiegel (nach wissenschaftlichen Grundsätzen erstellt). Der Mietspiegel ist das wichtigste Instrument, um festzustellen, ob eine Miete im Rahmen der ortsüblichen Vergleichsmiete liegt. Er ist zentral für die Durchsetzung der Mietpreisbremse und eine der Möglichkeiten, mit denen ein Vermieter eine Mieterhöhung bis zur ortsüblichen Vergleichsmiete begründen kann; nach § 558a BGB kommen auch eine Mietdatenbank, ein Sachverständigengutachten oder drei Vergleichswohnungen infrage. Gibt es einen qualifizierten Mietspiegel, muss der Vermieter dessen Angaben zusätzlich im Mieterhöhungsverlangen nennen.",
     "example_usage": "Laut Berliner Mietspiegel liegt die Vergleichsmiete für unseren Wohnungstyp bei 9,50 €/m², das Mieterhöhungsverlangen des Vermieters war also berechtigt."
   },
   "mietpreisbremse": {
@@ -355,10 +355,10 @@
     "example_usage": "Die Baulastenauskunft ergab eine Baulast, nach der wir 3 Meter Abstand zur Grundstücksgrenze einhalten müssen."
   },
   "schufa": {
-    "source_hash": "8e28877f31407dbd",
+    "source_hash": "a228cac5ee23e12d",
     "definition_short": "Die wichtigste Auskunftei in Deutschland, entscheidend für Immobilienkredite und Mietwohnungen.",
-    "definition_long": "Die Schufa (Schutzgemeinschaft für allgemeine Kreditsicherung) ist die wichtigste Wirtschaftsauskunftei in Deutschland, vergleichbar mit Kreditauskunfteien in anderen Ländern. Eine Schufa-Auskunft (Bonitätsauskunft) wird für praktisch jeden Antrag auf ein Immobiliendarlehen und für viele Mietbewerbungen verlangt.\n\nDer Schufa-Score reicht von 0 bis 100; je höher der Wert, desto besser die Kreditwürdigkeit. Einfluss haben unter anderem das bisherige Zahlungsverhalten, bestehende Kreditkonten und die Beständigkeit der Wohnadresse. Ausländische Käufer, die neu in Deutschland sind, haben oft noch keinen Schufa-Eintrag, was den Darlehensantrag erschweren kann. Einmal im Jahr können Sie bei der Schufa kostenlos eine Selbstauskunft (Datenkopie) anfordern.",
-    "example_usage": "Die Bank verlangte für den Darlehensantrag eine Schufa-Auskunft – unser Score von 97 half uns, günstige Konditionen zu bekommen."
+    "definition_long": "Die Schufa (Schutzgemeinschaft für allgemeine Kreditsicherung) ist die wichtigste Wirtschaftsauskunftei in Deutschland, vergleichbar mit Kreditauskunfteien in anderen Ländern. Eine Schufa-Auskunft (Bonitätsauskunft) wird für praktisch jeden Antrag auf ein Immobiliendarlehen und für viele Mietbewerbungen verlangt.\n\nDer Schufa-Score ist eine auf Wahrscheinlichkeiten beruhende Einschätzung, wie zuverlässig Sie Ihre Kredite zurückzahlen; seine Skala hängt von der Score-Version ab, und je höher der Wert, desto besser die Kreditwürdigkeit. Einfluss haben unter anderem das bisherige Zahlungsverhalten, bestehende Kreditkonten und die Beständigkeit der Wohnadresse. Ausländische Käufer, die neu in Deutschland sind, haben oft noch keinen Schufa-Eintrag, was den Darlehensantrag erschweren kann. Einmal im Jahr können Sie bei der Schufa kostenlos eine Selbstauskunft (Datenkopie) anfordern.",
+    "example_usage": "Die Bank verlangte für den Darlehensantrag eine Schufa-Auskunft – unser guter Score half uns, günstige Konditionen zu bekommen."
   },
   "erbbaurecht": {
     "source_hash": "2126b5b436de26f9",

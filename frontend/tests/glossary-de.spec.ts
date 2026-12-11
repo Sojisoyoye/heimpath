@@ -80,9 +80,12 @@ test.describe("German glossary", () => {
     await expect(page).toHaveTitle("Grundbuch - HeimPath Glossar")
     await expect(page.getByText(GRUNDBUCH_DE)).toBeVisible()
     await expect(
-      page.getByText("Das Grundbuch ist in drei Abteilungen gegliedert", {
-        exact: false,
-      }),
+      page.getByText(
+        "Neben dem Bestandsverzeichnis hat das Grundbuch drei Abteilungen",
+        {
+          exact: false,
+        },
+      ),
     ).toBeVisible()
     await expect(page.getByText("Land Registry")).toHaveCount(0)
     await expect(page.getByText(GRUNDBUCH_EN)).toHaveCount(0)

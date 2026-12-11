@@ -24,7 +24,7 @@ is that row's entry:
 
 | content type | file           | key                                 |
 | ------------ | -------------- | ----------------------------------- |
-| glossary     | `glossary.json` | `slug` of the glossary term (e.g. `grundbuch`, `expos`) |
+| glossary     | `glossary.json` | `slug` of the glossary term (e.g. `grundbuch`, `expose`) |
 | laws         | `laws.json`     | `citation` of the law, exactly as stored (e.g. `§ 433 BGB`) |
 | articles     | `articles.json` | `slug` of the article             |
 
