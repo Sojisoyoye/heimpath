@@ -214,16 +214,23 @@ function LawDetail(props: IProps) {
 
       <header className="space-y-3">
         <div className="flex items-start justify-between gap-4">
-          <h1 className={PAGE_TITLE_CLASS}>{law.titleEn}</h1>
+          {/* Long German compounds hyphenate instead of pushing the button out */}
+          <h1 className={cn(PAGE_TITLE_CLASS, "min-w-0 hyphens-auto")}>
+            {law.titleEn}
+          </h1>
           <BookmarkButton
             lawId={law.id}
             isBookmarked={law.isBookmarked ?? false}
             variant="outline"
             size="default"
             showLabel
+            className="shrink-0"
           />
         </div>
-        <p className="text-lg text-muted-foreground">{law.titleDe}</p>
+        {/* In German the heading can be the official title itself */}
+        {law.titleDe !== law.titleEn && (
+          <p className="text-lg text-muted-foreground">{law.titleDe}</p>
+        )}
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="outline">{law.citation}</Badge>
           <Badge variant="outline">{categoryLabel}</Badge>

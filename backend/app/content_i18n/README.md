@@ -11,7 +11,7 @@ for every row that has an up-to-date entry, and English for the rest.
 app/content_i18n/
   __init__.py          read-time lookup (used by the glossary, laws, articles and search routes)
   de/glossary.json     German glossary (all terms)
-  de/laws.json         German laws (not written yet)
+  de/laws.json         German laws (all laws, court rulings and state variations)
   de/articles.json     German articles (not written yet)
 ```
 
@@ -59,8 +59,12 @@ Rules:
   German term ("Grundbuch (land registry)"), German just uses the term.
 - Do not translate a field that is German already: `term_de` (glossary),
   `title_de` and `original_text_de` (laws) are not catalogue fields.
-  For laws, `title_en` is the title shown in lists and headings, so in German
-  give the law's usual German title (often the same as `title_de`).
+  For laws, `title_en` is the title shown in lists and headings, and the
+  detail page shows `title_de` (the official heading of the provision) below
+  it. So in German, `title_en` is a short descriptive German title that says
+  what the provision is about, like the English one ("Grunderwerbsteuer",
+  "Kündigung durch den Vermieter"); where the official heading already does
+  that, use it as is (the page then shows it once).
 - Glossary `term_en` is the English equivalent of the German term. The German
   pages do not show it, so `glossary.json` leaves it out (it stays English in
   the API and in structured data).
