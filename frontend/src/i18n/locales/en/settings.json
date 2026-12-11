@@ -39,5 +39,30 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "deleted": "Your account has been successfully deleted"
+  },
+  "beta": {
+    "redeem": {
+      "title": "Have a beta code?",
+      "codeLabel": "Code",
+      "submit": "Redeem",
+      "success": "Code redeemed. Your pass is active.",
+      "successUntil": "Code redeemed. Your pass is active until {{date}}.",
+      "error": "Something went wrong. Please try again."
+    },
+    "testimonial": {
+      "title": "Share your experience",
+      "success": "Thank you. We read every quote and publish it only after a review.",
+      "intro": "Did HeimPath help with your purchase? A short quote helps other expats decide.",
+      "quoteLabel": "Your quote",
+      "quotePlaceholder": "What did HeimPath help you spot or decide?",
+      "minChars": "At least {{count}} characters",
+      "nameLabel": "Name as shown",
+      "namePlaceholder": "First name and initial, e.g. Priya S.",
+      "cityLabel": "City (optional)",
+      "cityPlaceholder": "e.g. Berlin",
+      "consentLoading": "Loading consent text…",
+      "submit": "Send for review",
+      "error": "Something went wrong. Please try again."
+    }
   }
 }
