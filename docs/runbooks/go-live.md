@@ -1,0 +1,120 @@
+# Go-live checklist
+
+Everything still to do before HeimPath goes live on heimpath.com. Production
+has not been deployed since July 2026: every deploy stops at the legal
+check until step 1 is done. Work through the steps in order and tick them
+off here.
+
+## 1. Register the business (founder)
+
+From the founder action plan (Google Doc "HeimPath_Founder_Action_Plan",
+step 11), using the trading name chosen on 11 Dec 2026.
+
+- [ ] Register on bafa.de for the consulting subsidy **before** booking any
+      advisor.
+- [ ] Book a Steuerberater or lawyer. Have them confirm the trading name
+      "Soji Soyoye – Bridge Synergy" and the activity description. Show
+      them the Hamburg register extract for "Synergy Bridge Consulting GmbH"
+      (HRB 196432, recruitment): a similar name in a different field.
+- [ ] Gewerbeamt Wolfsburg (Rathaus, Porschestraße 2): register as
+      **"Soji Soyoye – Bridge Synergy"**, with the activity "Entwicklung und
+      Betrieb von Softwareanwendungen und Online-Plattformen".
+- [ ] Within 4 weeks, send the Fragebogen zur steuerlichen Erfassung to the
+      Finanzamt and tick the **Kleinunternehmerregelung** box. Since 2025
+      the limit is €25,000 revenue in the previous year and €100,000 in the
+      current year.
+- [ ] Open a business bank account in the business name.
+
+## 2. Fill in the legal details (Claude, once step 1 is done)
+
+- [ ] `frontend/src/common/constants/legalEntity.ts`:
+  - legal name "Bridge Synergy – Inhaber: Soji Soyoye";
+  - representative, address and phone;
+  - editorially responsible person.
+
+  Leave `registerCourt`, `registerNumber` and `vatId` empty: a sole trader
+  is not in the Handelsregister, and the imprint hides those lines when
+  empty. `node frontend/scripts/check-legal-placeholders.mjs` with
+  `ENFORCE_LEGAL_PLACEHOLDERS=true` must pass.
+- [ ] Set `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_ADDRESS` for the backend.
+      They appear in every email footer and the order confirmation. Today
+      they only live in the server `.env` files: either set them in
+      `/opt/heimpath/.env` (prod) and `.env.staging`, or have the deploy
+      workflow sync them from GitHub variables.
+- [ ] Check `/imprint`, `/terms` (seller details and withdrawal notice) and
+      `/privacy` on staging.
+
+## 3. Production settings that differ from staging (check before deploying)
+
+- [ ] **VAT mode.** The staging deploy syncs `VAT_MODE` and builds the
+      frontend with `VITE_VAT_MODE`; the **production deploy does neither**.
+      The backend default is `inclusive`, which shows "incl. VAT" wording
+      that would be wrong for a Kleinunternehmer. Pass
+      `VITE_VAT_MODE=kleinunternehmer` to the prod frontend build and set
+      `VAT_MODE=kleinunternehmer` on the prod backend.
+- [ ] **Stripe live mode.** Staging uses a Stripe sandbox. The prod deploy
+      does not sync any Stripe settings, so prod needs the **live**
+      `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (for a live webhook
+      pointing at the prod API) and `STRIPE_PASS_PRICE_ID` (a live €89
+      Kleinunternehmer price), plus `STRIPE_AUTOMATIC_TAX=false`. Set them
+      in `/opt/heimpath/.env`, or add prod-specific secrets and sync them
+      in the deploy workflow.
+- [ ] **Turnstile.** `TURNSTILE_SITE_KEY` (variable) and
+      `TURNSTILE_SECRET_KEY` (secret) are in GitHub, and the prod deploy
+      already passes both. The Cloudflare widget must list `heimpath.com`
+      as a hostname.
+- [ ] **Email.** Resend sends from the verified domain. Check that prod
+      links point to heimpath.com, not staging.
+
+## 4. Backups (issue #417, H1)
+
+The workflow exists but only runs by hand. Details are in
+[backups.md](backups.md).
+
+- [ ] Create a Cloudflare R2 bucket (e.g. `heimpath-backups`) and an API
+      token limited to it, with Object Read & Write.
+- [ ] Add these in GitHub → Settings → Secrets and variables → Actions:
+  - variables `BACKUP_S3_ENDPOINT` and `BACKUP_S3_BUCKET`;
+  - secrets `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` and
+    `BACKUP_ENCRYPTION_PASSPHRASE`. Keep a copy of the passphrase in a
+    password manager.
+- [ ] Run "Production database backup" by hand once. Check the restore
+      test and that the upload landed in R2.
+- [ ] Turn on the nightly run: add the `schedule` block from the comment at
+      the top of `.github/workflows/backup-production.yml`.
+
+## 5. Remaining server follow-ups (issue #417)
+
+- [ ] H3: check whether staging's background worker touched real prod
+      users between 15 Aug and 27 Oct 2026 (duplicate emails, documents
+      marked FAILED, duplicate recurring transactions).
+- [ ] H4: remove `GROWTHOS_API_URL` and `GROWTHOS_WEBHOOK_SECRET` from
+      `/opt/heimpath/.env`, backing the file up first.
+- [ ] H5: re-enable the "Security Scan" workflow (Actions → Security Scan →
+      Enable workflow).
+
+## 6. Deploy
+
+- [ ] Merge to `main`, or re-run the Deploy workflow. The legal check now
+      passes.
+- [ ] Approve the production step: Actions → the Deploy run → Review
+      deployments → production → Approve.
+- [ ] Smoke-test heimpath.com:
+  - home, /pricing, /tools, /imprint, /terms, /privacy;
+  - sign-up (Turnstile);
+  - one real €89 purchase (refund it afterwards) and its confirmation
+    email.
+- [ ] Afterwards, push the step-2 migration that drops the unused
+      onboarding columns (`f1a2b3c4d5e6`, branch
+      `chore/drop-onboarding-columns-step2`), rebased onto main's current
+      Alembic head. It must wait until production runs the code that no
+      longer reads those columns (#493).
+
+## 7. After launch
+
+- [ ] Google Search Console: add heimpath.com, submit `sitemap.xml`,
+      request indexing.
+- [ ] Ask the Steuerberater or a lawyer to read the live imprint and
+      terms.
+- [ ] Optional: register "Bridge Synergy" as an EU trademark (EUIPO, class
+      42 and possibly 9) once the name has proven itself.
