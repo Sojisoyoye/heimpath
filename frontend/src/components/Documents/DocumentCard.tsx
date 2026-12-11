@@ -13,17 +13,15 @@ import {
   Share2,
   Trash2,
 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
 import { cn } from "@/common/utils"
+import { formatDate, formatNumber } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import type {
-  DocumentStatus,
-  DocumentSummary,
-  DocumentType,
-} from "@/models/document"
+import type { DocumentStatus, DocumentSummary } from "@/models/document"
+import { autoDeleteLabel, documentTypeLabel } from "./labels"
 
 interface IProps {
   document: DocumentSummary
@@ -36,50 +34,29 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
-  kaufvertrag: "Purchase Agreement",
-  mietvertrag: "Rental Agreement",
-  expose: "Property Listing",
-  nebenkostenabrechnung: "Utility Bill",
-  grundbuchauszug: "Land Register",
-  teilungserklaerung: "Division Declaration",
-  hausgeldabrechnung: "Condo Fee Statement",
-  wohnungsgrundriss: "Floor Plan",
-  weg_protokolle: "WEG Meeting Minutes",
-  unknown: "Unknown",
-}
-
 const STATUS_CONFIG: Record<
   DocumentStatus,
-  { label: string; icon: typeof Clock; className: string }
+  { icon: typeof Clock; className: string }
 > = {
-  uploaded: {
-    label: "Uploaded",
-    icon: Clock,
-    className: "",
-  },
-  processing: {
-    label: "Processing",
-    icon: Loader2,
-    className: "",
-  },
-  completed: {
-    label: "Completed",
-    icon: CheckCircle,
-    className: "",
-  },
-  failed: {
-    label: "Failed",
-    icon: AlertCircle,
-    className: "text-destructive",
-  },
+  uploaded: { icon: Clock, className: "" },
+  processing: { icon: Loader2, className: "" },
+  completed: { icon: CheckCircle, className: "" },
+  failed: { icon: AlertCircle, className: "text-destructive" },
+}
+
+const CREATED_AT_FORMAT: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
 }
 
 /** Format file size for display. */
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, 1)} KB`
+  return `${formatNumber(bytes / (1024 * 1024), 1)} MB`
 }
 
 /******************************************************************************
@@ -87,8 +64,9 @@ function formatFileSize(bytes: number): string {
 ******************************************************************************/
 
 /** Default component. Document summary card. */
-function DocumentCard(props: IProps) {
+function DocumentCard(props: Readonly<IProps>) {
   const { document: doc, className, onDelete, onShare } = props
+  const { t } = useTranslation("documents")
 
   const statusConfig = STATUS_CONFIG[doc.status]
   const StatusIcon = statusConfig.icon
@@ -117,6 +95,7 @@ function DocumentCard(props: IProps) {
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7"
+                  aria-label={t("actions.share")}
                   onClick={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
@@ -131,6 +110,7 @@ function DocumentCard(props: IProps) {
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  aria-label={t("actions.delete")}
                   onClick={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
@@ -150,7 +130,7 @@ function DocumentCard(props: IProps) {
                     doc.status === "processing" && "animate-spin",
                   )}
                 />
-                {statusConfig.label}
+                {t(`status.${doc.status}`)}
               </Badge>
             </div>
           </div>
@@ -158,24 +138,16 @@ function DocumentCard(props: IProps) {
         <CardContent>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <Badge variant="outline" className="text-xs">
-              {DOCUMENT_TYPE_LABELS[doc.documentType]}
+              {documentTypeLabel(t, doc.documentType)}
             </Badge>
-            <span>
-              {doc.pageCount} {doc.pageCount === 1 ? "page" : "pages"}
-            </span>
+            <span>{t("pages", { count: doc.pageCount })}</span>
             <span>{formatFileSize(doc.fileSizeBytes)}</span>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            {new Date(doc.createdAt).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            {formatDate(doc.createdAt, CREATED_AT_FORMAT)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            {formatAutoDeleteLabel(doc.expiresAt)}
+            {autoDeleteLabel(t, doc.expiresAt)}
           </p>
         </CardContent>
       </Card>
@@ -187,4 +159,4 @@ function DocumentCard(props: IProps) {
                               Export
 ******************************************************************************/
 
-export { DOCUMENT_TYPE_LABELS, DocumentCard, STATUS_CONFIG }
+export { DocumentCard, STATUS_CONFIG }

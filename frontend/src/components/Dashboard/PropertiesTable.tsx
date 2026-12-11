@@ -30,7 +30,7 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-/** Column header keys in dashboard.json (columns.*), after the flat column. */
+/** Column header keys in dashboard.json (columns.*), after the apartment column. */
 const COLUMNS = ["price", "cash", "monthly", "yield", "toCheck"] as const
 
 const TH =
@@ -41,7 +41,7 @@ const TD = "whitespace-nowrap px-3 py-[18px] text-right align-top"
                               Components
 ******************************************************************************/
 
-/** One table row; the flat's name is a link stretched over the whole row. */
+/** One table row; the apartment's name is a link stretched over the whole row. */
 function PropertyRow(props: Readonly<{ ev: PropertyEvaluationSummary }>) {
   const { ev } = props
   const flags = flagSummary(ev)

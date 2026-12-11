@@ -56,7 +56,7 @@ def _page_cards() -> dict[str, OgCard]:
     return {
         "default": OgCard(
             kicker="Buying property in Germany",
-            headline="Know if a flat in Germany is worth buying",
+            headline="Know if an apartment in Germany is worth buying",
             subline="Buying costs, cashflow and yield, explained in English",
         ),
         "tools": OgCard(
@@ -66,7 +66,7 @@ def _page_cards() -> dict[str, OgCard]:
         ),
         "tool-property-cost-calculator": OgCard(
             kicker="Free calculator",
-            headline="What does buying a flat in Germany cost?",
+            headline="What does buying an apartment in Germany cost?",
             subline="Transfer tax, notary, land registry and agent fees",
         ),
         "tool-mortgage-calculator": OgCard(
@@ -82,7 +82,7 @@ def _page_cards() -> dict[str, OgCard]:
         "tool-roi-calculator": OgCard(
             kicker="Free calculator",
             headline="Rental yield and ROI calculator",
-            subline="Yield, cashflow and return on equity of a rental flat",
+            subline="Yield, cashflow and return on equity of a rental apartment",
         ),
         "laws": OgCard(
             kicker="Laws explained",
@@ -101,7 +101,7 @@ def _page_cards() -> dict[str, OgCard]:
         ),
         "guides": OgCard(
             kicker="City buying guides",
-            headline="Where to buy a flat in Germany",
+            headline="Where to buy an apartment in Germany",
             subline="Prices, transfer tax and rent rules city by city",
         ),
         "mortgage-guide": OgCard(
@@ -177,7 +177,7 @@ def _city_cards(
             figures.append(("Transfer tax", _rate(rate_by_code[city["stateCode"]])))
         cards[f"guide-{city['slug']}"] = OgCard(
             kicker="City buying guide",
-            headline=f"Buying a flat in {city['name']} as a foreigner",
+            headline=f"Buying an apartment in {city['name']} as a foreigner",
             figures=tuple(figures),
         )
     return cards

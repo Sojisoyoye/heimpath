@@ -4,7 +4,9 @@
  */
 
 import { Building2, Euro, Home, TrendingUp } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn, formatEur } from "@/common/utils"
+import { formatNumber, PERCENT_FORMATTER } from "@/common/utils/formatters"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { PortfolioSummary } from "@/models/portfolio"
 
@@ -16,7 +18,8 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const formatPercent = (value: number) => `${value.toFixed(1)}%`
+/** A rate given in percent, with one decimal: 2.51 -> "2.5%" / "2,5 %". */
+const formatPercent = (value: number) => PERCENT_FORMATTER.format(value / 100)
 
 /******************************************************************************
                               Components
@@ -25,6 +28,7 @@ const formatPercent = (value: number) => `${value.toFixed(1)}%`
 /** Default component. Reusable 4-card KPI row. */
 function KpiSummaryBar(props: Readonly<IProps>) {
   const { summary } = props
+  const { t } = useTranslation("portfolio")
 
   const cards: {
     id: string
@@ -36,32 +40,31 @@ function KpiSummaryBar(props: Readonly<IProps>) {
   }[] = [
     {
       id: "properties",
-      title: "Properties",
-      value: String(summary.totalProperties),
+      title: t("kpi.properties"),
+      value: formatNumber(summary.totalProperties),
       icon: Building2,
     },
     {
       id: "net-cash-flow",
-      title: "Net Cash Flow",
+      title: t("common.netCashFlow"),
       value: formatEur(summary.netCashFlow),
       icon: Euro,
       valueClassName: summary.netCashFlow < 0 ? "text-destructive" : undefined,
     },
     {
       id: "vacancy-rate",
-      title: "Vacancy Rate",
+      title: t("kpi.vacancyRate"),
       value: formatPercent(summary.vacancyRate),
       icon: Home,
     },
     {
       id: "average-gross-yield",
-      title: "Avg. gross yield (annualised)",
+      title: t("kpi.averageGrossYield"),
       value: formatPercent(summary.averageGrossYield),
       icon: TrendingUp,
       // Matches calculate_portfolio_summary: trailing-12-month rent scaled to
       // a year (target rent where none is recorded) / total purchase price.
-      description:
-        "Rent from the last 12 months, scaled to a year, ÷ purchase price. Uses your target rent where no rent is recorded.",
+      description: t("kpi.averageGrossYieldDescription"),
     },
   ]
 

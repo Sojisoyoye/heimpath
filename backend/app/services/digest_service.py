@@ -1,7 +1,7 @@
 """Weekly digest service: the "Your properties this week" email.
 
 One idea per email (audit §2.9): the properties the user checked this week and
-one button to evaluate the next flat. Stats for sections hidden behind a
+one button to evaluate the next apartment. Stats for sections hidden behind a
 feature flag (documents, advanced calculators) are not counted.
 """
 

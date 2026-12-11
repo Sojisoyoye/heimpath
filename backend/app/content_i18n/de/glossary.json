@@ -48,7 +48,7 @@
     "example_usage": "Das Exposé zeigte eine geräumige 3-Zimmer-Wohnung, doch uns fiel auf, dass die Energieeffizienzklasse recht schlecht war."
   },
   "teilungserklaerung": {
-    "source_hash": "4010c0a78417897d",
+    "source_hash": "d33fcccb113e9d6c",
     "definition_short": "Das rechtliche Dokument, das die einzelnen Eigentumseinheiten innerhalb einer Wohnanlage festlegt.",
     "definition_long": "Die Teilungserklärung ist das grundlegende rechtliche Dokument jeder Anlage mit Eigentumswohnungen. Sie teilt die Immobilie in einzelne Einheiten (Sondereigentum) und gemeinschaftliche Bereiche (Gemeinschaftseigentum) auf und legt die Rechte und Pflichten jedes Eigentümers fest.\n\nSie bestimmt, was zu jeder Einheit gehört, die Regeln für die gemeinsame Nutzung, die Verteilungsschlüssel für die Kosten (Miteigentumsanteile) und etwaige Sondernutzungsrechte. Lesen Sie sie vor dem Kauf einer Wohnung sorgfältig, denn sie bestimmt, was Sie an Ihrer Einheit verändern dürfen und welchen Anteil an den gemeinschaftlichen Kosten Sie tragen. Änderungen erfordern die Zustimmung aller Eigentümer.",
     "example_usage": "Aus der Teilungserklärung ging hervor, dass der Stellplatz als Sondernutzungsrecht und nicht als Sondereigentum zugeordnet war.",
@@ -106,7 +106,7 @@
     "example_usage": "Bei einem Kaufpreis von 300.000 € in Bayern sollten Sie mit rund 30.000–35.000 € Nebenkosten rechnen."
   },
   "hausgeld": {
-    "source_hash": "0d1366d0ef60110e",
+    "source_hash": "d73787d4a8e0da16",
     "definition_short": "Monatliche Zahlung der Wohnungseigentümer für Verwaltung und Instandhaltung des Gebäudes.",
     "definition_long": "Das Hausgeld ist die monatliche Zahlung, mit der Eigentümer einer Eigentumswohnung die Kosten für Verwaltung und Instandhaltung des Gebäudes decken. Es richtet sich nach dem Miteigentumsanteil jedes Eigentümers, wie er in der Teilungserklärung festgelegt ist.\n\nDas Hausgeld deckt in der Regel Hausverwaltung, Reinigung, Instandhaltung, Versicherungen, Heizkosten für Gemeinschaftsflächen, die Instandhaltungsrücklage und teilweise auch Wasser und Heizung. Es liegt meist zwischen 2 und 5 € pro Quadratmeter und Monat. Wenn Sie die Wohnung vermieten, können Sie einen Teil der Kosten (aber nicht alle) auf den Mieter umlegen.",
     "example_usage": "Das Hausgeld für die 70-m²-Wohnung betrug 280 € im Monat, davon flossen 70 € in die Instandhaltungsrücklage.",
@@ -254,7 +254,7 @@
     "example_usage": "Unsere Staffelmiete beginnt bei 1.000 € Kaltmiete und steigt fünf Jahre lang um 30 € pro Jahr."
   },
   "eigenbedarf": {
-    "source_hash": "393ad05f0bfaf563",
+    "source_hash": "9a729b930b92a7a9",
     "definition_short": "Der gesetzliche Grund, aus dem ein Vermieter kündigen kann, um die Wohnung selbst zu nutzen.",
     "definition_long": "Eigenbedarf ist in Deutschland der häufigste gesetzliche Grund, aus dem ein Vermieter ein Wohnraummietverhältnis kündigt. Der Vermieter muss darlegen, dass er selbst oder nahe Familienangehörige die Wohnung zur eigenen Nutzung benötigen. Das ist streng geregelt, um Missbrauch zu verhindern.\n\nDer Vermieter muss schriftlich und mit ausführlicher Begründung kündigen; die Kündigungsfrist hängt von der Dauer des Mietverhältnisses ab (3–9 Monate). Der Mieter kann widersprechen, wenn die Kündigung für ihn eine unzumutbare Härte bedeuten würde (Härtefallklausel). Wer Eigenbedarf nur vortäuscht – also gar nicht selbst einzieht –, kann dem früheren Mieter gegenüber schadensersatzpflichtig werden.",
     "example_usage": "Der Vermieter kündigte wegen Eigenbedarfs, weil seine Tochter die Wohnung für ihr Studium brauchte – mit einer Frist von 6 Monaten.",
@@ -319,7 +319,7 @@
     "example_usage": "Wir haben eine Neubauwohnung vom Bauträger gekauft und die Zahlungen gemäß MaBV auf 7 Bauabschnitte verteilt."
   },
   "mietspiegel": {
-    "source_hash": "73043ccad3ffe916",
+    "source_hash": "90505ef6866bca47",
     "definition_short": "Eine amtliche Übersicht über die ortsüblichen Mieten vergleichbarer Wohnungen.",
     "definition_long": "Der Mietspiegel ist eine amtliche oder qualifizierte Übersicht über die üblichen Mieten in einer Gemeinde und dient als Grundlage für die Festlegung von Mieten und bei Streit über Mieterhöhungen. Er weist Durchschnittsmieten (Kaltmiete pro m²) nach Merkmalen wie Größe, Baujahr, Zustand und Lage der Wohnung aus.\n\nEs gibt zwei Arten: den einfachen Mietspiegel (auf Grundlage von Erhebungen) und den qualifizierten Mietspiegel (nach wissenschaftlichen Grundsätzen erstellt). Der Mietspiegel ist das wichtigste Instrument, um festzustellen, ob eine Miete im Rahmen der ortsüblichen Vergleichsmiete liegt. Er ist zentral für die Durchsetzung der Mietpreisbremse und eine der Möglichkeiten, mit denen ein Vermieter eine Mieterhöhung bis zur ortsüblichen Vergleichsmiete begründen kann; nach § 558a BGB kommen auch eine Mietdatenbank, ein Sachverständigengutachten oder drei Vergleichswohnungen infrage. Gibt es einen qualifizierten Mietspiegel, muss der Vermieter dessen Angaben zusätzlich im Mieterhöhungsverlangen nennen.",
     "example_usage": "Laut Berliner Mietspiegel liegt die Vergleichsmiete für unseren Wohnungstyp bei 9,50 €/m², das Mieterhöhungsverlangen des Vermieters war also berechtigt."
@@ -361,7 +361,7 @@
     "example_usage": "Die Bank verlangte für den Darlehensantrag eine Schufa-Auskunft – unser guter Score half uns, günstige Konditionen zu bekommen."
   },
   "erbbaurecht": {
-    "source_hash": "2126b5b436de26f9",
+    "source_hash": "e25d732755480bcd",
     "definition_short": "Ein langfristiges Recht, gegen einen jährlichen Erbbauzins Eigentümer eines Gebäudes auf fremdem Grund und Boden zu sein.",
     "definition_long": "Beim Erbbaurecht gehört Ihnen das Haus oder die Wohnung, nicht aber das Grundstück darunter. Der Grundstückseigentümer, oft eine Stadt, Kirche oder Stiftung, räumt das Recht für eine feste Laufzeit ein, meist 60 bis 99 Jahre, und erhält dafür einen jährlichen Erbbauzins. Die Regeln ergeben sich aus dem Erbbaurechtsgesetz (ErbbauRG) und dem jeweiligen Vertrag, der in einem eigenen Grundbuch (Erbbaugrundbuch) eingetragen wird.\n\nWohnungen im Erbbaurecht sind meist günstiger zu kaufen, doch der Erbbauzins erhöht die laufenden Kosten, die Restlaufzeit beeinflusst Wert und Finanzierung, und für Verkauf oder Beleihung ist oft die Zustimmung des Grundstückseigentümers nötig.",
     "example_usage": "Die Wohnung ist günstig, weil sie im Erbbaurecht mit 45 Jahren Restlaufzeit steht. Prüfen Sie also den Erbbauzins und ob Ihre Bank sie finanziert.",
@@ -385,7 +385,7 @@
     }
   },
   "sonderumlage": {
-    "source_hash": "91d831711691a760",
+    "source_hash": "56c091e9ceecf933",
     "definition_short": "Eine einmalige Zahlung, die Wohnungseigentümer leisten müssen, wenn die Erhaltungsrücklage größere Kosten nicht decken kann.",
     "definition_long": "Über eine Sonderumlage entscheidet die Eigentümerversammlung, wenn geplante oder dringende Kosten, etwa für ein neues Dach, die Fassade oder die Heizung, höher sind als das, was die Erhaltungsrücklage bezahlen kann. Jeder Eigentümer zahlt im Verhältnis zu seinem Miteigentumsanteil, sofern die Gemeinschaftsordnung nichts anderes bestimmt.\n\nFür Käufer ist der Zeitpunkt entscheidend: Eine vor dem Kauf beschlossene Umlage kann erst danach fällig werden. Lesen Sie deshalb die aktuellen Versammlungsprotokolle und regeln Sie im Kaufvertrag, wer zahlt.",
     "example_usage": "Fragen Sie vor dem Kauf den Verwalter, ob bereits eine Sonderumlage beschlossen, aber noch nicht abgerufen wurde.",
@@ -407,7 +407,7 @@
     }
   },
   "vorfaelligkeitsentschaedigung": {
-    "source_hash": "471802ec1c1bd379",
+    "source_hash": "ef22bf04351feccf",
     "definition_short": "Die Gebühr, die eine Bank verlangt, wenn Sie ein Darlehen mit festem Zinssatz vor Ablauf der Zinsbindung zurückzahlen.",
     "definition_long": "Bei deutschen Immobiliendarlehen ist der Zinssatz meist für 10 bis 20 Jahre festgeschrieben. Zahlen Sie vorzeitig zurück, etwa weil Sie die Immobilie verkaufen, kann die Bank eine Vorfälligkeitsentschädigung verlangen, um die ihr entgehenden Zinsen auszugleichen. Die Höhe hängt von der restlichen Zinsbindung, der Restschuld und davon ab, wie stark sich die Marktzinsen verändert haben.\n\nZehn Jahre nach der vollständigen Auszahlung des Darlehens können Sie es mit einer Frist von sechs Monaten ohne Entschädigung zurückzahlen (§ 489 BGB). Auch jährliche Sondertilgungsrechte verringern die Restschuld ohne Gebühr.",
     "example_usage": "Wenn Sie Deutschland in wenigen Jahren vielleicht wieder verlassen, fragen Sie nach Sondertilgung und Vorfälligkeitsentschädigung, bevor Sie sich für 15 Jahre Zinsbindung entscheiden.",

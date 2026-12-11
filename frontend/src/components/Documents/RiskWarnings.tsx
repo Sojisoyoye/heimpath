@@ -4,12 +4,14 @@
  */
 
 import { AlertCircle, AlertTriangle, Info } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { ProfessionalsLink } from "@/components/Professionals"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { DocumentRiskWarning } from "@/models/document"
+import type { RiskLevel } from "./labels"
 
 interface IProps {
   warnings: DocumentRiskWarning[]
@@ -19,32 +21,28 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const RISK_ORDER = ["high", "medium", "low"]
+const RISK_ORDER: RiskLevel[] = ["high", "medium", "low"]
 
 const RISK_CONFIG: Record<
-  string,
+  RiskLevel,
   {
     icon: typeof AlertTriangle
-    label: string
     className: string
     cardClassName: string
   }
 > = {
   high: {
     icon: AlertTriangle,
-    label: "High Risk",
     className: "text-destructive",
     cardClassName: "",
   },
   medium: {
     icon: AlertCircle,
-    label: "Medium Risk",
     className: "",
     cardClassName: "",
   },
   low: {
     icon: Info,
-    label: "Low Risk",
     className: "",
     cardClassName: "",
   },
@@ -57,7 +55,7 @@ const RISK_CONFIG: Record<
 /** Group warnings by risk level, sorted high first. */
 function groupByRisk(
   warnings: DocumentRiskWarning[],
-): [string, DocumentRiskWarning[]][] {
+): [RiskLevel, DocumentRiskWarning[]][] {
   const groups: Record<string, DocumentRiskWarning[]> = {}
   for (const w of warnings) {
     const level = w.riskLevel
@@ -76,13 +74,14 @@ function groupByRisk(
 ******************************************************************************/
 
 /** Default component. Risk warnings grouped by severity. */
-function RiskWarnings(props: IProps) {
+function RiskWarnings(props: Readonly<IProps>) {
   const { warnings } = props
+  const { t } = useTranslation("documents")
 
   if (!warnings.length) {
     return (
       <div className="text-center text-sm text-muted-foreground py-4">
-        No risk warnings detected
+        {t("warnings.none")}
       </div>
     )
   }
@@ -100,7 +99,7 @@ function RiskWarnings(props: IProps) {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <Icon className="h-4 w-4 text-primary" />
-                {config.label}
+                {t(`riskGroup.${level}`)}
                 <Badge
                   variant="outline"
                   className={cn("text-xs", config.className)}
@@ -122,7 +121,7 @@ function RiskWarnings(props: IProps) {
                     <span className="text-sm">{warning.translatedTerm}</span>
                     {warning.pageNumber && (
                       <span className="text-xs text-muted-foreground ml-auto">
-                        Page {warning.pageNumber}
+                        {t("pageNumber", { page: warning.pageNumber })}
                       </span>
                     )}
                   </div>

@@ -1,5 +1,5 @@
 /**
- * Display text for one saved evaluation in "Your properties": the flat's
+ * Display text for one saved evaluation in "Your properties": the apartment's
  * name, its meta line, the monthly verdict and the red-flag summary.
  */
 
@@ -69,7 +69,7 @@ interface IFlagSummary {
                               Functions
 ******************************************************************************/
 
-/** The flat's name, else its address, else its price. */
+/** The apartment's name, else its address, else its price. */
 function flatTitle(ev: PropertyEvaluationSummary): string {
   return (
     ev.name?.trim() ||
@@ -97,7 +97,7 @@ function monthlyText(ev: PropertyEvaluationSummary): string {
   return formatMoney(ev.cashflowAfterTax, { signed: true })
 }
 
-/** True when the flat costs the owner money every month. */
+/** True when the apartment costs the owner money every month. */
 function isTopUp(ev: PropertyEvaluationSummary): boolean {
   return ev.cashflowAfterTax < 0
 }
@@ -154,7 +154,7 @@ function flagSummary(ev: PropertyEvaluationSummary): IFlagSummary {
   }
 }
 
-/** "4 flats checked. The last one on 9 December." */
+/** "4 apartments checked. The last one on 9 December." */
 function checkedSentence(evaluations: PropertyEvaluationSummary[]): string {
   const count = evaluations.length
   const latest = Math.max(

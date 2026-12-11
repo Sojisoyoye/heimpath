@@ -68,7 +68,7 @@ function HeroSection() {
             >
               <Link to="/tools/roi-calculator">{t("actions.checkFree")}</Link>
             </Button>
-            {/* Secondary: the result for a sample flat, no typing needed. */}
+            {/* Secondary: the result for a sample apartment, no typing needed. */}
             <Link
               to="/tools/roi-calculator"
               search={DEMO_SEARCH}

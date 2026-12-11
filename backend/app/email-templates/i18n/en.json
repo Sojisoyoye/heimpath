@@ -12,14 +12,14 @@
     "checklist_title": "2026 Expat Checklist for Buying Property in Germany"
   },
   "footer": {
-    "one_liner": "Know if a German flat is worth buying.",
+    "one_liner": "Know if a German apartment is worth buying.",
     "imprint": "Imprint",
     "unsubscribe": "Unsubscribe from these emails"
   },
   "verify_email": {
-    "subject": "Confirm your email to start checking flats",
+    "subject": "Confirm your email to start checking apartments",
     "heading": "Confirm your email",
-    "body": "Confirm {email} to start checking flats with {project_name}.",
+    "body": "Confirm {email} to start checking apartments with {project_name}.",
     "button": "Confirm my email",
     "ignore": "Didn't sign up for {project_name}? Ignore this email."
   },
@@ -59,7 +59,7 @@
     "calculations_one": "{count} cost calculation",
     "calculations_other": "{count} cost calculations",
     "more": "and {more_count} more",
-    "button": "Evaluate your next flat",
+    "button": "Evaluate your next apartment",
     "property_summary": "{price} · {size} m² · {cashflow}/month after tax",
     "unnamed_property": "Unnamed property"
   },
@@ -76,7 +76,7 @@
     "heading": "Your checklist",
     "body": "Here is the {checklist_title}: every step from budget to keys, with the costs and checks expats most often miss.",
     "button": "Download the checklist (PDF)",
-    "found_a_flat": "Found a flat? Check its numbers and red flags before you commit:"
+    "found_a_flat": "Found an apartment? Check its numbers and red flags before you commit:"
   },
   "lead_drip": {
     "series": "HeimPath tips {step_number} of {step_total}",
@@ -93,7 +93,7 @@
         "points": [
           ["Property transfer tax (Grunderwerbsteuer)", "Set by each state: 3.5% in Bavaria, up to 6.5% in states such as NRW, Brandenburg and Schleswig-Holstein."],
           ["Notar and land registry", "Together about 1.5% to 2% of the price."],
-          ["Agent's commission (Maklerprovision)", "Often 3.57% including VAT for the buyer's half. For flats and houses the buyer pays no more than the seller does."]
+          ["Agent's commission (Maklerprovision)", "Often 3.57% including VAT for the buyer's half. For apartments and houses the buyer pays no more than the seller does."]
         ],
         "outro": [
           "Most banks expect you to pay these costs from your own money, not from the loan. Plan for them before you look at prices."
@@ -136,10 +136,10 @@
         "links": []
       },
       "hidden_costs": {
-        "subject": "Three costs that hide in a flat's paperwork",
+        "subject": "Three costs that hide in an apartment's paperwork",
         "heading": "Three costs that hide in the paperwork",
         "intro": [
-          "Two flats with the same price can cost very different amounts to own. Look for these three before you make an offer."
+          "Two apartments with the same price can cost very different amounts to own. Look for these three before you make an offer."
         ],
         "points": [
           ["Hausgeld", "The monthly payment to the owners' association. Ask for the business plan (Wirtschaftsplan) and the last annual statement. Only part of it can be passed on to a tenant."],
@@ -151,10 +151,10 @@
         "links": ["Hausgeld explained", "Sonderumlage explained", "Erbbaurecht explained"]
       },
       "pass": {
-        "subject": "When you have a flat in mind",
-        "heading": "When you have a flat in mind",
+        "subject": "When you have an apartment in mind",
+        "heading": "When you have an apartment in mind",
         "intro": [
-          "Over the last few weeks we covered closing costs, mortgages, the Notar appointment and the costs that hide in a flat's paperwork.",
+          "Over the last few weeks we covered closing costs, mortgages, the Notar appointment and the costs that hide in an apartment's paperwork.",
           "The free evaluation gives you a first verdict on any listing. If you are close to an offer, the HeimPath Pass adds the full picture:"
         ],
         "points": [

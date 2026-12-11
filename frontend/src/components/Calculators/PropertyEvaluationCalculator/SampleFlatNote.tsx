@@ -1,7 +1,7 @@
 /**
  * Sample Flat Note
  * Marks the try-before-buy demo: the numbers are the sample listing's, with
- * a way to start with your own flat instead.
+ * a way to start with your own apartment instead.
  */
 
 import { useTranslation } from "react-i18next"

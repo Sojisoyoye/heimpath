@@ -7,8 +7,10 @@
 
 import { AlertTriangle, ChevronDown, ChevronUp, HelpCircle } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
+import { formatRate } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -18,6 +20,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import type { DetectedClause } from "@/models/document"
+import { riskBadgeLabel } from "./labels"
 
 interface IProps {
   clauses: DetectedClause[]
@@ -27,13 +30,15 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const CLAUSE_TYPE_LABELS: Record<string, string> = {
-  purchase_price: "Purchase Price",
-  deadline: "Deadline",
-  warranty_exclusion: "Warranty Exclusion",
-  special_condition: "Special Condition",
-  financial_term: "Financial Term",
-}
+const CLAUSE_TYPES = [
+  "purchase_price",
+  "deadline",
+  "warranty_exclusion",
+  "special_condition",
+  "financial_term",
+] as const
+
+type ClauseType = (typeof CLAUSE_TYPES)[number]
 
 // Outline badges stay neutral; only a high risk takes the destructive token.
 const RISK_BADGE_STYLES: Record<string, string> = {
@@ -59,6 +64,10 @@ function groupByType(
   return groups
 }
 
+function isClauseType(value: string): value is ClauseType {
+  return (CLAUSE_TYPES as readonly string[]).includes(value)
+}
+
 /** Build a stable key for a clause item within its type group. */
 function clauseKey(clause: DetectedClause): string {
   return `${clause.clauseType}-${clause.pageNumber}-${clause.originalText.slice(0, 20)}`
@@ -75,6 +84,7 @@ interface IRiskSummaryProps {
 /** Banner summarising high/medium risk counts and low-confidence clause count. */
 function RiskSummaryBanner(props: Readonly<IRiskSummaryProps>) {
   const { clauses } = props
+  const { t } = useTranslation("documents")
   const { highCount, mediumCount, lowConfidenceCount } = clauses.reduce(
     (acc, c) => {
       if (c.riskLevel === "high") acc.highCount++
@@ -104,18 +114,14 @@ function RiskSummaryBanner(props: Readonly<IRiskSummaryProps>) {
           <p className="text-sm">
             {highCount > 0 && (
               <span className="font-semibold text-destructive">
-                {highCount} high-risk clause{highCount === 1 ? "" : "s"} found
-                {" — "}review before signing
+                {t("clauses.highRisk", { count: highCount })}
               </span>
             )}
             {highCount > 0 && mediumCount > 0 && (
               <span className="text-muted-foreground"> · </span>
             )}
             {mediumCount > 0 && (
-              <span>
-                {mediumCount} clause{mediumCount === 1 ? "" : "s"} need
-                attention
-              </span>
+              <span>{t("clauses.needAttention", { count: mediumCount })}</span>
             )}
           </p>
         </div>
@@ -125,11 +131,10 @@ function RiskSummaryBanner(props: Readonly<IRiskSummaryProps>) {
           <HelpCircle className="h-4 w-4 shrink-0 text-primary" />
           <p className="text-sm">
             <span className="font-semibold">
-              {lowConfidenceCount} clause
-              {lowConfidenceCount === 1 ? "" : "s"} contain complex legal
-              language
+              {t("clauses.complex", { count: lowConfidenceCount })}
             </span>
-            {" — "}consult a professional for accurate interpretation
+            {" — "}
+            {t("clauses.complexAdvice")}
           </p>
         </div>
       )}
@@ -145,8 +150,15 @@ interface IConfidenceBadgeProps {
 /** Inline confidence indicator shown beside the translation text. */
 function ConfidenceBadge(props: Readonly<IConfidenceBadgeProps>) {
   const { confidenceLevel, confidenceScore } = props
+  const { t } = useTranslation("documents")
 
   if (confidenceLevel === "high") return null
+
+  const confidence = (
+    <span className="block text-muted-foreground mt-0.5">
+      {t("clauses.scoreLabel", { score: formatRate(confidenceScore) })}
+    </span>
+  )
 
   if (confidenceLevel === "medium") {
     return (
@@ -158,10 +170,8 @@ function ConfidenceBadge(props: Readonly<IConfidenceBadgeProps>) {
           </span>
         </TooltipTrigger>
         <TooltipContent className="max-w-56 text-xs" side="top">
-          Translation may vary — verify with source text
-          <span className="block text-muted-foreground mt-0.5">
-            Confidence: {confidenceScore}%
-          </span>
+          {t("clauses.mayVary")}
+          {confidence}
         </TooltipContent>
       </Tooltip>
     )
@@ -173,15 +183,12 @@ function ConfidenceBadge(props: Readonly<IConfidenceBadgeProps>) {
       <TooltipTrigger asChild>
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground cursor-help">
           <AlertTriangle className="h-3 w-3 shrink-0" />
-          Complex legal language
+          {t("clauses.complexLabel")}
         </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-56 text-xs" side="top">
-        Archaic or jurisdiction-specific German — consult a professional for
-        this clause
-        <span className="block text-muted-foreground mt-0.5">
-          Confidence: {confidenceScore}%
-        </span>
+        {t("clauses.complexTooltip")}
+        {confidence}
       </TooltipContent>
     </Tooltip>
   )
@@ -194,6 +201,7 @@ interface IClauseItemProps {
 /** Single plain bordered clause card with an expandable risk reason. */
 function ClauseItem(props: Readonly<IClauseItemProps>) {
   const { clause } = props
+  const { t } = useTranslation("documents")
   const [expanded, setExpanded] = useState(false)
   const hasReason = clause.riskReason.trim().length > 0
 
@@ -201,14 +209,14 @@ function ClauseItem(props: Readonly<IClauseItemProps>) {
     <div className="rounded-md border p-3 space-y-2">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs text-muted-foreground">
-          Page {clause.pageNumber}
+          {t("pageNumber", { page: clause.pageNumber })}
         </p>
         <div className="flex items-center gap-1 shrink-0">
           <Badge
             variant="outline"
             className={cn("text-xs", RISK_BADGE_STYLES[clause.riskLevel])}
           >
-            {clause.riskLevel} risk
+            {riskBadgeLabel(t, clause.riskLevel)}
           </Badge>
           {hasReason && (
             <button
@@ -216,7 +224,11 @@ function ClauseItem(props: Readonly<IClauseItemProps>) {
               onClick={() => setExpanded((v) => !v)}
               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               aria-expanded={expanded}
-              aria-label={expanded ? "Hide explanation" : "Show explanation"}
+              aria-label={
+                expanded
+                  ? t("clauses.hideExplanation")
+                  : t("clauses.showExplanation")
+              }
             >
               {expanded ? (
                 <ChevronUp className="h-3.5 w-3.5" />
@@ -229,13 +241,17 @@ function ClauseItem(props: Readonly<IClauseItemProps>) {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
         <div>
-          <p className="text-xs text-muted-foreground mb-1">Original</p>
+          <p className="text-xs text-muted-foreground mb-1">
+            {t("clauses.original")}
+          </p>
           <p className="text-sm">{clause.originalText}</p>
         </div>
         {clause.translatedText && (
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <p className="text-xs text-muted-foreground">Translation</p>
+              <p className="text-xs text-muted-foreground">
+                {t("clauses.translation")}
+              </p>
               <ConfidenceBadge
                 confidenceLevel={clause.confidenceLevel}
                 confidenceScore={clause.confidenceScore}
@@ -248,7 +264,7 @@ function ClauseItem(props: Readonly<IClauseItemProps>) {
       {expanded && hasReason && (
         <div className="border-t pt-2">
           <p className="text-xs font-medium text-muted-foreground mb-0.5">
-            Why this risk level?
+            {t("clauses.whyRisk")}
           </p>
           <p className="text-xs">{clause.riskReason}</p>
         </div>
@@ -260,11 +276,12 @@ function ClauseItem(props: Readonly<IClauseItemProps>) {
 /** Default component. Grouped clause highlights with risk and confidence summary. */
 function ClauseHighlights(props: Readonly<IProps>) {
   const { clauses } = props
+  const { t } = useTranslation("documents")
 
   if (!clauses.length) {
     return (
       <div className="text-center text-sm text-muted-foreground py-4">
-        No legal clauses detected
+        {t("clauses.none")}
       </div>
     )
   }
@@ -279,7 +296,7 @@ function ClauseHighlights(props: Readonly<IProps>) {
           <Card key={type}>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">
-                {CLAUSE_TYPE_LABELS[type] ?? type}
+                {isClauseType(type) ? t(`clauses.types.${type}`) : type}
                 <Badge variant="outline" className="ml-2 text-xs">
                   {items.length}
                 </Badge>

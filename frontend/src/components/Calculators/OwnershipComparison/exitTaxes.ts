@@ -2,8 +2,6 @@
  * Exit tax helpers of the ownership comparison.
  */
 
-import type { ExitStructure } from "@/models/ownershipComparison"
-
 interface IExitFigures {
   exitPropertyValue: number
   capitalGainsTax: number
@@ -14,12 +12,6 @@ interface IExitFigures {
 /******************************************************************************
                               Constants
 ******************************************************************************/
-
-/** Select labels of the ways the GmbH can sell at exit. */
-const EXIT_STRUCTURE_LABELS: Record<ExitStructure, string> = {
-  asset_deal: "Asset deal: the GmbH sells the property",
-  share_deal: "Share deal: a holding GmbH sells the property GmbH",
-}
 
 /******************************************************************************
                               Functions
@@ -43,4 +35,4 @@ function distributionTaxOf(scenario: IExitFigures): number {
 ******************************************************************************/
 
 export type { IExitFigures }
-export { distributionTaxOf, EXIT_STRUCTURE_LABELS }
+export { distributionTaxOf }

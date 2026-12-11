@@ -18,7 +18,7 @@ export const ANALYTICS_EVENTS = {
   passPurchased: "pass_purchased",
   evaluationStarted: "evaluation_started",
   evaluationSaved: "evaluation_saved",
-  // The try-before-buy demo (sample flat) shows its result, once per visit.
+  // The try-before-buy demo (sample apartment) shows its result, once per visit.
   demoResultViewed: "demo_result_viewed",
   pricingViewed: "pricing_viewed",
   leadMagnetDownloaded: "lead_magnet_downloaded",

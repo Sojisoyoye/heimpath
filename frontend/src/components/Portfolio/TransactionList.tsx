@@ -4,6 +4,7 @@
  */
 
 import { Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { formatDate, formatMoney } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { PortfolioTransaction } from "@/models/portfolio"
+import type { PortfolioTransaction, TransactionType } from "@/models/portfolio"
 import { INCOME_TYPES } from "@/models/portfolio"
 
 interface IProps {
@@ -28,17 +29,17 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const TYPE_LABELS: Record<string, string> = {
-  rent_income: "Rent income",
-  operating_expense: "Operating expense",
-  maintenance: "Maintenance",
-  insurance: "Insurance",
-  hausgeld: "Hausgeld",
-  mortgage_interest: "Mortgage interest",
-  tax_payment: "Tax payment",
-  other_income: "Other income",
-  other_expense: "Other expense",
-}
+const TRANSACTION_TYPES: ReadonlySet<string> = new Set<TransactionType>([
+  "rent_income",
+  "operating_expense",
+  "maintenance",
+  "insurance",
+  "hausgeld",
+  "mortgage_interest",
+  "tax_payment",
+  "other_income",
+  "other_expense",
+])
 
 const formatShortDate = (dateStr: string) =>
   formatDate(dateStr, { dateStyle: "medium" })
@@ -56,17 +57,24 @@ const formatAmount = (txn: PortfolioTransaction) =>
 /** Type label plus recurring / auto-generated badges. */
 function TypeCell(props: Readonly<{ txn: PortfolioTransaction }>) {
   const { txn } = props
+  const { t } = useTranslation("portfolio")
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <span>{TYPE_LABELS[txn.type] ?? txn.type}</span>
+      <span>
+        {TRANSACTION_TYPES.has(txn.type)
+          ? t(`transactionTypes.${txn.type}`)
+          : txn.type}
+      </span>
       {txn.isRecurring && txn.recurrenceInterval && (
         <Badge variant="outline" className="text-xs">
-          {txn.recurrenceInterval === "monthly" ? "Monthly" : "Annual"}
+          {txn.recurrenceInterval === "monthly"
+            ? t("transactions.monthly")
+            : t("transactions.annual")}
         </Badge>
       )}
       {txn.isGenerated && (
         <Badge variant="outline" className="text-xs text-muted-foreground">
-          Auto
+          {t("transactions.auto")}
         </Badge>
       )}
     </div>
@@ -78,12 +86,13 @@ function DeleteButton(
   props: Readonly<{ onClick: () => void; disabled: boolean }>,
 ) {
   const { onClick, disabled } = props
+  const { t } = useTranslation("portfolio")
   return (
     <Button
       variant="ghost"
       size="icon"
       className="h-8 w-8 shrink-0"
-      aria-label="Delete transaction"
+      aria-label={t("transactions.delete")}
       disabled={disabled}
       onClick={onClick}
     >
@@ -95,11 +104,12 @@ function DeleteButton(
 /** Default component. Transactions as cards below sm, a table from sm up. */
 function TransactionList(props: Readonly<IProps>) {
   const { transactions, onDelete, isDeleting = false } = props
+  const { t } = useTranslation("portfolio")
 
   if (transactions.length === 0) {
     return (
       <div className="py-8 text-center text-muted-foreground">
-        No transactions recorded yet.
+        {t("transactions.empty")}
       </div>
     )
   }
@@ -144,10 +154,10 @@ function TransactionList(props: Readonly<IProps>) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>{t("common.date")}</TableHead>
+              <TableHead>{t("common.type")}</TableHead>
+              <TableHead>{t("common.category")}</TableHead>
+              <TableHead className="text-right">{t("common.amount")}</TableHead>
               <TableHead className="w-[50px]" />
             </TableRow>
           </TableHeader>

@@ -3,9 +3,12 @@
  * Displays Nebenkosten summary with KPI cards, alert banner, and category breakdown
  */
 
+import type { TFunction } from "i18next"
 import { AlertTriangle } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { formatEur } from "@/common/utils"
+import { formatRate } from "@/common/utils/formatters"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,8 +22,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { usePortfolioCostSummary } from "@/hooks/queries/usePortfolioQueries"
+import { getDateLocale } from "@/i18n/locales"
 import type { CostCategory } from "@/models/portfolio"
-import { COST_CATEGORY_LABELS } from "@/models/portfolio"
+import { COST_CATEGORIES } from "@/models/portfolio"
 
 interface IProps {
   propertyId: string
@@ -30,48 +34,59 @@ interface IProps {
                               Functions
 ******************************************************************************/
 
-function getCategoryLabel(category: string): string {
-  return COST_CATEGORY_LABELS[category as CostCategory] ?? category
+type PortfolioT = TFunction<"portfolio">
+
+/** Over-estimate threshold used by the backend alert, in percent. */
+const ALERT_THRESHOLD_PERCENT = 20
+
+function getCategoryLabel(t: PortfolioT, category: string): string {
+  return (COST_CATEGORIES as string[]).includes(category)
+    ? t(`costCategories.${category as CostCategory}`)
+    : category
 }
 
-const MONTH_YEAR = new Intl.DateTimeFormat("en", {
+const MONTH_YEAR: Intl.DateTimeFormatOptions = {
   month: "short",
   year: "numeric",
   timeZone: "UTC",
-})
-const MONTH = new Intl.DateTimeFormat("en", {
-  month: "short",
-  timeZone: "UTC",
-})
+}
+const MONTH: Intl.DateTimeFormatOptions = { month: "short", timeZone: "UTC" }
 
 /** "Sep–Nov 2026", "Nov 2025–Feb 2026" or "Nov 2026" for an ISO date range. */
 function formatMonthRange(start: string, end: string): string {
+  const locale = getDateLocale()
   const from = new Date(`${start.slice(0, 7)}-01T00:00:00Z`)
   const to = new Date(`${end.slice(0, 7)}-01T00:00:00Z`)
-  if (from.getTime() === to.getTime()) return MONTH_YEAR.format(from)
-  if (from.getUTCFullYear() === to.getUTCFullYear()) {
-    return `${MONTH.format(from)}–${MONTH_YEAR.format(to)}`
-  }
-  return `${MONTH_YEAR.format(from)}–${MONTH_YEAR.format(to)}`
+  const toLabel = to.toLocaleDateString(locale, MONTH_YEAR)
+  if (from.getTime() === to.getTime()) return toLabel
+  const sameYear = from.getUTCFullYear() === to.getUTCFullYear()
+  const fromLabel = from.toLocaleDateString(
+    locale,
+    sameYear ? MONTH : MONTH_YEAR,
+  )
+  return `${fromLabel}–${toLabel}`
 }
 
 /** "€870 recorded over 3 months (Sep–Nov 2026)" / "€290 recorded in Nov 2026". */
 function describeRecordedPeriod(
+  t: PortfolioT,
   total: number,
   months: number,
   start: string | null,
   end: string | null,
 ): string {
-  const recorded = `${formatEur(total)} recorded`
-  if (!start || !end || months < 1) return recorded
+  const amount = formatEur(total)
+  if (!start || !end || months < 1) {
+    return t("runningCosts.recorded", { amount })
+  }
   const range = formatMonthRange(start, end)
-  if (months === 1) return `${recorded} in ${range}`
-  return `${recorded} over ${months} months (${range})`
+  if (months === 1) return t("runningCosts.recordedIn", { amount, range })
+  return t("runningCosts.recordedOver", { amount, months, range })
 }
 
 function formatVariancePercent(percent: number): string {
   const sign = percent > 0 ? "+" : ""
-  return `${sign}${percent}%`
+  return `${sign}${formatRate(percent)}`
 }
 
 /******************************************************************************
@@ -81,6 +96,7 @@ function formatVariancePercent(percent: number): string {
 /** Default component. Running costs summary with KPIs and breakdown. */
 function RunningCostsTab(props: Readonly<IProps>) {
   const { propertyId } = props
+  const { t } = useTranslation("portfolio")
   const { data, isLoading } = usePortfolioCostSummary(propertyId)
 
   if (isLoading) {
@@ -101,11 +117,10 @@ function RunningCostsTab(props: Readonly<IProps>) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-lg font-medium text-muted-foreground">
-          No running cost data yet
+          {t("runningCosts.emptyTitle")}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add transactions with a cost category to start tracking Nebenkosten
-          (ancillary costs).
+          {t("runningCosts.emptyBody")}
         </p>
       </div>
     )
@@ -130,11 +145,15 @@ function RunningCostsTab(props: Readonly<IProps>) {
       {data.alertCategories.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Overcharge Alert</AlertTitle>
+          <AlertTitle>{t("runningCosts.alertTitle")}</AlertTitle>
           <AlertDescription>
-            The following categories exceed estimates by more than 20%:{" "}
+            {t("runningCosts.alertBody", {
+              threshold: formatRate(ALERT_THRESHOLD_PERCENT),
+            })}{" "}
             <strong>
-              {data.alertCategories.map((c) => getCategoryLabel(c)).join(", ")}
+              {data.alertCategories
+                .map((c) => getCategoryLabel(t, c))
+                .join(", ")}
             </strong>
           </AlertDescription>
         </Alert>
@@ -145,18 +164,19 @@ function RunningCostsTab(props: Readonly<IProps>) {
         <Card data-testid="running-costs-average">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Average monthly running costs
+              {t("runningCosts.averageMonthly")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
               {formatEur(monthlyAverage)}
               <span className="text-sm font-normal text-muted-foreground">
-                /month
+                {t("runningCosts.perMonth")}
               </span>
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {describeRecordedPeriod(
+                t,
                 data.totalActual,
                 data.monthsCovered,
                 data.periodStart,
@@ -168,7 +188,7 @@ function RunningCostsTab(props: Readonly<IProps>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Variance from Estimate
+              {t("runningCosts.variance")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -180,13 +200,13 @@ function RunningCostsTab(props: Readonly<IProps>) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Highest Cost Category
+              {t("runningCosts.highestCategory")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
               {data.highestCategory
-                ? getCategoryLabel(data.highestCategory)
+                ? getCategoryLabel(t, data.highestCategory)
                 : "-"}
             </p>
           </CardContent>
@@ -196,24 +216,30 @@ function RunningCostsTab(props: Readonly<IProps>) {
       {/* Category breakdown table */}
       <Card>
         <CardHeader>
-          <CardTitle>Category Breakdown</CardTitle>
+          <CardTitle>{t("runningCosts.breakdown")}</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Category</TableHead>
-                <TableHead className="text-right">Actual</TableHead>
-                <TableHead className="text-right">Estimated</TableHead>
-                <TableHead className="text-right">Variance</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t("common.category")}</TableHead>
+                <TableHead className="text-right">
+                  {t("runningCosts.actual")}
+                </TableHead>
+                <TableHead className="text-right">
+                  {t("runningCosts.estimated")}
+                </TableHead>
+                <TableHead className="text-right">
+                  {t("runningCosts.varianceColumn")}
+                </TableHead>
+                <TableHead>{t("runningCosts.status")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.categories.map((cat) => (
                 <TableRow key={cat.category}>
                   <TableCell className="font-medium">
-                    {getCategoryLabel(cat.category)}
+                    {getCategoryLabel(t, cat.category)}
                   </TableCell>
                   <TableCell className="text-right">
                     {formatEur(cat.actualTotal)}
@@ -230,9 +256,11 @@ function RunningCostsTab(props: Readonly<IProps>) {
                   </TableCell>
                   <TableCell>
                     {cat.isOverThreshold ? (
-                      <Badge variant="destructive">Over</Badge>
+                      <Badge variant="destructive">
+                        {t("runningCosts.over")}
+                      </Badge>
                     ) : (
-                      <Badge variant="secondary">OK</Badge>
+                      <Badge variant="secondary">{t("runningCosts.ok")}</Badge>
                     )}
                   </TableCell>
                 </TableRow>

@@ -5,6 +5,8 @@
  * of the public view.
  */
 
+import { useTranslation } from "react-i18next"
+
 import type { PropertyEvaluationPublic } from "@/models/propertyEvaluation"
 import { SharedFieldGrid } from "../SharedFieldGrid"
 import { buildEvaluationGroups } from "./evaluationFields"
@@ -24,10 +26,11 @@ interface IProps {
 /** Default component. Read-only evaluation summary. */
 function SharedEvaluationView(props: Readonly<IProps>) {
   const { evaluation } = props
+  const { t } = useTranslation("calculators")
 
   return (
     <div className="space-y-4">
-      {buildEvaluationGroups(evaluation).map((group) => (
+      {buildEvaluationGroups(t, evaluation).map((group) => (
         <SharedFieldGrid
           key={group.title}
           title={group.title}
@@ -35,8 +38,7 @@ function SharedEvaluationView(props: Readonly<IProps>) {
         />
       ))}
       <p className="text-xs text-muted-foreground">
-        Tax effects depend on the owner's personal situation and are not shown
-        on shared links.
+        {t("sharedEvaluation.taxNote")}
       </p>
     </div>
   )

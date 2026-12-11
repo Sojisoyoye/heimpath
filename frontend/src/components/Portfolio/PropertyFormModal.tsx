@@ -6,6 +6,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { LoadingButton } from "@/components/ui/loading-button"
 import { Textarea } from "@/components/ui/textarea"
+import { i18next } from "@/i18n"
 import type {
   PortfolioProperty,
   PortfolioPropertyInput,
@@ -47,14 +49,22 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
+/** Required text field whose message follows the active language. */
+const required = (
+  key: "address" | "city" | "postcode" | "purchasePrice" | "size",
+) =>
+  z
+    .string()
+    .min(1, { error: () => i18next.t(`portfolio:propertyForm.errors.${key}`) })
+
 const formSchema = z.object({
-  address: z.string().min(1, "Address is required").max(500),
-  city: z.string().min(1, "City is required").max(255),
-  postcode: z.string().min(1, "Postcode is required").max(10),
+  address: required("address").max(500),
+  city: required("city").max(255),
+  postcode: required("postcode").max(10),
   stateCode: z.string().optional(),
-  purchasePrice: z.string().min(1, "Purchase price is required"),
+  purchasePrice: required("purchasePrice"),
   purchaseDate: z.string().optional(),
-  squareMeters: z.string().min(1, "Size is required"),
+  squareMeters: required("size"),
   buildingYear: z.string().optional(),
   currentValueEstimate: z.string().optional(),
   monthlyRentTarget: z.string().optional(),
@@ -81,6 +91,7 @@ const toNumber = (v: string | undefined): number | null => {
 /** Default component. Property add/edit form modal. */
 function PropertyFormModal(props: Readonly<IProps>) {
   const { property, trigger, onSubmit, isPending } = props
+  const { t } = useTranslation("portfolio")
   const [isOpen, setIsOpen] = useState(false)
 
   const form = useForm<FormData>({
@@ -140,12 +151,12 @@ function PropertyFormModal(props: Readonly<IProps>) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {property ? "Edit Property" : "Add Property"}
+            {property ? t("propertyForm.editTitle") : t("common.addProperty")}
           </DialogTitle>
           <DialogDescription>
             {property
-              ? "Update the details of your property."
-              : "Enter the details of your rental property."}
+              ? t("propertyForm.editDescription")
+              : t("propertyForm.addDescription")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -153,7 +164,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
             <div className="grid gap-4 py-4">
               {/* Property Info */}
               <p className="text-sm font-medium text-muted-foreground">
-                Property Info
+                {t("propertyForm.propertyInfo")}
               </p>
 
               <FormField
@@ -162,7 +173,8 @@ function PropertyFormModal(props: Readonly<IProps>) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Address <span className="text-destructive">*</span>
+                      {t("propertyForm.address")}{" "}
+                      <span className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
                       <Input placeholder="Musterstr. 1" {...field} />
@@ -179,7 +191,8 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        City <span className="text-destructive">*</span>
+                        {t("propertyForm.city")}{" "}
+                        <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="Berlin" {...field} />
@@ -195,7 +208,8 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Postcode <span className="text-destructive">*</span>
+                        {t("propertyForm.postcode")}{" "}
+                        <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="10115" {...field} />
@@ -213,7 +227,8 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Size (m²) <span className="text-destructive">*</span>
+                        {t("propertyForm.size")}{" "}
+                        <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -233,7 +248,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   name="buildingYear"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Building Year</FormLabel>
+                      <FormLabel>{t("propertyForm.buildingYear")}</FormLabel>
                       <FormControl>
                         <Input type="number" placeholder="1990" {...field} />
                       </FormControl>
@@ -245,7 +260,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
 
               {/* Financial */}
               <p className="mt-2 text-sm font-medium text-muted-foreground">
-                Financial
+                {t("propertyForm.financial")}
               </p>
 
               <div className="grid grid-cols-2 gap-4">
@@ -255,7 +270,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Purchase Price (EUR){" "}
+                        {t("propertyForm.purchasePrice")}{" "}
                         <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
@@ -276,7 +291,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   name="purchaseDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Purchase Date</FormLabel>
+                      <FormLabel>{t("propertyForm.purchaseDate")}</FormLabel>
                       <FormControl>
                         <Input type="date" {...field} />
                       </FormControl>
@@ -292,7 +307,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   name="currentValueEstimate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Current Value (EUR)</FormLabel>
+                      <FormLabel>{t("propertyForm.currentValue")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -311,7 +326,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   name="monthlyRentTarget"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Monthly Rent (EUR)</FormLabel>
+                      <FormLabel>{t("propertyForm.monthlyRent")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -331,7 +346,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                 name="monthlyHausgeld"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Monthly Hausgeld (EUR)</FormLabel>
+                    <FormLabel>{t("propertyForm.monthlyHausgeld")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -347,7 +362,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
 
               {/* Tenant */}
               <p className="mt-2 text-sm font-medium text-muted-foreground">
-                Tenant
+                {t("propertyForm.tenant")}
               </p>
 
               <FormField
@@ -355,7 +370,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                 name="tenantName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tenant Name</FormLabel>
+                    <FormLabel>{t("propertyForm.tenantName")}</FormLabel>
                     <FormControl>
                       <Input placeholder="Max Mustermann" {...field} />
                     </FormControl>
@@ -370,7 +385,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   name="leaseStartDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Lease Start</FormLabel>
+                      <FormLabel>{t("propertyForm.leaseStart")}</FormLabel>
                       <FormControl>
                         <Input type="date" {...field} />
                       </FormControl>
@@ -384,7 +399,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                   name="leaseEndDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Lease End</FormLabel>
+                      <FormLabel>{t("propertyForm.leaseEnd")}</FormLabel>
                       <FormControl>
                         <Input type="date" {...field} />
                       </FormControl>
@@ -406,7 +421,7 @@ function PropertyFormModal(props: Readonly<IProps>) {
                       />
                     </FormControl>
                     <FormLabel className="font-normal">
-                      Property is currently vacant
+                      {t("propertyForm.isVacant")}
                     </FormLabel>
                   </FormItem>
                 )}
@@ -417,10 +432,10 @@ function PropertyFormModal(props: Readonly<IProps>) {
                 name="notes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notes</FormLabel>
+                    <FormLabel>{t("propertyForm.notes")}</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Any additional notes..."
+                        placeholder={t("propertyForm.notesPlaceholder")}
                         rows={3}
                         {...field}
                       />
@@ -434,11 +449,11 @@ function PropertyFormModal(props: Readonly<IProps>) {
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline" disabled={isPending}>
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
               </DialogClose>
               <LoadingButton type="submit" loading={isPending}>
-                {property ? "Update" : "Add Property"}
+                {property ? t("propertyForm.update") : t("common.addProperty")}
               </LoadingButton>
             </DialogFooter>
           </form>

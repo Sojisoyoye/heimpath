@@ -35,7 +35,7 @@ const GOHLIS: IVerdictInput = {
 test.describe("verdict sentence", () => {
   test("negative cashflow: costs you, in red, with the yearly top-up", () => {
     const v = buildVerdict(GOHLIS)
-    expect(v.sentence).toBe("This flat costs you €89 a month.")
+    expect(v.sentence).toBe("This apartment costs you €89 a month.")
     expect(v.amount).toBe("€89")
     expect(v.tone).toBe("loss")
     expect(v.support).toBe(
@@ -49,7 +49,7 @@ test.describe("verdict sentence", () => {
       monthlyAfterTax: 2.4,
       monthlyBeforeTax: 12,
     })
-    expect(v.sentence).toBe("This flat pays you €2 a month.")
+    expect(v.sentence).toBe("This apartment pays you €2 a month.")
     expect(v.tone).toBe("gain")
     // Twelve times the monthly figure, rounded once: 2.4 × 12 = 28.8.
     expect(v.support).toContain("with about €29 a year left over")
@@ -61,7 +61,7 @@ test.describe("verdict sentence", () => {
       monthlyAfterTax: 40,
       monthlyBeforeTax: -20,
     })
-    expect(v.sentence).toBe("This flat pays you €40 a month.")
+    expect(v.sentence).toBe("This apartment pays you €40 a month.")
     expect(v.support).toContain("Before tax you'd top up €20 a month")
   })
 
@@ -71,20 +71,20 @@ test.describe("verdict sentence", () => {
       monthlyAfterTax: -15,
       monthlyBeforeTax: 30,
     })
-    expect(v.sentence).toBe("This flat costs you €15 a month.")
+    expect(v.sentence).toBe("This apartment costs you €15 a month.")
     expect(v.support).toContain("tax on the rental profit")
   })
 
   test("around zero: pays for itself, no amount", () => {
     const v = buildVerdict({ ...GOHLIS, monthlyAfterTax: -0.4 })
-    expect(v.sentence).toBe("This flat roughly pays for itself.")
+    expect(v.sentence).toBe("This apartment roughly pays for itself.")
     expect(v.amount).toBe("")
     expect(v.tone).toBe("neutral")
   })
 
   test("owner-occupier: what owning costs, never red", () => {
     const v = buildVerdict({ ...GOHLIS, purpose: "live_in" })
-    expect(v.sentence).toBe("Owning this flat costs €941 a month.")
+    expect(v.sentence).toBe("Owning this apartment costs €941 a month.")
     expect(v.tone).toBe("neutral")
     expect(v.support).toContain("€252 of it is repayment")
   })
@@ -244,9 +244,9 @@ test.describe("monthly ledger", () => {
   })
 
   for (const [raw, sentence, short] of [
-    [-0.4, "This flat roughly pays for itself.", "€0/mo"],
-    [-0.5, "This flat costs you €1 a month.", `${MINUS}€1/mo`],
-    [-89.5, "This flat costs you €90 a month.", `${MINUS}€90/mo`],
+    [-0.4, "This apartment roughly pays for itself.", "€0/mo"],
+    [-0.5, "This apartment costs you €1 a month.", `${MINUS}€1/mo`],
+    [-89.5, "This apartment costs you €90 a month.", `${MINUS}€90/mo`],
   ] as const) {
     test(`${raw}: the verdict, the bar and the breakdown title agree`, () => {
       const ledger = ledgerWithTotal(raw)

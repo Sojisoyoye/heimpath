@@ -1,7 +1,7 @@
 /**
  * Dashboard: "Your properties"
- * Every flat the user checked, as a table on desktop and stacked rows on
- * mobile, one primary action ("Check a new flat") and the buying plan below
+ * Every apartment the user checked, as a table on desktop and stacked rows on
+ * mobile, one primary action ("Check a new apartment") and the buying plan below
  * (docs/product/in-app-ux-redesign.md §4.6, mockups/dashboard.html).
  */
 
