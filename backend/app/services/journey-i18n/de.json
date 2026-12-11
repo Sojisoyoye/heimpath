@@ -68,6 +68,146 @@
         "check_grundbuch_entry": "Prüfen, ob Sie im Grundbuch als Eigentümer eingetragen sind",
         "arrange_insurance_grundsteuer": "Versicherung abschließen und Grundsteuer-Zahlungen einrichten"
       }
+    },
+    "rental_search_requirements": {
+      "title": "Anforderungen an Ihre Mietwohnung festlegen",
+      "description": "Klären Sie Budget, Wunschlage, Wohnungsgröße und unverzichtbare Ausstattung, bevor Sie mit der Suche beginnen.",
+      "tasks": {
+        "set_rent_budget": "Monatliches Mietbudget festlegen (Kaltmiete + Nebenkosten)",
+        "list_neighbourhoods": "Bevorzugte Stadtteile oder Viertel auflisten",
+        "decide_size_rooms": "Mindestgröße (m²) und Zimmerzahl festlegen",
+        "list_must_haves": "Unverzichtbare Ausstattung auflisten (Balkon, Aufzug, Einbauküche)"
+      }
+    },
+    "rental_market_overview": {
+      "title": "Den deutschen Mietmarkt verstehen",
+      "description": "Lernen Sie die wichtigsten Begriffe kennen: Kaltmiete und Warmmiete, Mietspiegel, Mieterrechte und wie der deutsche Mietmarkt funktioniert.",
+      "tasks": {
+        "learn_kaltmiete_warmmiete": "Unterschied zwischen Kaltmiete und Warmmiete verstehen",
+        "look_up_mietspiegel": "Den örtlichen Mietspiegel für Ihre Wunschgegend nachschlagen",
+        "learn_tenant_rights": "Grundlegende Mieterrechte nach dem Mietrecht des BGB (§§ 535–580a) kennen",
+        "research_nebenkosten": "Übliche Nebenkosten in Ihrer Gegend recherchieren"
+      }
+    },
+    "rental_apartment_search": {
+      "title": "Wohnungen suchen",
+      "description": "Nutzen Sie Online-Portale, lokale Kontakte und Makler, um freie Wohnungen zu finden, die zu Ihren Kriterien passen.",
+      "tasks": {
+        "set_portal_alerts": "Suchaufträge auf ImmoScout24 und Immowelt einrichten",
+        "check_wg_gesucht": "Auf WG-Gesucht nach WG-Zimmern suchen (falls passend)",
+        "contact_makler": "Örtliche Makler in Ihrer Wunschgegend kontaktieren",
+        "check_local_listings": "Lokale Zeitungen und Aushänge in der Nachbarschaft prüfen"
+      }
+    },
+    "rental_application_documents": {
+      "title": "Bewerbungsunterlagen vorbereiten",
+      "description": "Stellen Sie alle Unterlagen zusammen, die Vermieter meist verlangen: Schufa-Auskunft, Einkommensnachweise, Mietschuldenfreiheitsbescheinigung und Selbstauskunft.",
+      "tasks": {
+        "request_schufa": "Ihre Schufa-Auskunft anfordern",
+        "get_mietschuldenfreiheit": "Mietschuldenfreiheitsbescheinigung beim bisherigen Vermieter einholen",
+        "prepare_selbstauskunft": "Mieterselbstauskunft ausfüllen",
+        "gather_income_proof": "Einkommensnachweise zusammenstellen (die letzten 3 Gehaltsabrechnungen oder den Arbeitsvertrag)",
+        "copy_id": "Kopie von Personalausweis oder Reisepass bereithalten"
+      }
+    },
+    "rental_viewings": {
+      "title": "Besichtigungen wahrnehmen",
+      "description": "Besichtigen Sie Wohnungen, prüfen Sie den Zustand, stellen Sie die richtigen Fragen und achten Sie auf Warnsignale.",
+      "tasks": {
+        "attend_viewings": "Besichtigungstermine vereinbaren und wahrnehmen",
+        "check_condition": "Wasserdruck, Heizung, Fenster und Steckdosen prüfen",
+        "ask_nebenkosten": "Nach der Aufschlüsselung der Nebenkosten und der letzten Betriebskostenabrechnung fragen",
+        "note_defects": "Vorhandene Schäden und Mängel für die Dokumentation notieren"
+      }
+    },
+    "rental_submit_application": {
+      "title": "Bewerbungen einreichen",
+      "description": "Senden Sie Ihre Bewerbungsunterlagen an die Vermieter – mit Tipps, wie Sie sich auf einem umkämpften Markt abheben.",
+      "tasks": {
+        "write_cover_letter": "Ein kurzes, höfliches Anschreiben verfassen, in dem Sie sich vorstellen",
+        "attach_documents": "Alle nötigen Unterlagen beifügen (Schufa-Auskunft, Einkommensnachweise, Selbstauskunft)",
+        "follow_up": "Bei Vermietern nachhaken, wenn nach 2–3 Tagen keine Antwort kommt"
+      }
+    },
+    "rental_contract_review": {
+      "title": "Mietvertrag prüfen",
+      "description": "Prüfen Sie den Mietvertrag sorgfältig: Verstehen Sie die wichtigsten Klauseln, erkennen Sie Warnsignale und kennen Sie Ihre Rechte.",
+      "tasks": {
+        "review_rent_payment": "Miethöhe, Fälligkeit und Bankverbindung prüfen",
+        "check_schoenheitsreparaturen": "Klauseln zu Schönheitsreparaturen prüfen",
+        "understand_notice_period": "Kündigungsfrist verstehen – in der Regel 3 Monate",
+        "check_rent_escalation": "Auf Klauseln zu Staffelmiete oder Indexmiete achten",
+        "check_house_rules": "Regeln zu Haustieren, Untervermietung und baulichen Veränderungen prüfen"
+      }
+    },
+    "rental_kaution": {
+      "title": "Regeln zur Kaution verstehen",
+      "description": "Erfahren Sie, was für die Mietkaution gilt: Höchstbetrag, Zahlungsmöglichkeiten und Ihre Rechte rund um die Kaution.",
+      "tasks": {
+        "confirm_kaution_amount": "Höhe der Kaution bestätigen (gesetzlich höchstens 3 Monatskaltmieten)",
+        "choose_kaution_payment": "Zahlungsweise wählen: auf einmal, in 3 Raten oder per Kautionskonto",
+        "check_separate_account": "Sicherstellen, dass der Vermieter die Kaution auf einem separaten Konto anlegt"
+      }
+    },
+    "rental_nebenkosten": {
+      "title": "Nebenkosten verstehen",
+      "description": "Erfahren Sie, was zu den Nebenkosten gehört, wie die jährliche Betriebskostenabrechnung funktioniert und was Vermieter umlegen dürfen.",
+      "tasks": {
+        "review_nebenkosten_items": "Die Liste der Nebenkosten in Ihrem Mietvertrag prüfen",
+        "understand_warm_cold_rent": "Unterschied zwischen Warm- und Kaltmiete verstehen",
+        "learn_betriebskostenabrechnung": "Sich mit der jährlichen Betriebskostenabrechnung vertraut machen",
+        "check_chargeable_costs": "Prüfen, welche Kosten umgelegt werden dürfen (BetrKV)"
+      }
+    },
+    "rental_negotiate": {
+      "title": "Konditionen verhandeln",
+      "description": "Erfahren Sie, was in einem deutschen Mietvertrag verhandelbar ist und wann Sie ungünstigen Bedingungen widersprechen sollten.",
+      "tasks": {
+        "identify_negotiable_clauses": "Klauseln auswählen, über die Sie verhandeln möchten (Einzugstermin, Kautionsraten)",
+        "remove_unfair_clauses": "Streichung unfairer Klauseln zu Schönheitsreparaturen verlangen, falls vorhanden",
+        "negotiate_repairs": "Nötige Änderungen oder Reparaturen an der Wohnung vor dem Einzug aushandeln"
+      }
+    },
+    "rental_sign_lease": {
+      "title": "Mietvertrag unterschreiben",
+      "description": "Unterschreiben Sie die endgültige Fassung des Mietvertrags. Hier erfahren Sie, was Sie mitbringen und vorher prüfen sollten.",
+      "tasks": {
+        "bring_id_income": "Gültigen Ausweis und Einkommensnachweis zur Unterzeichnung mitbringen",
+        "read_final_contract": "Die endgültige Vertragsfassung sorgfältig durchlesen",
+        "sign_all_copies": "Darauf achten, dass beide Seiten alle Exemplare unterschreiben",
+        "keep_signed_copy": "Ihr unterschriebenes Exemplar entgegennehmen und sicher aufbewahren"
+      }
+    },
+    "rental_initial_payment": {
+      "title": "Kaution und erste Miete zahlen",
+      "description": "Überweisen Sie die Kaution und die erste Monatsmiete wie im Mietvertrag vereinbart.",
+      "tasks": {
+        "transfer_kaution": "Kaution (oder die erste Rate) auf das Konto des Vermieters überweisen",
+        "transfer_first_rent": "Erste Monatsmiete vor dem Einzugstermin überweisen",
+        "keep_receipts": "Überweisungsbelege als Zahlungsnachweis aufbewahren",
+        "set_up_dauerauftrag": "Dauerauftrag für die monatliche Miete einrichten"
+      }
+    },
+    "rental_handover": {
+      "title": "Wohnungsübergabe durchführen",
+      "description": "Führen Sie die Wohnungsübergabe mit dem Vermieter durch und halten Sie alles im Übergabeprotokoll fest.",
+      "tasks": {
+        "document_defects": "Jeden Raum begehen und vorhandene Mängel mit Fotos dokumentieren",
+        "record_meter_readings": "Alle Zählerstände notieren (Strom, Gas, Wasser)",
+        "sign_uebergabeprotokoll": "Übergabeprotokoll ausfüllen und unterschreiben",
+        "collect_keys": "Alle Schlüssel entgegennehmen und ausprobieren"
+      }
+    },
+    "rental_registration_utilities": {
+      "title": "Anmeldung und Verträge erledigen",
+      "description": "Melden Sie Ihre neue Adresse beim Bürgeramt an und kümmern Sie sich um Strom und Gas, Internet und den Rundfunkbeitrag.",
+      "tasks": {
+        "register_address": "Innerhalb von 14 Tagen nach dem Einzug beim Bürgeramt anmelden",
+        "get_wohnungsgeberbestaetigung": "Wohnungsgeberbestätigung des Vermieters für die Anmeldung einholen",
+        "set_up_energy": "Strom- und Gasverträge abschließen",
+        "set_up_internet": "Internet und Telefon einrichten",
+        "register_rundfunkbeitrag": "Beim Rundfunkbeitrag anmelden – 18,36 € im Monat"
+      }
     }
   },
   "notes": {
