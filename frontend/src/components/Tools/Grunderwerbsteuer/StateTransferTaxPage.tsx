@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router"
+import { Trans, useTranslation } from "react-i18next"
 
 import {
   AGENT_COMMISSION_PERCENT,
-  getStateContent,
   type ITransferTaxState,
   LAND_REGISTRY_FEE_PERCENT,
   NOTARY_FEE_PERCENT,
@@ -10,6 +10,7 @@ import {
   transferTaxFor,
 } from "@/common/constants/grunderwerbsteuer"
 import { buildBreadcrumbJsonLd } from "@/common/structuredData"
+import { formatRate as formatPlainRate } from "@/common/utils/formatters"
 import { HiddenCostsCalculator } from "@/components/Calculators"
 import { CalculatorHeadingLevel } from "@/components/Calculators/common/CalculatorLayout"
 import { JsonLd } from "@/components/Common/JsonLd"
@@ -38,6 +39,10 @@ import {
   formatEuro,
   formatRate,
   formatSince,
+  inState,
+  stateHighlight,
+  stateInSentence,
+  stateLabel,
 } from "./stateFaqs"
 
 /******************************************************************************
@@ -61,18 +66,23 @@ const INDEX_PATH = "/tools/grunderwerbsteuer"
 /** Example tax and total buying costs at three price points. */
 function ExampleTable(props: Readonly<IProps>) {
   const { state } = props
+  const { t } = useTranslation("tools")
   const otherCostsPercent = NOTARY_FEE_PERCENT + LAND_REGISTRY_FEE_PERCENT
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Purchase price</TableHead>
+          <TableHead>{t("transferTax.state.table.price")}</TableHead>
           <TableHead className="text-right">
-            Transfer tax ({formatRate(state.rate)})
+            {t("transferTax.state.table.tax", {
+              rate: formatRate(state.rate),
+            })}
           </TableHead>
           <TableHead className="text-right">
-            + notary and land registry (~{formatRate(otherCostsPercent)})
+            {t("transferTax.state.table.other", {
+              rate: formatRate(otherCostsPercent),
+            })}
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -108,7 +118,7 @@ function OtherStates(props: Readonly<IProps>) {
             params={{ state: s.slug }}
             className="underline underline-offset-4 hover:text-primary"
           >
-            {s.nameEn}: {formatRate(s.rate)}
+            {stateLabel(s)}: {formatRate(s.rate)}
           </Link>
         </li>
       ))}
@@ -119,9 +129,16 @@ function OtherStates(props: Readonly<IProps>) {
 /** Public SEO page for one state's Grunderwerbsteuer. */
 function StateTransferTaxPage(props: Readonly<IProps>) {
   const { state } = props
-  const { highlight } = getStateContent(state.code)
+  const { t } = useTranslation("tools")
+  const highlight = stateHighlight(state)
   const faqs = buildStateFaqs(state)
   const path = `${INDEX_PATH}/${state.slug}`
+  const names = {
+    state: stateInSentence(state),
+    inState: inState(state),
+    germanName: state.name,
+  }
+  const rate = formatRate(state.rate)
 
   return (
     <article
@@ -131,9 +148,9 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
       <JsonLd data={buildFaqJsonLd(faqs)} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
-          { name: "Tools", path: "/tools" },
-          { name: "Grunderwerbsteuer", path: INDEX_PATH },
-          { name: state.nameEn, path },
+          { name: t("breadcrumb.tools"), path: "/tools" },
+          { name: t("transferTax.name"), path: INDEX_PATH },
+          { name: stateLabel(state), path },
         ])}
       />
 
@@ -141,42 +158,54 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
         <BreadcrumbList className="text-[13px]">
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link to="/tools">Tools</Link>
+              <Link to="/tools">{t("breadcrumb.tools")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link to="/tools/grunderwerbsteuer">Grunderwerbsteuer</Link>
+              <Link to="/tools/grunderwerbsteuer">{t("transferTax.name")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{state.nameEn}</BreadcrumbPage>
+            <BreadcrumbPage>{stateLabel(state)}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
 
       <header className="space-y-3">
         <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
-          Grunderwerbsteuer in {state.nameEn}: {formatRate(state.rate)}
+          {t("transferTax.state.title", { ...names, rate })}
         </h1>
         <p className="text-lg text-muted-foreground">
-          Property transfer tax in {state.name} is{" "}
-          <strong className="text-foreground" data-testid="state-rate">
-            {formatRate(state.rate)}
-          </strong>{" "}
-          of the purchase price
-          {state.since ? ` (since ${formatSince(state.since)})` : ""}. On a{" "}
-          {formatEuro(EXAMPLE_PRICE)} flat you pay{" "}
-          {formatEuro(transferTaxFor(EXAMPLE_PRICE, state.rate))}.
+          <Trans
+            t={t}
+            i18nKey="transferTax.state.intro"
+            values={{
+              ...names,
+              rate,
+              since: state.since
+                ? t("transferTax.state.introSince", {
+                    date: formatSince(state.since),
+                  })
+                : "",
+              price: formatEuro(EXAMPLE_PRICE),
+              tax: formatEuro(transferTaxFor(EXAMPLE_PRICE, state.rate)),
+            }}
+            components={{
+              rate: (
+                <strong className="text-foreground" data-testid="state-rate" />
+              ),
+            }}
+          />
         </p>
         {highlight && <p className="text-muted-foreground">{highlight}</p>}
       </header>
 
       <section className="space-y-3 border-t pt-6">
         <h2 className="text-lg font-semibold tracking-tight">
-          What you pay in {state.nameEn}
+          {t("transferTax.state.whatYouPay", names)}
         </h2>
         <ExampleTable state={state} />
       </section>
@@ -184,11 +213,10 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
       <section className="space-y-6 border-t pt-6">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">
-            Calculate your total buying costs
+            {t("transferTax.state.calculate.title")}
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            The calculator is set to {state.nameEn}. Enter your price to see
-            transfer tax, notary, land registry and agent fees together.
+            {t("transferTax.state.calculate.body", names)}
           </p>
         </div>
         <CalculatorHeadingLevel level={3}>
@@ -198,28 +226,30 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
 
       <section className="space-y-3 border-t pt-6">
         <h2 className="text-lg font-semibold tracking-tight">
-          Other buying costs in {state.nameEn}
+          {t("transferTax.state.otherCosts.title", names)}
         </h2>
         <ul className="list-disc space-y-1 pl-6 text-muted-foreground">
           <li>
-            Notary (Notar): about {formatRate(NOTARY_FEE_PERCENT)} of the price,
-            set by law (GNotKG) and the same in every state.
+            {t("transferTax.state.otherCosts.notary", {
+              rate: formatRate(NOTARY_FEE_PERCENT),
+            })}
           </li>
           <li>
-            Land registry (Grundbuch): about{" "}
-            {formatRate(LAND_REGISTRY_FEE_PERCENT)}.
+            {t("transferTax.state.otherCosts.landRegistry", {
+              rate: formatRate(LAND_REGISTRY_FEE_PERCENT),
+            })}
           </li>
           <li>
-            Estate agent (Makler), if one is involved: since December 2020 the
-            buyer pays at most half the commission, typically up to{" "}
-            {AGENT_COMMISSION_PERCENT}% including VAT.
+            {t("transferTax.state.otherCosts.agent", {
+              rate: formatPlainRate(AGENT_COMMISSION_PERCENT),
+            })}
           </li>
         </ul>
       </section>
 
       <section className="space-y-4 border-t pt-6">
         <h2 className="text-lg font-semibold tracking-tight">
-          Frequently asked questions
+          {t("transferTax.state.faqTitle")}
         </h2>
         {faqs.map((faq) => (
           <div key={faq.question} className="space-y-1">
@@ -231,7 +261,7 @@ function StateTransferTaxPage(props: Readonly<IProps>) {
 
       <section className="space-y-3 border-t pt-6">
         <h2 className="text-lg font-semibold tracking-tight">
-          Rates in other states
+          {t("transferTax.state.otherStates")}
         </h2>
         <OtherStates state={state} />
       </section>

@@ -26,6 +26,7 @@ import deSettings from "./locales/de/settings.json"
 import deShell from "./locales/de/shell.json"
 import deStepGuides from "./locales/de/stepGuides.json"
 import deStepTools from "./locales/de/stepTools.json"
+import deTools from "./locales/de/tools.json"
 import deViewing from "./locales/de/viewing.json"
 import enAuth from "./locales/en/auth.json"
 import enCalculators from "./locales/en/calculators.json"
@@ -45,6 +46,7 @@ import enSettings from "./locales/en/settings.json"
 import enShell from "./locales/en/shell.json"
 import enStepGuides from "./locales/en/stepGuides.json"
 import enStepTools from "./locales/en/stepTools.json"
+import enTools from "./locales/en/tools.json"
 import enViewing from "./locales/en/viewing.json"
 
 export const DEFAULT_NS = "common"
@@ -69,6 +71,7 @@ export const resources = {
     shell: enShell,
     stepGuides: enStepGuides,
     stepTools: enStepTools,
+    tools: enTools,
     viewing: enViewing,
   },
   de: {
@@ -90,6 +93,7 @@ export const resources = {
     shell: deShell,
     stepGuides: deStepGuides,
     stepTools: deStepTools,
+    tools: deTools,
     viewing: deViewing,
   },
 } as const satisfies Record<Locale, Record<string, unknown>>

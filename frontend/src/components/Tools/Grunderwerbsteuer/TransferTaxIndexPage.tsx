@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
+
 import {
+  type ITransferTaxState,
   MAX_TRANSFER_TAX_RATE,
   MIN_TRANSFER_TAX_RATE,
   TRANSFER_TAX_STATES,
@@ -17,15 +20,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { EXAMPLE_PRICE, formatEuro, formatRate, formatSince } from "./stateFaqs"
+import {
+  EXAMPLE_PRICE,
+  formatEuro,
+  formatRate,
+  formatSince,
+  stateLabel,
+} from "./stateFaqs"
 
 /******************************************************************************
-                              Constants
+                              Functions
 ******************************************************************************/
 
-const STATES_BY_RATE = [...TRANSFER_TAX_STATES].sort(
-  (a, b) => a.rate - b.rate || a.nameEn.localeCompare(b.nameEn),
-)
+/** States from the lowest rate, by name (in the page language) within a rate. */
+function statesByRate(): ITransferTaxState[] {
+  return [...TRANSFER_TAX_STATES].sort(
+    (a, b) => a.rate - b.rate || stateLabel(a).localeCompare(stateLabel(b)),
+  )
+}
 
 /******************************************************************************
                               Components
@@ -33,43 +45,47 @@ const STATES_BY_RATE = [...TRANSFER_TAX_STATES].sort(
 
 /** Public overview of Grunderwerbsteuer rates in all 16 states. */
 function TransferTaxIndexPage() {
+  const { t } = useTranslation("tools")
+  const range = {
+    min: formatRate(MIN_TRANSFER_TAX_RATE),
+    max: formatRate(MAX_TRANSFER_TAX_RATE),
+  }
+
   return (
     <div className="space-y-8" data-testid="transfer-tax-index">
       <JsonLd
         data={buildBreadcrumbJsonLd([
-          { name: "Tools", path: "/tools" },
-          { name: "Grunderwerbsteuer", path: "/tools/grunderwerbsteuer" },
+          { name: t("breadcrumb.tools"), path: "/tools" },
+          { name: t("transferTax.name"), path: "/tools/grunderwerbsteuer" },
         ])}
       />
 
       <header className="space-y-3">
-        <h1 className={PAGE_TITLE_CLASS}>
-          Grunderwerbsteuer 2026: rates in all 16 German states
-        </h1>
+        <h1 className={PAGE_TITLE_CLASS}>{t("transferTax.index.title")}</h1>
         <p className="text-lg text-muted-foreground">
-          Every property purchase in Germany is subject to transfer tax
-          (Grunderwerbsteuer). Each state sets its own rate, from{" "}
-          {formatRate(MIN_TRANSFER_TAX_RATE)} in Bavaria to{" "}
-          {formatRate(MAX_TRANSFER_TAX_RATE)}. Pick your state for a worked
-          example, the full cost calculator and common questions.
+          {t("transferTax.index.intro", range)}
         </p>
       </header>
 
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>State</TableHead>
-            <TableHead className="text-right">Rate</TableHead>
+            <TableHead>{t("transferTax.index.state")}</TableHead>
             <TableHead className="text-right">
-              Tax on {formatEuro(EXAMPLE_PRICE)}
+              {t("transferTax.index.rate")}
+            </TableHead>
+            <TableHead className="text-right">
+              {t("transferTax.index.taxOn", {
+                price: formatEuro(EXAMPLE_PRICE),
+              })}
             </TableHead>
             <TableHead className="hidden text-right sm:table-cell">
-              Since
+              {t("transferTax.index.since")}
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {STATES_BY_RATE.map((s) => (
+          {statesByRate().map((s) => (
             <TableRow key={s.slug}>
               <TableCell>
                 <Link
@@ -77,9 +93,9 @@ function TransferTaxIndexPage() {
                   params={{ state: s.slug }}
                   className="font-medium text-primary hover:underline"
                 >
-                  {s.nameEn}
+                  {stateLabel(s)}
                 </Link>
-                {s.nameEn !== s.name && (
+                {stateLabel(s) !== s.name && (
                   <span className="ml-1 text-muted-foreground">({s.name})</span>
                 )}
               </TableCell>
@@ -88,7 +104,9 @@ function TransferTaxIndexPage() {
                 {formatEuro(transferTaxFor(EXAMPLE_PRICE, s.rate))}
               </TableCell>
               <TableCell className="hidden text-right text-muted-foreground sm:table-cell">
-                {s.since ? formatSince(s.since) : "unchanged"}
+                {s.since
+                  ? formatSince(s.since)
+                  : t("transferTax.index.unchanged")}
               </TableCell>
             </TableRow>
           ))}

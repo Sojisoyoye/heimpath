@@ -9,5 +9,7 @@
   "/laws",
   "/laws/*",
   "/articles",
-  "/articles/*"
+  "/articles/*",
+  "/tools",
+  "/tools/*"
 ]

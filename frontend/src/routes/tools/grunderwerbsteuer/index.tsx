@@ -1,14 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router"
-
+import {
+  MAX_TRANSFER_TAX_RATE,
+  MIN_TRANSFER_TAX_RATE,
+} from "@/common/constants/grunderwerbsteuer"
+import { formatRate } from "@/components/Tools/Grunderwerbsteuer/stateFaqs"
 import { TransferTaxIndexPage } from "@/components/Tools/Grunderwerbsteuer/TransferTaxIndexPage"
 import { toolsMeta } from "@/components/Tools/toolsMeta"
+import { i18next } from "@/i18n"
 
 export const Route = createFileRoute("/tools/grunderwerbsteuer/")({
   component: TransferTaxIndexPage,
   head: () => ({
     ...toolsMeta(
-      "Grunderwerbsteuer 2026: Rates in All 16 German States - HeimPath",
-      "Property transfer tax (Grunderwerbsteuer) in every German state, from 3.5% in Bavaria to 6.5%. Worked examples and a free cost calculator in English.",
+      i18next.t("tools:transferTax.index.meta.title"),
+      i18next.t("tools:transferTax.index.meta.description", {
+        min: formatRate(MIN_TRANSFER_TAX_RATE),
+        max: formatRate(MAX_TRANSFER_TAX_RATE),
+      }),
       "/tools/grunderwerbsteuer",
       "grunderwerbsteuer",
     ),
