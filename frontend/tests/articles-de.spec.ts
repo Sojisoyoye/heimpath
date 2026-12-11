@@ -56,6 +56,14 @@ test.describe("German articles", () => {
       page.getByText("Die Kaufnebenkosten erhöhen den Kaufpreis um 10–15 %"),
     ).toBeVisible()
     await expect(page.getByText("Purchase price")).toHaveCount(0)
+    const banner = page.getByRole("region", {
+      name: "Hinweis zur Registrierung",
+    })
+    await expect(banner).toContainText("Mehr aus HeimPath herausholen")
+    await expect(
+      banner.getByRole("link", { name: "Konto erstellen" }),
+    ).toBeVisible()
+    await expect(banner.getByRole("link", { name: "Anmelden" })).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `${SITE}/de/articles/${SLUG}`,

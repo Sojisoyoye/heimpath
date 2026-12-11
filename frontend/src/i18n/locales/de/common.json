@@ -16,5 +16,12 @@
     "copied": "Link kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "email": "E-Mail"
+  },
+  "leadGen": {
+    "title": "Mehr aus HeimPath herausholen",
+    "signUp": "Konto erstellen",
+    "logIn": "Anmelden",
+    "regionLabel": "Hinweis zur Registrierung",
+    "defaultMessage": "Erstellen Sie ein Konto, um Artikel zu speichern und Ihre Übersicht anzupassen."
   }
 }
