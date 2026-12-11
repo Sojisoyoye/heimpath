@@ -7,7 +7,6 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import type { TFunction } from "i18next"
 import {
   AlertCircle,
-  AlertTriangle,
   Calculator,
   CheckSquare,
   ClipboardPaste,
@@ -36,7 +35,6 @@ import { PreUploadNotice } from "@/components/Common/PreUploadNotice"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -47,24 +45,14 @@ import {
 } from "@/hooks/mutations"
 import useAuth from "@/hooks/useAuth"
 import useCustomToast from "@/hooks/useCustomToast"
-import type {
-  ContractAnalysis,
-  NotaryQuestion,
-  RiskLevel,
-} from "@/models/contract"
+import type { ContractAnalysis, NotaryQuestion } from "@/models/contract"
+import { AnalysisSummaryCard, OverallRiskBadge } from "./AnalysisSummary"
 import { ClauseCard } from "./ClauseCard"
 import { DeleteContractAnalysisDialog } from "./DeleteContractAnalysisDialog"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
-
-// Outline badges stay neutral; only a high risk takes the destructive token.
-const RISK_BADGE_STYLES: Record<string, string> = {
-  high: "text-destructive",
-  medium: "",
-  low: "",
-}
 
 /** Matches the backend limit in api/routes/contracts.py. */
 const MAX_CONTRACT_FILE_MB = 20
@@ -128,10 +116,6 @@ function structuredErrorMessage(
 function copyShareLink(shareId: string) {
   const url = `${window.location.origin}/contract-explainer/shared/${shareId}`
   navigator.clipboard.writeText(url)
-}
-
-function overallRiskLabel(risk: RiskLevel, t: ContractT): string {
-  return t(`results.overallRisk.${risk}`)
 }
 
 /******************************************************************************
@@ -383,15 +367,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {analysis.overallRiskAssessment && (
-            <Badge
-              variant="outline"
-              className={cn(
-                "text-xs",
-                RISK_BADGE_STYLES[analysis.overallRiskAssessment],
-              )}
-            >
-              {overallRiskLabel(analysis.overallRiskAssessment, t)}
-            </Badge>
+            <OverallRiskBadge risk={analysis.overallRiskAssessment} />
           )}
           <ShareButton analysis={analysis} />
           <DeleteAnalysisButton
@@ -407,25 +383,10 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
 
       {/* Summary */}
       {analysis.summary && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">{t("results.summary")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {analysis.summary}
-            </p>
-            {isPremium && analysis.overallRiskExplanation && (
-              <>
-                <Separator className="my-3" />
-                <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
-                  <p>{analysis.overallRiskExplanation}</p>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <AnalysisSummaryCard
+          summary={analysis.summary}
+          riskExplanation={isPremium ? analysis.overallRiskExplanation : null}
+        />
       )}
 
       {/* Evaluate this property CTA */}

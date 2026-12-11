@@ -543,6 +543,52 @@ def test_share_and_retrieve_analysis(client: TestClient, db: Session) -> None:
     assert data["disclaimer"] == LEGAL_DISCLAIMER_TEXT
 
 
+def test_shared_analysis_exposes_only_the_preview(
+    client: TestClient, db: Session
+) -> None:
+    """The public share carries no owner data and no premium-only fields."""
+    headers, user_id = _get_auth_headers(client, db)
+    with patch(
+        "app.services.contract_service.request_kaufvertrag_analysis",
+        new=AsyncMock(return_value={**_MOCK_ANALYSIS, "purchase_price_euros": 500000}),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/contracts/analyze-text",
+            json={"text": "§ 1 Kaufgegenstand. Das Objekt wird wie besehen verkauft."},
+            headers={**headers, "Accept-Language": "de"},
+        )
+    analysis_id = r.json()["id"]
+    r = client.post(
+        f"{settings.API_V1_STR}/contracts/{analysis_id}/share", headers=headers
+    )
+    share_id = r.json()["share_id"]
+
+    r = client.get(f"{settings.API_V1_STR}/contracts/shared/{share_id}")
+
+    assert r.status_code == 200
+    data = r.json()
+    assert set(data) == {
+        "id",
+        "filename",
+        "share_id",
+        "summary",
+        "analyzed_clauses",
+        "overall_risk_assessment",
+        "clause_count",
+        "is_truncated",
+        "requires_subscription",
+        "upgrade_cta",
+        "language",
+        "created_at",
+        "disclaimer",
+    }
+    assert data["language"] == "de"
+    assert data["filename"].startswith("Kaufvertragsanalyse")
+    body = r.text
+    assert user_id not in body
+    assert "@" not in body
+
+
 def test_get_shared_analysis_not_found(client: TestClient) -> None:
     """Test retrieving a non-existent shared analysis returns 404."""
     r = client.get(f"{settings.API_V1_STR}/contracts/shared/nonexistent12")

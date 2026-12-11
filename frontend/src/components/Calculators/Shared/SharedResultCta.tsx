@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button"
 interface IProps {
   heading?: string
   description?: string
+  /** Replaces the default primary button (the free evaluation tool). */
+  action?: ReactNode
   /** Optional secondary link, e.g. a public tool that needs no account. */
   extraAction?: ReactNode
 }
@@ -52,6 +54,7 @@ function SharedResultCta(props: Readonly<IProps>) {
   const {
     heading = t("common.shared.ctaHeading"),
     description = t("common.shared.ctaDescription"),
+    action = <CheckYourFlatButton />,
     extraAction,
   } = props
 
@@ -67,7 +70,7 @@ function SharedResultCta(props: Readonly<IProps>) {
         {description}
       </p>
       <div className="flex flex-col items-center gap-2">
-        <CheckYourFlatButton />
+        {action}
         {extraAction}
       </div>
     </section>

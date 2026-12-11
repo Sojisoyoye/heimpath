@@ -55,7 +55,10 @@ function redactionCases(origin: string) {
       expected("/shared/evaluation/$shareId"),
     ],
     [page(`/documents/shared/${SECRET}`), expected("/404")],
-    [page(`/contract-explainer/shared/${SECRET}`), expected("/404")],
+    [
+      page(`/contract-explainer/shared/${SECRET}`),
+      expected("/contract-explainer/shared/$shareId"),
+    ],
     [page(`/reset-password?token=${SECRET}`), expected("/reset-password")],
     [page(`/verify-email?token=${SECRET}`), expected("/verify-email")],
     [page(`/JOURNEYS/${SECRET}`), expected("/journeys/$journeyId")],

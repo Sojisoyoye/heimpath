@@ -99,5 +99,26 @@
     "original": "Originaltext",
     "explanation": "Erklärung (Englisch)",
     "explanationGerman": "Erklärung"
+  },
+  "shared": {
+    "pageTitle": "Geteilte Kaufvertragsanalyse - HeimPath",
+    "pageDescription": "Eine auf HeimPath geteilte Kaufvertragsanalyse: Zusammenfassung, Gesamtrisiko und die ersten Klauseln.",
+    "title": "Kaufvertragsanalyse",
+    "kind": "Kaufvertragsanalyse",
+    "writtenIn": {
+      "en": "Analyse auf Englisch verfasst",
+      "de": "Analyse auf Deutsch verfasst"
+    },
+    "previewNote_one": "Diese Vorschau zeigt {{shown}} von {{count}} Klausel.",
+    "previewNote_other": "Diese Vorschau zeigt {{shown}} von {{count}} Klauseln.",
+    "notFoundHeading": "Geteilte Analyse nicht gefunden",
+    "notFoundMessage": "Dieser Link ist ungültig, wurde vom Eigentümer deaktiviert oder die Analyse wurde gelöscht.",
+    "unavailableHeading": "Nicht verfügbar",
+    "unavailableMessage": "Geteilte Kaufvertragsanalysen sind derzeit nicht verfügbar.",
+    "errorHeading": "Analyse konnte nicht geladen werden",
+    "errorMessage": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "ctaHeading": "Sie kaufen eine Immobilie in Deutschland?",
+    "ctaDescription": "HeimPath erklärt jede Klausel eines Kaufvertrags verständlich und zeigt Ihnen die Risiken, die Sie mit dem Notar besprechen sollten. Legen Sie dazu kostenlos ein Konto an.",
+    "ctaLabel": "HeimPath kostenlos testen"
   }
 }

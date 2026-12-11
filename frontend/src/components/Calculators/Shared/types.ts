@@ -13,6 +13,15 @@ export type SharedResultStatus =
   | "error"
   | "ready"
 
+/** States that show a message instead of the result. */
+export type SharedResultMessageStatus = "not-found" | "unavailable" | "error"
+
+/** Heading and text of a message state. */
+export interface ISharedResultMessageCopy {
+  heading: string
+  message: string
+}
+
 export interface ISharedResultPageProps {
   status: SharedResultStatus
   /** Page heading, e.g. the saved calculation's name. */
@@ -21,6 +30,12 @@ export interface ISharedResultPageProps {
   kindLabel: string
   createdAt?: string
   disclaimerVariant: LegalDisclaimerVariant
+  /** View-specific caveat shown inside the legal disclaimer. */
+  disclaimerNote?: ReactNode
+  /** Replaces the default (calculation) copy of a message state. */
+  messages?: Partial<
+    Record<SharedResultMessageStatus, ISharedResultMessageCopy>
+  >
   cta: ReactNode
   /** Verdict shown right below the heading; the CTA follows it. */
   summary?: ReactNode
