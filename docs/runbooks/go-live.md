@@ -65,6 +65,19 @@ step 11), using the trading name chosen on 11 Dec 2026.
 
       The `legal-preflight` job checks all three before the approval
       prompt and stops the deploy if one is missing or is a test key.
+- [ ] **Launch offer (€59 for the first 100 buyers).** In Stripe live mode
+      add a second price to the same Pass product: €59, one-time, EUR, same
+      tax behaviour as the €89 price. Add its ID as the **repository**
+      variable `PROD_STRIPE_LAUNCH_PRICE_ID` (starts `price_`; the
+      `legal-preflight` job checks the prefix when it is set). For staging,
+      create the same price in the sandbox and set the variable
+      `STRIPE_LAUNCH_PRICE_ID`. After 100 paid launch passes the pricing page
+      and checkout switch to €89 by themselves. Without the variable there is
+      no offer. To end it early, delete `STRIPE_LAUNCH_PRICE_ID` from
+      `/opt/heimpath/.env` on the server and restart the backend (the deploy
+      only adds or updates keys, it never removes one). Check the pricing
+      page shows "€59" with "Launch price for the first 100 buyers, then €89."
+      and no struck-through price.
 - [ ] **Turnstile.** `TURNSTILE_SITE_KEY` (variable) and
       `TURNSTILE_SECRET_KEY` (secret) are in GitHub, and the prod deploy
       already passes both. The Cloudflare widget must list `heimpath.com`
