@@ -46,9 +46,11 @@ LAWS: list[dict] = [
             "legal title. Any material or legal defects present at the time of transfer can trigger "
             "warranty claims under §§ 434-441 BGB.\n\n"
             "For real estate, the purchase agreement must be notarized (see § 311b BGB). The buyer's "
-            "primary obligation is to pay the purchase price, typically deposited into a notary escrow "
-            "account (Notaranderkonto) until all conditions for transfer are met.\n\n"
-            "The law also addresses risk allocation: once the property is handed over, the risk of "
+            "primary obligation is to pay the purchase price. Today the price is usually paid directly "
+            "to the seller once the notary has confirmed that the conditions for payment are met "
+            "(Fälligkeitsmitteilung); a notary escrow account (Notaranderkonto) is the exception, used "
+            "only where there is a particular need for security.\n\n"
+            "Risk allocation follows § 446 BGB: once the property is handed over, the risk of "
             "accidental deterioration passes to the buyer, making thorough due diligence essential."
         ),
         "real_world_example": (
@@ -83,9 +85,10 @@ LAWS: list[dict] = [
             "The notary's role includes: reading the entire contract aloud to both parties, explaining legal "
             "implications, ensuring both parties understand their obligations, and filing the necessary "
             "documents with the land registry (Grundbuch).\n\n"
-            "A contract that is not notarized is legally void (nichtig). However, this defect is cured once "
-            "the transfer of ownership is completed by registration in the land registry and payment of the "
-            "purchase price."
+            "A contract that is not notarized is legally void (nichtig). However, it becomes valid in its "
+            "entirety once the Auflassung has been declared and the buyer has been registered in the land "
+            "registry (§ 311b Abs. 1 S. 2 BGB); payment of the price is not required. The cure takes effect "
+            "only from then on, not retroactively."
         ),
         "real_world_example": (
             "James from the UK finds a house in Berlin and signs a private purchase agreement with the seller. "
@@ -94,7 +97,8 @@ LAWS: list[dict] = [
         ),
         "buyer_implications": (
             "You must attend a notary appointment. The notary will explain the contract in detail. If you "
-            "do not speak German, a certified interpreter must be present. Budget 1.5-2% of purchase price for notary fees."
+            "do not speak German, a certified interpreter must be present. Budget roughly 1.5-2% of the "
+            "purchase price for notary and land registry fees together."
         ),
         "seller_implications": (
             "You cannot enforce any agreement made outside notarization. The notary protects both parties equally."
@@ -238,7 +242,9 @@ LAWS: list[dict] = [
         ),
         "buyer_implications": (
             "Always factor in the transfer tax for your state when budgeting. The tax is due within one month "
-            "of receiving the tax assessment notice. It cannot be financed through the mortgage in most cases."
+            "of receiving the tax assessment notice. Banks usually expect the buying costs, including this "
+            "tax, to come from your own funds; some lenders finance up to 110% of the price including buying "
+            "costs, at higher interest rates."
         ),
         "seller_implications": (
             "While the buyer typically pays the transfer tax, both buyer and seller are jointly liable (Gesamtschuldner). "
@@ -247,28 +253,34 @@ LAWS: list[dict] = [
     },
     {
         "citation": "§ 17 BNotO",
-        "title_de": "Amtspflichten des Notars bei Urkundsgeschäften",
+        "title_de": "Gebühren",
         "title_en": "Notary Fee Obligation",
         "category": LawCategory.COSTS_AND_TAXES.value,
         "property_type": PropertyTypeApplicability.ALL.value,
-        "one_line_summary": "Notary fees for property transactions are legally regulated and typically amount to 1.5-2% of the purchase price.",
+        "one_line_summary": (
+            "Notary fees for property transactions are set by law; together with land registry fees "
+            "they typically come to roughly 1.5-2% of the purchase price."
+        ),
         "short_summary": (
-            "§ 17 BNotO together with the GNotKG (Notary Costs Act) regulates the notary's duties and fee "
-            "structure. Notary fees are not freely negotiable — they are set by law and apply uniformly across Germany."
+            "§ 17 BNotO obliges notaries to charge the fees prescribed by law, which the GNotKG (Court "
+            "and Notary Costs Act) sets out. Notary fees are not freely negotiable — they are set by law and apply uniformly across Germany."
         ),
         "detailed_explanation": (
             "In Germany, notary fees for real estate transactions are standardized by the GNotKG (Gerichts- "
             "und Notarkostengesetz). Unlike in some countries, notaries cannot compete on price. The fees "
             "are calculated based on the property value using a degressive scale.\n\n"
-            "For a typical property purchase, total notary costs (including land registry fees) amount to "
-            "approximately 1.5-2% of the purchase price. This covers: drafting and notarizing the purchase "
+            "For a typical property purchase, notary and land registry fees together amount to roughly "
+            "1.5-2% of the purchase price, of which the notary typically accounts for roughly 1-1.5%. "
+            "The notary's fee covers: drafting and notarizing the purchase "
             "contract, managing the Auflassung, applying for the Vormerkung, obtaining the tax clearance "
             "certificate, and coordinating with the land registry.\n\n"
-            "The notary's statutory duty includes advising both parties impartially, reading the entire contract "
+            "The notary's duties when notarizing, set out in the Beurkundungsgesetz (§§ 13 and 17 "
+            "BeurkG), include advising both parties impartially, reading the entire contract "
             "aloud, and ensuring both parties understand the legal implications of the transaction."
         ),
         "real_world_example": (
-            "For a €400,000 property purchase, notary fees typically total around €6,000-8,000. This includes "
+            "For a €400,000 property purchase, notary and land registry fees together typically total "
+            "around €6,000-8,000. This includes "
             "the notarization itself, various certifications, and the land registry application. These fees "
             "are the same whether you buy in Munich or Hamburg."
         ),
@@ -284,18 +296,24 @@ LAWS: list[dict] = [
     {
         "citation": "§ 19 GBO",
         "title_de": "Bewilligung (Grundbuchordnung)",
-        "title_en": "Land Registry Application and Fees",
+        "title_en": "Land Registry Consent and Fees",
         "category": LawCategory.COSTS_AND_TAXES.value,
         "property_type": PropertyTypeApplicability.ALL.value,
-        "one_line_summary": "Land registry registration requires a formal application and fees of approximately 0.5% of the property value.",
+        "one_line_summary": (
+            "Land registry entries require the consent of the affected party, a formal application and "
+            "fees of approximately 0.5% of the property value."
+        ),
         "short_summary": (
-            "§ 19 GBO governs the application process for land registry entries. Any change to the Grundbuch "
-            "requires a formal application, typically submitted by the notary, along with prescribed fees."
+            "§ 19 GBO sets out the consent principle (Bewilligungsgrundsatz): an entry in the Grundbuch "
+            "is generally made only if the person whose right is affected consents to it. The application "
+            "itself is required by § 13 GBO (application principle) and is typically submitted by the "
+            "notary; fees are charged as prescribed by law."
         ),
         "detailed_explanation": (
             "The Grundbuchordnung (Land Registry Act) establishes the procedural requirements for all entries "
             "in the German land registry. § 19 specifically addresses the consent requirement — entries can "
-            "only be made with the consent of the affected party.\n\n"
+            "only be made with the consent of the affected party. The requirement of an application "
+            "follows from § 13 GBO.\n\n"
             "Land registry fees are regulated by the GNotKG and are calculated based on the property value. "
             "For a standard ownership transfer, the fee is approximately 0.5% of the purchase price. Additional "
             "fees apply for registering mortgages, easements, or other encumbrances.\n\n"
@@ -332,9 +350,10 @@ LAWS: list[dict] = [
             "The Absetzung für Abnutzung (AfA) is a crucial tax benefit for property investors in Germany. "
             "It allows the building portion (not the land) of an investment property to be depreciated over "
             "its useful life, reducing taxable rental income.\n\n"
-            "Standard depreciation rates: buildings completed after 1925 can be depreciated at 2% per year "
+            "Standard depreciation rates: buildings completed after 1924 can be depreciated at 2% per year "
             "(50-year useful life). Buildings completed before 1925 at 2.5% per year (40-year useful life). "
-            "Since 2023, new residential buildings can be depreciated at 3% per year (approx. 33-year useful life).\n\n"
+            "Residential buildings completed from 2023 onwards can be depreciated at 3% per year "
+            "(§ 7 Abs. 4 EStG; approx. 33-year useful life).\n\n"
             "Only the building value qualifies — the land value must be separated. The tax office typically "
             "uses the Bodenrichtwert (standard land value) to determine the land portion. Investors should "
             "consider having the split professionally assessed to maximize the depreciable building share."
@@ -445,7 +464,9 @@ LAWS: list[dict] = [
             "Rent increases for existing tenancies in Germany are heavily regulated. A landlord can only raise "
             "the rent to match the local comparative rent level, which is determined by the local Mietspiegel "
             "(rent index), comparable properties, or expert opinions.\n\n"
-            "The landlord must justify the increase in writing and reference the applicable Mietspiegel. The "
+            "The landlord must justify the increase in text form (§ 558a BGB), for example by referring "
+            "to the Mietspiegel, a rent database, an expert opinion or three comparable flats; if a "
+            "qualified Mietspiegel exists, its figures must be stated in the request. The "
             "tenant has a reflection period and can either agree or refuse. If the tenant refuses, the landlord "
             "must seek court approval.\n\n"
             "Additional restrictions apply in areas with tight housing markets (angespannte Wohnungsmärkte), "
@@ -459,7 +480,8 @@ LAWS: list[dict] = [
             "three years due to Berlin's Kappungsgrenze. So the first increase is limited to €9.20/m²."
         ),
         "landlord_implications": (
-            "Always reference the Mietspiegel when increasing rent. Follow the formal process exactly, "
+            "Justify every rent increase in one of the ways § 558a BGB allows; if a qualified "
+            "Mietspiegel exists, state its figures in your request. Follow the formal process exactly, "
             "as procedural errors invalidate the increase. Allow tenants the required reflection period."
         ),
         "tenant_implications": (
@@ -481,7 +503,8 @@ LAWS: list[dict] = [
         ),
         "detailed_explanation": (
             "German tenant protection law makes it very difficult for landlords to terminate residential leases. "
-            "A landlord needs a 'legitimate interest' (berechtigtes Interesse), which is limited to three categories:\n\n"
+            "A landlord needs a 'legitimate interest' (berechtigtes Interesse). § 573 Abs. 2 BGB names "
+            'three main examples; the list is not exhaustive ("insbesondere"):\n\n'
             "1. Eigenbedarf (personal use): The landlord or close family members need the property for their own use. "
             "This must be genuine and specific — speculative or pretextual claims are rejected by courts.\n\n"
             "2. Significant breach: The tenant seriously violates contractual obligations, such as persistent "
@@ -538,7 +561,8 @@ LAWS: list[dict] = [
         ),
         "buyer_implications": (
             "Before buying a condominium, review the Teilungserklärung carefully to understand exactly what you own "
-            "and what is shared. Check the community's financial reserves (Instandhaltungsrücklage) and recent "
+            "and what is shared. Check the community's financial reserves (Erhaltungsrücklage, formerly "
+            "Instandhaltungsrücklage) and recent "
             "owners' meeting minutes for planned expenses."
         ),
         "seller_implications": (
@@ -560,7 +584,8 @@ LAWS: list[dict] = [
         ),
         "detailed_explanation": (
             "The Hausgeld (monthly condominium fee) is a mandatory payment that covers: operating costs of common "
-            "property (cleaning, gardening, insurance), maintenance and repair reserves (Instandhaltungsrücklage), "
+            "property (cleaning, gardening, insurance), maintenance and repair reserves (Erhaltungsrücklage, "
+            "formerly Instandhaltungsrücklage), "
             "the property manager's fees (Hausverwaltung), and utilities for common areas.\n\n"
             "The 2020 WEG reform gave owners' communities more flexibility in cost allocation. While the default "
             "is proportional to co-ownership shares, the community can resolve different allocation keys by majority "
@@ -629,17 +654,21 @@ LAWS: list[dict] = [
         "title_en": "Broker Agreement - Text Form Requirement",
         "category": LawCategory.AGENT_REGULATIONS.value,
         "property_type": PropertyTypeApplicability.ALL.value,
-        "one_line_summary": "Broker agreements for residential property must be in text form (written) to be legally valid.",
+        "one_line_summary": (
+            "Broker agreements for buying an apartment or a single-family home must be in text form to "
+            "be legally valid."
+        ),
         "short_summary": (
-            "§ 656a BGB (effective since December 2020) requires that broker agreements for residential "
-            "property purchases must be in text form. Verbal agreements or implied agreements are not valid."
+            "§ 656a BGB (effective since December 2020) requires that broker agreements for the purchase "
+            "of an apartment or a single-family home must be in text form. Verbal agreements or implied "
+            "agreements are not valid."
         ),
         "detailed_explanation": (
-            "Since December 23, 2020, any broker agreement for the purchase of residential property (apartments, "
-            "single-family homes, undeveloped land) must be in text form (Textform) as defined by § 126b BGB. "
+            "Since December 23, 2020, any broker agreement for the purchase of an apartment or a "
+            "single-family home must be in text form (Textform) as defined by § 126b BGB. "
             "This means email or written contracts suffice, but verbal agreements do not.\n\n"
-            "This provision was introduced alongside the broker commission sharing law (§ 656c BGB) to provide "
-            "transparency and consumer protection. Before this reform, buyers could be surprised by commission "
+            "This provision was introduced alongside the commission sharing rules (§§ 656c and 656d BGB, "
+            "which protect buyers who are consumers) to provide transparency and consumer protection. Before this reform, buyers could be surprised by commission "
             "claims from brokers they never formally engaged.\n\n"
             "If the text form requirement is not met, the broker agreement is void, and the broker has no claim "
             "to commission — regardless of whether a transaction was successfully completed."
@@ -655,34 +684,77 @@ LAWS: list[dict] = [
         ),
         "seller_implications": (
             "If you engage a broker, ensure the agreement is in proper text form. The commission sharing "
-            "rules under § 656c may affect how costs are split with the buyer."
+            "rules under §§ 656c and 656d may affect how costs are split with the buyer."
         ),
     },
     {
         "citation": "§ 656c BGB",
-        "title_de": "Vereinbarungen über die Teilung der Maklerprovision",
+        "title_de": "Lohnanspruch bei Tätigkeit für beide Parteien",
         "title_en": "Shared Commission Rule (Provisionsteilung)",
         "category": LawCategory.AGENT_REGULATIONS.value,
         "property_type": PropertyTypeApplicability.ALL.value,
-        "one_line_summary": "When the seller engages a broker, the commission must be shared equally with the buyer (max 50/50 split).",
+        "one_line_summary": "When the agent works for both buyer and seller, both must pay the same commission.",
         "short_summary": (
-            "§ 656c BGB mandates that when a broker is engaged by the seller, any agreement requiring the "
-            "buyer to pay commission is only valid if the seller pays at least an equal share. The buyer's "
-            "share becomes due only after proof of the seller's payment."
+            "§ 656c BGB applies when an agent has commission agreements with both the buyer and the seller "
+            "of an apartment or a single-family home: the agent can only agree the same commission with "
+            "both. If the agent works for one side free of charge, the other side owes nothing either."
         ),
         "detailed_explanation": (
             "This 2020 reform fundamentally changed the broker commission landscape in Germany. Previously, in "
             "many states, the full broker commission (often 5-7% plus VAT) was charged to the buyer alone. "
             "Now, the law ensures fair cost sharing.\n\n"
-            "Key rules: If the seller engages the broker and then passes commission costs to the buyer, the "
-            "buyer cannot be charged more than the seller pays. The buyer's commission payment is only due "
-            "after the seller has demonstrably paid their share. If the seller's payment obligation is waived, "
-            "the buyer's obligation also becomes void.\n\n"
-            "This applies to residential property purchases (apartments and single-family homes). Commercial "
-            "property transactions are not covered by this provision."
+            "Key rules: If the agent works for both sides, buyer and seller must pay the same commission. If "
+            "the agent agrees to work for one side free of charge, they cannot charge the other side either, "
+            "and a reduction granted to one side also benefits the other. Brokerage contracts that break "
+            "these rules are void, so the agent loses the commission.\n\n"
+            "Where only the seller engaged the agent and passes part of the cost on to the buyer, § 656d BGB "
+            "applies instead. Both provisions apply only when a consumer buys an apartment or a single-family "
+            "home (§ 656b BGB); commercial property and multi-family buildings are not covered."
         ),
         "real_world_example": (
-            "A Berlin seller hires a broker at 7.14% commission (including VAT). Under § 656c, the seller "
+            "An agent in Berlin has commission agreements with both the seller and the buyer of an apartment, "
+            "for 7.14% in total (including VAT). Under § 656c, each side pays the same share: 3.57%. If the "
+            "agent later agrees a lower rate with the seller, the buyer's rate drops to the same level."
+        ),
+        "buyer_implications": (
+            "If the agent works for both sides, you never pay more than the seller. Ask the agent to confirm "
+            "that the seller's commission is the same as yours; if the shares differ, the agreements are void "
+            "and no commission is owed."
+        ),
+        "seller_implications": (
+            "If the agent works for both sides, you pay the same commission as the buyer. Factor this into "
+            "your selling costs. A reduction the agent grants you also applies to the buyer."
+        ),
+    },
+    {
+        "citation": "§ 656d BGB",
+        "title_de": "Vereinbarungen über die Maklerkosten",
+        "title_en": "Passing Agent Costs On to the Buyer",
+        "category": LawCategory.AGENT_REGULATIONS.value,
+        "property_type": PropertyTypeApplicability.ALL.value,
+        "one_line_summary": (
+            "If only the seller hired the agent, the buyer can be asked to pay at most half of the "
+            "commission, and only after the seller has paid."
+        ),
+        "short_summary": (
+            "§ 656d BGB applies when only one party, usually the seller, has engaged the agent for the sale "
+            "of an apartment or a single-family home. An agreement that passes commission on to the buyer is "
+            "only valid if the seller remains obliged to pay at least the same amount, and the buyer's share "
+            "becomes due only once the seller has paid and this has been proven."
+        ),
+        "detailed_explanation": (
+            "Before the 2020 reform, in many states the full broker commission (often 5-7% plus VAT) was "
+            "charged to the buyer alone, even when only the seller had hired the agent. § 656d BGB limits "
+            "how much of these costs can be passed on.\n\n"
+            "Key rules: If the seller engages the agent and passes commission costs to the buyer, the buyer "
+            "cannot be charged more than the seller pays. The buyer's payment is only due once the seller "
+            "has paid their share and the seller or the agent has shown proof of payment. An agreement that "
+            "breaks these rules is invalid.\n\n"
+            "Like § 656c BGB, this provision applies only when a consumer buys an apartment or a "
+            "single-family home (§ 656b BGB); commercial property and multi-family buildings are not covered."
+        ),
+        "real_world_example": (
+            "A Berlin seller hires a broker at 7.14% commission (including VAT). Under § 656d, the seller "
             "must pay at least 3.57% and can only pass 3.57% to the buyer. The buyer's payment is not due "
             "until the seller proves their share has been paid."
         ),
@@ -691,8 +763,8 @@ LAWS: list[dict] = [
             "has paid their share before making your payment. This can save thousands of euros."
         ),
         "seller_implications": (
-            "You must pay at least half of the broker commission. Factor this into your selling costs. "
-            "You cannot contractually shift more than half to the buyer."
+            "If you pass part of the commission on to the buyer, you must remain liable for at least half "
+            "yourself and pay your share first. You cannot contractually shift more than half to the buyer."
         ),
     },
     {
@@ -715,9 +787,9 @@ LAWS: list[dict] = [
             "proceedings, adequate professional indemnity insurance, and proof of financial stability. Since "
             "2018, licensed agents must also complete 20 hours of continuing education every three years "
             "(Weiterbildungspflicht).\n\n"
-            "Operating without a license is an administrative offense (Ordnungswidrigkeit) and can result "
-            "in fines of up to €50,000. Clients who deal with unlicensed agents may have limited legal "
-            "recourse in case of disputes."
+            "Operating without a license is an administrative offense (Ordnungswidrigkeit) that can be "
+            "fined (§ 144 GewO). A brokerage contract with an unlicensed agent is generally still valid, "
+            "but clients lose the safeguards that the licensing rules are meant to provide."
         ),
         "real_world_example": (
             "Before engaging a broker, Maria checks their § 34c GewO license by asking for the license "
@@ -729,8 +801,9 @@ LAWS: list[dict] = [
             "license number and the issuing authority. This ensures professional accountability and insurance coverage."
         ),
         "seller_implications": (
-            "Only engage licensed agents. If you engage an unlicensed agent, the broker agreement may be "
-            "unenforceable, and you may lack insurance protection if something goes wrong."
+            "Only engage licensed agents. If you engage an unlicensed agent, the broker agreement is "
+            "generally still valid, but you lose the safeguards of the licensing rules, such as the "
+            "authority's checks on the agent's reliability and finances."
         ),
     },
 ]
@@ -741,55 +814,21 @@ LAWS: list[dict] = [
 # ---------------------------------------------------------------------------
 
 COURT_RULINGS: list[dict] = [
-    # Rulings for § 433 BGB
-    {
-        "law_citation": "§ 433 BGB",
-        "court_name": "Bundesgerichtshof (BGH)",
-        "case_number": "V ZR 18/19",
-        "ruling_date": datetime(2019, 11, 15, tzinfo=timezone.utc),
-        "title": "Seller's Duty to Disclose Known Defects",
-        "summary": (
-            "The BGH ruled that sellers must disclose all defects known to them at the time of sale, "
-            "even if the purchase contract contains a general exclusion of warranty. Fraudulent concealment "
-            "overrides contractual warranty exclusions."
-        ),
-        "significance": (
-            "This ruling strengthens buyer protection by ensuring that sellers cannot hide behind boilerplate "
-            "warranty exclusion clauses. Foreign buyers should always inquire specifically about known defects."
-        ),
-    },
-    # Rulings for § 311b BGB
-    {
-        "law_citation": "§ 311b BGB",
-        "court_name": "Bundesgerichtshof (BGH)",
-        "case_number": "V ZR 249/12",
-        "ruling_date": datetime(2013, 9, 20, tzinfo=timezone.utc),
-        "title": "Healing of Notarization Defects",
-        "summary": (
-            "The BGH confirmed that a purchase contract lacking proper notarization becomes valid once the "
-            "property transfer (Auflassung) is registered in the land registry and the purchase price is paid. "
-            "The defect in form is healed retroactively."
-        ),
-        "significance": (
-            "Important for understanding that the notarization requirement, while strict, can be cured. "
-            "However, relying on this healing is risky and not advisable."
-        ),
-    },
     # Rulings for § 558 BGB
     {
         "law_citation": "§ 558 BGB",
         "court_name": "Bundesgerichtshof (BGH)",
         "case_number": "VIII ZR 217/14",
-        "ruling_date": datetime(2015, 5, 13, tzinfo=timezone.utc),
-        "title": "Requirements for Rent Increase Referencing Mietspiegel",
+        "ruling_date": datetime(2015, 11, 4, tzinfo=timezone.utc),
+        "title": "Berlin's Lower Cap on Rent Increases Is Lawful",
         "summary": (
-            "The BGH clarified that a rent increase notice referencing the local Mietspiegel must identify "
-            "the specific category and rent range applicable to the property. A mere reference to the "
-            "Mietspiegel without specific classification is insufficient."
+            "The BGH upheld Berlin's regulation lowering the cap on rent increases in existing tenancies "
+            "(Kappungsgrenze) from 20% to 15% within three years for the whole city. The enabling "
+            "provision in § 558 Abs. 3 BGB is constitutional, and the regulation was validly issued."
         ),
         "significance": (
-            "Landlord-investors must carefully identify the correct Mietspiegel category for their property. "
-            "An improperly referenced rent increase can be invalidated by the tenant."
+            "Where a state has lowered the Kappungsgrenze, landlords can raise the rent in existing "
+            "tenancies by at most 15% within three years, even if the local comparative rent is higher."
         ),
     },
     # Rulings for § 573 BGB
@@ -814,16 +853,17 @@ COURT_RULINGS: list[dict] = [
         "law_citation": "§ 656c BGB",
         "court_name": "Bundesgerichtshof (BGH)",
         "case_number": "I ZR 113/22",
-        "ruling_date": datetime(2023, 6, 8, tzinfo=timezone.utc),
-        "title": "Commission Sharing Applies to All Residential Transactions",
+        "ruling_date": datetime(2023, 4, 20, tzinfo=timezone.utc),
+        "title": "Reservation Fees in Agents' Standard Terms Are Invalid",
         "summary": (
-            "The BGH ruled that the commission sharing rule under § 656c applies broadly to all residential "
-            "property purchases, including multi-unit residential buildings. The seller-engaged broker cannot "
-            "charge the buyer a higher share than the seller pays."
+            "The BGH held that a clause in an agent's standard terms obliging a prospective buyer to pay a "
+            "reservation fee that is not refunded if the purchase falls through is invalid. Such a fee "
+            "amounts to a commission that does not depend on success, and the agent gives nothing of real "
+            "value in return."
         ),
         "significance": (
-            "This ruling expanded the scope of commission sharing, providing additional cost protection for "
-            "residential property buyers across all building types."
+            "Buyers who paid a non-refundable reservation fee under an agent's standard terms can generally "
+            "reclaim it if the purchase does not go ahead."
         ),
     },
 ]
@@ -844,7 +884,10 @@ STATE_VARIATIONS: list[dict] = [
         "state_code": "BY",
         "state_name": "Bayern",
         "rate": "3.5%",
-        "description": "Bavaria has the lowest transfer tax rate in Germany at 3.5%, unchanged since the federal baseline. Bavaria has never raised the rate above the federal minimum.",
+        "description": (
+            "Bavaria has the lowest transfer tax rate in Germany at 3.5%, the standard rate of the federal "
+            "Grunderwerbsteuergesetz (§ 11 GrEStG), which Bavaria has never changed."
+        ),
     },
     {
         "state_code": "BE",
