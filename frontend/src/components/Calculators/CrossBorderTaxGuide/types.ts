@@ -1,22 +1,39 @@
 /**
  * Cross-Border Tax Guide Types
- * TypeScript interfaces for country-specific tax data
+ * Structure of the country tax data. All copy lives in taxGuide.json.
  */
+
+/** Countries with a tax profile (keys under `countries` in taxGuide.json). */
+export type CountryCode =
+  | "GB"
+  | "US"
+  | "FR"
+  | "NL"
+  | "TR"
+  | "PL"
+  | "IT"
+  | "CN"
+  | "RU"
+  | "IN"
 
 export interface IDbaInfo {
   hasTreaty: boolean
   treatyYear: number | null
   reliefMethod: "exemption" | "credit" | "mixed" | null
-  rentalIncomeRule: string
-  capitalGainsRule: string
-  notes: string
 }
+
+/** Notes under a rate (keys under `withholding.notes` in taxGuide.json). */
+export type TaxRateNote =
+  | "progressiveRental"
+  | "progressiveCapitalGains"
+  | "dbaArticle9"
+  | "dbaArticle10"
+  | "dbaArticle10Company"
 
 export interface ITaxRate {
   /** Null when there is no single rate (progressive income tax). */
   rate: number | null
-  label: string
-  note?: string
+  note?: TaxRateNote
 }
 
 export interface IWithholdingRates {
@@ -26,33 +43,27 @@ export interface IWithholdingRates {
   dbaReducedDividends: ITaxRate | null
 }
 
-export interface IFilingRequirement {
-  formName: string
-  description: string
-  deadline: string
-}
-
-export interface IDeductibleExpense {
-  category: string
-  description: string
-  availableToNonResidents: boolean
-}
-
 export interface ICountryTaxData {
-  code: string
+  code: CountryCode
+  /** English name; other languages use Intl.DisplayNames. */
   name: string
   flag: string
   dba: IDbaInfo
   withholding: IWithholdingRates
-  filings: IFilingRequirement[]
-  expenses: IDeductibleExpense[]
-  deadlines: string[]
-  notes: string[]
 }
 
+/** Rows of the resident comparison (keys under `residents.rows`). */
+export type ResidentAspect =
+  | "filingForm"
+  | "taxRate"
+  | "basicAllowance"
+  | "depreciation"
+  | "mortgageInterest"
+  | "lossOffset"
+  | "gainsShort"
+  | "gainsLong"
+
 export interface IResidentComparison {
-  aspect: string
-  residentTreatment: string
-  nonResidentTreatment: string
+  aspect: ResidentAspect
   favored: "resident" | "non-resident" | "neutral"
 }

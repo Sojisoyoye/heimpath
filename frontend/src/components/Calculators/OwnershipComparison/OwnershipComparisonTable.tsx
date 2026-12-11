@@ -4,6 +4,9 @@
  * from exit value to net exit proceeds.
  */
 
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
+
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import { Separator } from "@/components/ui/separator"
 import type {
@@ -24,23 +27,23 @@ const CURRENCY = EUR_FORMATTER_0
 
 /** Rows of the exit breakdown; deductions are shown with a minus sign. */
 const EXIT_ROWS: {
-  label: string
+  label: "exitValue" | "gainTax" | "distributionTax" | "netExit"
   value: (scenario: ScenarioResult) => number
   deduction?: boolean
   total?: boolean
 }[] = [
-  { label: "Exit value", value: (s) => s.exitPropertyValue },
+  { label: "exitValue", value: (s) => s.exitPropertyValue },
   {
-    label: "Tax on the gain",
+    label: "gainTax",
     value: (s) => s.capitalGainsTax,
     deduction: true,
   },
   {
-    label: "Distribution tax",
+    label: "distributionTax",
     value: (s) => distributionTaxOf(s),
     deduction: true,
   },
-  { label: "Net exit proceeds", value: (s) => s.netExitProceeds, total: true },
+  { label: "netExit", value: (s) => s.netExitProceeds, total: true },
 ]
 
 /******************************************************************************
@@ -48,16 +51,19 @@ const EXIT_ROWS: {
 ******************************************************************************/
 
 /** How the GmbH's tax on the gain was worked out, for the exit note. */
-function gmbhExitNote(results: OwnershipComparisonResult): string {
+function gmbhExitNote(
+  t: TFunction<"ownership">,
+  results: OwnershipComparisonResult,
+): string {
   const tradeTax =
     results.extendedTradeTaxReduction === false
-      ? "plus Gewerbesteuer"
-      : "no Gewerbesteuer (erweiterte Grundstückskürzung)"
+      ? t("table.exitNote.withTradeTax")
+      : t("table.exitNote.noTradeTax")
   const gainTax =
     results.exitStructure === "share_deal"
-      ? "Share deal via a holding GmbH: 5% of the gain is taxed (§8b KStG)."
-      : `Asset deal: the GmbH pays 15.825% corporate tax on the gain, ${tradeTax}.`
-  return `${gainTax} Distribution tax is the 26.375% withholding tax on paying the sale proceeds and the rental profits the GmbH kept out to you, above your investment.`
+      ? t("table.exitNote.shareDeal")
+      : t("table.exitNote.assetDeal", { tradeTax })
+  return t("table.exitNote.full", { gainTax })
 }
 
 /** A deduction as "−€1,234"; zero stays "€0". */
@@ -71,24 +77,37 @@ function formatDeduction(amount: number): string {
 
 function OwnershipComparisonTable(props: Readonly<IProps>) {
   const { results } = props
+  const { t } = useTranslation("ownership")
 
   return (
     <div>
       <Separator className="mb-4" />
       <h4 className="font-medium text-sm text-muted-foreground mb-3">
-        Detailed Breakdown
+        {t("table.title")}
       </h4>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-muted-foreground">
-              <th className="py-2 text-left font-medium">Year</th>
-              <th className="py-2 text-right font-medium">Rental Income</th>
-              <th className="py-2 text-right font-medium">Private Tax</th>
-              <th className="py-2 text-right font-medium">Private Net</th>
-              <th className="py-2 text-right font-medium">GmbH Tax</th>
-              <th className="py-2 text-right font-medium">GmbH Net</th>
-              <th className="py-2 text-right font-medium">Difference</th>
+              <th className="py-2 text-left font-medium">{t("table.year")}</th>
+              <th className="py-2 text-right font-medium">
+                {t("table.rentalIncome")}
+              </th>
+              <th className="py-2 text-right font-medium">
+                {t("table.privateTax")}
+              </th>
+              <th className="py-2 text-right font-medium">
+                {t("table.privateNet")}
+              </th>
+              <th className="py-2 text-right font-medium">
+                {t("table.gmbhTax")}
+              </th>
+              <th className="py-2 text-right font-medium">
+                {t("table.gmbhNet")}
+              </th>
+              <th className="py-2 text-right font-medium">
+                {t("table.difference")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -97,7 +116,9 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
               const diff = gmbh.cumulativeNetIncome - priv.cumulativeNetIncome
               return (
                 <tr key={priv.year} className="border-b">
-                  <td className="py-2 font-medium">Year {priv.year}</td>
+                  <td className="py-2 font-medium">
+                    {t("table.yearN", { year: priv.year })}
+                  </td>
                   <td className="py-2 text-right">
                     {CURRENCY.format(priv.rentalIncome)}
                   </td>
@@ -125,7 +146,7 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
       </div>
 
       <h4 className="mt-6 mb-3 font-medium text-sm text-muted-foreground">
-        At exit
+        {t("table.atExit")}
       </h4>
       <div className="overflow-x-auto">
         <table
@@ -134,8 +155,12 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
         >
           <thead>
             <tr className="border-b text-muted-foreground">
-              <th className="py-2 text-left font-medium">Exit breakdown</th>
-              <th className="py-2 text-right font-medium">Private</th>
+              <th className="py-2 text-left font-medium">
+                {t("table.exitBreakdown")}
+              </th>
+              <th className="py-2 text-right font-medium">
+                {t("labels.private")}
+              </th>
               <th className="py-2 text-right font-medium">GmbH</th>
             </tr>
           </thead>
@@ -150,7 +175,7 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
                   className={row.total ? "font-semibold" : "border-b"}
                 >
                   <th scope="row" className="py-2 text-left font-medium">
-                    {row.label}
+                    {t(`table.exitRows.${row.label}`)}
                   </th>
                   <td className="py-2 text-right">
                     {format(row.value(results.private))}
@@ -165,7 +190,7 @@ function OwnershipComparisonTable(props: Readonly<IProps>) {
         </table>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        {gmbhExitNote(results)}
+        {gmbhExitNote(t, results)}
       </p>
     </div>
   )

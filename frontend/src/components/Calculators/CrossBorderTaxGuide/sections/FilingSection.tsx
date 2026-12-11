@@ -4,36 +4,33 @@
  */
 
 import { FileText } from "lucide-react"
-import type { ICountryTaxData } from "../types"
+import { useTranslation } from "react-i18next"
 
-/******************************************************************************
-                              Types
-******************************************************************************/
-
-interface IProps {
-  filings: ICountryTaxData["filings"]
-}
+import { FILING_FORMS } from "../countryTaxData"
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
-function FilingSection(props: Readonly<IProps>) {
-  const { filings } = props
+function FilingSection() {
+  const { t } = useTranslation("taxGuide")
 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <FileText className="h-4 w-4 text-muted-foreground" />
-        <h4 className="font-semibold text-sm">Filing Requirements</h4>
+        <h4 className="font-semibold text-sm">{t("filing.title")}</h4>
       </div>
       <div className="space-y-2">
-        {filings.map((f) => (
-          <div key={f.formName} className="rounded-lg bg-muted/50 p-3 text-sm">
+        {FILING_FORMS.map((f) => (
+          <div key={f.key} className="rounded-lg bg-muted/50 p-3 text-sm">
             <p className="font-medium">{f.formName}</p>
-            <p className="text-muted-foreground text-xs">{f.description}</p>
+            <p className="text-muted-foreground text-xs">
+              {t(`filing.forms.${f.key}.description`)}
+            </p>
             <p className="text-xs mt-1">
-              <strong>Deadline:</strong> {f.deadline}
+              <strong>{t("filing.deadline")}</strong>{" "}
+              {t(`filing.forms.${f.key}.deadline`)}
             </p>
           </div>
         ))}

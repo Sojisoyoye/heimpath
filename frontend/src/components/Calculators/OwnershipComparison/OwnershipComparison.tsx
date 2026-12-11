@@ -5,6 +5,7 @@
 
 import { Scale } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import {
   Card,
@@ -89,6 +90,7 @@ function OwnershipComparison(props: Readonly<IProps>) {
   const [linkedInputs, setLinkedInputs] =
     useState<OwnershipComparisonInput | null>(null)
 
+  const { t } = useTranslation("ownership")
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const calculateMutation = useCalculateOwnershipComparison()
   const saveMutation = useSaveOwnershipComparison()
@@ -126,7 +128,7 @@ function OwnershipComparison(props: Readonly<IProps>) {
       { ...lastInputs, name: name || undefined },
       {
         onSuccess: (record) => {
-          showSuccessToast("Ownership comparison saved")
+          showSuccessToast(t("toasts.saved"))
           if (results) {
             setSaved({ id: record.id, shareId: record.shareId, results })
           }
@@ -138,7 +140,7 @@ function OwnershipComparison(props: Readonly<IProps>) {
 
   const handleDelete = (id: string) => {
     deleteMutation.mutate(id, {
-      onSuccess: () => showSuccessToast("Comparison deleted"),
+      onSuccess: () => showSuccessToast(t("toasts.deleted")),
       onError: handleError.bind(showErrorToast),
     })
   }
@@ -163,11 +165,9 @@ function OwnershipComparison(props: Readonly<IProps>) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Scale className="h-5 w-5" />
-              Comparison Results
+              {t("results.title")}
             </CardTitle>
-            <CardDescription>
-              GmbH vs. private ownership analysis
-            </CardDescription>
+            <CardDescription>{t("results.description")}</CardDescription>
           </CardHeader>
           <CardContent>
             {results ? (
@@ -184,8 +184,7 @@ function OwnershipComparison(props: Readonly<IProps>) {
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Scale className="h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">
-                  Enter property details and select Compare ownership structures
-                  to see the results
+                  {t("results.emptyState")}
                 </p>
               </div>
             )}
@@ -197,10 +196,8 @@ function OwnershipComparison(props: Readonly<IProps>) {
       {results && (
         <Card>
           <CardHeader>
-            <CardTitle>Year-by-Year Projections</CardTitle>
-            <CardDescription>
-              Cumulative net income comparison over the holding period
-            </CardDescription>
+            <CardTitle>{t("projections.title")}</CardTitle>
+            <CardDescription>{t("projections.description")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <OwnershipComparisonChart results={results} />

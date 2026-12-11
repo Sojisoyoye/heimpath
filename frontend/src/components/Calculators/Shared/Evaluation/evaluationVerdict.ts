@@ -3,16 +3,19 @@
  * public, before-tax figures only. The headline uses the same wording and
  * rounding (half up) as `evaluation_verdict` in
  * backend/app/services/og_image_service.py, so page and share image agree.
- * Only the money format differs: the page uses the app's English format
- * ("+€85"), the image keeps the backend's German one ("+85 €").
+ * Only the money format differs: the page follows the site language
+ * ("+€85" / "+85 €"), the image keeps the backend's German one ("+85 €").
  * The figures differ on purpose: the page leads with the cashflow, the image
  * leaves it to the headline and shows the price per m² instead.
  */
 
 import { formatEur } from "@/common/utils"
-import { formatPctFromDecimal } from "@/common/utils/formatters"
 import type { PropertyEvaluationPublic } from "@/models/propertyEvaluation"
-import { isOwnerOccupied } from "./evaluationFields"
+import {
+  type CalculatorsT,
+  formatPercent2,
+  isOwnerOccupied,
+} from "./evaluationFields"
 
 /******************************************************************************
                               Types
@@ -49,35 +52,39 @@ export function formatSignedEur(amount: number): string {
 
 /** Verdict headline and the three figures behind it. */
 export function evaluationVerdict(
+  t: CalculatorsT,
   evaluation: PropertyEvaluationPublic,
 ): IEvaluationVerdict {
   const cashflow = Math.round(evaluation.monthlyCashflowPretax)
   const signed = formatSignedEur(cashflow)
   const ownerOccupied = isOwnerOccupied(evaluation)
 
-  let headline = `Owning this flat: ${signed} a month before tax`
+  let headline = t("sharedEvaluation.verdict.owning", { amount: signed })
   if (!ownerOccupied) {
     headline =
       cashflow >= 0
-        ? `Rent covers costs and loan: ${signed} a month before tax`
-        : `Rent does not cover costs and loan: ${signed} a month before tax`
+        ? t("sharedEvaluation.verdict.covers", { amount: signed })
+        : t("sharedEvaluation.verdict.doesNotCover", { amount: signed })
   }
 
   const cashflowFigure = {
     label: ownerOccupied
-      ? "Monthly result before tax"
-      : "Monthly cashflow before tax",
-    value: `${signed} / month`,
+      ? t("sharedEvaluation.verdict.monthlyResult")
+      : t("sharedEvaluation.verdict.monthlyCashflow"),
+    value: t("sharedEvaluation.verdict.perMonth", { amount: signed }),
   }
   const priceFigure = {
-    label: "Purchase price",
+    label: t("sharedEvaluation.verdict.purchasePrice"),
     value: formatEur(evaluation.purchasePrice),
   }
   const thirdFigure = ownerOccupied
-    ? { label: "Price per m²", value: formatEur(evaluation.pricePerM2) }
+    ? {
+        label: t("sharedEvaluation.verdict.pricePerM2"),
+        value: formatEur(evaluation.pricePerM2),
+      }
     : {
-        label: "Gross rental yield",
-        value: formatPctFromDecimal(evaluation.grossRentalYield),
+        label: t("sharedEvaluation.verdict.grossYield"),
+        value: formatPercent2(t, evaluation.grossRentalYield * 100),
       }
 
   return {

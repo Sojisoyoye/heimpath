@@ -4,6 +4,7 @@
  */
 
 import { useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Area,
   AreaChart,
@@ -42,15 +43,17 @@ function formatYAxisTick(v: number): string {
 
 function OwnershipComparisonChart(props: Readonly<IProps>) {
   const { results } = props
+  const { t } = useTranslation("ownership")
+  const privateLabel = t("labels.private")
 
   const chartData = useMemo(
     () =>
       results.private.projections.map((p, i) => ({
-        name: `Yr ${p.year}`,
+        name: t("chart.year", { year: p.year }),
         private: Math.round(p.cumulativeNetIncome),
         gmbh: Math.round(results.gmbh.projections[i].cumulativeNetIncome),
       })),
-    [results],
+    [results, t],
   )
 
   return (
@@ -58,7 +61,7 @@ function OwnershipComparisonChart(props: Readonly<IProps>) {
       <div className="mb-3 flex flex-wrap items-center gap-4 text-xs">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-2)]" />{" "}
-          Private
+          {privateLabel}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--chart-4)]" />{" "}
@@ -75,7 +78,7 @@ function OwnershipComparisonChart(props: Readonly<IProps>) {
           <YAxis tick={{ fontSize: 12 }} tickFormatter={formatYAxisTick} />
           <Tooltip
             formatter={(value, name) => {
-              const label = name === "private" ? "Private" : "GmbH"
+              const label = name === "private" ? privateLabel : "GmbH"
               return [CURRENCY.format(Number(value)), label]
             }}
             labelFormatter={String}

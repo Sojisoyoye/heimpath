@@ -5,6 +5,7 @@
 
 import { BookOpen, ChevronDown } from "lucide-react"
 import { useState } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import {
@@ -16,10 +17,39 @@ import {
 } from "@/components/ui/card"
 
 /******************************************************************************
+                              Constants
+******************************************************************************/
+
+const STRONG = { strong: <strong /> }
+
+/** Concepts in order (education.* in taxGuide.json): paragraphs, then a note. */
+const SECTIONS = [
+  {
+    title: "education.liability.title",
+    paragraphs: [
+      "education.liability.unlimited",
+      "education.liability.limited",
+    ],
+    note: "education.liability.option",
+  },
+  {
+    title: "education.afa.title",
+    paragraphs: ["education.afa.depreciation", "education.afa.land"],
+    note: "education.afa.summary",
+  },
+  {
+    title: "education.soli.title",
+    paragraphs: ["education.soli.surcharge", "education.soli.nonResidents"],
+    note: "education.soli.corporate",
+  },
+] as const
+
+/******************************************************************************
                               Components
 ******************************************************************************/
 
 function TaxEducationalSection() {
+  const { t } = useTranslation("taxGuide")
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -32,11 +62,9 @@ function TaxEducationalSection() {
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
               <BookOpen className="h-5 w-5" />
-              German Tax Concepts for Foreign Investors
+              {t("education.title")}
             </CardTitle>
-            <CardDescription>
-              Key terms and rules you need to understand
-            </CardDescription>
+            <CardDescription>{t("education.description")}</CardDescription>
           </div>
           <ChevronDown
             className={cn(
@@ -48,85 +76,23 @@ function TaxEducationalSection() {
       </CardHeader>
       {isOpen && (
         <CardContent className="space-y-6 text-sm">
-          {/* Beschränkte vs Unbeschränkte Steuerpflicht */}
-          <div className="space-y-2">
-            <h4 className="font-semibold text-foreground">
-              Beschränkte vs. Unbeschränkte Steuerpflicht
-            </h4>
-            <div className="rounded-lg bg-muted p-4 space-y-2">
-              <p>
-                <strong>Unbeschränkte Steuerpflicht</strong> (unlimited tax
-                liability) applies to individuals who are resident in Germany or
-                have their habitual abode here. They are taxed on worldwide
-                income.
-              </p>
-              <p>
-                <strong>Beschränkte Steuerpflicht</strong> (limited tax
-                liability) applies to non-residents who earn income from German
-                sources — such as rental income from German property. Only
-                German-source income is taxed.
-              </p>
-              <p className="text-muted-foreground">
-                Non-residents can apply for treatment as residents (§ 1 Abs. 3
-                EStG) if at least 90% of their worldwide income is
-                German-source, or non-German income is below ~11,604 EUR.
-              </p>
+          {SECTIONS.map((section) => (
+            <div key={section.title} className="space-y-2">
+              <h4 className="font-semibold text-foreground">
+                {t(section.title)}
+              </h4>
+              <div className="rounded-lg bg-muted p-4 space-y-2">
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>
+                    <Trans t={t} i18nKey={paragraph} components={STRONG} />
+                  </p>
+                ))}
+                <p className="text-muted-foreground">{t(section.note)}</p>
+              </div>
             </div>
-          </div>
+          ))}
 
-          {/* AfA for Non-Residents */}
-          <div className="space-y-2">
-            <h4 className="font-semibold text-foreground">
-              AfA (Absetzung für Abnutzung) for Non-Residents
-            </h4>
-            <div className="rounded-lg bg-muted p-4 space-y-2">
-              <p>
-                <strong>Depreciation</strong> at 2% per year (linear, on the
-                building portion only) is available to non-residents just like
-                residents. For buildings constructed after 2023, the rate is 3%.
-              </p>
-              <p>
-                The land value (typically 20-30% of purchase price) cannot be
-                depreciated. You can use the Bodenrichtwert or a purchase price
-                allocation (Kaufpreisaufteilung) to determine the split.
-              </p>
-              <p className="text-muted-foreground">
-                AfA lets you deduct the building's share of the purchase price
-                over its useful life — it creates paper losses that reduce your
-                taxable rental income.
-              </p>
-            </div>
-          </div>
-
-          {/* Solidaritätszuschlag */}
-          <div className="space-y-2">
-            <h4 className="font-semibold text-foreground">
-              Solidaritätszuschlag (Solidarity Surcharge)
-            </h4>
-            <div className="rounded-lg bg-muted p-4 space-y-2">
-              <p>
-                The <strong>Soli</strong> is a 5.5% surcharge on top of income
-                tax. Since 2021, it applies only once your income tax is above
-                an exemption threshold (Freigrenze).
-              </p>
-              <p>
-                Non-residents with beschränkte Steuerpflicht may owe it on their
-                German rental income, depending on how much income tax they pay.
-                A tax adviser can confirm whether it applies to you.
-              </p>
-              <p className="text-muted-foreground">
-                For corporate structures (GmbH), the Soli is always applied: 15%
-                KSt + 5.5% Soli = 15.825% before trade tax.
-              </p>
-            </div>
-          </div>
-
-          <AssumptionsNote>
-            Based on German tax law and DBA treaties, which change frequently.
-            Individual circumstances, such as multiple income sources, special
-            deductions, or corporate structures, can significantly affect your
-            tax position.
-          </AssumptionsNote>
+          <AssumptionsNote>{t("education.assumptions")}</AssumptionsNote>
         </CardContent>
       )}
     </Card>

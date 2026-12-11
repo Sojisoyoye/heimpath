@@ -5,6 +5,7 @@
 
 import { Calculator, ChevronDown, RefreshCw, Scale } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { formatNumber } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
@@ -23,7 +24,6 @@ import type {
 } from "@/models/ownershipComparison"
 import { FormRow } from "../common/FormRow"
 import { OptionSelect } from "../common/OptionSelect"
-import { EXIT_STRUCTURE_LABELS } from "./exitTaxes"
 
 interface IProps {
   onCalculate: (inputs: OwnershipComparisonInput) => void
@@ -79,6 +79,7 @@ function fieldsFromInput(input: OwnershipComparisonInput): FormFields {
 
 function OwnershipComparisonForm(props: Readonly<IProps>) {
   const { onCalculate, isCalculating, initialValues } = props
+  const { t } = useTranslation("ownership")
   const [fields, setFields] = useState<FormFields>(() =>
     initialValues ? fieldsFromInput(initialValues) : INITIAL_STATE,
   )
@@ -136,19 +137,17 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Scale className="h-5 w-5" />
-          GmbH vs. Private Ownership
+          {t("form.title")}
         </CardTitle>
-        <CardDescription>
-          Compare tax efficiency of holding property via a GmbH or privately
-        </CardDescription>
+        <CardDescription>{t("form.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Core inputs */}
         <div className="space-y-4">
           <h4 className="font-medium text-sm text-muted-foreground">
-            Property details
+            {t("form.propertyDetails")}
           </h4>
-          <FormRow htmlFor="numProperties" label="Number of properties">
+          <FormRow htmlFor="numProperties" label={t("form.numProperties")}>
             <Input
               id="numProperties"
               type="number"
@@ -160,13 +159,13 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
           </FormRow>
           <FormRow
             htmlFor="totalPropertyValue"
-            label="Total property value (€)"
+            label={t("form.totalPropertyValue")}
           >
             <Input
               id="totalPropertyValue"
               type="text"
               inputMode="numeric"
-              placeholder="1,000,000"
+              placeholder={t("form.totalPropertyValuePlaceholder")}
               value={
                 fields.totalPropertyValue
                   ? formatNumber(Number.parseInt(fields.totalPropertyValue, 10))
@@ -177,13 +176,13 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
           </FormRow>
           <FormRow
             htmlFor="annualRentalIncome"
-            label="Annual rental income (€)"
+            label={t("form.annualRentalIncome")}
           >
             <Input
               id="annualRentalIncome"
               type="text"
               inputMode="numeric"
-              placeholder="60,000"
+              placeholder={t("form.annualRentalIncomePlaceholder")}
               value={
                 fields.annualRentalIncome
                   ? formatNumber(Number.parseInt(fields.annualRentalIncome, 10))
@@ -197,12 +196,12 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
         {/* Investor profile */}
         <div className="space-y-4">
           <h4 className="font-medium text-sm text-muted-foreground">
-            Investor profile
+            {t("form.investorProfile")}
           </h4>
           <FormRow
             htmlFor="personalMarginalTaxRate"
-            label="Marginal tax rate (%)"
-            tooltip="Your personal income tax bracket (up to 45%)"
+            label={t("form.marginalTaxRate")}
+            tooltip={t("form.marginalTaxRateTooltip")}
           >
             <Input
               id="personalMarginalTaxRate"
@@ -218,8 +217,8 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
           </FormRow>
           <FormRow
             htmlFor="holdingPeriod"
-            label="Holding period (years)"
-            tooltip="Private is tax-free on capital gains after 10 years"
+            label={t("form.holdingPeriod")}
+            tooltip={t("form.holdingPeriodTooltip")}
           >
             <Input
               id="holdingPeriod"
@@ -230,7 +229,10 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               onChange={(e) => update("holdingPeriod", e.target.value)}
             />
           </FormRow>
-          <FormRow htmlFor="annualAppreciation" label="Annual appreciation (%)">
+          <FormRow
+            htmlFor="annualAppreciation"
+            label={t("form.annualAppreciation")}
+          >
             <Input
               id="annualAppreciation"
               type="number"
@@ -246,25 +248,25 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
         {/* GmbH tax setup */}
         <div className="space-y-4">
           <h4 className="font-medium text-sm text-muted-foreground">
-            GmbH tax setup
+            {t("form.gmbhTaxSetup")}
           </h4>
           <FormRow
             htmlFor="exitStructure"
-            label="How the GmbH sells"
-            tooltip="Asset deal: the GmbH sells the property and pays corporate tax on the full gain. Share deal: you hold the property GmbH through a holding GmbH, which sells its shares; only 5% of the gain is taxed (§8b KStG)."
+            label={t("form.exitStructure")}
+            tooltip={t("form.exitStructureTooltip")}
           >
             <OptionSelect
               id="exitStructure"
               value={exitStructure}
               onChange={setExitStructure}
               options={EXIT_STRUCTURES}
-              getLabel={(option) => EXIT_STRUCTURE_LABELS[option]}
+              getLabel={(option) => t(`form.exitStructures.${option}`)}
             />
           </FormRow>
           <FormRow
             htmlFor="extendedTradeTaxReduction"
-            label="Erweiterte Grundstückskürzung"
-            tooltip="A GmbH that only rents out its own property pays no Gewerbesteuer on its rental profit (§9 Nr. 1 S. 2 GewStG). Turn off if the GmbH also does other business."
+            label={t("form.extendedReduction")}
+            tooltip={t("form.extendedReductionTooltip")}
           >
             <div className="flex items-center gap-3">
               <Switch
@@ -274,8 +276,8 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               />
               <span className="text-sm text-muted-foreground">
                 {extendedTradeTaxReduction
-                  ? "Pure rental GmbH, no Gewerbesteuer"
-                  : "Gewerbesteuer applies"}
+                  ? t("form.extendedReductionOn")
+                  : t("form.extendedReductionOff")}
               </span>
             </div>
           </FormRow>
@@ -288,7 +290,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
             className="flex w-full items-center justify-between text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             onClick={() => setShowAdvanced((p) => !p)}
           >
-            <span>Advanced settings</span>
+            <span>{t("form.advanced")}</span>
             <ChevronDown
               className={cn(
                 "h-4 w-4 transition-transform",
@@ -300,8 +302,8 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
             <div className="space-y-4 rounded-lg border border-dashed p-4">
               <FormRow
                 htmlFor="buildingSharePercent"
-                label="Building share (%)"
-                tooltip="Portion of property value attributable to the building (for depreciation)"
+                label={t("form.buildingShare")}
+                tooltip={t("form.buildingShareTooltip")}
               >
                 <Input
                   id="buildingSharePercent"
@@ -317,8 +319,8 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="afaRatePercent"
-                label="Depreciation rate (%)"
-                tooltip="Annual depreciation rate (AfA) — typically 2% for residential"
+                label={t("form.afaRate")}
+                tooltip={t("form.afaRateTooltip")}
               >
                 <Input
                   id="afaRatePercent"
@@ -332,7 +334,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="annualRentIncreasePercent"
-                label="Rent increase (%/yr)"
+                label={t("form.rentIncrease")}
               >
                 <Input
                   id="annualRentIncreasePercent"
@@ -348,8 +350,8 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="gewerbesteuerHebesatz"
-                label="Gewerbesteuer Hebesatz (%)"
-                tooltip="Municipal trade tax multiplier (e.g. 400 for Berlin). Applies when the erweiterte Grundstückskürzung is off, and to the taxed 5% of a share deal."
+                label={t("form.hebesatz")}
+                tooltip={t("form.hebesatzTooltip")}
               >
                 <Input
                   id="gewerbesteuerHebesatz"
@@ -363,7 +365,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
                   }
                 />
               </FormRow>
-              <FormRow htmlFor="gmbhSetupCost" label="GmbH setup cost (€)">
+              <FormRow htmlFor="gmbhSetupCost" label={t("form.setupCost")}>
                 <Input
                   id="gmbhSetupCost"
                   type="number"
@@ -375,7 +377,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               </FormRow>
               <FormRow
                 htmlFor="annualAccountingCost"
-                label="Annual accounting cost (€)"
+                label={t("form.accountingCost")}
               >
                 <Input
                   id="annualAccountingCost"
@@ -400,11 +402,11 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
             className="gap-2"
           >
             <Calculator className="h-4 w-4" />
-            {isCalculating ? "Calculating..." : "Compare ownership structures"}
+            {isCalculating ? t("form.calculating") : t("form.submit")}
           </Button>
           <Button variant="outline" onClick={handleReset} className="gap-2">
             <RefreshCw className="h-4 w-4" />
-            Reset
+            {t("form.reset")}
           </Button>
         </div>
       </CardContent>

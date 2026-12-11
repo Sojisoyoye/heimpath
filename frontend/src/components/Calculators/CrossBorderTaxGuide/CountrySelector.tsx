@@ -4,6 +4,7 @@
  */
 
 import { Globe } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import {
   Card,
   CardContent,
@@ -18,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { countryName } from "./countryName"
 import { COUNTRY_TAX_DATA } from "./countryTaxData"
 
 /******************************************************************************
@@ -35,28 +37,26 @@ interface IProps {
 
 function CountrySelector(props: Readonly<IProps>) {
   const { selectedCountry, onSelect } = props
+  const { t, i18n } = useTranslation("taxGuide")
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Globe className="h-5 w-5" />
-          Select Your Home Country
+          {t("selector.title")}
         </CardTitle>
-        <CardDescription>
-          Choose your tax residency country to see how its tax treaty with
-          Germany affects your property investment
-        </CardDescription>
+        <CardDescription>{t("selector.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Select value={selectedCountry ?? undefined} onValueChange={onSelect}>
           <SelectTrigger className="w-full sm:w-80">
-            <SelectValue placeholder="Select a country..." />
+            <SelectValue placeholder={t("selector.placeholder")} />
           </SelectTrigger>
           <SelectContent>
             {COUNTRY_TAX_DATA.map((country) => (
               <SelectItem key={country.code} value={country.code}>
-                {country.flag} {country.name}
+                {country.flag} {countryName(country, i18n.language)}
               </SelectItem>
             ))}
           </SelectContent>

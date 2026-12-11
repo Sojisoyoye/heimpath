@@ -1,0 +1,159 @@
+{
+  "labels": {
+    "private": "Private"
+  },
+  "toasts": {
+    "saved": "Ownership comparison saved",
+    "deleted": "Comparison deleted"
+  },
+  "recommendations": {
+    "gmbh": "GmbH structure is more tax-efficient for your scenario",
+    "private": "Private ownership is more tax-efficient for your scenario",
+    "similar": "Both structures yield similar results"
+  },
+  "results": {
+    "title": "Comparison Results",
+    "description": "GmbH vs. private ownership analysis",
+    "emptyState": "Enter property details and select Compare ownership structures to see the results"
+  },
+  "projections": {
+    "title": "Year-by-Year Projections",
+    "description": "Cumulative net income comparison over the holding period"
+  },
+  "form": {
+    "title": "GmbH vs. Private Ownership",
+    "description": "Compare tax efficiency of holding property via a GmbH or privately",
+    "propertyDetails": "Property details",
+    "numProperties": "Number of properties",
+    "totalPropertyValue": "Total property value (€)",
+    "totalPropertyValuePlaceholder": "1,000,000",
+    "annualRentalIncome": "Annual rental income (€)",
+    "annualRentalIncomePlaceholder": "60,000",
+    "investorProfile": "Investor profile",
+    "marginalTaxRate": "Marginal tax rate (%)",
+    "marginalTaxRateTooltip": "Your personal income tax bracket (up to 45%)",
+    "holdingPeriod": "Holding period (years)",
+    "holdingPeriodTooltip": "Private is tax-free on capital gains after 10 years",
+    "annualAppreciation": "Annual appreciation (%)",
+    "gmbhTaxSetup": "GmbH tax setup",
+    "exitStructure": "How the GmbH sells",
+    "exitStructureTooltip": "Asset deal: the GmbH sells the property and pays corporate tax on the full gain. Share deal: you hold the property GmbH through a holding GmbH, which sells its shares; only 5% of the gain is taxed (§8b KStG).",
+    "exitStructures": {
+      "asset_deal": "Asset deal: the GmbH sells the property",
+      "share_deal": "Share deal: a holding GmbH sells the property GmbH"
+    },
+    "extendedReduction": "Erweiterte Grundstückskürzung",
+    "extendedReductionTooltip": "A GmbH that only rents out its own property pays no Gewerbesteuer on its rental profit (§9 Nr. 1 S. 2 GewStG). Turn off if the GmbH also does other business.",
+    "extendedReductionOn": "Pure rental GmbH, no Gewerbesteuer",
+    "extendedReductionOff": "Gewerbesteuer applies",
+    "advanced": "Advanced settings",
+    "buildingShare": "Building share (%)",
+    "buildingShareTooltip": "Portion of property value attributable to the building (for depreciation)",
+    "afaRate": "Depreciation rate (%)",
+    "afaRateTooltip": "Annual depreciation rate (AfA) — typically 2% for residential",
+    "rentIncrease": "Rent increase (%/yr)",
+    "hebesatz": "Gewerbesteuer Hebesatz (%)",
+    "hebesatzTooltip": "Municipal trade tax multiplier (e.g. 400 for Berlin). Applies when the erweiterte Grundstückskürzung is off, and to the taxed 5% of a share deal.",
+    "setupCost": "GmbH setup cost (€)",
+    "accountingCost": "Annual accounting cost (€)",
+    "calculating": "Calculating...",
+    "submit": "Compare ownership structures",
+    "reset": "Reset"
+  },
+  "save": {
+    "nameLabel": "Comparison name",
+    "namePlaceholder": "Name this comparison (optional)",
+    "saving": "Saving...",
+    "button": "Save Comparison"
+  },
+  "saved": {
+    "title": "Saved Comparisons"
+  },
+  "chart": {
+    "year": "Yr {{year}}"
+  },
+  "headline": {
+    "breakEven": "GmbH rental cash flow breaks even in year {{year}} (before exit tax)",
+    "gmbhAdvantage": "GmbH advantage",
+    "privateAdvantage": "Private advantage"
+  },
+  "scenario": {
+    "better": "Better",
+    "effectiveTaxRate": "Effective Tax Rate",
+    "totalNetRentalIncome": "Total Net Rental Income",
+    "capitalGainsTax": "Capital Gains Tax",
+    "distributionTax": "Distribution Tax",
+    "netExitProceeds": "Net Exit Proceeds",
+    "totalWealth": "Total Wealth"
+  },
+  "table": {
+    "title": "Detailed Breakdown",
+    "year": "Year",
+    "yearN": "Year {{year}}",
+    "rentalIncome": "Rental Income",
+    "privateTax": "Private Tax",
+    "privateNet": "Private Net",
+    "gmbhTax": "GmbH Tax",
+    "gmbhNet": "GmbH Net",
+    "difference": "Difference",
+    "atExit": "At exit",
+    "exitBreakdown": "Exit breakdown",
+    "exitRows": {
+      "exitValue": "Exit value",
+      "gainTax": "Tax on the gain",
+      "distributionTax": "Distribution tax",
+      "netExit": "Net exit proceeds"
+    },
+    "exitNote": {
+      "withTradeTax": "plus Gewerbesteuer",
+      "noTradeTax": "no Gewerbesteuer (erweiterte Grundstückskürzung)",
+      "shareDeal": "Share deal via a holding GmbH: 5% of the gain is taxed (§8b KStG).",
+      "assetDeal": "Asset deal: the GmbH pays 15.825% corporate tax on the gain, {{tradeTax}}.",
+      "full": "{{gainTax}} Distribution tax is the 26.375% withholding tax on paying the sale proceeds and the rental profits the GmbH kept out to you, above your investment."
+    }
+  },
+  "education": {
+    "title": "Understanding GmbH vs. Private Ownership",
+    "description": "Key tax differences for property investors in Germany",
+    "private": {
+      "title": "Private Ownership (Privatvermögen)",
+      "rentalIncome": "<strong>Rental income</strong> is taxed at your personal marginal rate (up to 45%) plus 5.5% solidarity surcharge. Depreciation (AfA) and mortgage interest are deductible.",
+      "capitalGains": "<strong>Capital gains</strong> are tax-free after a 10-year holding period (Spekulationsfrist). If sold before 10 years, gains are taxed at your personal marginal rate.",
+      "suits": "Suits: Lower tax brackets, long-term hold (10+ years), single property investors."
+    },
+    "gmbh": {
+      "title": "GmbH Holding (Vermögensverwaltende GmbH)",
+      "rentalIncome": "<strong>Rental income</strong> is taxed at 15% Körperschaftsteuer + 5.5% Soli = 15.825%. A GmbH that only rents out its own property can claim the erweiterte Grundstückskürzung and pays no Gewerbesteuer; otherwise ~14% Gewerbesteuer is added (~29.8% total). Annual accounting costs apply (~4,000/yr).",
+      "selling": "<strong>Selling</strong> has no 10-year waiting period. If the GmbH sells the property itself (asset deal), the gain is taxed at the same corporate rate. Only if a holding GmbH sells the shares of the property GmbH (share deal) does §8b KStG apply: 5% of the gain is taxable, about 1.5% effective.",
+      "distributions": "<strong>Distributions</strong> to shareholders are subject to 26.375% Kapitalertragsteuer (25% + 5.5% Soli).",
+      "suits": "Suits: Higher tax brackets (42%+), multiple properties, investors who reinvest within the GmbH."
+    },
+    "factors": {
+      "title": "Key Decision Factors",
+      "taxRate": "The higher your personal tax rate, the more a GmbH saves on rental income taxation",
+      "longHold": "Private ownership wins if you hold 10+ years (tax-free capital gains) and have a low tax rate",
+      "overhead": "GmbH has fixed overhead costs (setup ~3,500, accounting ~4,000/yr) that must be offset by tax savings",
+      "distributions": "Distributions from the GmbH incur 26.375% tax — reinvesting within the GmbH defers this",
+      "adviser": "Consider consulting a Steuerberater (tax advisor) for your specific situation",
+      "nonResident": "Non-resident investors: DBA treaties may affect how GmbH distributions are taxed in your home country — <link>see the Cross-Border Tax Guide<arrow /></link>"
+    },
+    "assumptions": "Based on simplified German tax rules. Actual tax obligations depend on individual circumstances. Church tax, municipal variations, and special deductions are not included."
+  },
+  "shared": {
+    "kindLabel": "ownership comparison",
+    "titleFallback": "GmbH vs. Private Ownership Comparison",
+    "result": "Result",
+    "aheadAtExit": "Ahead at exit",
+    "structures": {
+      "gmbh": "GmbH",
+      "private": "Private ownership",
+      "similar": "Both similar"
+    },
+    "advantage": "Advantage in total wealth",
+    "notMeaningful": "Not meaningful",
+    "breakEven": "GmbH cash flow breaks even (before exit tax)",
+    "breakEvenYear": "Year {{year}}",
+    "noBreakEven": "Not within the holding period",
+    "privacyNote": "Shared comparisons show relative results only. Euro amounts and assumptions stay private."
+  }
+}
