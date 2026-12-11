@@ -191,7 +191,8 @@ def test_zero_limit_means_no_offer(
     monkeypatch.setattr(settings, "STRIPE_LAUNCH_PRICE_ID", "price_launch")
     monkeypatch.setattr(settings, "LAUNCH_OFFER_LIMIT", 0)
     status_ = launch_offer_service.get_status(db)
-    assert not status_.configured and not status_.open
+    assert not status_.configured
+    assert not status_.open
 
 
 # ── Webhook ──────────────────────────────────────────────────────────────────
@@ -201,7 +202,8 @@ def test_launch_price_is_the_same_pass(monkeypatch: pytest.MonkeyPatch) -> None:
     assert get_pass_for_price("price_launch") is None
     monkeypatch.setattr(settings, "STRIPE_LAUNCH_PRICE_ID", "price_launch")
     found = get_pass_for_price("price_launch")
-    assert found is not None and found.code.value == "buyer"
+    assert found is not None
+    assert found.code.value == "buyer"
     assert get_pass_for_price("price_pass") is found
     assert get_pass_for_price("price_other") is None
 
