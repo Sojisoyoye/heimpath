@@ -783,10 +783,12 @@ LAWS: list[dict] = [
             "In Germany, the real estate brokerage profession is regulated under trade law. Anyone wishing to "
             "work as a real estate agent must obtain a permit under § 34c GewO from the responsible local "
             "authority (Gewerbeamt or IHK - Industrie- und Handelskammer).\n\n"
-            "The license requires: a clean criminal record (polizeiliches Führungszeugnis), no insolvency "
-            "proceedings, adequate professional indemnity insurance, and proof of financial stability. Since "
-            "2018, licensed agents must also complete 20 hours of continuing education every three years "
-            "(Weiterbildungspflicht).\n\n"
+            "The license requires a clean criminal record (polizeiliches Führungszeugnis), no insolvency "
+            "proceedings and proof of financial stability. Unlike residential property managers "
+            "(Wohnimmobilienverwalter), estate agents do not have to prove professional indemnity "
+            "insurance. The continuing education duty for agents introduced in 2018 (20 hours every "
+            "three years) was abolished on 24 July 2026; it still applies to residential property "
+            "managers.\n\n"
             "Operating without a license is an administrative offense (Ordnungswidrigkeit) that can be "
             "fined (§ 144 GewO). A brokerage contract with an unlicensed agent is generally still valid, "
             "but clients lose the safeguards that the licensing rules are meant to provide."
@@ -794,11 +796,12 @@ LAWS: list[dict] = [
         "real_world_example": (
             "Before engaging a broker, Maria checks their § 34c GewO license by asking for the license "
             "number and verifying it with the local Gewerbeamt. This protects her from dealing with "
-            "unlicensed operators who may not carry professional indemnity insurance."
+            "unlicensed operators whose reliability and finances no authority has checked."
         ),
         "buyer_implications": (
             "Always verify that your real estate agent holds a valid § 34c GewO license. Ask for the "
-            "license number and the issuing authority. This ensures professional accountability and insurance coverage."
+            "license number and the issuing authority. This ensures that the authority has checked the "
+            "agent's reliability and finances."
         ),
         "seller_implications": (
             "Only engage licensed agents. If you engage an unlicensed agent, the broker agreement is "
