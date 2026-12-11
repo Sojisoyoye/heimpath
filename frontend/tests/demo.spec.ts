@@ -2,7 +2,7 @@
  * Try-before-buy demo E2E Test (viral plan §4 step 8, §5 Q2)
  *
  * From the landing page a logged-out visitor opens the public evaluation
- * with the hero's sample flat and sees the free result at once: the same
+ * with the hero's sample apartment and sees the free result at once: the same
  * numbers as the hero preview, the top red flag, the locked full report with
  * the pass offer and the tax disclaimer. Nothing is written through the API
  * (the stateless calculation is the only POST), and `demo_result_viewed` is
@@ -80,7 +80,7 @@ async function previewNumbers(page: Page): Promise<string[]> {
 ******************************************************************************/
 
 test.describe("try-before-buy demo", () => {
-  test("opens the sample flat from the landing page, free part only", async ({
+  test("opens the sample apartment from the landing page, free part only", async ({
     page,
   }) => {
     await logAnalytics(page)
@@ -91,7 +91,7 @@ test.describe("try-before-buy demo", () => {
     const hero = page.getByTestId("landing-hero")
     await expect(hero.locator("[data-primary-cta]")).toHaveCount(1)
     const demoLink = hero.getByRole("link", {
-      name: "Try it with a sample flat",
+      name: "Try it with a sample apartment",
     })
     await expect(demoLink).toBeVisible()
     await expect(demoLink).not.toHaveAttribute("data-primary-cta")
@@ -110,13 +110,13 @@ test.describe("try-before-buy demo", () => {
     await expect(result).toBeVisible({ timeout: 15000 })
     await expect(result).toHaveAttribute("data-report", "free")
     await expect(page.getByTestId("sample-flat-note")).toContainText(
-      "Sample flat",
+      "Sample apartment",
     )
     await expect(page.getByTestId("evaluation-meta")).toHaveText(
       "Leipzig-Gohlis · 62 m² · €189,000 · to rent out",
     )
     await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-      "This flat costs you €89 a month.",
+      "This apartment costs you €89 a month.",
     )
 
     // The free headline numbers match the hero preview.
@@ -191,10 +191,10 @@ test.describe("try-before-buy demo", () => {
       ),
     ).toContain("250000")
 
-    // "Use your own flat" leaves the sample and brings the draft back.
+    // "Use your own apartment" leaves the sample and brings the draft back.
     await page
       .getByTestId("sample-flat-note")
-      .getByRole("button", { name: "Use your own flat" })
+      .getByRole("button", { name: "Use your own apartment" })
       .click()
     await expect(page).toHaveURL(/\/tools\/roi-calculator$/)
     await expect(page.getByTestId("sample-flat-note")).toHaveCount(0)
@@ -207,7 +207,7 @@ test.describe("try-before-buy demo", () => {
     await page.getByTestId("hero-evaluation-preview").click()
     await expect(page).toHaveURL(/\/tools\/roi-calculator\?sample=1$/)
     await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-      "This flat costs you €89 a month.",
+      "This apartment costs you €89 a month.",
       { timeout: 15000 },
     )
   })
@@ -216,7 +216,7 @@ test.describe("try-before-buy demo", () => {
 test.describe("try-before-buy demo in German", () => {
   test.skip(!GERMAN_ON, "German version is off in this build")
 
-  test("/de opens the sample flat in German", async ({ page }) => {
+  test("/de opens the sample apartment in German", async ({ page }) => {
     await logAnalytics(page)
     const writes = recordApiWrites(page)
 

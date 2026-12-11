@@ -130,7 +130,7 @@ def test_create_journey_cash_buyer_gets_funds_step(
     step_titles = [step["title"] for step in data["steps"]]
     assert "Get your funds ready" in step_titles
     assert "Get your financing ready" not in step_titles
-    # Houses read "property", not "flat"
+    # Houses read "property", not "apartment"
     assert "Find and evaluate a property" in step_titles
     assert len(step_titles) == 7
 

@@ -9,10 +9,10 @@
       "until": "2029-12-31",
       "summary": "The Mietpreisbremse applies in all Berlin districts until 31 December 2029."
     },
-    "overview": "Berlin is where most expats buy their first German flat. The market is dominated by condominiums (Eigentumswohnungen) in pre-war Altbau and post-war buildings, and many flats are sold with a sitting tenant. Prices rose fastest in the 2010s and are now more stable, with large differences between districts.",
+    "overview": "Berlin is where most expats buy their first German apartment. The market is dominated by condominiums (Eigentumswohnungen) in pre-war Altbau and post-war buildings, and many apartments are sold with a sitting tenant. Prices rose fastest in the 2010s and are now more stable, with large differences between districts.",
     "watchOut": [
-      "Many flats are sold tenanted (vermietet). You inherit the lease and the tenant's strong protection, so you cannot simply move in.",
-      "Converting rental buildings into condominiums needs a permit in large parts of the city, which limits the supply of newly split flats.",
+      "Many apartments are sold tenanted (vermietet). You inherit the lease and the tenant's strong protection, so you cannot simply move in.",
+      "Converting rental buildings into condominiums needs a permit in large parts of the city, which limits the supply of newly split apartments.",
       "Check the building's maintenance reserve (Erhaltungsrücklage) and recent owners' meeting minutes. Older buildings often face large façade, roof or heating bills."
     ],
     "neighbourhoods": [
@@ -26,7 +26,7 @@
       },
       {
         "name": "Charlottenburg-Wilmersdorf",
-        "note": "Established West Berlin, large Altbau flats, stable values."
+        "note": "Established West Berlin, large Altbau apartments, stable values."
       },
       {
         "name": "Neukölln",
@@ -51,7 +51,7 @@
     },
     "overview": "Munich is Germany's most expensive property market. Bavaria has the lowest transfer tax (3.5%), but prices are so high that buying costs are still large in absolute terms. Demand is driven by a strong job market and limited building land.",
     "watchOut": [
-      "Small flats sell fast. Have your financing confirmation (Finanzierungsbestätigung) ready before viewings.",
+      "Small apartments sell fast. Have your financing confirmation (Finanzierungsbestätigung) ready before viewings.",
       "Check whether a parking space (Tiefgaragenstellplatz) is part of the sale or a separate purchase; in Munich it can cost €30,000 or more.",
       "Many owners' associations are planning energy upgrades. Ask about planned special levies (Sonderumlagen)."
     ],
@@ -73,7 +73,7 @@
         "note": "Outer districts with more new builds and lower prices per m²."
       }
     ],
-    "erbbaurecht": "The city and church foundations grant some land on Erbbaurecht, including in subsidised new-build projects. Banks lend on leasehold flats less readily, so check the land register early."
+    "erbbaurecht": "The city and church foundations grant some land on Erbbaurecht, including in subsidised new-build projects. Banks lend on leasehold apartments less readily, so check the land register early."
   },
   {
     "slug": "hamburg",
@@ -87,7 +87,7 @@
     },
     "overview": "Hamburg is northern Germany's most expensive market, with a mix of Gründerzeit Altbau around the Alster, post-war buildings and large new-build districts. The transfer tax rose to 5.5% in 2023.",
     "watchOut": [
-      "Hamburg increasingly grants city-owned land on Erbbaurecht instead of selling it, so some new-build flats are leasehold.",
+      "Hamburg increasingly grants city-owned land on Erbbaurecht instead of selling it, so some new-build apartments are leasehold.",
       "Flood risk varies by area. Ask about the flood zone and insurance (Elementarschadenversicherung), especially near the Elbe.",
       "Ask how the building is heated and how old the system is. Many buildings still run on old gas boilers; replacing one is a large cost, usually paid from the reserve or a special levy."
     ],
@@ -116,7 +116,7 @@
     "name": "Frankfurt am Main",
     "stateCode": "HE",
     "pricePerSqm": { "min": 4500, "max": 6300 },
-    "newBuildNote": "Published averages vary widely between sources, mainly because new builds and older flats are mixed differently.",
+    "newBuildNote": "Published averages vary widely between sources, mainly because new builds and older apartments are mixed differently.",
     "rentCap": {
       "until": null,
       "summary": "Frankfurt is covered by Hesse's Mietpreisbremse. The previous regulation ran until 25 November 2026, and courts in Frankfurt held its one-year extension from 2025 invalid. Hesse planned a new regulation for late 2026; check the current status before relying on it."
@@ -125,7 +125,7 @@
     "watchOut": [
       "The city and church foundations own a lot of land that is granted on Erbbaurecht. Check the land register for a ground lease.",
       "Flight paths affect some southern districts. Check noise maps before you buy.",
-      "High-rise and new-build flats often carry high service charges (Hausgeld). Factor them into your monthly costs."
+      "High-rise and new-build apartments often carry high service charges (Hausgeld). Factor them into your monthly costs."
     ],
     "neighbourhoods": [
       {
@@ -157,7 +157,7 @@
       "until": "2029-12-31",
       "summary": "Cologne is listed in North Rhine-Westphalia's tenant protection regulation; the Mietpreisbremse applies until 31 December 2029."
     },
-    "overview": "Cologne is Germany's fourth-largest city and the largest market in North Rhine-Westphalia, which has one of the highest transfer tax rates (6.5%). Most purchases are flats in post-war buildings; Altbau is concentrated in the inner districts.",
+    "overview": "Cologne is Germany's fourth-largest city and the largest market in North Rhine-Westphalia, which has one of the highest transfer tax rates (6.5%). Most purchases are apartments in post-war buildings; Altbau is concentrated in the inner districts.",
     "watchOut": [
       "Parts of the city are in Rhine flood zones. Check the flood maps and insurance cover.",
       "Post-war buildings from the 1950s to 1970s often need energy upgrades. Check the energy certificate and planned works.",
@@ -195,7 +195,7 @@
     },
     "overview": "Düsseldorf is the state capital of North Rhine-Westphalia and home to many international companies and a large Japanese community. Prices are among the highest in the state, and the transfer tax is 6.5%.",
     "watchOut": [
-      "Prime new builds are priced well above existing flats; compare like with like.",
+      "Prime new builds are priced well above existing apartments; compare like with like.",
       "Check service charges in larger complexes, which can include concierge and lift costs.",
       "Transfer tax at 6.5% plus notary and land registry adds roughly 8.5% before any agent fee."
     ],
@@ -242,7 +242,7 @@
       },
       {
         "name": "Halbhöhe locations (e.g. Killesberg)",
-        "note": "Views and large flats, the city's top prices."
+        "note": "Views and large apartments, the city's top prices."
       },
       {
         "name": "Degerloch and Vaihingen",
@@ -267,7 +267,7 @@
     },
     "overview": "Leipzig is one of the fastest-growing cities in eastern Germany, with a large stock of Gründerzeit Altbau and prices still well below western cities. Saxony raised its transfer tax from 3.5% to 5.5% in 2023.",
     "watchOut": [
-      "Many renovated Altbau flats are sold as listed-building investments (Denkmal-AfA). Landlords can write off the qualifying renovation costs over 12 years, and owner-occupiers can deduct 9% a year for 10 years (§ 10f EStG). Either way the benefit only helps if you pay German income tax; check the numbers with a tax adviser.",
+      "Many renovated Altbau apartments are sold as listed-building investments (Denkmal-AfA). Landlords can write off the qualifying renovation costs over 12 years, and owner-occupiers can deduct 9% a year for 10 years (§ 10f EStG). Either way the benefit only helps if you pay German income tax; check the numbers with a tax adviser.",
       "Renovation quality varies a lot. Ask for the renovation documentation and the energy certificate.",
       "Rents are lower than in western cities, so check that the rental yield still works after costs."
     ],

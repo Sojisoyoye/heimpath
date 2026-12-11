@@ -1,7 +1,7 @@
 {
   "default": {
     "path": "/images/og/default.png",
-    "alt": "HeimPath. Buying property in Germany: Know if a flat in Germany is worth buying"
+    "alt": "HeimPath. Buying property in Germany: Know if an apartment in Germany is worth buying"
   },
   "tools": {
     "path": "/images/og/tools.png",
@@ -9,7 +9,7 @@
   },
   "tool-property-cost-calculator": {
     "path": "/images/og/tool-property-cost-calculator.png",
-    "alt": "HeimPath. Free calculator: What does buying a flat in Germany cost?"
+    "alt": "HeimPath. Free calculator: What does buying an apartment in Germany cost?"
   },
   "tool-mortgage-calculator": {
     "path": "/images/og/tool-mortgage-calculator.png",
@@ -37,7 +37,7 @@
   },
   "guides": {
     "path": "/images/og/guides.png",
-    "alt": "HeimPath. City buying guides: Where to buy a flat in Germany"
+    "alt": "HeimPath. City buying guides: Where to buy an apartment in Germany"
   },
   "mortgage-guide": {
     "path": "/images/og/mortgage-guide.png",
@@ -117,35 +117,35 @@
   },
   "guide-berlin": {
     "path": "/images/og/guide-berlin.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Berlin as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Berlin as a foreigner"
   },
   "guide-muenchen": {
     "path": "/images/og/guide-muenchen.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Munich as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Munich as a foreigner"
   },
   "guide-hamburg": {
     "path": "/images/og/guide-hamburg.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Hamburg as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Hamburg as a foreigner"
   },
   "guide-frankfurt": {
     "path": "/images/og/guide-frankfurt.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Frankfurt am Main as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Frankfurt am Main as a foreigner"
   },
   "guide-koeln": {
     "path": "/images/og/guide-koeln.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Cologne as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Cologne as a foreigner"
   },
   "guide-duesseldorf": {
     "path": "/images/og/guide-duesseldorf.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in D\u00fcsseldorf as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in D\u00fcsseldorf as a foreigner"
   },
   "guide-stuttgart": {
     "path": "/images/og/guide-stuttgart.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Stuttgart as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Stuttgart as a foreigner"
   },
   "guide-leipzig": {
     "path": "/images/og/guide-leipzig.png",
-    "alt": "HeimPath. City buying guide: Buying a flat in Leipzig as a foreigner"
+    "alt": "HeimPath. City buying guide: Buying an apartment in Leipzig as a foreigner"
   },
   "mortgages": {
     "path": "/images/og/mortgages.png",

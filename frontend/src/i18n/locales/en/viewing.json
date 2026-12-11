@@ -2,9 +2,9 @@
   "pageTitle": "Viewing checklist - HeimPath",
   "list": {
     "title": "Viewing checklist",
-    "subtitle": "What to look at when you visit a flat, and what you found.",
+    "subtitle": "What to look at when you visit an apartment, and what you found.",
     "add": "Add a viewing",
-    "empty": "No viewings yet. Add one before you visit a flat and tick off the checklist as you go.",
+    "empty": "No viewings yet. Add one before you visit an apartment and tick off the checklist as you go.",
     "ariaLabel": "Your viewings",
     "checked": "{{percent}} checked",
     "delete": "Delete viewing"

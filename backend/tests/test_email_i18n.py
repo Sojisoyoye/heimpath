@@ -191,7 +191,7 @@ GENERATORS: list[tuple[str, Callable[[str | None], EmailData], str, str, str]] =
         ),
         "Bestätigen Sie Ihre E-Mail-Adresse und legen Sie los",
         "Der Link ist 24 Stunden gültig.",
-        "Confirm your email to start checking flats",
+        "Confirm your email to start checking apartments",
     ),
     (
         "reset_password",
@@ -267,14 +267,14 @@ GENERATORS: list[tuple[str, Callable[[str | None], EmailData], str, str, str]] =
         _drip(3),
         "Drei Kosten, die sich in den Unterlagen einer Wohnung verstecken",
         "Eigentümergemeinschaft",
-        "Three costs that hide in a flat's paperwork",
+        "Three costs that hide in an apartment's paperwork",
     ),
     (
         "lead_drip_5",
         _drip(4),
         "Wenn Sie eine Immobilie im Blick haben",
         f"Der Pass kostet einmalig {settings.PASS_PRICE_EUR}{NBSP}€",
-        "When you have a flat in mind",
+        "When you have an apartment in mind",
     ),
     (
         "pass_payment_failed",

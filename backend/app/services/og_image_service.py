@@ -40,7 +40,7 @@ __all__ = [
 
 
 def is_owner_occupied(evaluation: PropertyEvaluationPublicResponse) -> bool:
-    """No rent at all: the owner plans to live in the flat."""
+    """No rent at all: the owner plans to live in the apartment."""
     return evaluation.total_cold_rent_monthly == 0 and evaluation.warm_rent_monthly == 0
 
 
@@ -53,7 +53,7 @@ def evaluation_verdict(evaluation: PropertyEvaluationPublicResponse) -> str:
     """
     cashflow = format_signed_eur(evaluation.monthly_cashflow_pretax)
     if is_owner_occupied(evaluation):
-        return f"Owning this flat: {cashflow} a month before tax"
+        return f"Owning this apartment: {cashflow} a month before tax"
     if round_half_up(evaluation.monthly_cashflow_pretax) >= 0:
         return f"Rent covers costs and loan: {cashflow} a month before tax"
     return f"Rent does not cover costs and loan: {cashflow} a month before tax"

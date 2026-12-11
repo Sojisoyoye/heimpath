@@ -2,7 +2,7 @@
  * Share surfaces E2E Test
  *
  * The shared evaluation page leads with a verdict card and has one call to
- * action ("Check your own flat for free"). Shared pages point og:image at a
+ * action ("Check your own apartment for free"). Shared pages point og:image at a
  * share image, the public pages at their generated static image, and the
  * public footer carries plain share links (copy, WhatsApp, email).
  */
@@ -16,7 +16,7 @@ import {
 } from "@playwright/test"
 
 const LOGGED_OUT = { storageState: { cookies: [], origins: [] } }
-const CTA = "Check your own flat for free"
+const CTA = "Check your own apartment for free"
 const SITE = "https://heimpath.com"
 
 /** `text` as a literal inside a RegExp. */

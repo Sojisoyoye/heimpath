@@ -1,7 +1,7 @@
 /**
  * Exposé Request Card
  * Generates a polite German email asking the agent for the exposé and the
- * documents needed to evaluate a flat properly. Nothing is sent from HeimPath:
+ * documents needed to evaluate an apartment properly. Nothing is sent from HeimPath:
  * the user copies the text or opens it in their own mail app.
  */
 

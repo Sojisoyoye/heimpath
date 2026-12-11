@@ -181,7 +181,7 @@ def test_sequence_sends_five_emails_on_schedule(
     subjects = _to(outbox, lead)
     assert len(subjects) == 5
     assert subjects[0].startswith("The costs on top of the price")
-    assert subjects[-1] == "When you have a flat in mind"
+    assert subjects[-1] == "When you have an apartment in mind"
     enrollment = _enrollment(db, lead)
     assert enrollment.step == 5
     assert enrollment.completed_at is not None

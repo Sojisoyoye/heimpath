@@ -9,16 +9,16 @@ is still empty, so new content reaches databases on the next deploy.
 DEEP_DIVES: dict[str, dict] = {
     "erbbaurecht": {
         "example": (
-            "A 70 m² flat is listed at €280,000, about 25% below similar flats nearby. "
+            "A 70 m² apartment is listed at €280,000, about 25% below similar apartments nearby. "
             "It sits on Erbbaurecht land owned by a church foundation, with 52 years left "
             "and a ground rent (Erbbauzins) of €190 a month that is linked to inflation. "
             "Over ten years the ground rent alone costs almost €23,000, and the shrinking "
-            "remaining term will make the flat harder to sell and finance later."
+            "remaining term will make the apartment harder to sell and finance later."
         ),
         "risks": [
             "The ground rent is usually index-linked and can rise with inflation.",
             "Banks lend less, or not at all, when the remaining term is short (often under 30 to 40 years beyond the loan term).",
-            "Selling, letting or mortgaging the flat often needs the landowner's consent.",
+            "Selling, letting or mortgaging the apartment often needs the landowner's consent.",
             "If you seriously breach the contract, for example by not paying the ground rent for two years, the landowner can reclaim the property early (Heimfall).",
             "At the end of the term the building passes to the landowner, who pays compensation as set in the contract, which may be well below market value.",
         ],
@@ -35,7 +35,7 @@ DEEP_DIVES: dict[str, dict] = {
         "example": (
             "The owners' meeting decides to replace the roof for €240,000. The maintenance "
             "reserve holds €90,000, so the remaining €150,000 is raised as a special levy. "
-            "Your flat has 85/1,000 co-ownership shares, so your share is €12,750, payable "
+            "Your apartment has 85/1,000 co-ownership shares, so your share is €12,750, payable "
             "within three months."
         ),
         "risks": [
@@ -54,7 +54,7 @@ DEEP_DIVES: dict[str, dict] = {
     },
     "eigenbedarf": {
         "example": (
-            "You buy a tenanted flat to live in. The tenant moved in eight years ago, so the "
+            "You buy a tenanted apartment to live in. The tenant moved in eight years ago, so the "
             "notice period is nine months. The building was split into condominiums after the "
             "tenant moved in, and the city has extended the conversion lock period, so you "
             "cannot give notice for own use for up to ten years after the first sale."
@@ -62,13 +62,13 @@ DEEP_DIVES: dict[str, dict] = {
         "risks": [
             "You need a genuine, specific reason to give notice for own use; vague plans are not enough.",
             "Notice periods are three, six or nine months depending on how long the tenancy has run.",
-            "If the flat was converted into a condominium after the tenant moved in, a lock period of at least three years applies, extended to up to ten years in many large cities including Berlin.",
+            "If the apartment was converted into a condominium after the tenant moved in, a lock period of at least three years applies, extended to up to ten years in many large cities including Berlin.",
             "The tenant can object on hardship grounds (age, illness, long residence), which can delay or block the move.",
             "Claiming own use and then not moving in can make you liable for damages.",
         ],
         "questions": [
             "When did the current tenancy start, and what is the rent?",
-            "When was the building divided into condominiums, and when was the flat first sold?",
+            "When was the building divided into condominiums, and when was the apartment first sold?",
             "Is the tenant elderly, ill or otherwise likely to claim hardship?",
             "Has the seller already given notice, and has the tenant responded?",
             "Does a local regulation extend the conversion lock period here?",
@@ -77,7 +77,7 @@ DEEP_DIVES: dict[str, dict] = {
     "vorfaelligkeitsentschaedigung": {
         "example": (
             "You took a €300,000 loan fixed at 3.8% for 15 years. After six years you are "
-            "relocated abroad and sell the flat. Market rates have fallen, so the bank loses "
+            "relocated abroad and sell the apartment. Market rates have fallen, so the bank loses "
             "interest it expected to earn and charges a prepayment penalty that can easily "
             "reach five figures."
         ),
@@ -96,7 +96,7 @@ DEEP_DIVES: dict[str, dict] = {
     },
     "hausgeld": {
         "example": (
-            "A 75 m² flat has a Hausgeld of €330 a month. About €210 covers running costs such "
+            "A 75 m² apartment has a Hausgeld of €330 a month. About €210 covers running costs such "
             "as cleaning, building insurance, water and caretaking, which you can pass on to a "
             "tenant. The other €120 covers the property manager's fee and the maintenance "
             "reserve, which you pay yourself."
@@ -117,9 +117,9 @@ DEEP_DIVES: dict[str, dict] = {
     },
     "teilungserklaerung": {
         "example": (
-            "A ground-floor flat is advertised with a private garden. The declaration of "
+            "A ground-floor apartment is advertised with a private garden. The declaration of "
             "division shows the garden as common property with no exclusive-use right for the "
-            "flat, so the other owners are entitled to use it and could vote to change how it "
+            "apartment, so the other owners are entitled to use it and could vote to change how it "
             "is used."
         ),
         "risks": [
@@ -131,9 +131,9 @@ DEEP_DIVES: dict[str, dict] = {
         "questions": [
             "Can I see the declaration of division, the community rules and all amendments?",
             "What is my unit's co-ownership share (MEA)?",
-            "Which exclusive-use rights belong to the flat (garden, parking, cellar)?",
-            "Are there restrictions on letting, short-term rentals or using the flat as an office?",
-            "Does the flat as it exists today match the plans in the declaration?",
+            "Which exclusive-use rights belong to the apartment (garden, parking, cellar)?",
+            "Are there restrictions on letting, short-term rentals or using the apartment as an office?",
+            "Does the apartment as it exists today match the plans in the declaration?",
         ],
     },
 }

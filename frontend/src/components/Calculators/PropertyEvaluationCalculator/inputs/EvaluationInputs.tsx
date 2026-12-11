@@ -1,7 +1,7 @@
 /**
  * Evaluation Inputs
- * Step 1 of the evaluate flow, "Check a flat": one column of plain sections
- * (The flat, Rent, Running costs, Loan) and one primary, "See the result".
+ * Step 1 of the evaluate flow, "Check an apartment": one column of plain sections
+ * (The apartment, Rent, Running costs, Loan) and one primary, "See the result".
  */
 
 import { type FormEvent, type ReactNode, useState } from "react"
@@ -36,7 +36,7 @@ interface IProps {
   initialStateCode?: string
   canImport: boolean
   importSummary: ImportSummary | null
-  /** Render the "Check a flat" title (off when the page has its own). */
+  /** Render the "Check an apartment" title (off when the page has its own). */
   showTitle: boolean
   headingLevel: 1 | 2
   /** Receives the step heading, focused when coming back from the result. */

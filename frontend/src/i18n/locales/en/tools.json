@@ -68,7 +68,7 @@
   },
   "cta": {
     "title": "Keep your numbers in one place",
-    "body": "A free account saves the flats you check and your buying plan, so you can come back to them and compare.",
+    "body": "A free account saves the apartments you check and your buying plan, so you can come back to them and compare.",
     "signUp": "Create a free account",
     "logIn": "Log in",
     "save": "Create a free account to save this result and share it with a link.",
@@ -95,7 +95,7 @@
         "description": "Property transfer tax in {{state}} ({{germanName}}) is {{rate}}. See what you pay at common prices, calculate your total buying costs and get answers in English."
       },
       "title": "Grunderwerbsteuer in {{state}}: {{rate}}",
-      "intro": "Property transfer tax in {{germanName}} is <rate>{{rate}}</rate> of the purchase price{{since}}. On a {{price}} flat you pay {{tax}}.",
+      "intro": "Property transfer tax in {{germanName}} is <rate>{{rate}}</rate> of the purchase price{{since}}. On a {{price}} apartment you pay {{tax}}.",
       "introSince": " (since {{date}})",
       "whatYouPay": "What you pay in {{state}}",
       "table": {

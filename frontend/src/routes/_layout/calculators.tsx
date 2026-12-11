@@ -462,7 +462,7 @@ function ActiveCalculator({
           />
         )
       }
-      // The evaluation has its own title ("Check a flat", then the verdict).
+      // The evaluation has its own title ("Check an apartment", then the verdict).
       title={isEvaluation ? undefined : label}
       description={isEvaluation ? undefined : intro}
       width={width}

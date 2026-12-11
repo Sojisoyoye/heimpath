@@ -35,7 +35,7 @@ export interface PropertyEvaluationCalculatorProps {
    * read from or written to the visitor's stored draft while it is shown.
    */
   sample?: boolean
-  /** Leave the demo for the visitor's own flat (shown with `sample`). */
+  /** Leave the demo for the visitor's own apartment (shown with `sample`). */
   onLeaveSample?: () => void
   className?: string
 }
