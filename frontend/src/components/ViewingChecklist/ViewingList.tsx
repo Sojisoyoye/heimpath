@@ -1,19 +1,11 @@
 import { Trash2 } from "lucide-react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
+import { formatRate } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import type { PropertyViewing } from "@/models/viewing"
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-function completionPercent(viewing: PropertyViewing): number {
-  const all = viewing.checklistData.flatMap((c) => c.items)
-  if (all.length === 0) return 0
-  const checked = all.filter((i) => i.checked).length
-  return Math.round((checked / all.length) * 100)
-}
+import { completionPercent, formatViewingDate } from "./viewingFormat"
 
 /******************************************************************************
                               Components
@@ -40,14 +32,9 @@ function ViewingRow(
   }>,
 ) {
   const { viewing, isDeleting, onSelect, onDelete } = props
-  const pct = completionPercent(viewing)
-  const date =
-    viewing.viewedAt &&
-    new Date(viewing.viewedAt).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    })
+  const { t } = useTranslation("viewing")
+  const pct = completionPercent(viewing.checklistData)
+  const date = viewing.viewedAt && formatViewingDate(viewing.viewedAt)
 
   return (
     <li className="flex items-center gap-3 border-b" data-testid="viewing-item">
@@ -61,7 +48,7 @@ function ViewingRow(
         </span>
         <span className="flex shrink-0 items-center gap-4 text-sm text-muted-foreground tabular-nums">
           {date && <span>{date}</span>}
-          <span>{pct}% checked</span>
+          <span>{t("list.checked", { percent: formatRate(pct) })}</span>
         </span>
       </button>
       <Button
@@ -69,7 +56,7 @@ function ViewingRow(
         size="icon"
         className="shrink-0 text-muted-foreground hover:text-destructive"
         disabled={isDeleting}
-        aria-label="Delete viewing"
+        aria-label={t("list.delete")}
         onClick={() => onDelete(viewing.id)}
       >
         <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -81,15 +68,14 @@ function ViewingRow(
 /** List of all property viewings with create button. */
 function ViewingList(props: Readonly<IProps>) {
   const { viewings, isDeleting, onSelect, onCreate, onDelete, notice } = props
+  const { t } = useTranslation("viewing")
 
   return (
     <div className="mx-auto max-w-[1040px]">
       <div className="mb-5 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
         <div>
-          <h1 className={PAGE_TITLE_CLASS}>Viewing checklist</h1>
-          <p className="mt-1.5 text-muted-foreground">
-            What to look at when you visit a flat, and what you found.
-          </p>
+          <h1 className={PAGE_TITLE_CLASS}>{t("list.title")}</h1>
+          <p className="mt-1.5 text-muted-foreground">{t("list.subtitle")}</p>
         </div>
         {onCreate && (
           <Button
@@ -98,7 +84,7 @@ function ViewingList(props: Readonly<IProps>) {
             className="h-12 w-full px-4 text-[15px] md:h-10 md:w-auto md:text-sm"
             data-primary-cta
           >
-            Add a viewing
+            {t("list.add")}
           </Button>
         )}
       </div>
@@ -106,12 +92,9 @@ function ViewingList(props: Readonly<IProps>) {
       {notice && <div className="mb-8">{notice}</div>}
 
       {viewings.length === 0 ? (
-        <p className="border-t pt-5 text-muted-foreground">
-          No viewings yet. Add one before you visit a flat and tick off the
-          checklist as you go.
-        </p>
+        <p className="border-t pt-5 text-muted-foreground">{t("list.empty")}</p>
       ) : (
-        <ul aria-label="Your viewings" className="border-t">
+        <ul aria-label={t("list.ariaLabel")} className="border-t">
           {viewings.map((v) => (
             <ViewingRow
               key={v.id}

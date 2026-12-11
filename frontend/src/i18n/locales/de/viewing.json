@@ -1,0 +1,103 @@
+{
+  "pageTitle": "Besichtigungs-Checkliste - HeimPath",
+  "list": {
+    "title": "Besichtigungs-Checkliste",
+    "subtitle": "Worauf Sie bei der Besichtigung einer Wohnung achten sollten und was Ihnen aufgefallen ist.",
+    "add": "Besichtigung hinzufügen",
+    "empty": "Noch keine Besichtigungen. Legen Sie vor dem Termin eine an und haken Sie die Checkliste vor Ort ab.",
+    "ariaLabel": "Ihre Besichtigungen",
+    "checked": "{{percent}} geprüft",
+    "delete": "Besichtigung löschen"
+  },
+  "create": {
+    "title": "Neue Besichtigung",
+    "description": "Geben Sie die Adresse der Immobilie ein, um Ihre Besichtigungs-Checkliste zu beginnen.",
+    "address": "Adresse der Immobilie",
+    "date": "Besichtigungstermin (optional)",
+    "cancel": "Abbrechen",
+    "submit": "Anlegen",
+    "creating": "Wird angelegt…"
+  },
+  "detail": {
+    "back": "Zurück",
+    "viewed": "Besichtigt am {{date}}",
+    "saving": "Wird gespeichert…",
+    "complete": "{{percent}} erledigt",
+    "print": "Drucken / PDF",
+    "addNote": "Notiz hinzufügen …",
+    "generalNotes": "Allgemeine Notizen",
+    "generalNotesPlaceholder": "Gesamteindruck, Fragen an den Makler, offene Punkte …"
+  },
+  "page": {
+    "loading": "Wird geladen…",
+    "notFound": "Die Besichtigung wurde nicht gefunden oder konnte nicht geladen werden.",
+    "backToList": "← Zurück zur Übersicht",
+    "readOnly": "Ohne den HeimPath Pass können Sie Ihre Besichtigungen nur lesen. Öffnen, drucken und löschen können Sie sie weiterhin.",
+    "unlock": {
+      "tickOff": "Punkte der Checkliste abhaken und Notizen ergänzen",
+      "record": "Neue Besichtigungen anlegen"
+    },
+    "paywall": {
+      "title": "Die Besichtigungs-Checkliste ist im HeimPath Pass enthalten",
+      "description": "Prüfen Sie jede Immobilie, die Sie besichtigen, mit derselben Liste und behalten Sie Ihre Notizen an einem Ort."
+    }
+  },
+  "toast": {
+    "created": "Besichtigung angelegt",
+    "initFailed": "Die Checkliste konnte nicht angelegt werden",
+    "createFailed": "Die Besichtigung konnte nicht angelegt werden",
+    "deleted": "Besichtigung gelöscht",
+    "deleteFailed": "Die Besichtigung konnte nicht gelöscht werden"
+  },
+  "checklist": {
+    "structure": {
+      "label": "Bausubstanz & Zustand",
+      "items": {
+        "roof": "Zustand des Dachs (keine sichtbaren Schäden, nichts durchgebogen)",
+        "facade": "Fassade ohne Risse oder Verfärbungen",
+        "basement": "Keller trocken (keine Feuchtigkeit, kein Schimmel)",
+        "windows": "Fenster und Türen schließen sauber, dicht und lassen sich verriegeln",
+        "floors": "Böden eben und ohne auffällige Schäden"
+      }
+    },
+    "utilities": {
+      "label": "Haustechnik",
+      "items": {
+        "heating": "Art und ungefähres Alter der Heizungsanlage notiert",
+        "hot_water": "Warmwasserbereitung funktioniert, Alter notiert",
+        "electrics": "Alter und Belastbarkeit der Elektrik (Sicherungskasten) geprüft",
+        "broadband": "Breitbandanschluss geklärt (Glasfaser/DSL)",
+        "ventilation": "Ausreichende Belüftung (kein Kondenswasser, keine Gerüche)"
+      }
+    },
+    "legal": {
+      "label": "Recht & Eigentum",
+      "items": {
+        "grundbuch": "Grundbuchauszug liegt vor und ist geprüft",
+        "teilung": "Teilungserklärung liegt vor (bei Eigentumswohnungen)",
+        "hausgeld": "Bestätigt, dass keine Hausgeldrückstände bestehen",
+        "denkmal": "Denkmalschutz geklärt",
+        "easements": "Dienstbarkeiten und Belastungen im Grundbuch notiert"
+      }
+    },
+    "paperwork": {
+      "label": "Unterlagen",
+      "items": {
+        "energieausweis": "Energieausweis liegt vor",
+        "floor_plan": "Aktueller, genauer Grundriss liegt vor",
+        "renovation": "Nachweise zur letzten Renovierung liegen vor",
+        "hausgeld_abrechnung": "Hausgeldabrechnungen der letzten 3 Jahre liegen vor"
+      }
+    },
+    "neighbourhood": {
+      "label": "Lage & Nachbarschaft",
+      "items": {
+        "transport": "Öffentliche Verkehrsmittel zu Fuß erreichbar",
+        "schools": "Schulen und Kitas gut erreichbar",
+        "supermarket": "Supermarkt in angemessener Entfernung",
+        "noise": "Geräuschpegel beim Termin akzeptabel",
+        "parking": "Parksituation geprüft"
+      }
+    }
+  }
+}
