@@ -9,7 +9,6 @@ longer sold. Provides:
 
 import logging
 import uuid as _uuid
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
@@ -34,12 +33,13 @@ from app.core.passes import (
 )
 from app.models import PassPurchase, ProcessedWebhookEvent, SubscriptionTier, User
 from app.services import (
-    launch_offer_service,
     pass_code_service,
+    pass_pricing,
     pass_service,
     rate_limit_service,
 )
 from app.services.pass_price_check import pass_price_ok
+from app.services.pass_pricing import PassPrice
 from app.services.payment_service import (
     CustomerNotFoundError,
     PaymentError,
@@ -186,43 +186,18 @@ def _same_origin_as_frontend(url: HttpUrl) -> bool:
     return (parts.scheme, parts.netloc) in allowed
 
 
-@dataclass(frozen=True)
-class _PassPrice:
-    """The Stripe price checkout uses now and the amount it must charge."""
-
-    price_id: str | None
-    price_eur_cents: int
-    # True when this is the launch offer price (already checked with Stripe).
-    launch: bool
-    offer: launch_offer_service.LaunchOfferStatus
-
-
 def _current_price(
     session: Session,
     payment_service: PaymentService | None,
     definition: PassDefinition,
-) -> _PassPrice:
-    """The launch price while the offer is open and its Stripe price matches,
-    otherwise the regular price (whose Stripe check is left to the caller).
-
-    Blocking (database, and Stripe on the first check): call it off the event
-    loop from async code.
-    """
-    offer = launch_offer_service.get_status(session)
-    launch_id = definition.launch_price_id
-    if (
-        offer.open
-        and payment_service is not None
-        and launch_id
-        and pass_price_ok(payment_service, launch_id, definition.launch_price_eur_cents)
-    ):
-        return _PassPrice(launch_id, definition.launch_price_eur_cents, True, offer)
-    return _PassPrice(
-        definition.stripe_price_id, definition.price_eur_cents, False, offer
+) -> PassPrice:
+    """What checkout sells now (see pass_pricing.current_price). Blocking."""
+    return pass_pricing.current_price(
+        session, payment_service, definition, price_ok=pass_price_ok
     )
 
 
-def _launch_offer_response(price: _PassPrice) -> LaunchOfferResponse | None:
+def _launch_offer_response(price: PassPrice) -> LaunchOfferResponse | None:
     offer = price.offer
     if not offer.configured:
         return None
@@ -249,7 +224,7 @@ def list_passes(session: SessionDep) -> PassCatalogResponse:
     payment_service = get_payment_service()
     passes = [THE_PASS]
 
-    def available(price: _PassPrice) -> bool:
+    def available(price: PassPrice) -> bool:
         if price.launch:
             return True
         if payment_service is None or not price.price_id:

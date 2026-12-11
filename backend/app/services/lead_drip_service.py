@@ -35,7 +35,7 @@ from app.core.legal import COMBINED_DISCLAIMER_TEXT
 from app.core.passes import PassCode, get_pass, vat_note
 from app.email_i18n import email_copy, fill, format_eur
 from app.models import DripEnrollment, Lead, User
-from app.services import lead_service
+from app.services import lead_service, pass_pricing
 from app.services.pass_service import active_pass
 from app.utils import EmailData, render_email_template, send_email
 
@@ -94,8 +94,15 @@ EMAILS: tuple[DripEmail, ...] = (
 )
 
 
-def _pitch_values(strings: dict[str, Any], language: str | None) -> dict[str, str]:
-    """Price, duration and VAT wording for the pass pitch, from the settings."""
+def _pitch_values(
+    strings: dict[str, Any], language: str | None, session: Session | None
+) -> tuple[dict[str, str], str | None]:
+    """Price, duration and VAT wording for the pass pitch, and the launch
+    offer line while the offer is open.
+
+    The price is what checkout would charge now (pass_pricing); without a
+    session it is the regular price.
+    """
     definition = get_pass(PassCode.BUYER)
     months = definition.duration_months if definition else None
     access = (
@@ -103,11 +110,34 @@ def _pitch_values(strings: dict[str, Any], language: str | None) -> dict[str, st
         if months is None
         else strings["access_months"].format(months=months)
     )
-    return {
-        "price": format_eur(settings.PASS_PRICE_EUR, language),
+    cents = int(settings.PASS_PRICE_EUR) * 100
+    launch_line = None
+    if definition is not None:
+        price = pass_pricing.price_for_email(session, definition)
+        cents = price.price_eur_cents
+        if price.launch:
+            launch_line = strings["launch_offer"].format(
+                limit=price.offer.limit,
+                regular=format_eur(price.offer.regular_price_eur_cents / 100, language),
+            )
+    values = {
+        "price": format_eur(cents / 100, language),
         "vat": strings.get(f"vat_{settings.VAT_MODE}") or vat_note(),
         "access": access,
     }
+    return values, launch_line
+
+
+def _outro(
+    paragraphs: list[str], values: dict[str, str], launch_line: str | None
+) -> list[str]:
+    """The closing paragraphs, with the launch line right after the price."""
+    outro = []
+    for paragraph in paragraphs:
+        outro.append(paragraph.format(**values))
+        if launch_line and "{price}" in paragraph:
+            outro.append(launch_line)
+    return outro
 
 
 def step_count() -> int:
@@ -127,21 +157,31 @@ def _with_utm(path: str, key: str, language: str | None) -> str:
 
 
 def build_email(
-    lead_id: uuid.UUID, step: int, language: str | None = None
+    lead_id: uuid.UUID,
+    step: int,
+    language: str | None = None,
+    session: Session | None = None,
 ) -> tuple[EmailData, str]:
     """The email for ``step`` (0-based) in ``language`` and its one-click
-    unsubscribe URL."""
+    unsubscribe URL.
+
+    ``session`` is used to quote the price checkout charges now in the pass
+    pitch; without it the pitch shows the regular price.
+    """
     email = EMAILS[step]
     strings = email_copy("lead_drip", language)
     text = strings["emails"][email.key]
-    values = _pitch_values(strings, language) if email.key == "pass" else {}
+    values: dict[str, str] = {}
+    launch_line = None
+    if email.key == "pass":
+        values, launch_line = _pitch_values(strings, language, session)
     page, one_click = lead_service.unsubscribe_links(lead_id, language)
     context: dict[str, Any] = {
         "t": fill(strings, step_number=step + 1, step_total=step_count()),
         "heading": text["heading"],
         "intro": text["intro"],
         "points": [{"title": title, "text": body} for title, body in text["points"]],
-        "outro": [paragraph.format(**values) for paragraph in text["outro"]],
+        "outro": _outro(text["outro"], values, launch_line),
         "cta_label": text["cta_label"],
         "cta_url": _with_utm(email.cta_path, email.key, language),
         "links": [
@@ -266,7 +306,9 @@ def send_due(
             _stop(enrollment, STOP_PASS_HOLDER, now)
             result.stopped += 1
         else:
-            data, one_click = build_email(lead.id, enrollment.step, lead.language)
+            data, one_click = build_email(
+                lead.id, enrollment.step, lead.language, session
+            )
             if not _send(lead.email, data, one_click):
                 # Leave it due; the next run retries. Stop here: the oldest
                 # due email failed, so the provider is probably down.

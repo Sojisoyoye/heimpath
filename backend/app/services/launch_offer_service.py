@@ -20,7 +20,7 @@ more complex than the few extra sales are worth.
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
-from sqlmodel import Session
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models import PassPurchase
