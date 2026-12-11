@@ -16,6 +16,10 @@
     "pageDescription": "Ein auf HeimPath übersetztes deutsches Immobiliendokument: die erste Seite auf Deutsch und Englisch.",
     "kind": "Dokumentübersetzung",
     "languagePair": "Übersetzung {{source}} → {{target}}",
+    "writtenIn": {
+      "en": "Analyse auf Englisch verfasst",
+      "de": "Analyse auf Deutsch verfasst"
+    },
     "original": "Original ({{language}})",
     "translation": "Übersetzung ({{language}})",
     "noOriginalText": "Auf dieser Seite wurde kein Text erkannt.",
