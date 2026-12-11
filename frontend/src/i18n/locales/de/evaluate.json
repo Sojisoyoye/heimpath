@@ -153,7 +153,7 @@
     "pdfTooLarge": "Das PDF ist größer als {{mb}} MB.",
     "tooMany": "Zu viele Importe. Bitte versuchen Sie es später erneut.",
     "failed": "Wir konnten dieses Inserat nicht lesen. Sie können das Formular weiterhin von Hand ausfüllen.",
-    "needsPass": "Der KI-Import von Inseraten ist Teil des HeimPath Pass, und Ihr Konto hat keinen aktiven Pass. <link>HeimPath Pass holen</link>",
+    "needsPass": "Der KI-Import von Inseraten ist Teil des HeimPath Pass, und Ihr Konto hat keinen aktiven Pass. <linkTo>HeimPath Pass holen</linkTo>",
     "reading": "Inserat wird gelesen …",
     "submit": "Formular ausfüllen",
     "filledToast_one": "{{count}} Feld aus dem Inserat übernommen",
@@ -197,8 +197,8 @@
     "exposeEmail": "Exposé-Anfrage per E-Mail auf Deutsch",
     "unlock": "Vollständigen Bericht freischalten – {{price}}",
     "oneTime": "Einmalzahlung: {{offer}} – kein Abo.",
-    "saveLimit": "Sie haben {{limit}} Immobilien gespeichert, das kostenlose Limit. <link>Mit dem HeimPath Pass mehr speichern</link> oder eine Ihrer Immobilien löschen.",
-    "saveNeedsPass": "Zum Speichern von Immobilien brauchen Sie den HeimPath Pass. <link>Pass ansehen</link>",
+    "saveLimit": "Sie haben {{limit}} Immobilien gespeichert, das kostenlose Limit. <linkTo>Mit dem HeimPath Pass mehr speichern</linkTo> oder eine Ihrer Immobilien löschen.",
+    "saveNeedsPass": "Zum Speichern von Immobilien brauchen Sie den HeimPath Pass. <linkTo>Pass ansehen</linkTo>",
     "allowance": "Noch {{remaining}} von {{limit}} kostenlosen Speicherplätzen frei"
   },
   "actions": {

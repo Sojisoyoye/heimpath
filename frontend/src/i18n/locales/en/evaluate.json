@@ -153,7 +153,7 @@
     "pdfTooLarge": "The PDF is larger than {{mb}} MB.",
     "tooMany": "Too many imports. Please try again later.",
     "failed": "We couldn't read this listing. You can still fill in the form by hand.",
-    "needsPass": "AI listing import is part of the HeimPath Pass, and your account has no active pass. <link>Get the HeimPath Pass</link>",
+    "needsPass": "AI listing import is part of the HeimPath Pass, and your account has no active pass. <linkTo>Get the HeimPath Pass</linkTo>",
     "reading": "Reading listing…",
     "submit": "Fill in the form",
     "filledToast_one": "Filled {{count}} fields from the listing",
@@ -197,8 +197,8 @@
     "exposeEmail": "Exposé email in German",
     "unlock": "Unlock the full report – {{price}}",
     "oneTime": "One-time payment: {{offer}}. No subscription.",
-    "saveLimit": "You've saved {{limit}} properties, the free limit. <link>Get the HeimPath Pass to save more</link> or delete one from your properties.",
-    "saveNeedsPass": "Saving properties needs the HeimPath Pass. <link>See the pass</link>",
+    "saveLimit": "You've saved {{limit}} properties, the free limit. <linkTo>Get the HeimPath Pass to save more</linkTo> or delete one from your properties.",
+    "saveNeedsPass": "Saving properties needs the HeimPath Pass. <linkTo>See the pass</linkTo>",
     "allowance": "{{remaining}} of {{limit}} free saved properties left"
   },
   "actions": {

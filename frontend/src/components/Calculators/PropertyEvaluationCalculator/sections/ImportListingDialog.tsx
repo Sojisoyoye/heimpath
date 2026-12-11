@@ -172,7 +172,7 @@ function ImportListingDialog(props: IProps) {
               t={t}
               i18nKey="import.needsPass"
               components={{
-                link: (
+                linkTo: (
                   <Link
                     to="/settings"
                     search={{ tab: "plan" }}

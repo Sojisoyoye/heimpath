@@ -135,7 +135,7 @@
       "overhead": "GmbH has fixed overhead costs (setup ~3,500, accounting ~4,000/yr) that must be offset by tax savings",
       "distributions": "Distributions from the GmbH incur 26.375% tax — reinvesting within the GmbH defers this",
       "adviser": "Consider consulting a Steuerberater (tax advisor) for your specific situation",
-      "nonResident": "Non-resident investors: DBA treaties may affect how GmbH distributions are taxed in your home country — <link>see the Cross-Border Tax Guide<arrow /></link>"
+      "nonResident": "Non-resident investors: DBA treaties may affect how GmbH distributions are taxed in your home country — <linkTo>see the Cross-Border Tax Guide<arrow /></linkTo>"
     },
     "assumptions": "Based on simplified German tax rules. Actual tax obligations depend on individual circumstances. Church tax, municipal variations, and special deductions are not included."
   },
