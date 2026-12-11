@@ -6,6 +6,7 @@
 
 import { RefreshCw, TrendingDown } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import {
   Bar,
   BarChart,
@@ -16,7 +17,11 @@ import {
   YAxis,
 } from "recharts"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  EUR_FORMATTER_2,
+  formatRate,
+} from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { ProfessionalsLink } from "@/components/Professionals"
 import { Button } from "@/components/ui/button"
@@ -29,6 +34,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { formatPercentFixed } from "./common/advancedFormat"
 import { FormRow } from "./common/FormRow"
 import { MetricCard } from "./common/MetricCard"
 
@@ -84,19 +90,13 @@ const CURRENCY_FORMATTER = EUR_FORMATTER_0
 
 const CURRENCY_DECIMAL_FORMATTER = EUR_FORMATTER_2
 
-const PERCENT_FORMATTER = new Intl.NumberFormat("en-IE", {
-  style: "percent",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-/** Land share presets by location type (%) */
-const LAND_SHARE_PRESETS: Array<{ label: string; value: number }> = [
-  { label: "City Centre", value: 40 },
-  { label: "City", value: 30 },
-  { label: "Suburban", value: 20 },
-  { label: "Rural", value: 10 },
-]
+/** Land share presets by location type (%); labels under afa.landPresets. */
+const LAND_SHARE_PRESETS = [
+  { label: "cityCentre", value: 40 },
+  { label: "city", value: 30 },
+  { label: "suburban", value: 20 },
+  { label: "rural", value: 10 },
+] as const
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -202,6 +202,7 @@ function ProjectionChart(
   props: Readonly<{ data: CalculationResults["yearlyProjection"] }>,
 ) {
   const { data } = props
+  const { t } = useTranslation("advancedCalculators")
   if (data.length === 0) return null
 
   return (
@@ -211,7 +212,7 @@ function ProjectionChart(
         <XAxis
           dataKey="year"
           tick={{ fontSize: 11 }}
-          tickFormatter={(v: number) => `Yr ${v}`}
+          tickFormatter={(v: number) => t("shared.yearShort", { year: v })}
         />
         <YAxis
           tick={{ fontSize: 11 }}
@@ -220,7 +221,7 @@ function ProjectionChart(
         <Tooltip
           formatter={(value) => [
             CURRENCY_DECIMAL_FORMATTER.format(Number(value)),
-            "Cumulative Tax Saving",
+            t("afa.cumulativeSaving"),
           ]}
         />
         <Bar
@@ -236,6 +237,7 @@ function ProjectionChart(
 
 /** Default component. AfA depreciation calculator (§ 7 EStG). */
 function AfaCalculator({ className }: Readonly<IProps>) {
+  const { t } = useTranslation("advancedCalculators")
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS)
 
   const results = useMemo(() => calculateAfa(inputs), [inputs])
@@ -264,24 +266,21 @@ function AfaCalculator({ className }: Readonly<IProps>) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingDown className="h-5 w-5" />
-              AfA Depreciation Calculator
+              {t("afa.title")}
             </CardTitle>
-            <CardDescription>
-              Annual building depreciation under § 7 EStG for German rental
-              properties
-            </CardDescription>
+            <CardDescription>{t("afa.description")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Property Details */}
             <div className="space-y-4">
               <h4 className="font-medium text-sm text-muted-foreground">
-                Property
+                {t("afa.property")}
               </h4>
 
               <FormRow
                 htmlFor="propertyValue"
-                label="Purchase Price (€)"
-                tooltip="Total purchase price paid. Land value is excluded from depreciation — use the land share below to split it out."
+                label={t("afa.purchasePrice")}
+                tooltip={t("afa.purchasePriceTooltip")}
               >
                 <Input
                   id="propertyValue"
@@ -296,8 +295,8 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
               <FormRow
                 htmlFor="landShare"
-                label="Land Share (%)"
-                tooltip="Percentage of the purchase price attributable to land (Boden). Land cannot be depreciated. City-centre properties typically 30-40%, rural 10-15%."
+                label={t("afa.landShare")}
+                tooltip={t("afa.landShareTooltip")}
               >
                 <Input
                   id="landShare"
@@ -324,15 +323,18 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                         : "border-muted-foreground/30 text-muted-foreground hover:border-primary hover:text-foreground",
                     )}
                   >
-                    {p.label} {p.value}%
+                    {t("afa.landPreset", {
+                      label: t(`afa.landPresets.${p.label}`),
+                      rate: formatRate(p.value),
+                    })}
                   </button>
                 ))}
               </div>
 
               <FormRow
                 htmlFor="constructionYear"
-                label="Construction Year"
-                tooltip="Year the building was completed. Determines the AfA rate: before 1925 → 2.5%, 1925–2022 → 2.0%, 2023+ → 3.0% (Jahressteuergesetz 2022)."
+                label={t("afa.constructionYear")}
+                tooltip={t("afa.constructionYearTooltip")}
               >
                 <div className="flex items-center gap-2">
                   <Input
@@ -348,15 +350,15 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                     }
                   />
                   <span className="text-sm font-medium text-foreground whitespace-nowrap">
-                    → {afaRatePreview}% AfA
+                    {t("afa.ratePreview", { rate: formatRate(afaRatePreview) })}
                   </span>
                 </div>
               </FormRow>
 
               <FormRow
                 htmlFor="annualRent"
-                label="Annual Rent (€)"
-                tooltip="Total gross rental income per year (Jahreskaltmiete). Exclude utilities passed through to tenants (Nebenkosten)."
+                label={t("afa.annualRent")}
+                tooltip={t("afa.annualRentTooltip")}
               >
                 <Input
                   id="annualRent"
@@ -375,14 +377,14 @@ function AfaCalculator({ className }: Readonly<IProps>) {
             {/* Annual Werbungskosten */}
             <div className="space-y-4">
               <h4 className="font-medium text-sm text-muted-foreground">
-                Annual Werbungskosten (deductible costs)
+                {t("afa.werbungskosten")}
               </h4>
 
               <FormRow
                 htmlFor="mortgageInterest"
-                label="Mortgage Interest (€)"
+                label={t("afa.mortgageInterest")}
                 optional
-                tooltip="Annual interest portion of your mortgage (Schuldzinsen). The principal repayment is NOT tax-deductible."
+                tooltip={t("afa.mortgageInterestTooltip")}
               >
                 <Input
                   id="mortgageInterest"
@@ -399,9 +401,9 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
               <FormRow
                 htmlFor="managementFee"
-                label="Management Fee (€)"
+                label={t("afa.managementFee")}
                 optional
-                tooltip="Hausverwaltungsgebühr (property management fee) — typically 3–5% of annual gross rent."
+                tooltip={t("afa.managementFeeTooltip")}
               >
                 <Input
                   id="managementFee"
@@ -416,9 +418,9 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
               <FormRow
                 htmlFor="insurance"
-                label="Insurance (€)"
+                label={t("afa.insurance")}
                 optional
-                tooltip="Gebäudeversicherung and landlord liability insurance (Haus- und Grundbesitzerhaftpflicht)."
+                tooltip={t("afa.insuranceTooltip")}
               >
                 <Input
                   id="insurance"
@@ -433,9 +435,9 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
               <FormRow
                 htmlFor="grundsteuer"
-                label="Grundsteuer (Property Tax, €)"
+                label={t("afa.grundsteuer")}
                 optional
-                tooltip="Annual Grundsteuer (property tax) from your Grundsteuerbescheid (tax assessment notice). Use the Property Tax tab to estimate this."
+                tooltip={t("afa.grundsteuerTooltip")}
               >
                 <Input
                   id="grundsteuer"
@@ -450,9 +452,9 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
               <FormRow
                 htmlFor="maintenanceReserve"
-                label="Maintenance (€)"
+                label={t("afa.maintenance")}
                 optional
-                tooltip="Instandhaltungsrücklage contributions or actual repair costs. Typically 1–2% of property value per year for older buildings."
+                tooltip={t("afa.maintenanceTooltip")}
               >
                 <Input
                   id="maintenanceReserve"
@@ -472,12 +474,14 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
             {/* Tax Rate */}
             <div className="space-y-4">
-              <h4 className="font-medium text-sm text-muted-foreground">Tax</h4>
+              <h4 className="font-medium text-sm text-muted-foreground">
+                {t("afa.tax")}
+              </h4>
 
               <FormRow
                 htmlFor="marginalTaxRate"
-                label="Marginal Tax Rate (%)"
-                tooltip="Your German income tax rate (Grenzsteuersatz). Common: 14% (entry), 42% (top bracket), 45% (Reichensteuer above €277k)."
+                label={t("shared.marginalTaxRate")}
+                tooltip={t("afa.marginalTaxRateTooltip")}
               >
                 <Input
                   id="marginalTaxRate"
@@ -496,7 +500,7 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
             <Button variant="outline" onClick={handleReset} className="gap-2">
               <RefreshCw className="h-4 w-4" />
-              Reset
+              {t("shared.reset")}
             </Button>
           </CardContent>
         </Card>
@@ -504,45 +508,48 @@ function AfaCalculator({ className }: Readonly<IProps>) {
         {/* Results Card */}
         <Card>
           <CardHeader>
-            <CardTitle>Depreciation Results</CardTitle>
-            <CardDescription>
-              Annual AfA deduction and tax saving on rental income
-            </CardDescription>
+            <CardTitle>{t("afa.resultTitle")}</CardTitle>
+            <CardDescription>{t("afa.resultDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             {results ? (
               <div className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <MetricCard
-                    label="Annual AfA Deduction"
+                    label={t("afa.annualDeduction")}
                     value={CURRENCY_FORMATTER.format(results.afaPerYear)}
-                    description={`${results.afaRate}% of ${CURRENCY_FORMATTER.format(results.buildingValue)} building value`}
+                    description={t("afa.annualDeductionNote", {
+                      rate: formatRate(results.afaRate),
+                      amount: CURRENCY_FORMATTER.format(results.buildingValue),
+                    })}
                     variant="success"
                   />
                   <MetricCard
-                    label="Tax Saving from AfA"
+                    label={t("afa.taxSaving")}
                     value={CURRENCY_FORMATTER.format(results.afaTaxSaving)}
-                    description={`At ${inputs.marginalTaxRate}% marginal rate`}
+                    description={t("shared.atMarginalRate", {
+                      rate: formatRate(parseNumber(inputs.marginalTaxRate)),
+                    })}
                     variant="success"
                   />
                   <MetricCard
-                    label="Net Taxable Income"
+                    label={t("afa.netTaxableIncome")}
                     value={CURRENCY_DECIMAL_FORMATTER.format(
                       results.netTaxableIncome,
                     )}
                     description={
                       results.netTaxableIncome < 0
-                        ? "Loss — offsets other income"
-                        : "After all deductions"
+                        ? t("afa.lossNote")
+                        : t("afa.afterDeductions")
                     }
                     variant={
                       results.netTaxableIncome < 0 ? "success" : "default"
                     }
                   />
                   <MetricCard
-                    label="Gross Rental Yield"
-                    value={PERCENT_FORMATTER.format(results.grossYield)}
-                    description="Annual rent ÷ purchase price"
+                    label={t("afa.grossYield")}
+                    value={formatPercentFixed(results.grossYield, 2)}
+                    description={t("afa.grossYieldNote")}
                   />
                 </div>
 
@@ -550,12 +557,10 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
                 {/* Depreciation Breakdown */}
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">
-                    Depreciation Breakdown
-                  </h4>
+                  <h4 className="font-medium text-sm">{t("afa.breakdown")}</h4>
                   <div className="rounded-lg border p-4 space-y-2 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Purchase price</span>
+                      <span>{t("afa.purchasePriceRow")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(
                           parseNumber(inputs.propertyValue),
@@ -563,40 +568,52 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                       </span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Land value ({inputs.landShare}%)</span>
                       <span>
-                        − {CURRENCY_FORMATTER.format(results.landValue)}
+                        {t("afa.landValueRow", {
+                          rate: formatRate(parseNumber(inputs.landShare)),
+                        })}
+                      </span>
+                      <span>
+                        {t("afa.minusAmount", {
+                          amount: CURRENCY_FORMATTER.format(results.landValue),
+                        })}
                       </span>
                     </div>
                     <div className="flex justify-between text-muted-foreground border-t pt-2">
-                      <span>Depreciable building value</span>
+                      <span>{t("afa.buildingValueRow")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(results.buildingValue)}
                       </span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
-                      <span>AfA rate (§ 7 EStG)</span>
-                      <span>{results.afaRate}%</span>
+                      <span>{t("afa.afaRateRow")}</span>
+                      <span>{formatRate(results.afaRate)}</span>
                     </div>
                     <div className="flex justify-between font-medium border-t pt-2">
-                      <span>Annual AfA deduction</span>
+                      <span>{t("afa.annualDeductionRow")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(results.afaPerYear)}
                       </span>
                     </div>
                     <div className="flex justify-between text-muted-foreground text-xs pt-1">
-                      <span>Full depreciation period</span>
-                      <span>{results.depreciationPeriodYears} years</span>
+                      <span>{t("afa.fullPeriod")}</span>
+                      <span>
+                        {t("afa.fullPeriodValue", {
+                          years: results.depreciationPeriodYears,
+                        })}
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 {/* Rental Income Summary */}
                 <div className="space-y-2">
-                  <h4 className="font-medium text-sm">Rental Income Summary</h4>
+                  <h4 className="font-medium text-sm">
+                    {t("afa.incomeSummary")}
+                  </h4>
                   <div className="rounded-lg border p-4 space-y-2 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Gross rental income</span>
+                      <span>{t("afa.grossIncome")}</span>
                       <span>
                         {CURRENCY_FORMATTER.format(
                           parseNumber(inputs.annualRent),
@@ -604,14 +621,17 @@ function AfaCalculator({ className }: Readonly<IProps>) {
                       </span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Total Werbungskosten</span>
+                      <span>{t("afa.totalWerbungskosten")}</span>
                       <span>
-                        −{" "}
-                        {CURRENCY_FORMATTER.format(results.totalWerbungskosten)}
+                        {t("afa.minusAmount", {
+                          amount: CURRENCY_FORMATTER.format(
+                            results.totalWerbungskosten,
+                          ),
+                        })}
                       </span>
                     </div>
                     <div className="flex justify-between font-medium border-t pt-2">
-                      <span>Net taxable income</span>
+                      <span>{t("afa.netTaxableIncomeRow")}</span>
                       <span>
                         {CURRENCY_DECIMAL_FORMATTER.format(
                           results.netTaxableIncome,
@@ -624,12 +644,9 @@ function AfaCalculator({ className }: Readonly<IProps>) {
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <TrendingDown className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">
-                  Enter the purchase price, annual rent, and tax rate to see
-                  your AfA deduction
-                </p>
+                <p className="text-muted-foreground">{t("afa.empty")}</p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Results update automatically as you type
+                  {t("shared.resultsUpdate")}
                 </p>
               </div>
             )}
@@ -641,12 +658,13 @@ function AfaCalculator({ className }: Readonly<IProps>) {
       {results && (
         <Card>
           <CardHeader>
-            <CardTitle>10-Year Cumulative Tax Saving</CardTitle>
+            <CardTitle>{t("afa.projectionTitle")}</CardTitle>
             <CardDescription>
-              {CURRENCY_FORMATTER.format(results.afaPerYear)} AfA per year ×{" "}
-              {inputs.marginalTaxRate}% ={" "}
-              {CURRENCY_FORMATTER.format(results.afaTaxSaving)} saved annually
-              from depreciation alone
+              {t("afa.projectionDescription", {
+                afa: CURRENCY_FORMATTER.format(results.afaPerYear),
+                rate: formatRate(parseNumber(inputs.marginalTaxRate)),
+                saving: CURRENCY_FORMATTER.format(results.afaTaxSaving),
+              })}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -656,28 +674,32 @@ function AfaCalculator({ className }: Readonly<IProps>) {
 
             <div>
               <h4 className="font-medium text-sm text-muted-foreground mb-3">
-                Year-by-Year Reference
+                {t("afa.yearByYear")}
               </h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b text-muted-foreground">
-                      <th className="py-2 text-left font-medium">Year</th>
-                      <th className="py-2 text-right font-medium">
-                        Annual AfA
+                      <th className="py-2 text-left font-medium">
+                        {t("afa.yearColumn")}
                       </th>
                       <th className="py-2 text-right font-medium">
-                        Cumulative Tax Saving
+                        {t("afa.annualAfa")}
                       </th>
                       <th className="py-2 text-right font-medium">
-                        Building Value Left
+                        {t("afa.cumulativeSaving")}
+                      </th>
+                      <th className="py-2 text-right font-medium">
+                        {t("afa.buildingValueLeft")}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {results.yearlyProjection.map((row) => (
                       <tr key={row.year} className="border-b">
-                        <td className="py-2">Year {row.year}</td>
+                        <td className="py-2">
+                          {t("shared.year", { year: row.year })}
+                        </td>
                         <td className="py-2 text-right">
                           {CURRENCY_FORMATTER.format(row.annualAfaDeduction)}
                         </td>
@@ -696,14 +718,7 @@ function AfaCalculator({ className }: Readonly<IProps>) {
               </div>
             </div>
 
-            <AssumptionsNote>
-              The land/building split must be confirmed by your Finanzamt via a
-              Kaufpreisaufteilung. Foreign owners must file a German
-              Einkommensteuererklärung (income tax return) to claim
-              Werbungskosten deductions. Renovation costs before first letting
-              may also be depreciable. The 3% AfA rate applies to buildings
-              completed on or after 1 January 2023 (Jahressteuergesetz 2022).
-            </AssumptionsNote>
+            <AssumptionsNote>{t("afa.assumptions")}</AssumptionsNote>
 
             <ProfessionalsLink topic="tax" />
           </CardContent>
