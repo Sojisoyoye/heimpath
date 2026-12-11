@@ -6,7 +6,7 @@ catalogue patched in for the test, since their German files come later.
 
 import uuid
 from collections.abc import Generator
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 import pytest
@@ -258,7 +258,7 @@ def law(db: Session) -> Generator[Law, None, None]:
             law_id=law.id,
             court_name="Bundesgerichtshof (BGH)",
             case_number="V ZR 1/24",
-            ruling_date=datetime(2024, 1, 1, tzinfo=UTC),
+            ruling_date=datetime(2024, 1, 1, tzinfo=timezone.utc),
             title="A ruling",
             summary="What the court said.",
         )
