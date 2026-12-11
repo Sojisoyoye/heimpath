@@ -57,7 +57,7 @@ function cityGuideDescription(guide: ICityGuide): string {
                               Components
 ******************************************************************************/
 
-/** Key numbers: price per m², example flat and transfer tax. */
+/** Key numbers: price per m², example apartment and transfer tax. */
 function KeyFacts(props: Readonly<IProps>) {
   const { guide } = props
   const { t } = useTranslation("guides")

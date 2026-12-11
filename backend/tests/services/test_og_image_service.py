@@ -84,7 +84,7 @@ class TestEvaluationVerdict:
             monthly_cashflow_pretax=-1_440.0,
         )
         assert og_image_service.evaluation_verdict(evaluation) == (
-            f"Owning this flat: {MINUS}1.440 € a month before tax"
+            f"Owning this apartment: {MINUS}1.440 € a month before tax"
         )
         card = og_image_service.evaluation_card(evaluation)
         assert [label for label, _ in card.figures] == [

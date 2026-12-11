@@ -1,19 +1,19 @@
 {
   "pageTitle": "Your properties - HeimPath",
   "title": "Your properties",
-  "checkFlat": "Check a new flat",
-  "loading": "Loading your flats…",
-  "loadError": "Your flats didn't load. Check your connection and try again.",
+  "checkFlat": "Check a new apartment",
+  "loading": "Loading your apartments…",
+  "loadError": "Your apartments didn't load. Check your connection and try again.",
   "tryAgain": "Try again",
   "empty": {
-    "title": "Check your first flat",
+    "title": "Check your first apartment",
     "subtitle": "Paste a listing or type in the price and rent. You'll see the monthly cost, cash you need and what to ask the agent."
   },
-  "checkedNone": "0 flats checked.",
-  "checked_one": "{{count}} flat checked. The last one on {{date}}.",
-  "checked_other": "{{count}} flats checked. The last one on {{date}}.",
+  "checkedNone": "0 apartments checked.",
+  "checked_one": "{{count}} apartment checked. The last one on {{date}}.",
+  "checked_other": "{{count}} apartments checked. The last one on {{date}}.",
   "columns": {
-    "flat": "Flat",
+    "flat": "Apartment",
     "price": "Price",
     "cash": "Cash you need",
     "monthly": "Per month, after tax",
@@ -21,7 +21,7 @@
     "toCheck": "To check"
   },
   "row": {
-    "flatFor": "Flat for {{price}}",
+    "flatFor": "Apartment for {{price}}",
     "topUp": "You top up",
     "paysForItself": "Pays for itself",
     "perMonth": "{{amount}}/mo",

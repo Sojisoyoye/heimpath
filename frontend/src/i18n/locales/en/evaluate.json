@@ -6,13 +6,13 @@
     "savedFallbackName": "Saved property"
   },
   "sample": {
-    "label": "Sample flat",
-    "note": "Example figures for a flat in Leipzig, not a real listing.",
-    "useOwn": "Use your own flat"
+    "label": "Sample apartment",
+    "note": "Example figures for an apartment in Leipzig, not a real listing.",
+    "useOwn": "Use your own apartment"
   },
   "form": {
     "srHeading": "The numbers",
-    "title": "Check a flat",
+    "title": "Check an apartment",
     "introOwner": "Enter the numbers from the listing to see what owning it costs you each month.",
     "introInvestor": "Enter the numbers from the listing to see what it costs or pays you each month, after tax.",
     "errorSquareMeters": "Enter the living space, e.g. 62",
@@ -20,7 +20,7 @@
     "submit": "See the result",
     "submitError": "Enter the purchase price and the living space to see the result.",
     "property": {
-      "title": "The flat",
+      "title": "The apartment",
       "description": "Usually listed in the exposé",
       "address": "Address",
       "addressPlaceholder": "Enter property address",
@@ -57,7 +57,7 @@
       "average": "Average in {{state}}: {{average}}/m² (range: {{min}} – {{max}})",
       "marketRent": "Estimate market rent →",
       "marketRentSignup": "Estimate market rent (free account) →",
-      "coldRentFlat": "Cold rent for the flat",
+      "coldRentFlat": "Cold rent for the apartment",
       "parking": "+ Parking",
       "totalColdRent": "= Total cold rent",
       "tenantCosts": "+ Costs the tenant pays",
@@ -247,7 +247,7 @@
       "heading": "We can't open this property",
       "missing": "It may have been deleted, or it was saved from another account.",
       "failed": "Something went wrong while loading it. Please try again.",
-      "checkNew": "Check a new flat"
+      "checkNew": "Check a new apartment"
     },
     "multiYear": {
       "summary": "Over {{years}} years",
@@ -304,16 +304,16 @@
     }
   },
   "verdict": {
-    "ownerLead": "Owning this flat costs ",
+    "ownerLead": "Owning this apartment costs ",
     "tail": " a month.",
     "ownerSupport": "That's the Hausgeld plus the loan interest and repayment.",
     "ownerSupportRepayment": "That's the Hausgeld plus the loan interest and repayment. {{amount}} of it is repayment, which goes into your equity.",
-    "breakEven": "This flat roughly pays for itself.",
+    "breakEven": "This apartment roughly pays for itself.",
     "breakEvenSupport": "After tax, the rent just covers the loan and the running costs.",
-    "lossLead": "This flat costs you ",
+    "lossLead": "This apartment costs you ",
     "lossSupportTax": "Before tax the rent covers the loan and the running costs, but the tax on the rental profit leaves you short. You'd top up about {{yearly}} a year from your own pocket.",
     "lossSupport": "After tax, the rent doesn't cover the loan and the running costs. You'd top up about {{yearly}} a year from your own pocket.",
-    "gainLead": "This flat pays you ",
+    "gainLead": "This apartment pays you ",
     "gainSupportTax": "Before tax you'd top up {{amount}} a month, but the tax you save turns it positive: about {{yearly}} a year left over.",
     "gainSupport": "After tax, the rent covers the loan and the running costs, with about {{yearly}} a year left over.",
     "monthlyShort": "{{amount}}/mo",

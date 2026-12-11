@@ -40,7 +40,7 @@
   "hub": {
     "metaTitle": "Learn - HeimPath",
     "title": "Learn",
-    "subtitle": "Laws, words and guides for buying a flat in Germany.",
+    "subtitle": "Laws, words and guides for buying an apartment in Germany.",
     "search": "Search laws and articles",
     "links": {
       "laws": {
@@ -53,7 +53,7 @@
       },
       "articles": {
         "title": "Articles",
-        "description": "Longer guides to buying, financing and renting out a flat."
+        "description": "Longer guides to buying, financing and renting out an apartment."
       },
       "guides": {
         "title": "City guides",
@@ -226,7 +226,7 @@
   },
   "guides": {
     "metaTitle": "City Guides for Buying Property in Germany - HeimPath",
-    "metaDescription": "Buying a flat in Berlin, Munich, Hamburg, Frankfurt, Cologne, Düsseldorf, Stuttgart or Leipzig: prices per m², transfer tax, rent cap and neighbourhoods in English.",
+    "metaDescription": "Buying an apartment in Berlin, Munich, Hamburg, Frankfurt, Cologne, Düsseldorf, Stuttgart or Leipzig: prices per m², transfer tax, rent cap and districts, in English.",
     "cityMetaTitle": "Buying Property in {{city}} as an Expat (2026 Guide) - HeimPath",
     "title": "City guides: buying property in Germany's biggest cities",
     "subtitle": "Typical prices, transfer tax, rent rules and neighbourhoods for Germany's biggest cities, in plain English.",

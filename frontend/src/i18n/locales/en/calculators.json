@@ -1,7 +1,7 @@
 {
   "hub": {
     "pageTitle": "Calculators",
-    "intro": "Work out what a flat costs to buy, what you can borrow and what rent it can earn.",
+    "intro": "Work out what an apartment costs to buy, what you can borrow and what rent it can earn.",
     "all": "All",
     "backToProperty": "Your property",
     "categories": {
@@ -72,7 +72,7 @@
       "costs": "See what you pay on top of the price: transfer tax, notary, land registry and agent.",
       "eligibility": "See which lenders finance a buyer in your situation, and roughly how much they lend.",
       "mortgage": "See your monthly payment, how the loan shrinks and what is left when the fixed rate ends.",
-      "rent-analyser": "See the usual rent for a flat and whether a rent is above the legal cap."
+      "rent-analyser": "See the usual rent for an apartment and whether a rent is above the legal cap."
     }
   },
   "common": {
@@ -136,9 +136,9 @@
       "savedOn": " · Saved {{date}}",
       "tryAgain": "Try again",
       "home": "Go to the homepage",
-      "ctaLabel": "Check your own flat for free",
-      "ctaHeading": "Is the flat you want a good deal?",
-      "ctaDescription": "Enter the price and rent of any flat in Germany and see the monthly cashflow, the cash you need and the yield. No account needed.",
+      "ctaLabel": "Check your own apartment for free",
+      "ctaHeading": "Is the apartment you want a good deal?",
+      "ctaDescription": "Enter the price and rent of any apartment in Germany and see the monthly cashflow, the cash you need and the yield. No account needed.",
       "inputs": "Inputs",
       "yes": "Yes",
       "no": "No"
@@ -588,7 +588,7 @@
         "medium": "Medium confidence",
         "low": "Low confidence"
       },
-      "evaluationHint": "Use this rent to see what a flat earns you.",
+      "evaluationHint": "Use this rent to see what an apartment earns you.",
       "evaluationLink": "Open the property evaluation",
       "freshness_one": "Estimates are based on Mietspiegel data last updated on {{date}} ({{count}} days ago).",
       "freshness_other": "Estimates are based on Mietspiegel data last updated on {{date}} ({{count}} days ago).",
@@ -605,7 +605,7 @@
         "frankfurt": "Frankfurt"
       },
       "postcodePlaceholder": "e.g. 10115",
-      "flatSize": "Flat size (m²)",
+      "flatSize": "Apartment size (m²)",
       "buildingYearPlaceholder": "e.g. 1990",
       "buildingYearTooltip": "Older buildings have a lower Mietspiegel reference rent; the same age classes as the market rent above",
       "rent": "Monthly cold rent (€)",
@@ -613,7 +613,7 @@
       "checking": "Checking…",
       "submit": "Check the rent",
       "failed": "Check failed — verify the postcode and city",
-      "empty": "Fill in the rent and the flat to check it against the cap.",
+      "empty": "Fill in the rent and the apartment to check it against the cap.",
       "verdict": {
         "OVER_LIMIT": "This rent is over the legal limit",
         "AT_RISK": "This rent is close to the legal limit",
@@ -625,7 +625,7 @@
       "legalCeiling": "Legal ceiling",
       "referenceRent": "Reference rent (Mietspiegel)",
       "perSqmValue": "{{value}} €/m²",
-      "flatSizeRow": "Flat size",
+      "flatSizeRow": "Apartment size",
       "sizeValue": "{{size}} m²",
       "overpayment": "Overpayment",
       "overpaymentHint": "Charged above the legal ceiling each month",

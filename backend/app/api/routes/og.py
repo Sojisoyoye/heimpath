@@ -156,7 +156,7 @@ _LOOKUPS = {
 
 _NOT_FOUND_TEXT = _PreviewText(
     "HeimPath",
-    "Know if a flat in Germany is worth buying, before you buy it.",
+    "Know if an apartment in Germany is worth buying, before you buy it.",
     "HeimPath. Buying property in Germany",
 )
 

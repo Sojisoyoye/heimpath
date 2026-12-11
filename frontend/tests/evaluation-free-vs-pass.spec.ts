@@ -55,7 +55,7 @@ async function expectFreeView(page: Page) {
   // amount is the monthly number shown under it.
   const verdict = page.getByTestId("evaluation-verdict")
   await expect(verdict).toHaveText(
-    /^This flat (costs you|pays you) €[\d,]+ a month\.$|^This flat roughly pays for itself\.$/,
+    /^This apartment (costs you|pays you) €[\d,]+ a month\.$|^This apartment roughly pays for itself\.$/,
   )
   const numbers = page.getByTestId("evaluation-key-numbers")
   const amount = (await verdict.textContent())?.match(/€[\d,]+/)?.[0]

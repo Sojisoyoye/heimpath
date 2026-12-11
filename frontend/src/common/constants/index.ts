@@ -87,7 +87,7 @@ export const COST_DEFAULTS = {
 // Journey type display labels — single source of truth used by card, summary, and selector
 export const JOURNEY_TYPE_LABELS: Record<"buying" | "rental", string> = {
   buying: "Buy a property",
-  rental: "Rent a flat",
+  rental: "Rent an apartment",
 } as const
 
 // Contact

@@ -36,7 +36,7 @@ export interface IVerdictInput {
 }
 
 export interface IVerdict {
-  /** Text before the amount, e.g. "This flat costs you ". */
+  /** Text before the amount, e.g. "This apartment costs you ". */
   lead: string
   /** The amount without a sign, e.g. "€89"; empty when there is none. */
   amount: string
