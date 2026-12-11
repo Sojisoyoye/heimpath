@@ -1,7 +1,10 @@
 /**
- * GEG Energy Retrofit Cost Estimator
- * Estimates mandatory energy upgrade costs under the Gebäudeenergiegesetz (GEG)
- * based on a property's Energieausweis energy class and key characteristics.
+ * Energy Retrofit Cost Estimator
+ * Estimates energy upgrade costs from a property's Energieausweis energy class
+ * and key characteristics. Since 29 July 2026 the building energy law is the
+ * Gebäudemodernisierungsgesetz (GModG, formerly GEG): the only retrofit duties
+ * left are insulating an uninsulated top floor ceiling (or the roof above it)
+ * and uninsulated heating pipes in unheated rooms. Everything else is optional.
  */
 
 import { Info, RefreshCw, Zap } from "lucide-react"
@@ -61,7 +64,8 @@ interface CalculatorInputs {
 
 interface UpgradeEstimate {
   name: string
-  mandatoryByYear: number | null
+  /** True only for a GModG retrofit duty; everything else is optional. */
+  legalDuty: boolean
   costMinPerSqm: number
   costMaxPerSqm: number
   subsidyRate: number // fraction 0–1
@@ -101,6 +105,12 @@ const EUR = EUR_FORMATTER_0
 // Amortisation period in years (standard for energy upgrades)
 const AMORT_YEARS = 20
 
+// BEG base rates from 21 July 2026 (owner-occupier bonuses not included)
+const ENVELOPE_SUBSIDY = 0.15
+const HEAT_PUMP_SUBSIDY = 0.3
+
+const TOP_FLOOR_SOURCE = "GModG (formerly GEG § 47), dena 2024"
+
 const DEFAULT_INPUTS: CalculatorInputs = {
   energyClass: "F",
   sizeSqm: "",
@@ -110,15 +120,17 @@ const DEFAULT_INPUTS: CalculatorInputs = {
 }
 
 /**
- * Required upgrades per energy class.
+ * Upgrades to budget for per energy class.
  * Cost data sourced from BDEW, Fraunhofer ISE, dena Renovation Roadmap 2023–2024.
- * BEG subsidy rates as of 2024 federal programme (BAFA/KfW).
+ * Subsidy rates are the BEG base rates from 21 July 2026: 15% for the building
+ * envelope (BEG EM), 30% for a heat pump. Measures that fulfil a legal duty
+ * are not funded. Owner-occupier bonuses are left out.
  */
 const UPGRADE_RULES: Record<
   EnergyClass,
   Array<{
     name: string
-    mandatoryByYear: number | null
+    legalDuty: boolean
     costMinPerSqm: number
     costMaxPerSqm: number
     subsidyRate: number
@@ -131,184 +143,184 @@ const UPGRADE_RULES: Record<
   B: [],
   C: [
     {
-      name: "Roof / top floor insulation",
-      mandatoryByYear: 2033,
+      name: "Top floor ceiling / roof insulation",
+      legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: 0,
+      source: TOP_FLOOR_SOURCE,
     },
   ],
   D: [
     {
-      name: "Roof / top floor insulation",
-      mandatoryByYear: 2033,
+      name: "Top floor ceiling / roof insulation",
+      legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: 0,
+      source: TOP_FLOOR_SOURCE,
     },
     {
       name: "Window replacement (double to triple glazing)",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
-      subsidyRate: 0.15,
-      source: "Fraunhofer ISE 2023",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "Fraunhofer ISE 2023, BEG EM",
     },
   ],
   E: [
     {
-      name: "Roof / top floor insulation",
-      mandatoryByYear: 2033,
+      name: "Top floor ceiling / roof insulation",
+      legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: 0,
+      source: TOP_FLOOR_SOURCE,
     },
     {
       name: "Facade insulation (ETICS)",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 200,
-      subsidyRate: 0.2,
+      subsidyRate: ENVELOPE_SUBSIDY,
       source: "BDEW 2024, BEG EM",
     },
     {
       name: "Window replacement",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
-      subsidyRate: 0.15,
-      source: "Fraunhofer ISE 2023",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "Fraunhofer ISE 2023, BEG EM",
     },
   ],
   F: [
     {
-      name: "Roof / top floor insulation",
-      mandatoryByYear: 2033,
+      name: "Top floor ceiling / roof insulation",
+      legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: 0,
+      source: TOP_FLOOR_SOURCE,
     },
     {
       name: "Facade insulation (ETICS)",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 200,
-      subsidyRate: 0.2,
+      subsidyRate: ENVELOPE_SUBSIDY,
       source: "BDEW 2024, BEG EM",
     },
     {
       name: "Window replacement",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
-      subsidyRate: 0.15,
-      source: "Fraunhofer ISE 2023",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "Fraunhofer ISE 2023, BEG EM",
     },
     {
-      name: "Heating system upgrade to heat pump",
-      mandatoryByYear: 2034,
+      name: "Heating upgrade to heat pump",
+      legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 150,
-      subsidyRate: 0.35,
-      source: "GEG § 71, BEG BEW 2024",
+      subsidyRate: HEAT_PUMP_SUBSIDY,
+      source: "BEG EM 2026",
       skipForHeating: ["heatpump", "district"],
     },
   ],
   G: [
     {
-      name: "Roof / top floor insulation",
-      mandatoryByYear: 2033,
+      name: "Top floor ceiling / roof insulation",
+      legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: 0,
+      source: TOP_FLOOR_SOURCE,
     },
     {
       name: "Facade insulation (ETICS)",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 200,
-      subsidyRate: 0.2,
+      subsidyRate: ENVELOPE_SUBSIDY,
       source: "BDEW 2024, BEG EM",
     },
     {
       name: "Basement ceiling insulation",
-      mandatoryByYear: 2033,
+      legalDuty: false,
       costMinPerSqm: 15,
       costMaxPerSqm: 40,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "dena 2024, BEG EM",
     },
     {
       name: "Window replacement",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 90,
-      subsidyRate: 0.15,
-      source: "Fraunhofer ISE 2023",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "Fraunhofer ISE 2023, BEG EM",
     },
     {
-      name: "Heating system upgrade to heat pump",
-      mandatoryByYear: 2034,
+      name: "Heating upgrade to heat pump",
+      legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 150,
-      subsidyRate: 0.35,
-      source: "GEG § 71, BEG BEW 2024",
+      subsidyRate: HEAT_PUMP_SUBSIDY,
+      source: "BEG EM 2026",
       skipForHeating: ["heatpump", "district"],
     },
   ],
   H: [
     {
-      name: "Roof / top floor insulation",
-      mandatoryByYear: 2033,
+      name: "Top floor ceiling / roof insulation",
+      legalDuty: true,
       costMinPerSqm: 20,
       costMaxPerSqm: 60,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: 0,
+      source: TOP_FLOOR_SOURCE,
     },
     {
       name: "Facade insulation (ETICS)",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 100,
       costMaxPerSqm: 220,
-      subsidyRate: 0.2,
+      subsidyRate: ENVELOPE_SUBSIDY,
       source: "BDEW 2024, BEG EM",
     },
     {
       name: "Basement ceiling insulation",
-      mandatoryByYear: 2033,
+      legalDuty: false,
       costMinPerSqm: 15,
       costMaxPerSqm: 40,
-      subsidyRate: 0.2,
-      source: "GEG § 47, dena 2024",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "dena 2024, BEG EM",
     },
     {
       name: "Window replacement",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 40,
       costMaxPerSqm: 100,
-      subsidyRate: 0.15,
-      source: "Fraunhofer ISE 2023",
+      subsidyRate: ENVELOPE_SUBSIDY,
+      source: "Fraunhofer ISE 2023, BEG EM",
     },
     {
-      name: "Heating system upgrade to heat pump",
-      mandatoryByYear: 2034,
+      name: "Heating upgrade to heat pump",
+      legalDuty: false,
       costMinPerSqm: 80,
       costMaxPerSqm: 160,
-      subsidyRate: 0.35,
-      source: "GEG § 71, BEG BEW 2024",
+      subsidyRate: HEAT_PUMP_SUBSIDY,
+      source: "BEG EM 2026",
       skipForHeating: ["heatpump", "district"],
     },
     {
       name: "Electrical infrastructure upgrade",
-      mandatoryByYear: null,
+      legalDuty: false,
       costMinPerSqm: 20,
       costMaxPerSqm: 50,
-      subsidyRate: 0.1,
+      subsidyRate: 0,
       source: "dena Renovation Roadmap 2023",
     },
   ],
@@ -368,7 +380,7 @@ const ENERGY_CLASSES: EnergyClass[] = [
                               Functions
 ******************************************************************************/
 
-/** Calculate GEG retrofit cost estimates. Returns null when size is missing. */
+/** Calculate energy retrofit cost estimates. Returns null when size is missing. */
 function calculateGegCosts(inputs: CalculatorInputs): RetrofitResults | null {
   const sizeSqm = Number.parseFloat(inputs.sizeSqm.replace(/[^\d.]/g, "")) || 0
   if (!sizeSqm) return null
@@ -435,7 +447,7 @@ function energyClassVariant(
                               Components
 ******************************************************************************/
 
-/** Default component. GEG energy retrofit cost estimator. */
+/** Default component. Energy retrofit cost estimator. */
 function GegRetrofitCalculator(props: Readonly<IProps>) {
   const { className } = props
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS)
@@ -461,9 +473,9 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
     if (!hasUpgrades) {
       return (
         <MetricCard
-          label={`Energy class ${inputs.energyClass} — no mandatory upgrades`}
+          label={`Energy class ${inputs.energyClass}: no major upgrades expected`}
           value="€0"
-          description="This property meets current GEG standards. No immediate retrofit costs expected."
+          description="Efficient buildings rarely need energy upgrades. Still check that the top floor ceiling and heating pipes in unheated rooms are insulated."
           variant="success"
         />
       )
@@ -481,7 +493,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
           <MetricCard
             label="BEG subsidy (est.)"
             value={EUR.format(results.totalSubsidy)}
-            description="Federal BEG programme (BAFA/KfW)"
+            description="BEG base rates (BAFA/KfW), before bonuses"
             variant="success"
           />
           <MetricCard
@@ -501,7 +513,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         {/* Upgrade list */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Required Upgrades</CardTitle>
+            <CardTitle className="text-sm">Upgrades to budget for</CardTitle>
           </CardHeader>
           <CardContent className="divide-y">
             {results.upgrades.map((u) => (
@@ -512,10 +524,13 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{u.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {u.mandatoryByYear
-                      ? `Mandatory by ${u.mandatoryByYear} · `
-                      : "Recommended · "}
-                    {Math.round(u.subsidyRate * 100)}% BEG subsidy · {u.source}
+                    {u.legalDuty
+                      ? "Legal duty if uninsulated · "
+                      : "Optional · "}
+                    {u.subsidyRate > 0
+                      ? `${Math.round(u.subsidyRate * 100)}% BEG subsidy`
+                      : "No subsidy"}{" "}
+                    · {u.source}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -597,13 +612,14 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <Zap className="h-5 w-5 text-muted-foreground" />
-            GEG Energy Retrofit Estimator
+            Energy Retrofit Estimator
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Estimate mandatory energy upgrade costs under the
-            Gebäudeenergiegesetz (GEG — Building Energy Act). Enter the energy
-            class from the property's Energieausweis (energy performance
-            certificate).
+            Estimate what energy upgrades would cost for a property. Enter the
+            energy class from the property's Energieausweis (energy performance
+            certificate). The building energy law (GModG, formerly GEG) only
+            requires insulating an uninsulated top floor ceiling and heating
+            pipes; every other upgrade here is optional.
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={handleReset}>
@@ -724,7 +740,7 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
 
             <FormRow
               label="Current heating system"
-              tooltip="Heat pump and district heating may be exempt from GEG § 71 mandate"
+              tooltip="With a heat pump or district heating, the optional heating upgrade is left out"
             >
               <Select
                 value={inputs.heatingSystem}
@@ -763,29 +779,32 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Info className="h-4 w-4" />
-            Key GEG Deadlines & Subsidies
+            Legal duties & subsidies
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <p className="font-medium text-foreground">
-                GEG § 47 — Insulation mandate
+                What the law still requires
               </p>
               <p>
-                Roofs, top floors, and basement ceilings of older buildings must
-                meet minimum insulation standards by{" "}
-                <strong>January 2033</strong>.
+                If the top floor ceiling above heated rooms is uninsulated, it
+                (or the roof above it) must be insulated, and so must heating
+                and hot-water pipes in unheated rooms. After buying a one- or
+                two-family house, a new owner usually has{" "}
+                <strong>two years</strong> to do this.
               </p>
             </div>
             <div>
               <p className="font-medium text-foreground">
-                GEG § 71 — Heating mandate
+                No forced boiler replacement
               </p>
               <p>
-                New heating installations from 2024 must be at least 65%
-                renewable energy. Gas and oil boiler replacements trigger the
-                heat pump requirement by <strong>2034</strong>.
+                Since 29 July 2026 the Gebäudemodernisierungsgesetz (GModG)
+                replaces the GEG. The duty to replace oil and gas boilers after
+                30 years and the 65% renewable rule for new heating no longer
+                apply. A working heating system does not have to be replaced.
               </p>
             </div>
             <div>
@@ -793,16 +812,18 @@ function GegRetrofitCalculator(props: Readonly<IProps>) {
                 BEG Subsidies (BAFA/KfW)
               </p>
               <p>
-                Federal BEG programme: up to <strong>35%</strong> for heat
-                pumps, <strong>20%</strong> for insulation. Apply before
-                ordering works — retrospective claims not accepted.
+                Base rates from 21 July 2026: <strong>15%</strong> for
+                insulation and windows, <strong>30%</strong> for a heat pump.
+                Owner-occupiers can get bonuses on top. Work done to meet a
+                legal duty is not funded. Apply before ordering works.
               </p>
             </div>
           </div>
           <p className="text-xs">
-            Sources: GEG 2024 (BGBl. I Nr. 48), BDEW Energy Efficiency Report
-            2024, Fraunhofer ISE Cost Study 2023, dena Renovation Roadmap 2023,
-            BEG programme guide 2024 (BAFA).
+            Sources: GModG (BGBl. 2026 I Nr. 226), BEG EM guideline of 17 July
+            2026, BDEW Energy Efficiency Report 2024, Fraunhofer ISE Cost Study
+            2023, dena Renovation Roadmap 2023. Subsidy rules change often:
+            check the current BAFA and KfW conditions before you apply.
           </p>
         </CardContent>
       </Card>
