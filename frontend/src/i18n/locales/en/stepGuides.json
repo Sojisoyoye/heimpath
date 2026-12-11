@@ -38,7 +38,7 @@
         "items": {
           "equityNeed": {
             "label": "Equity you need",
-            "detail": "German banks typically require 20–30% equity. The Kaufnebenkosten must usually be covered entirely from equity — they cannot be financed."
+            "detail": "German banks typically require 20–30% equity. Banks usually expect the Kaufnebenkosten to come from your own funds; some lenders finance up to 110% of the price including buying costs, at higher interest rates."
           }
         },
         "ctaLabel": "Open the cost calculator"
@@ -556,7 +556,7 @@
           },
           "reserveBuying": {
             "label": "Reserve for buying costs",
-            "detail": "Keep an additional 8–12% of the purchase price liquid for Grunderwerbsteuer, notary, and Makler fees. This must come from your own funds — it cannot be financed."
+            "detail": "Keep an additional 8–12% of the purchase price liquid for Grunderwerbsteuer, notary, and Makler fees. Banks usually expect this to come from your own funds; financing it (110% financing) is possible with some lenders, at higher interest rates."
           }
         },
         "tip": "Some sellers request a Finanzierungsbestätigung (financing confirmation letter) from your bank before accepting an offer. Request this early."

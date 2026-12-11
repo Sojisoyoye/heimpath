@@ -110,7 +110,7 @@
         "ltv": "50–60 %",
         "downPayment": "40–50 %",
         "bankAccess": "Wenige spezialisierte Banken",
-        "notes": "Nur wenige Möglichkeiten. Berlin Hyp, DZ Bank und einige Volksbanken arbeiten mit Kunden ohne Wohnsitz in Deutschland. Eine deutsche Steueridentifikationsnummer ist Pflicht. Rechnen Sie mit höheren Zinsen und strengeren Einkommensnachweisen.",
+        "notes": "Nur wenige Möglichkeiten. Nur manche Banken finanzieren Käufer, die im Ausland leben; ein Baufinanzierungsvermittler, der mit solchen Kunden arbeitet, kann Ihnen sagen, welche. Die Banken verlangen in der Regel eine deutsche Steueridentifikationsnummer. Rechnen Sie mit höheren Zinsen und strengeren Einkommensnachweisen.",
         "documents": [
           "Reisepass",
           "Deutsche Steueridentifikationsnummer",
@@ -168,7 +168,7 @@
     "partnerPlaceholder": "z. B. 60000",
     "equity": "Verfügbares Eigenkapital / Ersparnisse (€)",
     "equityPlaceholder": "z. B. 120000",
-    "equityHint": "Muss das Eigenkapital plus ca. {{closingCosts}} Kaufnebenkosten abdecken",
+    "equityHint": "Muss die Anzahlung plus ca. {{closingCosts}} Kaufnebenkosten abdecken",
     "target": "Angestrebter Kaufpreis (€)",
     "optional": "– optional",
     "targetPlaceholder": "z. B. 450000",
@@ -210,7 +210,7 @@
     "title": "Deutsches Bankkonto für ausländische Käufer",
     "intro": "Für die Auszahlung des Darlehens, die Notarkosten und Lastschriften rund um die Immobilie brauchen Sie eine deutsche IBAN. Dieser Ratgeber zeigt, welche Banken Kunden ohne Wohnsitz in Deutschland annehmen und wie Sie vor dem Kauf ein Konto eröffnen.",
     "startEarlyHeading": "Früh anfangen – planen Sie 4–8 Wochen ein",
-    "startEarlyBody": "Wer weder EU-Bürger ist noch in Deutschland wohnt, sollte die Kontoeröffnung angehen, sobald die Kaufentscheidung steht. Banken verlangen eine deutsche Steuer-ID (2–6 Wochen Wartezeit), und die Identitäts- und Geldwäscheprüfung kostet zusätzlich Zeit. Wenn Sie das parallel zur Immobiliensuche erledigen, vermeiden Sie Verzögerungen beim Notartermin.",
+    "startEarlyBody": "Wer weder EU-Bürger ist noch in Deutschland wohnt, sollte die Kontoeröffnung angehen, sobald die Kaufentscheidung steht. Banken fragen in der Regel nach einer deutschen Steuer-ID (2–6 Wochen Wartezeit), und die Identitäts- und Geldwäscheprüfung kostet zusätzlich Zeit. Wenn Sie das parallel zur Immobiliensuche erledigen, vermeiden Sie Verzögerungen beim Notartermin.",
     "comparisonHeading": "Banken im Vergleich",
     "comparisonBody": "Deutsche Banken verlangen meist eine Meldeadresse (Anmeldung). Die vier Banken unten unterscheiden sich darin, wen sie als Kunden annehmen – prüfen Sie also zuerst die Zeile „Nimmt an“.",
     "documentsHeading": "Nötige Unterlagen",
@@ -223,23 +223,23 @@
     "banks": [
       {
         "name": "N26",
-        "badge": "Nur EU",
-        "accepts": "Personen mit Wohnsitz in der EU / im EWR",
+        "badge": "Nur mit Wohnsitz",
+        "accepts": "Personen mit Wohnsitz in Deutschland oder einem anderen unterstützten europäischen Land",
         "accountFee": "0–16,90 € pro Monat",
         "timeToOpen": "5–10 Min. (VideoIdent)",
         "englishSupport": "App komplett auf Englisch",
         "process": "Komplett online – VideoIdent per Smartphone",
-        "notes": "Geeignet für Personen mit Wohnsitz in der EU. Kein Filialbesuch nötig. Kostenloses Basiskonto verfügbar. Antragsteller aus Nicht-EU-Staaten und ohne Wohnsitz in Deutschland werden nicht angenommen."
+        "notes": "Geeignet für Personen, die bereits in Deutschland oder einem anderen unterstützten europäischen Land leben. Kein Filialbesuch nötig. Kostenloses Basiskonto verfügbar. Entscheidend ist der Wohnsitz, nicht die Staatsangehörigkeit; Ihr Ausweisdokument muss aber von N26 unterstützt werden. Ohne Wohnsitz in einem unterstützten Land ist keine Kontoeröffnung möglich."
       },
       {
         "name": "DKB (Deutsche Kreditbank)",
-        "badge": "Nur mit Wohnsitz in der EU",
-        "accepts": "Personen mit Wohnsitz in der EU und Anmeldung",
+        "badge": "Nur mit Wohnsitz in Deutschland",
+        "accepts": "Personen mit Wohnsitz in Deutschland und Anmeldung",
         "accountFee": "0 € (kostenlos)",
         "timeToOpen": "1–3 Werktage",
         "englishSupport": "Nur Deutsch",
         "process": "Online-Antrag + PostIdent in einer Postfiliale",
-        "notes": "Kostenloses Girokonto mit Visa-Karte. Setzt eine Meldeadresse in Deutschland (Anmeldung) voraus. Gut für EU-Bürger, die bereits in Deutschland leben."
+        "notes": "Kostenloses Girokonto mit Visa-Karte. Setzt eine Meldeadresse in Deutschland (Anmeldung) voraus. Gut für alle, die bereits in Deutschland leben."
       },
       {
         "name": "Deutsche Bank",
@@ -300,12 +300,12 @@
       {
         "title": "Deutsche Steuer-ID besorgen",
         "duration": "2–6 Wochen",
-        "description": "Beantragen Sie sie bei Ihrem Finanzamt oder, ohne Wohnsitz in Deutschland, über das Bundeszentralamt für Steuern. Banken fragen in der Regel nach der Steueridentifikationsnummer, und auch für den Immobilienbesitz wird sie gebraucht."
+        "description": "Wenn Sie eine Adresse in Deutschland anmelden, teilt Ihnen das Bundeszentralamt für Steuern die Steuer-ID automatisch zu und schickt sie per Post. Ohne Wohnsitz in Deutschland erhalten Sie sie in der Regel über das Finanzamt, sobald Sie hier steuerlich etwas zu erledigen haben, etwa beim Kauf oder bei der Vermietung einer Immobilie; das genaue Verfahren ist unterschiedlich. Banken fragen in der Regel nach der Steueridentifikationsnummer, und auch für den Immobilienbesitz wird sie gebraucht."
       },
       {
         "title": "Bank wählen und Antrag stellen",
         "duration": "1 Tag",
-        "description": "Mit Wohnsitz in der EU: online bei N26 oder DKB beantragen – die Identifizierung per VideoIdent oder PostIdent dauert nur Minuten. Nicht-EU-Bürger oder ohne Wohnsitz in Deutschland: Termin in einer Filiale der Deutschen Bank oder Commerzbank vereinbaren. Planen Sie 2–4 Wochen Vorlauf ein."
+        "description": "Mit Wohnsitz in Deutschland: online bei N26 oder DKB beantragen – die Identifizierung per VideoIdent oder PostIdent dauert nur Minuten. Mit Wohnsitz im Ausland: Termin in einer Filiale der Deutschen Bank oder Commerzbank vereinbaren. Planen Sie 2–4 Wochen Vorlauf ein."
       },
       {
         "title": "Identität bestätigen",

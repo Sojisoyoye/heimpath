@@ -38,7 +38,7 @@
         "items": {
           "equityNeed": {
             "label": "Benötigtes Eigenkapital",
-            "detail": "Deutsche Banken verlangen meist 20–30 % Eigenkapital. Die Kaufnebenkosten müssen in der Regel vollständig aus Eigenkapital bezahlt werden – sie lassen sich nicht finanzieren."
+            "detail": "Deutsche Banken verlangen meist 20–30 % Eigenkapital. Banken erwarten in der Regel, dass Sie die Kaufnebenkosten aus Eigenmitteln bezahlen; einige Kreditgeber finanzieren bis zu 110 % des Kaufpreises einschließlich Nebenkosten, zu höheren Zinsen."
           }
         },
         "ctaLabel": "Kaufnebenkostenrechner öffnen"
@@ -556,7 +556,7 @@
           },
           "reserveBuying": {
             "label": "Rücklage für die Kaufnebenkosten",
-            "detail": "Halten Sie zusätzlich 8–12 % des Kaufpreises für Grunderwerbsteuer, Notar und Makler verfügbar. Dieser Betrag muss aus Eigenmitteln kommen – er lässt sich nicht finanzieren."
+            "detail": "Halten Sie zusätzlich 8–12 % des Kaufpreises für Grunderwerbsteuer, Notar und Makler verfügbar. Banken erwarten diesen Betrag in der Regel aus Eigenmitteln; eine Finanzierung (110-%-Finanzierung) ist bei einigen Kreditgebern möglich, zu höheren Zinsen."
           }
         },
         "tip": "Manche Verkäufer verlangen vor der Annahme eines Angebots eine Finanzierungsbestätigung Ihrer Bank. Fordern Sie diese frühzeitig an."
