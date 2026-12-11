@@ -206,9 +206,7 @@ def test_launch_price_is_the_same_pass(monkeypatch: pytest.MonkeyPatch) -> None:
     assert get_pass_for_price("price_other") is None
 
 
-def _send_launch_checkout(
-    client: TestClient, user: User, session_id: str
-) -> Any:
+def _send_launch_checkout(client: TestClient, user: User, session_id: str) -> Any:
     raw = MagicMock()
     obj = {"id": session_id, "customer": f"cus_{session_id}"}
     stamp = int(datetime.now(timezone.utc).timestamp())
