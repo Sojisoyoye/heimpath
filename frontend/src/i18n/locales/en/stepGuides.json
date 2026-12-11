@@ -392,7 +392,7 @@
           },
           "heatingInspection": {
             "label": "Heating Inspection",
-            "detail": "Schedule an annual Heizungswartung (heating system maintenance). It's legally required for gas systems and keeps your system efficient."
+            "detail": "Have your heating serviced regularly (Heizungswartung). Once a year is the usual advice and often a condition of the manufacturer's warranty, though the law sets no fixed interval. Gas and oil heating must also be checked by the chimney sweep (Schornsteinfeger) on the dates in your Feuerstättenbescheid."
           }
         }
       }
