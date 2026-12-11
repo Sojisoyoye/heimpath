@@ -89,7 +89,7 @@ test("The beta cards are in German for a German-speaking user", async ({
   await page.goto("/settings?tab=plan")
 
   const card = page.getByTestId("redeem-code-card")
-  await expect(card).toContainText("Hast du einen Beta-Code?")
+  await expect(card).toContainText("Haben Sie einen Beta-Code?")
   await card.getByLabel("Code").fill(code)
   await card.getByRole("button", { name: "Einlösen" }).click()
   await expect(page.getByTestId("redeem-success")).toContainText(
@@ -98,7 +98,7 @@ test("The beta cards are in German for a German-speaking user", async ({
 
   const share = page.getByTestId("share-experience-card")
   await expect(share).toContainText("Erfahrung teilen")
-  await expect(share.getByLabel("Dein Zitat")).toBeVisible()
+  await expect(share.getByLabel("Ihr Zitat")).toBeVisible()
   await expect(
     share.getByRole("button", { name: "Zur Prüfung senden" }),
   ).toBeVisible()
