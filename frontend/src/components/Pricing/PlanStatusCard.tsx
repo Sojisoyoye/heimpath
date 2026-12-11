@@ -4,6 +4,7 @@
  */
 
 import { CalendarClock, CreditCard, Loader2 } from "lucide-react"
+import { Trans, useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/card"
 import { useOpenBillingPortal } from "@/hooks/mutations/useSubscriptionMutations"
 import { useCurrentPlan } from "@/hooks/queries/useSubscriptionQueries"
+import { getLocale, type Locale } from "@/i18n/locales"
 
 interface IProps {
   className?: string
@@ -25,11 +27,23 @@ interface IProps {
 ******************************************************************************/
 
 // Pass end dates are Berlin calendar dates (the order confirmation uses the
-// same zone), whatever the browser's time zone.
-const DATE = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "long",
-  timeZone: "Europe/Berlin",
-})
+// same zone), whatever the browser's time zone. English keeps the en-GB
+// format ("11 December 2026"); German reads "11. Dezember 2026".
+const DATE_LOCALE: Record<Locale, string> = { en: "en-GB", de: "de-DE" }
+const DATE_FORMATTERS = new Map<string, Intl.DateTimeFormat>()
+
+function formatPassDate(iso: string): string {
+  const locale = DATE_LOCALE[getLocale()]
+  let formatter = DATE_FORMATTERS.get(locale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "Europe/Berlin",
+    })
+    DATE_FORMATTERS.set(locale, formatter)
+  }
+  return formatter.format(new Date(iso))
+}
 
 function daysUntil(iso: string): number {
   return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)
@@ -40,8 +54,9 @@ function daysUntil(iso: string): number {
 ******************************************************************************/
 
 /** Default component. Current plan summary for the settings page. */
-function PlanStatusCard(props: IProps) {
+function PlanStatusCard(props: Readonly<IProps>) {
   const { className } = props
+  const { t } = useTranslation("pricing")
   const { data: plan, isLoading } = useCurrentPlan()
   const portal = useOpenBillingPortal()
 
@@ -49,7 +64,7 @@ function PlanStatusCard(props: IProps) {
     return (
       <Card className={className}>
         <CardContent className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading your plan…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("status.loading")}
         </CardContent>
       </Card>
     )
@@ -65,41 +80,36 @@ function PlanStatusCard(props: IProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CalendarClock className="h-5 w-5" aria-hidden="true" />
-          {activePass ? plan.pass_name : "No active pass"}
+          {activePass ? plan.pass_name : t("status.noPass")}
         </CardTitle>
         <CardDescription>
           {lifetime ? (
-            "Lifetime access. Nothing to renew, nothing to pay again."
+            t("status.lifetime")
           ) : activePass && expiresAt ? (
-            <>
-              Full access until{" "}
-              <strong>{DATE.format(new Date(expiresAt))}</strong> (
-              {daysUntil(expiresAt)} days left). No automatic renewal.
-            </>
+            <Trans
+              t={t}
+              i18nKey="status.activeUntil"
+              count={daysUntil(expiresAt)}
+              values={{ date: formatPassDate(expiresAt) }}
+              components={{ date: <strong /> }}
+            />
           ) : expired ? (
-            <>
-              Your pass ended on {DATE.format(new Date(expiresAt))}. Your saved
-              data is still here; buy the pass again to keep using it.
-            </>
+            t("status.ended", { date: formatPassDate(expiresAt) })
           ) : (
-            "Buy the one-time HeimPath Pass to evaluate and save properties."
+            t("status.buy")
           )}
         </CardDescription>
       </CardHeader>
       {plan.has_legacy_subscription && (
         <CardContent className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            You have a monthly subscription from before the pass existed. You
-            keep it as long as you like. To switch to the one-time pass, cancel
-            your subscription first and buy the pass once it has ended.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("status.legacy")}</p>
           <Button
             variant="outline"
             onClick={() => portal.mutate()}
             disabled={portal.isPending}
           >
             <CreditCard className="mr-2 h-4 w-4" aria-hidden="true" />
-            Manage subscription
+            {t("status.manage")}
           </Button>
         </CardContent>
       )}

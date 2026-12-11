@@ -11,8 +11,9 @@ import { useTranslation } from "react-i18next"
 import type { SubscriptionResponse } from "@/client"
 import { ANALYTICS_EVENTS } from "@/common/constants/analyticsEvents"
 import { FEATURES } from "@/common/constants/features"
-import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
+import { PASS_FALLBACK } from "@/common/constants/passes"
 import { PAGE_TITLE_CLASS } from "@/common/styles/typography"
+import { passOffer } from "@/common/utils/passCopy"
 import { RedeemCodeCard, ShareExperienceCard } from "@/components/Beta"
 import { PassCard, PlanStatusCard } from "@/components/Pricing"
 import {
@@ -71,13 +72,14 @@ export const Route = createFileRoute("/_layout/settings")({
 /** Profile tab content. */
 function ProfileTab() {
   const { user } = useAuth()
+  const { t } = useTranslation("settings")
 
   if (!user) return null
 
   return (
     <div className="space-y-6">
       <ProfileHeader
-        fullName={user.full_name || "User"}
+        fullName={user.full_name || t("profileHeader.userFallback")}
         email={user.email}
         citizenship={user.citizenship ?? undefined}
         subscriptionTier={user.subscription_tier || "free"}
@@ -161,7 +163,7 @@ function useCheckoutReturn(
       // Counted once, when the returned checkout is applied. A payment that
       // only settles days later (SEPA) is not counted here.
       track(ANALYTICS_EVENTS.passPurchased)
-      toastRef.current("Your HeimPath Pass is active.")
+      toastRef.current(i18next.t("pricing:planTab.active"))
       return
     }
     let attempts = 0
@@ -182,7 +184,8 @@ function useCheckoutReturn(
 }
 
 /** Status line shown while a returned checkout has not been applied yet. */
-function CheckoutReturnNotice(props: { state: CheckoutReturnState }) {
+function CheckoutReturnNotice(props: Readonly<{ state: CheckoutReturnState }>) {
+  const { t } = useTranslation("pricing")
   if (!props.state) return null
   return (
     <output
@@ -194,15 +197,16 @@ function CheckoutReturnNotice(props: { state: CheckoutReturnState }) {
       )}
       <p>
         {props.state === "processing"
-          ? "Payment processing. Your pass starts as soon as the payment is confirmed."
-          : "Your payment is still processing. Some payment methods take a few days. We'll email you as soon as your pass is active."}
+          ? t("planTab.processing")
+          : t("planTab.delayed")}
       </p>
     </output>
   )
 }
 
 /** Plan tab content: current pass plus the pass to buy or extend. */
-function PlanTab(props: { isCheckoutReturn: boolean }) {
+function PlanTab(props: Readonly<{ isCheckoutReturn: boolean }>) {
+  const { t } = useTranslation("pricing")
   const { data: plan } = useCurrentPlan()
   const { data: passes } = usePasses()
   const pass = passes?.data[0] ?? PASS_FALLBACK
@@ -225,11 +229,10 @@ function PlanTab(props: { isCheckoutReturn: boolean }) {
         <>
           <div>
             <h3 className="text-lg font-semibold">
-              {plan?.pass_code ? "Extend your pass" : "Get the HeimPath Pass"}
+              {plan?.pass_code ? t("planTab.extend") : t("planTab.get")}
             </h3>
             <p className="text-sm text-muted-foreground">
-              {formatPassOffer(pass)}. No subscription, nothing renews
-              automatically.
+              {t("planTab.offer", { offer: passOffer(pass) })}
             </p>
           </div>
           <PassCard />

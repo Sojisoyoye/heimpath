@@ -7,10 +7,11 @@
 import { Link } from "@tanstack/react-router"
 import { Lock } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 
-import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
+import { PASS_FALLBACK } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
-import { passLaunchNote } from "@/common/utils/passCopy"
+import { passLaunchNote, passOffer } from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -22,8 +23,9 @@ interface IProps {
 }
 
 /** Default component. "Unlock with the HeimPath Pass – €89 for 12 months". */
-function PassUnlockPanel(props: IProps) {
+function PassUnlockPanel(props: Readonly<IProps>) {
   const { features, className } = props
+  const { t } = useTranslation("pricing")
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
   const launchNote = passLaunchNote(pass)
@@ -38,7 +40,7 @@ function PassUnlockPanel(props: IProps) {
     >
       <p className="flex items-start gap-2 text-sm font-semibold">
         <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>Unlock with the HeimPath Pass – {formatPassOffer(pass)}</span>
+        <span>{t("unlock.title", { offer: passOffer(pass) })}</span>
       </p>
       {launchNote && (
         <p className="mt-1 pl-6 text-sm text-muted-foreground">{launchNote}</p>
@@ -51,10 +53,10 @@ function PassUnlockPanel(props: IProps) {
       <Button size="sm" className="mt-3 w-full" asChild>
         {loggedIn ? (
           <Link to="/settings" search={{ tab: "plan" }}>
-            Get the HeimPath Pass
+            {t("unlock.cta")}
           </Link>
         ) : (
-          <Link to="/pricing">Get the HeimPath Pass</Link>
+          <Link to="/pricing">{t("unlock.cta")}</Link>
         )}
       </Button>
     </div>

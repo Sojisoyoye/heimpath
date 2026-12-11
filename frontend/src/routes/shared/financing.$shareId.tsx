@@ -5,6 +5,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { isValidShareId } from "@/common/utils/shareLinks"
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/components/Calculators/Shared"
 import { SharedAssessmentView } from "@/components/Calculators/Shared/Financing"
 import { useFinancingByShareId } from "@/hooks/queries/useCalculatorQueries"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -24,13 +26,12 @@ export const Route = createFileRoute("/shared/financing/$shareId")({
   component: SharedFinancingPage,
   head: ({ params }) =>
     sharedResultHead({
-      title: "Shared Mortgage Eligibility Assessment - HeimPath",
-      description:
-        "A mortgage eligibility check shared on HeimPath: score, likelihood and a loan range.",
+      title: i18next.t("calculators:sharedPages.financing.title"),
+      description: i18next.t("calculators:sharedPages.financing.description"),
       image: {
         kind: "financing",
         shareId: params.shareId,
-        alt: "HeimPath mortgage eligibility check: likelihood and score",
+        alt: i18next.t("calculators:sharedPages.financing.imageAlt"),
       },
     }),
 })
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/shared/financing/$shareId")({
 
 /** Default component. Shared financing assessment page. */
 function SharedFinancingPage() {
+  const { t } = useTranslation("calculators")
   const { shareId } = Route.useParams()
   const isValidId = isValidShareId(shareId)
   const query = useFinancingByShareId(isValidId ? shareId : "")
@@ -49,8 +51,8 @@ function SharedFinancingPage() {
   return (
     <SharedResultPage
       status={getSharedStatus(isValidId, query)}
-      title={data?.name || "Mortgage Eligibility Assessment"}
-      kindLabel="mortgage eligibility assessment"
+      title={data?.name || t("sharedPages.financing.fallback")}
+      kindLabel={t("sharedPages.financing.kind")}
       createdAt={data?.createdAt}
       disclaimerVariant="financial"
       onRetry={() => query.refetch()}

@@ -4,6 +4,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { isValidShareId } from "@/common/utils/shareLinks"
 import {
@@ -17,6 +18,7 @@ import {
   TryCalculatorButton,
 } from "@/components/Calculators/Shared/HiddenCosts"
 import { useHiddenCostByShareId } from "@/hooks/queries/useCalculatorQueries"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -26,9 +28,8 @@ export const Route = createFileRoute("/shared/hidden-costs/$shareId")({
   component: SharedHiddenCostsPage,
   head: () =>
     sharedResultHead({
-      title: "Shared Hidden Cost Calculation - HeimPath",
-      description:
-        "A calculation of the buying costs of an apartment in Germany, shared on HeimPath.",
+      title: i18next.t("calculators:sharedPages.hiddenCosts.title"),
+      description: i18next.t("calculators:sharedPages.hiddenCosts.description"),
     }),
 })
 
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/shared/hidden-costs/$shareId")({
 
 /** Default component. Shared hidden cost calculation page. */
 function SharedHiddenCostsPage() {
+  const { t } = useTranslation("calculators")
   const { shareId } = Route.useParams()
   const isValidId = isValidShareId(shareId)
   const query = useHiddenCostByShareId(isValidId ? shareId : "")
@@ -46,8 +48,8 @@ function SharedHiddenCostsPage() {
   return (
     <SharedResultPage
       status={getSharedStatus(isValidId, query)}
-      title={data?.name || "Hidden Cost Calculation"}
-      kindLabel="hidden cost calculation"
+      title={data?.name || t("sharedPages.hiddenCosts.fallback")}
+      kindLabel={t("sharedPages.hiddenCosts.kind")}
       createdAt={data?.createdAt}
       disclaimerVariant="tax"
       onRetry={() => query.refetch()}

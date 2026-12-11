@@ -48,5 +48,56 @@
       "hint": "Ein Rechtsanwalt kann diese Punkte vor der Unterschrift mit Ihnen durchgehen.",
       "link": "Rechtsanwalt finden"
     }
+  },
+  "errorBoundary": {
+    "title": "Etwas ist schiefgelaufen",
+    "message": "Ein unerwarteter Fehler ist aufgetreten. Laden Sie die Seite neu oder kehren Sie zur Übersicht zurück.",
+    "reference": "Referenz:",
+    "reload": "Seite neu laden",
+    "dashboard": "Zur Übersicht"
+  },
+  "theme": {
+    "toggle": "Darstellung wechseln",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "assumptions": {
+    "label": "Annahmen",
+    "prefix": "Annahmen:"
+  },
+  "pagination": {
+    "label": "Seitennavigation",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "first": "Zur ersten Seite",
+    "goPrevious": "Zur vorherigen Seite",
+    "goNext": "Zur nächsten Seite",
+    "last": "Zur letzten Seite",
+    "more": "Weitere Seiten"
+  },
+  "dataTable": {
+    "noResults": "Keine Ergebnisse gefunden.",
+    "showing": "{{from}} bis {{to}} von <total>{{total}}</total> Einträgen",
+    "rowsPerPage": "Zeilen pro Seite",
+    "page": "Seite",
+    "of": "von"
+  },
+  "feedback": {
+    "title": "Feedback senden",
+    "description": "Sagen Sie uns, was in HeimPath fehlt oder nicht funktioniert.",
+    "category": "Kategorie",
+    "categoryPlaceholder": "Kategorie wählen",
+    "categories": {
+      "bug": "Fehlermeldung",
+      "feature_request": "Funktionswunsch",
+      "improvement": "Verbesserung",
+      "question": "Frage",
+      "other": "Sonstiges"
+    },
+    "message": "Nachricht",
+    "messagePlaceholder": "Beschreiben Sie Ihr Feedback möglichst genau (mindestens 10 Zeichen)",
+    "submitting": "Wird gesendet …",
+    "submit": "Feedback senden"
   }
 }

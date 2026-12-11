@@ -48,5 +48,56 @@
       "hint": "A lawyer can go through these points with you before you sign.",
       "link": "Find a lawyer (Rechtsanwalt)"
     }
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "message": "An unexpected error occurred. You can try reloading the page or returning to the dashboard.",
+    "reference": "Reference:",
+    "reload": "Reload page",
+    "dashboard": "Go to dashboard"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "assumptions": {
+    "label": "Assumptions",
+    "prefix": "Assumptions:"
+  },
+  "pagination": {
+    "label": "pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "first": "Go to first page",
+    "goPrevious": "Go to previous page",
+    "goNext": "Go to next page",
+    "last": "Go to last page",
+    "more": "More pages"
+  },
+  "dataTable": {
+    "noResults": "No results found.",
+    "showing": "Showing {{from}} to {{to}} of <total>{{total}}</total> entries",
+    "rowsPerPage": "Rows per page",
+    "page": "Page",
+    "of": "of"
+  },
+  "feedback": {
+    "title": "Send Feedback",
+    "description": "Tell us what is missing or broken in HeimPath.",
+    "category": "Category",
+    "categoryPlaceholder": "Select a category",
+    "categories": {
+      "bug": "Bug Report",
+      "feature_request": "Feature Request",
+      "improvement": "Improvement",
+      "question": "Question",
+      "other": "Other"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Describe your feedback in detail (minimum 10 characters)",
+    "submitting": "Submitting...",
+    "submit": "Submit Feedback"
   }
 }

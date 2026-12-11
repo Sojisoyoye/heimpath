@@ -5,6 +5,7 @@
 
 import { Check, Download, FileJson, Info, Loader2 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
 import { Button } from "@/components/ui/button"
@@ -35,29 +36,21 @@ interface IProps {
 ******************************************************************************/
 
 const EXPORTED_DATA_TYPES = [
-  {
-    label: "Profile information",
-    description: "Your account details and preferences",
-  },
-  {
-    label: "Journey data",
-    description: "All your property buying journeys and progress",
-  },
-  { label: "Bookmarks", description: "Saved laws and articles" },
-  { label: "Calculations", description: "Saved calculator results" },
-  {
-    label: "Activity history",
-    description: "Your usage and interaction history",
-  },
-]
+  "profile",
+  "journeys",
+  "bookmarks",
+  "calculations",
+  "activity",
+] as const
 
 /******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Default component. Data export button with info dialog. */
-function DataExportButton(props: IProps) {
+function DataExportButton(props: Readonly<IProps>) {
   const { onExport, className } = props
+  const { t } = useTranslation("settings")
 
   const [isOpen, setIsOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
@@ -104,34 +97,34 @@ function DataExportButton(props: IProps) {
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
           <Download aria-hidden="true" className="h-5 w-5 text-primary" />
-          Export your data
+          {t("dataExport.title")}
         </CardTitle>
-        <CardDescription>
-          Download a copy of all your data in accordance with GDPR
-        </CardDescription>
+        <CardDescription>{t("dataExport.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
             <Button variant="outline">
               <FileJson className="mr-2 h-4 w-4" />
-              Request data export
+              {t("dataExport.request")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Export your data</DialogTitle>
+              <DialogTitle>{t("dataExport.title")}</DialogTitle>
               <DialogDescription>
-                We'll prepare a JSON file containing all your personal data
+                {t("dataExport.dialogDescription")}
               </DialogDescription>
             </DialogHeader>
 
             {isComplete ? (
               <div className="flex flex-col items-center py-6 text-center">
                 <Check aria-hidden="true" className="h-8 w-8 text-primary" />
-                <h4 className="mt-4 font-semibold">Export complete</h4>
+                <h4 className="mt-4 font-semibold">
+                  {t("dataExport.complete")}
+                </h4>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Your data has been downloaded. Check your downloads folder.
+                  {t("dataExport.completeBody")}
                 </p>
               </div>
             ) : (
@@ -139,18 +132,18 @@ function DataExportButton(props: IProps) {
                 <div className="space-y-4">
                   <div className="rounded-lg border p-4">
                     <p className="text-sm font-medium mb-3">
-                      The following data will be included:
+                      {t("dataExport.included")}
                     </p>
                     <ul className="space-y-2">
-                      {EXPORTED_DATA_TYPES.map((type, index) => (
-                        <li key={index} className="flex items-start gap-2">
+                      {EXPORTED_DATA_TYPES.map((type) => (
+                        <li key={type} className="flex items-start gap-2">
                           <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                           <div>
                             <span className="text-sm font-medium">
-                              {type.label}
+                              {t(`dataExport.types.${type}.label`)}
                             </span>
                             <p className="text-xs text-muted-foreground">
-                              {type.description}
+                              {t(`dataExport.types.${type}.description`)}
                             </p>
                           </div>
                         </li>
@@ -161,26 +154,25 @@ function DataExportButton(props: IProps) {
                   <div className="flex items-start gap-2 rounded-lg bg-muted p-3">
                     <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                     <p className="text-xs text-foreground">
-                      Your data will be exported as a JSON file. This process
-                      may take a few moments depending on the amount of data.
+                      {t("dataExport.note")}
                     </p>
                   </div>
                 </div>
 
                 <DialogFooter className="gap-2 sm:gap-0">
                   <Button variant="outline" onClick={handleClose}>
-                    Cancel
+                    {t("dataExport.cancel")}
                   </Button>
                   <Button onClick={handleExport} disabled={isExporting}>
                     {isExporting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Exporting...
+                        {t("dataExport.exporting")}
                       </>
                     ) : (
                       <>
                         <Download className="mr-2 h-4 w-4" />
-                        Download data
+                        {t("dataExport.download")}
                       </>
                     )}
                   </Button>
@@ -190,7 +182,7 @@ function DataExportButton(props: IProps) {
 
             {isComplete && (
               <DialogFooter>
-                <Button onClick={handleClose}>Done</Button>
+                <Button onClick={handleClose}>{t("dataExport.done")}</Button>
               </DialogFooter>
             )}
           </DialogContent>

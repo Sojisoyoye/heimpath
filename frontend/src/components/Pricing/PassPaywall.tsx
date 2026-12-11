@@ -6,6 +6,7 @@
 
 import { Link } from "@tanstack/react-router"
 import { Lock } from "lucide-react"
+import { Trans, useTranslation } from "react-i18next"
 
 import { PassCard } from "./PassCard"
 
@@ -17,11 +18,12 @@ interface IProps {
 }
 
 /** Default component. Explains the pass and offers it. */
-function PassPaywall(props: IProps) {
+function PassPaywall(props: Readonly<IProps>) {
+  const { t } = useTranslation("pricing")
   const {
     title,
     description,
-    freeAlternative = { to: "/tools", label: "Try the free calculators" },
+    freeAlternative = { to: "/tools", label: t("paywall.freeCalculators") },
   } = props
 
   return (
@@ -33,11 +35,16 @@ function PassPaywall(props: IProps) {
       </div>
       <PassCard />
       <p className="text-center text-sm text-muted-foreground">
-        Not ready yet?{" "}
-        <Link to={freeAlternative.to} className="font-medium underline">
-          {freeAlternative.label}
-        </Link>
-        , no account needed.
+        <Trans
+          t={t}
+          i18nKey="paywall.notReady"
+          values={{ label: freeAlternative.label }}
+          components={{
+            free: (
+              <Link to={freeAlternative.to} className="font-medium underline" />
+            ),
+          }}
+        />
       </p>
     </div>
   )

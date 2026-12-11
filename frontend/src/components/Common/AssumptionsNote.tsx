@@ -6,6 +6,7 @@
  */
 
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/lib/utils"
 
@@ -25,14 +26,17 @@ interface IProps {
 /** Default component. Muted note listing a calculator's assumptions. */
 function AssumptionsNote(props: Readonly<IProps>) {
   const { children, className } = props
+  const { t } = useTranslation("common")
 
   return (
     <div
       role="note"
-      aria-label="Assumptions"
+      aria-label={t("assumptions.label")}
       className={cn("text-xs text-muted-foreground", className)}
     >
-      <span className="font-medium text-foreground">Assumptions:</span>{" "}
+      <span className="font-medium text-foreground">
+        {t("assumptions.prefix")}
+      </span>{" "}
       {children}
     </div>
   )

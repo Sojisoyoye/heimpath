@@ -4,9 +4,11 @@
  */
 
 import { Calendar, Globe, Mail } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { RESIDENCY_STATUS_OPTIONS } from "@/common/constants"
 import { cn } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import { AvatarUpload } from "@/components/Profile/AvatarUpload"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
@@ -29,30 +31,20 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-/** Labels for subscriptions from before the pass (kept as they were). */
-const TIER_LABEL: Record<SubscriptionTier, string> = {
-  free: "No pass",
-  premium: "Premium",
-  enterprise: "Enterprise",
+/** Month and year, e.g. "December 2026" / "Dezember 2026". */
+const MONTH_YEAR: Intl.DateTimeFormatOptions = {
+  month: "long",
+  year: "numeric",
 }
-
-const PASS_LABEL = "HeimPath Pass"
 
 /******************************************************************************
                               Functions
 ******************************************************************************/
 
-/** Human label for a stored residency status (raw value if unknown). */
-function formatResidency(value: string): string {
-  return RESIDENCY_STATUS_OPTIONS.find((o) => o.value === value)?.label ?? value
-}
+type ResidencyValue = (typeof RESIDENCY_STATUS_OPTIONS)[number]["value"]
 
-/** Format date for display. */
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  })
+function isResidencyValue(value: string): value is ResidencyValue {
+  return RESIDENCY_STATUS_OPTIONS.some((o) => o.value === value)
 }
 
 /******************************************************************************
@@ -60,7 +52,7 @@ function formatDate(dateStr: string): string {
 ******************************************************************************/
 
 /** Default component. Profile header with user info. */
-function ProfileHeader(props: IProps) {
+function ProfileHeader(props: Readonly<IProps>) {
   const {
     fullName,
     email,
@@ -73,7 +65,17 @@ function ProfileHeader(props: IProps) {
     className,
   } = props
 
-  const tierLabel = hasPass ? PASS_LABEL : TIER_LABEL[subscriptionTier]
+  const { t } = useTranslation(["settings", "plan"])
+
+  // Labels for subscriptions from before the pass (kept as they were).
+  const tierLabel = hasPass
+    ? t("profileHeader.pass")
+    : t(`profileHeader.tiers.${subscriptionTier}`)
+  // Human label for a stored residency status (raw value if unknown).
+  const residency =
+    citizenship && isResidencyValue(citizenship)
+      ? t(`plan:residency.options.${citizenship}`)
+      : citizenship
 
   return (
     <Card className={cn(className)}>
@@ -92,7 +94,9 @@ function ProfileHeader(props: IProps) {
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="outline">{tierLabel}</Badge>
                   <Badge variant="outline">
-                    {emailVerified ? "Verified" : "Unverified"}
+                    {emailVerified
+                      ? t("profileHeader.verified")
+                      : t("profileHeader.unverified")}
                   </Badge>
                 </div>
               </div>
@@ -106,12 +110,16 @@ function ProfileHeader(props: IProps) {
               {citizenship && (
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Globe className="h-4 w-4" />
-                  <span>{formatResidency(citizenship)}</span>
+                  <span>{residency}</span>
                 </div>
               )}
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Calendar className="h-4 w-4" />
-                <span>Member since {formatDate(createdAt)}</span>
+                <span>
+                  {t("profileHeader.memberSince", {
+                    date: formatDate(createdAt, MONTH_YEAR),
+                  })}
+                </span>
               </div>
             </div>
           </div>

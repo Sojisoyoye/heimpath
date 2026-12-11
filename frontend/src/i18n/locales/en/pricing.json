@@ -80,5 +80,32 @@
     "noRenewal": "No subscription and no automatic renewal.",
     "extends": "Buying again while your pass is active adds the new period after the current one ends.",
     "withdrawal": "Your 14-day right of withdrawal is explained in our <terms>terms</terms>."
+  },
+  "paywall": {
+    "notReady": "Not ready yet? <free>{{label}}</free>, no account needed.",
+    "freeCalculators": "Try the free calculators"
+  },
+  "unlock": {
+    "title": "Unlock with the HeimPath Pass – {{offer}}",
+    "cta": "Get the HeimPath Pass"
+  },
+  "status": {
+    "loading": "Loading your plan…",
+    "noPass": "No active pass",
+    "lifetime": "Lifetime access. Nothing to renew, nothing to pay again.",
+    "activeUntil_one": "Full access until <date>{{date}}</date> ({{count}} days left). No automatic renewal.",
+    "activeUntil_other": "Full access until <date>{{date}}</date> ({{count}} days left). No automatic renewal.",
+    "ended": "Your pass ended on {{date}}. Your saved data is still here; buy the pass again to keep using it.",
+    "buy": "Buy the one-time HeimPath Pass to evaluate and save properties.",
+    "legacy": "You have a monthly subscription from before the pass existed. You keep it as long as you like. To switch to the one-time pass, cancel your subscription first and buy the pass once it has ended.",
+    "manage": "Manage subscription"
+  },
+  "planTab": {
+    "extend": "Extend your pass",
+    "get": "Get the HeimPath Pass",
+    "offer": "{{offer}}. No subscription, nothing renews automatically.",
+    "processing": "Payment processing. Your pass starts as soon as the payment is confirmed.",
+    "delayed": "Your payment is still processing. Some payment methods take a few days. We'll email you as soon as your pass is active.",
+    "active": "Your HeimPath Pass is active."
   }
 }

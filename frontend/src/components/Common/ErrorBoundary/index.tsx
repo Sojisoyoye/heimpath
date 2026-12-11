@@ -1,14 +1,7 @@
 import * as Sentry from "@sentry/react"
 import { Component, type ErrorInfo, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
-
-/******************************************************************************
-                              Constants
-******************************************************************************/
-
-const FALLBACK_TITLE = "Something went wrong"
-const FALLBACK_MESSAGE =
-  "An unexpected error occurred. You can try reloading the page or returning to the dashboard."
 
 /******************************************************************************
                               Types
@@ -28,6 +21,40 @@ interface IState {
 /******************************************************************************
                               Components
 ******************************************************************************/
+
+/** Default fallback UI with recovery actions. */
+function DefaultFallback(props: Readonly<{ eventId: string | null }>) {
+  const { eventId } = props
+  const { t } = useTranslation("common")
+
+  return (
+    <div
+      className="flex min-h-[400px] flex-col items-center justify-center gap-4 p-8 text-center"
+      data-testid="error-boundary-fallback"
+    >
+      <div className="flex flex-col items-center gap-2">
+        <span className="text-4xl font-bold">{t("errorBoundary.title")}</span>
+        <p className="max-w-md text-muted-foreground">
+          {t("errorBoundary.message")}
+        </p>
+        {eventId && (
+          <p className="text-xs text-muted-foreground">
+            {t("errorBoundary.reference")}{" "}
+            <span className="font-mono">{eventId}</span>
+          </p>
+        )}
+      </div>
+      <div className="flex gap-3">
+        <Button variant="outline" onClick={() => window.location.reload()}>
+          {t("errorBoundary.reload")}
+        </Button>
+        <Button asChild>
+          <a href="/dashboard">{t("errorBoundary.dashboard")}</a>
+        </Button>
+      </div>
+    </div>
+  )
+}
 
 /**
  * Global React Error Boundary.
@@ -67,30 +94,7 @@ class ErrorBoundary extends Component<Readonly<IProps>, IState> {
       return fallback
     }
 
-    return (
-      <div
-        className="flex min-h-[400px] flex-col items-center justify-center gap-4 p-8 text-center"
-        data-testid="error-boundary-fallback"
-      >
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-4xl font-bold">{FALLBACK_TITLE}</span>
-          <p className="max-w-md text-muted-foreground">{FALLBACK_MESSAGE}</p>
-          {eventId && (
-            <p className="text-xs text-muted-foreground">
-              Reference: <span className="font-mono">{eventId}</span>
-            </p>
-          )}
-        </div>
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={() => window.location.reload()}>
-            Reload page
-          </Button>
-          <Button asChild>
-            <a href="/dashboard">Go to dashboard</a>
-          </Button>
-        </div>
-      </div>
-    )
+    return <DefaultFallback eventId={eventId} />
   }
 }
 
