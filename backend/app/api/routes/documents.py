@@ -54,6 +54,9 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 # is separate — it controls automatic retries on transient errors, not user retries.
 MAX_USER_RETRIES = 3
 
+# Neutral name served instead of the uploaded filename on public share links.
+_SHARED_FILENAME = "document.pdf"
+
 _DOCUMENT_UPGRADE_CTA = "Sign up to see the full translation — all pages, detected clauses, and risk warnings."
 
 
@@ -278,10 +281,16 @@ async def get_shared_document(
     """Get a shared document by share_id (no authentication required).
 
     Returns document metadata and the first translated page only.
-    Full translation requires an authenticated subscription.
+    Full translation requires an authenticated subscription. The uploaded
+    filename and the owner's journey step are not shared.
     """
     document = await document_service.get_by_share_id(session, share_id)
     response = _build_detail_response(document)
+    # Uploaded filenames often contain names or addresses; the journey step
+    # and processing errors belong to the owner.
+    response.original_filename = _SHARED_FILENAME
+    response.journey_step_id = None
+    response.error_message = None
     # Restrict shared preview: keep only the first translated page and
     # explicitly zero all premium-only fields so any future additions to
     # _build_detail_response cannot accidentally leak premium content.

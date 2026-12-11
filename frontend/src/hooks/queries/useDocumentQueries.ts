@@ -6,6 +6,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { queryKeys } from "@/query/queryKeys"
 import { DocumentService } from "@/services/DocumentService"
+import { retryUnlessNotFound } from "./retryUnlessNotFound"
 
 interface IDocumentFilters extends Record<string, unknown> {
   search?: string
@@ -56,11 +57,15 @@ export function useDocumentStatus(documentId: string, isProcessing: boolean) {
   })
 }
 
+/**
+ * Fetch a shared document preview by share_id (no auth required)
+ */
 export function useSharedDocument(shareId: string) {
   return useQuery({
     queryKey: queryKeys.documents.shared(shareId),
     queryFn: () => DocumentService.getSharedDocument(shareId),
     enabled: !!shareId,
+    retry: retryUnlessNotFound,
   })
 }
 

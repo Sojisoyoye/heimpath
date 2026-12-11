@@ -10,6 +10,7 @@ import os
 import re
 import secrets
 import uuid
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -29,7 +30,7 @@ from app.models.document import (
     DocumentType,
 )
 from app.models.notification import Notification, NotificationType
-from app.schemas.translation import SupportedLanguage
+from app.schemas.translation import SupportedLanguage, TranslationResponse
 from app.services.ai_language import normalize_language
 from app.services.clause_analyzer_service import analyze_kaufvertrag
 from app.services.clause_risk_analyzer_service import analyze_clause_risks
@@ -37,7 +38,10 @@ from app.services.document_type_analyzer_service import analyze_document_type
 from app.services.glossary_linker_service import link_glossary_terms
 from app.services.notification_i18n import notification_copy
 from app.services.notification_service import create_notification
-from app.services.translation_service import get_translation_service
+from app.services.translation_service import (
+    TranslationService,
+    get_translation_service,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -331,6 +335,369 @@ async def save_upload(
     return document
 
 
+@dataclass
+class _PageTranslationResult:
+    """Outcome of translating the page texts of a document."""
+
+    risk_warnings: list[dict] = field(default_factory=list)
+    requires_manual_review: bool = False
+    avg_confidence: float | None = None
+    page_coverage: float = 1.0
+
+
+@dataclass
+class _AiAnalyses:
+    """AI outputs saved with a document translation."""
+
+    clauses: list[dict]
+    kaufvertrag_analysis: dict | None
+    type_analysis: dict | None
+    glossary_links: list[dict]
+
+
+async def _load_document(
+    session: AsyncSession, document_id: uuid.UUID
+) -> Document | None:
+    """Load a document by id, or None when it no longer exists."""
+    result = await session.execute(select(Document).where(Document.id == document_id))
+    return result.scalar_one_or_none()
+
+
+def _detect_all_clauses(pages: list[dict]) -> list[dict]:
+    """Detect legal clauses on every page, in page order."""
+    clauses: list[dict] = []
+    for page in pages:
+        clauses.extend(_detect_clauses(page["original_text"], page["page_number"]))
+    return clauses
+
+
+def _require_coverage(kind: str, translated: int, total: int) -> float:
+    """Return the translated share; raise when it is below the threshold."""
+    coverage = translated / total
+    if coverage < settings.TRANSLATION_COVERAGE_THRESHOLD:
+        raise RuntimeError(
+            f"Incomplete {kind} translation: "
+            f"{translated}/{total} {kind}s translated "
+            f"(coverage={coverage:.1%}, "
+            f"minimum={settings.TRANSLATION_COVERAGE_THRESHOLD:.0%})"
+        )
+    return coverage
+
+
+def _page_risk_warnings(
+    translation: TranslationResponse, page_number: int
+) -> list[dict]:
+    """Risk warnings of one translated page."""
+    return [
+        {
+            "original_term": warning.original_term,
+            "translated_term": warning.translated_term,
+            "risk_level": warning.risk_level.value,
+            "explanation": warning.explanation,
+            "page_number": page_number,
+        }
+        for warning in translation.legal_warnings
+    ]
+
+
+def _apply_page_translations(
+    pages: list[dict], translations: list[TranslationResponse]
+) -> list[dict]:
+    """Copy translations onto the non-empty pages; return their risk warnings."""
+    warnings: list[dict] = []
+    remaining = iter(translations)
+    for page in pages:
+        if not page["original_text"].strip():
+            continue
+        translation = next(remaining, None)
+        if translation is None:
+            break
+        page["translated_text"] = translation.translation.translated_text
+        warnings.extend(_page_risk_warnings(translation, page["page_number"]))
+    return warnings
+
+
+def _apply_clause_translations(
+    clauses: list[dict], translations: list[TranslationResponse]
+) -> None:
+    """Copy translations onto the clauses that have text."""
+    remaining = iter(translations)
+    for clause in clauses:
+        if not clause["original_text"].strip():
+            continue
+        translation = next(remaining, None)
+        if translation is None:
+            break
+        clause["translated_text"] = translation.translation.translated_text
+
+
+def _confidence_metrics(
+    document_id: uuid.UUID, translations: list[TranslationResponse]
+) -> tuple[float, bool]:
+    """Average page confidence and whether a manual review is needed."""
+    confidences: list[float] = [t.translation.confidence for t in translations]
+    if not confidences:
+        return 1.0, False
+    avg_confidence = sum(confidences) / len(confidences)
+    low_count = sum(
+        1 for c in confidences if c < settings.TRANSLATION_CONFIDENCE_THRESHOLD
+    )
+    requires_manual_review = low_count / len(confidences) > 0.20
+    if requires_manual_review:
+        logger.warning(
+            "Document %s: %d/%d pages below confidence threshold (avg=%.2f)",
+            document_id,
+            low_count,
+            len(confidences),
+            avg_confidence,
+        )
+    return avg_confidence, requires_manual_review
+
+
+async def _translate_pages(
+    translation_service: TranslationService, pages: list[dict], document_id: uuid.UUID
+) -> _PageTranslationResult:
+    """Translate the page texts German -> English, with legal warnings."""
+    page_texts = [p["original_text"] for p in pages if p["original_text"].strip()]
+    if not page_texts:
+        return _PageTranslationResult()
+    batch_result = await translation_service.batch_translate(
+        texts=page_texts,
+        source_language=SupportedLanguage.GERMAN,
+        target_language=SupportedLanguage.ENGLISH,
+        include_legal_warnings=True,
+    )
+    translations = batch_result.translations
+    # Coverage gate — fail fast before mapping if Azure returned too few
+    page_coverage = _require_coverage("page", len(translations), len(page_texts))
+    risk_warnings = _apply_page_translations(pages, translations)
+    avg_confidence, requires_manual_review = _confidence_metrics(
+        document_id, translations
+    )
+    return _PageTranslationResult(
+        risk_warnings=risk_warnings,
+        requires_manual_review=requires_manual_review,
+        avg_confidence=avg_confidence,
+        page_coverage=page_coverage,
+    )
+
+
+async def _translate_clauses(
+    translation_service: TranslationService, clauses: list[dict]
+) -> None:
+    """Translate the detected clause texts German -> English in place."""
+    clause_texts = [c["original_text"] for c in clauses if c["original_text"].strip()]
+    if not clause_texts:
+        return
+    clause_batch = await translation_service.batch_translate(
+        texts=clause_texts,
+        source_language=SupportedLanguage.GERMAN,
+        target_language=SupportedLanguage.ENGLISH,
+        include_legal_warnings=False,
+    )
+    translations = clause_batch.translations
+    _require_coverage("clause", len(translations), len(clause_texts))
+    _apply_clause_translations(clauses, translations)
+
+
+async def _translate_document_text(
+    pages: list[dict], clauses: list[dict], document_id: uuid.UUID
+) -> _PageTranslationResult:
+    """Translate pages and clauses via Azure Translator, when it is configured."""
+    translation_service = get_translation_service()
+    if not translation_service:
+        return _PageTranslationResult()
+    result = await _translate_pages(translation_service, pages, document_id)
+    await _translate_clauses(translation_service, clauses)
+    return result
+
+
+def _dedupe_warnings(warnings: list[dict]) -> list[dict]:
+    """Keep the first risk warning per original term."""
+    seen_terms: set[str] = set()
+    unique_warnings: list[dict] = []
+    for warning in warnings:
+        if warning["original_term"] not in seen_terms:
+            seen_terms.add(warning["original_term"])
+            unique_warnings.append(warning)
+    return unique_warnings
+
+
+async def _run_ai_analyses(
+    session: AsyncSession,
+    document_id: uuid.UUID,
+    document_type: str,
+    pages: list[dict],
+    clauses: list[dict],
+    language: str,
+) -> _AiAnalyses:
+    """Clause risks, the type-specific analyses and glossary links.
+
+    The analyses are written in ``language``; the glossary links come from
+    the original German text.
+    """
+    # AI-powered clause risk annotation (all document types)
+    annotated_clauses = await analyze_clause_risks(clauses, language)
+
+    # Kaufvertrag documents use the dedicated clause analyzer
+    kaufvertrag_analysis = None
+    if document_type == DocumentType.KAUFVERTRAG.value:
+        kaufvertrag_analysis = await analyze_kaufvertrag(pages, document_type, language)
+
+    type_analysis = None
+    if document_type in TYPED_ANALYSIS_TYPES:
+        type_analysis = await analyze_document_type(pages, document_type, language)
+
+    glossary_links = await link_glossary_terms(session, document_id, pages)
+    return _AiAnalyses(
+        clauses=annotated_clauses,
+        kaufvertrag_analysis=kaufvertrag_analysis,
+        type_analysis=type_analysis,
+        glossary_links=glossary_links,
+    )
+
+
+def _build_translation_record(
+    document_id: uuid.UUID,
+    language: str,
+    pages: list[dict],
+    page_result: _PageTranslationResult,
+    analyses: _AiAnalyses,
+    processing_started_at: datetime,
+) -> DocumentTranslation:
+    """The translation row saved for a processed document."""
+    return DocumentTranslation(
+        document_id=document_id,
+        source_language="de",
+        target_language="en",
+        language=language,
+        translated_pages=pages,
+        clauses_detected=analyses.clauses,
+        risk_warnings=_dedupe_warnings(page_result.risk_warnings),
+        kaufvertrag_analysis=analyses.kaufvertrag_analysis,
+        type_analysis=analyses.type_analysis,
+        glossary_links=analyses.glossary_links or None,
+        processing_started_at=processing_started_at,
+        processing_completed_at=datetime.now(timezone.utc),
+        requires_manual_review=page_result.requires_manual_review,
+        translation_confidence_score=page_result.avg_confidence,
+        partial_translation_coverage=page_result.page_coverage,
+    )
+
+
+async def _schedule_notification_retry(
+    session: AsyncSession, document: Document
+) -> None:
+    """Record a failed notification so the retry task picks it up."""
+    try:
+        document.notification_failure_count = (
+            document.notification_failure_count or 0
+        ) + 1
+        document.notification_retry_at = datetime.now(timezone.utc) + timedelta(
+            minutes=5
+        )
+        await session.commit()
+    except Exception:
+        logger.exception(
+            "Failed to persist notification retry fields for document %s",
+            document.id,
+        )
+
+
+async def _notify_owner(
+    session: AsyncSession,
+    document: Document,
+    notification_type: NotificationType,
+    copy: dict,
+    failure_message: str,
+) -> None:
+    """Notify the document owner; on failure, report it and schedule a retry."""
+    try:
+        with SyncSession(sync_engine) as sync_session:
+            create_notification(
+                sync_session,
+                user_id=document.user_id,
+                type=notification_type,
+                action_url=f"/documents/{document.id}",
+                **copy,
+            )
+    except Exception:
+        sentry_sdk.capture_exception(
+            extras={
+                "document_id": str(document.id),
+                "user_id": str(document.user_id),
+            }
+        )
+        logger.exception(failure_message)
+        await _schedule_notification_retry(session, document)
+
+
+async def _process_loaded_document(
+    session: AsyncSession, document_id: uuid.UUID, language: str
+) -> None:
+    """Extract, translate and analyse a document, then save the results."""
+    document = await _load_document(session, document_id)
+    if not document:
+        logger.error("Document %s not found for processing", document_id)
+        return
+
+    document.status = DocumentStatus.PROCESSING.value
+    await session.commit()
+    processing_started_at = datetime.now(timezone.utc)
+
+    pages = await asyncio.to_thread(_extract_pages_sync, document.file_path)
+    clauses = _detect_all_clauses(pages)
+    page_result = await _translate_document_text(pages, clauses, document_id)
+    analyses = await _run_ai_analyses(
+        session, document_id, document.document_type, pages, clauses, language
+    )
+
+    session.add(
+        _build_translation_record(
+            document_id,
+            language,
+            pages,
+            page_result,
+            analyses,
+            processing_started_at,
+        )
+    )
+    document.status = DocumentStatus.COMPLETED.value
+    await session.commit()
+    logger.info("Document %s processed successfully", document_id)
+
+    await _notify_owner(
+        session,
+        document,
+        NotificationType.DOCUMENT_TRANSLATED,
+        DOCUMENT_TRANSLATED_COPY,
+        "Failed to send document translation notification",
+    )
+
+
+async def _mark_failed(
+    session: AsyncSession, document_id: uuid.UUID, error: Exception
+) -> None:
+    """Mark the document failed and tell its owner."""
+    try:
+        document = await _load_document(session, document_id)
+        if not document:
+            return
+        document.status = DocumentStatus.FAILED.value
+        document.error_message = str(error)[:1000]
+        await session.commit()
+
+        await _notify_owner(
+            session,
+            document,
+            NotificationType.TRANSLATION_FAILED,
+            TRANSLATION_FAILED_COPY,
+            "Failed to send translation failure notification",
+        )
+    except Exception:
+        logger.exception("Failed to update document status to failed")
+
+
 async def process_document(  # type: ignore[type-arg]
     document_id: uuid.UUID,
     session_factory,
@@ -348,274 +715,10 @@ async def process_document(  # type: ignore[type-arg]
     language = normalize_language(language)
     async with session_factory() as session:
         try:
-            # Load document
-            result = await session.execute(
-                select(Document).where(Document.id == document_id)
-            )
-            document = result.scalar_one_or_none()
-            if not document:
-                logger.error("Document %s not found for processing", document_id)
-                return
-
-            # Mark as processing
-            document.status = DocumentStatus.PROCESSING.value
-            await session.commit()
-
-            processing_started_at = datetime.now(timezone.utc)
-
-            # Extract text from PDF
-            pages = await asyncio.to_thread(_extract_pages_sync, document.file_path)
-
-            # Detect clauses across all pages
-            all_clauses: list[dict] = []
-            for page in pages:
-                clauses = _detect_clauses(page["original_text"], page["page_number"])
-                all_clauses.extend(clauses)
-
-            # Translate pages using Azure Translator
-            translation_service = get_translation_service()
-            all_risk_warnings: list[dict] = []
-            requires_manual_review: bool = False
-            avg_confidence: float | None = None
-            page_coverage: float = 1.0
-
-            if translation_service:
-                # Translate page texts
-                page_texts = [
-                    p["original_text"] for p in pages if p["original_text"].strip()
-                ]
-                if page_texts:
-                    batch_result = await translation_service.batch_translate(
-                        texts=page_texts,
-                        source_language=SupportedLanguage.GERMAN,
-                        target_language=SupportedLanguage.ENGLISH,
-                        include_legal_warnings=True,
-                    )
-
-                    # Coverage gate — fail fast before mapping if Azure returned too few
-                    page_coverage = len(batch_result.translations) / len(page_texts)
-                    if page_coverage < settings.TRANSLATION_COVERAGE_THRESHOLD:
-                        raise RuntimeError(
-                            f"Incomplete page translation: "
-                            f"{len(batch_result.translations)}/{len(page_texts)} pages translated "
-                            f"(coverage={page_coverage:.1%}, "
-                            f"minimum={settings.TRANSLATION_COVERAGE_THRESHOLD:.0%})"
-                        )
-
-                    # Map translations back to pages
-                    text_idx = 0
-                    for page in pages:
-                        if page["original_text"].strip() and text_idx < len(
-                            batch_result.translations
-                        ):
-                            tr = batch_result.translations[text_idx]
-                            page["translated_text"] = tr.translation.translated_text
-
-                            # Collect risk warnings from this page
-                            for warning in tr.legal_warnings:
-                                all_risk_warnings.append(
-                                    {
-                                        "original_term": warning.original_term,
-                                        "translated_term": warning.translated_term,
-                                        "risk_level": warning.risk_level.value,
-                                        "explanation": warning.explanation,
-                                        "page_number": page["page_number"],
-                                    }
-                                )
-                            text_idx += 1
-
-                    # Compute translation confidence metrics from page batch
-                    page_confidences: list[float] = [
-                        t.translation.confidence for t in batch_result.translations
-                    ]
-                    avg_confidence = (
-                        sum(page_confidences) / len(page_confidences)
-                        if page_confidences
-                        else 1.0
-                    )
-                    low_count = sum(
-                        1
-                        for c in page_confidences
-                        if c < settings.TRANSLATION_CONFIDENCE_THRESHOLD
-                    )
-                    requires_manual_review = (
-                        low_count / len(page_confidences) > 0.20
-                        if page_confidences
-                        else False
-                    )
-                    if requires_manual_review:
-                        logger.warning(
-                            "Document %s: %d/%d pages below confidence threshold (avg=%.2f)",
-                            document_id,
-                            low_count,
-                            len(page_confidences),
-                            avg_confidence,
-                        )
-
-                # Translate clause contexts
-                clause_texts = [
-                    c["original_text"]
-                    for c in all_clauses
-                    if c["original_text"].strip()
-                ]
-                if clause_texts:
-                    clause_batch = await translation_service.batch_translate(
-                        texts=clause_texts,
-                        source_language=SupportedLanguage.GERMAN,
-                        target_language=SupportedLanguage.ENGLISH,
-                        include_legal_warnings=False,
-                    )
-                    clause_coverage = len(clause_batch.translations) / len(clause_texts)
-                    if clause_coverage < settings.TRANSLATION_COVERAGE_THRESHOLD:
-                        raise RuntimeError(
-                            f"Incomplete clause translation: "
-                            f"{len(clause_batch.translations)}/{len(clause_texts)} clauses translated "
-                            f"(coverage={clause_coverage:.1%}, "
-                            f"minimum={settings.TRANSLATION_COVERAGE_THRESHOLD:.0%})"
-                        )
-                    text_idx = 0
-                    for clause in all_clauses:
-                        if clause["original_text"].strip() and text_idx < len(
-                            clause_batch.translations
-                        ):
-                            clause["translated_text"] = clause_batch.translations[
-                                text_idx
-                            ].translation.translated_text
-                            text_idx += 1
-
-            # Deduplicate risk warnings by term
-            seen_terms: set[str] = set()
-            unique_warnings: list[dict] = []
-            for w in all_risk_warnings:
-                if w["original_term"] not in seen_terms:
-                    seen_terms.add(w["original_term"])
-                    unique_warnings.append(w)
-
-            # AI-powered clause risk annotation (all document types)
-            all_clauses = await analyze_clause_risks(all_clauses, language)
-
-            # AI analysis for Kaufvertrag documents
-            kaufvertrag_analysis_data = None
-            if document.document_type == DocumentType.KAUFVERTRAG.value:
-                kaufvertrag_analysis_data = await analyze_kaufvertrag(
-                    pages, document.document_type, language
-                )
-
-            # AI analysis for other typed document types
-            type_analysis_data = None
-            if document.document_type in TYPED_ANALYSIS_TYPES:
-                type_analysis_data = await analyze_document_type(
-                    pages, document.document_type, language
-                )
-
-            # Link glossary terms found in the original German text
-            glossary_links_data = await link_glossary_terms(session, document_id, pages)
-
-            # Save translation record
-            translation = DocumentTranslation(
-                document_id=document_id,
-                source_language="de",
-                target_language="en",
-                language=language,
-                translated_pages=pages,
-                clauses_detected=all_clauses,
-                risk_warnings=unique_warnings,
-                kaufvertrag_analysis=kaufvertrag_analysis_data,
-                type_analysis=type_analysis_data,
-                glossary_links=glossary_links_data or None,
-                processing_started_at=processing_started_at,
-                processing_completed_at=datetime.now(timezone.utc),
-                requires_manual_review=requires_manual_review,
-                translation_confidence_score=avg_confidence,
-                partial_translation_coverage=page_coverage,
-            )
-            session.add(translation)
-
-            document.status = DocumentStatus.COMPLETED.value
-            await session.commit()
-
-            logger.info("Document %s processed successfully", document_id)
-
-            # Send notification about completed translation
-            try:
-                with SyncSession(sync_engine) as sync_session:
-                    create_notification(
-                        sync_session,
-                        user_id=document.user_id,
-                        type=NotificationType.DOCUMENT_TRANSLATED,
-                        action_url=f"/documents/{document_id}",
-                        **DOCUMENT_TRANSLATED_COPY,
-                    )
-            except Exception:
-                sentry_sdk.capture_exception(
-                    extras={
-                        "document_id": str(document_id),
-                        "user_id": str(document.user_id),
-                    }
-                )
-                logger.exception("Failed to send document translation notification")
-                try:
-                    document.notification_failure_count = (
-                        document.notification_failure_count or 0
-                    ) + 1
-                    document.notification_retry_at = datetime.now(
-                        timezone.utc
-                    ) + timedelta(minutes=5)
-                    await session.commit()
-                except Exception:
-                    logger.exception(
-                        "Failed to persist notification retry fields for document %s",
-                        document_id,
-                    )
-
+            await _process_loaded_document(session, document_id, language)
         except Exception as e:
             logger.exception("Failed to process document %s", document_id)
-            # Mark as failed
-            try:
-                result = await session.execute(
-                    select(Document).where(Document.id == document_id)
-                )
-                document = result.scalar_one_or_none()
-                if document:
-                    document.status = DocumentStatus.FAILED.value
-                    document.error_message = str(e)[:1000]
-                    await session.commit()
-
-                    # Notify user that translation failed
-                    try:
-                        with SyncSession(sync_engine) as sync_session:
-                            create_notification(
-                                sync_session,
-                                user_id=document.user_id,
-                                type=NotificationType.TRANSLATION_FAILED,
-                                action_url=f"/documents/{document_id}",
-                                **TRANSLATION_FAILED_COPY,
-                            )
-                    except Exception:
-                        sentry_sdk.capture_exception(
-                            extras={
-                                "document_id": str(document_id),
-                                "user_id": str(document.user_id),
-                            }
-                        )
-                        logger.exception(
-                            "Failed to send translation failure notification"
-                        )
-                        try:
-                            document.notification_failure_count = (
-                                document.notification_failure_count or 0
-                            ) + 1
-                            document.notification_retry_at = datetime.now(
-                                timezone.utc
-                            ) + timedelta(minutes=5)
-                            await session.commit()
-                        except Exception:
-                            logger.exception(
-                                "Failed to persist notification retry fields for document %s",
-                                document_id,
-                            )
-            except Exception:
-                logger.exception("Failed to update document status to failed")
+            await _mark_failed(session, document_id, e)
 
 
 async def get_document(

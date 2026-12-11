@@ -1,0 +1,35 @@
+{
+  "types": {
+    "kaufvertrag": "Purchase Agreement",
+    "mietvertrag": "Rental Agreement",
+    "expose": "Property Listing",
+    "nebenkostenabrechnung": "Utility Bill",
+    "grundbuchauszug": "Land Register",
+    "teilungserklaerung": "Division Declaration",
+    "hausgeldabrechnung": "Condo Fee Statement",
+    "wohnungsgrundriss": "Floor Plan",
+    "weg_protokolle": "WEG Meeting Minutes",
+    "unknown": "Document"
+  },
+  "shared": {
+    "pageTitle": "Shared Document Translation - HeimPath",
+    "pageDescription": "A German property document translated on HeimPath: the first page in German and English.",
+    "kind": "document translation",
+    "languagePair": "{{source}} → {{target}} translation",
+    "original": "Original ({{language}})",
+    "translation": "Translation ({{language}})",
+    "noOriginalText": "No text was extracted from this page.",
+    "noTranslation": "No translation is available for this page.",
+    "previewNote_one": "This preview shows {{shown}} of {{count}} page.",
+    "previewNote_other": "This preview shows {{shown}} of {{count}} pages.",
+    "notFoundHeading": "Shared document not found",
+    "notFoundMessage": "This link is invalid, was turned off by its owner, or the document was deleted.",
+    "unavailableHeading": "Not available",
+    "unavailableMessage": "Shared document translations are not available right now.",
+    "errorHeading": "Could not load this document",
+    "errorMessage": "Something went wrong while loading this shared document. Please try again.",
+    "ctaHeading": "Got a German property document to read?",
+    "ctaDescription": "HeimPath translates German property documents such as a Kaufvertrag, Mietvertrag or Grundbuchauszug into English and flags the clauses to check. Create a free account to get started.",
+    "ctaLabel": "Try HeimPath for free"
+  }
+}

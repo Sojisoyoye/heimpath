@@ -65,6 +65,7 @@ import { Route as PublicLawsLawIdRouteImport } from './routes/_public/laws/$lawI
 import { Route as PublicMortgagesIndexRouteImport } from './routes/_public/mortgages/index'
 import { Route as PublicMortgagesSlugRouteImport } from './routes/_public/mortgages/$slug'
 import { Route as ContractExplainerSharedShareIdRouteImport } from './routes/contract-explainer/shared/$shareId'
+import { Route as DocumentsSharedShareIdRouteImport } from './routes/documents/shared/$shareId'
 import { Route as SharedEvaluationShareIdRouteImport } from './routes/shared/evaluation.$shareId'
 import { Route as SharedFinancingShareIdRouteImport } from './routes/shared/financing.$shareId'
 import { Route as SharedHiddenCostsShareIdRouteImport } from './routes/shared/hidden-costs.$shareId'
@@ -360,6 +361,11 @@ const ContractExplainerSharedShareIdRoute =
     path: '/contract-explainer/shared/$shareId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DocumentsSharedShareIdRoute = DocumentsSharedShareIdRouteImport.update({
+  id: '/documents/shared/$shareId',
+  path: '/documents/shared/$shareId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SharedEvaluationShareIdRoute = SharedEvaluationShareIdRouteImport.update({
   id: '/evaluation/$shareId',
   path: '/evaluation/$shareId',
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/laws/$lawId': typeof PublicLawsLawIdRoute
   '/mortgages/$slug': typeof PublicMortgagesSlugRoute
   '/contract-explainer/shared/$shareId': typeof ContractExplainerSharedShareIdRoute
+  '/documents/shared/$shareId': typeof DocumentsSharedShareIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
@@ -513,6 +520,7 @@ export interface FileRoutesByTo {
   '/laws/$lawId': typeof PublicLawsLawIdRoute
   '/mortgages/$slug': typeof PublicMortgagesSlugRoute
   '/contract-explainer/shared/$shareId': typeof ContractExplainerSharedShareIdRoute
+  '/documents/shared/$shareId': typeof DocumentsSharedShareIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
@@ -580,6 +588,7 @@ export interface FileRoutesById {
   '/_public/laws/$lawId': typeof PublicLawsLawIdRoute
   '/_public/mortgages/$slug': typeof PublicMortgagesSlugRoute
   '/contract-explainer/shared/$shareId': typeof ContractExplainerSharedShareIdRoute
+  '/documents/shared/$shareId': typeof DocumentsSharedShareIdRoute
   '/shared/evaluation/$shareId': typeof SharedEvaluationShareIdRoute
   '/shared/financing/$shareId': typeof SharedFinancingShareIdRoute
   '/shared/hidden-costs/$shareId': typeof SharedHiddenCostsShareIdRoute
@@ -646,6 +655,7 @@ export interface FileRouteTypes {
     | '/laws/$lawId'
     | '/mortgages/$slug'
     | '/contract-explainer/shared/$shareId'
+    | '/documents/shared/$shareId'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
@@ -708,6 +718,7 @@ export interface FileRouteTypes {
     | '/laws/$lawId'
     | '/mortgages/$slug'
     | '/contract-explainer/shared/$shareId'
+    | '/documents/shared/$shareId'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
@@ -774,6 +785,7 @@ export interface FileRouteTypes {
     | '/_public/laws/$lawId'
     | '/_public/mortgages/$slug'
     | '/contract-explainer/shared/$shareId'
+    | '/documents/shared/$shareId'
     | '/shared/evaluation/$shareId'
     | '/shared/financing/$shareId'
     | '/shared/hidden-costs/$shareId'
@@ -811,6 +823,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ContractExplainerSharedShareIdRoute: typeof ContractExplainerSharedShareIdRoute
+  DocumentsSharedShareIdRoute: typeof DocumentsSharedShareIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1207,6 +1220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContractExplainerSharedShareIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents/shared/$shareId': {
+      id: '/documents/shared/$shareId'
+      path: '/documents/shared/$shareId'
+      fullPath: '/documents/shared/$shareId'
+      preLoaderRoute: typeof DocumentsSharedShareIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shared/evaluation/$shareId': {
       id: '/shared/evaluation/$shareId'
       path: '/evaluation/$shareId'
@@ -1428,6 +1448,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ContractExplainerSharedShareIdRoute: ContractExplainerSharedShareIdRoute,
+  DocumentsSharedShareIdRoute: DocumentsSharedShareIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

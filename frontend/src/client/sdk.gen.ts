@@ -1660,7 +1660,8 @@ export class DocumentsService {
      * Get a shared document by share_id (no authentication required).
      *
      * Returns document metadata and the first translated page only.
-     * Full translation requires an authenticated subscription.
+     * Full translation requires an authenticated subscription. The uploaded
+     * filename and the owner's journey step are not shared.
      * @param data The data for the request.
      * @param data.shareId
      * @returns DocumentDetailResponse Successful Response

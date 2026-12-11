@@ -946,3 +946,100 @@ class TestTranslationCoverageGate:
         doc = mock_session.execute.return_value.scalar_one_or_none.return_value
         assert doc.status == "failed"
         assert "coverage" in doc.error_message.lower()
+
+
+# ── process_document helpers ─────────────────────────────────────────────────
+
+
+def _translation(text: str, warning_terms: tuple[str, ...] = ()) -> MagicMock:
+    """A translation result with the given text and legal warnings."""
+    warnings = []
+    for term in warning_terms:
+        warning = MagicMock()
+        warning.original_term = term
+        warning.translated_term = f"{term} (en)"
+        warning.risk_level.value = "high"
+        warning.explanation = f"About {term}."
+        warnings.append(warning)
+    translation = MagicMock()
+    translation.translation.translated_text = text
+    translation.legal_warnings = warnings
+    return translation
+
+
+class TestProcessDocumentHelpers:
+    def test_page_translations_skip_blank_pages(self) -> None:
+        """Translations map onto the pages with text, in order."""
+        pages = [
+            {"page_number": 1, "original_text": "Eins", "translated_text": ""},
+            {"page_number": 2, "original_text": "  ", "translated_text": ""},
+            {"page_number": 3, "original_text": "Drei", "translated_text": ""},
+        ]
+
+        warnings = document_service._apply_page_translations(
+            pages,
+            [_translation("One"), _translation("Three", ("Auflassung",))],
+        )
+
+        assert [p["translated_text"] for p in pages] == ["One", "", "Three"]
+        assert warnings == [
+            {
+                "original_term": "Auflassung",
+                "translated_term": "Auflassung (en)",
+                "risk_level": "high",
+                "explanation": "About Auflassung.",
+                "page_number": 3,
+            }
+        ]
+
+    def test_page_translations_stop_when_translations_run_out(self) -> None:
+        pages = [
+            {"page_number": 1, "original_text": "Eins", "translated_text": ""},
+            {"page_number": 2, "original_text": "Zwei", "translated_text": ""},
+        ]
+
+        document_service._apply_page_translations(pages, [_translation("One")])
+
+        assert [p["translated_text"] for p in pages] == ["One", ""]
+
+    def test_clause_translations_skip_clauses_without_text(self) -> None:
+        clauses = [
+            {"original_text": "", "translated_text": ""},
+            {"original_text": "Kaufpreis 1", "translated_text": ""},
+        ]
+
+        document_service._apply_clause_translations(
+            clauses, [_translation("Purchase price 1")]
+        )
+
+        assert [c["translated_text"] for c in clauses] == ["", "Purchase price 1"]
+
+    def test_require_coverage_returns_the_share(self) -> None:
+        with patch.object(
+            document_service.settings, "TRANSLATION_COVERAGE_THRESHOLD", 0.5
+        ):
+            assert document_service._require_coverage("page", 3, 4) == 0.75
+
+    def test_require_coverage_raises_below_threshold(self) -> None:
+        with (
+            patch.object(
+                document_service.settings, "TRANSLATION_COVERAGE_THRESHOLD", 0.9
+            ),
+            pytest.raises(
+                RuntimeError,
+                match=r"^Incomplete clause translation: 1/2 clauses translated",
+            ),
+        ):
+            document_service._require_coverage("clause", 1, 2)
+
+    def test_dedupe_warnings_keeps_the_first_per_term(self) -> None:
+        warnings = [
+            {"original_term": "Grundschuld", "page_number": 1},
+            {"original_term": "Auflassung", "page_number": 1},
+            {"original_term": "Grundschuld", "page_number": 2},
+        ]
+
+        assert document_service._dedupe_warnings(warnings) == warnings[:2]
+
+    def test_confidence_metrics_without_translations(self) -> None:
+        assert document_service._confidence_metrics(uuid.uuid4(), []) == (1.0, False)
