@@ -134,8 +134,8 @@
       "description": "Carefully review the lease agreement. Understand key clauses, identify red flags, and know your rights.",
       "tasks": {
         "review_rent_payment": "Review rent amount, payment due date, and bank details",
-        "check_schoenheitsreparaturen": "Check Schonheitsreparaturen (cosmetic repair) clauses",
-        "understand_notice_period": "Understand notice period (Kundigungsfrist) — typically 3 months",
+        "check_schoenheitsreparaturen": "Check Schönheitsreparaturen (cosmetic repair) clauses",
+        "understand_notice_period": "Understand notice period (Kündigungsfrist) — typically 3 months",
         "check_rent_escalation": "Look for Staffelmiete or Indexmiete (rent escalation) clauses",
         "check_house_rules": "Verify pet, subletting, and modification rules"
       }
@@ -164,7 +164,7 @@
       "description": "Know what's negotiable in a German lease and when to push back on unfavorable terms.",
       "tasks": {
         "identify_negotiable_clauses": "Identify clauses you want to negotiate (move-in date, Kaution installments)",
-        "remove_unfair_clauses": "Request removal of unfair Schonheitsreparaturen clauses if present",
+        "remove_unfair_clauses": "Request removal of unfair Schönheitsreparaturen clauses if present",
         "negotiate_repairs": "Negotiate any necessary apartment modifications or repairs before move-in"
       }
     },
@@ -189,21 +189,21 @@
       }
     },
     "rental_handover": {
-      "title": "Complete Wohnungsubergabe",
-      "description": "Conduct the apartment handover with the landlord. Document everything in the Ubergabeprotokoll.",
+      "title": "Complete Wohnungsübergabe",
+      "description": "Conduct the apartment handover with the landlord. Document everything in the Übergabeprotokoll.",
       "tasks": {
         "document_defects": "Walk through every room and document existing defects with photos",
         "record_meter_readings": "Record all meter readings (electricity, gas, water)",
-        "sign_uebergabeprotokoll": "Complete and sign the Ubergabeprotokoll (handover protocol)",
+        "sign_uebergabeprotokoll": "Complete and sign the Übergabeprotokoll (handover protocol)",
         "collect_keys": "Collect all keys and test them"
       }
     },
     "rental_registration_utilities": {
       "title": "Complete Anmeldung & Utilities",
-      "description": "Register your new address at the Burgeramt and set up utilities, internet, and GEZ.",
+      "description": "Register your new address at the Bürgeramt and set up utilities, internet, and GEZ.",
       "tasks": {
-        "register_address": "Register at Burgeramt (Anmeldung) within 14 days of moving in",
-        "get_wohnungsgeberbestaetigung": "Get Wohnungsgeberbestatigung (landlord confirmation) for registration",
+        "register_address": "Register at Bürgeramt (Anmeldung) within 14 days of moving in",
+        "get_wohnungsgeberbestaetigung": "Get Wohnungsgeberbestätigung (landlord confirmation) for registration",
         "set_up_energy": "Set up electricity and gas contracts",
         "set_up_internet": "Set up internet and phone",
         "register_rundfunkbeitrag": "Register for GEZ (Rundfunkbeitrag) — €18.36 a month"

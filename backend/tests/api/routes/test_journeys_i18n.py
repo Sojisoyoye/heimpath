@@ -265,7 +265,7 @@ def test_rental_plan_english_text_is_unchanged(
 
     assert _step(detail, 1)["title"] == "Define Your Rental Requirements"
     assert _step(detail, 7)["tasks"][1]["title"] == (
-        "Check Schonheitsreparaturen (cosmetic repair) clauses"
+        "Check Schönheitsreparaturen (cosmetic repair) clauses"
     )
 
 

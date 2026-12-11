@@ -365,7 +365,7 @@
         "items": {
           "wegVerwaltung": {
             "label": "WEG-Verwaltung (Property Administration)",
-            "detail": "Contact the WEG-Verwaltung to register as the new owner. They manage communal areas, finances, and organize the annual Eigentumerversammlung (owners' meeting)."
+            "detail": "Contact the WEG-Verwaltung to register as the new owner. They manage communal areas, finances, and organize the annual Eigentümerversammlung (owners' meeting)."
           },
           "hausgeldPayments": {
             "label": "Hausgeld (Service Charge) Payments",
@@ -376,7 +376,7 @@
             "detail": "Review the Teilungserklärung (declaration of division) to understand your rights and obligations. The Hausordnung (house rules) defines conduct rules for all owners."
           }
         },
-        "tip": "Attend the annual owners' meeting (Eigentumerversammlung) — important decisions about renovations and special levies (Sonderumlage) are made there."
+        "tip": "Attend the annual owners' meeting (Eigentümerversammlung) — important decisions about renovations and special levies (Sonderumlage) are made there."
       },
       "houseOwnersGeneral": {
         "title": "House Owners & General",
@@ -387,7 +387,7 @@
             "detail": "Budget 1-2% of the property value annually for maintenance. Build a network of reliable local tradespeople (plumber, electrician, roofer)."
           },
           "wasteCollection": {
-            "label": "Waste Collection (Mullabfuhr)",
+            "label": "Waste Collection (Müllabfuhr)",
             "detail": "Register for waste collection service with your local municipality. Choose the right bin sizes to keep Nebenkosten (ancillary costs) reasonable."
           },
           "heatingInspection": {
@@ -430,7 +430,7 @@
           },
           "anmeldung": {
             "label": "Anmeldung (address registration)",
-            "detail": "If you're living in the property, register your new address at the local Burgeramt within 2 weeks of moving in."
+            "detail": "If you're living in the property, register your new address at the local Bürgeramt within 2 weeks of moving in."
           },
           "mailForwarding": {
             "label": "Mail forwarding",
@@ -585,7 +585,7 @@
         "items": {
           "schufaAuskunft": {
             "label": "SCHUFA Auskunft",
-            "detail": "Request your SCHUFA credit report at meineschufa.de. The 'SCHUFA-BonitatsAuskunft' (€29.95) is specifically designed for landlords. Free annual report (Datenkopie) is also available but less accepted."
+            "detail": "Request your SCHUFA credit report at meineschufa.de. The 'SCHUFA-BonitätsAuskunft' (€29.95) is specifically designed for landlords. Free annual report (Datenkopie) is also available but less accepted."
           },
           "mietschuldenfreiheitsbescheinigung": {
             "label": "Mietschuldenfreiheitsbescheinigung",
@@ -622,7 +622,7 @@
             "detail": "In designated areas, new rents cannot exceed 10% above the local Mietspiegel (rent index). Check if your property's location is covered."
           },
           "kundigungsschutz": {
-            "label": "Kundigungsschutz (Eviction Protection)",
+            "label": "Kündigungsschutz (Eviction Protection)",
             "detail": "Tenants have strong eviction protections. Landlords can only terminate leases for specific legal reasons (Eigenbedarf, breach of contract, or economic exploitation)."
           }
         },
@@ -651,12 +651,12 @@
         "description": "Complete these essential steps to settle into your new apartment and meet all legal obligations.",
         "items": {
           "ubergabeprotokoll": {
-            "label": "Ubergabeprotokoll (Handover Protocol)",
+            "label": "Übergabeprotokoll (Handover Protocol)",
             "detail": "Walk through every room with the landlord. Document all existing defects with photos and written notes. Record meter readings for electricity, gas, and water. Both parties must sign."
           },
           "anmeldung": {
             "label": "Anmeldung (address registration)",
-            "detail": "Register your new address at the Burgeramt within 14 days. You'll need the Wohnungsgeberbestatigung (landlord confirmation form) and your ID. Book an appointment online — walk-ins have long waits."
+            "detail": "Register your new address at the Bürgeramt within 14 days. You'll need the Wohnungsgeberbestätigung (landlord confirmation form) and your ID. Book an appointment online — walk-ins have long waits."
           },
           "utilitiesInternet": {
             "label": "Utilities & Internet",
@@ -667,7 +667,7 @@
             "detail": "Register at rundfunkbeitrag.de — €18.36/month per household, regardless of whether you own a TV or radio. This is mandatory for every household in Germany."
           }
         },
-        "tip": "The Ubergabeprotokoll protects you from being charged for pre-existing damage when you move out. Photograph every room, including walls, floors, and appliances."
+        "tip": "The Übergabeprotokoll protects you from being charged for pre-existing damage when you move out. Photograph every room, including walls, floors, and appliances."
       }
     }
   },
@@ -701,7 +701,7 @@
             "detail": "You must provide tenants with an annual utility cost statement within 12 months of the billing period. Include heating (HeizkostenV), water, waste, building insurance, and property tax."
           },
           "wohnungsubergabeprotokoll": {
-            "label": "Wohnungsubergabeprotokoll (Handover Protocol)",
+            "label": "Wohnungsübergabeprotokoll (Handover Protocol)",
             "detail": "Document the apartment condition at move-in with photos and meter readings. Both parties sign the protocol — this protects you when the tenant moves out."
           }
         }

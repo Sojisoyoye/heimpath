@@ -1796,7 +1796,7 @@ RENTAL_STEP_TEMPLATES: list[StepTemplate] = [
             {"task_key": "check_rent_escalation", "is_required": True},
             {"task_key": "check_house_rules", "is_required": False},
         ],
-        related_laws=["BGB §535-548 (Mietvertrag)", "BGB §573-574c (Kundigung)"],
+        related_laws=["BGB §535-548 (Mietvertrag)", "BGB §573-574c (Kündigung)"],
     ),
     _catalogue_step(
         "rental_kaution",
