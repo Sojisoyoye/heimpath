@@ -161,7 +161,7 @@ function ProfessionalFilters(props: Readonly<IProps>) {
             })
           }
         >
-          <SelectTrigger className="w-[140px]">
+          <SelectTrigger className="w-[160px]">
             <SelectValue placeholder={t("filters.anyRating")} />
           </SelectTrigger>
           <SelectContent>
