@@ -8,12 +8,14 @@ import {
 import { type ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { formatRate } from "@/common/utils/formatters"
+import { PrintFooter, PrintHeader } from "@/components/Common/PrintReport"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { cn } from "@/lib/utils"
 import type {
   ChecklistCategory,
   ChecklistItem,
@@ -52,7 +54,12 @@ function ItemNotesInput(
       onBlur={() => {
         if (localValue !== savedNotes) onSave(localValue)
       }}
-      className="ml-7 h-8 text-sm"
+      className={cn(
+        "ml-7 h-8 text-sm",
+        // In print: a note as plain text, no empty fields
+        "print:h-auto print:border-0 print:px-0 print:py-0 print:text-muted-foreground print:shadow-none",
+        !localValue && "print:hidden",
+      )}
     />
   )
 }
@@ -90,16 +97,19 @@ function CategoryAccordion(
           </Badge>
         </div>
         {open ? (
-          <ChevronUp className="h-4 w-4" />
+          <ChevronUp className="h-4 w-4 print:hidden" />
         ) : (
-          <ChevronDown className="h-4 w-4" />
+          <ChevronDown className="h-4 w-4 print:hidden" />
         )}
       </button>
 
       {open && (
         <div className="divide-y">
           {category.items.map((item) => (
-            <div key={item.id} className="px-4 py-3 space-y-2">
+            <div
+              key={item.id}
+              className="px-4 py-3 space-y-2 break-inside-avoid print:py-2 print:space-y-1"
+            >
               <div className="flex items-start gap-3">
                 <Checkbox
                   id={`${category.id}-${item.id}`}
@@ -108,7 +118,8 @@ function CategoryAccordion(
                   onCheckedChange={(checked) =>
                     onItemChange(category.id, item.id, { checked: !!checked })
                   }
-                  className="mt-0.5"
+                  // Keep the checked fill and tick when printed
+                  className="mt-0.5 [print-color-adjust:exact]"
                 />
                 <Label
                   htmlFor={`${category.id}-${item.id}`}
@@ -151,6 +162,9 @@ function ViewingDetail(props: Readonly<IProps>) {
   const [localNotes, setLocalNotes] = useState(viewing.notes ?? "")
   const { t } = useTranslation("viewing")
   const pct = completionPercent(viewing.checklistData)
+  const viewedLine =
+    viewing.viewedAt &&
+    t("detail.viewed", { date: formatViewingDate(viewing.viewedAt) })
 
   const handleItemChange = (
     categoryId: string,
@@ -177,8 +191,17 @@ function ViewingDetail(props: Readonly<IProps>) {
 
   return (
     <div className="mx-auto max-w-[1040px] space-y-6">
-      {/* Header */}
-      <div className="flex items-start gap-3">
+      {/* Print-only header, as in the PDF reports */}
+      <PrintHeader
+        title={t("list.title")}
+        meta={[viewing.address, viewedLine].filter(Boolean).join(" · ")}
+        date={t("detail.printed", {
+          date: formatViewingDate(new Date().toISOString()),
+        })}
+      />
+
+      {/* Header (in print, the print header above shows it) */}
+      <div className="flex items-start gap-3 print:hidden">
         <Button
           variant="ghost"
           size="sm"
@@ -190,15 +213,11 @@ function ViewingDetail(props: Readonly<IProps>) {
         </Button>
       </div>
 
-      <div className="flex items-start justify-between gap-4 flex-wrap">
+      <div className="flex items-start justify-between gap-4 flex-wrap print:hidden">
         <div>
           <h2 className="text-xl font-bold">{viewing.address}</h2>
-          {viewing.viewedAt && (
-            <p className="text-muted-foreground text-sm mt-0.5">
-              {t("detail.viewed", {
-                date: formatViewingDate(viewing.viewedAt),
-              })}
-            </p>
+          {viewedLine && (
+            <p className="text-muted-foreground text-sm mt-0.5">{viewedLine}</p>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -230,9 +249,9 @@ function ViewingDetail(props: Readonly<IProps>) {
 
       {/* Overall progress bar */}
       <div className="flex items-center gap-3">
-        <div className="flex-1 bg-muted rounded-full h-2">
+        <div className="flex-1 bg-muted rounded-full h-2 [print-color-adjust:exact]">
           <div
-            className="bg-primary h-2 rounded-full transition-all"
+            className="bg-primary h-2 rounded-full transition-all [print-color-adjust:exact]"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -263,8 +282,11 @@ function ViewingDetail(props: Readonly<IProps>) {
           onBlur={handleNotesBlur}
           readOnly={readOnly}
           rows={4}
+          className="print:resize-none"
         />
       </div>
+
+      <PrintFooter />
     </div>
   )
 }

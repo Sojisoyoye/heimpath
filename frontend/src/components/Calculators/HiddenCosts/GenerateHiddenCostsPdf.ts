@@ -3,18 +3,13 @@
  * Uses jsPDF + jspdf-autotable for branded report output
  */
 
-import jsPDF from "jspdf"
 import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
 import {
   addFooter,
   addHeader,
-  addSectionTitle,
-  addTable,
-  BRAND_INK,
-  BRAND_TEAL,
-  CONTENT_WIDTH,
-  PAGE_MARGIN,
-  TEXT_MUTED,
+  addHighlight,
+  addSection,
+  createPdfDocument,
   toPdfText,
 } from "../common/PdfHelpers"
 
@@ -47,7 +42,7 @@ interface HiddenCostsInputs {
                               Constants
 ******************************************************************************/
 
-/** Money in the app format, made safe for the PDF's built-in font. */
+/** Money in the app format, made safe for the PDF fonts. */
 const EUR = {
   format: (amount: number) => toPdfText(EUR_FORMATTER_0.format(amount)),
 }
@@ -60,81 +55,39 @@ const RENOVATION_LABELS: Record<string, string> = {
 }
 
 /******************************************************************************
-                              Functions
-******************************************************************************/
-
-/** Add the total cost highlight box. */
-function addTotalCostHighlight(
-  doc: jsPDF,
-  costs: CostBreakdown,
-  y: number,
-): number {
-  const boxHeight = 18
-
-  // Teal border box: the headline result
-  doc.setDrawColor(...BRAND_TEAL)
-  doc.setLineWidth(0.6)
-  doc.setFillColor(255, 255, 255)
-  doc.rect(PAGE_MARGIN, y, CONTENT_WIDTH, boxHeight, "S")
-
-  // Label
-  doc.setFontSize(9)
-  doc.setTextColor(...TEXT_MUTED)
-  doc.setFont("helvetica", "normal")
-  doc.text("Total Cost of Ownership", PAGE_MARGIN + 4, y + 7)
-
-  // Value
-  doc.setFontSize(16)
-  doc.setTextColor(...BRAND_INK)
-  doc.setFont("helvetica", "bold")
-  doc.text(EUR.format(costs.totalCostOfOwnership), PAGE_MARGIN + 4, y + 14.5)
-
-  // Additional costs percentage on the right
-  doc.setFontSize(9)
-  doc.setTextColor(...TEXT_MUTED)
-  doc.setFont("helvetica", "normal")
-  doc.text(
-    `Additional Costs: ${costs.additionalCostPercentage.toFixed(1)}%`,
-    PAGE_MARGIN + CONTENT_WIDTH - 4,
-    y + 7,
-    { align: "right" },
-  )
-  doc.text(
-    EUR.format(costs.totalAdditionalCosts),
-    PAGE_MARGIN + CONTENT_WIDTH - 4,
-    y + 14.5,
-    { align: "right" },
-  )
-
-  return y + boxHeight + 8
-}
-
-/******************************************************************************
                               Export
 ******************************************************************************/
 
 /** Generate and download a branded PDF hidden costs report. */
-export function generateHiddenCostsPdf(
+export async function generateHiddenCostsPdf(
   costs: CostBreakdown,
   inputs: Readonly<HiddenCostsInputs>,
-): void {
-  const doc = new jsPDF({ unit: "mm", format: "a4" })
+): Promise<void> {
+  const doc = await createPdfDocument()
   const date = new Date().toLocaleDateString("de-DE", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   })
 
-  // Header
   let y = addHeader(doc, "Hidden Costs Calculator Report", date)
 
-  // Highlight box
-  y = addTotalCostHighlight(doc, costs, y)
-
-  // 1. Property Details
-  y = addSectionTitle(doc, "1. Property Details", y)
-  y = addTable(
+  y = addHighlight(
     doc,
+    {
+      label: "Total Cost of Ownership",
+      value: EUR.format(costs.totalCostOfOwnership),
+      aside: [
+        `Additional Costs: ${costs.additionalCostPercentage.toFixed(1)}%`,
+        EUR.format(costs.totalAdditionalCosts),
+      ],
+    },
+    y,
+  )
+
+  y = addSection(
+    doc,
+    "1. Property Details",
     [
       ["Purchase Price", EUR.format(costs.propertyPrice)],
       ["State (Bundesland)", inputs.stateName],
@@ -143,10 +96,6 @@ export function generateHiddenCostsPdf(
     ],
     y,
   )
-  y += 6
-
-  // 2. Cost Breakdown
-  y = addSectionTitle(doc, "2. Cost Breakdown", y)
 
   const rows: [string, string][] = [
     [
@@ -171,14 +120,11 @@ export function generateHiddenCostsPdf(
   if (costs.movingCosts > 0) {
     rows.push(["Moving Costs", EUR.format(costs.movingCosts)])
   }
+  y = addSection(doc, "2. Cost Breakdown", rows, y)
 
-  y = addTable(doc, rows, y)
-  y += 6
-
-  // 3. Summary
-  y = addSectionTitle(doc, "3. Summary", y)
-  y = addTable(
+  addSection(
     doc,
+    "3. Summary",
     [
       ["Purchase Price", EUR.format(costs.propertyPrice)],
       ["Total Additional Costs", EUR.format(costs.totalAdditionalCosts)],
@@ -191,9 +137,6 @@ export function generateHiddenCostsPdf(
     y,
   )
 
-  // Footer
   addFooter(doc)
-
-  // Download
   doc.save(`hidden-costs-report-${Date.now()}.pdf`)
 }

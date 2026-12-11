@@ -54,7 +54,9 @@ test.describe("viewing checklist in German", () => {
     await dialog.getByRole("button", { name: "Anlegen" }).click()
 
     await expect(page.getByText("Besichtigung angelegt")).toBeVisible()
-    await expect(page.getByText("Besichtigt am 14. März 2026")).toBeVisible()
+    await expect(
+      page.getByText("Besichtigt am 14. März 2026", { exact: true }),
+    ).toBeVisible()
     await expect(page.getByText("Bausubstanz & Zustand")).toBeVisible()
     await expect(page.getByText("Lage & Nachbarschaft")).toBeVisible()
     await expect(page.getByText("Allgemeine Notizen")).toBeVisible()
