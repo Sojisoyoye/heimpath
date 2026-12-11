@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router"
 import { LogIn, Menu, Monitor, Moon, Sun } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
+import { inEnglishNotes } from "@/common/constants/translatedContent"
+
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import {
@@ -57,7 +59,7 @@ function LandingMobileMenu(props: IProps) {
       <DropdownMenuContent align="end" className="min-w-44">
         {SITE_LINKS.map((link) => (
           <DropdownMenuItem key={link.to} asChild>
-            <Link to={link.to}>{t(`menu.${link.key}`)}</Link>
+            <Link to={link.to}>{t(`menu.${link.key}`, inEnglishNotes())}</Link>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />

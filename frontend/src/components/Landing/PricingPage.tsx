@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 
 import { LAW_COUNT, LAWS_LABEL } from "@/common/constants/marketing"
 import { PASS_FALLBACK } from "@/common/constants/passes"
+import { inEnglishNotes } from "@/common/constants/translatedContent"
 import { passDuration, passOffer } from "@/common/utils/passCopy"
 import { PassCard } from "@/components/Pricing"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
@@ -50,6 +51,7 @@ function PricingPage() {
     returnObjects: true,
     laws: LAWS_LABEL,
     count: LAW_COUNT,
+    ...inEnglishNotes(),
   })
 
   return (

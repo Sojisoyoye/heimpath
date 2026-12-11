@@ -11,6 +11,7 @@ import { FEATURES } from "./common/constants/features"
 import { initI18n, localeFromPath } from "./i18n"
 import { localeRewrite } from "./i18n/routing"
 import { routeTree } from "./routeTree.gen"
+import { apiHeaders } from "./services/common/API/client"
 
 export interface IRenderOptions {
   /** Backend origin for route loaders (content pages fetch their data). */
@@ -31,6 +32,8 @@ export async function renderPage(
   options: IRenderOptions = {},
 ): Promise<IRenderResult> {
   if (options.apiBase !== undefined) OpenAPI.BASE = options.apiBase
+  // Content pages load their data in the page's language (Accept-Language).
+  OpenAPI.HEADERS = apiHeaders
   initI18n((FEATURES.germanLanguage && localeFromPath(url)) || "en")
   const queryClient = new QueryClient({
     defaultOptions: {

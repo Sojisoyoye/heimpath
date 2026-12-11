@@ -9,6 +9,7 @@ import {
   LAW_COUNT,
   STATE_COUNT,
 } from "@/common/constants/marketing"
+import { inEnglishNotes } from "@/common/constants/translatedContent"
 import { Logo } from "@/components/Common/Logo"
 import { AnimateIn } from "./AnimateIn"
 
@@ -129,7 +130,10 @@ function ComparisonTable() {
                     <CellValue
                       value={
                         typeof row.heimpath === "string"
-                          ? t(`compare.rows.${row.heimpath}`, ROW_VALUES)
+                          ? t(`compare.rows.${row.heimpath}`, {
+                              ...ROW_VALUES,
+                              ...inEnglishNotes(),
+                            })
                           : row.heimpath
                       }
                     />

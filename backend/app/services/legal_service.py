@@ -5,6 +5,7 @@ import uuid
 from sqlalchemy import func, or_, select, text
 from sqlmodel import Session
 
+from app.content_i18n import translated_matches
 from app.models.legal import (
     Law,
     LawBookmark,
@@ -145,17 +146,41 @@ def search_laws(
     session: Session,
     query_text: str,
     limit: int = 20,
+    language: str = "en",
 ) -> list[tuple[Law, float]]:
     """Search laws using full-text search.
+
+    In a language other than English, laws whose up-to-date translation
+    contains every word of the query follow the full-text matches (score 0).
 
     Args:
         session: Database session
         query_text: Search query
         limit: Maximum results
+        language: Reader's language
 
     Returns:
         List of (law, relevance_score) tuples
     """
+    results = _full_text_search_laws(session, query_text, limit)
+    extra = translated_matches(
+        session,
+        Law,
+        "laws",
+        query_text,
+        language,
+        exclude=[law.citation for law, _ in results],
+        limit=limit - len(results),
+    )
+    return results + [(law, 0.0) for law in extra]
+
+
+def _full_text_search_laws(
+    session: Session,
+    query_text: str,
+    limit: int,
+) -> list[tuple[Law, float]]:
+    """Laws matching ``query_text`` in the search vector, with their rank."""
     # Use PostgreSQL full-text search
     search_query = text("""
         SELECT
