@@ -116,7 +116,34 @@ The workflow exists but only runs by hand. Details are in
       Alembic head. It must wait until production runs the code that no
       longer reads those columns (#493).
 
-## 7. After launch
+- [ ] Analytics (Umami Cloud, one website on the free plan, shared by
+      staging and production; PR #524):
+  - add the GitHub variable `STAGING_UMAMI_DOMAINS=none` to the `staging`
+    environment and redeploy staging, so test visits stop counting;
+  - in Umami, Settings → Websites → Heimpath → **Reset**, to delete the
+    staging test data (settings and the "Visit to purchase" funnel stay);
+  - open Realtime and check that a visit to heimpath.com shows up;
+  - add `pass_purchased` as funnel step 6 after the first real purchase
+    (Umami lists an event only after it has received one).
+
+## 7. Before the public launch (content and trust)
+
+The launch plan (timeline, beta, social media, founder video) is the
+Claude Doc "HeimPath launch plan":
+https://claude.ai/artifact/2aNSxeCF63Rkk8tYUi95Ys
+
+- [ ] Correct `GegRetrofitCalculator.tsx`: it still describes the
+      abolished 65% heating rule (found during the content fact check,
+      PR #527). Claude.
+- [ ] Founder video (75 s, plus 30 s and 15 s cuts): Soji records it,
+      Claude makes the screen recordings, captions and cut list.
+- [ ] 3 to 5 real beta testimonials, each with written consent. Never
+      invent one.
+- [ ] Social profiles (LinkedIn, YouTube, Instagram, TikTok, X) claimed,
+      each linking to heimpath.com/imprint.
+- [ ] Affiliate and partner links labelled "Anzeige" or "Werbung".
+
+## 8. After launch
 
 - [ ] Google Search Console: add heimpath.com, submit `sitemap.xml`,
       request indexing.
