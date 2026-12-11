@@ -8,6 +8,17 @@
   },
   "notSet": "Nicht angegeben",
   "notSpecified": "Keine Angabe",
+  "toast": {
+    "success": "Erledigt!",
+    "error": "Fehler",
+    "connectionError": "Verbindungsfehler",
+    "tooManyRequests": "Zu viele Anfragen",
+    "validationError": "Ungültige Eingabe",
+    "serverError": "Serverfehler",
+    "connectionMessage": "Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    "validationFailed": "Ungültige Eingabe",
+    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+  },
   "share": {
     "line": "Sie kennen jemanden, der eine Immobilie kaufen möchte? Empfehlen Sie HeimPath weiter.",
     "text": "Mit HeimPath prüfen Sie, ob sich eine Immobilie lohnt:",

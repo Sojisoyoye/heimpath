@@ -4,7 +4,7 @@ from enum import Enum as PyEnum
 
 from sqlalchemy import Boolean, Column, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ENUM as PgEnum
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
@@ -56,6 +56,10 @@ class Notification(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     message = Column(Text, nullable=False)
     is_read = Column(Boolean, default=False, nullable=False)
     action_url = Column(String(500), nullable=True)
+    # Catalogue key and values the title and message were written from, so
+    # they can be shown in the reader's language (app/services/notification_i18n).
+    # None for notifications created before this, which keep their English.
+    params = Column(JSONB, nullable=True)
 
 
 class NotificationPreference(UUIDPrimaryKeyMixin, TimestampMixin, Base):

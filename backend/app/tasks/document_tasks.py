@@ -16,8 +16,8 @@ from app.models.notification import NotificationType
 from app.services import document_service, notification_service
 from app.services.document_service import (
     _MAX_NOTIFICATION_RETRIES,
-    DOCUMENT_TRANSLATED_MESSAGE,
-    TRANSLATION_FAILED_MESSAGE,
+    DOCUMENT_TRANSLATED_COPY,
+    TRANSLATION_FAILED_COPY,
 )
 from app.services.scheduler_service import record_job_run
 from app.worker import celery_app
@@ -93,15 +93,10 @@ async def _retry_failed_notifications_async() -> int:
                     if document.status == DocumentStatus.COMPLETED.value
                     else NotificationType.TRANSLATION_FAILED
                 )
-                title = (
-                    "Document Translated"
+                copy = (
+                    DOCUMENT_TRANSLATED_COPY
                     if document.status == DocumentStatus.COMPLETED.value
-                    else "Translation Failed"
-                )
-                message = (
-                    DOCUMENT_TRANSLATED_MESSAGE
-                    if document.status == DocumentStatus.COMPLETED.value
-                    else TRANSLATION_FAILED_MESSAGE
+                    else TRANSLATION_FAILED_COPY
                 )
 
                 with SyncSession(sync_engine) as sync_session:
@@ -109,9 +104,8 @@ async def _retry_failed_notifications_async() -> int:
                         sync_session,
                         user_id=document.user_id,
                         type=notif_type,
-                        title=title,
-                        message=message,
                         action_url=f"/documents/{document.id}",
+                        **copy,
                     )
 
                 # Delivered — clear tracking fields

@@ -21,6 +21,7 @@ from app.schemas.notification import (
     NotificationPreferencesResponse,
     NotificationResponse,
 )
+from app.services import notification_i18n
 
 logger = logging.getLogger(__name__)
 
@@ -33,11 +34,16 @@ def create_notification(
     title: str,
     message: str,
     action_url: str | None = None,
+    params: dict[str, Any] | None = None,
 ) -> Notification | None:
     """Create a notification if the user's in-app preference allows it.
 
     Also sends an email notification if the user's email preference is enabled.
     Returns the created Notification or None if in-app was disabled.
+
+    ``title`` and ``message`` are the English text; ``params`` (from
+    ``notification_i18n.notification_copy``) lets them be shown in the
+    reader's language later.
     """
     pref = _get_preference(session, user_id, type)
     is_in_app_enabled = pref.is_in_app_enabled if pref else True
@@ -51,13 +57,16 @@ def create_notification(
             title=title,
             message=message,
             action_url=action_url,
+            params=params,
         )
         session.add(notification)
         session.commit()
         session.refresh(notification)
 
     if is_email_enabled:
-        _send_notification_email(session, user_id, type, title, message, action_url)
+        _send_notification_email(
+            session, user_id, type, title, message, action_url, params=params
+        )
 
     return notification
 
@@ -69,8 +78,9 @@ def get_notifications(
     limit: int = 20,
     offset: int = 0,
     unread_only: bool = False,
+    language: str = "en",
 ) -> NotificationListResponse:
-    """Get paginated notifications for a user."""
+    """Get paginated notifications for a user, their text in ``language``."""
     base_filter = select(Notification).where(Notification.user_id == user_id)
     if unread_only:
         base_filter = base_filter.where(Notification.is_read == False)  # noqa: E712
@@ -93,20 +103,33 @@ def get_notifications(
     notifications = session.execute(stmt).scalars().all()
 
     return NotificationListResponse(
-        data=[
-            NotificationResponse(
-                id=n.id,
-                type=n.type,
-                title=n.title,
-                message=n.message,
-                is_read=n.is_read,
-                action_url=n.action_url,
-                created_at=n.created_at,
-            )
-            for n in notifications
-        ],
+        data=[notification_response(n, language) for n in notifications],
         count=count,
         unread_count=unread_count,
+    )
+
+
+def localized_text(notification: Notification, language: str) -> tuple[str, str]:
+    """A notification's (title, message) in ``language``, else as stored."""
+    rendered = notification_i18n.render(notification.params, language)
+    if rendered is None:
+        return notification.title, notification.message
+    return rendered
+
+
+def notification_response(
+    notification: Notification, language: str = "en"
+) -> NotificationResponse:
+    """The API response for one notification, its text in ``language``."""
+    title, message = localized_text(notification, language)
+    return NotificationResponse(
+        id=notification.id,
+        type=notification.type,
+        title=title,
+        message=message,
+        is_read=notification.is_read,
+        action_url=notification.action_url,
+        created_at=notification.created_at,
     )
 
 
@@ -340,8 +363,13 @@ def _send_notification_email(
     title: str,
     message: str,
     action_url: str | None,
+    params: dict[str, Any] | None = None,
 ) -> None:
-    """Send a branded email notification with unsubscribe link. Fails silently."""
+    """Send a branded email notification with unsubscribe link. Fails silently.
+
+    ``title`` and ``message`` are the stored English; the email is written in
+    the user's language when ``params`` allow it.
+    """
     try:
         if not settings.emails_enabled:
             return
@@ -360,8 +388,11 @@ def _send_notification_email(
             user_id, notification_type.value
         )
 
-        # Title and message are stored with the notification (in English).
         language = user.preferred_language
+        title, message = notification_i18n.render(params, language) or (
+            title,
+            message,
+        )
         html_content = render_email_template(
             template_name="notification.html",
             context={

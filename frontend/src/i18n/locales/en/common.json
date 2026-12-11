@@ -8,6 +8,17 @@
   },
   "notSet": "Not set",
   "notSpecified": "Not specified",
+  "toast": {
+    "success": "Success!",
+    "error": "Error",
+    "connectionError": "Connection Error",
+    "tooManyRequests": "Too Many Requests",
+    "validationError": "Validation Error",
+    "serverError": "Server Error",
+    "connectionMessage": "Unable to connect to the server. Please check your connection and try again.",
+    "validationFailed": "Validation failed",
+    "unexpectedError": "An unexpected error occurred. Please try again."
+  },
   "share": {
     "line": "Know someone buying property in Germany? Send them HeimPath.",
     "text": "HeimPath helps you check if a property in Germany is worth buying:",

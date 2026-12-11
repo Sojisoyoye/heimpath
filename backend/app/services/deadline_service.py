@@ -13,11 +13,13 @@ from __future__ import annotations
 import logging
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from typing import Any
 
 from sqlmodel import Session, select
 
 from app.models.journey import Journey
 from app.models.notification import Notification, NotificationType
+from app.services.notification_i18n import notification_copy
 
 logger = logging.getLogger(__name__)
 
@@ -118,39 +120,21 @@ def _create_reminder(
     """Create the deadline reminder notification via the notification service."""
     from app.services import notification_service
 
-    day_word = "day" if days_remaining == 1 else "days"
-    title = f"Journey deadline in {days_remaining} {day_word}"
-    message = _build_message(days_remaining)
-
     notification_service.create_notification(
         session,
         user_id=journey.user_id,
         type=NotificationType.JOURNEY_DEADLINE,
-        title=title,
-        message=message,
         action_url=action_url,
+        **_reminder_copy(days_remaining),
     )
+
+
+def _reminder_copy(days_remaining: int) -> dict[str, Any]:
+    """The milestone-specific reminder copy (title, message, params)."""
+    milestone = days_remaining if days_remaining in (1, 7, 30) else 90
+    return notification_copy(f"journey_deadline_{milestone}", days=days_remaining)
 
 
 def _build_message(days_remaining: int) -> str:
-    """Return a milestone-specific reminder message."""
-    if days_remaining == 1:
-        return (
-            "Your target purchase date is tomorrow. "
-            "Ensure all documents are signed and your notary is confirmed."
-        )
-    if days_remaining == 7:
-        return (
-            "One week until your target purchase date. "
-            "Confirm your notary appointment and review your mortgage offer."
-        )
-    if days_remaining == 30:
-        return (
-            "30 days until your target purchase date. "
-            "Time to finalise your mortgage offer and check all purchase documents."
-        )
-    # days_remaining == 90
-    return (
-        "90 days until your target purchase date. "
-        "A good time to schedule your notary appointment and confirm your financing."
-    )
+    """Return a milestone-specific reminder message (English)."""
+    return str(_reminder_copy(days_remaining)["message"])

@@ -1,0 +1,68 @@
+{
+  "notifications": {
+    "step_completed": {
+      "title": "Schritt abgeschlossen",
+      "message": "Sie haben „{step_title}“ in Ihrem Kaufplan abgeschlossen."
+    },
+    "document_translated": {
+      "title": "Dokument übersetzt",
+      "message": "Ihr Dokument wurde übersetzt."
+    },
+    "translation_failed": {
+      "title": "Übersetzung fehlgeschlagen",
+      "message": "Ihr Dokument konnte nicht übersetzt werden."
+    },
+    "hidden_costs_saved": {
+      "title": "Berechnung gespeichert",
+      "message": "Ihre Berechnung der Kaufnebenkosten für {state_code} wurde gespeichert."
+    },
+    "roi_saved": {
+      "title": "Renditeberechnung gespeichert",
+      "message": "Ihre Renditeanalyse wurde gespeichert."
+    },
+    "evaluation_saved": {
+      "title": "Bewertung gespeichert",
+      "message": "Ihre Bewertung der Immobilie wurde gespeichert."
+    },
+    "ownership_comparison_saved": {
+      "title": "Vergleich gespeichert",
+      "message": "Ihr Vergleich zwischen GmbH und privatem Eigentum wurde gespeichert."
+    },
+    "law_bookmarked": {
+      "title": "Gesetz gemerkt",
+      "message": "Sie haben „{law_title}“ als Lesezeichen gespeichert."
+    },
+    "journey_deadline_1": {
+      "title": "Kauftermin in {days} Tag",
+      "message": "Ihr geplanter Kauftermin ist morgen. Achten Sie darauf, dass alle Dokumente unterschrieben sind und Ihr Notartermin bestätigt ist."
+    },
+    "journey_deadline_7": {
+      "title": "Kauftermin in {days} Tagen",
+      "message": "Noch eine Woche bis zu Ihrem geplanten Kauftermin. Bestätigen Sie Ihren Notartermin und prüfen Sie Ihr Finanzierungsangebot."
+    },
+    "journey_deadline_30": {
+      "title": "Kauftermin in {days} Tagen",
+      "message": "Noch 30 Tage bis zu Ihrem geplanten Kauftermin. Jetzt ist es Zeit, Ihr Finanzierungsangebot festzumachen und alle Kaufunterlagen zu prüfen."
+    },
+    "journey_deadline_90": {
+      "title": "Kauftermin in {days} Tagen",
+      "message": "Noch 90 Tage bis zu Ihrem geplanten Kauftermin. Ein guter Zeitpunkt, um Ihren Notartermin zu vereinbaren und Ihre Finanzierung zu bestätigen."
+    },
+    "pass_expiring": {
+      "title": "Ihr HeimPath Pass endet am {ends_on}",
+      "message": "Ihr Zugang endet bald. Ihre gespeicherten Daten bleiben in Ihrem Konto. Sie können den Pass jederzeit erneut kaufen; der neue Zeitraum beginnt erst, wenn Ihr aktueller endet, sodass Sie keinen Tag verlieren."
+    }
+  },
+  "activity": {
+    "journey_started": "Kaufplan gestartet",
+    "step_completed": "Schritt abgeschlossen",
+    "document_uploaded": "Dokument hochgeladen",
+    "calculation_saved": "Berechnung gespeichert",
+    "calculation_saved_default": "Berechnung der Kaufnebenkosten",
+    "roi_calculated": "Renditeanalyse",
+    "roi_calculated_default": "Renditeberechnung",
+    "financing_assessed": "Finanzierungsprüfung",
+    "financing_assessed_default": "Finanzierbarkeit",
+    "law_bookmarked": "Gesetz gemerkt"
+  }
+}
