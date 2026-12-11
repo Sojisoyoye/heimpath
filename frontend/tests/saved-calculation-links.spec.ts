@@ -86,7 +86,7 @@ test.describe("ROI", () => {
 
     await page.goto(`/calculators?tab=roi&saved=${id}`)
 
-    await expect(page.locator("#purchasePrice")).toHaveValue("287.000")
+    await expect(page.locator("#purchasePrice")).toHaveValue("287,000")
     await expect(page.getByTestId("saved-link-note")).toHaveCount(0)
   })
 

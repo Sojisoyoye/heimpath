@@ -6,6 +6,7 @@
 import { Euro } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
+import { formatNumber } from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -77,7 +78,7 @@ function BudgetInput(props: Readonly<IProps>) {
               type="text"
               inputMode="numeric"
               placeholder={minPlaceholder}
-              value={budgetMin != null ? budgetMin.toLocaleString("de-DE") : ""}
+              value={budgetMin != null ? formatNumber(budgetMin) : ""}
               onChange={handleMinChange}
               className="pl-9"
             />
@@ -89,7 +90,7 @@ function BudgetInput(props: Readonly<IProps>) {
               type="text"
               inputMode="numeric"
               placeholder={maxPlaceholder}
-              value={budgetMax != null ? budgetMax.toLocaleString("de-DE") : ""}
+              value={budgetMax != null ? formatNumber(budgetMax) : ""}
               onChange={handleMaxChange}
               className="pl-9"
             />

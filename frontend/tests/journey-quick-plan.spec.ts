@@ -148,14 +148,14 @@ test.describe("quick-plan buying journey", () => {
     await openQuickStart(page)
     const budget = page.locator("#quick-start-budget")
     await budget.fill("350000")
-    await expect(budget).toHaveValue("350.000")
+    await expect(budget).toHaveValue("350,000")
 
     // Put the caret after "35" and type two digits
     await budget.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 2))
     await page.keyboard.type("12")
 
-    await expect(budget).toHaveValue("35.120.000")
-    // Caret sits right after the typed "12" (after "35.12")
+    await expect(budget).toHaveValue("35,120,000")
+    // Caret sits right after the typed "12" (after "35,12")
     expect(
       await budget.evaluate((el: HTMLInputElement) => el.selectionStart),
     ).toBe(5)
@@ -170,7 +170,7 @@ test.describe("quick-plan buying journey", () => {
     await page.locator("#quick-start-city").fill("Leipzig")
     const budget = page.locator("#quick-start-budget")
     await budget.fill("250000")
-    await expect(budget).toHaveValue("250.000")
+    await expect(budget).toHaveValue("250,000")
     await page.getByText("Cash", { exact: true }).click()
 
     await page.getByRole("button", { name: "Create my plan" }).click()

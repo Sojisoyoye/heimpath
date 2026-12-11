@@ -11,6 +11,7 @@ import { cn } from "@/common/utils"
 import {
   EUR_FORMATTER_0 as CURRENCY_FORMATTER,
   formatNumber as formatLocaleNumber,
+  formatNumber,
   formatRate,
 } from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
@@ -37,10 +38,10 @@ interface IProps {
                               Functions
 ******************************************************************************/
 
-/** Format number with thousand separators. */
-function formatNumber(value: number): string {
+/** Number with thousands separators in the site language; empty for 0. */
+function formatInputNumber(value: number): string {
   if (value === 0) return ""
-  return value.toLocaleString("de-DE")
+  return formatNumber(value)
 }
 
 /** Parse number from formatted string. */
@@ -163,7 +164,7 @@ function PropertyInfoSection(props: IProps) {
           type="text"
           inputMode="numeric"
           placeholder={t("form.property.purchasePricePlaceholder")}
-          value={formatNumber(values.purchasePrice)}
+          value={formatInputNumber(values.purchasePrice)}
           onChange={(e) => handleNumberChange("purchasePrice", e.target.value)}
         />
       </FormRow>

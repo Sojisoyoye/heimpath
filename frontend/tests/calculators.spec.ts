@@ -130,7 +130,7 @@ test.describe("calculators hub (MVP set)", () => {
 
     // Back on the evaluation, with the draft kept
     await expect(page).toHaveURL(/\/evaluate/)
-    await expect(page.locator("#purchasePrice")).toHaveValue("250.000")
+    await expect(page.locator("#purchasePrice")).toHaveValue("250,000")
   })
 
   test("example values sit inside the fields, not under them", async ({

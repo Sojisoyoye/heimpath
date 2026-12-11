@@ -7,7 +7,7 @@ import { ArrowUpDown, Euro, TrendingDown, TrendingUp } from "lucide-react"
 import { useState } from "react"
 
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
 import {
   Card,
   CardContent,
@@ -84,9 +84,7 @@ function StateComparison(props: IProps) {
                   inputMode="numeric"
                   placeholder="Enter property price"
                   value={
-                    priceInput
-                      ? parseInt(priceInput, 10).toLocaleString("de-DE")
-                      : ""
+                    priceInput ? formatNumber(parseInt(priceInput, 10)) : ""
                   }
                   onChange={handlePriceChange}
                   className="pl-9"

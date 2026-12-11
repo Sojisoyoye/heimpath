@@ -4,7 +4,7 @@
  */
 
 import { Trash2 } from "lucide-react"
-import { formatMoney } from "@/common/utils/formatters"
+import { formatDate, formatMoney } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -40,8 +40,8 @@ const TYPE_LABELS: Record<string, string> = {
   other_expense: "Other expense",
 }
 
-const formatDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("de-DE")
+const formatShortDate = (dateStr: string) =>
+  formatDate(dateStr, { dateStyle: "medium" })
 
 /** "+€1,350.00" for income, "−€290.00" for expenses. */
 const formatAmount = (txn: PortfolioTransaction) =>
@@ -117,7 +117,7 @@ function TransactionList(props: Readonly<IProps>) {
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm text-muted-foreground">
-                  {formatDate(txn.date)}
+                  {formatShortDate(txn.date)}
                 </span>
                 <span className="text-right font-medium tabular-nums">
                   {formatAmount(txn)}
@@ -155,7 +155,7 @@ function TransactionList(props: Readonly<IProps>) {
             {transactions.map((txn) => (
               <TableRow key={txn.id}>
                 <TableCell className="whitespace-nowrap">
-                  {formatDate(txn.date)}
+                  {formatShortDate(txn.date)}
                 </TableCell>
                 <TableCell>
                   <TypeCell txn={txn} />

@@ -135,3 +135,32 @@ test.describe("V3-2: structured data uses the active VAT wording", () => {
     expect(offer.description).not.toContain("where applicable")
   })
 })
+
+test.describe("number inputs follow the site language", () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test("English shows a thousands comma in the purchase price", async ({
+    page,
+  }) => {
+    await page.goto("/tools/roi-calculator")
+    const price = page.locator("#purchasePrice")
+    await price.fill("220000")
+    await expect(price).toHaveValue("220,000")
+  })
+
+  test("German shows a thousands dot in the purchase price", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.VITE_FEATURE_GERMAN_ENABLED !== "true",
+      "German is disabled",
+    )
+    await page.addInitScript(() =>
+      localStorage.setItem("heimpath.locale", "de"),
+    )
+    await page.goto("/tools/roi-calculator")
+    const price = page.locator("#purchasePrice")
+    await price.fill("220000")
+    await expect(price).toHaveValue("220.000")
+  })
+})

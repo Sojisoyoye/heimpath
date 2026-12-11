@@ -17,6 +17,7 @@ import {
 import { useTranslation } from "react-i18next"
 import { GERMAN_STATES } from "@/common/constants"
 import { cn } from "@/common/utils"
+import { formatNumber } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -76,7 +77,7 @@ function parseEuros(value: string): number | undefined {
 }
 
 function formatEuros(value?: number): string {
-  return value != null ? value.toLocaleString("de-DE") : ""
+  return value != null ? formatNumber(value) : ""
 }
 
 /** Index in `formatted` just after its `digitCount`-th digit. */

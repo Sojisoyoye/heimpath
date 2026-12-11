@@ -6,6 +6,7 @@
 import { Trash2 } from "lucide-react"
 
 import { formatEur } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import type { OwnershipComparisonSummary } from "@/models/ownershipComparison"
 import { ShareLinkControl } from "../common/ShareLink"
@@ -44,7 +45,7 @@ function SavedComparisons(props: Readonly<IProps>) {
                   <p className="text-xs text-muted-foreground">
                     {c.recommendation}
                     {" · "}
-                    {new Date(c.createdAt).toLocaleDateString("de-DE")}
+                    {formatDate(c.createdAt, { dateStyle: "medium" })}
                   </p>
                 </div>
                 <Button

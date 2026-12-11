@@ -6,6 +6,7 @@
 import { Calculator, ChevronDown, RefreshCw, Scale } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/common/utils"
+import { formatNumber } from "@/common/utils/formatters"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -168,10 +169,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               placeholder="1,000,000"
               value={
                 fields.totalPropertyValue
-                  ? Number.parseInt(
-                      fields.totalPropertyValue,
-                      10,
-                    ).toLocaleString("de-DE")
+                  ? formatNumber(Number.parseInt(fields.totalPropertyValue, 10))
                   : ""
               }
               onChange={(e) => handlePriceInput("totalPropertyValue", e)}
@@ -188,10 +186,7 @@ function OwnershipComparisonForm(props: Readonly<IProps>) {
               placeholder="60,000"
               value={
                 fields.annualRentalIncome
-                  ? Number.parseInt(
-                      fields.annualRentalIncome,
-                      10,
-                    ).toLocaleString("de-DE")
+                  ? formatNumber(Number.parseInt(fields.annualRentalIncome, 10))
                   : ""
               }
               onChange={(e) => handlePriceInput("annualRentalIncome", e)}
