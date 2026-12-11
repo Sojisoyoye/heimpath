@@ -1,1 +1,11 @@
-["/", "/pricing", "/imprint", "/privacy", "/terms", "/glossary", "/glossary/*"]
+[
+  "/",
+  "/pricing",
+  "/imprint",
+  "/privacy",
+  "/terms",
+  "/glossary",
+  "/glossary/*",
+  "/laws",
+  "/laws/*"
+]

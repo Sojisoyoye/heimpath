@@ -127,9 +127,12 @@ test.describe("German glossary", () => {
     await expect(
       footer.getByRole("link", { name: "Glossar", exact: true }),
     ).toHaveAttribute("href", "/de/glossary")
-    // Laws are not translated yet.
     await expect(
-      footer.getByRole("link", { name: "Gesetze (auf Englisch)" }),
+      footer.getByRole("link", { name: "Gesetze", exact: true }),
+    ).toHaveAttribute("href", "/de/laws")
+    // City guides are not translated yet.
+    await expect(
+      footer.getByRole("link", { name: "Städteführer (auf Englisch)" }),
     ).toBeVisible()
   })
 })

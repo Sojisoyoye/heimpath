@@ -4,7 +4,7 @@
  * Glossary terms, laws and articles come from the backend, which answers in
  * the request language for every content type that has a German catalogue
  * (backend/app/content_i18n). German copy that links to a type not listed
- * here says the content is in English ("Gesetze (auf Englisch)"). Add a type
+ * here says the content is in English ("Artikel (auf Englisch)"). Add a type
  * once its German catalogue lands; that removes the note everywhere.
  */
 
@@ -13,7 +13,10 @@ import { getLocale } from "@/i18n/locales"
 
 export type ContentType = "glossary" | "laws" | "articles"
 
-export const TRANSLATED_CONTENT_TYPES: readonly ContentType[] = ["glossary"]
+export const TRANSLATED_CONTENT_TYPES: readonly ContentType[] = [
+  "glossary",
+  "laws",
+]
 
 type InEnglishNotes = Record<`${ContentType}InEnglish`, string>
 

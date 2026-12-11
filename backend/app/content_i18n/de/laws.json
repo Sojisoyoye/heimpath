@@ -1,0 +1,325 @@
+{
+  "§ 433 BGB": {
+    "source_hash": "36799e5d0be066ed",
+    "title_en": "Pflichten von Käufer und Verkäufer im Kaufvertrag",
+    "one_line_summary": "Regelt die gegenseitigen Pflichten von Käufer und Verkäufer im Kaufvertrag.",
+    "short_summary": "§ 433 BGB legt die Grundpflichten aus einem Kaufvertrag fest. Der Verkäufer muss die Immobilie übergeben und das Eigentum frei von Mängeln verschaffen; der Käufer muss den vereinbarten Kaufpreis zahlen und die Immobilie abnehmen.",
+    "detailed_explanation": "Diese Vorschrift bildet das Fundament des deutschen Vertragsrechts bei Immobiliengeschäften. Sie verpflichtet den Verkäufer, die Immobilie im vereinbarten Zustand zu übergeben und das Eigentum zu verschaffen. Sach- oder Rechtsmängel, die bei der Übergabe vorliegen, können Gewährleistungsansprüche nach §§ 434–441 BGB auslösen.\n\nBei Immobilien muss der Kaufvertrag notariell beurkundet werden (siehe § 311b BGB). Die Hauptpflicht des Käufers ist die Zahlung des Kaufpreises, der in der Regel auf ein Notaranderkonto eingezahlt wird, bis alle Voraussetzungen für die Eigentumsumschreibung erfüllt sind.\n\nDas Gesetz regelt auch die Gefahrtragung: Mit der Übergabe der Immobilie geht die Gefahr der zufälligen Verschlechterung auf den Käufer über. Eine gründliche Prüfung vor dem Kauf ist daher unerlässlich.",
+    "real_world_example": "Maria aus Spanien kauft eine Wohnung in München für 350.000 €. Nach § 433 BGB muss der Verkäufer dafür sorgen, dass die Wohnung frei von verschwiegenen Mängeln ist (z. B. einem versteckten Wasserschaden). Maria muss den vollen Kaufpreis zahlen. Beide Parteien unterzeichnen einen notariell beurkundeten Vertrag, der diese Pflichten im Einzelnen festhält.",
+    "buyer_implications": "Sie haben Anspruch darauf, die Immobilie frei von Sach- und Rechtsmängeln zu erhalten. Achten Sie darauf, dass Ihr Kaufvertrag eine genaue Beschreibung der Immobilie und alle vereinbarten Reparaturen enthält.",
+    "seller_implications": "Sie müssen alle Ihnen bekannten Mängel offenlegen. Wer Mängel verschweigt, riskiert Gewährleistungsansprüche und unter Umständen die Rückabwicklung des Vertrags – selbst Jahre nach dem Verkauf.",
+    "court_rulings": {
+      "V ZR 18/19": {
+        "title": "Offenbarungspflicht des Verkäufers bei bekannten Mängeln",
+        "summary": "Der BGH entschied, dass Verkäufer alle ihnen beim Verkauf bekannten Mängel offenlegen müssen, auch wenn der Kaufvertrag einen allgemeinen Gewährleistungsausschluss enthält. Bei arglistigem Verschweigen greift der vertragliche Gewährleistungsausschluss nicht.",
+        "significance": "Das Urteil stärkt den Käuferschutz: Verkäufer können sich nicht hinter formelhaften Klauseln zum Gewährleistungsausschluss verstecken. Ausländische Käufer sollten stets gezielt nach bekannten Mängeln fragen."
+      }
+    }
+  },
+  "§ 311b BGB": {
+    "source_hash": "49188cad548ac509",
+    "title_en": "Beurkundungspflicht für Grundstücksverträge",
+    "one_line_summary": "Alle Kaufverträge über Immobilien müssen notariell beurkundet werden, um wirksam zu sein.",
+    "short_summary": "§ 311b BGB schreibt vor, dass jeder Vertrag, durch den sich eine Partei verpflichtet, das Eigentum an einem Grundstück zu übertragen oder zu erwerben, von einem deutschen Notar beurkundet werden muss. Ohne Beurkundung ist der Vertrag nichtig.",
+    "detailed_explanation": "Diese Vorschrift gehört zu den wichtigsten, die ausländische Käufer kennen sollten. Anders als in vielen Ländern, in denen eine einfache schriftliche Vereinbarung genügt, verlangt das deutsche Recht zwingend die notarielle Beurkundung aller Immobilienkaufverträge. Der Notar berät beide Parteien als neutraler Rechtsberater.\n\nZu den Aufgaben des Notars gehört es, beiden Parteien den gesamten Vertrag vorzulesen, die rechtlichen Folgen zu erläutern, sicherzustellen, dass beide Seiten ihre Pflichten verstehen, und die erforderlichen Unterlagen beim Grundbuchamt einzureichen.\n\nEin nicht beurkundeter Vertrag ist nichtig. Dieser Formmangel wird jedoch geheilt, sobald die Eigentumsübertragung durch Eintragung im Grundbuch vollzogen und der Kaufpreis gezahlt ist.",
+    "real_world_example": "James aus Großbritannien findet ein Haus in Berlin und unterschreibt mit dem Verkäufer einen privaten Kaufvertrag. Diese Vereinbarung ist rechtlich nicht bindend. Erst wenn beide Parteien beim Notar erscheinen und der Vertrag förmlich beurkundet ist, wird er wirksam und durchsetzbar.",
+    "buyer_implications": "Sie müssen zum Notartermin erscheinen. Der Notar erläutert Ihnen den Vertrag ausführlich. Wenn Sie kein Deutsch sprechen, muss ein vereidigter Dolmetscher anwesend sein. Planen Sie für die Notarkosten 1,5–2 % des Kaufpreises ein.",
+    "seller_implications": "Vereinbarungen, die ohne notarielle Beurkundung getroffen wurden, können Sie nicht durchsetzen. Der Notar schützt beide Parteien gleichermaßen.",
+    "court_rulings": {
+      "V ZR 249/12": {
+        "title": "Heilung von Beurkundungsmängeln",
+        "summary": "Der BGH bestätigte, dass ein nicht ordnungsgemäß beurkundeter Kaufvertrag wirksam wird, sobald die Auflassung im Grundbuch eingetragen und der Kaufpreis gezahlt ist. Der Formmangel wird rückwirkend geheilt.",
+        "significance": "Wichtig für das Verständnis: Die Beurkundungspflicht ist zwar streng, ein Verstoß kann aber geheilt werden. Sich auf diese Heilung zu verlassen, ist jedoch riskant und nicht zu empfehlen."
+      }
+    }
+  },
+  "§ 925 BGB": {
+    "source_hash": "ec046a59463542a4",
+    "title_en": "Eigentumsübertragung durch Auflassung",
+    "one_line_summary": "Die förmliche Erklärung beider Parteien vor dem Notar, dass das Eigentum an der Immobilie übergehen soll.",
+    "short_summary": "§ 925 BGB regelt die Auflassung – die förmliche Einigung zwischen Verkäufer und Käufer über den Übergang des Eigentums an einem Grundstück. Sie muss bei gleichzeitiger Anwesenheit beider Parteien vor einem Notar erklärt werden.",
+    "detailed_explanation": "Die Auflassung ist die dingliche Einigung, die zusammen mit der Eintragung im Grundbuch die Eigentumsübertragung vollendet. Sie ist vom Kaufvertrag zu unterscheiden, der lediglich das schuldrechtliche Geschäft darstellt.\n\nDarin zeigt sich das deutsche Trennungsprinzip: Die Verpflichtung zur Übertragung (Kaufvertrag) und die eigentliche Übertragung (Auflassung und Eintragung) sind rechtlich getrennte Vorgänge. In der Praxis wird die Auflassung meist zusammen mit der Beurkundung des Kaufvertrags erklärt.\n\nDie Auflassung kann nicht unter einer Bedingung oder Zeitbestimmung erklärt werden. Wirksam wird sie erst mit der Eintragung im Grundbuch.",
+    "real_world_example": "Beim Notartermin für den Kauf ihrer Münchner Wohnung erklären Maria und der Verkäufer förmlich die Auflassung. Der Notar reicht anschließend den Antrag beim Grundbuchamt ein. Rechtliche Eigentümerin wird Maria erst, wenn das Grundbuch geändert ist – in der Regel 4–8 Wochen später.",
+    "buyer_implications": "Sie sind erst Eigentümer, wenn das Grundbuch geändert ist. Die Auflassung wird üblicherweise zusammen mit dem Kaufvertrag beurkundet, um Zeit und Kosten zu sparen.",
+    "seller_implications": "Sobald die Auflassung erklärt und das Grundbuch geändert ist, ist der Eigentumsübergang endgültig. Stellen Sie sicher, dass alle Zahlungsbedingungen erfüllt sind, bevor Sie die Auflassung erklären."
+  },
+  "§ 873 BGB": {
+    "source_hash": "a2a0bb9ba78a4808",
+    "title_en": "Erwerb durch Einigung und Eintragung",
+    "one_line_summary": "Rechte an Grundstücken gehen nur durch Einigung und Eintragung im Grundbuch über.",
+    "short_summary": "§ 873 BGB legt fest, dass für die Übertragung, Belastung oder Änderung von Rechten an einem Grundstück sowohl eine Einigung der Parteien als auch die Eintragung im Grundbuch erforderlich sind.",
+    "detailed_explanation": "Diese Vorschrift verankert einen Grundsatz des deutschen Sachenrechts: Keine Änderung von Rechten an Grundstücken wird ohne Eintragung im Grundbuch wirksam. Dieses doppelte Erfordernis (Einigung und Eintragung) schafft Rechtssicherheit und schützt Dritte, die sich auf das Grundbuch verlassen.\n\nDas Grundbuch wird vom örtlichen Amtsgericht geführt und gilt als richtig, solange nichts anderes bewiesen ist (öffentlicher Glaube des Grundbuchs, § 892 BGB). Käufer können sich also auf die Angaben im Grundbuch verlassen.\n\nDie Eintragung dauert in der Regel 4–8 Wochen, nachdem der Notar den Antrag eingereicht hat. In dieser Zeit schützt eine Vormerkung die Rechte des Käufers.",
+    "real_world_example": "Nach dem Notartermin reicht der Notar den Antrag auf Eigentumsumschreibung beim Grundbuchamt ein. Bis die Eintragung abgeschlossen ist, schützt eine Vormerkung den Käufer: Sie verhindert, dass der Verkäufer die Immobilie an jemand anderen verkauft oder belastet.",
+    "buyer_implications": "Sie werden erst mit der Eintragung rechtlicher Eigentümer. Prüfen Sie vor dem Kauf immer den Grundbuchauszug auf bestehende Belastungen, Grundpfandrechte oder Dienstbarkeiten.",
+    "seller_implications": "Ihr Eigentum endet mit der Eintragung des neuen Eigentümers. Bestehende Grundschulden müssen in der Regel vor oder während der Eigentumsübertragung abgelöst werden."
+  },
+  "§ 883 BGB": {
+    "source_hash": "58301fc4ea0a4e72",
+    "title_en": "Vormerkung im Grundbuch",
+    "one_line_summary": "Eine Vormerkung im Grundbuch sichert den Anspruch des Käufers auf das Eigentum, solange die Übertragung läuft.",
+    "short_summary": "§ 883 BGB ermöglicht es, im Grundbuch eine Vormerkung einzutragen, die den vertraglichen Anspruch des Käufers auf Erwerb der Immobilie schützt. Sie verhindert, dass der Verkäufer die Immobilie an Dritte verkauft oder belastet.",
+    "detailed_explanation": "Die Vormerkung ist ein zentraler Schutzmechanismus bei deutschen Immobiliengeschäften. Nach der Beurkundung des Kaufvertrags, aber vor dem Eigentumsübergang (der Wochen dauern kann), ist der Käufer ungeschützt. Die Vormerkung schließt diese Lücke.\n\nIst sie eingetragen, sind spätere Verfügungen des Verkäufers, die den Anspruch des Käufers beeinträchtigen würden, dem Käufer gegenüber unwirksam. Dazu gehören Versuche, die Immobilie an jemand anderen zu verkaufen, weitere Grundschulden eintragen zu lassen oder andere Belastungen zu bestellen.\n\nDer Notar beantragt die Vormerkung in der Regel unmittelbar nach der Beurkundung. Sie bleibt im Grundbuch, bis der vollständige Eigentumsübergang eingetragen ist, und wird dann gelöscht.",
+    "real_world_example": "Nach der Unterzeichnung des notariellen Kaufvertrags wird für James innerhalb weniger Tage eine Vormerkung eingetragen. Zwei Wochen später erhält der Verkäufer ein höheres Angebot von einem anderen Interessenten. Dank der Vormerkung kann der Verkäufer nicht an diesen verkaufen – James' Anspruch ist gesichert.",
+    "buyer_implications": "Die Vormerkung ist Ihr Sicherheitsnetz während der Übertragungsphase. Achten Sie darauf, dass Ihr Notar sie unmittelbar nach der Vertragsunterzeichnung beantragt. Das ist übliche Praxis und in den Notarkosten enthalten.",
+    "seller_implications": "Sobald eine Vormerkung eingetragen ist, können Sie die Immobilie nicht mehr verkaufen oder weiter belasten. Gehen Sie erst zum Notar, wenn Sie sich des Verkaufs sicher sind."
+  },
+  "§ 1 GrEStG": {
+    "source_hash": "e6dcec0187ef2ea1",
+    "title_en": "Grunderwerbsteuer",
+    "one_line_summary": "Der Erwerb von Immobilien in Deutschland unterliegt der Grunderwerbsteuer; der Satz liegt je nach Bundesland zwischen 3,5 % und 6,5 %.",
+    "short_summary": "§ 1 GrEStG bestimmt, welche Vorgänge Grunderwerbsteuer auslösen. Die Steuer fällt bei praktisch jedem Immobilienerwerb an und wird als Prozentsatz des Kaufpreises berechnet; den Steuersatz legt jedes Bundesland selbst fest.",
+    "detailed_explanation": "Die Grunderwerbsteuer ist einer der größten Posten der Kaufnebenkosten in Deutschland. Sie entsteht bei jedem Rechtsgeschäft, das zum Übergang des Eigentums an einem inländischen Grundstück führt – einschließlich gewöhnlicher Käufe, Erwerbe in der Zwangsversteigerung und bestimmter gesellschaftsrechtlicher Vorgänge.\n\nDie Steuersätze unterscheiden sich zwischen den Bundesländern erheblich: von 3,5 % in Bayern bis 6,5 % in Brandenburg, Nordrhein-Westfalen, im Saarland und in Schleswig-Holstein. Bemessungsgrundlage ist der volle im notariellen Vertrag genannte Kaufpreis.\n\nDie Steuer muss gezahlt sein, bevor die Eigentumsumschreibung abgeschlossen werden kann. Das Finanzamt erteilt eine Unbedenklichkeitsbescheinigung, die das Grundbuchamt vor der Eintragung des neuen Eigentümers verlangt. Wird die Steuer nicht gezahlt, ist der gesamte Vorgang blockiert.",
+    "real_world_example": "Maria kauft ihre Münchner Wohnung für 350.000 €. Bayern hat mit 3,5 % den niedrigsten Grunderwerbsteuersatz, sie zahlt also 12.250 € Grunderwerbsteuer. Hätte sie dieselbe Wohnung in Berlin gekauft (6,0 %), hätte sie 21.000 € gezahlt – ein Unterschied von 8.750 €.",
+    "buyer_implications": "Berücksichtigen Sie bei Ihrer Budgetplanung immer den Grunderwerbsteuersatz Ihres Bundeslandes. Die Steuer ist innerhalb eines Monats nach Erhalt des Steuerbescheids fällig. In den meisten Fällen lässt sie sich nicht über das Darlehen finanzieren.",
+    "seller_implications": "Auch wenn in der Regel der Käufer die Grunderwerbsteuer zahlt, haften Käufer und Verkäufer als Gesamtschuldner. In der Praxis weist der Kaufvertrag die Zahlungspflicht dem Käufer zu.",
+    "state_variations": {
+      "BW": {
+        "state_name": "Baden-Württemberg",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,0 %",
+        "variation_description": "Baden-Württemberg erhebt seit November 2011 eine Grunderwerbsteuer von 5,0 %."
+      },
+      "BY": {
+        "state_name": "Bayern",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "3,5 %",
+        "variation_description": "Bayern hat mit 3,5 % den niedrigsten Grunderwerbsteuersatz in Deutschland, unverändert seit dem bundeseinheitlichen Ausgangssatz. Bayern hat den Satz nie über das bundesweite Minimum angehoben."
+      },
+      "BE": {
+        "state_name": "Berlin",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,0 %",
+        "variation_description": "Berlin erhebt seit Januar 2014 eine Grunderwerbsteuer von 6,0 %."
+      },
+      "BB": {
+        "state_name": "Brandenburg",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,5 %",
+        "variation_description": "Brandenburg erhebt seit Juli 2015 den höchsten Grunderwerbsteuersatz von 6,5 %."
+      },
+      "HB": {
+        "state_name": "Bremen",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,5 %",
+        "variation_description": "Bremen erhebt seit Juli 2025 eine Grunderwerbsteuer von 5,5 % (zuvor 5,0 %)."
+      },
+      "HH": {
+        "state_name": "Hamburg",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,5 %",
+        "variation_description": "Hamburg erhebt seit Januar 2023 eine Grunderwerbsteuer von 5,5 %."
+      },
+      "HE": {
+        "state_name": "Hessen",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,0 %",
+        "variation_description": "Hessen erhebt seit August 2014 eine Grunderwerbsteuer von 6,0 %."
+      },
+      "MV": {
+        "state_name": "Mecklenburg-Vorpommern",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,0 %",
+        "variation_description": "Mecklenburg-Vorpommern erhebt seit Juli 2019 eine Grunderwerbsteuer von 6,0 %."
+      },
+      "NI": {
+        "state_name": "Niedersachsen",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,0 %",
+        "variation_description": "Niedersachsen erhebt seit Januar 2014 eine Grunderwerbsteuer von 5,0 %."
+      },
+      "NW": {
+        "state_name": "Nordrhein-Westfalen",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,5 %",
+        "variation_description": "Nordrhein-Westfalen erhebt seit Januar 2015 den höchsten Grunderwerbsteuersatz von 6,5 %."
+      },
+      "RP": {
+        "state_name": "Rheinland-Pfalz",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,0 %",
+        "variation_description": "Rheinland-Pfalz erhebt seit März 2012 eine Grunderwerbsteuer von 5,0 %."
+      },
+      "SL": {
+        "state_name": "Saarland",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,5 %",
+        "variation_description": "Das Saarland erhebt seit Januar 2015 den höchsten Grunderwerbsteuersatz von 6,5 %."
+      },
+      "SN": {
+        "state_name": "Sachsen",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,5 %",
+        "variation_description": "Sachsen erhebt seit Januar 2023 eine Grunderwerbsteuer von 5,5 %."
+      },
+      "ST": {
+        "state_name": "Sachsen-Anhalt",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,0 %",
+        "variation_description": "Sachsen-Anhalt erhebt seit März 2012 eine Grunderwerbsteuer von 5,0 %."
+      },
+      "SH": {
+        "state_name": "Schleswig-Holstein",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "6,5 %",
+        "variation_description": "Schleswig-Holstein erhebt seit Januar 2014 den höchsten Grunderwerbsteuersatz von 6,5 %."
+      },
+      "TH": {
+        "state_name": "Thüringen",
+        "variation_title": "Grunderwerbsteuersatz",
+        "variation_value": "5,0 %",
+        "variation_description": "Thüringen erhebt seit Januar 2024 eine Grunderwerbsteuer von 5,0 % (zuvor 6,5 %)."
+      }
+    }
+  },
+  "§ 17 BNotO": {
+    "source_hash": "cb6ca6f99eb08ddd",
+    "title_en": "Gebührenpflicht des Notars",
+    "one_line_summary": "Die Notarkosten bei Immobiliengeschäften sind gesetzlich geregelt und betragen in der Regel 1,5–2 % des Kaufpreises.",
+    "short_summary": "§ 17 BNotO regelt zusammen mit dem GNotKG (Gerichts- und Notarkostengesetz) die Pflichten des Notars und seine Gebühren. Notargebühren sind nicht frei verhandelbar – sie sind gesetzlich festgelegt und gelten bundesweit einheitlich.",
+    "detailed_explanation": "In Deutschland sind die Notargebühren für Immobiliengeschäfte durch das GNotKG (Gerichts- und Notarkostengesetz) einheitlich geregelt. Anders als in manchen Ländern können Notare nicht über den Preis konkurrieren. Die Gebühren richten sich nach dem Wert der Immobilie und folgen einer degressiven Tabelle.\n\nBei einem üblichen Immobilienkauf betragen die gesamten Notarkosten (einschließlich der Grundbuchgebühren) etwa 1,5–2 % des Kaufpreises. Damit abgedeckt sind: Entwurf und Beurkundung des Kaufvertrags, die Abwicklung der Auflassung, der Antrag auf Eintragung der Vormerkung, die Einholung der steuerlichen Unbedenklichkeitsbescheinigung und die Abstimmung mit dem Grundbuchamt.\n\nZu den gesetzlichen Amtspflichten des Notars gehört es, beide Parteien unparteiisch zu beraten, den gesamten Vertrag vorzulesen und sicherzustellen, dass beide Seiten die rechtlichen Folgen des Geschäfts verstehen.",
+    "real_world_example": "Bei einem Immobilienkauf über 400.000 € betragen die Notarkosten in der Regel insgesamt etwa 6.000–8.000 €. Darin enthalten sind die Beurkundung selbst, verschiedene Beglaubigungen und der Antrag beim Grundbuchamt. Diese Gebühren sind gleich, ob Sie in München oder in Hamburg kaufen.",
+    "buyer_implications": "Notarkosten sind nicht verhandelbar und sollten als feste Kaufnebenkosten eingeplant werden. Traditionell trägt der Käufer sämtliche Notarkosten. Vergewissern Sie sich, dass Sie jede Klausel verstehen, bevor Sie unterschreiben.",
+    "seller_implications": "Auch wenn in der Regel der Käufer die Notarkosten trägt, können Kosten für die Löschung bestehender Grundschulden oder sonstiger Belastungen auf Sie entfallen."
+  },
+  "§ 19 GBO": {
+    "source_hash": "2e4b0f9be3c50354",
+    "title_en": "Grundbuchantrag und Grundbuchgebühren",
+    "one_line_summary": "Für die Eintragung im Grundbuch sind ein förmlicher Antrag und Gebühren von etwa 0,5 % des Immobilienwerts erforderlich.",
+    "short_summary": "§ 19 GBO regelt das Antragsverfahren für Eintragungen im Grundbuch. Jede Änderung im Grundbuch erfordert einen förmlichen Antrag, den in der Regel der Notar stellt, sowie die vorgeschriebenen Gebühren.",
+    "detailed_explanation": "Die Grundbuchordnung legt die Verfahrensvorschriften für alle Eintragungen im deutschen Grundbuch fest. § 19 regelt insbesondere das Bewilligungserfordernis: Eintragungen dürfen nur mit Zustimmung des Betroffenen vorgenommen werden.\n\nDie Grundbuchgebühren sind im GNotKG geregelt und richten sich nach dem Wert der Immobilie. Für eine gewöhnliche Eigentumsumschreibung beträgt die Gebühr etwa 0,5 % des Kaufpreises. Für die Eintragung von Grundschulden, Dienstbarkeiten oder anderen Belastungen fallen zusätzliche Gebühren an.\n\nDas Grundbuch wird vom örtlichen Amtsgericht geführt und gibt verlässlich Auskunft über Eigentum, Grundpfandrechte, Dienstbarkeiten und andere Rechte. Seine Eintragungen genießen öffentlichen Glauben, das heißt, Dritte dürfen auf ihre Richtigkeit vertrauen.",
+    "real_world_example": "Bei der Eintragung von Maria als Eigentümerin fallen für ihre Wohnung zu 350.000 € Grundbuchgebühren von etwa 1.750 € an. Für die Eintragung der Grundschuld ihrer Bank kommt eine weitere Gebühr hinzu. Der Notar übernimmt für sie alle Anträge und die Abwicklung der Gebühren.",
+    "buyer_implications": "Grundbuchgebühren sind ein eigener Posten der Kaufnebenkosten, getrennt von den Notarkosten. Fordern Sie vor dem Kauf immer einen aktuellen Grundbuchauszug an, um Eigentum und Belastungen zu prüfen.",
+    "seller_implications": "Sie müssen der Löschung Ihrer Eintragung als Eigentümer zustimmen. Bestehende Belastungen, die gelöscht werden sollen, erfordern eigene Löschungsanträge und Gebühren."
+  },
+  "§ 7 EStG": {
+    "source_hash": "262e5aaf465612cc",
+    "title_en": "Gebäudeabschreibung (AfA)",
+    "one_line_summary": "Immobilieninvestoren können die Abschreibung auf das Gebäude von ihren steuerpflichtigen Mieteinnahmen abziehen, in der Regel 2–3 % pro Jahr.",
+    "short_summary": "§ 7 EStG erlaubt Eigentümern vermieteter Immobilien, jährlich eine Absetzung für Abnutzung (AfA) auf den Gebäudewert von ihrem zu versteuernden Einkommen abzuziehen. Der Satz hängt vom Baujahr des Gebäudes ab.",
+    "detailed_explanation": "Die Absetzung für Abnutzung (AfA) ist ein wichtiger Steuervorteil für Immobilieninvestoren in Deutschland. Sie erlaubt es, den Gebäudeanteil (nicht den Grund und Boden) einer Renditeimmobilie über die Nutzungsdauer abzuschreiben und so die zu versteuernden Mieteinnahmen zu mindern.\n\nRegelmäßige Abschreibungssätze: Gebäude, die nach 1925 fertiggestellt wurden, können mit 2 % pro Jahr abgeschrieben werden (Nutzungsdauer 50 Jahre), Gebäude, die vor 1925 fertiggestellt wurden, mit 2,5 % pro Jahr (Nutzungsdauer 40 Jahre). Seit 2023 können neue Wohngebäude mit 3 % pro Jahr abgeschrieben werden (Nutzungsdauer etwa 33 Jahre).\n\nNur der Gebäudewert ist abschreibungsfähig – der Bodenwert muss herausgerechnet werden. Das Finanzamt zieht für den Bodenanteil in der Regel den Bodenrichtwert heran. Investoren sollten erwägen, die Aufteilung von einem Sachverständigen ermitteln zu lassen, um den abschreibungsfähigen Gebäudeanteil möglichst hoch anzusetzen.",
+    "real_world_example": "James kauft in Berlin eine Wohnung zur Vermietung für 300.000 €. Der Grund und Boden ist mit 90.000 € bewertet, sodass 210.000 € auf das Gebäude entfallen. Bei 2 % AfA kann er jährlich 4.200 € von seinen Mieteinnahmen abziehen und senkt so seine Steuerlast über den Abschreibungszeitraum von 50 Jahren deutlich.",
+    "buyer_implications": "Die AfA steht nur für vermietete Renditeimmobilien zur Verfügung, nicht für selbst genutztes Wohneigentum. Dokumentieren Sie die Aufteilung des Kaufpreises auf Grund und Boden und Gebäude.",
+    "landlord_implications": "Machen Sie die AfA jedes Jahr in Ihrer Steuererklärung geltend. Prüfen Sie höhere Abschreibungssätze für Baudenkmäler oder energetische Sanierungen (Sonder-AfA). Lassen Sie sich zur Optimierung von einem Steuerberater beraten."
+  },
+  "§ 535 BGB": {
+    "source_hash": "bda2cb679a5c3f94",
+    "title_en": "Mietvertrag – Inhalt und Hauptpflichten",
+    "one_line_summary": "Regelt die Grundpflichten von Vermietern und Mietern im Mietvertrag.",
+    "short_summary": "§ 535 BGB legt die Grundpflichten aus einem Mietvertrag fest. Der Vermieter muss die Mietsache in einem geeigneten Zustand überlassen und sie während der gesamten Mietzeit in diesem Zustand erhalten. Der Mieter muss die vereinbarte Miete zahlen.",
+    "detailed_explanation": "Dies ist die Grundvorschrift für alle Mietverhältnisse in Deutschland. Die Hauptpflicht des Vermieters besteht darin, die Mietsache in einem zum vertragsgemäßen Gebrauch geeigneten Zustand zu überlassen und sie während der gesamten Mietzeit in diesem Zustand zu erhalten.\n\nDie Hauptpflicht des Mieters ist es, die vereinbarte Miete pünktlich zu zahlen. Die Miete setzt sich in der Regel aus der Grundmiete (Kaltmiete oder Nettomiete) und Vorauszahlungen auf die Betriebskosten zusammen. Das deutsche Recht schützt Mieter stark, sodass Vermieter Mietverhältnisse nur schwer kündigen können.\n\nGrundsatz: Die Instandhaltung der Immobilie ist Sache des Vermieters. Reparaturen und Instandhaltung der Bausubstanz, der Gemeinschaftsflächen und der wesentlichen Anlagen (Heizung, Sanitär) obliegen dem Vermieter. Nur kleinere Schönheitsreparaturen können durch ausdrückliche vertragliche Klauseln auf den Mieter übertragen werden.",
+    "real_world_example": "Ein ausländischer Investor kauft in Hamburg eine vermietete Wohnung. Der bestehende Mietvertrag bleibt geschützt – der Investor übernimmt sämtliche Vermieterpflichten einschließlich der Instandhaltung. Miete und Rechte des Mieters bleiben nach dem Grundsatz „Kauf bricht nicht Miete“ unverändert.",
+    "landlord_implications": "Sie müssen die Immobilie instand halten und auf Reparaturanfragen zügig reagieren. Kommen Sie dieser Pflicht nicht nach, kann der Mieter zur Mietminderung berechtigt sein.",
+    "tenant_implications": "Sie müssen die Miete pünktlich zahlen und die Wohnung pfleglich behandeln. Sie sind gut vor willkürlichen Mieterhöhungen und Kündigungen geschützt."
+  },
+  "§ 556 BGB": {
+    "source_hash": "3a04c7739ebb2bcc",
+    "title_en": "Betriebskosten",
+    "one_line_summary": "Vermieter dürfen Betriebskosten nur dann auf Mieter umlegen, wenn dies ausdrücklich vereinbart ist und ordnungsgemäß abgerechnet wird.",
+    "short_summary": "§ 556 BGB regelt die Verteilung der Betriebskosten zwischen Vermieter und Mieter. Betriebskosten dürfen nur dann auf Mieter umgelegt werden, wenn der Mietvertrag eine ausdrückliche Klausel enthält, und der Vermieter muss jährlich eine Betriebskostenabrechnung erstellen.",
+    "detailed_explanation": "Die Nebenkosten machen in Deutschland einen erheblichen Teil der Gesamtmiete aus. Die Betriebskostenverordnung (BetrKV) legt genau fest, welche Kosten auf Mieter umgelegt werden dürfen: Grundsteuer, Wasser und Abwasser, Müllabfuhr, Gebäudeversicherung, Heizung, Allgemeinstrom, Gartenpflege, Schornsteinfeger und weitere.\n\nDer Vermieter muss innerhalb von 12 Monaten nach Ende des Abrechnungszeitraums eine detaillierte Jahresabrechnung vorlegen. Kommt die Abrechnung zu spät, kann der Vermieter keine Nachzahlungen mehr verlangen. Der Mieter hat das Recht, alle zugrunde liegenden Rechnungen einzusehen.\n\nFür Investoren gilt: Eine sorgfältige Verwaltung der Betriebskosten ist unerlässlich. Überhöhte oder verspätete Abrechnungen können dazu führen, dass der Anspruch auf Nachzahlung verloren geht – ein erhebliches finanzielles Risiko.",
+    "real_world_example": "Ein Investor erhält die Betriebskostenabrechnung 2024, aus der hervorgeht, dass den Mietern wegen eines Fehlers jeweils 300 € zu viel an Heizkosten berechnet wurden. Die Mieter haben Anspruch auf Erstattung; der Investor muss die Abrechnung korrigieren und den zu viel gezahlten Betrag zurückzahlen.",
+    "landlord_implications": "Erstellen Sie die jährlichen Betriebskostenabrechnungen pünktlich und korrekt. Bei verspäteten Abrechnungen können Sie von Mietern keine Nachzahlungen verlangen.",
+    "tenant_implications": "Prüfen Sie Ihre jährliche Betriebskostenabrechnung sorgfältig. Sie haben das Recht, innerhalb von 12 Monaten Einwendungen zu erheben und die zugrunde liegenden Rechnungen einzusehen."
+  },
+  "§ 558 BGB": {
+    "source_hash": "e42f4f26c40049a3",
+    "title_en": "Mieterhöhung bis zur ortsüblichen Vergleichsmiete",
+    "one_line_summary": "Vermieter können die Miete bis zur ortsüblichen Vergleichsmiete erhöhen, müssen dabei aber strenge Formvorschriften einhalten.",
+    "short_summary": "§ 558 BGB erlaubt Vermietern, die Miete in bestehenden Mietverhältnissen bis zur ortsüblichen Vergleichsmiete zu erhöhen – begrenzt durch die Kappungsgrenze: höchstens 20 % innerhalb von drei Jahren (15 % in angespannten Wohnungsmärkten).",
+    "detailed_explanation": "Mieterhöhungen in bestehenden Mietverhältnissen sind in Deutschland streng reguliert. Ein Vermieter darf die Miete nur bis zur ortsüblichen Vergleichsmiete anheben, die anhand des örtlichen Mietspiegels, vergleichbarer Wohnungen oder eines Sachverständigengutachtens ermittelt wird.\n\nDer Vermieter muss die Erhöhung schriftlich begründen und sich auf den maßgeblichen Mietspiegel beziehen. Der Mieter hat eine Überlegungsfrist und kann zustimmen oder ablehnen. Lehnt der Mieter ab, muss der Vermieter die Zustimmung gerichtlich einklagen.\n\nIn Gebieten mit angespanntem Wohnungsmarkt gelten zusätzliche Beschränkungen: Für Städte wie Berlin und München gilt eine niedrigere Kappungsgrenze (15 % in drei Jahren statt der regulären 20 %). Die Mietpreisbremse begrenzt in diesen Gebieten außerdem die Miete bei Neuvermietung.",
+    "real_world_example": "Ein Investor besitzt eine Berliner Wohnung, die für 8 €/m² vermietet ist. Laut örtlichem Mietspiegel kosten vergleichbare Wohnungen 10 €/m². Der Investor kann die Miete erhöhen, wegen der Berliner Kappungsgrenze aber höchstens um 15 % in drei Jahren. Die erste Erhöhung ist daher auf 9,20 €/m² begrenzt.",
+    "landlord_implications": "Beziehen Sie sich bei einer Mieterhöhung immer auf den Mietspiegel. Halten Sie das förmliche Verfahren genau ein, denn Formfehler machen die Erhöhung unwirksam. Räumen Sie Mietern die vorgeschriebene Überlegungsfrist ein.",
+    "tenant_implications": "Sie können eine unberechtigte Mieterhöhung ablehnen. Prüfen Sie anhand des örtlichen Mietspiegels, ob die verlangte Erhöhung berechtigt ist. Lassen Sie sich im Zweifel von einem Mieterverein beraten.",
+    "court_rulings": {
+      "VIII ZR 217/14": {
+        "title": "Anforderungen an ein Mieterhöhungsverlangen mit Bezug auf den Mietspiegel",
+        "summary": "Der BGH stellte klar, dass ein Mieterhöhungsverlangen, das sich auf den örtlichen Mietspiegel stützt, das für die Wohnung maßgebliche Mietspiegelfeld und die zugehörige Mietspanne angeben muss. Ein bloßer Verweis auf den Mietspiegel ohne konkrete Einordnung genügt nicht.",
+        "significance": "Investoren, die vermieten, müssen ihre Wohnung sorgfältig dem richtigen Mietspiegelfeld zuordnen. Ein fehlerhaft begründetes Mieterhöhungsverlangen kann der Mieter zu Fall bringen."
+      }
+    }
+  },
+  "§ 573 BGB": {
+    "source_hash": "4d87f96b7cb3fd7b",
+    "title_en": "Kündigung durch den Vermieter",
+    "one_line_summary": "Vermieter können ein Mietverhältnis nur aus einem gesetzlich anerkannten Grund kündigen, etwa wegen Eigenbedarfs.",
+    "short_summary": "§ 573 BGB schränkt das Kündigungsrecht des Vermieters bei Wohnraummietverhältnissen stark ein. Zulässige Gründe sind unter anderem Eigenbedarf, eine erhebliche Pflichtverletzung des Mieters oder eine Verwertungskündigung wegen wirtschaftlicher Nachteile. Die Kündigungsfristen betragen je nach Mietdauer 3 bis 9 Monate.",
+    "detailed_explanation": "Der deutsche Mieterschutz macht es Vermietern sehr schwer, Wohnraummietverhältnisse zu kündigen. Ein Vermieter braucht ein berechtigtes Interesse, das sich auf drei Fallgruppen beschränkt:\n\n1. Eigenbedarf: Der Vermieter oder nahe Familienangehörige benötigen die Wohnung für sich selbst. Der Bedarf muss ernsthaft und konkret sein – vorgeschobene oder auf Vorrat geltend gemachte Gründe weisen die Gerichte zurück.\n\n2. Erhebliche Pflichtverletzung: Der Mieter verletzt seine vertraglichen Pflichten schwerwiegend, etwa durch wiederholte Nichtzahlung der Miete oder erhebliche Beschädigungen.\n\n3. Wirtschaftliche Verwertung: Die Fortsetzung des Mietverhältnisses würde dem Vermieter erhebliche wirtschaftliche Nachteile bringen (von Gerichten nur sehr selten anerkannt).\n\nDie Kündigungsfristen hängen von der Mietdauer ab: 3 Monate bei bis zu 5 Jahren, 6 Monate bei 5–8 Jahren und 9 Monate bei Mietverhältnissen von mehr als 8 Jahren. Mieter können sich nach § 574 BGB auf einen Härtefall berufen (Sozialklausel).",
+    "real_world_example": "Eine Investorin kauft eine vermietete Wohnung, um selbst einzuziehen. Sie kann Eigenbedarf geltend machen, muss aber nachweisen, dass der Bedarf ernsthaft besteht. Wohnt der Mieter seit 10 Jahren dort, beträgt die Kündigungsfrist 9 Monate. Beruft sich der ältere Mieter auf einen Härtefall, kann das Gericht das Mietverhältnis weiter verlängern.",
+    "landlord_implications": "Prüfen Sie sorgfältig, ob Ihr Kündigungsgrund ausreicht. Gerichte prüfen Eigenbedarfskündigungen sehr genau. Rechnen Sie mit längeren Zeiträumen, wenn der Mieter sich wehrt.",
+    "tenant_implications": "Ohne gesetzlich anerkannten Grund kann Ihnen nicht gekündigt werden. Wenn Sie eine Kündigung erhalten, lassen Sie sich umgehend rechtlich beraten. Möglicherweise können Sie sich auf einen Härtefall berufen.",
+    "court_rulings": {
+      "VIII ZR 127/20": {
+        "title": "Eigenbedarf muss ernsthaft und konkret sein",
+        "summary": "Der BGH bestätigte, dass Eigenbedarf zum Zeitpunkt der Kündigung ernsthaft und konkret bestehen muss. Ein Vermieter kann Eigenbedarf nicht auf Vorrat oder für einen vage umrissenen künftigen Bedarf geltend machen. Die konkreten Umstände müssen im Kündigungsschreiben angegeben werden.",
+        "significance": "Investoren, die vermietete Immobilien kaufen, sollten wissen, dass Eigenbedarfskündigungen streng geprüft werden. Gerichte schützen langjährige Mieter, insbesondere ältere oder besonders schutzbedürftige Menschen."
+      }
+    }
+  },
+  "§ 1 WEG": {
+    "source_hash": "0b16a6c04c7ad0ab",
+    "title_en": "Wohnungseigentumsgesetz – Begriffsbestimmungen",
+    "one_line_summary": "Bestimmt Wohnungseigentum als Verbindung von Sondereigentum an einer Wohnung und Miteigentum am gemeinschaftlichen Eigentum.",
+    "short_summary": "§ 1 WEG schafft den rechtlichen Rahmen für Wohnungseigentum in Deutschland. Wohnungseigentum ist danach die Verbindung von Sondereigentum (alleiniges Eigentum an einer bestimmten Wohnung) und Miteigentum (Miteigentumsanteil am gemeinschaftlichen Eigentum).",
+    "detailed_explanation": "Das Wohnungseigentumsgesetz (WEG) ist das grundlegende Gesetz für Eigentumswohnungen in Deutschland. § 1 bestimmt die zentralen Begriffe, die jeder Wohnungskäufer kennen sollte:\n\nSondereigentum: Es umfasst die Wohnung selbst – Wände, Böden und Decken innerhalb der Wohnung, Einbauten sowie gegebenenfalls zugeordnete Stellplätze oder Abstellräume. Der Eigentümer kann mit seinem Sondereigentum im Rahmen der Gemeinschaftsregeln frei verfahren.\n\nGemeinschaftseigentum: Dazu gehören die Gebäudestruktur, das Dach, die Treppenhäuser, Aufzüge, Gärten, Fassaden und alle gemeinsamen Anlagen (Heizung, Wasser, Elektrik). Alle Eigentümer tragen die Kosten für die Erhaltung des Gemeinschaftseigentums entsprechend ihrem Miteigentumsanteil.\n\nDie Teilungserklärung legt genau fest, was Sondereigentum und was Gemeinschaftseigentum ist. Sie wird im Grundbuch eingetragen und ist verbindlich.",
+    "real_world_example": "Maria kauft eine 3-Zimmer-Wohnung mit einem Miteigentumsanteil von 12 %. Ihre Wohnung gehört ihr allein, den Eingangsbereich, die Stellplätze und den Garten teilt sie sich mit den übrigen Eigentümern. Sie trägt 12 % aller gemeinschaftlichen Instandhaltungskosten.",
+    "buyer_implications": "Lesen Sie vor dem Kauf einer Eigentumswohnung die Teilungserklärung sorgfältig, damit Sie genau wissen, was Ihnen allein gehört und was gemeinschaftlich ist. Prüfen Sie außerdem die Instandhaltungsrücklage der Gemeinschaft und die Protokolle der letzten Eigentümerversammlungen auf geplante Ausgaben.",
+    "seller_implications": "Stellen Sie Kaufinteressenten die Teilungserklärung, die Hausordnung, die Protokolle der letzten Versammlungen und aktuelle Hausgeldabrechnungen zur Verfügung. Legen Sie anstehende Sonderumlagen offen."
+  },
+  "§ 16 WEG": {
+    "source_hash": "b90b7994ea9c8dab",
+    "title_en": "Hausgeld und gemeinschaftliche Kosten",
+    "one_line_summary": "Wohnungseigentümer müssen monatlich Hausgeld zahlen, das Instandhaltung, Rücklagen und Betriebskosten abdeckt.",
+    "short_summary": "§ 16 WEG regelt die Verteilung der gemeinschaftlichen Kosten und Lasten unter den Wohnungseigentümern. Jeder Eigentümer muss sich entsprechend seinem Miteigentumsanteil an den gemeinschaftlichen Ausgaben (Hausgeld) beteiligen, sofern die Gemeinschaft keine andere Verteilung beschließt.",
+    "detailed_explanation": "Das Hausgeld ist eine monatliche Pflichtzahlung. Es deckt die Betriebskosten des Gemeinschaftseigentums (Reinigung, Gartenpflege, Versicherung), die Instandhaltungsrücklage, die Vergütung der Hausverwaltung und die Versorgungskosten für Gemeinschaftsflächen.\n\nDie WEG-Reform 2020 hat den Eigentümergemeinschaften mehr Spielraum bei der Kostenverteilung gegeben. Grundsätzlich werden die Kosten nach Miteigentumsanteilen verteilt, die Gemeinschaft kann aber für einzelne Kostenarten mit Mehrheit andere Verteilerschlüssel beschließen (z. B. Aufzugskosten nur für Eigentümer in den oberen Etagen).\n\nDer jährliche Wirtschaftsplan legt die Höhe des monatlichen Hausgelds fest. Nach Ablauf des Wirtschaftsjahres gleicht die Jahresabrechnung die tatsächlichen Kosten mit den Zahlungen ab. Über beides stimmen die Eigentümer in der Eigentümerversammlung ab.",
+    "real_world_example": "James kauft eine Eigentumswohnung mit einem monatlichen Hausgeld von 350 €. Davon entfallen 200 € auf Betriebskosten, 100 € auf die Instandhaltungsrücklage und 50 € auf die Hausverwaltung. Auf der jährlichen Versammlung beschließen die Eigentümer wegen einer geplanten Dachsanierung, den Beitrag zur Rücklage auf 150 € zu erhöhen.",
+    "buyer_implications": "Planen Sie das Hausgeld in Ihr monatliches Budget ein. Lassen Sie sich die Jahresabrechnungen von mindestens 3 Jahren geben und prüfen Sie die Höhe der Instandhaltungsrücklage. Eine niedrige Rücklage kann auf bevorstehende Sonderumlagen hindeuten.",
+    "landlord_implications": "Nicht alle Bestandteile des Hausgelds lassen sich auf Mieter umlegen. Umlagefähig sind nur die Betriebskosten – der Beitrag zur Instandhaltungsrücklage nicht."
+  },
+  "§ 19 WEG": {
+    "source_hash": "51bae4a469080053",
+    "title_en": "Ordnungsmäßige Verwaltung",
+    "one_line_summary": "Eine Eigentümergemeinschaft muss nach den Grundsätzen ordnungsmäßiger Verwaltung verwaltet werden; Entscheidungen fallen per Mehrheitsbeschluss.",
+    "short_summary": "§ 19 WEG legt fest, dass Eigentümergemeinschaften nach den Grundsätzen ordnungsmäßiger Verwaltung zu verwalten sind. Seit der Reform 2020 können die meisten Entscheidungen mit einfacher Mehrheit der in der Versammlung anwesenden Eigentümer getroffen werden.",
+    "detailed_explanation": "Die WEG-Reform 2020 hat die Verwaltung von Eigentümergemeinschaften grundlegend modernisiert. § 19 bestimmt nun, dass jeder Eigentümer eine Verwaltung verlangen kann, die den Grundsätzen ordnungsmäßiger Verwaltung entspricht. Dazu gehören angemessene Rücklagen, ein ausreichender Versicherungsschutz, eine ordentliche Buchführung und notwendige Reparaturen.\n\nDie wichtigsten Änderungen der Reform 2020: Die Gemeinschaft der Wohnungseigentümer ist nun voll rechtsfähig. Beschlüsse werden in der Eigentümerversammlung mit einfacher Mehrheit gefasst; die früheren komplizierten Abstimmungsregeln entfallen. Außerdem können einzelnen Eigentümern per Mehrheitsbeschluss ausschließliche Nutzungsrechte an Gemeinschaftsflächen eingeräumt werden.\n\nJeder Eigentümer kann Beschlüsse der Gemeinschaft innerhalb eines Monats gerichtlich anfechten, wenn sie gegen die Grundsätze ordnungsmäßiger Verwaltung verstoßen. Der Verwalter kann mit einfacher Mehrheit bestellt und abberufen werden.",
+    "real_world_example": "In der Eigentümerversammlung beschließt die Mehrheit, in der Tiefgarage Ladestationen für Elektrofahrzeuge einzubauen. Auch Eigentümer, die dagegen gestimmt haben, müssen den Beschluss hinnehmen, sofern er ordnungsmäßiger Verwaltung entspricht. Jeder Eigentümer kann ihn innerhalb eines Monats gerichtlich anfechten.",
+    "buyer_implications": "Lesen Sie vor dem Kauf die Protokolle der letzten Eigentümerversammlungen. Achten Sie auf strittige Beschlüsse, geplante größere Sanierungen oder Konflikte unter den Eigentümern.",
+    "seller_implications": "Legen Sie laufende Streitigkeiten innerhalb der Gemeinschaft offen. Kaufinteressenten lesen die Versammlungsprotokolle und lassen sich von zerstrittenen Gemeinschaften möglicherweise abschrecken."
+  },
+  "§ 656a BGB": {
+    "source_hash": "0167c634935fd038",
+    "title_en": "Maklervertrag – Textformerfordernis",
+    "one_line_summary": "Maklerverträge über Wohnimmobilien müssen in Textform geschlossen werden, um wirksam zu sein.",
+    "short_summary": "§ 656a BGB (in Kraft seit Dezember 2020) schreibt vor, dass Maklerverträge über den Kauf von Wohnimmobilien in Textform geschlossen werden müssen. Mündliche oder stillschweigende Vereinbarungen sind unwirksam.",
+    "detailed_explanation": "Seit dem 23. Dezember 2020 muss jeder Maklervertrag über den Kauf einer Wohnimmobilie (Wohnungen, Einfamilienhäuser, unbebaute Grundstücke) in Textform im Sinne von § 126b BGB geschlossen werden. Eine E-Mail oder ein schriftlicher Vertrag genügt also, eine mündliche Vereinbarung dagegen nicht.\n\nDie Vorschrift wurde zusammen mit der Regelung zur Teilung der Maklerprovision (§ 656c BGB) eingeführt, um für Transparenz und Verbraucherschutz zu sorgen. Vor dieser Reform wurden Käufer mitunter von Provisionsforderungen von Maklern überrascht, die sie nie förmlich beauftragt hatten.\n\nIst die Textform nicht eingehalten, ist der Maklervertrag nichtig und der Makler hat keinen Anspruch auf Provision – unabhängig davon, ob das Geschäft erfolgreich zustande gekommen ist.",
+    "real_world_example": "Ein Makler zeigt Maria mehrere Wohnungen in München. Eine förmliche Vereinbarung haben die beiden nie unterzeichnet. Nachdem Maria eine der Wohnungen gekauft hat, verlangt der Makler Provision. Nach § 656a BGB hat er keinen wirksamen Anspruch, weil keine Vereinbarung in Textform vorliegt.",
+    "buyer_implications": "Verpflichten Sie sich nie ohne schriftliche Vereinbarung zur Zahlung einer Maklerprovision. Wenn ein Makler auf Sie zukommt, sorgen Sie dafür, dass die Bedingungen (insbesondere die Höhe der Provision) schriftlich festgehalten sind, bevor Sie weitermachen.",
+    "seller_implications": "Wenn Sie einen Makler beauftragen, achten Sie darauf, dass der Vertrag die Textform wahrt. Die Regeln zur Provisionsteilung nach § 656c BGB können sich darauf auswirken, wie die Kosten mit dem Käufer geteilt werden."
+  },
+  "§ 656c BGB": {
+    "source_hash": "8ced1b6beb3fa6d2",
+    "title_en": "Teilung der Maklerprovision",
+    "one_line_summary": "Beauftragt der Verkäufer einen Makler, muss die Provision zu gleichen Teilen mit dem Käufer geteilt werden (höchstens 50:50).",
+    "short_summary": "§ 656c BGB schreibt vor: Wird ein Makler vom Verkäufer beauftragt, ist eine Vereinbarung, nach der der Käufer Provision zahlen muss, nur wirksam, wenn der Verkäufer mindestens den gleichen Anteil trägt. Der Anteil des Käufers wird erst fällig, wenn der Verkäufer seine Zahlung nachgewiesen hat.",
+    "detailed_explanation": "Diese Reform aus dem Jahr 2020 hat die Maklerprovision in Deutschland grundlegend verändert. Früher wurde in vielen Bundesländern die volle Maklerprovision (oft 5–7 % zuzüglich Mehrwertsteuer) allein dem Käufer berechnet. Heute sorgt das Gesetz für eine faire Kostenteilung.\n\nDie wichtigsten Regeln: Beauftragt der Verkäufer den Makler und gibt er die Provisionskosten an den Käufer weiter, darf der Käufer nicht mehr zahlen als der Verkäufer. Die Provision des Käufers ist erst fällig, wenn der Verkäufer seinen Anteil nachweislich gezahlt hat. Entfällt die Zahlungspflicht des Verkäufers, entfällt auch die des Käufers.\n\nDie Regelung gilt für den Kauf von Wohnimmobilien (Wohnungen und Einfamilienhäuser). Geschäfte mit Gewerbeimmobilien fallen nicht darunter.",
+    "real_world_example": "Ein Berliner Verkäufer beauftragt einen Makler mit einer Provision von 7,14 % (inklusive Mehrwertsteuer). Nach § 656c BGB muss der Verkäufer mindestens 3,57 % selbst tragen und darf höchstens 3,57 % an den Käufer weitergeben. Die Zahlung des Käufers wird erst fällig, wenn der Verkäufer nachweist, dass er seinen Anteil gezahlt hat.",
+    "buyer_implications": "Sie sollten nie mehr als die Hälfte der gesamten Maklerprovision zahlen. Lassen Sie sich nachweisen, dass der Verkäufer seinen Anteil gezahlt hat, bevor Sie selbst zahlen. Das kann Ihnen Tausende Euro sparen.",
+    "seller_implications": "Sie müssen mindestens die Hälfte der Maklerprovision tragen. Berücksichtigen Sie das bei Ihren Verkaufskosten. Mehr als die Hälfte können Sie vertraglich nicht auf den Käufer abwälzen.",
+    "court_rulings": {
+      "I ZR 113/22": {
+        "title": "Provisionsteilung gilt für alle Wohnimmobiliengeschäfte",
+        "summary": "Der BGH entschied, dass die Regel zur Provisionsteilung nach § 656c BGB umfassend für alle Käufe von Wohnimmobilien gilt, einschließlich Mehrfamilienhäusern. Der vom Verkäufer beauftragte Makler darf dem Käufer keinen höheren Anteil berechnen, als der Verkäufer zahlt.",
+        "significance": "Das Urteil hat den Anwendungsbereich der Provisionsteilung erweitert und schützt Käufer von Wohnimmobilien aller Gebäudearten zusätzlich vor hohen Kosten."
+      }
+    }
+  },
+  "§ 34c GewO": {
+    "source_hash": "6579453e3641be83",
+    "title_en": "Erlaubnispflicht für Immobilienmakler",
+    "one_line_summary": "Immobilienmakler brauchen in Deutschland eine Erlaubnis der zuständigen Gewerbebehörde, um legal tätig zu sein.",
+    "short_summary": "Nach § 34c GewO braucht jeder, der gewerbsmäßig als Immobilienmakler tätig ist, eine Erlaubnis des örtlichen Gewerbeamts. Voraussetzung sind der Nachweis der Zuverlässigkeit und geordneter Vermögensverhältnisse.",
+    "detailed_explanation": "In Deutschland ist der Beruf des Immobilienmaklers gewerberechtlich geregelt. Wer als Immobilienmakler arbeiten möchte, braucht eine Erlaubnis nach § 34c GewO von der zuständigen Behörde (Gewerbeamt oder IHK).\n\nVoraussetzungen für die Erlaubnis sind ein einwandfreies polizeiliches Führungszeugnis, kein Insolvenzverfahren, eine angemessene Berufshaftpflichtversicherung und der Nachweis geordneter Vermögensverhältnisse. Seit 2018 müssen Makler mit Erlaubnis außerdem alle drei Jahre 20 Stunden Weiterbildung absolvieren (Weiterbildungspflicht).\n\nWer ohne Erlaubnis tätig ist, begeht eine Ordnungswidrigkeit, die mit einer Geldbuße von bis zu 50.000 € geahndet werden kann. Kunden von Maklern ohne Erlaubnis haben bei Streitigkeiten unter Umständen nur eingeschränkte rechtliche Möglichkeiten.",
+    "real_world_example": "Bevor Maria einen Makler beauftragt, prüft sie seine Erlaubnis nach § 34c GewO: Sie fragt nach der Erlaubnisnummer und lässt sie vom örtlichen Gewerbeamt bestätigen. So schützt sie sich vor Anbietern ohne Erlaubnis, die möglicherweise keine Berufshaftpflichtversicherung haben.",
+    "buyer_implications": "Prüfen Sie immer, ob Ihr Immobilienmakler eine gültige Erlaubnis nach § 34c GewO hat. Fragen Sie nach der Erlaubnisnummer und der ausstellenden Behörde. So stellen Sie sicher, dass der Makler beruflich verantwortlich und versichert ist.",
+    "seller_implications": "Beauftragen Sie nur Makler mit Erlaubnis. Beauftragen Sie einen Makler ohne Erlaubnis, ist der Maklervertrag möglicherweise nicht durchsetzbar, und Ihnen fehlt im Schadensfall unter Umständen der Versicherungsschutz."
+  }
+}
