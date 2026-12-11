@@ -44,6 +44,8 @@ test.describe("toast heading", () => {
     await page.getByRole("button", { name: "Speichern" }).click()
 
     await expect(page.getByText("Erledigt!")).toBeVisible()
-    await expect(page.getByText("Ihre Angaben wurden gespeichert")).toBeVisible()
+    await expect(
+      page.getByText("Ihre Angaben wurden gespeichert"),
+    ).toBeVisible()
   })
 })
