@@ -126,7 +126,10 @@ function StepCard(props: IProps) {
         className={cn("px-4 py-3", hasBody && "cursor-pointer select-none")}
         onClick={handleToggleExpanded}
       >
-        <div className="flex items-center gap-2">
+        {/* min-w-0: the header is a grid whose items would otherwise grow to
+            their min-content width and push the badges and description past
+            the card's right edge on a phone. */}
+        <div className="flex min-w-0 items-center gap-2">
           {hasBody && (
             <ChevronRight
               className={cn(
@@ -147,7 +150,13 @@ function StepCard(props: IProps) {
             {t("stepCard.step", { number: step.step_number })}
           </span>
           <span className="text-xs text-muted-foreground">·</span>
-          <CardTitle className="min-w-0 truncate text-sm" title={step.title}>
+          <CardTitle
+            className={cn(
+              "min-w-0 text-sm",
+              isExpanded ? "break-words" : "truncate",
+            )}
+            title={step.title}
+          >
             {step.title}
           </CardTitle>
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -168,7 +177,7 @@ function StepCard(props: IProps) {
           </div>
         </div>
         {isExpanded && step.description && (
-          <CardDescription className="mt-1 pl-6">
+          <CardDescription className="mt-1 min-w-0 break-words pl-6">
             {step.description}
           </CardDescription>
         )}
