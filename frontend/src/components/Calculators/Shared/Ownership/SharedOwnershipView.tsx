@@ -9,6 +9,7 @@
 import { Building2, Scale, User } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
+import { getNumberLocale } from "@/i18n/locales"
 import type { OwnershipComparisonPublic } from "@/models/ownershipComparison"
 import { SharedFieldGrid } from "../SharedFieldGrid"
 
@@ -33,9 +34,13 @@ const STRUCTURE_LABELS: Record<
   similar: "Both similar",
 }
 
-const PERCENT = new Intl.NumberFormat("de-DE", {
-  maximumFractionDigits: 1,
-})
+/** "12.5%" / "12,5 %": a percentage in the site language, one decimal. */
+function formatPercentValue(value: number): string {
+  return new Intl.NumberFormat(getNumberLocale(), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(value / 100)
+}
 
 /******************************************************************************
                               Components
@@ -67,7 +72,7 @@ function SharedOwnershipView(props: Readonly<IProps>) {
             value:
               comparison.advantagePercent === null
                 ? "Not meaningful"
-                : `${PERCENT.format(comparison.advantagePercent)} %`,
+                : formatPercentValue(comparison.advantagePercent),
           },
           // Rental cash flow only, before exit tax: shown when the GmbH wins.
           ...(structure === "gmbh"

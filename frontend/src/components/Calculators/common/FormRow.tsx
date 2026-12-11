@@ -52,7 +52,14 @@ function FormRow(props: IProps) {
         {hint && !error && (
           <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
         )}
-        {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+        {error && (
+          <p
+            id={htmlFor ? `${htmlFor}-error` : undefined}
+            className="mt-1 text-xs text-destructive"
+          >
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )

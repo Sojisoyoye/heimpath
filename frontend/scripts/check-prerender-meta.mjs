@@ -11,7 +11,11 @@ const REQUIRED = [
   ["og:image", /<meta\s[^>]*property="og:image"[^>]*>/g],
   ["og:title", /<meta\s[^>]*property="og:title"[^>]*>/g],
   ["description", /<meta\s[^>]*name="description"[^>]*>/g],
+  ["title", /<title[\s>]/g],
+  ["twitter:title", /<meta\s[^>]*name="twitter:title"[^>]*>/g],
 ]
+// At most one: pages without a canonical path have none.
+const AT_MOST_ONE = [["canonical", /<link\s[^>]*rel="canonical"[^>]*>/g]]
 
 /** Every dist/**\/index.html except the SSR bundle. */
 function pages(dir) {
@@ -31,6 +35,12 @@ for (const file of files) {
   for (const [label, pattern] of REQUIRED) {
     const count = head.match(pattern)?.length ?? 0
     if (count !== 1) {
+      problems.push(`${relative(distDir, file)}: ${count} × ${label}`)
+    }
+  }
+  for (const [label, pattern] of AT_MOST_ONE) {
+    const count = head.match(pattern)?.length ?? 0
+    if (count > 1) {
       problems.push(`${relative(distDir, file)}: ${count} × ${label}`)
     }
   }

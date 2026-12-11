@@ -325,7 +325,7 @@ test.describe("transactions on a phone", () => {
 
     const cards = page.getByTestId("transaction-card")
     await expect(cards).toHaveCount(TRANSACTIONS.length)
-    await expect(cards.first()).toContainText("1.11.2026")
+    await expect(cards.first()).toContainText("Nov 1, 2026")
     await expect(cards.first()).toContainText("Rent income")
     await expect(cards.first()).toContainText("+€1,350.00")
     await expect(

@@ -32,6 +32,10 @@
   "pass": {
     "priceEur": 89,
     "durationMonths": 12,
-    "source": "Defaults of PASS_PRICE_EUR and PASS_DURATION_MONTHS in backend/app/core/config.py (served by GET /subscriptions/passes); checked by test_marketing_claims.py"
+    "vatNotes": {
+      "inclusive": "incl. VAT",
+      "kleinunternehmer": "no VAT is charged under §19 UStG (small business)"
+    },
+    "source": "Defaults of PASS_PRICE_EUR and PASS_DURATION_MONTHS in backend/app/core/config.py (served by GET /subscriptions/passes); checked by test_marketing_claims.py. vatNotes: VAT_NOTES in backend/app/core/passes.py, chosen by VAT_MODE / VITE_VAT_MODE; checked by test_passes.py"
   }
 }

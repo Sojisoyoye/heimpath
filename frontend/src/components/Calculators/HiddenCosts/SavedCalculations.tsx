@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 
 import { GERMAN_STATES } from "@/common/constants"
 import { formatEur } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import type { HiddenCostCalculationSummary } from "@/models/calculator"
 import { CalculatorSection } from "../common/CalculatorLayout"
 import { DeleteSavedButton } from "../common/DeleteSavedButton"
@@ -54,7 +55,7 @@ function SavedCalculations(props: Readonly<IProps>) {
                       amount: formatEur(calc.totalCostOfOwnership),
                     })}
                     {" · "}
-                    {new Date(calc.createdAt).toLocaleDateString("de-DE")}
+                    {formatDate(calc.createdAt, { dateStyle: "medium" })}
                   </p>
                 </div>
                 <DeleteSavedButton

@@ -103,7 +103,11 @@
       "destination": "https://api.staging.heimpath.com/api/v1/og/:kind/:shareId"
     },
     {
-      "source": "/:route(admin|articles|bank-account-guide|calculators|checklist|contract-explainer|dashboard|documents|evaluate|glossary|guides|journeys|laws|learn|login|mortgage-guide|mortgages|notifications|portfolio|professionals|recover-password|reset-password|search|settings|shared|signup|unsubscribe|verify-email|viewing-checklist)/:rest*",
+      "source": "/:route(admin|articles|bank-account-guide|checklist|contract-explainer|dashboard|documents|evaluate|glossary|guides|journeys|laws|learn|login|mortgage-guide|mortgages|notifications|portfolio|professionals|recover-password|reset-password|search|settings|shared|signup|unsubscribe|verify-email|viewing-checklist)/:rest*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:route(calculators)",
       "destination": "/index.html"
     },
     {

@@ -142,7 +142,7 @@ test.describe("evaluate: two steps", () => {
     )
 
     await page.getByRole("button", { name: "Change the numbers" }).click()
-    await expect(page.locator("#purchasePrice")).toHaveValue("189.000")
+    await expect(page.locator("#purchasePrice")).toHaveValue("189,000")
     await expect(page.locator("#rentPerSqm")).toHaveValue("9.4")
   })
 
@@ -311,7 +311,7 @@ test.describe("evaluate: a saved evaluation from your properties", () => {
       ).toBe(draft)
 
       await page.getByRole("button", { name: "Change the numbers" }).click()
-      await expect(page.locator("#purchasePrice")).toHaveValue("189.000")
+      await expect(page.locator("#purchasePrice")).toHaveValue("189,000")
 
       // Once the numbers change they're no longer the saved property's.
       await page.locator("#purchasePrice").fill("199000")
@@ -441,7 +441,7 @@ test.describe("evaluate: when the calculation fails", () => {
 
     // Change the numbers goes back with the values kept.
     await error.getByRole("button", { name: "Change the numbers" }).click()
-    await expect(page.locator("#purchasePrice")).toHaveValue("189.000")
+    await expect(page.locator("#purchasePrice")).toHaveValue("189,000")
     await page.getByRole("button", { name: "See the result" }).click()
     await expect(error).toBeVisible({ timeout: 15000 })
 

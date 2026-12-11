@@ -3,19 +3,24 @@ import path from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackRouter } from "@tanstack/router-plugin/vite"
 import react from "@vitejs/plugin-react-swc"
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig, loadEnv, type Plugin } from "vite"
 
 /**
- * Fills %PASS_PRICE_EUR% and %PASS_DURATION_MONTHS% in index.html (JSON-LD
- * offer) from marketing.json, so the pass price lives in one place.
+ * Fills %PASS_PRICE_EUR%, %PASS_DURATION_MONTHS% and %VAT_NOTE% in index.html
+ * (JSON-LD offer) from marketing.json, so the pass price and the VAT wording
+ * (picked by VITE_VAT_MODE, as on the pricing page) live in one place.
  */
-function passPriceHtml(): Plugin {
+function passPriceHtml(vatMode: string | undefined): Plugin {
   const marketing = JSON.parse(
     readFileSync(
       path.resolve(__dirname, "src/common/constants/marketing.json"),
       "utf-8",
     ),
   )
+  const vatNote =
+    vatMode === "kleinunternehmer"
+      ? marketing.pass.vatNotes.kleinunternehmer
+      : marketing.pass.vatNotes.inclusive
   return {
     name: "heimpath-pass-price",
     transformIndexHtml: {
@@ -26,13 +31,14 @@ function passPriceHtml(): Plugin {
           .replaceAll(
             "%PASS_DURATION_MONTHS%",
             String(marketing.pass.durationMonths),
-          ),
+          )
+          .replaceAll("%VAT_NOTE%", vatNote),
     },
   }
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   build: {
     // Disable Vite's inline modulepreload polyfill so it doesn't violate
     // the `script-src 'self'` CSP directive (the polyfill is only needed
@@ -73,6 +79,8 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
-    passPriceHtml(),
+    passPriceHtml(
+      process.env.VITE_VAT_MODE ?? loadEnv(mode, process.cwd()).VITE_VAT_MODE,
+    ),
   ],
-})
+}))

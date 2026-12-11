@@ -6,6 +6,7 @@
 import { useTranslation } from "react-i18next"
 
 import { formatEur } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import type { FinancingAssessmentSummary } from "@/models/calculator"
 import { CalculatorSection } from "../common/CalculatorLayout"
 import { DeleteSavedButton } from "../common/DeleteSavedButton"
@@ -53,7 +54,7 @@ function SavedAssessments(props: Readonly<IProps>) {
                     />
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {new Date(a.createdAt).toLocaleDateString("de-DE")}
+                    {formatDate(a.createdAt, { dateStyle: "medium" })}
                   </p>
                 </div>
                 <DeleteSavedButton

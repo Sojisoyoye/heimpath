@@ -146,7 +146,9 @@ function OwnershipComparison(props: Readonly<IProps>) {
   return (
     <div className={cn("space-y-6", className)}>
       <SavedLinkNote status={savedLinkStatus} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* minmax(0,1fr) columns: a grid item's min-width is its content by
+          default, so the wide breakdown table pushed both cards past 390px. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         {/* Input Form */}
         <OwnershipComparisonForm
           // Remount with the saved numbers once they have loaded

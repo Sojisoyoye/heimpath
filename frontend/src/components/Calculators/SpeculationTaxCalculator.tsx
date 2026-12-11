@@ -17,7 +17,7 @@ import {
 } from "recharts"
 import Colors from "@/common/styles/Colors"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatNumber } from "@/common/utils/formatters"
 import { AssumptionsNote } from "@/components/Common/AssumptionsNote"
 import { Button } from "@/components/ui/button"
 import {
@@ -403,7 +403,7 @@ function SpeculationTaxCalculator({ className }: Readonly<IProps>) {
 
   /** Format price input display value (localized, digits only). */
   const priceDisplay = (raw: string) =>
-    raw ? Number.parseInt(raw, 10).toLocaleString("de-DE") : ""
+    raw ? formatNumber(Number.parseInt(raw, 10)) : ""
 
   return (
     <div className={cn("space-y-6", className)}>

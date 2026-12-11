@@ -6,6 +6,7 @@ import {
   Outlet,
 } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
+import { DEFAULT_TITLE, seoMeta } from "@/common/seo"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
 import ErrorComponent from "@/components/Common/ErrorComponent"
 import NotFound from "@/components/Common/NotFound"
@@ -19,6 +20,10 @@ interface IRouterContext {
 }
 
 export const Route = createRootRouteWithContext<IRouterContext>()({
+  // Site-wide defaults; a route's own head() overrides them tag by tag.
+  // Every page then gets its tags from <HeadContent />, and main.tsx drops
+  // the static copies from index.html so none is doubled.
+  head: () => seoMeta({ title: DEFAULT_TITLE }),
   component: () => (
     <>
       <HeadContent />

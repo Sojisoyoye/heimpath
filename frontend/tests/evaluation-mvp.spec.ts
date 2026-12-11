@@ -51,7 +51,7 @@ test.describe("property evaluation core loop", () => {
     await page.getByTestId("import-listing-submit").click()
 
     await expect(page.getByTestId("import-summary")).toContainText("price")
-    await expect(page.locator("#purchasePrice")).toHaveValue("299.000")
+    await expect(page.locator("#purchasePrice")).toHaveValue("299,000")
     await expect(page.locator("#squareMeters")).toHaveValue("62")
     await expect(page.locator("#stateCode")).toContainText("Berlin")
     await expect(page.locator("#hausgeldNonAllocable")).toHaveValue("90")

@@ -8,6 +8,7 @@ import { ArrowLeft, Edit, MapPin, Plus, Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { formatEur } from "@/common/utils"
+import { formatDate } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -52,8 +53,8 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const formatDate = (dateStr: string | null) =>
-  dateStr ? new Date(dateStr).toLocaleDateString("de-DE") : "-"
+const formatShortDate = (dateStr: string | null) =>
+  dateStr ? formatDate(dateStr, { dateStyle: "medium" }) : "-"
 
 /******************************************************************************
                               Components
@@ -257,8 +258,8 @@ function PropertyDetailPage(props: Readonly<IProps>) {
                 </p>
                 {property.leaseStartDate && (
                   <p className="text-sm text-muted-foreground">
-                    Lease: {formatDate(property.leaseStartDate)} -{" "}
-                    {formatDate(property.leaseEndDate)}
+                    Lease: {formatShortDate(property.leaseStartDate)} -{" "}
+                    {formatShortDate(property.leaseEndDate)}
                   </p>
                 )}
               </CardContent>
