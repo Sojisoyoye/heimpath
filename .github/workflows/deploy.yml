@@ -207,6 +207,8 @@ jobs:
   # Blocks production until the Impressum has real company data (§5 DDG).
   # Runs before the approval gate so no one approves a deploy that would fail,
   # and gates both prod jobs so production is never half-deployed.
+  # Also checks the live Stripe settings, so a deploy that would sell with a
+  # sandbox key (or not at all) is stopped before anyone approves it.
   legal-preflight:
     runs-on: ubuntu-latest
     steps:
@@ -217,6 +219,32 @@ jobs:
         working-directory: frontend
         env:
           ENFORCE_LEGAL_PLACEHOLDERS: "true"
+
+      # Production reads its own PROD_* names, never the staging sandbox ones.
+      # Only prefixes are checked; no value is printed.
+      - name: Check production Stripe settings
+        env:
+          PROD_STRIPE_SECRET_KEY: ${{ secrets.PROD_STRIPE_SECRET_KEY }}
+          PROD_STRIPE_WEBHOOK_SECRET: ${{ secrets.PROD_STRIPE_WEBHOOK_SECRET }}
+          PROD_STRIPE_PASS_PRICE_ID: ${{ vars.PROD_STRIPE_PASS_PRICE_ID }}
+        run: |
+          fail=0
+          case "$PROD_STRIPE_SECRET_KEY" in
+            sk_live_*|rk_live_*) ;;
+            "") echo "::error::Secret PROD_STRIPE_SECRET_KEY is not set"; fail=1 ;;
+            *) echo "::error::PROD_STRIPE_SECRET_KEY is not a live key (must start with sk_live_ or rk_live_)"; fail=1 ;;
+          esac
+          case "$PROD_STRIPE_WEBHOOK_SECRET" in
+            whsec_*) ;;
+            "") echo "::error::Secret PROD_STRIPE_WEBHOOK_SECRET is not set"; fail=1 ;;
+            *) echo "::error::PROD_STRIPE_WEBHOOK_SECRET must start with whsec_"; fail=1 ;;
+          esac
+          case "$PROD_STRIPE_PASS_PRICE_ID" in
+            price_*) ;;
+            "") echo "::error::Variable PROD_STRIPE_PASS_PRICE_ID is not set"; fail=1 ;;
+            *) echo "::error::PROD_STRIPE_PASS_PRICE_ID must start with price_"; fail=1 ;;
+          esac
+          exit "$fail"
 
   await-approval:
     needs: [smoke-tests, legal-preflight]
@@ -261,39 +289,45 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           # Signup bot check: Cloudflare Turnstile secret (unset = check off).
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          # Live Stripe for the HeimPath Pass, from production-only names
+          # (legal-preflight checks they are set and live).
+          STRIPE_SECRET_KEY: ${{ secrets.PROD_STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.PROD_STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PASS_PRICE_ID: ${{ vars.PROD_STRIPE_PASS_PRICE_ID }}
+          # Kleinunternehmer (§19 UStG): no VAT charged, so no Stripe Tax.
+          # Fixed here so production never falls back to "incl. VAT" wording.
+          VAT_MODE: kleinunternehmer
+          STRIPE_AUTOMATIC_TAX: "false"
         with:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
           script: |
             set -e
             cd /opt/heimpath
 
-            # Sync LLM_API_KEY from the GitHub secret into the server env file,
-            # so the key is managed in one place (no manual edits on the box).
-            # Skipped when the secret is unset; the legacy ANTHROPIC_API_KEY in
-            # the file keeps working as a fallback.
-            if [ -n "${LLM_API_KEY}" ]; then
-              ENV_FILE=.env
+            # Sync settings from GitHub secrets/variables into the server env
+            # file, so they are managed in one place (no manual edits on the
+            # box). A key whose secret/variable is unset is left untouched;
+            # for LLM_API_KEY the legacy ANTHROPIC_API_KEY keeps working.
+            ENV_FILE=.env
+            sync_env() {
+              name="$1"
+              value="$(printenv "$name" || true)"
+              [ -n "$value" ] || return 0
               TMP_ENV=$(mktemp)
-              grep -v '^LLM_API_KEY=' "${ENV_FILE}" > "${TMP_ENV}" || true
-              printf 'LLM_API_KEY=%s\n' "${LLM_API_KEY}" >> "${TMP_ENV}"
+              grep -v "^${name}=" "${ENV_FILE}" > "${TMP_ENV}" || true
+              printf '%s=%s\n' "$name" "$value" >> "${TMP_ENV}"
               cat "${TMP_ENV}" > "${ENV_FILE}"
               rm -f "${TMP_ENV}"
-              echo "LLM_API_KEY synced to ${ENV_FILE}"
-            fi
-
-            # Same for the Turnstile secret of the signup bot check.
-            if [ -n "${TURNSTILE_SECRET_KEY}" ]; then
-              ENV_FILE=.env
-              TMP_ENV=$(mktemp)
-              grep -v '^TURNSTILE_SECRET_KEY=' "${ENV_FILE}" > "${TMP_ENV}" || true
-              printf 'TURNSTILE_SECRET_KEY=%s\n' "${TURNSTILE_SECRET_KEY}" >> "${TMP_ENV}"
-              cat "${TMP_ENV}" > "${ENV_FILE}"
-              rm -f "${TMP_ENV}"
-              echo "TURNSTILE_SECRET_KEY synced to ${ENV_FILE}"
-            fi
+              echo "${name} synced to ${ENV_FILE}"
+            }
+            for key in LLM_API_KEY TURNSTILE_SECRET_KEY STRIPE_SECRET_KEY \
+                       STRIPE_WEBHOOK_SECRET STRIPE_PASS_PRICE_ID VAT_MODE \
+                       STRIPE_AUTOMATIC_TAX; do
+              sync_env "$key"
+            done
 
             # Drop a model override that names a retired Claude model, so the
             # app default (a current model) applies.
@@ -350,6 +384,7 @@ jobs:
             --yes \
             --build-env VITE_API_URL=${{ vars.PROD_API_URL }} \
             --build-env VITE_SENTRY_DSN=${{ vars.PROD_FRONTEND_SENTRY_DSN }} \
+            --build-env VITE_VAT_MODE=kleinunternehmer \
             --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
             --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
             --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }} \

@@ -46,19 +46,25 @@ step 11), using the trading name chosen on 11 Dec 2026.
 
 ## 3. Production settings that differ from staging (check before deploying)
 
-- [ ] **VAT mode.** The staging deploy syncs `VAT_MODE` and builds the
-      frontend with `VITE_VAT_MODE`; the **production deploy does neither**.
-      The backend default is `inclusive`, which shows "incl. VAT" wording
-      that would be wrong for a Kleinunternehmer. Pass
-      `VITE_VAT_MODE=kleinunternehmer` to the prod frontend build and set
-      `VAT_MODE=kleinunternehmer` on the prod backend.
-- [ ] **Stripe live mode.** Staging uses a Stripe sandbox. The prod deploy
-      does not sync any Stripe settings, so prod needs the **live**
-      `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (for a live webhook
-      pointing at the prod API) and `STRIPE_PASS_PRICE_ID` (a live €89
-      Kleinunternehmer price), plus `STRIPE_AUTOMATIC_TAX=false`. Set them
-      in `/opt/heimpath/.env`, or add prod-specific secrets and sync them
-      in the deploy workflow.
+- [x] **VAT mode.** The prod deploy fixes `VAT_MODE=kleinunternehmer` and
+      `STRIPE_AUTOMATIC_TAX=false` on the backend and builds the frontend
+      with `VITE_VAT_MODE=kleinunternehmer`. Nothing to set. If you ever
+      leave the Kleinunternehmer scheme, change these three in
+      `.github/workflows/deploy.yml`.
+- [ ] **Stripe live mode.** Staging uses a Stripe sandbox; prod reads its
+      own names, never the staging ones. In Stripe live mode create the
+      €89 Pass price (one-time, EUR) and a webhook to
+      `https://api.heimpath.com/api/v1/subscriptions/webhook` (same events as
+      the staging webhook). Then
+      add, under GitHub → Settings → Secrets and variables → Actions, as
+      **repository** entries (not in the "staging" or "production"
+      environment, which the prod jobs do not read):
+      - secret `PROD_STRIPE_SECRET_KEY` (starts `sk_live_` or `rk_live_`)
+      - secret `PROD_STRIPE_WEBHOOK_SECRET` (starts `whsec_`)
+      - variable `PROD_STRIPE_PASS_PRICE_ID` (starts `price_`)
+
+      The `legal-preflight` job checks all three before the approval
+      prompt and stops the deploy if one is missing or is a test key.
 - [ ] **Turnstile.** `TURNSTILE_SITE_KEY` (variable) and
       `TURNSTILE_SECRET_KEY` (secret) are in GitHub, and the prod deploy
       already passes both. The Cloudflare widget must list `heimpath.com`
