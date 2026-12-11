@@ -5,20 +5,17 @@
  * and the first clauses. No owner data, purchase price or notary checklist.
  */
 
-import { Link } from "@tanstack/react-router"
-import { ArrowRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { FEATURES } from "@/common/constants/features"
 import { isValidShareId } from "@/common/utils/shareLinks"
 import {
   getSharedStatus,
-  type ISharedResultMessageCopy,
   SharedResultCta,
-  type SharedResultMessageStatus,
   SharedResultPage,
+  SharedSignupCta,
+  useSharedMessageCopy,
 } from "@/components/Calculators/Shared"
-import { Button } from "@/components/ui/button"
 import { useSharedContractAnalysis } from "@/hooks/queries/useContractQueries"
 import type { ContractSharedPreview } from "@/models/contract"
 import { AnalysisSummaryCard, OverallRiskBadge } from "./AnalysisSummary"
@@ -37,59 +34,12 @@ interface IViewProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const SIGNUP_PATH = "/signup"
-
-/******************************************************************************
                               Functions
 ******************************************************************************/
-
-/** Message copy for the not-found, unavailable and error states. */
-function useMessageCopy(): Record<
-  SharedResultMessageStatus,
-  ISharedResultMessageCopy
-> {
-  const { t } = useTranslation("contract")
-  return {
-    "not-found": {
-      heading: t("shared.notFoundHeading"),
-      message: t("shared.notFoundMessage"),
-    },
-    unavailable: {
-      heading: t("shared.unavailableHeading"),
-      message: t("shared.unavailableMessage"),
-    },
-    error: {
-      heading: t("shared.errorHeading"),
-      message: t("shared.errorMessage"),
-    },
-  }
-}
 
 /******************************************************************************
                               Components
 ******************************************************************************/
-
-/** Call to action: try HeimPath (the explainer needs an account). */
-function TryHeimPathCta() {
-  const { t } = useTranslation("contract")
-  return (
-    <SharedResultCta
-      heading={t("shared.ctaHeading")}
-      description={t("shared.ctaDescription")}
-      action={
-        <Button asChild size="lg">
-          <Link to={SIGNUP_PATH}>
-            {t("shared.ctaLabel")}
-            <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
-      }
-    />
-  )
-}
 
 /** Overall risk, analysis language, summary and the preview clauses. */
 function SharedContractAnalysisView(props: Readonly<IViewProps>) {
@@ -146,7 +96,7 @@ function SharedContractAnalysisView(props: Readonly<IViewProps>) {
 /** Shown while the contract explainer is switched off. Makes no API call. */
 function SharedContractAnalysisUnavailable() {
   const { t } = useTranslation("contract")
-  const messages = useMessageCopy()
+  const messages = useSharedMessageCopy("contract")
   return (
     <SharedResultPage
       status="unavailable"
@@ -164,7 +114,7 @@ function SharedContractAnalysisContent(props: Readonly<IProps>) {
   const { shareId } = props
   const { t } = useTranslation("contract")
   const { t: tDisclaimer } = useTranslation("disclaimer")
-  const messages = useMessageCopy()
+  const messages = useSharedMessageCopy("contract")
   const isValidId = isValidShareId(shareId)
   const query = useSharedContractAnalysis(isValidId ? shareId : "")
   const { data } = query
@@ -179,7 +129,7 @@ function SharedContractAnalysisContent(props: Readonly<IProps>) {
       disclaimerNote={tDisclaimer("aiOutput")}
       messages={messages}
       onRetry={() => query.refetch()}
-      cta={<TryHeimPathCta />}
+      cta={<SharedSignupCta namespace="contract" />}
     >
       {data && <SharedContractAnalysisView analysis={data} />}
     </SharedResultPage>

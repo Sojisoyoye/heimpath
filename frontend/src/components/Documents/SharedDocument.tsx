@@ -5,20 +5,17 @@
  * page in German and English. No filename, owner data or AI analyses.
  */
 
-import { Link } from "@tanstack/react-router"
-import { ArrowRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { FEATURES } from "@/common/constants/features"
 import { isValidShareId } from "@/common/utils/shareLinks"
 import {
   getSharedStatus,
-  type ISharedResultMessageCopy,
   SharedResultCta,
-  type SharedResultMessageStatus,
   SharedResultPage,
+  SharedSignupCta,
+  useSharedMessageCopy,
 } from "@/components/Calculators/Shared"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useSharedDocument } from "@/hooks/queries/useDocumentQueries"
 import type { DocumentDetail, TranslatedPage } from "@/models/document"
@@ -43,12 +40,6 @@ interface IPageTextProps {
 }
 
 /******************************************************************************
-                              Constants
-******************************************************************************/
-
-const SIGNUP_PATH = "/signup"
-
-/******************************************************************************
                               Functions
 ******************************************************************************/
 
@@ -63,50 +54,9 @@ function languageName(code: string, uiLanguage: string): string {
   }
 }
 
-/** Message copy for the not-found, unavailable and error states. */
-function useMessageCopy(): Record<
-  SharedResultMessageStatus,
-  ISharedResultMessageCopy
-> {
-  const { t } = useTranslation("documents")
-  return {
-    "not-found": {
-      heading: t("shared.notFoundHeading"),
-      message: t("shared.notFoundMessage"),
-    },
-    unavailable: {
-      heading: t("shared.unavailableHeading"),
-      message: t("shared.unavailableMessage"),
-    },
-    error: {
-      heading: t("shared.errorHeading"),
-      message: t("shared.errorMessage"),
-    },
-  }
-}
-
 /******************************************************************************
                               Components
 ******************************************************************************/
-
-/** Call to action: try HeimPath (document translation needs an account). */
-function TryHeimPathCta() {
-  const { t } = useTranslation("documents")
-  return (
-    <SharedResultCta
-      heading={t("shared.ctaHeading")}
-      description={t("shared.ctaDescription")}
-      action={
-        <Button asChild size="lg">
-          <Link to={SIGNUP_PATH}>
-            {t("shared.ctaLabel")}
-            <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
-      }
-    />
-  )
-}
 
 /** One side of the page: the German original or the English translation. */
 function PageText(props: Readonly<IPageTextProps>) {
@@ -182,7 +132,7 @@ function SharedDocumentView(props: Readonly<IViewProps>) {
 /** Shown while documents are switched off. Makes no API call. */
 function SharedDocumentUnavailable() {
   const { t } = useTranslation("documents")
-  const messages = useMessageCopy()
+  const messages = useSharedMessageCopy("documents")
   return (
     <SharedResultPage
       status="unavailable"
@@ -200,7 +150,7 @@ function SharedDocumentContent(props: Readonly<IProps>) {
   const { shareId } = props
   const { t } = useTranslation("documents")
   const { t: tDisclaimer } = useTranslation("disclaimer")
-  const messages = useMessageCopy()
+  const messages = useSharedMessageCopy("documents")
   const isValidId = isValidShareId(shareId)
   const query = useSharedDocument(isValidId ? shareId : "")
   const { data } = query
@@ -215,7 +165,7 @@ function SharedDocumentContent(props: Readonly<IProps>) {
       disclaimerNote={tDisclaimer("aiOutput")}
       messages={messages}
       onRetry={() => query.refetch()}
-      cta={<TryHeimPathCta />}
+      cta={<SharedSignupCta namespace="documents" />}
     >
       {data && <SharedDocumentView document={data} />}
     </SharedResultPage>
