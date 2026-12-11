@@ -146,9 +146,12 @@ TERMS: list[dict] = [
             "A Makler is a real estate agent or broker who connects buyers and sellers (or landlords "
             "and tenants). In Germany, agents must hold a trade license (Gewerbeerlaubnis) under "
             "§ 34c GewO and follow specific regulations.\n\n"
-            "Since December 2020, the buyer-seller commission split law (Bestellerprinzip for sales) "
-            "requires that whoever hires the agent pays at least half the commission. Commission rates "
-            "vary by state, typically 3-7% of the purchase price (split between buyer and seller). "
+            "Since December 2020, §§ 656a-656d BGB govern the commission when you buy an apartment "
+            "or a single-family home: if the agent works for both buyer and seller, the commission "
+            "is split equally; if only the seller hired the agent, the buyer can be asked to pay at "
+            "most half, and only once the seller has paid their share. (The Bestellerprinzip, where "
+            "whoever hires the agent pays, applies to rentals.) Commission rates vary by state, "
+            "typically 3-7% of the purchase price (split between buyer and seller). "
             "The agent earns their commission only upon successful completion of the transaction."
         ),
         "example_usage": "Our Makler found three suitable apartments and arranged viewings within a week.",
