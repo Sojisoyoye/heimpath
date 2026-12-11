@@ -6,6 +6,7 @@ Idempotent: skips terms that already exist (matched by slug).
 
 import logging
 import re
+import unicodedata
 import uuid
 
 from sqlmodel import Session, select
@@ -22,6 +23,9 @@ def _slugify(term: str) -> str:
     # Replace umlauts
     slug = slug.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
     slug = slug.replace("ß", "ss")
+    # Drop other accents ("exposé" -> "expose")
+    slug = unicodedata.normalize("NFKD", slug)
+    slug = "".join(c for c in slug if not unicodedata.combining(c))
     # Replace spaces and special chars with hyphens
     slug = re.sub(r"[^a-z0-9]+", "-", slug)
     return slug.strip("-")
@@ -77,7 +81,8 @@ TERMS: list[dict] = [
             "The Grundbuch is Germany's official land registry, maintained by local district courts "
             "(Amtsgerichte). It provides a legally binding record of property ownership, mortgages, "
             "easements, and other rights or restrictions attached to a piece of real estate.\n\n"
-            "The Grundbuch is divided into three sections (Abteilungen): Abteilung I lists the "
+            "Besides the inventory of the property (Bestandsverzeichnis), the Grundbuch has three "
+            "sections (Abteilungen): Abteilung I lists the "
             "current owner(s), Abteilung II records encumbrances and restrictions (e.g., rights of "
             "way, building restrictions), and Abteilung III records mortgages and land charges "
             "(Grundschulden). Ownership is only legally transferred once the new owner is entered "
@@ -222,8 +227,9 @@ TERMS: list[dict] = [
             "The tax is triggered by the notarized purchase contract and must be paid before the "
             "ownership transfer can be completed. The tax office (Finanzamt) issues a clearance "
             "certificate (Unbedenklichkeitsbescheinigung) after payment, which is required for the "
-            "land registry update. This tax cannot be financed through a mortgage — it must come "
-            "from the buyer's own funds."
+            "land registry update. Banks usually expect the buying costs, including the "
+            "Grunderwerbsteuer, to come from your own funds; some lenders finance up to 110% of "
+            "the price including buying costs, at higher interest rates."
         ),
         "example_usage": "In Berlin, the Grunderwerbsteuer is 6.0%, so on a €400,000 apartment, you would owe €24,000 in transfer tax alone.",
         "related_terms": ["nebenkosten", "notarkosten", "grundsteuer"],
@@ -269,8 +275,11 @@ TERMS: list[dict] = [
         "definition_short": "The commission fee paid to the real estate agent upon successful sale.",
         "definition_long": (
             "Maklerprovision is the commission paid to the real estate agent (Makler) for facilitating "
-            "a property sale. Since December 2020, the law requires that whoever hired the agent pays "
-            "at least half the commission for residential properties.\n\n"
+            "a property sale. Since December 2020, §§ 656a-656d BGB govern the commission when a "
+            "consumer buys an apartment or a single-family home: if the agent works for both buyer "
+            "and seller, the commission is split equally; if only the seller hired the agent, the "
+            "buyer can be asked to pay at most half, and only once the seller has paid their share. "
+            "(The Bestellerprinzip, where whoever hires the agent pays, applies to rentals.)\n\n"
             "Commission rates vary by region: in most states, it is 3.0-3.57% for each party (buyer "
             "and seller), totaling 6-7.14% including VAT. In some states, the seller traditionally "
             "pays the full commission. The commission is only due after the purchase contract is "
@@ -418,7 +427,10 @@ TERMS: list[dict] = [
             "better loan terms (lower Beleihungsauslauf). 100% financing (without Eigenkapital) "
             "is rare in Germany and reserved for borrowers with excellent income and credit profiles."
         ),
-        "example_usage": "We had €100,000 in Eigenkapital — enough to cover the 20% down payment plus all Nebenkosten for our €400,000 apartment.",
+        "example_usage": (
+            "For our €400,000 apartment we needed about €120,000 in Eigenkapital: €80,000 for the "
+            "20% down payment plus about €40,000 (roughly 10%) for the Nebenkosten."
+        ),
         "related_terms": ["darlehen", "beleihungsauslauf", "nebenkosten"],
     },
     {
@@ -480,7 +492,8 @@ TERMS: list[dict] = [
         "category": GlossaryCategory.LEGAL.value,
         "definition_short": "The foundational civil law code governing contracts, property, and obligations in Germany.",
         "definition_long": (
-            "The Bürgerliches Gesetzbuch (BGB) is Germany's civil code, enacted in 1900. It is the "
+            "The Bürgerliches Gesetzbuch (BGB) is Germany's civil code, enacted in 1896 and in force "
+            "since 1 January 1900. It is the "
             "primary source of private law governing contractual relationships, property rights, "
             "family law, and inheritance. For real estate, key sections include Book 2 (Law of "
             "Obligations, especially purchase contracts) and Book 3 (Property Law).\n\n"
@@ -686,13 +699,16 @@ TERMS: list[dict] = [
         "definition_short": "A rental arrangement with pre-agreed rent increases at fixed intervals.",
         "definition_long": (
             "Staffelmiete is a rental agreement where future rent increases are pre-determined and "
-            "written into the contract at the time of signing. The increases are specified as fixed "
-            "amounts or percentages at defined intervals (usually annually).\n\n"
+            "written into the contract at the time of signing. The steps are set at defined "
+            "intervals (usually annually) and must be stated as euro amounts, either the new rent "
+            "or the increase, not as percentages (§ 557a BGB).\n\n"
             "The advantages for landlords are predictable income growth without the need for formal "
             "rent increase procedures. For tenants, it provides transparency about future costs. "
             "During a Staffelmiete agreement, the landlord cannot apply additional rent increases "
             "(e.g., referencing the Mietspiegel). However, operating cost adjustments can still "
-            "occur. The Mietpreisbremse applies to the starting rent but not to the pre-agreed steps."
+            "occur. Where the Mietpreisbremse applies, it covers every step, not only the starting "
+            "rent: each step is checked against the local comparative rent when it takes effect "
+            "(§ 557a Abs. 4 BGB)."
         ),
         "example_usage": "Our Staffelmiete agreement starts at €1,000 Kaltmiete and increases by €30 per year for five years.",
         "related_terms": ["mietvertrag", "kaltmiete", "mietrecht"],
@@ -738,9 +754,10 @@ TERMS: list[dict] = [
         "term_de": "Einfamilienhaus",
         "term_en": "Single-Family House",
         "category": GlossaryCategory.PROPERTY_TYPES.value,
-        "definition_short": "A detached house designed for one family, standing on its own plot of land.",
+        "definition_short": "A house designed for one household, standing on its own plot of land.",
         "definition_long": (
-            "An Einfamilienhaus (EFH) is a standalone, detached house intended for a single family. "
+            "An Einfamilienhaus (EFH) is a house intended for a single household, whether it "
+            "stands alone or is joined to a neighbouring house. "
             "It sits on its own Grundstück (plot of land), giving the owner full control over both "
             "the building and the land. There is no Eigentümergemeinschaft or shared building "
             "management.\n\n"
@@ -857,8 +874,11 @@ TERMS: list[dict] = [
             "There are two types: the einfacher Mietspiegel (simple, survey-based) and the "
             "qualifizierter Mietspiegel (qualified, scientifically validated). The Mietspiegel is "
             "the primary tool for determining whether a rent is within the locally comparable range "
-            "(ortsübliche Vergleichsmiete). Landlords must reference it when requesting rent "
-            "increases, and it is central to Mietpreisbremse enforcement."
+            "(ortsübliche Vergleichsmiete). It is central to Mietpreisbremse enforcement and is "
+            "one of the ways a landlord can justify a rent increase up to the local comparative "
+            "rent; § 558a BGB also allows a rent database (Mietdatenbank), an expert opinion or "
+            "three comparable flats. If a qualified Mietspiegel exists, the landlord must also "
+            "state its figures in the rent increase request."
         ),
         "example_usage": "According to the Berlin Mietspiegel, the comparable rent for our apartment type is €9.50/m², so the landlord's increase request was justified.",
         "related_terms": ["kaltmiete", "mietrecht", "mietvertrag"],
@@ -966,13 +986,14 @@ TERMS: list[dict] = [
             "reporting agency, similar to credit bureaus in other countries. A Schufa report (Schufa-"
             "Auskunft or Bonitätsauskunft) is required for virtually all mortgage applications and "
             "many rental applications.\n\n"
-            "Your Schufa score ranges from 0 to 100, with higher scores indicating better "
+            "Your Schufa score is a probability-based estimate of how reliably you will repay; "
+            "its scale depends on the score version, and a higher score indicates better "
             "creditworthiness. Factors include payment history, credit accounts, and address "
             "stability. Foreign buyers new to Germany may have no Schufa record, which can "
             "complicate mortgage applications. You can request one free self-disclosure "
             "(Datenkopie) per year directly from Schufa."
         ),
-        "example_usage": "The bank required a Schufa-Auskunft as part of the mortgage application — our score of 97 helped secure favorable terms.",
+        "example_usage": "The bank required a Schufa-Auskunft as part of the mortgage application — our good score helped secure favorable terms.",
         "related_terms": ["darlehen", "eigenkapital", "beleihungsauslauf"],
     },
     # ── added for the deep-dive pages (#319) ───────────────────────────

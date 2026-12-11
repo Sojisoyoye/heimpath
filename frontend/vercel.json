@@ -15,6 +15,16 @@
       "source": "/impressum",
       "destination": "/imprint",
       "permanent": true
+    },
+    {
+      "source": "/glossary/expos",
+      "destination": "/glossary/expose",
+      "permanent": true
+    },
+    {
+      "source": "/de/glossary/expos",
+      "destination": "/de/glossary/expose",
+      "permanent": true
     }
   ],
   "headers": [
