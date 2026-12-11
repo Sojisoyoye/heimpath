@@ -392,7 +392,7 @@
           },
           "heatingInspection": {
             "label": "Heizungswartung",
-            "detail": "Lassen Sie Ihre Heizung jährlich warten. Bei Gasheizungen ist das gesetzlich vorgeschrieben und hält die Anlage effizient."
+            "detail": "Lassen Sie Ihre Heizung regelmäßig warten. Üblich ist einmal im Jahr, und oft setzt die Herstellergarantie das voraus, auch wenn das Gesetz kein festes Intervall vorschreibt. Öl- und Gasheizungen prüft außerdem der Schornsteinfeger zu den Terminen in Ihrem Feuerstättenbescheid."
           }
         }
       }

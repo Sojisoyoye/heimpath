@@ -12,7 +12,12 @@ import { fileURLToPath } from "node:url"
 import { expect, type Page, test } from "@playwright/test"
 import { loadEnv } from "vite"
 
-import { AuthService, OpenAPI, UsersService } from "../src/client"
+import {
+  AuthService,
+  JourneysService,
+  OpenAPI,
+  UsersService,
+} from "../src/client"
 import { firstSuperuser, firstSuperuserPassword } from "./config"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, openUserMenu } from "./utils/user"
@@ -23,6 +28,7 @@ const FRONTEND_DIR = path.resolve(
 )
 const env = loadEnv("development", FRONTEND_DIR, "VITE_")
 const GERMAN_ON = env.VITE_FEATURE_GERMAN_ENABLED === "true"
+const RENTAL_ON = env.VITE_FEATURE_RENTAL_JOURNEY_ENABLED === "true"
 
 OpenAPI.BASE = process.env.BACKEND_URL ?? "http://localhost:8000"
 
@@ -43,6 +49,25 @@ async function createPaidUser(email: string, password: string) {
         email_verified: true,
         is_superuser: true,
         full_name: "Plan Steps DE",
+      },
+    })
+  } finally {
+    OpenAPI.TOKEN = previousToken
+  }
+}
+
+/** A rental plan for the given account, created through the API. */
+async function createRentalPlan(email: string, password: string) {
+  const { access_token } = await AuthService.login({
+    requestBody: { email, password },
+  })
+  const previousToken = OpenAPI.TOKEN
+  OpenAPI.TOKEN = access_token
+  try {
+    return await JourneysService.createJourney({
+      requestBody: {
+        title: "Mietwohnung",
+        questionnaire: { journey_type: "rental" },
       },
     })
   } finally {
@@ -115,5 +140,36 @@ test.describe("buying-plan steps in German", () => {
     await expect(page.getByRole("list", { name: "Your plan" })).toContainText(
       "Get the keys and register",
     )
+  })
+})
+
+test.describe("rental-plan steps in German", () => {
+  test.skip(!GERMAN_ON || !RENTAL_ON, "German or rental journeys off")
+
+  test("a rental plan shows German steps and tasks", async ({ page }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    await createPaidUser(email, password)
+    const journey = await createRentalPlan(email, password)
+    await logInUser(page, email, password)
+    await switchLanguage(page, "de")
+
+    await page.goto(`/journeys/${journey.id}`)
+
+    const main = page.getByRole("main")
+    await expect(
+      main.getByText("Anforderungen an Ihre Mietwohnung festlegen").first(),
+    ).toBeVisible({ timeout: 10_000 })
+    await expect(
+      main.getByLabel(
+        "Monatliches Mietbudget festlegen (Kaltmiete + Nebenkosten)",
+      ),
+    ).toBeVisible()
+    await expect(main).not.toContainText("Define Your Rental Requirements")
+
+    await switchLanguage(page, "en")
+    await expect(
+      main.getByText("Define Your Rental Requirements").first(),
+    ).toBeVisible()
   })
 })

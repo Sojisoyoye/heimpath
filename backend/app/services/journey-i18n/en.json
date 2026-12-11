@@ -68,6 +68,146 @@
         "check_grundbuch_entry": "Check that the Grundbuch shows you as the owner",
         "arrange_insurance_grundsteuer": "Arrange insurance and set up Grundsteuer payments"
       }
+    },
+    "rental_search_requirements": {
+      "title": "Define Your Rental Requirements",
+      "description": "Clarify your budget, preferred location, apartment size, and must-have features before starting your search.",
+      "tasks": {
+        "set_rent_budget": "Set your monthly rent budget (Kaltmiete + Nebenkosten)",
+        "list_neighbourhoods": "List preferred neighborhoods or city districts",
+        "decide_size_rooms": "Decide on minimum apartment size (sqm) and rooms",
+        "list_must_haves": "List must-have features (balcony, elevator, fitted kitchen)"
+      }
+    },
+    "rental_market_overview": {
+      "title": "Understand the German Rental Market",
+      "description": "Learn key concepts: Kaltmiete vs Warmmiete, Mietspiegel, tenant rights, and how the German rental system works.",
+      "tasks": {
+        "learn_kaltmiete_warmmiete": "Learn the difference between Kaltmiete (cold rent) and Warmmiete (warm rent)",
+        "look_up_mietspiegel": "Look up the local Mietspiegel (rent index) for your target area",
+        "learn_tenant_rights": "Understand basic tenant rights under BGB Mietrecht (§535-580a)",
+        "research_nebenkosten": "Research typical Nebenkosten (utilities) costs in your area"
+      }
+    },
+    "rental_apartment_search": {
+      "title": "Search for Apartments",
+      "description": "Use online portals, local networks, and agents to find available apartments matching your criteria.",
+      "tasks": {
+        "set_portal_alerts": "Set up alerts on ImmoScout24 and Immowelt",
+        "check_wg_gesucht": "Check WG-Gesucht for shared apartments (if applicable)",
+        "contact_makler": "Contact local Makler (agents) in your target area",
+        "check_local_listings": "Check local newspapers and neighborhood bulletin boards"
+      }
+    },
+    "rental_application_documents": {
+      "title": "Prepare Application Documents",
+      "description": "Gather all documents landlords typically require: SCHUFA, income proof, Mietschuldenfreiheitsbescheinigung, and Selbstauskunft.",
+      "tasks": {
+        "request_schufa": "Request your SCHUFA Auskunft (credit report)",
+        "get_mietschuldenfreiheit": "Get Mietschuldenfreiheitsbescheinigung from previous landlord",
+        "prepare_selbstauskunft": "Prepare Selbstauskunft (tenant self-disclosure form)",
+        "gather_income_proof": "Gather income proof (3 recent pay slips or employment contract)",
+        "copy_id": "Prepare copy of ID/passport"
+      }
+    },
+    "rental_viewings": {
+      "title": "Attend Viewings (Besichtigung)",
+      "description": "Visit apartments, evaluate condition, ask the right questions, and watch for red flags.",
+      "tasks": {
+        "attend_viewings": "Schedule and attend apartment viewings",
+        "check_condition": "Check water pressure, heating, windows, and electrical outlets",
+        "ask_nebenkosten": "Ask about Nebenkosten breakdown and last Betriebskostenabrechnung",
+        "note_defects": "Note any existing damage or defects for documentation"
+      }
+    },
+    "rental_submit_application": {
+      "title": "Submit Applications",
+      "description": "Send your application package to landlords. Tips for standing out in a competitive market.",
+      "tasks": {
+        "write_cover_letter": "Write a brief, polite cover letter introducing yourself",
+        "attach_documents": "Attach all required documents (SCHUFA, income, Selbstauskunft)",
+        "follow_up": "Follow up with landlords within 2-3 days if no response"
+      }
+    },
+    "rental_contract_review": {
+      "title": "Review the Mietvertrag",
+      "description": "Carefully review the lease agreement. Understand key clauses, identify red flags, and know your rights.",
+      "tasks": {
+        "review_rent_payment": "Review rent amount, payment due date, and bank details",
+        "check_schoenheitsreparaturen": "Check Schonheitsreparaturen (cosmetic repair) clauses",
+        "understand_notice_period": "Understand notice period (Kundigungsfrist) — typically 3 months",
+        "check_rent_escalation": "Look for Staffelmiete or Indexmiete (rent escalation) clauses",
+        "check_house_rules": "Verify pet, subletting, and modification rules"
+      }
+    },
+    "rental_kaution": {
+      "title": "Understand Kaution Requirements",
+      "description": "Learn about security deposit rules: maximum amount, payment options, and your rights regarding the deposit.",
+      "tasks": {
+        "confirm_kaution_amount": "Confirm Kaution amount (max 3 months Kaltmiete by law)",
+        "choose_kaution_payment": "Choose payment method: lump sum, 3 installments, or Kautionskonto",
+        "check_separate_account": "Ensure landlord will hold deposit in a separate account"
+      }
+    },
+    "rental_nebenkosten": {
+      "title": "Understand Nebenkosten",
+      "description": "Learn what's included in Nebenkosten (utility costs), how the annual Betriebskostenabrechnung works, and what landlords can charge.",
+      "tasks": {
+        "review_nebenkosten_items": "Review the list of Nebenkosten items in your lease",
+        "understand_warm_cold_rent": "Understand the difference between warm and cold rent",
+        "learn_betriebskostenabrechnung": "Learn about the annual Betriebskostenabrechnung (utility bill settlement)",
+        "check_chargeable_costs": "Check which costs are legally chargeable (BetrKV)"
+      }
+    },
+    "rental_negotiate": {
+      "title": "Negotiate Terms",
+      "description": "Know what's negotiable in a German lease and when to push back on unfavorable terms.",
+      "tasks": {
+        "identify_negotiable_clauses": "Identify clauses you want to negotiate (move-in date, Kaution installments)",
+        "remove_unfair_clauses": "Request removal of unfair Schonheitsreparaturen clauses if present",
+        "negotiate_repairs": "Negotiate any necessary apartment modifications or repairs before move-in"
+      }
+    },
+    "rental_sign_lease": {
+      "title": "Sign the Mietvertrag",
+      "description": "Finalize and sign the lease agreement. Know what to bring and what to verify before signing.",
+      "tasks": {
+        "bring_id_income": "Bring valid ID and proof of income to signing",
+        "read_final_contract": "Read through the final version of the contract carefully",
+        "sign_all_copies": "Ensure both parties sign all copies",
+        "keep_signed_copy": "Receive your signed copy and keep it safe"
+      }
+    },
+    "rental_initial_payment": {
+      "title": "Pay Kaution & First Rent",
+      "description": "Transfer the security deposit and first month's rent according to the lease terms.",
+      "tasks": {
+        "transfer_kaution": "Transfer Kaution (or first installment) to landlord's account",
+        "transfer_first_rent": "Transfer first month's rent before move-in date",
+        "keep_receipts": "Keep transfer receipts as proof of payment",
+        "set_up_dauerauftrag": "Set up Dauerauftrag (standing order) for monthly rent"
+      }
+    },
+    "rental_handover": {
+      "title": "Complete Wohnungsubergabe",
+      "description": "Conduct the apartment handover with the landlord. Document everything in the Ubergabeprotokoll.",
+      "tasks": {
+        "document_defects": "Walk through every room and document existing defects with photos",
+        "record_meter_readings": "Record all meter readings (electricity, gas, water)",
+        "sign_uebergabeprotokoll": "Complete and sign the Ubergabeprotokoll (handover protocol)",
+        "collect_keys": "Collect all keys and test them"
+      }
+    },
+    "rental_registration_utilities": {
+      "title": "Complete Anmeldung & Utilities",
+      "description": "Register your new address at the Burgeramt and set up utilities, internet, and GEZ.",
+      "tasks": {
+        "register_address": "Register at Burgeramt (Anmeldung) within 14 days of moving in",
+        "get_wohnungsgeberbestaetigung": "Get Wohnungsgeberbestatigung (landlord confirmation) for registration",
+        "set_up_energy": "Set up electricity and gas contracts",
+        "set_up_internet": "Set up internet and phone",
+        "register_rundfunkbeitrag": "Register for GEZ (Rundfunkbeitrag) — €18.36 a month"
+      }
     }
   },
   "notes": {

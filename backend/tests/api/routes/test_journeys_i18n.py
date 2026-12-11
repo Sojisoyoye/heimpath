@@ -229,15 +229,44 @@ def test_list_next_step_and_task_update_follow_the_language(
     assert completed[0]["description"] == "Ihre Gesamtkosten ermitteln"
 
 
-def test_rental_plan_keeps_its_saved_text(
-    client: TestClient, user_headers: Any
-) -> None:
+def test_rental_plan_in_german(client: TestClient, user_headers: Any) -> None:
     headers, _ = user_headers
     journey = _create(client, headers, journey_type="rental")
 
     detail = _detail(client, headers, journey["id"], "de")
 
+    assert len(detail["steps"]) == 14
+    first = _step(detail, 1)
+    assert first["title"] == "Anforderungen an Ihre Mietwohnung festlegen"
+    assert first["description"].startswith("Klären Sie Budget")
+    assert first["tasks"][0]["title"] == (
+        "Monatliches Mietbudget festlegen (Kaltmiete + Nebenkosten)"
+    )
+    assert _step(detail, 13)["title"] == "Wohnungsübergabe durchführen"
+    assert _step(detail, 14)["tasks"][-1]["title"] == (
+        f"Beim Rundfunkbeitrag anmelden – 18,36{NBSP}€ im Monat"
+    )
+    # The catalogue covers every rental step and task.
+    english = _detail(client, headers, journey["id"], "en")
+    for step in english["steps"]:
+        german = _step(detail, step["step_number"])
+        assert german["title"] != step["title"], step["content_key"]
+        for en_task, de_task in zip(step["tasks"], german["tasks"], strict=True):
+            assert de_task["title"] != en_task["title"], en_task["title"]
+
+
+def test_rental_plan_english_text_is_unchanged(
+    client: TestClient, user_headers: Any
+) -> None:
+    headers, _ = user_headers
+    journey = _create(client, headers, journey_type="rental")
+
+    detail = _detail(client, headers, journey["id"], "en")
+
     assert _step(detail, 1)["title"] == "Define Your Rental Requirements"
+    assert _step(detail, 7)["tasks"][1]["title"] == (
+        "Check Schonheitsreparaturen (cosmetic repair) clauses"
+    )
 
 
 def test_missing_german_string_falls_back_to_english(

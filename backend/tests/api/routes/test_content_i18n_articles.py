@@ -1,8 +1,8 @@
 """German articles from the committed catalogue (task #323, app/content_i18n).
 
 The articles are seeded by migrations (k2g3h4i5j6k7, corrected by
-m3n5p7q9r1s3, r5t7v9x1z3b5 and x4z6b8d0f2h4), so the catalogue is checked
-against that seed text and the API against the seeded rows.
+m3n5p7q9r1s3, r5t7v9x1z3b5, x4z6b8d0f2h4 and z6b8d0f2h4j6), so the catalogue
+is checked against that seed text and the API against the seeded rows.
 """
 
 import importlib.util
@@ -55,6 +55,10 @@ def _seeded_articles() -> dict[str, dict[str, Any]]:
     for slug, column, old, new in remaining.ARTICLE_REPLACEMENTS:
         assert old in articles[slug][column], (slug, old)
         articles[slug][column] = articles[slug][column].replace(old, new)
+    summary = _migration("z6b8d0f2h4j6_energy_article_summary_gmodg")
+    for column, old, new in summary.ARTICLE_UPDATES:
+        assert articles[summary.SLUG][column] == old, column
+        articles[summary.SLUG][column] = new
     return articles
 
 

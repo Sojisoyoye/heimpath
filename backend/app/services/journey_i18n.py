@@ -1,9 +1,9 @@
-"""Buying-plan copy in the reader's language (task #323).
+"""Plan copy in the reader's language (task #323).
 
 A plan stores its step and task text in English when it is created. The text
-of the current (v3) buying plan comes from one JSON catalogue per language in
-``journey-i18n/<language>.json``: steps are keyed by ``content_key`` and their
-tasks by ``task_key``. The English catalogue is the source of the templates in
+of the current (v3) buying plan and of the rental plan comes from one JSON
+catalogue per language in ``journey-i18n/<language>.json``: steps are keyed by
+``content_key`` and their tasks by ``task_key``. The English catalogue is the source of the templates in
 journey_service; the others let the API show a saved plan in the reader's
 language when it is read, so a plan switches language with its reader.
 
@@ -43,7 +43,7 @@ def english_step(content_key: str) -> dict[str, Any]:
 def step_copy(content_key: str | None, language: object) -> dict[str, Any] | None:
     """A step's strings in ``language``, English as fallback.
 
-    Returns None for a step the catalogue does not know (rental and legacy
+    Returns None for a step the catalogue does not know (legacy buying
     steps), whose saved text is shown as it is.
     """
     english = _catalogue(DEFAULT_LANGUAGE)["steps"].get(content_key or "")
