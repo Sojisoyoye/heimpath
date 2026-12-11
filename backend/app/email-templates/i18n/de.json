@@ -82,7 +82,7 @@
   },
   "lead_drip": {
     "series": "HeimPath-Tipps {step_number} von {step_total}",
-    "read_more": "Weiterlesen (auf Englisch):",
+    "read_more": "Weiterlesen:",
     "access_lifetime": "unbegrenzten Zugang",
     "access_months": "{months} Monate Zugang",
     "disclaimer": "HeimPath bietet ausschließlich allgemeine Informationen. Das ist keine Rechtsdienstleistung (§ 2 RDG) und keine Hilfeleistung in Steuersachen (StBerG) und ersetzt weder Notar noch Rechtsanwalt oder Steuerberater. Alle Zahlen sind Schätzungen. Lassen Sie sich für Ihre persönliche Situation von einer qualifizierten Fachperson beraten.",
@@ -102,7 +102,7 @@
           "Die meisten Banken erwarten, dass Sie diese Kosten aus eigenen Mitteln zahlen und nicht über den Kredit. Planen Sie sie ein, bevor Sie sich Preise ansehen."
         ],
         "cta_label": "Kaufnebenkosten berechnen",
-        "links": ["Grunderwerbsteuer nach Bundesland"]
+        "links": ["Grunderwerbsteuer nach Bundesland (auf Englisch)"]
       },
       "mortgages": {
         "subject": "Baufinanzierung in Deutschland als Expat",
@@ -120,7 +120,7 @@
           "Ein Finanzierungsvermittler, der mit Expats arbeitet, kann mehrere Banken auf einmal vergleichen."
         ],
         "cta_label": "Möglichen Kreditbetrag berechnen",
-        "links": ["Baufinanzierung mit Blauer Karte EU", "Finanzierungsmöglichkeiten für Ausländer"]
+        "links": ["Baufinanzierung mit Blauer Karte EU (auf Englisch)", "Finanzierungsmöglichkeiten für Ausländer"]
       },
       "notary": {
         "subject": "Was beim Notar passiert",
@@ -135,7 +135,7 @@
           ["Nach der Unterschrift", "Der Notar lässt eine Auflassungsvormerkung im Grundbuch eintragen und teilt Ihnen mit, wann Sie zahlen müssen. Eigentümer werden Sie, sobald die Grunderwerbsteuer bezahlt und das Grundbuch umgeschrieben ist."]
         ],
         "outro": [],
-        "cta_label": "Notar-Leitfaden lesen (auf Englisch)",
+        "cta_label": "Notar-Leitfaden lesen",
         "links": []
       },
       "hidden_costs": {

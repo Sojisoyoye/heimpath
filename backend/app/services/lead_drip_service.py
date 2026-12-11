@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.legal import COMBINED_DISCLAIMER_TEXT
 from app.core.passes import PassCode, get_pass, vat_note
-from app.email_i18n import email_copy, fill, format_eur
+from app.email_i18n import email_copy, fill, format_eur, resolve_language
 from app.models import DripEnrollment, Lead, User
 from app.services import lead_service
 from app.services.pass_service import active_pass
@@ -94,6 +94,23 @@ EMAILS: tuple[DripEmail, ...] = (
 )
 
 
+# Public pages with a German version under /de, for the paths these emails
+# link to. Mirrors frontend/src/common/constants/localizedPages.json: German
+# recipients get the /de URL, since a public page without the prefix is
+# always shown in English.
+GERMAN_PAGES = ("/pricing",)
+GERMAN_PAGE_PREFIXES = ("/articles/", "/glossary/")
+
+
+def _localized(path: str, language: str | None) -> str:
+    """``path`` with the /de prefix when the page exists in German."""
+    if resolve_language(language) == "de" and (
+        path in GERMAN_PAGES or path.startswith(GERMAN_PAGE_PREFIXES)
+    ):
+        return f"/de{path}"
+    return path
+
+
 def _pitch_values(strings: dict[str, Any], language: str | None) -> dict[str, str]:
     """Price, duration and VAT wording for the pass pitch, from the settings."""
     definition = get_pass(PassCode.BUYER)
@@ -114,7 +131,7 @@ def step_count() -> int:
     return len(SEND_DAYS)
 
 
-def _with_utm(path: str, key: str) -> str:
+def _with_utm(path: str, key: str, language: str | None) -> str:
     query = urlencode(
         {
             "utm_source": "heimpath",
@@ -123,7 +140,7 @@ def _with_utm(path: str, key: str) -> str:
             "utm_content": key,
         }
     )
-    return f"{settings.FRONTEND_HOST.rstrip('/')}{path}?{query}"
+    return f"{settings.FRONTEND_HOST.rstrip('/')}{_localized(path, language)}?{query}"
 
 
 def build_email(
@@ -143,9 +160,9 @@ def build_email(
         "points": [{"title": title, "text": body} for title, body in text["points"]],
         "outro": [paragraph.format(**values) for paragraph in text["outro"]],
         "cta_label": text["cta_label"],
-        "cta_url": _with_utm(email.cta_path, email.key),
+        "cta_url": _with_utm(email.cta_path, email.key, language),
         "links": [
-            {"label": label, "url": _with_utm(path, email.key)}
+            {"label": label, "url": _with_utm(path, email.key, language)}
             for label, path in zip(text["links"], email.link_paths, strict=True)
         ],
         "disclaimer": strings.get("disclaimer", COMBINED_DISCLAIMER_TEXT),

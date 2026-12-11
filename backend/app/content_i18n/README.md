@@ -12,7 +12,7 @@ app/content_i18n/
   __init__.py          read-time lookup (used by the glossary, laws, articles and search routes)
   de/glossary.json     German glossary (all terms)
   de/laws.json         German laws (all laws, court rulings and state variations)
-  de/articles.json     German articles (not written yet)
+  de/articles.json     German articles (all seeded articles)
 ```
 
 A missing file is the same as an empty catalogue: everything stays English.
