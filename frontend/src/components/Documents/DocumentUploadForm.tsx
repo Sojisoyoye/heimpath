@@ -6,7 +6,8 @@
 import { Link, useNavigate } from "@tanstack/react-router"
 import { AlertCircle, FileText, Info, Upload } from "lucide-react"
 import { useCallback, useState } from "react"
-import { DOCUMENT_RETENTION_NOTICE } from "@/common/constants/dataRetention"
+import { useTranslation } from "react-i18next"
+import { DOCUMENT_RETENTION_DAYS } from "@/common/constants/dataRetention"
 import { cn } from "@/common/utils"
 import { PreUploadNotice } from "@/components/Common/PreUploadNotice"
 import { useUploadDocument } from "@/hooks/mutations"
@@ -29,6 +30,7 @@ const ACCEPTED_TYPE = "application/pdf"
 
 /** Usage limit display below the drop zone. */
 function UsageLimitInfo() {
+  const { t } = useTranslation("documents")
   const { data: usage } = useDocumentUsage()
 
   if (!usage) return null
@@ -40,8 +42,10 @@ function UsageLimitInfo() {
       <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
       <div>
         <span>
-          Page limit: {usage.pageLimit} pages per document (
-          {isFree ? "free account" : "HeimPath Pass"})
+          {t("upload.pageLimit", {
+            limit: usage.pageLimit,
+            plan: isFree ? t("upload.planFree") : t("upload.planPass"),
+          })}
         </span>
         {isFree && (
           <span>
@@ -52,7 +56,7 @@ function UsageLimitInfo() {
               search={{ tab: "plan" }}
               className="text-primary hover:underline"
             >
-              Get the HeimPath Pass for more
+              {t("upload.upgrade")}
             </Link>
           </span>
         )}
@@ -62,23 +66,27 @@ function UsageLimitInfo() {
 }
 
 /** Default component. PDF upload form with drag-and-drop. */
-function DocumentUploadForm(props: IProps) {
+function DocumentUploadForm(props: Readonly<IProps>) {
   const { className } = props
+  const { t } = useTranslation("documents")
   const navigate = useNavigate()
   const uploadMutation = useUploadDocument()
 
   const [isDragging, setIsDragging] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
 
-  const validateFile = useCallback((file: File): string | null => {
-    if (file.type !== ACCEPTED_TYPE) {
-      return "Only PDF files are accepted"
-    }
-    if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-      return `File exceeds maximum size of ${MAX_FILE_SIZE_MB} MB`
-    }
-    return null
-  }, [])
+  const validateFile = useCallback(
+    (file: File): string | null => {
+      if (file.type !== ACCEPTED_TYPE) {
+        return t("upload.onlyPdf")
+      }
+      if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+        return t("upload.tooLarge", { size: MAX_FILE_SIZE_MB })
+      }
+      return null
+    },
+    [t],
+  )
 
   const handleUpload = useCallback(
     (file: File) => {
@@ -157,17 +165,15 @@ function DocumentUploadForm(props: IProps) {
           {uploadMutation.isPending ? (
             <>
               <FileText className="h-5 w-5 text-primary animate-pulse" />
-              <p className="text-sm font-medium">Uploading document...</p>
+              <p className="text-sm font-medium">{t("upload.uploading")}</p>
             </>
           ) : (
             <>
               <Upload className="h-5 w-5 text-primary" />
               <div>
-                <p className="text-sm font-medium">
-                  Drop a PDF here or click to browse
-                </p>
+                <p className="text-sm font-medium">{t("upload.dropHere")}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  German real estate documents up to {MAX_FILE_SIZE_MB} MB
+                  {t("upload.hint", { size: MAX_FILE_SIZE_MB })}
                 </p>
               </div>
             </>
@@ -179,7 +185,9 @@ function DocumentUploadForm(props: IProps) {
 
       <PreUploadNotice
         className="mt-3"
-        retentionNotice={DOCUMENT_RETENTION_NOTICE}
+        retentionNotice={t("retentionNotice", {
+          days: DOCUMENT_RETENTION_DAYS,
+        })}
       />
 
       {validationError && (
@@ -192,8 +200,7 @@ function DocumentUploadForm(props: IProps) {
       {uploadMutation.isError && (
         <div className="flex items-center gap-2 mt-3 text-sm text-destructive">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          {(uploadMutation.error as Error)?.message ||
-            "Upload failed. Please try again."}
+          {(uploadMutation.error as Error)?.message || t("upload.failed")}
         </div>
       )}
     </div>

@@ -5,6 +5,7 @@
 
 import { FileText, RefreshCw, Search } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -14,10 +15,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useDeleteDocument, useShareDocument } from "@/hooks/mutations"
 import { useDocuments } from "@/hooks/queries"
-import useCustomToast from "@/hooks/useCustomToast"
+import type { DocumentStatus, DocumentType } from "@/models/document"
 import { DocumentCard } from "./DocumentCard"
+import { documentTypeLabel } from "./labels"
+import { useDocumentActions } from "./useDocumentActions"
 
 interface IProps {
   pageSize?: number
@@ -27,22 +29,22 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const DOCUMENT_TYPE_OPTIONS = [
-  { value: "kaufvertrag", label: "Purchase Agreement" },
-  { value: "mietvertrag", label: "Rental Agreement" },
-  { value: "expose", label: "Property Listing" },
-  { value: "nebenkostenabrechnung", label: "Utility Bill" },
-  { value: "grundbuchauszug", label: "Land Register" },
-  { value: "teilungserklaerung", label: "Division Declaration" },
-  { value: "hausgeldabrechnung", label: "Condo Fee Statement" },
-  { value: "unknown", label: "Unknown" },
+const DOCUMENT_TYPE_OPTIONS: DocumentType[] = [
+  "kaufvertrag",
+  "mietvertrag",
+  "expose",
+  "nebenkostenabrechnung",
+  "grundbuchauszug",
+  "teilungserklaerung",
+  "hausgeldabrechnung",
+  "unknown",
 ]
 
-const STATUS_OPTIONS = [
-  { value: "uploaded", label: "Uploaded" },
-  { value: "processing", label: "Processing" },
-  { value: "completed", label: "Completed" },
-  { value: "failed", label: "Failed" },
+const STATUS_OPTIONS: DocumentStatus[] = [
+  "uploaded",
+  "processing",
+  "completed",
+  "failed",
 ]
 
 const ALL_TYPES = "all_types"
@@ -53,8 +55,9 @@ const ALL_STATUSES = "all_statuses"
 ******************************************************************************/
 
 /** Default component. Paginated grid of document cards with filters. */
-function DocumentList(props: IProps) {
+function DocumentList(props: Readonly<IProps>) {
   const { pageSize = 12 } = props
+  const { t } = useTranslation("documents")
   const [page, setPage] = useState(1)
   const [searchInput, setSearchInput] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -62,9 +65,7 @@ function DocumentList(props: IProps) {
   const [statusFilter, setStatusFilter] = useState("")
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const { showSuccessToast, showErrorToast } = useCustomToast()
-  const deleteMutation = useDeleteDocument()
-  const shareMutation = useShareDocument()
+  const { deleteDocument, shareDocument } = useDocumentActions()
 
   const filters = useMemo(
     () => ({
@@ -110,30 +111,8 @@ function DocumentList(props: IProps) {
   }, [])
 
   const handleDelete = useCallback(
-    (id: string) => {
-      if (!window.confirm("Are you sure you want to delete this document?")) {
-        return
-      }
-      deleteMutation.mutate(id, {
-        onSuccess: () => showSuccessToast("Document deleted"),
-        onError: () => showErrorToast("Failed to delete document"),
-      })
-    },
-    [deleteMutation, showSuccessToast, showErrorToast],
-  )
-
-  const handleShare = useCallback(
-    (id: string) => {
-      shareMutation.mutate(id, {
-        onSuccess: (data) => {
-          const url = `${window.location.origin}/documents/shared/${data.shareId}`
-          navigator.clipboard.writeText(url)
-          showSuccessToast("Share link copied to clipboard")
-        },
-        onError: () => showErrorToast("Failed to generate share link"),
-      })
-    },
-    [shareMutation, showSuccessToast, showErrorToast],
+    (id: string) => deleteDocument(id),
+    [deleteDocument],
   )
 
   // Render
@@ -142,19 +121,20 @@ function DocumentList(props: IProps) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
-        <h3 className="text-lg font-medium">Unable to load documents</h3>
+        <h3 className="text-lg font-medium">{t("list.loadError")}</h3>
         <p className="text-sm text-muted-foreground mt-1 mb-4">
-          Something went wrong. Please try again.
+          {t("list.loadErrorMessage")}
         </p>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
           <RefreshCw className="mr-2 h-4 w-4" />
-          Retry
+          {t("list.retry")}
         </Button>
       </div>
     )
   }
 
   const totalPages = data ? Math.ceil(data.total / pageSize) : 0
+  const isFiltered = Boolean(debouncedSearch || documentType || statusFilter)
 
   return (
     <div className="space-y-4">
@@ -163,7 +143,7 @@ function DocumentList(props: IProps) {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search documents..."
+            placeholder={t("list.searchPlaceholder")}
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9"
@@ -174,13 +154,13 @@ function DocumentList(props: IProps) {
           onValueChange={handleTypeChange}
         >
           <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder="Document type" />
+            <SelectValue placeholder={t("list.typePlaceholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_TYPES}>All types</SelectItem>
-            {DOCUMENT_TYPE_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
+            <SelectItem value={ALL_TYPES}>{t("list.allTypes")}</SelectItem>
+            {DOCUMENT_TYPE_OPTIONS.map((type) => (
+              <SelectItem key={type} value={type}>
+                {documentTypeLabel(t, type)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -190,13 +170,15 @@ function DocumentList(props: IProps) {
           onValueChange={handleStatusChange}
         >
           <SelectTrigger className="w-full sm:w-40">
-            <SelectValue placeholder="Status" />
+            <SelectValue placeholder={t("list.statusPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_STATUSES}>All statuses</SelectItem>
-            {STATUS_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
+            <SelectItem value={ALL_STATUSES}>
+              {t("list.allStatuses")}
+            </SelectItem>
+            {STATUS_OPTIONS.map((status) => (
+              <SelectItem key={status} value={status}>
+                {t(`status.${status}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -217,14 +199,10 @@ function DocumentList(props: IProps) {
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
           <h3 className="text-lg font-medium">
-            {debouncedSearch || documentType || statusFilter
-              ? "No documents found"
-              : "No documents yet"}
+            {isFiltered ? t("list.noResults") : t("list.noDocuments")}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            {debouncedSearch || documentType || statusFilter
-              ? "Try adjusting your filters"
-              : "Upload your first document to get started"}
+            {isFiltered ? t("list.adjustFilters") : t("list.uploadFirst")}
           </p>
         </div>
       ) : (
@@ -235,7 +213,7 @@ function DocumentList(props: IProps) {
                 key={doc.id}
                 document={doc}
                 onDelete={handleDelete}
-                onShare={handleShare}
+                onShare={shareDocument}
               />
             ))}
           </div>
@@ -248,10 +226,10 @@ function DocumentList(props: IProps) {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
               >
-                Previous
+                {t("list.previous")}
               </Button>
               <span className="text-sm text-muted-foreground">
-                Page {page} of {totalPages}
+                {t("pageOf", { page, total: totalPages })}
               </span>
               <Button
                 variant="outline"
@@ -259,7 +237,7 @@ function DocumentList(props: IProps) {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
               >
-                Next
+                {t("list.next")}
               </Button>
             </div>
           )}

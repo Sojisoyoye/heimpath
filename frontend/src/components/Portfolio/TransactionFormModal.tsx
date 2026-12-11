@@ -6,6 +6,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
@@ -37,13 +38,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { i18next } from "@/i18n"
 import type {
   CostCategory,
   PortfolioTransactionInput,
   RecurrenceInterval,
   TransactionType,
 } from "@/models/portfolio"
-import { COST_CATEGORY_LABELS, INCOME_TYPES } from "@/models/portfolio"
+import { COST_CATEGORIES, INCOME_TYPES } from "@/models/portfolio"
 
 interface IProps {
   trigger: React.ReactNode
@@ -55,35 +57,31 @@ interface IProps {
                               Constants
 ******************************************************************************/
 
-const TRANSACTION_TYPES: { value: TransactionType; label: string }[] = [
-  { value: "rent_income", label: "Rent Income" },
-  { value: "other_income", label: "Other Income" },
-  { value: "operating_expense", label: "Operating Expense" },
-  { value: "maintenance", label: "Maintenance" },
-  { value: "insurance", label: "Insurance" },
-  { value: "hausgeld", label: "Hausgeld" },
-  { value: "mortgage_interest", label: "Mortgage Interest" },
-  { value: "tax_payment", label: "Tax Payment" },
-  { value: "other_expense", label: "Other Expense" },
+const TRANSACTION_TYPES: TransactionType[] = [
+  "rent_income",
+  "other_income",
+  "operating_expense",
+  "maintenance",
+  "insurance",
+  "hausgeld",
+  "mortgage_interest",
+  "tax_payment",
+  "other_expense",
 ]
 
-const COST_CATEGORY_OPTIONS = Object.entries(COST_CATEGORY_LABELS).map(
-  ([value, label]) => ({ value, label }),
-)
+const RECURRENCE_INTERVALS: RecurrenceInterval[] = ["monthly", "annually"]
 
-const RECURRENCE_INTERVAL_OPTIONS: {
-  value: RecurrenceInterval
-  label: string
-}[] = [
-  { value: "monthly", label: "Monthly" },
-  { value: "annually", label: "Annually" },
-]
+/** Required text field whose message follows the active language. */
+const required = (key: "type" | "amount" | "date") =>
+  z.string().min(1, {
+    error: () => i18next.t(`portfolio:transactionForm.errors.${key}`),
+  })
 
 const formSchema = z
   .object({
-    type: z.string().min(1, "Type is required"),
-    amount: z.string().min(1, "Amount is required"),
-    date: z.string().min(1, "Date is required"),
+    type: required("type"),
+    amount: required("amount"),
+    date: required("date"),
     category: z.string().max(100).optional(),
     description: z.string().max(500).optional(),
     isRecurring: z.boolean(),
@@ -95,7 +93,9 @@ const formSchema = z
     if (data.isRecurring && !data.recurrenceInterval) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Recurrence interval is required for recurring transactions",
+        message: i18next.t(
+          "portfolio:transactionForm.errors.recurrenceInterval",
+        ),
         path: ["recurrenceInterval"],
       })
     }
@@ -110,6 +110,7 @@ type FormData = z.infer<typeof formSchema>
 /** Default component. Transaction add form modal. */
 function TransactionFormModal(props: Readonly<IProps>) {
   const { trigger, onSubmit, isPending } = props
+  const { t } = useTranslation("portfolio")
   const [isOpen, setIsOpen] = useState(false)
 
   const form = useForm<FormData>({
@@ -166,9 +167,9 @@ function TransactionFormModal(props: Readonly<IProps>) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Transaction</DialogTitle>
+          <DialogTitle>{t("common.addTransaction")}</DialogTitle>
           <DialogDescription>
-            Record a new income or expense for this property.
+            {t("transactionForm.description")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -180,7 +181,8 @@ function TransactionFormModal(props: Readonly<IProps>) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Type <span className="text-destructive">*</span>
+                      {t("common.type")}{" "}
+                      <span className="text-destructive">*</span>
                     </FormLabel>
                     <Select
                       onValueChange={field.onChange}
@@ -188,13 +190,15 @@ function TransactionFormModal(props: Readonly<IProps>) {
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
+                          <SelectValue
+                            placeholder={t("transactionForm.selectType")}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {TRANSACTION_TYPES.map((t) => (
-                          <SelectItem key={t.value} value={t.value}>
-                            {t.label}
+                        {TRANSACTION_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {t(`transactionTypes.${type}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -211,7 +215,8 @@ function TransactionFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Amount (EUR) <span className="text-destructive">*</span>
+                        {t("transactionForm.amount")}{" "}
+                        <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -232,7 +237,8 @@ function TransactionFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Date <span className="text-destructive">*</span>
+                        {t("common.date")}{" "}
+                        <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input type="date" {...field} />
@@ -248,10 +254,10 @@ function TransactionFormModal(props: Readonly<IProps>) {
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>{t("common.category")}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="e.g. Plumbing, Utilities"
+                        placeholder={t("transactionForm.categoryPlaceholder")}
                         {...field}
                       />
                     </FormControl>
@@ -265,9 +271,14 @@ function TransactionFormModal(props: Readonly<IProps>) {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t("common.description")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Brief description" {...field} />
+                      <Input
+                        placeholder={t(
+                          "transactionForm.descriptionPlaceholder",
+                        )}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -280,20 +291,24 @@ function TransactionFormModal(props: Readonly<IProps>) {
                   name="costCategory"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Cost Category</FormLabel>
+                      <FormLabel>{t("transactionForm.costCategory")}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select cost category" />
+                            <SelectValue
+                              placeholder={t(
+                                "transactionForm.selectCostCategory",
+                              )}
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {COST_CATEGORY_OPTIONS.map((c) => (
-                            <SelectItem key={c.value} value={c.value}>
-                              {c.label}
+                          {COST_CATEGORIES.map((category) => (
+                            <SelectItem key={category} value={category}>
+                              {t(`costCategories.${category}`)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -310,12 +325,16 @@ function TransactionFormModal(props: Readonly<IProps>) {
                   name="estimatedAmount"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Estimated Amount (EUR)</FormLabel>
+                      <FormLabel>
+                        {t("transactionForm.estimatedAmount")}
+                      </FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Expected monthly cost"
+                          placeholder={t(
+                            "transactionForm.estimatedAmountPlaceholder",
+                          )}
                           {...field}
                         />
                       </FormControl>
@@ -337,7 +356,7 @@ function TransactionFormModal(props: Readonly<IProps>) {
                       />
                     </FormControl>
                     <FormLabel className="font-normal">
-                      This is a recurring transaction
+                      {t("transactionForm.isRecurring")}
                     </FormLabel>
                   </FormItem>
                 )}
@@ -350,7 +369,7 @@ function TransactionFormModal(props: Readonly<IProps>) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Recurrence Interval{" "}
+                        {t("transactionForm.recurrenceInterval")}{" "}
                         <span className="text-destructive">*</span>
                       </FormLabel>
                       <Select
@@ -359,13 +378,15 @@ function TransactionFormModal(props: Readonly<IProps>) {
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select interval" />
+                            <SelectValue
+                              placeholder={t("transactionForm.selectInterval")}
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {RECURRENCE_INTERVAL_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
+                          {RECURRENCE_INTERVALS.map((interval) => (
+                            <SelectItem key={interval} value={interval}>
+                              {t(`transactionForm.intervals.${interval}`)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -380,11 +401,11 @@ function TransactionFormModal(props: Readonly<IProps>) {
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline" disabled={isPending}>
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
               </DialogClose>
               <LoadingButton type="submit" loading={isPending}>
-                Add Transaction
+                {t("common.addTransaction")}
               </LoadingButton>
             </DialogFooter>
           </form>

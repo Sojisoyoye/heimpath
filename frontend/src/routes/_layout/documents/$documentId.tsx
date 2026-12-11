@@ -11,9 +11,8 @@ import {
   Share2,
   Trash2,
 } from "lucide-react"
-import { useCallback, useState } from "react"
-import { formatAutoDeleteLabel } from "@/common/constants/dataRetention"
-import { AI_OUTPUT_NOTICE } from "@/common/constants/legalDisclaimer"
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { requireFeature } from "@/common/utils/featureGuard"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
@@ -25,14 +24,16 @@ import {
   TranslationViewer,
   TypeAnalysis,
 } from "@/components/Documents"
-import { DOCUMENT_TYPE_LABELS } from "@/components/Documents/DocumentCard"
+import {
+  autoDeleteLabel,
+  documentTypeLabel,
+} from "@/components/Documents/labels"
+import { useDocumentActions } from "@/components/Documents/useDocumentActions"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useDeleteDocument, useShareDocument } from "@/hooks/mutations"
 import { useDocument } from "@/hooks/queries"
-import useCustomToast from "@/hooks/useCustomToast"
-import type { DocumentType } from "@/models/document"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/_layout/documents/$documentId")({
   component: DocumentDetailPageWithBoundary,
   beforeLoad: requireFeature("documents"),
   head: () => ({
-    meta: [{ title: "Document Details - HeimPath" }],
+    meta: [{ title: i18next.t("documents:page.detailMetaTitle") }],
   }),
 })
 
@@ -56,36 +57,17 @@ function DocumentDetailPage() {
   const navigate = useNavigate()
   const { data: doc, isLoading, error } = useDocument(documentId)
   const [activeTab, setActiveTab] = useState("translation")
-
-  const { showSuccessToast, showErrorToast } = useCustomToast()
-  const deleteMutation = useDeleteDocument()
-  const shareMutation = useShareDocument()
+  const { t } = useTranslation("documents")
+  const { t: tDisclaimer } = useTranslation("disclaimer")
+  const { deleteDocument, shareDocument, isDeleting, isSharing } =
+    useDocumentActions()
 
   // Functions
 
-  const handleDelete = useCallback(() => {
-    if (!window.confirm("Are you sure you want to delete this document?")) {
-      return
-    }
-    deleteMutation.mutate(documentId, {
-      onSuccess: () => {
-        showSuccessToast("Document deleted")
-        navigate({ to: "/documents" })
-      },
-      onError: () => showErrorToast("Failed to delete document"),
-    })
-  }, [documentId, deleteMutation, navigate, showSuccessToast, showErrorToast])
+  const handleDelete = () =>
+    deleteDocument(documentId, () => navigate({ to: "/documents" }))
 
-  const handleShare = useCallback(() => {
-    shareMutation.mutate(documentId, {
-      onSuccess: (data) => {
-        const url = `${window.location.origin}/documents/shared/${data.shareId}`
-        navigator.clipboard.writeText(url)
-        showSuccessToast("Share link copied to clipboard")
-      },
-      onError: () => showErrorToast("Failed to generate share link"),
-    })
-  }, [documentId, shareMutation, showSuccessToast, showErrorToast])
+  const handleShare = () => shareDocument(documentId)
 
   // Render
 
@@ -94,10 +76,10 @@ function DocumentDetailPage() {
       <div className="flex flex-col items-center justify-center py-12">
         <div className="rounded-lg border p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Failed to load document
+            {t("detail.loadErrorTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            The document could not be found or there was an error loading it.
+            {t("detail.loadErrorMessage")}
           </p>
         </div>
       </div>
@@ -127,14 +109,14 @@ function DocumentDetailPage() {
   return (
     <div className="space-y-6">
       {/* Back link and header */}
-      <div className="flex items-start gap-4">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <Button variant="ghost" size="sm" asChild>
           <Link to="/documents">
             <ArrowLeft className="h-4 w-4 mr-1" />
-            Back
+            {t("actions.back")}
           </Link>
         </Button>
-        <div className="flex-1 min-w-0">
+        <div className="min-w-48 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <FileText className="h-5 w-5 text-muted-foreground shrink-0" />
             <h1 className="text-xl font-bold truncate">
@@ -143,14 +125,13 @@ function DocumentDetailPage() {
           </div>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <Badge variant="outline" className="text-xs">
-              {DOCUMENT_TYPE_LABELS[doc.documentType as DocumentType] ||
-                doc.documentType}
+              {documentTypeLabel(t, doc.documentType)}
             </Badge>
             <span className="text-sm text-muted-foreground">
-              {doc.pageCount} {doc.pageCount === 1 ? "page" : "pages"}
+              {t("pages", { count: doc.pageCount })}
             </span>
             <span className="text-sm text-muted-foreground">
-              · {formatAutoDeleteLabel(doc.expiresAt)}
+              · {autoDeleteLabel(t, doc.expiresAt)}
             </span>
           </div>
         </div>
@@ -160,10 +141,10 @@ function DocumentDetailPage() {
               variant="outline"
               size="sm"
               onClick={handleShare}
-              disabled={shareMutation.isPending}
+              disabled={isSharing}
             >
               <Share2 className="h-4 w-4 mr-1" />
-              Share
+              {t("actions.share")}
             </Button>
           )}
           <Button
@@ -171,10 +152,10 @@ function DocumentDetailPage() {
             size="sm"
             className="text-destructive hover:text-destructive"
             onClick={handleDelete}
-            disabled={deleteMutation.isPending}
+            disabled={isDeleting}
           >
             <Trash2 className="h-4 w-4 mr-1" />
-            Delete
+            {t("actions.delete")}
           </Button>
         </div>
       </div>
@@ -191,34 +172,40 @@ function DocumentDetailPage() {
       {/* Translation content (only when completed) */}
       {isCompleted && translation && (
         <>
-          <LegalDisclaimer variant="legal">{AI_OUTPUT_NOTICE}</LegalDisclaimer>
+          <LegalDisclaimer variant="legal">
+            {tDisclaimer("aiOutput")}
+          </LegalDisclaimer>
           {translation.requiresManualReview && (
             <div className="flex items-start gap-3 text-sm">
               <AlertTriangle className="h-5 w-5 shrink-0 text-primary mt-0.5" />
               <div>
-                <p className="font-semibold">Manual review recommended</p>
+                <p className="font-semibold">{t("detail.manualReviewTitle")}</p>
                 <p className="mt-1 text-muted-foreground">
-                  The translation confidence for this document is below our
-                  quality threshold. Key clauses may not be accurately
-                  translated. We recommend having a qualified translator or
-                  legal professional review the original German document before
-                  making any decisions.
+                  {t("detail.manualReviewBody")}
                 </p>
               </div>
             </div>
           )}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList>
-              <TabsTrigger value="translation">Translation</TabsTrigger>
+              <TabsTrigger value="translation">
+                {t("detail.tabs.translation")}
+              </TabsTrigger>
               <TabsTrigger value="clauses">
-                Clauses ({translation.clausesDetected.length})
+                {t("detail.tabs.clauses", {
+                  number: translation.clausesDetected.length,
+                })}
               </TabsTrigger>
               <TabsTrigger value="warnings">
-                Warnings ({translation.riskWarnings.length})
+                {t("detail.tabs.warnings", {
+                  number: translation.riskWarnings.length,
+                })}
               </TabsTrigger>
               {(translation.kaufvertragAnalysis ||
                 translation.typeAnalysis) && (
-                <TabsTrigger value="analysis">AI Analysis</TabsTrigger>
+                <TabsTrigger value="analysis">
+                  {t("detail.tabs.analysis")}
+                </TabsTrigger>
               )}
             </TabsList>
 

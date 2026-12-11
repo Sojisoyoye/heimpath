@@ -4,6 +4,7 @@
  */
 
 import { Building2, Plus } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useCreateProperty } from "@/hooks/mutations/usePortfolioMutations"
@@ -26,6 +27,7 @@ import { RentflowBanner } from "./RentflowBanner"
 
 /** Default component. Portfolio overview page. */
 function PortfolioPage() {
+  const { t } = useTranslation("portfolio")
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const { data: propertiesData, isLoading: isLoadingProperties } =
     usePortfolioProperties()
@@ -36,8 +38,8 @@ function PortfolioPage() {
 
   const handleCreateProperty = (input: PortfolioPropertyInput) => {
     createProperty.mutate(input, {
-      onSuccess: () => showSuccessToast("Property added successfully"),
-      onError: () => showErrorToast("Failed to add property"),
+      onSuccess: () => showSuccessToast(t("page.added")),
+      onError: () => showErrorToast(t("page.addFailed")),
     })
   }
 
@@ -48,17 +50,15 @@ function PortfolioPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
             <Building2 className="h-6 w-6" />
-            Portfolio
+            {t("page.title")}
           </h1>
-          <p className="text-muted-foreground">
-            Manage your rental properties and track financial performance
-          </p>
+          <p className="text-muted-foreground">{t("page.subtitle")}</p>
         </div>
         <PropertyFormModal
           trigger={
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              Add Property
+              {t("common.addProperty")}
             </Button>
           }
           onSubmit={handleCreateProperty}
@@ -86,10 +86,11 @@ function PortfolioPage() {
       {/* Section heading */}
       {!isLoadingProperties && (
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">My Properties</h2>
+          <h2 className="text-xl font-semibold">{t("page.myProperties")}</h2>
           <span className="text-sm text-muted-foreground">
-            {propertiesData?.data?.length ?? 0}{" "}
-            {propertiesData?.data?.length === 1 ? "property" : "properties"}
+            {t("page.propertyCount", {
+              count: propertiesData?.data?.length ?? 0,
+            })}
           </span>
         </div>
       )}
@@ -118,15 +119,17 @@ function PortfolioPage() {
         (!propertiesData?.data || propertiesData.data.length === 0) && (
           <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16">
             <Building2 className="h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No properties yet</h3>
+            <h3 className="mt-4 text-lg font-semibold">
+              {t("page.emptyTitle")}
+            </h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Add your first rental property to start tracking your portfolio.
+              {t("page.emptyBody")}
             </p>
             <PropertyFormModal
               trigger={
                 <Button className="mt-4">
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Property
+                  {t("common.addProperty")}
                 </Button>
               }
               onSubmit={handleCreateProperty}
