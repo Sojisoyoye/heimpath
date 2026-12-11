@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, RequestLanguage, SessionDep
 from app.models.contract import ContractAnalysis
 from app.schemas.contract import (
     ClauseExplanation,
@@ -18,6 +18,7 @@ from app.schemas.contract import (
     NotaryQuestion,
 )
 from app.services import contract_service, rate_limit_service
+from app.services.ai_language import normalize_language
 from app.services.document_service import validate_pdf_bytes
 from app.services.entitlements import has_paid_access
 
@@ -152,6 +153,7 @@ def _build_response(
         purchase_price=record.purchase_price,
         clause_count=len(all_clauses),
         is_truncated=is_truncated,
+        language=normalize_language(record.language),
         created_at=record.created_at,
     )
 
@@ -195,6 +197,7 @@ async def get_shared_analysis(
 async def analyze_contract(
     current_user: CurrentUser,
     session: SessionDep,
+    language: RequestLanguage,
     file: UploadFile = File(...),
 ) -> ContractAnalysisResponse:
     """Upload a PDF Kaufvertrag and receive an AI clause-by-clause analysis.
@@ -229,6 +232,7 @@ async def analyze_contract(
             session=session,
             user_id=current_user.id,
             file_bytes=file_bytes,
+            language=language,
         )
     except contract_service.ContractAnalysisFailedError as exc:
         raise _analysis_failed(exc, str(current_user.id)) from None
@@ -244,6 +248,7 @@ async def analyze_contract(
 async def analyze_contract_text(
     current_user: CurrentUser,
     session: SessionDep,
+    language: RequestLanguage,
     body: ContractTextRequest,
 ) -> ContractAnalysisResponse:
     """Analyze pasted contract text and receive an AI clause-by-clause analysis.
@@ -272,6 +277,7 @@ async def analyze_contract_text(
             session=session,
             user_id=current_user.id,
             text=body.text,
+            language=language,
         )
     except contract_service.ContractAnalysisFailedError as exc:
         raise _analysis_failed(exc, str(current_user.id)) from None
@@ -298,6 +304,7 @@ async def list_contract_analyses(
             share_id=r.share_id,
             overall_risk_assessment=r.overall_risk_assessment,
             clause_count=count,
+            language=normalize_language(r.language),
             created_at=r.created_at,
         )
         for r, count in zip(records, all_clauses_counts, strict=True)

@@ -22,6 +22,7 @@ from sqlmodel import Session
 from app.api.deps import (
     CurrentUser,
     OptionalCurrentUserOr401,
+    RequestLanguage,
     SessionDep,
     public_share_headers,
 )
@@ -516,6 +517,7 @@ async def _run_listing_import(coro) -> ListingExtraction:  # noqa: ANN001
 async def import_listing_from_text(
     request: ListingImportTextRequest,
     current_user: CurrentUser,
+    language: RequestLanguage,
 ) -> ListingExtraction:
     """
     Extract evaluation inputs from pasted listing text.
@@ -526,7 +528,7 @@ async def import_listing_from_text(
     _require_pass_for_import(current_user)
     _enforce_listing_import_rate_limit(str(current_user.id))
     return await _run_listing_import(
-        listing_import_service.extract_listing(request.text)
+        listing_import_service.extract_listing(request.text, language)
     )
 
 
@@ -536,6 +538,7 @@ async def import_listing_from_text(
 )
 async def import_listing_from_pdf(
     current_user: CurrentUser,
+    language: RequestLanguage,
     file: UploadFile = File(..., description="Exposé PDF (max 10 MB)"),
 ) -> ListingExtraction:
     """
@@ -559,7 +562,7 @@ async def import_listing_from_pdf(
         ) from exc
     _enforce_listing_import_rate_limit(str(current_user.id))
     return await _run_listing_import(
-        listing_import_service.extract_listing_from_pdf(content)
+        listing_import_service.extract_listing_from_pdf(content, language)
     )
 
 

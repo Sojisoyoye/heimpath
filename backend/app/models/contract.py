@@ -31,5 +31,9 @@ class ContractAnalysis(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Extracted financial data
     purchase_price = Column(Float, nullable=True)
 
+    # Language the AI wrote the free text in ("en" or "de"); rows from before
+    # the column existed are English.
+    language = Column(String(5), nullable=False, default="en", server_default="en")
+
     # Relationships
     user = relationship("User", back_populates="contract_analyses")

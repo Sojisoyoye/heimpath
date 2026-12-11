@@ -1,5 +1,7 @@
 """Schemas for listing import (structured extraction from listing text/PDF)."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -27,6 +29,9 @@ class ListingExtraction(BaseModel):
     listing_id: str | None = Field(default=None, max_length=40)
     agent_name: str | None = Field(default=None, max_length=120)
     notes: list[str] = Field(default_factory=list, max_length=6)
+    language: Literal["en", "de"] = Field(
+        default="en", description="Language the free-text notes are written in"
+    )
 
 
 class ListingImportTextRequest(BaseModel):

@@ -495,12 +495,21 @@ export type ContractAnalysisListItem = {
     share_id: (string | null);
     overall_risk_assessment: (string | null);
     clause_count: number;
+    /**
+     * Language the AI explanations are written in
+     */
+    language?: 'en' | 'de';
     created_at: string;
     /**
      * When the daily purge deletes this analysis (within 24 hours after).
      */
     readonly expires_at: string;
 };
+
+/**
+ * Language the AI explanations are written in
+ */
+export type language = 'en' | 'de';
 
 /**
  * Paginated list of contract analyses.
@@ -527,6 +536,10 @@ export type ContractAnalysisResponse = {
     purchase_price?: (number | null);
     clause_count: number;
     is_truncated: boolean;
+    /**
+     * Language the AI explanations are written in
+     */
+    language?: 'en' | 'de';
     created_at: string;
     /**
      * RDG/StBerG disclaimer — fixed server-side, never caller-supplied.
@@ -555,6 +568,10 @@ export type ContractSharedPreviewResponse = {
     is_truncated: boolean;
     requires_subscription: boolean;
     upgrade_cta: string;
+    /**
+     * Language the AI explanations are written in
+     */
+    language?: 'en' | 'de';
     created_at: string;
     /**
      * RDG/StBerG disclaimer — fixed server-side, never caller-supplied.
@@ -811,6 +828,10 @@ export type DocumentTranslationResponse = {
     document_id: string;
     source_language: string;
     target_language: string;
+    /**
+     * Language the AI analyses are written in
+     */
+    language?: 'en' | 'de';
     translated_pages: Array<TranslatedPage>;
     clauses_detected: Array<DetectedClause>;
     risk_warnings: Array<DocumentRiskWarning>;
@@ -1767,6 +1788,10 @@ export type ListingExtraction = {
     listing_id?: (string | null);
     agent_name?: (string | null);
     notes?: Array<(string)>;
+    /**
+     * Language the free-text notes are written in
+     */
+    language?: 'en' | 'de';
 };
 
 /**

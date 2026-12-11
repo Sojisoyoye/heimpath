@@ -2,7 +2,7 @@
   "pageTitle": "Vertragserklärung - HeimPath",
   "header": {
     "title": "Vertragserklärung",
-    "description": "Laden Sie Ihren Kaufvertrag als PDF hoch und erhalten Sie eine Analyse Klausel für Klausel in einfachem Englisch, mit Risikobewertung."
+    "description": "Laden Sie Ihren Kaufvertrag als PDF hoch und erhalten Sie eine Analyse Klausel für Klausel in verständlichem Deutsch, mit Risikobewertung."
   },
   "freeNotice": {
     "label": "Ohne Pass: ",
@@ -97,6 +97,7 @@
     },
     "unusual": "Ungewöhnlich",
     "original": "Originaltext",
-    "explanation": "Erklärung (Englisch)"
+    "explanation": "Erklärung (Englisch)",
+    "explanationGerman": "Erklärung"
   }
 }

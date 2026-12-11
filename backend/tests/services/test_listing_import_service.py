@@ -49,7 +49,7 @@ def test_unconfigured_ai_raises_unavailable(monkeypatch: pytest.MonkeyPatch) -> 
 def test_extract_listing_uses_tool_output(monkeypatch: pytest.MonkeyPatch) -> None:
     captured: dict = {}
 
-    def fake_call(_client: object, text: str) -> dict:
+    def fake_call(_client: object, text: str, _language: str = "en") -> dict:
         captured["text"] = text
         return {
             "address": "Sonnenallee 100, 12045 Berlin",
@@ -78,7 +78,9 @@ def test_text_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: dict = {}
     monkeypatch.setattr(svc, "_get_anthropic_client", lambda: object())
     monkeypatch.setattr(
-        svc, "_call_claude", lambda _c, text: seen.setdefault("len", len(text)) and {}
+        svc,
+        "_call_claude",
+        lambda _c, text, _l="en": seen.setdefault("len", len(text)) and {},
     )
     asyncio.run(svc.extract_listing("Wohnung " * 10_000))
     assert seen["len"] <= svc.MAX_INPUT_CHARS

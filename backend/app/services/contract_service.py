@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
 from app.models.contract import ContractAnalysis
+from app.services.ai_language import normalize_language
 from app.services.clause_analyzer_service import (
     ClauseAnalysisEmptyError,
     ClauseAnalysisNoTextError,
@@ -49,14 +50,16 @@ class ContractTextNotFoundError(ContractAnalysisFailedError):
     """No text could be read from the contract, so it was not sent for analysis."""
 
 
-async def _run_analysis(pages: list[dict[str, Any]]) -> dict[str, Any]:
+async def _run_analysis(
+    pages: list[dict[str, Any]], language: str = "en"
+) -> dict[str, Any]:
     """Run the AI analysis and insist on at least one clause.
 
     Raises a ContractAnalysisFailedError subclass instead of returning an
     empty result, so callers never persist an analysis with no clauses.
     """
     try:
-        analysis_data = await request_kaufvertrag_analysis(pages)
+        analysis_data = await request_kaufvertrag_analysis(pages, language)
     except ClauseAnalysisUnavailableError as exc:
         raise ContractAnalysisUnavailableError(str(exc)) from exc
     except ClauseAnalysisNoTextError as exc:
@@ -108,33 +111,52 @@ def _extract_pages_from_bytes(file_bytes: bytes) -> list[dict[str, Any]]:
 
 
 ANALYSIS_LABEL_PREFIX = "Kaufvertrag analysis"
+_ANALYSIS_LABEL_PREFIXES = {"en": ANALYSIS_LABEL_PREFIX, "de": "Kaufvertragsanalyse"}
 
 
-def build_analysis_label(created_at: datetime | None = None) -> str:
-    """Generic, PII-free label stored instead of the uploaded filename (GDPR)."""
+def build_analysis_label(
+    created_at: datetime | None = None, language: str = "en"
+) -> str:
+    """Generic, PII-free label stored instead of the uploaded filename (GDPR).
+
+    Written in the analysis language, like the rest of the result.
+    """
     day = (created_at or datetime.now(timezone.utc)).date().isoformat()
-    return f"{ANALYSIS_LABEL_PREFIX} – {day}"
+    prefix = _ANALYSIS_LABEL_PREFIXES[normalize_language(language)]
+    return f"{prefix} – {day}"
+
+
+def _new_record(user_id: uuid.UUID, language: str) -> ContractAnalysis:
+    """An unsaved analysis row carrying its language and generic label."""
+    return ContractAnalysis(
+        user_id=user_id,
+        filename=build_analysis_label(language=language),
+        language=language,
+    )
 
 
 async def analyze_contract_text(
     session: Session,
     user_id: uuid.UUID,
     text: str,
+    language: str = "en",
 ) -> ContractAnalysis:
     """Analyze pasted contract text without a PDF upload.
 
     Wraps the raw text into the single-page format expected by
     the AI analysis and stores the result in the database. A generic
-    label is stored instead of a filename (GDPR).
+    label is stored instead of a filename (GDPR). The explanations are
+    written in ``language`` ("en" or "de"), which is saved with the result.
 
     Raises:
         ContractAnalysisFailedError: The analysis produced no clauses; nothing
             is saved.
     """
+    language = normalize_language(language)
     pages = [{"page_number": 1, "original_text": text, "translated_text": ""}]
-    analysis_data = await _run_analysis(pages)
+    analysis_data = await _run_analysis(pages, language)
 
-    record = ContractAnalysis(user_id=user_id, filename=build_analysis_label())
+    record = _new_record(user_id, language)
     _populate_record_from_analysis(record, analysis_data)
 
     session.add(record)
@@ -147,6 +169,7 @@ async def analyze_contract_pdf(
     session: Session,
     user_id: uuid.UUID,
     file_bytes: bytes,
+    language: str = "en",
 ) -> ContractAnalysis:
     """Upload and analyze a PDF contract.
 
@@ -157,6 +180,8 @@ async def analyze_contract_pdf(
         session: Synchronous DB session.
         user_id: ID of the requesting user.
         file_bytes: Raw PDF content.
+        language: Language of the explanations ("en" or "de"); saved with
+            the result.
 
     Returns:
         Newly created ContractAnalysis record. The upload's filename is never
@@ -171,12 +196,10 @@ async def analyze_contract_pdf(
     # Extract pages in a thread (pdfplumber is blocking)
     pages = await asyncio.to_thread(_extract_pages_from_bytes, file_bytes)
 
-    analysis_data = await _run_analysis(pages)
+    language = normalize_language(language)
+    analysis_data = await _run_analysis(pages, language)
 
-    record = ContractAnalysis(
-        user_id=user_id,
-        filename=build_analysis_label(),
-    )
+    record = _new_record(user_id, language)
     _populate_record_from_analysis(record, analysis_data)
 
     session.add(record)

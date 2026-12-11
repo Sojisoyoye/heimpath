@@ -19,6 +19,7 @@ from app.core.circuit_breakers import anthropic_breaker
 from app.core.circuit_breakers import async_call as _breaker_async_call
 from app.core.config import settings
 from app.core.reliability import anthropic_retry
+from app.services.ai_language import normalize_language, with_language
 
 if TYPE_CHECKING:
     import anthropic
@@ -75,12 +76,14 @@ def _build_contract_text(pages: list[dict[str, Any]]) -> str:
 
 
 @anthropic_retry
-def _call_claude(client: anthropic.Anthropic, contract_text: str) -> str:
+def _call_claude(
+    client: anthropic.Anthropic, contract_text: str, language: str = "en"
+) -> str:
     """Make a synchronous API call to Claude for contract analysis."""
     message = client.messages.create(
         model=settings.LLM_MODEL,
         max_tokens=settings.LLM_MAX_TOKENS,
-        system=SYSTEM_PROMPT,
+        system=with_language(SYSTEM_PROMPT, language),
         messages=[
             {
                 "role": "user",
@@ -145,11 +148,14 @@ class ClauseAnalysisNoTextError(ClauseAnalysisError):
     """There is no contract text to analyse; the provider was not called."""
 
 
-async def request_kaufvertrag_analysis(pages: list[dict[str, Any]]) -> dict[str, Any]:
+async def request_kaufvertrag_analysis(
+    pages: list[dict[str, Any]], language: str = "en"
+) -> dict[str, Any]:
     """Analyze a Kaufvertrag using Claude AI, raising on failure.
 
     Args:
         pages: List of page dicts with 'page_number' and 'original_text'.
+        language: Language of the user-facing text ("en" or "de").
 
     Returns:
         Analysis dict matching the KaufvertragAnalysis schema.
@@ -171,7 +177,12 @@ async def request_kaufvertrag_analysis(pages: list[dict[str, Any]]) -> dict[str,
 
     try:
         raw_response = await _breaker_async_call(
-            anthropic_breaker, asyncio.to_thread, _call_claude, client, contract_text
+            anthropic_breaker,
+            asyncio.to_thread,
+            _call_claude,
+            client,
+            contract_text,
+            normalize_language(language),
         )
     except pybreaker.CircuitBreakerError as exc:
         logger.warning("Anthropic circuit breaker open — Kaufvertrag analysis skipped")
@@ -187,13 +198,14 @@ async def request_kaufvertrag_analysis(pages: list[dict[str, Any]]) -> dict[str,
 
 
 async def analyze_kaufvertrag(
-    pages: list[dict[str, Any]], document_type: str
+    pages: list[dict[str, Any]], document_type: str, language: str = "en"
 ) -> dict[str, Any] | None:
     """Analyze a Kaufvertrag using Claude AI.
 
     Args:
         pages: List of page dicts with 'page_number' and 'original_text'.
         document_type: The document type string.
+        language: Language of the user-facing text ("en" or "de").
 
     Returns:
         Analysis dict matching KaufvertragAnalysis schema, or None if
@@ -202,6 +214,6 @@ async def analyze_kaufvertrag(
     if document_type != "kaufvertrag":
         return None
     try:
-        return await request_kaufvertrag_analysis(pages)
+        return await request_kaufvertrag_analysis(pages, language)
     except ClauseAnalysisError:
         return None

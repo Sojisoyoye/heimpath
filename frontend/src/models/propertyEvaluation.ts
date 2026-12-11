@@ -167,7 +167,9 @@ export interface ListingExtraction {
   isRented?: boolean | null
   listingId?: string | null
   agentName?: string | null
+  /** AI notes about the listing, written in `language`. */
   notes: string[]
+  language?: "en" | "de"
 }
 
 export type RedFlagSeverity = "high" | "warning" | "info"

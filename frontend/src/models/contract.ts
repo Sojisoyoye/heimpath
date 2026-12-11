@@ -4,6 +4,8 @@
 
 export type RiskLevel = "low" | "medium" | "high"
 export type NotaryPriority = "essential" | "recommended" | "optional"
+/** Language the AI wrote an analysis in; older analyses have none (English). */
+export type AnalysisLanguage = "en" | "de"
 
 export interface ClauseExplanation {
   sectionName: string
@@ -35,6 +37,7 @@ export interface ContractAnalysis {
   purchasePrice: number | null
   clauseCount: number
   isTruncated: boolean
+  language?: AnalysisLanguage
   createdAt: string
   /** When the daily purge deletes this analysis (within 24 hours after). */
   expiresAt: string
@@ -46,6 +49,7 @@ export interface ContractAnalysisListItem {
   shareId: string | null
   overallRiskAssessment: RiskLevel | null
   clauseCount: number
+  language?: AnalysisLanguage
   createdAt: string
   expiresAt: string
 }

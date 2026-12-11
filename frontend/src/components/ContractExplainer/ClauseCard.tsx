@@ -1,6 +1,7 @@
 /**
  * Clause Card Component
- * Expandable card showing original German text alongside the English explanation
+ * Expandable card showing original German text alongside the explanation,
+ * labelled with the language the analysis was written in
  */
 
 import { AlertTriangle, ChevronDown, ChevronRight, Tag } from "lucide-react"
@@ -9,11 +10,13 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import type { ClauseExplanation } from "@/models/contract"
+import type { AnalysisLanguage, ClauseExplanation } from "@/models/contract"
 
 interface IProps {
   clause: ClauseExplanation
   index: number
+  /** Language of the stored analysis, not of the UI. */
+  language: AnalysisLanguage
 }
 
 /******************************************************************************
@@ -27,17 +30,24 @@ const RISK_STYLES: Record<string, string> = {
   low: "",
 }
 
+// The explanation label names the analysis language, which can differ from
+// the UI language (an English analysis read in the German UI and vice versa).
+const EXPLANATION_LABEL_KEYS = {
+  en: "clause.explanation",
+  de: "clause.explanationGerman",
+} as const
+
 /******************************************************************************
                               Components
 ******************************************************************************/
 
 /** Single expandable clause card. */
 function ClauseCard(props: Readonly<IProps>) {
-  const { clause, index } = props
+  const { clause, index, language } = props
   const { t, i18n } = useTranslation("contract")
-  // German readers get the German section name; English keeps the
-  // translated name with the German one beside it.
-  const isGerman = i18n.resolvedLanguage === "de"
+  // German readers, and any German analysis, get the German section name;
+  // English keeps the translated name with the German one beside it.
+  const isGerman = i18n.resolvedLanguage === "de" || language === "de"
   const [expanded, setExpanded] = useState(index === 0)
 
   return (
@@ -96,10 +106,13 @@ function ClauseCard(props: Readonly<IProps>) {
               </div>
             </div>
 
-            {/* English explanation */}
+            {/* Explanation, in the analysis language */}
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                {t("clause.explanation")}
+              <p
+                className="text-xs font-medium text-muted-foreground uppercase tracking-wide"
+                data-testid="clause-explanation-label"
+              >
+                {t(EXPLANATION_LABEL_KEYS[language])}
               </p>
               <div className="text-sm leading-relaxed">
                 {clause.plainEnglishExplanation}

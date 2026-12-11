@@ -240,7 +240,10 @@ function DocumentDetailPage() {
             {(translation.kaufvertragAnalysis || translation.typeAnalysis) && (
               <TabsContent value="analysis" className="mt-4">
                 {translation.kaufvertragAnalysis ? (
-                  <ClauseAnalysis analysis={translation.kaufvertragAnalysis} />
+                  <ClauseAnalysis
+                    analysis={translation.kaufvertragAnalysis}
+                    language={translation.language}
+                  />
                 ) : (
                   translation.typeAnalysis && (
                     <TypeAnalysis

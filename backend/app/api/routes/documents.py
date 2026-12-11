@@ -18,7 +18,7 @@ from fastapi import (
 )
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import AsyncSessionDep, CurrentUser
+from app.api.deps import AsyncSessionDep, CurrentUser, RequestLanguage
 from app.core.config import settings
 from app.core.data_retention import get_document_expiry
 from app.models.document import Document, DocumentStatus, DocumentType
@@ -33,6 +33,7 @@ from app.schemas.document import (
     DocumentUsageResponse,
 )
 from app.services import document_service, rate_limit_service
+from app.services.ai_language import normalize_language
 from app.services.entitlements import has_paid_access
 from app.services.pass_service import effective_tier
 from app.tasks.document_tasks import process_document_task
@@ -59,6 +60,7 @@ def _build_detail_response(document: Document) -> DocumentDetailResponse:
             document_id=str(t.document_id),
             source_language=t.source_language,
             target_language=t.target_language,
+            language=normalize_language(t.language),
             translated_pages=t.translated_pages or [],
             clauses_detected=t.clauses_detected or [],
             risk_warnings=t.risk_warnings or [],
@@ -90,6 +92,7 @@ async def upload_document(
     file: UploadFile,
     current_user: CurrentUser,
     session: AsyncSessionDep,
+    language: RequestLanguage,
     journey_step_id: uuid.UUID | None = Query(default=None),
 ) -> DocumentUploadResponse:
     """
@@ -177,7 +180,7 @@ async def upload_document(
         raise
 
     # Queue processing via Celery
-    task = process_document_task.delay(str(document.id))
+    task = process_document_task.delay(str(document.id), language)
     # Store celery task ID (best-effort; not critical to the response)
     try:
         document.celery_task_id = task.id
@@ -433,6 +436,7 @@ async def get_document_translation(
         document_id=str(t.document_id),
         source_language=t.source_language,
         target_language=t.target_language,
+        language=normalize_language(t.language),
         translated_pages=t.translated_pages or [],
         clauses_detected=t.clauses_detected or [],
         risk_warnings=t.risk_warnings or [],
@@ -486,6 +490,7 @@ async def retry_document_processing(
     document_id: str,
     current_user: CurrentUser,
     session: AsyncSessionDep,
+    language: RequestLanguage,
 ) -> DocumentStatusResponse:
     """Re-queue a FAILED document for processing. Maximum 3 user retries."""
     document = await document_service.get_document(
@@ -522,7 +527,7 @@ async def retry_document_processing(
     document.processing_attempt += 1
     await session.commit()
 
-    task = process_document_task.delay(str(document.id))
+    task = process_document_task.delay(str(document.id), language)
     # Store task ID best-effort; failure here does not affect processing.
     try:
         document.celery_task_id = task.id

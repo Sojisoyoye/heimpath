@@ -176,6 +176,9 @@ class DocumentTranslationResponse(BaseModel):
     document_id: uuid.UUID
     source_language: str
     target_language: str
+    language: Literal["en", "de"] = Field(
+        default="en", description="Language the AI analyses are written in"
+    )
     translated_pages: list[TranslatedPage]
     clauses_detected: list[DetectedClause]
     risk_warnings: list[DocumentRiskWarning]

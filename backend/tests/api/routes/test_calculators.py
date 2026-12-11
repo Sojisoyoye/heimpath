@@ -954,7 +954,7 @@ class TestListingImport:
         monkeypatch.setattr(
             svc,
             "_call_claude",
-            lambda _c, _t: {"purchase_price_eur": 299000, "state_code": "BE"},
+            lambda _c, _t, _l="en": {"purchase_price_eur": 299000, "state_code": "BE"},
         )
         headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(f"{BASE}/import/text", headers=headers, json={"text": _LISTING})
@@ -994,7 +994,7 @@ class TestListingImport:
         monkeypatch.setattr(svc, "extract_pdf_text", lambda _b: _LISTING)
         monkeypatch.setattr(svc, "_get_anthropic_client", lambda: object())
         monkeypatch.setattr(
-            svc, "_call_claude", lambda _c, _t: {"living_space_sqm": 62}
+            svc, "_call_claude", lambda _c, _t, _l="en": {"living_space_sqm": 62}
         )
         headers = _new_user_headers(client, db, pass_code="buyer")
         r = client.post(
