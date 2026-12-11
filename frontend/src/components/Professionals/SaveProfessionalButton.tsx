@@ -4,6 +4,7 @@
  */
 
 import { Heart } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { useSaveProfessional, useUnsaveProfessional } from "@/hooks/mutations"
 
@@ -21,6 +22,7 @@ function SaveProfessionalButton({ professionalId, isSaved }: Readonly<IProps>) {
   const { mutate: save, isPending: isSaving } = useSaveProfessional()
   const { mutate: unsave, isPending: isUnsaving } = useUnsaveProfessional()
 
+  const { t } = useTranslation("professionals")
   const isPending = isSaving || isUnsaving
 
   function handleClick(e: React.MouseEvent) {
@@ -42,7 +44,7 @@ function SaveProfessionalButton({ professionalId, isSaved }: Readonly<IProps>) {
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      aria-label={isSaved ? "Remove from saved" : "Save professional"}
+      aria-label={isSaved ? t("save.remove") : t("save.add")}
       className={cn(
         "absolute top-3 right-3 z-10 rounded-full p-1.5 transition-colors",
         "hover:bg-muted",

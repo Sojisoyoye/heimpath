@@ -1,6 +1,6 @@
 /**
  * Rental Move-In Guide Step Content
- * Guidance on Ubergabeprotokoll, Anmeldung, utilities, and GEZ
+ * Guidance on Übergabeprotokoll, Anmeldung, utilities, and GEZ
  */
 
 import type { JourneyStep } from "@/models/journey"

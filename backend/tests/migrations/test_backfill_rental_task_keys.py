@@ -60,5 +60,8 @@ def test_backfills_rental_template_tasks_only(db: Session, alembic_cfg: Config) 
     assert not any(_keys(db, journey.id).values())
 
     command.upgrade(alembic_cfg, REVISION)
+    # The downgrade also undid 6cff656f43e2 (umlauts in the English titles);
+    # redo it so the titles compare with today's template.
+    command.upgrade(alembic_cfg, "6cff656f43e2")
     del expected["Prepare copy of ID/passport"]
     assert _keys(db, journey.id) == {**expected, "Copy my passport": None}

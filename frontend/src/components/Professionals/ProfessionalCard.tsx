@@ -5,12 +5,13 @@
 
 import { Link } from "@tanstack/react-router"
 import { BadgeCheck, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
+import { formatNumber, formatRate } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useTrackClick } from "@/hooks/mutations"
 import type { Professional } from "@/models/professional"
-import { PROFESSIONAL_TYPE_LABELS } from "@/models/professional"
 import { SaveProfessionalButton } from "./SaveProfessionalButton"
 import { StarRating } from "./StarRating"
 
@@ -32,6 +33,7 @@ interface IProps {
 function ProfessionalCard(props: Readonly<IProps>) {
   const { professional, isSaved = false, className } = props
   const { mutate: trackClick } = useTrackClick()
+  const { t } = useTranslation("professionals")
 
   return (
     <Link
@@ -54,12 +56,12 @@ function ProfessionalCard(props: Readonly<IProps>) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="outline" className="text-xs">
-                {PROFESSIONAL_TYPE_LABELS[professional.type]}
+                {t(`types.${professional.type}`)}
               </Badge>
               {professional.isVerified && (
                 <Badge variant="outline" className="text-xs">
                   <BadgeCheck className="h-3 w-3 mr-1 text-primary" />
-                  Verified
+                  {t("verified")}
                 </Badge>
               )}
             </div>
@@ -69,9 +71,8 @@ function ProfessionalCard(props: Readonly<IProps>) {
             <div className="flex items-center gap-2">
               <StarRating rating={Math.round(professional.averageRating)} />
               <span className="text-xs text-muted-foreground">
-                {professional.averageRating.toFixed(1)} (
-                {professional.reviewCount}{" "}
-                {professional.reviewCount === 1 ? "review" : "reviews"})
+                {formatNumber(professional.averageRating, 1)} (
+                {t("reviewCount", { count: professional.reviewCount })})
               </span>
             </div>
             {professional.recommendationRate != null &&
@@ -79,7 +80,11 @@ function ProfessionalCard(props: Readonly<IProps>) {
               professional.reviewCount >= 3 && (
                 <Badge variant="outline" className="text-xs">
                   <ThumbsUp className="h-3 w-3 mr-1 text-primary" />
-                  Recommended by {Math.round(professional.recommendationRate)}%
+                  {t("card.recommendedBy", {
+                    percent: formatRate(
+                      Math.round(professional.recommendationRate),
+                    ),
+                  })}
                 </Badge>
               )}
           </div>
@@ -113,7 +118,7 @@ function ProfessionalCard(props: Readonly<IProps>) {
             </p>
           )}
           <span className="inline-block text-sm font-medium text-primary group-hover:underline">
-            View profile →
+            {t("card.viewProfile")}
           </span>
         </CardContent>
       </Card>

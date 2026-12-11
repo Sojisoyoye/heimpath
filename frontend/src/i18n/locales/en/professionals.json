@@ -1,0 +1,117 @@
+{
+  "pageTitle": {
+    "list": "Professional Directory - HeimPath",
+    "detail": "Professional - HeimPath"
+  },
+  "page": {
+    "title": "Professional Directory",
+    "subtitle": "Find verified bilingual professionals to help with your property purchase in Germany",
+    "loadErrorTitle": "Failed to load professional",
+    "loadErrorBody": "The professional could not be found or there was an error loading their profile."
+  },
+  "types": {
+    "lawyer": "Lawyer",
+    "notary": "Notary",
+    "tax_advisor": "Tax Advisor",
+    "mortgage_broker": "Mortgage Broker",
+    "real_estate_agent": "Real Estate Agent"
+  },
+  "services": {
+    "buying": "Buying",
+    "selling": "Selling",
+    "rental": "Rental",
+    "tax": "Tax",
+    "legal": "Legal"
+  },
+  "verified": "Verified",
+  "reviewCount_one": "{{count}} review",
+  "reviewCount_other": "{{count}} reviews",
+  "stars": {
+    "display": "{{rating}} out of {{max}} stars",
+    "rate_one": "Rate {{count}} star",
+    "rate_other": "Rate {{count}} stars"
+  },
+  "save": {
+    "add": "Save professional",
+    "remove": "Remove from saved"
+  },
+  "card": {
+    "recommendedBy": "Recommended by {{percent}}",
+    "viewProfile": "View profile →"
+  },
+  "filters": {
+    "title": "Filters",
+    "allTypes": "All types",
+    "allCities": "All cities",
+    "allLanguages": "All languages",
+    "anyRating": "Any rating",
+    "minRating": "{{rating}}+ stars",
+    "sortBy": "Sort by",
+    "sort": {
+      "rating": "Highest rated",
+      "reviews": "Most reviewed",
+      "recommended": "Most recommended"
+    },
+    "clear": "Clear"
+  },
+  "list": {
+    "loadError": "Failed to load professionals. Please try again.",
+    "emptyTitle": "No professionals found",
+    "emptyBody": "Try adjusting your filters to find professionals.",
+    "showing": "Showing {{shown}} of {{total}} professionals"
+  },
+  "detail": {
+    "back": "Back to directory",
+    "about": "About",
+    "trustSignals": "Trust Signals",
+    "recommendedRate": "{{percent}} recommended",
+    "basedOn_one": "Based on {{count}} review",
+    "basedOn_other": "Based on {{count}} reviews",
+    "responseTimeScore": "{{score}}/5 response time",
+    "averageRating": "Average rating",
+    "topServices": "Top services",
+    "reviews": "Reviews ({{count}})",
+    "noReviews": "No reviews yet. Be the first to leave a review!",
+    "contactInfo": "Contact Information",
+    "contact": "Contact Professional",
+    "referralClicks_one": "{{count}} referral click",
+    "referralClicks_other": "{{count}} referral clicks"
+  },
+  "review": {
+    "recommends": "Recommends",
+    "doesNotRecommend": "Does not recommend",
+    "responseScore": "Response: {{score}}/5"
+  },
+  "reviewForm": {
+    "loginPrompt": "Please log in to leave a review.",
+    "submitted": "Your review has been submitted.",
+    "submitError": "Could not submit your review. You may have already reviewed this professional.",
+    "title": "Write a Review",
+    "rating": "Rating",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "Share your experience...",
+    "serviceUsed": "Service used (optional)",
+    "selectService": "Select service",
+    "languageUsed": "Language used (optional)",
+    "languagePlaceholder": "e.g. English, German",
+    "wouldRecommend": "Would you recommend? (optional)",
+    "yes": "Yes",
+    "no": "No",
+    "responseTime": "Response time (optional)",
+    "submitting": "Submitting...",
+    "submit": "Submit Review"
+  },
+  "contact": {
+    "title": "Contact {{name}}",
+    "description": "Send a message directly to this professional. They will receive your inquiry by email.",
+    "name": "Your name",
+    "namePlaceholder": "Jane Doe",
+    "email": "Your email",
+    "emailPlaceholder": "you@example.com",
+    "message": "Message",
+    "messagePlaceholder": "Describe what you need help with...",
+    "cancel": "Cancel",
+    "sending": "Sending...",
+    "send": "Send Inquiry"
+  }
+}

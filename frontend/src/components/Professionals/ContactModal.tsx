@@ -4,6 +4,7 @@
  */
 
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -35,6 +36,7 @@ function ContactModal(props: Readonly<IProps>) {
   const [message, setMessage] = useState("")
 
   const submitInquiry = useSubmitInquiry(professionalId)
+  const { t } = useTranslation("professionals")
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -66,50 +68,49 @@ function ContactModal(props: Readonly<IProps>) {
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Contact {professionalName}</DialogTitle>
-          <DialogDescription>
-            Send a message directly to this professional. They will receive your
-            inquiry by email.
-          </DialogDescription>
+          <DialogTitle>
+            {t("contact.title", { name: professionalName })}
+          </DialogTitle>
+          <DialogDescription>{t("contact.description")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="inquiry-name" className="text-sm font-medium">
-              Your name
+              {t("contact.name")}
             </label>
             <Input
               id="inquiry-name"
               value={senderName}
               onChange={(e) => setSenderName(e.target.value)}
-              placeholder="Jane Doe"
+              placeholder={t("contact.namePlaceholder")}
               maxLength={255}
               required
             />
           </div>
           <div className="space-y-2">
             <label htmlFor="inquiry-email" className="text-sm font-medium">
-              Your email
+              {t("contact.email")}
             </label>
             <Input
               id="inquiry-email"
               type="email"
               value={senderEmail}
               onChange={(e) => setSenderEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t("contact.emailPlaceholder")}
               maxLength={255}
               required
             />
           </div>
           <div className="space-y-2">
             <label htmlFor="inquiry-message" className="text-sm font-medium">
-              Message
+              {t("contact.message")}
             </label>
             <Textarea
               id="inquiry-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Describe what you need help with..."
+              placeholder={t("contact.messagePlaceholder")}
               maxLength={2000}
               rows={5}
               required
@@ -118,7 +119,7 @@ function ContactModal(props: Readonly<IProps>) {
 
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("contact.cancel")}
             </Button>
             <Button
               type="submit"
@@ -129,7 +130,9 @@ function ContactModal(props: Readonly<IProps>) {
                 submitInquiry.isPending
               }
             >
-              {submitInquiry.isPending ? "Sending..." : "Send Inquiry"}
+              {submitInquiry.isPending
+                ? t("contact.sending")
+                : t("contact.send")}
             </Button>
           </div>
         </form>

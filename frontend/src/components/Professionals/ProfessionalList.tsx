@@ -5,6 +5,7 @@
 
 import { UserCheck } from "lucide-react"
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProfessionals, useSavedProfessionals } from "@/hooks/queries"
 import type {
@@ -47,6 +48,7 @@ function ProfessionalList(props: Readonly<IProps>) {
 
   const { data, isLoading, error } = useProfessionals(filters)
   const { data: savedData } = useSavedProfessionals()
+  const { t } = useTranslation("professionals")
   const savedSet = useMemo(
     () => new Set(savedData?.items.map((s) => s.professionalId) ?? []),
     [savedData],
@@ -60,9 +62,7 @@ function ProfessionalList(props: Readonly<IProps>) {
       {/* Error state */}
       {error && (
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
-          <p className="text-sm text-destructive">
-            Failed to load professionals. Please try again.
-          </p>
+          <p className="text-sm text-destructive">{t("list.loadError")}</p>
         </div>
       )}
 
@@ -79,9 +79,9 @@ function ProfessionalList(props: Readonly<IProps>) {
       {!isLoading && !error && data?.data.length === 0 && (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <UserCheck className="h-12 w-12 text-muted-foreground/50 mb-4" />
-          <h3 className="text-lg font-medium">No professionals found</h3>
+          <h3 className="text-lg font-medium">{t("list.emptyTitle")}</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Try adjusting your filters to find professionals.
+            {t("list.emptyBody")}
           </p>
         </div>
       )}
@@ -90,7 +90,10 @@ function ProfessionalList(props: Readonly<IProps>) {
       {!isLoading && !error && data && data.data.length > 0 && (
         <>
           <p className="text-sm text-muted-foreground">
-            Showing {data.data.length} of {data.total} professionals
+            {t("list.showing", {
+              shown: data.data.length,
+              total: data.total,
+            })}
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.data.map((professional) => (

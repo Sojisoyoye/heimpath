@@ -4,9 +4,11 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { requireFeature } from "@/common/utils/featureGuard"
 import { ProfessionalDetail } from "@/components/Professionals"
 import { useProfessional } from "@/hooks/queries"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/_layout/professionals/$professionalId")({
   component: ProfessionalDetailPage,
   beforeLoad: requireFeature("professionals"),
   head: () => ({
-    meta: [{ title: "Professional - HeimPath" }],
+    meta: [{ title: i18next.t("professionals:pageTitle.detail") }],
   }),
 })
 
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/_layout/professionals/$professionalId")({
 /** Default component. Professional detail page. */
 function ProfessionalDetailPage() {
   const { professionalId } = Route.useParams()
+  const { t } = useTranslation("professionals")
 
   const {
     data: professional,
@@ -39,11 +42,10 @@ function ProfessionalDetailPage() {
       <div className="flex flex-col items-center justify-center py-12">
         <div className="rounded-lg border p-6 text-center">
           <h2 className="text-lg font-semibold text-foreground">
-            Failed to load professional
+            {t("page.loadErrorTitle")}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            The professional could not be found or there was an error loading
-            their profile.
+            {t("page.loadErrorBody")}
           </p>
         </div>
       </div>
