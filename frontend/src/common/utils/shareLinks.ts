@@ -67,9 +67,12 @@ export function buildShareOgImageUrl(
 /**
  * Public URL the footer share links pass on: the current page, or the
  * homepage on /shared/... pages so a private share link is not passed on.
+ * Uses the site being browsed, so staging shares staging and production
+ * shares production; SITE_URL only when rendering without a browser.
  */
 export function footerShareUrl(pathname: string): string {
-  if (pathname.startsWith("/shared/")) return `${SITE_URL}/`
+  const origin = globalThis.location?.origin ?? SITE_URL
+  if (pathname.startsWith("/shared/")) return `${origin}/`
   const path = pathname.replace(/\/+$/, "")
-  return `${SITE_URL}${path || "/"}`
+  return `${origin}${path || "/"}`
 }

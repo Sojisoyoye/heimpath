@@ -19,6 +19,11 @@ const LOGGED_OUT = { storageState: { cookies: [], origins: [] } }
 const CTA = "Check your own flat for free"
 const SITE = "https://heimpath.com"
 
+/** `text` as a literal inside a RegExp. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
 const EVALUATION_INPUT = {
   name: "Sonnenallee 100 flat",
   inputs: {
@@ -252,21 +257,25 @@ test.describe("footer share links", () => {
       footer.getByText("Know someone buying property in Germany?"),
     ).toBeVisible()
 
+    // Links point at the site being browsed (staging shares staging,
+    // production shares production), not a fixed host.
+    const origin = new URL(page.url()).origin
+    const shared = encodeURIComponent(`${origin}/tools/roi-calculator`)
     const whatsapp = footer.getByRole("link", { name: "WhatsApp" })
     await expect(whatsapp).toHaveAttribute(
       "href",
-      /^https:\/\/wa\.me\/\?text=.*heimpath\.com%2Ftools%2Froi-calculator$/,
+      new RegExp(`^https://wa\\.me/\\?text=.*${escapeRegExp(shared)}$`),
     )
     await expect(whatsapp).toHaveAttribute("rel", /noopener/)
     await expect(footer.getByRole("link", { name: "Email" })).toHaveAttribute(
       "href",
-      /^mailto:\?subject=.*heimpath\.com%2Ftools%2Froi-calculator$/,
+      new RegExp(`^mailto:\\?subject=.*${escapeRegExp(shared)}$`),
     )
 
     await footer.getByRole("button", { name: "Copy link" }).click()
     await expect(footer.getByText("Link copied")).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      `${SITE}/tools/roi-calculator`,
+      `${origin}/tools/roi-calculator`,
     )
   })
 
@@ -277,6 +286,10 @@ test.describe("footer share links", () => {
     const whatsapp = page
       .getByTestId("footer-share")
       .getByRole("link", { name: "WhatsApp" })
-    await expect(whatsapp).toHaveAttribute("href", /heimpath\.com%2F$/)
+    const home = encodeURIComponent(`${new URL(page.url()).origin}/`)
+    await expect(whatsapp).toHaveAttribute(
+      "href",
+      new RegExp(`${escapeRegExp(home)}$`),
+    )
   })
 })
