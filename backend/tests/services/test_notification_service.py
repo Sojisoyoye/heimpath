@@ -78,6 +78,7 @@ class TestCreateNotification:
             "Calculation Saved",
             "Your cost calculation has been saved",
             "/calculators/123",
+            params=None,
         )
 
     @patch("app.services.notification_service._send_notification_email")

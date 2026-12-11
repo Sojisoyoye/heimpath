@@ -34,6 +34,7 @@ from app.services.clause_analyzer_service import analyze_kaufvertrag
 from app.services.clause_risk_analyzer_service import analyze_clause_risks
 from app.services.document_type_analyzer_service import analyze_document_type
 from app.services.glossary_linker_service import link_glossary_terms
+from app.services.notification_i18n import notification_copy
 from app.services.notification_service import create_notification
 from app.services.translation_service import get_translation_service
 
@@ -41,8 +42,8 @@ logger = logging.getLogger(__name__)
 
 # Notification texts deliberately omit the uploaded filename: filenames often
 # contain personal data and notifications outlive the document itself.
-DOCUMENT_TRANSLATED_MESSAGE = "Your document has been translated."
-TRANSLATION_FAILED_MESSAGE = "Your document could not be translated."
+DOCUMENT_TRANSLATED_COPY = notification_copy("document_translated")
+TRANSLATION_FAILED_COPY = notification_copy("translation_failed")
 
 _MAX_NOTIFICATION_RETRIES = 3
 
@@ -533,9 +534,8 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                         sync_session,
                         user_id=document.user_id,
                         type=NotificationType.DOCUMENT_TRANSLATED,
-                        title="Document Translated",
-                        message=DOCUMENT_TRANSLATED_MESSAGE,
                         action_url=f"/documents/{document_id}",
+                        **DOCUMENT_TRANSLATED_COPY,
                     )
             except Exception:
                 sentry_sdk.capture_exception(
@@ -579,9 +579,8 @@ async def process_document(document_id: uuid.UUID, session_factory) -> None:  # 
                                 sync_session,
                                 user_id=document.user_id,
                                 type=NotificationType.TRANSLATION_FAILED,
-                                title="Translation Failed",
-                                message=TRANSLATION_FAILED_MESSAGE,
                                 action_url=f"/documents/{document_id}",
+                                **TRANSLATION_FAILED_COPY,
                             )
                     except Exception:
                         sentry_sdk.capture_exception(

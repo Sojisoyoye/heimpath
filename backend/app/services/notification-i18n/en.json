@@ -1,0 +1,68 @@
+{
+  "notifications": {
+    "step_completed": {
+      "title": "Step Completed",
+      "message": "You completed \"{step_title}\" in your property journey."
+    },
+    "document_translated": {
+      "title": "Document Translated",
+      "message": "Your document has been translated."
+    },
+    "translation_failed": {
+      "title": "Translation Failed",
+      "message": "Your document could not be translated."
+    },
+    "hidden_costs_saved": {
+      "title": "Calculation Saved",
+      "message": "Your hidden cost calculation for {state_code} has been saved."
+    },
+    "roi_saved": {
+      "title": "ROI Calculation Saved",
+      "message": "Your ROI analysis has been saved."
+    },
+    "evaluation_saved": {
+      "title": "Property Evaluation Saved",
+      "message": "Your property evaluation has been saved."
+    },
+    "ownership_comparison_saved": {
+      "title": "Ownership Comparison Saved",
+      "message": "Your GmbH vs. private ownership comparison has been saved."
+    },
+    "law_bookmarked": {
+      "title": "Law Bookmarked",
+      "message": "You bookmarked \"{law_title}\"."
+    },
+    "journey_deadline_1": {
+      "title": "Journey deadline in {days} day",
+      "message": "Your target purchase date is tomorrow. Ensure all documents are signed and your notary is confirmed."
+    },
+    "journey_deadline_7": {
+      "title": "Journey deadline in {days} days",
+      "message": "One week until your target purchase date. Confirm your notary appointment and review your mortgage offer."
+    },
+    "journey_deadline_30": {
+      "title": "Journey deadline in {days} days",
+      "message": "30 days until your target purchase date. Time to finalise your mortgage offer and check all purchase documents."
+    },
+    "journey_deadline_90": {
+      "title": "Journey deadline in {days} days",
+      "message": "90 days until your target purchase date. A good time to schedule your notary appointment and confirm your financing."
+    },
+    "pass_expiring": {
+      "title": "Your HeimPath Pass ends on {ends_on}",
+      "message": "Your access ends soon. Your saved data stays in your account. Buy the pass again any time; the new period starts when your current one ends, so you lose no days."
+    }
+  },
+  "activity": {
+    "journey_started": "Started journey",
+    "step_completed": "Completed step",
+    "document_uploaded": "Uploaded document",
+    "calculation_saved": "Saved calculation",
+    "calculation_saved_default": "Hidden costs calculation",
+    "roi_calculated": "ROI analysis",
+    "roi_calculated_default": "ROI calculation",
+    "financing_assessed": "Financing assessment",
+    "financing_assessed_default": "Financing eligibility",
+    "law_bookmarked": "Bookmarked law"
+  }
+}

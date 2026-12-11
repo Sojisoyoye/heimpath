@@ -1,10 +1,11 @@
 import { AxiosError } from "axios"
 import { ApiError } from "./client/core/ApiError"
+import { i18next } from "./i18n"
 
 function extractErrorMessage(err: Error): string {
   if (err instanceof AxiosError) {
     if (err.code === "ERR_NETWORK") {
-      return "Unable to connect to the server. Please check your connection and try again."
+      return i18next.t("common:toast.connectionMessage")
     }
     return err.message
   }
@@ -12,7 +13,7 @@ function extractErrorMessage(err: Error): string {
   if (err instanceof ApiError) {
     const errDetail = (err.body as Record<string, unknown>)?.detail
     if (Array.isArray(errDetail) && errDetail.length > 0) {
-      return errDetail[0]?.message ?? "Validation failed"
+      return errDetail[0]?.message ?? i18next.t("common:toast.validationFailed")
     }
     if (typeof errDetail === "string" && errDetail) {
       return errDetail
@@ -25,21 +26,21 @@ function extractErrorMessage(err: Error): string {
     }
   }
 
-  return err.message || "An unexpected error occurred. Please try again."
+  return err.message || i18next.t("common:toast.unexpectedError")
 }
 
 function extractErrorTitle(err: Error): string {
   if (err instanceof AxiosError && err.code === "ERR_NETWORK") {
-    return "Connection Error"
+    return i18next.t("common:toast.connectionError")
   }
 
   if (err instanceof ApiError) {
-    if (err.status === 429) return "Too Many Requests"
-    if (err.status === 422) return "Validation Error"
-    if (err.status >= 500) return "Server Error"
+    if (err.status === 429) return i18next.t("common:toast.tooManyRequests")
+    if (err.status === 422) return i18next.t("common:toast.validationError")
+    if (err.status >= 500) return i18next.t("common:toast.serverError")
   }
 
-  return "Error"
+  return i18next.t("common:toast.error")
 }
 
 export const handleError = function (
