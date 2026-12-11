@@ -13,6 +13,7 @@ import {
   SharedOwnershipContent,
   SharedOwnershipUnavailable,
 } from "@/components/Calculators/Shared/Ownership"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -22,14 +23,13 @@ export const Route = createFileRoute("/shared/ownership/$shareId")({
   component: SharedOwnershipPage,
   head: ({ params }) =>
     sharedResultHead({
-      title: "Shared GmbH vs. Private Comparison - HeimPath",
-      description:
-        "A GmbH vs. private ownership comparison shared on HeimPath: relative results only.",
+      title: i18next.t("calculators:sharedPages.ownership.title"),
+      description: i18next.t("calculators:sharedPages.ownership.description"),
       image: FEATURES.advancedCalculators
         ? {
             kind: "ownership",
             shareId: params.shareId,
-            alt: "HeimPath GmbH vs. private ownership comparison result",
+            alt: i18next.t("calculators:sharedPages.ownership.imageAlt"),
           }
         : undefined,
     }),

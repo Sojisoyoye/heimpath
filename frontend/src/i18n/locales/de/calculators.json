@@ -634,5 +634,32 @@
       "source": "Quelle: {{source}}.",
       "referenceNote": "Die Mietpreisbremse rechnet mit der Vergleichsmiete aus dem Mietspiegel für Ihr Postleitzahlgebiet, nach Baujahr angepasst wie die Marktmiete oben. Die Marktmiete nutzt den stadtweiten Durchschnitt, daher können beide Werte abweichen."
     }
+  },
+  "sharedPages": {
+    "evaluation": {
+      "title": "Geteilte Immobilienbewertung - HeimPath",
+      "description": "Eine auf HeimPath geteilte Immobilienbewertung: monatlicher Cashflow und Rendite vor Steuern.",
+      "imageAlt": "HeimPath-Immobilienbewertung: Ergebnis und Kennzahlen vor Steuern",
+      "fallback": "Immobilienbewertung",
+      "kind": "Immobilienbewertung"
+    },
+    "financing": {
+      "title": "Geteilte Prüfung der Finanzierbarkeit - HeimPath",
+      "description": "Eine auf HeimPath geteilte Prüfung der Finanzierbarkeit: Punktzahl, Chancen und Darlehensspanne.",
+      "imageAlt": "HeimPath-Prüfung der Finanzierbarkeit: Chancen und Punktzahl",
+      "fallback": "Prüfung der Finanzierbarkeit",
+      "kind": "Prüfung der Finanzierbarkeit"
+    },
+    "hiddenCosts": {
+      "title": "Geteilte Kaufnebenkosten-Berechnung - HeimPath",
+      "description": "Eine Berechnung der Kaufnebenkosten einer Wohnung in Deutschland, geteilt auf HeimPath.",
+      "fallback": "Kaufnebenkosten-Berechnung",
+      "kind": "Kaufnebenkosten-Berechnung"
+    },
+    "ownership": {
+      "title": "Geteilter Vergleich GmbH vs. privat - HeimPath",
+      "description": "Ein auf HeimPath geteilter Vergleich zwischen GmbH und Privatbesitz: nur relative Ergebnisse.",
+      "imageAlt": "HeimPath-Vergleich GmbH vs. Privatbesitz: Ergebnis"
+    }
   }
 }

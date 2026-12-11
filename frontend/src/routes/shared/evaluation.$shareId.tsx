@@ -6,6 +6,7 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 
 import { isValidShareId } from "@/common/utils/shareLinks"
 import {
@@ -19,6 +20,7 @@ import {
   SharedEvaluationView,
 } from "@/components/Calculators/Shared/Evaluation"
 import { usePropertyEvaluationByShareId } from "@/hooks/queries/useCalculatorQueries"
+import { i18next } from "@/i18n"
 
 /******************************************************************************
                               Route
@@ -28,13 +30,12 @@ export const Route = createFileRoute("/shared/evaluation/$shareId")({
   component: SharedEvaluationPage,
   head: ({ params }) =>
     sharedResultHead({
-      title: "Shared Property Evaluation - HeimPath",
-      description:
-        "A property evaluation shared on HeimPath: monthly cashflow and yield before tax.",
+      title: i18next.t("calculators:sharedPages.evaluation.title"),
+      description: i18next.t("calculators:sharedPages.evaluation.description"),
       image: {
         kind: "evaluation",
         shareId: params.shareId,
-        alt: "HeimPath property evaluation: verdict and key figures before tax",
+        alt: i18next.t("calculators:sharedPages.evaluation.imageAlt"),
       },
     }),
 })
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/shared/evaluation/$shareId")({
 
 /** Default component. Shared property evaluation page. */
 function SharedEvaluationPage() {
+  const { t } = useTranslation("calculators")
   const { shareId } = Route.useParams()
   const isValidId = isValidShareId(shareId)
   const query = usePropertyEvaluationByShareId(isValidId ? shareId : "")
@@ -53,8 +55,8 @@ function SharedEvaluationPage() {
   return (
     <SharedResultPage
       status={getSharedStatus(isValidId, query)}
-      title={data?.name || "Property Evaluation"}
-      kindLabel="property evaluation"
+      title={data?.name || t("sharedPages.evaluation.fallback")}
+      kindLabel={t("sharedPages.evaluation.kind")}
       createdAt={data?.createdAt}
       disclaimerVariant="financial"
       onRetry={() => query.refetch()}

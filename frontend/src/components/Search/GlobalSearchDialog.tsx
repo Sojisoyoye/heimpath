@@ -6,6 +6,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { FileText, Loader2, Scale, Search } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { useGlobalSearch } from "@/hooks/queries/useSearchQueries"
 import type { SearchResultItem } from "@/models/search"
@@ -78,7 +79,8 @@ function ResultGroup({
   )
 }
 
-function GlobalSearchDialog({ open, onOpenChange }: IProps) {
+function GlobalSearchDialog({ open, onOpenChange }: Readonly<IProps>) {
+  const { t } = useTranslation("shell")
   const [inputValue, setInputValue] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
@@ -127,7 +129,7 @@ function GlobalSearchDialog({ open, onOpenChange }: IProps) {
         showCloseButton={false}
         className="top-[20%] translate-y-0 gap-0 p-0 sm:max-w-lg"
       >
-        <DialogTitle className="sr-only">Search</DialogTitle>
+        <DialogTitle className="sr-only">{t("search.dialogTitle")}</DialogTitle>
         <div className="flex items-center border-b px-3">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
@@ -135,7 +137,7 @@ function GlobalSearchDialog({ open, onOpenChange }: IProps) {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search laws and articles..."
+            placeholder={t("search.placeholder")}
             className="flex-1 bg-transparent px-3 py-3 text-sm outline-none placeholder:text-muted-foreground"
           />
           {isLoading && (
@@ -146,25 +148,25 @@ function GlobalSearchDialog({ open, onOpenChange }: IProps) {
         <div className="max-h-80 overflow-y-auto p-2">
           {!hasQuery && (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              Type at least 2 characters to search...
+              {t("search.minChars")}
             </p>
           )}
 
           {showEmpty && (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              No results found for &quot;{debouncedQuery}&quot;
+              {t("search.noResultsFor", { query: debouncedQuery })}
             </p>
           )}
 
           {hasResults && (
             <div className="space-y-2">
               <ResultGroup
-                label="Laws"
+                label={t("search.laws")}
                 items={data.laws}
                 onSelect={handleSelect}
               />
               <ResultGroup
-                label="Articles"
+                label={t("search.articles")}
                 items={data.articles}
                 onSelect={handleSelect}
               />
@@ -180,7 +182,7 @@ function GlobalSearchDialog({ open, onOpenChange }: IProps) {
               }}
               className="mt-2 w-full rounded-md px-3 py-2 text-center text-sm text-muted-foreground hover:bg-accent"
             >
-              View all results
+              {t("search.viewAll")}
             </button>
           )}
         </div>

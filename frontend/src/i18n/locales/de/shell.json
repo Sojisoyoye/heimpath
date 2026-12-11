@@ -31,7 +31,31 @@
     "label": "Werkzeuge"
   },
   "search": {
-    "label": "Gesetze und Artikel durchsuchen"
+    "label": "Gesetze und Artikel durchsuchen",
+    "dialogTitle": "Suche",
+    "placeholder": "Gesetze und Artikel durchsuchen …",
+    "minChars": "Geben Sie mindestens 2 Zeichen ein …",
+    "noResultsFor": "Keine Ergebnisse für „{{query}}“",
+    "laws": "Gesetze",
+    "articles": "Artikel",
+    "viewAll": "Alle Ergebnisse anzeigen",
+    "page": {
+      "metaTitle": "Suche - HeimPath",
+      "title": "Suche",
+      "searching": "Suche läuft …",
+      "results_one": "{{count}} Ergebnis für „{{query}}“",
+      "results_other": "{{count}} Ergebnisse für „{{query}}“",
+      "emptyTitle": "Keine Ergebnisse gefunden",
+      "emptyBody": "Keine Ergebnisse für „{{query}}“. Versuchen Sie andere Suchbegriffe oder prüfen Sie die Schreibweise.",
+      "promptBody": "Geben Sie oben einen Begriff ein, zum Beispiel Grunderwerbsteuer oder Mietpreisbremse.",
+      "tabAll": "Alle ({{n}})",
+      "tabLaws": "Gesetze ({{n}})",
+      "tabArticles": "Artikel ({{n}})",
+      "noLaws": "Keine passenden Gesetze gefunden.",
+      "noArticles": "Keine passenden Artikel gefunden.",
+      "typeLaw": "Gesetz",
+      "typeArticle": "Artikel"
+    }
   },
   "homeLink": "HeimPath, Ihre Bewertungen",
   "mainNav": "Hauptnavigation",

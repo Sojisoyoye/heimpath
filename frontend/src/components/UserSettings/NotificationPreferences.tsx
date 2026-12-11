@@ -4,6 +4,7 @@
  */
 
 import { AlertCircle } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import {
   Card,
   CardContent,
@@ -25,48 +26,26 @@ import type {
 ******************************************************************************/
 
 interface CategoryGroup {
-  label: string
-  types: { type: NotificationType; label: string }[]
+  /** Key under settings:notificationPrefs.categories. */
+  key:
+    | "plan"
+    | "documents"
+    | "calculators"
+    | "legal"
+    | "payments"
+    | "system"
+    | "digest"
+  types: NotificationType[]
 }
 
 const NOTIFICATION_CATEGORIES: CategoryGroup[] = [
-  {
-    label: "Buying plan",
-    types: [
-      { type: "step_completed", label: "Step completed" },
-      { type: "journey_deadline", label: "Step deadline" },
-    ],
-  },
-  {
-    label: "Documents",
-    types: [
-      { type: "document_translated", label: "Document translated" },
-      { type: "translation_failed", label: "Translation failed" },
-    ],
-  },
-  {
-    label: "Calculators",
-    types: [{ type: "calculation_saved", label: "Calculation saved" }],
-  },
-  {
-    label: "Legal",
-    types: [{ type: "law_bookmarked", label: "Law bookmarked" }],
-  },
-  {
-    label: "Payments",
-    types: [
-      { type: "payment_reminder", label: "Payment reminder" },
-      { type: "subscription_expiring", label: "Pass expiring" },
-    ],
-  },
-  {
-    label: "System",
-    types: [{ type: "system_announcement", label: "System announcement" }],
-  },
-  {
-    label: "Digest",
-    types: [{ type: "weekly_digest", label: "Weekly digest" }],
-  },
+  { key: "plan", types: ["step_completed", "journey_deadline"] },
+  { key: "documents", types: ["document_translated", "translation_failed"] },
+  { key: "calculators", types: ["calculation_saved"] },
+  { key: "legal", types: ["law_bookmarked"] },
+  { key: "payments", types: ["payment_reminder", "subscription_expiring"] },
+  { key: "system", types: ["system_announcement"] },
+  { key: "digest", types: ["weekly_digest"] },
 ]
 
 /******************************************************************************
@@ -86,6 +65,7 @@ interface IPreferenceRowProps {
 
 function PreferenceRow(props: Readonly<IPreferenceRowProps>) {
   const { item, label, onToggle } = props
+  const { t } = useTranslation("settings")
 
   return (
     <div className="flex items-center justify-between py-3">
@@ -93,7 +73,7 @@ function PreferenceRow(props: Readonly<IPreferenceRowProps>) {
       <div className="flex items-center gap-6">
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground hidden sm:inline">
-            In-App
+            {t("notificationPrefs.inApp")}
           </span>
           <Switch
             checked={item.isInAppEnabled}
@@ -104,7 +84,7 @@ function PreferenceRow(props: Readonly<IPreferenceRowProps>) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground hidden sm:inline">
-            Email
+            {t("notificationPrefs.email")}
           </span>
           <Switch
             checked={item.isEmailEnabled}
@@ -120,6 +100,7 @@ function PreferenceRow(props: Readonly<IPreferenceRowProps>) {
 
 /** Default component. Notification preferences management. */
 function NotificationPreferences() {
+  const { t } = useTranslation("settings")
   const { data, isLoading, isError } = useNotificationPreferences()
   const updateMutation = useUpdateNotificationPreferences()
 
@@ -145,8 +126,8 @@ function NotificationPreferences() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Notification preferences</CardTitle>
-          <CardDescription>Loading your preferences...</CardDescription>
+          <CardTitle>{t("notificationPrefs.title")}</CardTitle>
+          <CardDescription>{t("notificationPrefs.loading")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -169,14 +150,12 @@ function NotificationPreferences() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Notification preferences</CardTitle>
+          <CardTitle>{t("notificationPrefs.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-2 text-destructive">
             <AlertCircle className="h-4 w-4" />
-            <span className="text-sm">
-              Failed to load notification preferences. Please try again later.
-            </span>
+            <span className="text-sm">{t("notificationPrefs.loadError")}</span>
           </div>
         </CardContent>
       </Card>
@@ -188,36 +167,34 @@ function NotificationPreferences() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notification preferences</CardTitle>
-        <CardDescription>
-          Choose how you want to be notified for each event type.
-        </CardDescription>
+        <CardTitle>{t("notificationPrefs.title")}</CardTitle>
+        <CardDescription>{t("notificationPrefs.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         {/* Column labels */}
         <div className="flex items-center justify-end gap-6 pb-2 border-b mb-2">
           <span className="text-xs font-medium text-muted-foreground w-[72px] text-center hidden sm:block">
-            In-App
+            {t("notificationPrefs.inApp")}
           </span>
           <span className="text-xs font-medium text-muted-foreground w-[72px] text-center hidden sm:block">
-            Email
+            {t("notificationPrefs.email")}
           </span>
         </div>
 
         {NOTIFICATION_CATEGORIES.map((category) => (
-          <div key={category.label} className="mb-4 last:mb-0">
+          <div key={category.key} className="mb-4 last:mb-0">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-              {category.label}
+              {t(`notificationPrefs.categories.${category.key}`)}
             </h4>
             <div className="divide-y">
-              {category.types.map((entry) => {
-                const pref = prefMap.get(entry.type)
+              {category.types.map((type) => {
+                const pref = prefMap.get(type)
                 if (!pref) return null
                 return (
                   <PreferenceRow
-                    key={entry.type}
+                    key={type}
                     item={pref}
-                    label={entry.label}
+                    label={t(`notificationPrefs.types.${type}`)}
                     onToggle={handleToggle}
                   />
                 )

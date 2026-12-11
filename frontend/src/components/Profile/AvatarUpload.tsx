@@ -5,6 +5,7 @@
 
 import { Camera, Loader2, Trash2 } from "lucide-react"
 import { useRef } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useRemoveAvatar, useUploadAvatar } from "@/hooks/mutations"
@@ -29,6 +30,7 @@ const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"])
 
 function AvatarUpload(props: IProps) {
   const { avatarUrl, fullName } = props
+  const { t } = useTranslation("settings")
   const fileInputRef = useRef<HTMLInputElement>(null)
   const uploadMutation = useUploadAvatar()
   const removeMutation = useRemoveAvatar()
@@ -43,12 +45,12 @@ function AvatarUpload(props: IProps) {
     e.target.value = ""
 
     if (!ACCEPTED_TYPES.has(file.type)) {
-      showErrorToast("Invalid file type. Please use JPEG, PNG, or WebP.")
+      showErrorToast(t("avatar.invalidType"))
       return
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      showErrorToast("File too large. Maximum size is 2 MB.")
+      showErrorToast(t("avatar.tooLarge"))
       return
     }
 
@@ -83,7 +85,7 @@ function AvatarUpload(props: IProps) {
         onClick={handleUploadClick}
         disabled={isLoading}
         className="relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        aria-label="Upload avatar"
+        aria-label={t("avatar.upload")}
       >
         <Avatar className="h-20 w-20">
           {avatarUrl && <AvatarImage src={avatarUrl} alt={fullName} />}
@@ -110,7 +112,7 @@ function AvatarUpload(props: IProps) {
           type="button"
           onClick={handleRemove}
           className="absolute -bottom-1 -right-1 rounded-full bg-destructive p-1.5 text-destructive-foreground shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Remove avatar"
+          aria-label={t("avatar.remove")}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>

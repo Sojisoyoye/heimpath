@@ -25,5 +25,28 @@
     "minutesAgo": "vor {{count}} Min.",
     "hoursAgo": "vor {{count}} Std.",
     "daysAgo": "vor {{count}} T."
+  },
+  "unsubscribe": {
+    "metaTitle": "Abmelden - HeimPath",
+    "processing": "Ihre Abmeldung wird bearbeitet …",
+    "title": "Abgemeldet",
+    "body": "Sie erhalten keine E-Mails mehr zu <strong>{{type}}</strong>.",
+    "manage": "Alle Benachrichtigungen können Sie in den Einstellungen verwalten.",
+    "settings": "Zu den Einstellungen",
+    "home": "Startseite",
+    "failedTitle": "Abmeldung fehlgeschlagen",
+    "failedBody": "Dieser Abmeldelink ist ungültig oder abgelaufen. Ihre Benachrichtigungen können Sie in den Einstellungen verwalten.",
+    "goHome": "Zur Startseite",
+    "types": {
+      "step_completed": "Schritt erledigt",
+      "document_translated": "Dokument übersetzt",
+      "calculation_saved": "Berechnung gespeichert",
+      "law_bookmarked": "Gesetz gemerkt",
+      "journey_deadline": "Fristen im Kaufplan",
+      "payment_reminder": "Zahlungserinnerungen",
+      "subscription_expiring": "Ablauf des Passes",
+      "system_announcement": "Systemmitteilungen",
+      "weekly_digest": "Wöchentliche Zusammenfassung"
+    }
   }
 }

@@ -25,5 +25,28 @@
     "minutesAgo": "{{count}}m ago",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago"
+  },
+  "unsubscribe": {
+    "metaTitle": "Unsubscribe - HeimPath",
+    "processing": "Processing your unsubscribe request...",
+    "title": "Unsubscribed",
+    "body": "You've been unsubscribed from <strong>{{type}}</strong> email notifications.",
+    "manage": "You can manage all your notification preferences in Settings.",
+    "settings": "Go to Settings",
+    "home": "Home",
+    "failedTitle": "Unsubscribe failed",
+    "failedBody": "This unsubscribe link is invalid or has expired. You can manage your notification preferences from the Settings page.",
+    "goHome": "Go home",
+    "types": {
+      "step_completed": "Step Completed",
+      "document_translated": "Document Translated",
+      "calculation_saved": "Calculation Saved",
+      "law_bookmarked": "Law Bookmarked",
+      "journey_deadline": "Journey Deadline",
+      "payment_reminder": "Payment Reminder",
+      "subscription_expiring": "Subscription Expiring",
+      "system_announcement": "System Announcement",
+      "weekly_digest": "Weekly Digest"
+    }
   }
 }

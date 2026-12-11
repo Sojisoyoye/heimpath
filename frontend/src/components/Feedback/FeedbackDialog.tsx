@@ -4,6 +4,7 @@
  */
 
 import { type RefObject, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,11 +29,11 @@ import { useSubmitFeedback } from "@/hooks/mutations/useFeedbackMutations"
 ******************************************************************************/
 
 const CATEGORIES = [
-  { value: "bug", label: "Bug Report" },
-  { value: "feature_request", label: "Feature Request" },
-  { value: "improvement", label: "Improvement" },
-  { value: "question", label: "Question" },
-  { value: "other", label: "Other" },
+  "bug",
+  "feature_request",
+  "improvement",
+  "question",
+  "other",
 ] as const
 
 /******************************************************************************
@@ -53,6 +54,7 @@ interface IProps {
 /** Default component. Controlled feedback dialog with the feedback form. */
 function FeedbackDialog(props: Readonly<IProps>) {
   const { open, onOpenChange, returnFocusRef } = props
+  const { t } = useTranslation("common")
   const [category, setCategory] = useState("")
   const [message, setMessage] = useState("")
 
@@ -84,32 +86,30 @@ function FeedbackDialog(props: Readonly<IProps>) {
         }}
       >
         <DialogHeader>
-          <DialogTitle>Send Feedback</DialogTitle>
-          <DialogDescription>
-            Tell us what is missing or broken in HeimPath.
-          </DialogDescription>
+          <DialogTitle>{t("feedback.title")}</DialogTitle>
+          <DialogDescription>{t("feedback.description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="feedback-category">Category</Label>
+            <Label htmlFor="feedback-category">{t("feedback.category")}</Label>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger id="feedback-category">
-                <SelectValue placeholder="Select a category" />
+                <SelectValue placeholder={t("feedback.categoryPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 {CATEGORIES.map((cat) => (
-                  <SelectItem key={cat.value} value={cat.value}>
-                    {cat.label}
+                  <SelectItem key={cat} value={cat}>
+                    {t(`feedback.categories.${cat}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="feedback-message">Message</Label>
+            <Label htmlFor="feedback-message">{t("feedback.message")}</Label>
             <Textarea
               id="feedback-message"
-              placeholder="Describe your feedback in detail (minimum 10 characters)"
+              placeholder={t("feedback.messagePlaceholder")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={4}
@@ -120,7 +120,9 @@ function FeedbackDialog(props: Readonly<IProps>) {
             className="w-full"
             disabled={!isValid || submitMutation.isPending}
           >
-            {submitMutation.isPending ? "Submitting..." : "Submit Feedback"}
+            {submitMutation.isPending
+              ? t("feedback.submitting")
+              : t("feedback.submit")}
           </Button>
         </form>
       </DialogContent>

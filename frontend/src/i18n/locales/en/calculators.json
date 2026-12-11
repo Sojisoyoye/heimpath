@@ -634,5 +634,32 @@
       "source": "Source: {{source}}.",
       "referenceNote": "The cap uses the Mietspiegel reference rent for your postcode area, adjusted for building age the same way as the market rent above. The market rent uses the city-wide average, so the two figures can differ."
     }
+  },
+  "sharedPages": {
+    "evaluation": {
+      "title": "Shared Property Evaluation - HeimPath",
+      "description": "A property evaluation shared on HeimPath: monthly cashflow and yield before tax.",
+      "imageAlt": "HeimPath property evaluation: verdict and key figures before tax",
+      "fallback": "Property Evaluation",
+      "kind": "property evaluation"
+    },
+    "financing": {
+      "title": "Shared Mortgage Eligibility Assessment - HeimPath",
+      "description": "A mortgage eligibility check shared on HeimPath: score, likelihood and a loan range.",
+      "imageAlt": "HeimPath mortgage eligibility check: likelihood and score",
+      "fallback": "Mortgage Eligibility Assessment",
+      "kind": "mortgage eligibility assessment"
+    },
+    "hiddenCosts": {
+      "title": "Shared Hidden Cost Calculation - HeimPath",
+      "description": "A calculation of the buying costs of a flat in Germany, shared on HeimPath.",
+      "fallback": "Hidden Cost Calculation",
+      "kind": "hidden cost calculation"
+    },
+    "ownership": {
+      "title": "Shared GmbH vs. Private Comparison - HeimPath",
+      "description": "A GmbH vs. private ownership comparison shared on HeimPath: relative results only.",
+      "imageAlt": "HeimPath GmbH vs. private ownership comparison result"
+    }
   }
 }

@@ -11,26 +11,23 @@ import {
 } from "@tanstack/react-router"
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react"
 import { useEffect } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { z } from "zod"
 
 import { AuthLayout } from "@/components/Common/AuthLayout"
+import { i18next } from "@/i18n"
+import enNotifications from "@/i18n/locales/en/notifications.json"
 import { NotificationService } from "@/services/NotificationService"
 
 /******************************************************************************
                               Constants
 ******************************************************************************/
 
-const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
-  step_completed: "Step Completed",
-  document_translated: "Document Translated",
-  calculation_saved: "Calculation Saved",
-  law_bookmarked: "Law Bookmarked",
-  journey_deadline: "Journey Deadline",
-  payment_reminder: "Payment Reminder",
-  subscription_expiring: "Subscription Expiring",
-  system_announcement: "System Announcement",
-  weekly_digest: "Weekly Digest",
-} as const
+type LabelledType = keyof typeof enNotifications.unsubscribe.types
+
+function isLabelledType(value: string): value is LabelledType {
+  return Object.hasOwn(enNotifications.unsubscribe.types, value)
+}
 
 const searchSchema = z.object({
   token: z.string().catch(""),
@@ -49,7 +46,7 @@ export const Route = createFileRoute("/unsubscribe")({
     }
   },
   head: () => ({
-    meta: [{ title: "Unsubscribe - HeimPath" }],
+    meta: [{ title: i18next.t("notifications:unsubscribe.metaTitle") }],
   }),
 })
 
@@ -58,6 +55,7 @@ export const Route = createFileRoute("/unsubscribe")({
 ******************************************************************************/
 
 function UnsubscribePage() {
+  const { t } = useTranslation("notifications")
   const { token } = Route.useSearch()
 
   const mutation = useMutation({
@@ -69,10 +67,9 @@ function UnsubscribePage() {
     mutate()
   }, [mutate])
 
-  const typeLabel = mutation.data?.notificationType
-    ? (NOTIFICATION_TYPE_LABELS[mutation.data.notificationType] ??
-      mutation.data.notificationType)
-    : ""
+  const type = mutation.data?.notificationType ?? ""
+  // Unknown types are shown as sent.
+  const typeLabel = isLabelledType(type) ? t(`unsubscribe.types.${type}`) : type
 
   return (
     <AuthLayout>
@@ -81,7 +78,7 @@ function UnsubscribePage() {
           <>
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">
-              Processing your unsubscribe request...
+              {t("unsubscribe.processing")}
             </p>
           </>
         )}
@@ -90,13 +87,19 @@ function UnsubscribePage() {
           <>
             <CheckCircle className="h-5 w-5 text-primary" />
             <div className="space-y-2">
-              <h2 className="text-xl font-semibold">Unsubscribed</h2>
+              <h2 className="text-xl font-semibold">
+                {t("unsubscribe.title")}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                You&apos;ve been unsubscribed from <strong>{typeLabel}</strong>{" "}
-                email notifications.
+                <Trans
+                  t={t}
+                  i18nKey="unsubscribe.body"
+                  values={{ type: typeLabel }}
+                  components={{ strong: <strong /> }}
+                />
               </p>
               <p className="text-sm text-muted-foreground">
-                You can manage all your notification preferences in Settings.
+                {t("unsubscribe.manage")}
               </p>
             </div>
             <div className="mt-2 flex gap-3">
@@ -104,13 +107,13 @@ function UnsubscribePage() {
                 to="/settings"
                 className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
-                Go to Settings
+                {t("unsubscribe.settings")}
               </RouterLink>
               <RouterLink
                 to="/"
                 className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-6 text-sm font-medium hover:bg-accent"
               >
-                Home
+                {t("unsubscribe.home")}
               </RouterLink>
             </div>
           </>
@@ -120,17 +123,18 @@ function UnsubscribePage() {
           <>
             <AlertCircle className="h-5 w-5 text-destructive" />
             <div className="space-y-2">
-              <h2 className="text-xl font-semibold">Unsubscribe failed</h2>
+              <h2 className="text-xl font-semibold">
+                {t("unsubscribe.failedTitle")}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                This unsubscribe link is invalid or has expired. You can manage
-                your notification preferences from the Settings page.
+                {t("unsubscribe.failedBody")}
               </p>
             </div>
             <RouterLink
               to="/"
               className="mt-2 inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium hover:bg-accent"
             >
-              Go home
+              {t("unsubscribe.goHome")}
             </RouterLink>
           </>
         )}

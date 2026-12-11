@@ -64,5 +64,115 @@
       "submit": "Zur Prüfung senden",
       "error": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
     }
+  },
+  "profileHeader": {
+    "userFallback": "Nutzer",
+    "tiers": {
+      "free": "Kein Pass",
+      "premium": "Premium",
+      "enterprise": "Enterprise"
+    },
+    "pass": "HeimPath Pass",
+    "verified": "Bestätigt",
+    "unverified": "Nicht bestätigt",
+    "memberSince": "Mitglied seit {{date}}"
+  },
+  "avatar": {
+    "upload": "Profilbild hochladen",
+    "remove": "Profilbild entfernen",
+    "invalidType": "Ungültiger Dateityp. Bitte verwenden Sie JPEG, PNG oder WebP.",
+    "tooLarge": "Die Datei ist zu groß. Maximal 2 MB sind erlaubt."
+  },
+  "accountDeletion": {
+    "title": "Konto löschen",
+    "description": "Ihr Konto und alle zugehörigen Daten endgültig löschen",
+    "trigger": "Mein Konto löschen",
+    "warningTitle": "Konto wirklich löschen?",
+    "warningDescription": "Dieser Schritt ist endgültig und kann nicht rückgängig gemacht werden",
+    "willBeDeleted": "Folgendes wird endgültig gelöscht:",
+    "consequences": {
+      "journeys": "Alle Ihre Kaufpläne werden endgültig gelöscht",
+      "bookmarks": "Ihre gemerkten Gesetze und gespeicherten Artikel werden entfernt",
+      "calculations": "Ihr gesamter Berechnungsverlauf wird gelöscht",
+      "unrecoverable": "Ihr Konto kann nach dem Löschen nicht wiederhergestellt werden",
+      "subscription": "Ein aktives Abo wird gekündigt, die verbleibende Pass-Laufzeit verfällt",
+      "refund": "Das Löschen Ihres Kontos erstattet den Pass nicht. Wenn Sie noch innerhalb der 14-tägigen Widerrufsfrist sind (siehe AGB), widerrufen Sie zuerst, um die anteilige Erstattung zu erhalten"
+    },
+    "accountLabel": "Zu löschendes Konto:",
+    "cancel": "Abbrechen",
+    "continue": "Verstanden, weiter",
+    "finalTitle": "Letzte Bestätigung",
+    "finalDescription": "Geben Sie den Bestätigungssatz ein, um Ihr Konto zu löschen",
+    "phrase": "mein konto löschen",
+    "typePhrase": "Geben Sie <strong>„{{phrase}}“</strong> ein, um zu bestätigen:",
+    "lastChance": "Jetzt können Sie noch abbrechen. Nach dem Klick auf Löschen werden Ihr Konto und alle Daten endgültig entfernt.",
+    "goBack": "Zurück",
+    "deleting": "Wird gelöscht …",
+    "confirm": "Konto endgültig löschen"
+  },
+  "dataExport": {
+    "title": "Ihre Daten exportieren",
+    "description": "Laden Sie eine Kopie all Ihrer Daten gemäß DSGVO herunter",
+    "request": "Datenexport anfordern",
+    "dialogDescription": "Wir erstellen eine JSON-Datei mit all Ihren personenbezogenen Daten",
+    "complete": "Export abgeschlossen",
+    "completeBody": "Ihre Daten wurden heruntergeladen. Sehen Sie in Ihrem Download-Ordner nach.",
+    "included": "Diese Daten sind enthalten:",
+    "types": {
+      "profile": {
+        "label": "Profilangaben",
+        "description": "Ihre Kontodaten und Einstellungen"
+      },
+      "journeys": {
+        "label": "Kaufpläne",
+        "description": "Alle Ihre Kaufpläne und Ihr Fortschritt"
+      },
+      "bookmarks": {
+        "label": "Lesezeichen",
+        "description": "Gemerkte Gesetze und Artikel"
+      },
+      "calculations": {
+        "label": "Berechnungen",
+        "description": "Gespeicherte Rechnerergebnisse"
+      },
+      "activity": {
+        "label": "Aktivitätsverlauf",
+        "description": "Ihr Nutzungs- und Interaktionsverlauf"
+      }
+    },
+    "note": "Ihre Daten werden als JSON-Datei exportiert. Je nach Datenmenge kann das einen Moment dauern.",
+    "cancel": "Abbrechen",
+    "exporting": "Wird exportiert …",
+    "download": "Daten herunterladen",
+    "done": "Fertig"
+  },
+  "notificationPrefs": {
+    "title": "Benachrichtigungen",
+    "loading": "Ihre Einstellungen werden geladen …",
+    "loadError": "Die Einstellungen für Benachrichtigungen konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+    "description": "Wählen Sie für jedes Ereignis, wie Sie benachrichtigt werden möchten.",
+    "inApp": "In der App",
+    "email": "E-Mail",
+    "categories": {
+      "plan": "Kaufplan",
+      "documents": "Dokumente",
+      "calculators": "Rechner",
+      "legal": "Recht",
+      "payments": "Zahlungen",
+      "system": "System",
+      "digest": "Zusammenfassung"
+    },
+    "types": {
+      "step_completed": "Schritt erledigt",
+      "journey_deadline": "Frist für einen Schritt",
+      "document_translated": "Dokument übersetzt",
+      "translation_failed": "Übersetzung fehlgeschlagen",
+      "calculation_saved": "Berechnung gespeichert",
+      "law_bookmarked": "Gesetz gemerkt",
+      "payment_reminder": "Zahlungserinnerung",
+      "subscription_expiring": "Pass läuft ab",
+      "system_announcement": "Systemmitteilung",
+      "weekly_digest": "Wöchentliche Zusammenfassung"
+    }
   }
 }

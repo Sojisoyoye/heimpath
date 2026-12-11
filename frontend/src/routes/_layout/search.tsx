@@ -6,11 +6,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { FileText, Scale, Search } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useGlobalSearch } from "@/hooks/queries/useSearchQueries"
+import { i18next } from "@/i18n"
 import type { SearchResultItem } from "@/models/search"
 
 /******************************************************************************
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/_layout/search")({
     q: (search.q as string) || "",
   }),
   head: () => ({
-    meta: [{ title: "Search - HeimPath" }],
+    meta: [{ title: i18next.t("shell:search.page.metaTitle") }],
   }),
 })
 
@@ -31,7 +33,8 @@ export const Route = createFileRoute("/_layout/search")({
                               Components
 ******************************************************************************/
 
-function ResultCard({ item }: { item: SearchResultItem }) {
+function ResultCard({ item }: Readonly<{ item: SearchResultItem }>) {
+  const { t } = useTranslation("shell")
   const icon =
     item.resultType === "law" ? (
       <Scale className="h-5 w-5 shrink-0 text-muted-foreground" />
@@ -39,7 +42,10 @@ function ResultCard({ item }: { item: SearchResultItem }) {
       <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
     )
 
-  const typeLabel = item.resultType === "law" ? "Law" : "Article"
+  const typeLabel =
+    item.resultType === "law"
+      ? t("search.page.typeLaw")
+      : t("search.page.typeArticle")
 
   return (
     <Link
@@ -79,21 +85,24 @@ function LoadingSkeleton() {
   )
 }
 
-function EmptyState({ query }: { query: string }) {
+function EmptyState({ query }: Readonly<{ query: string }>) {
+  const { t } = useTranslation("shell")
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <Search className="h-12 w-12 text-muted-foreground/50" />
-      <h3 className="mt-4 text-lg font-medium">No results found</h3>
+      <h3 className="mt-4 text-lg font-medium">
+        {t("search.page.emptyTitle")}
+      </h3>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        No results found for &quot;{query}&quot;. Try different keywords or
-        check your spelling.
+        {t("search.page.emptyBody", { query })}
       </p>
     </div>
   )
 }
 
 /** Search field of the page; submitting puts the query in the URL. */
-function SearchForm({ query }: { query: string }) {
+function SearchForm({ query }: Readonly<{ query: string }>) {
+  const { t } = useTranslation("shell")
   const navigate = useNavigate()
   const [value, setValue] = useState(query)
 
@@ -114,8 +123,8 @@ function SearchForm({ query }: { query: string }) {
           type="search"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Search laws and articles"
-          aria-label="Search laws and articles"
+          placeholder={t("search.label")}
+          aria-label={t("search.label")}
           className="h-10 pl-9"
           autoFocus={!query}
         />
@@ -125,6 +134,7 @@ function SearchForm({ query }: { query: string }) {
 }
 
 function SearchPage() {
+  const { t } = useTranslation("shell")
   const { q } = Route.useSearch()
   const [activeTab, setActiveTab] = useState("all")
   const { data, isLoading } = useGlobalSearch(q)
@@ -136,12 +146,17 @@ function SearchPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Search</h1>
+        <h1 className="text-2xl font-bold tracking-tight">
+          {t("search.page.title")}
+        </h1>
         {q && (
           <p className="mt-1 text-muted-foreground">
             {isLoading
-              ? "Searching..."
-              : `${data?.totalCount ?? 0} results for "${q}"`}
+              ? t("search.page.searching")
+              : t("search.page.results", {
+                  count: data?.totalCount ?? 0,
+                  query: q,
+                })}
           </p>
         )}
       </div>
@@ -151,9 +166,9 @@ function SearchPage() {
       {!q && (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Search className="h-12 w-12 text-muted-foreground/50" />
-          <h2 className="mt-4 text-lg font-medium">Search laws and articles</h2>
+          <h2 className="mt-4 text-lg font-medium">{t("search.label")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Type a word above, for example Grunderwerbsteuer or Mietpreisbremse.
+            {t("search.page.promptBody")}
           </p>
         </div>
       )}
@@ -165,10 +180,14 @@ function SearchPage() {
       {q && !isLoading && data && data.totalCount > 0 && (
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList>
-            <TabsTrigger value="all">All ({allResults.length})</TabsTrigger>
-            <TabsTrigger value="laws">Laws ({laws.length})</TabsTrigger>
+            <TabsTrigger value="all">
+              {t("search.page.tabAll", { n: allResults.length })}
+            </TabsTrigger>
+            <TabsTrigger value="laws">
+              {t("search.page.tabLaws", { n: laws.length })}
+            </TabsTrigger>
             <TabsTrigger value="articles">
-              Articles ({articles.length})
+              {t("search.page.tabArticles", { n: articles.length })}
             </TabsTrigger>
           </TabsList>
 
@@ -183,7 +202,7 @@ function SearchPage() {
           <TabsContent value="laws" className="mt-4">
             {laws.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No matching laws found.
+                {t("search.page.noLaws")}
               </p>
             ) : (
               <div className="space-y-3">
@@ -197,7 +216,7 @@ function SearchPage() {
           <TabsContent value="articles" className="mt-4">
             {articles.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No matching articles found.
+                {t("search.page.noArticles")}
               </p>
             ) : (
               <div className="space-y-3">

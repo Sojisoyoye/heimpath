@@ -64,5 +64,115 @@
       "submit": "Send for review",
       "error": "Something went wrong. Please try again."
     }
+  },
+  "profileHeader": {
+    "userFallback": "User",
+    "tiers": {
+      "free": "No pass",
+      "premium": "Premium",
+      "enterprise": "Enterprise"
+    },
+    "pass": "HeimPath Pass",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "memberSince": "Member since {{date}}"
+  },
+  "avatar": {
+    "upload": "Upload avatar",
+    "remove": "Remove avatar",
+    "invalidType": "Invalid file type. Please use JPEG, PNG, or WebP.",
+    "tooLarge": "File too large. Maximum size is 2 MB."
+  },
+  "accountDeletion": {
+    "title": "Delete account",
+    "description": "Permanently delete your account and all associated data",
+    "trigger": "Delete my account",
+    "warningTitle": "Delete Your Account?",
+    "warningDescription": "This action is permanent and cannot be undone",
+    "willBeDeleted": "The following will be permanently deleted:",
+    "consequences": {
+      "journeys": "All your property buying journeys will be permanently deleted",
+      "bookmarks": "Your bookmarked laws and saved articles will be removed",
+      "calculations": "All calculation history will be erased",
+      "unrecoverable": "Your account cannot be recovered after deletion",
+      "subscription": "Any active subscription will be cancelled and remaining pass time is forfeited",
+      "refund": "Deleting your account does not refund the pass. If you are still within the 14-day withdrawal period (see our terms), withdraw first to get your pro-rata refund"
+    },
+    "accountLabel": "Account to be deleted:",
+    "cancel": "Cancel",
+    "continue": "I Understand, Continue",
+    "finalTitle": "Final confirmation",
+    "finalDescription": "Type the confirmation phrase to delete your account",
+    "phrase": "delete my account",
+    "typePhrase": "Type <strong>\"{{phrase}}\"</strong> to confirm:",
+    "lastChance": "This is your last chance to cancel. After clicking delete, your account and all data will be permanently removed.",
+    "goBack": "Go back",
+    "deleting": "Deleting...",
+    "confirm": "Permanently delete account"
+  },
+  "dataExport": {
+    "title": "Export your data",
+    "description": "Download a copy of all your data in accordance with GDPR",
+    "request": "Request data export",
+    "dialogDescription": "We'll prepare a JSON file containing all your personal data",
+    "complete": "Export complete",
+    "completeBody": "Your data has been downloaded. Check your downloads folder.",
+    "included": "The following data will be included:",
+    "types": {
+      "profile": {
+        "label": "Profile information",
+        "description": "Your account details and preferences"
+      },
+      "journeys": {
+        "label": "Journey data",
+        "description": "All your property buying journeys and progress"
+      },
+      "bookmarks": {
+        "label": "Bookmarks",
+        "description": "Saved laws and articles"
+      },
+      "calculations": {
+        "label": "Calculations",
+        "description": "Saved calculator results"
+      },
+      "activity": {
+        "label": "Activity history",
+        "description": "Your usage and interaction history"
+      }
+    },
+    "note": "Your data will be exported as a JSON file. This process may take a few moments depending on the amount of data.",
+    "cancel": "Cancel",
+    "exporting": "Exporting...",
+    "download": "Download data",
+    "done": "Done"
+  },
+  "notificationPrefs": {
+    "title": "Notification preferences",
+    "loading": "Loading your preferences...",
+    "loadError": "Failed to load notification preferences. Please try again later.",
+    "description": "Choose how you want to be notified for each event type.",
+    "inApp": "In-App",
+    "email": "Email",
+    "categories": {
+      "plan": "Buying plan",
+      "documents": "Documents",
+      "calculators": "Calculators",
+      "legal": "Legal",
+      "payments": "Payments",
+      "system": "System",
+      "digest": "Digest"
+    },
+    "types": {
+      "step_completed": "Step completed",
+      "journey_deadline": "Step deadline",
+      "document_translated": "Document translated",
+      "translation_failed": "Translation failed",
+      "calculation_saved": "Calculation saved",
+      "law_bookmarked": "Law bookmarked",
+      "payment_reminder": "Payment reminder",
+      "subscription_expiring": "Pass expiring",
+      "system_announcement": "System announcement",
+      "weekly_digest": "Weekly digest"
+    }
   }
 }

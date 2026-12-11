@@ -80,5 +80,32 @@
     "noRenewal": "Kein Abo und keine automatische Verlängerung.",
     "extends": "Kaufen Sie erneut, während Ihr Pass noch läuft, beginnt der neue Zeitraum, wenn der aktuelle endet.",
     "withdrawal": "Ihr 14-tägiges Widerrufsrecht erklären wir in unseren <terms>AGB</terms>."
+  },
+  "paywall": {
+    "notReady": "Noch nicht so weit? <free>{{label}}</free> – ganz ohne Konto.",
+    "freeCalculators": "Kostenlose Rechner ausprobieren"
+  },
+  "unlock": {
+    "title": "Mit dem HeimPath Pass freischalten – {{offer}}",
+    "cta": "HeimPath Pass holen"
+  },
+  "status": {
+    "loading": "Ihr Pass wird geladen …",
+    "noPass": "Kein aktiver Pass",
+    "lifetime": "Lebenslanger Zugang. Nichts zu verlängern, nichts erneut zu zahlen.",
+    "activeUntil_one": "Voller Zugang bis <date>{{date}}</date> (noch {{count}} Tag). Keine automatische Verlängerung.",
+    "activeUntil_other": "Voller Zugang bis <date>{{date}}</date> (noch {{count}} Tage). Keine automatische Verlängerung.",
+    "ended": "Ihr Pass ist am {{date}} abgelaufen. Ihre gespeicherten Daten sind noch da; kaufen Sie den Pass erneut, um sie weiter zu nutzen.",
+    "buy": "Kaufen Sie den einmaligen HeimPath Pass, um Immobilien zu bewerten und zu speichern.",
+    "legacy": "Sie haben ein Monatsabo aus der Zeit vor dem Pass. Sie können es behalten, so lange Sie möchten. Um zum einmaligen Pass zu wechseln, kündigen Sie zuerst Ihr Abo und kaufen Sie den Pass, sobald es beendet ist.",
+    "manage": "Abo verwalten"
+  },
+  "planTab": {
+    "extend": "Pass verlängern",
+    "get": "HeimPath Pass holen",
+    "offer": "{{offer}} – kein Abo, keine automatische Verlängerung.",
+    "processing": "Zahlung wird verarbeitet. Ihr Pass startet, sobald die Zahlung bestätigt ist.",
+    "delayed": "Ihre Zahlung wird noch verarbeitet. Manche Zahlungsarten dauern einige Tage. Wir schicken Ihnen eine E-Mail, sobald Ihr Pass aktiv ist.",
+    "active": "Ihr HeimPath Pass ist aktiv."
   }
 }

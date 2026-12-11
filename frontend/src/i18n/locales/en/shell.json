@@ -31,7 +31,31 @@
     "label": "Tools"
   },
   "search": {
-    "label": "Search laws and articles"
+    "label": "Search laws and articles",
+    "dialogTitle": "Search",
+    "placeholder": "Search laws and articles...",
+    "minChars": "Type at least 2 characters to search...",
+    "noResultsFor": "No results found for \"{{query}}\"",
+    "laws": "Laws",
+    "articles": "Articles",
+    "viewAll": "View all results",
+    "page": {
+      "metaTitle": "Search - HeimPath",
+      "title": "Search",
+      "searching": "Searching...",
+      "results_one": "{{count}} results for \"{{query}}\"",
+      "results_other": "{{count}} results for \"{{query}}\"",
+      "emptyTitle": "No results found",
+      "emptyBody": "No results found for \"{{query}}\". Try different keywords or check your spelling.",
+      "promptBody": "Type a word above, for example Grunderwerbsteuer or Mietpreisbremse.",
+      "tabAll": "All ({{n}})",
+      "tabLaws": "Laws ({{n}})",
+      "tabArticles": "Articles ({{n}})",
+      "noLaws": "No matching laws found.",
+      "noArticles": "No matching articles found.",
+      "typeLaw": "Law",
+      "typeArticle": "Article"
+    }
   },
   "homeLink": "HeimPath, your evaluations",
   "mainNav": "Main",
