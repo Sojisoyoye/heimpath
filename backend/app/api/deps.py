@@ -19,7 +19,7 @@ from app.core.database import AsyncSessionLocal
 from app.core.db import engine, get_pool_stats
 from app.email_i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, resolve_language
 from app.models import TokenPayload, User
-from app.services import turnstile_service
+from app.services import rate_limit_service, turnstile_service
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 
 logger = logging.getLogger(__name__)
@@ -278,6 +278,27 @@ def public_share_headers(response: Response) -> None:
     index them.
     """
     response.headers.update(PUBLIC_SHARE_HEADERS)
+
+
+def share_view_rate_limit(request: Request) -> None:
+    """Limit public share-link lookups per client IP (429 past the cap).
+
+    Share ids are random, but the lookups need no login, so this caps how fast
+    one client can guess. Fails open when Redis is down, like the other limits.
+    """
+    client_ip = request.client.host if request.client else None
+    if not client_ip:
+        return
+    info = rate_limit_service.record_share_view(client_ip)
+    if info.is_locked:
+        retry_after = rate_limit_service.retry_after_seconds(
+            info, rate_limit_service.SHARE_VIEW_LOCKOUT
+        )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please try again in a minute.",
+            headers={"Retry-After": str(retry_after), **PUBLIC_SHARE_HEADERS},
+        )
 
 
 _ALWAYS_ALLOWED_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "DELETE"})

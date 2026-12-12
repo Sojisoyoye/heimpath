@@ -50,6 +50,7 @@ from app.services.document_type_analyzer_service import (
 from app.services.glossary_linker_service import link_glossary_terms
 from app.services.notification_i18n import notification_copy
 from app.services.notification_service import create_notification
+from app.services.share_link_service import SHARE_ID_BYTES
 from app.services.translation_service import (
     TranslationService,
     get_translation_service,
@@ -926,7 +927,7 @@ async def generate_share_id(
 
     # Reuse existing share_id if already generated
     if not document.share_id:
-        document.share_id = secrets.token_urlsafe(8)
+        document.share_id = secrets.token_urlsafe(SHARE_ID_BYTES)
         await session.commit()
         await session.refresh(document)
 

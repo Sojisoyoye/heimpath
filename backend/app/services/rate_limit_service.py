@@ -732,6 +732,28 @@ def record_lead_email(email: str) -> RateLimitInfo:
 # ── Shared helper ──────────────────────────────────────────────────────────────
 
 
+# Public share-link views (/shared/..., /.../share/...): 60 per minute per IP.
+# Guards the unauthenticated lookups against share-id enumeration.
+SHARE_VIEW_MAX: int = 60
+SHARE_VIEW_WINDOW: int = 60
+SHARE_VIEW_LOCKOUT: int = 60
+
+_SHARE_VIEW_ATTEMPTS_PREFIX = "api:ratelimit:share_view:attempts:"
+_SHARE_VIEW_LOCKOUT_PREFIX = "api:ratelimit:share_view:lockout:"
+
+
+def record_share_view(ip: str) -> RateLimitInfo:
+    """Record one public share-link view (60 per minute per IP)."""
+    return _record_attempt(
+        ip,
+        _SHARE_VIEW_ATTEMPTS_PREFIX,
+        _SHARE_VIEW_LOCKOUT_PREFIX,
+        SHARE_VIEW_MAX,
+        SHARE_VIEW_WINDOW,
+        SHARE_VIEW_LOCKOUT,
+    )
+
+
 def retry_after_seconds(info: RateLimitInfo, fallback: int = 3600) -> int:
     """Return seconds until the rate limit resets, for use in Retry-After headers."""
     if info.lockout_expires_at:

@@ -25,6 +25,7 @@ from app.services.clause_analyzer_service import (
     request_kaufvertrag_analysis,
     request_kaufvertrag_rewrite,
 )
+from app.services.share_link_service import SHARE_ID_BYTES
 
 logger = logging.getLogger(__name__)
 
@@ -370,7 +371,7 @@ def generate_share_id(
     if not record.share_id:
         for _ in range(5):
             try:
-                record.share_id = secrets.token_urlsafe(8)
+                record.share_id = secrets.token_urlsafe(SHARE_ID_BYTES)
                 session.add(record)
                 session.commit()
                 session.refresh(record)

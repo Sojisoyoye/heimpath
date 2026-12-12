@@ -30,7 +30,7 @@ class PropertyEvaluation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
     name = Column(String(255), nullable=True)
-    share_id = Column(String(12), unique=True, index=True, nullable=True)
+    share_id = Column(String(32), unique=True, index=True, nullable=True)
 
     # Key inputs (denormalized for queries/summaries)
     purchase_price = Column(Float, nullable=False)

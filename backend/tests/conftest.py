@@ -69,6 +69,25 @@ def no_content_translation_provider(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def unlimited_share_views(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the per-IP share-view limit out of unrelated tests.
+
+    Every test client shares one IP, so share-link tests across the suite would
+    otherwise add up against the 60-per-minute cap. test_share_view_rate_limit
+    patches in its own limiter.
+    """
+    from app.services import rate_limit_service
+
+    monkeypatch.setattr(
+        rate_limit_service,
+        "record_share_view",
+        lambda _ip: rate_limit_service.RateLimitInfo(
+            is_locked=False, attempts_remaining=60, lockout_expires_at=None
+        ),
+    )
+
+
+@pytest.fixture(autouse=True)
 def clear_client_cookies(request: pytest.FixtureRequest) -> None:
     """Clear the module-scoped client's cookie jar before each test.
 
