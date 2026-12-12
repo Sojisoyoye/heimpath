@@ -132,8 +132,9 @@ test.describe("landing header at 360px", () => {
     await expect(
       banner.getByRole("link", { name: "HeimPath" }),
     ).toHaveAttribute("href", "/")
+    // The shorter CTA label below sm, so the language switch fits too.
     await expect(
-      banner.getByRole("link", { name: "Check a property for free" }),
+      banner.getByRole("link", { name: "Check for free" }),
     ).toBeVisible()
 
     const overflow = await page.evaluate(

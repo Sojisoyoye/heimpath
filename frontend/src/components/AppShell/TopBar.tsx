@@ -1,8 +1,9 @@
 /**
  * App top bar. Desktop: wordmark, the five destinations, the Tools menu,
- * search, pass status and the account menu. Mobile: a slim bar with the
- * wordmark, search and the avatar; the destinations move to the bottom tab
- * bar and the tools to the account menu.
+ * search, pass status, the language switch and the account menu. Mobile: a
+ * slim bar with the wordmark, search, the language switch and the avatar;
+ * the destinations move to the bottom tab bar and the tools to the account
+ * menu.
  */
 
 import { Link, useRouterState } from "@tanstack/react-router"
@@ -11,6 +12,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
+import { LanguageSwitch } from "@/components/Common/LanguageSwitch"
 import { Logo } from "@/components/Common/Logo"
 import { NavUserMenu } from "@/components/Common/NavUserMenu"
 import { GlobalSearchDialog } from "@/components/Search"
@@ -171,6 +173,7 @@ function TopBar() {
         <div className="ml-auto flex items-center gap-3 lg:gap-4">
           <SearchButton />
           <PassStatus user={user} className="hidden lg:inline" />
+          <LanguageSwitch />
           <NavUserMenu />
         </div>
       </div>
