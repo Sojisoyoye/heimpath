@@ -170,7 +170,6 @@ def _build_response(
 
 @router.get(
     "/shared/{share_id}",
-    response_model=ContractSharedPreviewResponse,
     dependencies=[Depends(share_view_rate_limit)],
 )
 async def get_shared_analysis(

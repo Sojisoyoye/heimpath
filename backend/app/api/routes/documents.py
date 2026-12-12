@@ -304,7 +304,6 @@ async def get_usage(
 
 @router.get(
     "/shared/{share_id}",
-    response_model=DocumentDetailResponse,
     dependencies=[Depends(share_view_rate_limit)],
 )
 async def get_shared_document(
