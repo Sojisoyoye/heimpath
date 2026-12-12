@@ -1,7 +1,24 @@
+# Shared by both API sites: security headers, no server banner, upload cap.
+(heimpath_api) {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+    # Uploads are capped lower in the app; this stops anything larger at the proxy.
+    request_body {
+        max_size 25MB
+    }
+}
+
 api.heimpath.com {
+    import heimpath_api
     reverse_proxy heimpath-backend:8000
 }
 
 api.staging.heimpath.com {
+    import heimpath_api
     reverse_proxy heimpath-backend-staging:8000
 }

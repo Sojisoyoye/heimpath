@@ -7,7 +7,8 @@ services:
   redis:
     image: redis:7-alpine
     restart: always
-    command: redis-server --requirepass ${REDIS_PASSWORD?Variable not set}
+    # Cap memory so a cache spike evicts old keys instead of eating the host.
+    command: redis-server --requirepass ${REDIS_PASSWORD?Variable not set} --maxmemory 200mb --maxmemory-policy allkeys-lru
     environment:
       - REDISCLI_AUTH=${REDIS_PASSWORD?Variable not set}
     healthcheck:
@@ -44,8 +45,11 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     restart: always
+    # Loopback only: Caddy reaches the backend over the modish_modish network,
+    # and the deploy health check curls localhost:8000 on the host. Binding
+    # 0.0.0.0 would publish uvicorn past the host firewall.
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - .env
     environment:
