@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatCompactNumber } from "@/common/utils/formatters"
 import type { OwnershipComparisonResult } from "@/models/ownershipComparison"
 
 interface IProps {
@@ -26,16 +26,6 @@ interface IProps {
 ******************************************************************************/
 
 const CURRENCY = EUR_FORMATTER_0
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-function formatYAxisTick(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
-  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}k`
-  return `${v}`
-}
 
 /******************************************************************************
                               Components
@@ -75,7 +65,10 @@ function OwnershipComparisonChart(props: Readonly<IProps>) {
         >
           <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} tickFormatter={formatYAxisTick} />
+          <YAxis
+            tick={{ fontSize: 12 }}
+            tickFormatter={(v: number) => formatCompactNumber(v)}
+          />
           <Tooltip
             formatter={(value, name) => {
               const label = name === "private" ? privateLabel : "GmbH"

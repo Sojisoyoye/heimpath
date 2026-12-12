@@ -24,7 +24,11 @@ import {
   YAxis,
 } from "recharts"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0, formatRate } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  formatCompactNumber,
+  formatRate,
+} from "@/common/utils/formatters"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -36,7 +40,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import { type AdvancedT, formatThousandsTick } from "./common/advancedFormat"
+import type { AdvancedT } from "./common/advancedFormat"
 import { FormRow } from "./common/FormRow"
 import { MetricCard } from "./common/MetricCard"
 
@@ -499,7 +503,9 @@ function TenantTrapCalculator(props: Readonly<IProps>) {
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                       <YAxis
-                        tickFormatter={(v: number) => formatThousandsTick(t, v)}
+                        tickFormatter={(v: number) =>
+                          formatCompactNumber(v, { thousandsOnly: true })
+                        }
                         tick={{ fontSize: 11 }}
                       />
                       <Tooltip

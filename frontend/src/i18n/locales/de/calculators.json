@@ -220,6 +220,32 @@
         "full": "Komplett (~15 %)"
       },
       "tryNumbers": "Mit diesen Zahlen selbst rechnen"
+    },
+    "pdf": {
+      "title": "Kaufnebenkosten-Bericht",
+      "totalOwnership": "Gesamtkosten des Kaufs",
+      "additionalCostsShare": "Kaufnebenkosten: {{percent}}",
+      "propertyDetails": "Angaben zur Immobilie",
+      "costBreakdown": "Kostenaufstellung",
+      "summary": "Zusammenfassung",
+      "purchasePrice": "Kaufpreis",
+      "state": "Bundesland",
+      "propertyType": "Immobilienart",
+      "renovationLevel": "Renovierungsumfang",
+      "transferTax": "Grunderwerbsteuer",
+      "notary": "Notarkosten",
+      "landRegistry": "Grundbuchgebühren",
+      "agent": "Maklerprovision",
+      "renovation": "Renovierung (geschätzt)",
+      "moving": "Umzugskosten",
+      "totalAdditional": "Kaufnebenkosten gesamt",
+      "additionalPercentage": "Anteil der Kaufnebenkosten am Kaufpreis",
+      "renovationLevels": {
+        "none": "Keine",
+        "light": "Leicht ({{rate}})",
+        "medium": "Mittel ({{rate}})",
+        "full": "Komplett ({{rate}})"
+      }
     }
   },
   "mortgage": {
@@ -814,5 +840,9 @@
     "highest": "Am höchsten",
     "loading": "Vergleich wird geladen …",
     "emptyState": "Geben Sie einen Kaufpreis ein, um die Kosten in allen Bundesländern zu vergleichen"
+  },
+  "pdf": {
+    "generated": "Erstellt: {{date}}",
+    "page": "Seite {{page}} von {{total}}"
   }
 }

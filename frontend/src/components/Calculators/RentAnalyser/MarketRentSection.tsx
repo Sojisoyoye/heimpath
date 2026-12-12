@@ -12,7 +12,11 @@ import {
   ANALYTICS_EVENTS,
 } from "@/common/constants/analyticsEvents"
 import { cn } from "@/common/utils"
-import { EUR_FORMATTER_0, EUR_FORMATTER_2 } from "@/common/utils/formatters"
+import {
+  EUR_FORMATTER_0,
+  EUR_FORMATTER_2,
+  formatDay,
+} from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { useRentEstimate } from "@/hooks/queries/useCalculatorQueries"
@@ -267,7 +271,7 @@ function MarketRentSection(props: Readonly<IProps>) {
           <p className="text-xs leading-relaxed">
             {estimate?.dataFreshness
               ? t("rentAnalyser.market.freshness", {
-                  date: estimate.dataFreshness.lastUpdated,
+                  date: formatDay(estimate.dataFreshness.lastUpdated),
                   count: estimate.dataFreshness.ageDays,
                 })
               : t("rentAnalyser.market.noFreshness")}{" "}

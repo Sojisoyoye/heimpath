@@ -3,12 +3,14 @@
  * Uses jsPDF + jspdf-autotable for branded report output
  */
 
+import i18next, { type TFunction } from "i18next"
 import type jsPDF from "jspdf"
 import autoTable from "jspdf-autotable"
 import {
   formatFactor as factor,
   formatEur,
   formatEur2,
+  formatNumber,
   formatPct as pct,
   formatPctFromDecimal as pctFromDecimal,
 } from "@/common/utils/formatters"
@@ -27,6 +29,8 @@ import {
   BRAND_RED,
   createPdfDocument,
   ensureSpace,
+  numbered,
+  reportDate,
   TEXT_MUTED,
   tableOptions,
   toPdfText,
@@ -40,45 +44,62 @@ import {
 const eur = (amount?: number) => toPdfText(formatEur(amount))
 const eur2 = (amount: number) => toPdfText(formatEur2(amount))
 
+/** `t` for the report's fixed text (evaluate.json, `pdf`). */
+type PdfT = TFunction<"evaluate", "pdf">
+
+const pdfT = (): PdfT => i18next.getFixedT(null, "evaluate", "pdf")
+
+/** "€1,234 / mo" in the active language. */
+const perMonth = (t: PdfT, amount: number) =>
+  t("perMonth", { amount: eur(amount) })
+
 /******************************************************************************
                               Functions
 ******************************************************************************/
 
 /** Rows of the Property Overview section (shared by both variants). */
 function propertyOverviewRows(
+  t: PdfT,
   state: PropertyEvaluationState,
   results: EvaluationResults,
 ): [string, string][] {
   return [
-    ["Purchase Price", eur(state.propertyInfo.purchasePrice)],
-    ["Living Space", `${state.propertyInfo.squareMeters} m²`],
-    ["Price per m²", eur2(results.pricePerM2)],
-    ["Broker Fee", pct(state.propertyInfo.brokerFeePercent)],
-    ["Notary Fee", pct(state.propertyInfo.notaryFeePercent)],
-    ["Land Registry Fee", pct(state.propertyInfo.landRegistryFeePercent)],
-    ["Transfer Tax", pct(state.propertyInfo.transferTaxPercent)],
+    [t("purchasePrice"), eur(state.propertyInfo.purchasePrice)],
     [
-      "Total Closing Costs",
-      `${eur(results.totalClosingCosts)} (${pctFromDecimal(results.totalClosingCostsPct)})`,
+      t("livingSpace"),
+      t("area", { value: formatNumber(state.propertyInfo.squareMeters) }),
     ],
-    ["Total Investment", eur(results.totalInvestment)],
+    [t("pricePerM2"), eur2(results.pricePerM2)],
+    [t("brokerFee"), pct(state.propertyInfo.brokerFeePercent)],
+    [t("notaryFee"), pct(state.propertyInfo.notaryFeePercent)],
+    [t("landRegistryFee"), pct(state.propertyInfo.landRegistryFeePercent)],
+    [t("transferTax"), pct(state.propertyInfo.transferTaxPercent)],
+    [
+      t("totalClosingCosts"),
+      t("amountWithPercent", {
+        amount: eur(results.totalClosingCosts),
+        percent: pctFromDecimal(results.totalClosingCostsPct),
+      }),
+    ],
+    [t("totalInvestment"), eur(results.totalInvestment)],
   ]
 }
 
 /** Rows of the Financing section (shared by both variants). */
 function financingRows(
+  t: PdfT,
   state: PropertyEvaluationState,
   results: EvaluationResults,
 ): [string, string][] {
   return [
-    ["Loan Percentage", pct(state.financing.loanPercent)],
-    ["Loan Amount", eur(results.loanAmount)],
-    ["Equity Required", eur(results.equity)],
-    ["Interest Rate", pct(state.financing.interestRatePercent)],
-    ["Repayment Rate", pct(state.financing.repaymentRatePercent)],
-    ["Monthly Interest (Yr 1)", eur(results.monthlyInterestYr1)],
-    ["Monthly Repayment (Yr 1)", eur(results.monthlyRepaymentYr1)],
-    ["Total Debt Service", `${eur(results.monthlyDebtService)} / mo`],
+    [t("loanPercentage"), pct(state.financing.loanPercent)],
+    [t("loanAmount"), eur(results.loanAmount)],
+    [t("equityRequired"), eur(results.equity)],
+    [t("interestRate"), pct(state.financing.interestRatePercent)],
+    [t("repaymentRate"), pct(state.financing.repaymentRatePercent)],
+    [t("monthlyInterestYr1"), eur(results.monthlyInterestYr1)],
+    [t("monthlyRepaymentYr1"), eur(results.monthlyRepaymentYr1)],
+    [t("totalDebtService"), perMonth(t, results.monthlyDebtService)],
   ]
 }
 
@@ -89,42 +110,45 @@ function addOwnerOccupierReport(
   results: EvaluationResults,
   startY: number,
 ): void {
+  const t = pdfT()
   const monthlyCost = results.totalHausgeldMonthly + results.monthlyDebtService
 
   let y = addHighlight(
     doc,
-    { label: "Monthly Cost of Ownership", value: `${eur(monthlyCost)} / mo` },
+    { label: t("monthlyCostOfOwnership"), value: perMonth(t, monthlyCost) },
     startY,
   )
   y = addSection(
     doc,
-    "1. Property Overview",
-    propertyOverviewRows(state, results),
+    numbered(1, t("propertyOverview")),
+    propertyOverviewRows(t, state, results),
     y,
   )
   y = addSection(
     doc,
-    "2. Operating Costs",
+    numbered(2, t("operatingCosts")),
     [
-      ["Total Hausgeld", `${eur(results.totalHausgeldMonthly)} / mo`],
-      ["Allocable Costs", `${eur(results.allocableCostsMonthly)} / mo`],
-      [
-        "Property Tax (Grundsteuer)",
-        `${eur(state.operatingCosts.propertyTaxMonthly)} / mo`,
-      ],
-      ["Non-Allocable Costs", `${eur(results.nonAllocableCostsMonthly)} / mo`],
+      [t("totalHausgeld"), perMonth(t, results.totalHausgeldMonthly)],
+      [t("allocableCosts"), perMonth(t, results.allocableCostsMonthly)],
+      [t("propertyTax"), perMonth(t, state.operatingCosts.propertyTaxMonthly)],
+      [t("nonAllocableCosts"), perMonth(t, results.nonAllocableCostsMonthly)],
     ],
     y,
   )
-  y = addSection(doc, "3. Financing", financingRows(state, results), y)
+  y = addSection(
+    doc,
+    numbered(3, t("financing")),
+    financingRows(t, state, results),
+    y,
+  )
   addSection(
     doc,
-    "4. Monthly Cost Breakdown",
+    numbered(4, t("monthlyCostBreakdown")),
     [
-      ["Management Costs (Hausgeld)", eur(results.totalHausgeldMonthly)],
-      ["Interest", eur(results.monthlyInterestYr1)],
-      ["Repayment / Acquittance", eur(results.monthlyRepaymentYr1)],
-      ["Total Monthly Cost", eur(monthlyCost)],
+      [t("managementCostsHausgeld"), eur(results.totalHausgeldMonthly)],
+      [t("interest"), eur(results.monthlyInterestYr1)],
+      [t("repaymentAcquittance"), eur(results.monthlyRepaymentYr1)],
+      [t("totalMonthlyCost"), eur(monthlyCost)],
     ],
     y,
   )
@@ -136,22 +160,23 @@ function addAnnualProjection(
   results: EvaluationResults,
   startY: number,
 ): void {
+  const t = pdfT()
   // Title, header row and at least three years together
   let y = ensureSpace(doc, startY, 40)
-  y = addSectionTitle(doc, "8. Annual Cashflow Projection", y + 3.7)
+  y = addSectionTitle(doc, numbered(8, t("annualProjection")), y + 3.7)
 
   const base = tableOptions(doc, y)
   autoTable(doc, {
     ...base,
     head: [
       [
-        "Year",
-        "Cold Rent",
-        "Interest",
-        "Repayment",
-        "Net CF Post-Tax",
-        "Prop. Value",
-        "Eq. Buildup",
+        t("columns.year"),
+        t("columns.coldRent"),
+        t("columns.interest"),
+        t("columns.repayment"),
+        t("columns.netCfPostTax"),
+        t("columns.propertyValue"),
+        t("columns.equityBuildup"),
       ],
     ],
     body: results.annualRows.map((row) => [
@@ -199,90 +224,91 @@ function addInvestmentReport(
   results: EvaluationResults,
   startY: number,
 ): void {
+  const t = pdfT()
   const isPositive = results.monthlyCashflowAfterTax >= 0
+  const hasTaxBenefit = results.monthlyTaxBenefit >= 0
 
   let y = addHighlight(
     doc,
     {
-      label: "Monthly Cashflow After Taxes",
-      value: `${eur(results.monthlyCashflowAfterTax)} / mo`,
+      label: t("monthlyCashflowAfterTaxes"),
+      value: perMonth(t, results.monthlyCashflowAfterTax),
       // Ink when positive; royal red only for a negative cashflow
       valueColor: isPositive ? BRAND_INK : BRAND_RED,
       aside: [
-        `Gross Yield: ${pctFromDecimal(results.grossRentalYield)}`,
-        `Factor: ${factor(results.factorColdRentVsPrice)}`,
+        t("grossYieldAside", {
+          value: pctFromDecimal(results.grossRentalYield),
+        }),
+        t("factorAside", { value: factor(results.factorColdRentVsPrice) }),
       ],
     },
     startY,
   )
   y = addSection(
     doc,
-    "1. Property Overview",
-    propertyOverviewRows(state, results),
+    numbered(1, t("propertyOverview")),
+    propertyOverviewRows(t, state, results),
     y,
   )
   y = addSection(
     doc,
-    "2. Rent & Yield",
+    numbered(2, t("rentYield")),
     [
-      ["Rent per m²", eur2(state.rent.rentPerSqm)],
-      ["Parking Rent", eur(state.rent.parkingRent)],
-      ["Cold Rent (monthly)", eur(results.totalColdRentMonthly)],
-      ["Warm Rent (monthly)", eur(results.warmRentMonthly)],
-      ["Net Cold Rent (yearly)", eur(results.netColdRentAnnual)],
-      ["Gross Rental Yield", pctFromDecimal(results.grossRentalYield)],
-      [
-        "Cold Rent Factor (Kaufpreisfaktor)",
-        factor(results.factorColdRentVsPrice),
-      ],
+      [t("rentPerM2"), eur2(state.rent.rentPerSqm)],
+      [t("parkingRent"), eur(state.rent.parkingRent)],
+      [t("coldRentMonthly"), eur(results.totalColdRentMonthly)],
+      [t("warmRentMonthly"), eur(results.warmRentMonthly)],
+      [t("netColdRentYearly"), eur(results.netColdRentAnnual)],
+      [t("grossRentalYield"), pctFromDecimal(results.grossRentalYield)],
+      [t("coldRentFactor"), factor(results.factorColdRentVsPrice)],
     ],
     y,
   )
   y = addSection(
     doc,
-    "3. Operating Costs",
+    numbered(3, t("operatingCosts")),
     [
-      ["Allocable Costs", `${eur(results.allocableCostsMonthly)} / mo`],
-      ["Non-Allocable Costs", `${eur(results.nonAllocableCostsMonthly)} / mo`],
-      ["Total Hausgeld", `${eur(results.totalHausgeldMonthly)} / mo`],
+      [t("allocableCosts"), perMonth(t, results.allocableCostsMonthly)],
+      [t("nonAllocableCosts"), perMonth(t, results.nonAllocableCostsMonthly)],
+      [t("totalHausgeld"), perMonth(t, results.totalHausgeldMonthly)],
     ],
     y,
   )
-  y = addSection(doc, "4. Financing", financingRows(state, results), y)
   y = addSection(
     doc,
-    "5. Monthly Cashflow",
+    numbered(4, t("financing")),
+    financingRows(t, state, results),
+    y,
+  )
+  y = addSection(
+    doc,
+    numbered(5, t("monthlyCashflow")),
     [
-      ["Warm Rent", eur(results.warmRentMonthly)],
-      ["- Management Costs", eur(results.totalHausgeldMonthly)],
-      ["- Debt Service", eur(results.monthlyDebtService)],
-      ["= Cashflow Before Tax", eur(results.monthlyCashflowPretax)],
+      [t("warmRent"), eur(results.warmRentMonthly)],
+      [t("lessManagementCosts"), eur(results.totalHausgeldMonthly)],
+      [t("lessDebtService"), eur(results.monthlyDebtService)],
+      [t("cashflowBeforeTax"), eur(results.monthlyCashflowPretax)],
       [
-        results.monthlyTaxBenefit >= 0 ? "+ Tax Benefit" : "- Tax",
+        hasTaxBenefit ? t("plusTaxBenefit") : t("lessTax"),
         eur2(results.monthlyTaxBenefit),
       ],
-      ["= Cashflow After Tax", eur(results.monthlyCashflowAfterTax)],
+      [t("cashflowAfterTax"), eur(results.monthlyCashflowAfterTax)],
     ],
     y,
   )
   y = addSection(
     doc,
-    "6. Tax Calculation",
+    numbered(6, t("taxCalculation")),
     [
-      ["AfA Depreciation Rate", pct(state.rent.depreciationRatePercent)],
-      ["Building Share", pct(state.rent.buildingSharePercent)],
-      ["AfA Basis", eur(results.afaBasis)],
-      ["Annual AfA", eur(results.annualAfa)],
-      ["Monthly AfA (display)", eur2(results.monthlyAfaDisplay)],
-      ["Marginal Tax Rate", pctFromDecimal(results.personalMarginalTaxRate)],
+      [t("afaRate"), pct(state.rent.depreciationRatePercent)],
+      [t("buildingShare"), pct(state.rent.buildingSharePercent)],
+      [t("afaBasis"), eur(results.afaBasis)],
+      [t("annualAfa"), eur(results.annualAfa)],
+      [t("monthlyAfa"), eur2(results.monthlyAfaDisplay)],
+      [t("marginalTaxRate"), pctFromDecimal(results.personalMarginalTaxRate)],
+      [t("taxableIncomeMonthly"), eur2(results.monthlyTaxablePropertyIncome)],
       [
-        "Taxable Property Income (monthly)",
-        eur2(results.monthlyTaxablePropertyIncome),
-      ],
-      [
-        results.monthlyTaxBenefit >= 0
-          ? "Tax Benefit (monthly)"
-          : "Tax (monthly)",
+        hasTaxBenefit ? t("taxBenefitMonthly") : t("taxMonthly"),
         eur2(results.monthlyTaxBenefit),
       ],
     ],
@@ -293,16 +319,13 @@ function addInvestmentReport(
 
   y = addSection(
     doc,
-    `7. ${results.annualRows.length}-Year KPI Summary`,
+    numbered(7, t("kpiSummary", { years: results.annualRows.length })),
     [
-      ["Cashflow after tax (all years)", eur(results.totalOperatingCfAfterTax)],
-      [
-        "+ Assumed sale (value minus loan, before selling costs)",
-        eur(results.exitNetSaleProceeds),
-      ],
-      ["= Total incl. sale", eur(results.totalNetCfAfterTax)],
-      ["Total Equity Invested", eur(results.totalEquityInvested)],
-      ["Final Equity KPI", eur(results.finalEquityKpi)],
+      [t("cashflowAllYears"), eur(results.totalOperatingCfAfterTax)],
+      [t("assumedSale"), eur(results.exitNetSaleProceeds)],
+      [t("totalInclSale"), eur(results.totalNetCfAfterTax)],
+      [t("totalEquityInvested"), eur(results.totalEquityInvested)],
+      [t("finalEquityKpi"), eur(results.finalEquityKpi)],
     ],
     y,
   )
@@ -320,16 +343,10 @@ export async function generateEvaluationPdf(
   isOwnerOccupier?: boolean,
 ): Promise<void> {
   const doc = await createPdfDocument()
-  const date = new Date().toLocaleDateString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
-
   const y = addHeader(
     doc,
-    "Property Evaluation Report",
-    date,
+    pdfT()("title"),
+    reportDate(),
     state.propertyInfo.address,
   )
 

@@ -8,6 +8,7 @@ import { useState } from "react"
 import { Trans, useTranslation } from "react-i18next"
 
 import { cn } from "@/common/utils"
+import { formatDay } from "@/common/utils/formatters"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -127,7 +128,7 @@ function CityComparison(props: Readonly<IProps>) {
               t={t}
               i18nKey="cityComparison.stale"
               values={{
-                date: comparison.dataFreshness.lastUpdated,
+                date: formatDay(comparison.dataFreshness.lastUpdated),
                 days: comparison.dataFreshness.ageDays,
               }}
               components={{ strong: <strong /> }}

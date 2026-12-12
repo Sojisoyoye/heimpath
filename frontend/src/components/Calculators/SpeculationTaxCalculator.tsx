@@ -26,6 +26,7 @@ import {
 import { cn } from "@/common/utils"
 import {
   EUR_FORMATTER_0,
+  formatCompactNumber,
   formatNumber,
   formatRate,
   PERCENT_FORMATTER,
@@ -43,7 +44,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import type { AdvancedT } from "./common/advancedFormat"
 import { FormRow } from "./common/FormRow"
 import { MetricCard } from "./common/MetricCard"
 
@@ -135,17 +135,6 @@ function getExemptionReason(
   if (isPrimaryResidence) return "primaryResidence"
   if (netTaxableGain <= FREIGRENZE) return "freigrenze"
   return null
-}
-
-/** Format Y-axis tick values as compact labels (M / k). */
-function formatAxisTick(t: AdvancedT, v: number): string {
-  if (v >= 1_000_000) {
-    return t("shared.axisMillions", { value: formatNumber(v / 1_000_000, 1) })
-  }
-  if (v >= 1_000) {
-    return t("shared.axisThousands", { value: formatNumber(v / 1_000, 0) })
-  }
-  return `${v}`
 }
 
 /** Calculate speculation tax results from inputs. Returns null when required fields missing. */
@@ -378,7 +367,7 @@ function ProjectionChart(
         <XAxis dataKey="name" tick={{ fontSize: 12 }} />
         <YAxis
           tick={{ fontSize: 12 }}
-          tickFormatter={(v: number) => formatAxisTick(t, v)}
+          tickFormatter={(v: number) => formatCompactNumber(v)}
         />
         <Tooltip
           formatter={(value, name) => {

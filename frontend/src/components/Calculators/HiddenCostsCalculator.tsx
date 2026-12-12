@@ -165,6 +165,10 @@ const PROPERTY_TYPE_VALUES: readonly string[] = PROPERTY_TYPES.map(
   (type) => type.value,
 )
 
+function isPropertyType(value: string): value is PropertyType {
+  return PROPERTY_TYPE_VALUES.includes(value)
+}
+
 const RENOVATION_OPTIONS: CalculatorInputs["renovationLevel"][] = [
   "none",
   "light",
@@ -303,10 +307,9 @@ function HiddenCostsCalculator(props: IProps) {
 
     const stateName =
       GERMAN_STATES.find((s) => s.code === inputs.state)?.name ?? inputs.state
-    // The PDF stays in English for now.
-    const propertyTypeLabel =
-      PROPERTY_TYPES.find((t) => t.value === inputs.propertyType)?.label ??
-      inputs.propertyType
+    const propertyTypeLabel = isPropertyType(inputs.propertyType)
+      ? t(`common.propertyTypes.${inputs.propertyType}`)
+      : inputs.propertyType
 
     void generateHiddenCostsPdf(costs, {
       state: inputs.state,

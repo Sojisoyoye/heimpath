@@ -6,11 +6,13 @@
  * the logo (teal bar + wordmark), the report title, a muted meta line and a
  * rule; sections of a title and a two-column table; a footer on every page
  * with a rule, the RDG/StBerG disclaimer, the logo and the page number.
+ * All fixed text follows the active language (namespace `calculators`).
  */
 
+import i18next from "i18next"
 import jsPDF from "jspdf"
 import autoTable, { type CellHookData, type UserOptions } from "jspdf-autotable"
-import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
+import { getPdfDisclaimerText } from "@/common/constants/legalDisclaimer"
 
 /******************************************************************************
                               Types
@@ -84,6 +86,20 @@ let fontFiles: Promise<Record<keyof typeof FONT_FILES, string>> | undefined
  */
 export function toPdfText(text: string): string {
   return text.replace(/−/g, "-")
+}
+
+/** Today's date for the report header: "11.12.2026" in every language. */
+export function reportDate(): string {
+  return new Date().toLocaleDateString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  })
+}
+
+/** "1. Property Overview": a section title with its number. */
+export function numbered(index: number, title: string): string {
+  return `${index}. ${title}`
 }
 
 function toBase64(buffer: ArrayBuffer): string {
@@ -186,9 +202,12 @@ export function addHeader(
   addLogo(doc, PAGE_MARGIN, logoBaseline, 15)
 
   setText(doc, 8.5, "normal", TEXT_MUTED)
-  doc.text(`Generated: ${date}`, PAGE_MARGIN + CONTENT_WIDTH, logoBaseline, {
-    align: "right",
-  })
+  doc.text(
+    i18next.t("calculators:pdf.generated", { date }),
+    PAGE_MARGIN + CONTENT_WIDTH,
+    logoBaseline,
+    { align: "right" },
+  )
 
   let y = logoBaseline + 14
   setText(doc, 17, "bold", BRAND_INK)
@@ -245,11 +264,14 @@ export function addSectionTitle(doc: jsPDF, title: string, y: number): number {
   return y + TITLE_TO_TABLE
 }
 
+/** Negative money after toPdfText: "-€89" (English) or "-89 €" (German). */
+const NEGATIVE_MONEY = /^-.*€/
+
 /** Royal red for negative money in value columns, as in the app. */
 function colorNegativeMoney(data: CellHookData): void {
   if (data.section !== "body" || data.column.index === 0) return
   const text = data.cell.text.join("")
-  if (text.startsWith("-€")) data.cell.styles.textColor = [...BRAND_RED]
+  if (NEGATIVE_MONEY.test(text)) data.cell.styles.textColor = [...BRAND_RED]
 }
 
 /** The table options every report table shares. */
@@ -327,6 +349,7 @@ export function addSection(
 /** Add the footer to every page: rule, disclaimer, logo, page number. */
 export function addFooter(doc: jsPDF): void {
   const pageCount = doc.getNumberOfPages()
+  const disclaimer = getPdfDisclaimerText()
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i)
     const pageHeight = doc.internal.pageSize.getHeight()
@@ -337,7 +360,7 @@ export function addFooter(doc: jsPDF): void {
     // Disclaimer (RDG/StBerG), wrapped to the content width
     setText(doc, 7, "normal", TEXT_MUTED)
     const disclaimerLines = doc.splitTextToSize(
-      PDF_DISCLAIMER_TEXT,
+      disclaimer,
       CONTENT_WIDTH,
     ) as string[]
     doc.text(disclaimerLines, PAGE_MARGIN, pageHeight - 20.5, {
@@ -347,7 +370,7 @@ export function addFooter(doc: jsPDF): void {
     addLogo(doc, PAGE_MARGIN, bottomBaseline, 8.5)
     setText(doc, 8, "normal", TEXT_MUTED)
     doc.text(
-      `Page ${i} of ${pageCount}`,
+      i18next.t("calculators:pdf.page", { page: i, total: pageCount }),
       PAGE_MARGIN + CONTENT_WIDTH,
       bottomBaseline,
       { align: "right" },

@@ -29,11 +29,3 @@ export function formatEuroFixed(amount: number, decimals: number): string {
     maximumFractionDigits: decimals,
   }).format(amount)
 }
-
-/** Chart axis tick in thousands: 12000 -> "12k" / "12 Tsd.", 800 -> "800". */
-export function formatThousandsTick(t: AdvancedT, value: number): string {
-  if (value >= 1000) {
-    return t("shared.axisThousands", { value: Math.round(value / 1000) })
-  }
-  return String(value)
-}

@@ -16,6 +16,7 @@ import {
   YAxis,
 } from "recharts"
 import { cn, formatMoney } from "@/common/utils"
+import { formatCompactNumber } from "@/common/utils/formatters"
 import {
   Table,
   TableBody,
@@ -69,16 +70,6 @@ const NUMBER_COLUMNS = [
   "result.cashflow.propertyValue",
   "result.cashflow.equity",
 ] as const
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-function formatYAxisTick(v: number): string {
-  if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
-  if (Math.abs(v) >= 1_000) return `${(v / 1_000).toFixed(0)}k`
-  return `${v}`
-}
 
 /******************************************************************************
                               Components
@@ -210,7 +201,7 @@ function AnnualCashflowTable(props: Readonly<IProps>) {
           />
           <YAxis
             tick={{ fontSize: 11, fill: "var(--ink-3)" }}
-            tickFormatter={formatYAxisTick}
+            tickFormatter={(v: number) => formatCompactNumber(v)}
             tickLine={false}
             axisLine={false}
             width={44}

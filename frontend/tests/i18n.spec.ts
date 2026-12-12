@@ -9,8 +9,13 @@ import { fileURLToPath } from "node:url"
 import { expect, test } from "@playwright/test"
 
 import {
+  formatCompactNumber,
   formatDate,
+  formatDay,
+  formatFactor,
   formatMoney,
+  formatPct,
+  formatPctFromDecimal,
   PERCENT_FORMATTER,
 } from "../src/common/utils/formatters"
 import {
@@ -90,6 +95,58 @@ test.describe("locale-aware formatters", () => {
     expect(formatMoney(89.175, { cents: true })).toBe("89,18 €")
     expect(PERCENT_FORMATTER.format(0.037)).toBe("3,7 %")
     expect(formatDate("2026-12-10T12:00:00Z")).toBe("10. Dezember 2026")
+  })
+})
+
+test.describe("chart axes, report figures and data dates", () => {
+  test.afterEach(() => setCurrentLocale("en"))
+
+  test("English output is unchanged", () => {
+    setCurrentLocale("en")
+    expect(formatCompactNumber(150000)).toBe("150k")
+    expect(formatCompactNumber(1500000)).toBe("1.5M")
+    expect(formatCompactNumber(2000000)).toBe("2.0M")
+    expect(formatCompactNumber(-25000)).toBe("-25k")
+    expect(formatCompactNumber(800)).toBe("800")
+    expect(formatCompactNumber(2500000, { thousandsOnly: true })).toBe("2,500k")
+    expect(formatCompactNumber(1050, { maxDecimals: 2 })).toBe("1.05k")
+    expect(formatPct(3.57)).toBe("3.57%")
+    expect(formatPctFromDecimal(0.042)).toBe("4.20%")
+    expect(formatFactor(33.2)).toBe("33.2x")
+    expect(formatDay("2026-01-15")).toBe("January 15, 2026")
+  })
+
+  test("German uses Tsd. and Mio. and German dates", () => {
+    setCurrentLocale("de")
+    expect(formatCompactNumber(150000)).toBe("150\u00a0Tsd.")
+    expect(formatCompactNumber(1500000)).toBe("1,5\u00a0Mio.")
+    expect(formatCompactNumber(1050, { maxDecimals: 2 })).toBe("1,05\u00a0Tsd.")
+    expect(formatPct(3.57)).toBe("3,57\u00a0%")
+    expect(formatPctFromDecimal(0.042)).toBe("4,20\u00a0%")
+    expect(formatFactor(33.2)).toBe("33,2x")
+    expect(formatDay("2026-01-15")).toBe("15. Januar 2026")
+  })
+})
+
+test.describe("PDF and print disclaimer", () => {
+  const read = (lang: string) =>
+    JSON.parse(
+      readFileSync(path.join(LOCALES_DIR, lang, "disclaimer.json"), "utf-8"),
+    ).pdf as string
+
+  test("English is unchanged and German keeps the legal meaning", () => {
+    expect(read("en")).toBe(
+      "General information only, not a legal service (RDG) or tax assistance (StBerG). Does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates.",
+    )
+    const de = read("de")
+    for (const term of [
+      "Rechtsdienstleistung (RDG)",
+      "Hilfeleistung in Steuersachen (StBerG)",
+      "Notar, Rechtsanwalt oder Steuerberater",
+      "Schätzwerte",
+    ]) {
+      expect(de).toContain(term)
+    }
   })
 })
 

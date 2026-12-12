@@ -17,6 +17,7 @@ import {
 } from "recharts"
 import {
   EUR_FORMATTER_0 as EUR_FORMATTER,
+  formatCompactNumber,
   formatRate,
 } from "@/common/utils/formatters"
 import { Input } from "@/components/ui/input"
@@ -45,11 +46,6 @@ function getAfaRate(year: number): number {
   if (year < 1925) return 2.5
   if (year >= 2023) return 3.0
   return 2.0
-}
-
-function formatYAxisTick(v: number): string {
-  if (Math.abs(v) >= 1_000) return `${(v / 1_000).toFixed(0)}k`
-  return `${v}`
 }
 
 /******************************************************************************
@@ -213,7 +209,9 @@ function AfaCard(props: Readonly<IProps>) {
                   <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                   <YAxis
                     tick={{ fontSize: 10 }}
-                    tickFormatter={formatYAxisTick}
+                    tickFormatter={(v: number) =>
+                      formatCompactNumber(v, { thousandsOnly: true })
+                    }
                     width={40}
                   />
                   <Tooltip

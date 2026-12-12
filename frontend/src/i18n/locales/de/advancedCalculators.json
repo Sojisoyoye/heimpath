@@ -2,8 +2,6 @@
   "shared": {
     "reset": "Zurücksetzen",
     "resultsUpdate": "Die Ergebnisse aktualisieren sich während der Eingabe",
-    "axisThousands": "{{value}} Tsd.",
-    "axisMillions": "{{value}} Mio.",
     "perMille": "{{value}} ‰",
     "yearCount_one": "{{count}} Jahr",
     "yearCount_other": "{{count}} Jahre",

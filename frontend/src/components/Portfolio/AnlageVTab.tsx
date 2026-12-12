@@ -17,7 +17,7 @@ import {
   YAxis,
 } from "recharts"
 
-import { PDF_DISCLAIMER_TEXT } from "@/common/constants/legalDisclaimer"
+import { getPdfDisclaimerText } from "@/common/constants/legalDisclaimer"
 import { formatEur, formatMoney } from "@/common/utils"
 import { formatDate, formatNumber, formatRate } from "@/common/utils/formatters"
 import { PrintFooter, PrintHeader } from "@/components/Common/PrintReport"
@@ -329,7 +329,7 @@ function AnlageVTab(props: Readonly<IProps>) {
       {/* Print-only footer, as in the PDF reports */}
       <PrintFooter>
         <p>{t("anlageV.printDisclaimer")}</p>
-        <p>{PDF_DISCLAIMER_TEXT}</p>
+        <p>{getPdfDisclaimerText()}</p>
       </PrintFooter>
     </div>
   )

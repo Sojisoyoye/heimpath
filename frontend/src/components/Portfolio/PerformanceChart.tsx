@@ -4,7 +4,6 @@
  * Shows ghost/placeholder state with sample data when no transactions exist.
  */
 
-import type { TFunction } from "i18next"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import {
@@ -16,10 +15,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatCompactNumber } from "@/common/utils/formatters"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useIsMobile } from "@/hooks/useMobile"
-import { getDateLocale, getNumberLocale } from "@/i18n/locales"
+import { getDateLocale } from "@/i18n/locales"
 import type { PortfolioPerformance } from "@/models/portfolio"
 
 interface IProps {
@@ -58,22 +57,9 @@ type SeriesKey = (typeof SERIES_KEYS)[number]
 
 // Up to two decimals so nice tick steps stay distinct: 1050 -> "1.05k",
 // 1400 -> "1.4k" (rounding to whole thousands showed "1k" twice).
-function formatTickNumber(v: number): string {
-  return v.toLocaleString(getNumberLocale(), { maximumFractionDigits: 2 })
-}
-
-function formatYAxisTick(t: TFunction<"portfolio">, v: number): string {
+function formatYAxisTick(v: number): string {
   const sign = v < 0 ? "\u2212" : ""
-  const abs = Math.abs(v)
-  if (abs >= 1_000_000) {
-    const value = formatTickNumber(abs / 1_000_000)
-    return `${sign}${t("common.tickM", { value })}`
-  }
-  if (abs >= 1_000) {
-    const value = formatTickNumber(abs / 1_000)
-    return `${sign}${t("common.tickK", { value })}`
-  }
-  return `${sign}${formatTickNumber(abs)}`
+  return `${sign}${formatCompactNumber(Math.abs(v), { maxDecimals: 2 })}`
 }
 
 function formatMonthLabel(month: string): string {
@@ -179,7 +165,7 @@ function PerformanceChart(props: Readonly<IProps>) {
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                 <YAxis
                   tick={{ fontSize: 12 }}
-                  tickFormatter={(v: number) => formatYAxisTick(t, v)}
+                  tickFormatter={formatYAxisTick}
                   allowDecimals={false}
                   hide={isMobile}
                 />

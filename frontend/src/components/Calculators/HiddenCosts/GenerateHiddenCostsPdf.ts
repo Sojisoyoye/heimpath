@@ -3,13 +3,21 @@
  * Uses jsPDF + jspdf-autotable for branded report output
  */
 
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import i18next from "i18next"
+
+import {
+  EUR_FORMATTER_0,
+  formatRate,
+  PERCENT_FORMATTER,
+} from "@/common/utils/formatters"
 import {
   addFooter,
   addHeader,
   addHighlight,
   addSection,
   createPdfDocument,
+  numbered,
+  reportDate,
   toPdfText,
 } from "../common/PdfHelpers"
 
@@ -47,11 +55,22 @@ const EUR = {
   format: (amount: number) => toPdfText(EUR_FORMATTER_0.format(amount)),
 }
 
-const RENOVATION_LABELS: Record<string, string> = {
-  none: "None",
-  light: "Light (3%)",
-  medium: "Medium (8%)",
-  full: "Full (15%)",
+/** Renovation share of the price per level, in percent. */
+const RENOVATION_RATES = { light: 3, medium: 8, full: 15 } as const
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+function renovationLabel(level: string): string {
+  const t = i18next.getFixedT(null, "calculators", "hiddenCosts.pdf")
+  if (level in RENOVATION_RATES) {
+    const key = level as keyof typeof RENOVATION_RATES
+    return t(`renovationLevels.${key}`, {
+      rate: formatRate(RENOVATION_RATES[key]),
+    })
+  }
+  return t("renovationLevels.none")
 }
 
 /******************************************************************************
@@ -63,22 +82,19 @@ export async function generateHiddenCostsPdf(
   costs: CostBreakdown,
   inputs: Readonly<HiddenCostsInputs>,
 ): Promise<void> {
+  const t = i18next.getFixedT(null, "calculators", "hiddenCosts.pdf")
   const doc = await createPdfDocument()
-  const date = new Date().toLocaleDateString("de-DE", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
+  const percent = PERCENT_FORMATTER.format(costs.additionalCostPercentage / 100)
 
-  let y = addHeader(doc, "Hidden Costs Calculator Report", date)
+  let y = addHeader(doc, t("title"), reportDate())
 
   y = addHighlight(
     doc,
     {
-      label: "Total Cost of Ownership",
+      label: t("totalOwnership"),
       value: EUR.format(costs.totalCostOfOwnership),
       aside: [
-        `Additional Costs: ${costs.additionalCostPercentage.toFixed(1)}%`,
+        t("additionalCostsShare", { percent }),
         EUR.format(costs.totalAdditionalCosts),
       ],
     },
@@ -87,52 +103,40 @@ export async function generateHiddenCostsPdf(
 
   y = addSection(
     doc,
-    "1. Property Details",
+    numbered(1, t("propertyDetails")),
     [
-      ["Purchase Price", EUR.format(costs.propertyPrice)],
-      ["State (Bundesland)", inputs.stateName],
-      ["Property Type", inputs.propertyTypeLabel],
-      ["Renovation Level", RENOVATION_LABELS[inputs.renovationLevel] ?? "None"],
+      [t("purchasePrice"), EUR.format(costs.propertyPrice)],
+      [t("state"), inputs.stateName],
+      [t("propertyType"), inputs.propertyTypeLabel],
+      [t("renovationLevel"), renovationLabel(inputs.renovationLevel)],
     ],
     y,
   )
 
   const rows: [string, string][] = [
-    [
-      "Property Transfer Tax (Grunderwerbsteuer)",
-      EUR.format(costs.transferTax),
-    ],
-    ["Notary Fees (Notarkosten)", EUR.format(costs.notaryFee)],
-    [
-      "Land Registry Fee (Grundbuchgebühren)",
-      EUR.format(costs.landRegistryFee),
-    ],
+    [t("transferTax"), EUR.format(costs.transferTax)],
+    [t("notary"), EUR.format(costs.notaryFee)],
+    [t("landRegistry"), EUR.format(costs.landRegistryFee)],
   ]
   if (costs.agentCommission > 0) {
-    rows.push([
-      "Agent Commission (Maklerprovision)",
-      EUR.format(costs.agentCommission),
-    ])
+    rows.push([t("agent"), EUR.format(costs.agentCommission)])
   }
   if (costs.renovationEstimate > 0) {
-    rows.push(["Renovation Estimate", EUR.format(costs.renovationEstimate)])
+    rows.push([t("renovation"), EUR.format(costs.renovationEstimate)])
   }
   if (costs.movingCosts > 0) {
-    rows.push(["Moving Costs", EUR.format(costs.movingCosts)])
+    rows.push([t("moving"), EUR.format(costs.movingCosts)])
   }
-  y = addSection(doc, "2. Cost Breakdown", rows, y)
+  y = addSection(doc, numbered(2, t("costBreakdown")), rows, y)
 
   addSection(
     doc,
-    "3. Summary",
+    numbered(3, t("summary")),
     [
-      ["Purchase Price", EUR.format(costs.propertyPrice)],
-      ["Total Additional Costs", EUR.format(costs.totalAdditionalCosts)],
-      [
-        "Additional Cost Percentage",
-        `${costs.additionalCostPercentage.toFixed(1)}%`,
-      ],
-      ["Total Cost of Ownership", EUR.format(costs.totalCostOfOwnership)],
+      [t("purchasePrice"), EUR.format(costs.propertyPrice)],
+      [t("totalAdditional"), EUR.format(costs.totalAdditionalCosts)],
+      [t("additionalPercentage"), percent],
+      [t("totalOwnership"), EUR.format(costs.totalCostOfOwnership)],
     ],
     y,
   )
