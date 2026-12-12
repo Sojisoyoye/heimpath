@@ -110,8 +110,76 @@ test.describe("390px mobile layout", () => {
 
     const reset = page.getByRole("button", { name: "Reset" })
     const box = await reset.boundingBox()
+    const cardBox = await page.locator("main .bg-card").first().boundingBox()
     expect(box).not.toBeNull()
-    expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+    expect(cardBox).not.toBeNull()
+    expect(box!.x + box!.width).toBeLessThanOrEqual(
+      cardBox!.x + cardBox!.width + 0.5,
+    )
+  })
+
+  test("V4-UI-1: document detail tablist stays inside 390px viewport", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.VITE_FEATURE_DOCUMENTS_ENABLED !== "true",
+      "documents feature is disabled",
+    )
+    const docId = "11111111-1111-4111-8111-111111111111"
+    await page.route(`**/api/v1/documents/${docId}`, async (route) => {
+      await route.fulfill({
+        json: {
+          id: docId,
+          original_filename: "kaufvertrag.pdf",
+          file_size_bytes: 51200,
+          page_count: 2,
+          document_type: "kaufvertrag",
+          status: "completed",
+          error_message: null,
+          share_id: null,
+          journey_step_id: null,
+          created_at: "2026-12-01T10:00:00Z",
+          expires_at: "2027-01-01T10:00:00Z",
+          translation: {
+            id: "22222222-2222-4222-8222-222222222222",
+            document_id: docId,
+            source_language: "de",
+            target_language: "en",
+            language: "en",
+            translated_pages: [
+              {
+                page_number: 1,
+                original_text: "§ 1 Kaufpreis",
+                translated_text: "§ 1 Purchase price",
+              },
+            ],
+            clauses_detected: [],
+            risk_warnings: [],
+            kaufvertrag_analysis: {
+              summary: "Summary",
+              analyzed_clauses: [],
+              notary_checklist: [],
+              overall_risk_assessment: "low",
+              overall_risk_explanation: "Standard",
+              is_ai_generated: true,
+            },
+            type_analysis: null,
+            glossary_links: [],
+            requires_manual_review: false,
+            translation_confidence_score: 0.95,
+          },
+        },
+      })
+    })
+    await page.goto(`/documents/${docId}`)
+    const tablist = page.getByRole("tablist")
+    await expect(tablist).toBeVisible()
+    const box = await tablist.boundingBox()
+    const clientWidth = await page.evaluate(
+      () => document.documentElement.clientWidth,
+    )
+    expect(box).not.toBeNull()
+    expect(box!.x + box!.width).toBeLessThanOrEqual(clientWidth + 0.5)
   })
 })
 
