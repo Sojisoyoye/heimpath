@@ -159,6 +159,9 @@ test.describe("contract explainer", () => {
 
     const notice = page.getByTestId("analysis-language-notice")
     await expect(notice).toContainText("Diese Analyse ist auf Englisch.")
+    await expect(page.getByTestId("analysis-language-hint")).toHaveText(
+      "Risikobewertungen und Zitate bleiben gleich, nur die Sprache ändert sich. Für eine neue Analyse laden Sie den Vertrag erneut hoch.",
+    )
     await expect(page.getByTestId("clause-explanation-label")).toHaveText(
       "Erklärung (Englisch)",
     )
@@ -233,6 +236,9 @@ test.describe("contract explainer", () => {
 
     await expect(page.getByTestId("analysis-language-notice")).toContainText(
       "This analysis is in German.",
+    )
+    await expect(page.getByTestId("analysis-language-hint")).toHaveText(
+      "This keeps the risk ratings and quotes and only changes the language. For a fresh analysis, upload the contract again.",
     )
     await page.getByRole("button", { name: "Re-run in English" }).click()
     await expect(page.getByTestId("analysis-language-notice")).toHaveCount(0)

@@ -14,6 +14,8 @@ interface IProps {
   language: AnalysisLanguage
   isPending: boolean
   onRerun: () => void
+  /** Optional line under the notice, e.g. how to get a fresh analysis. */
+  hint?: string
 }
 
 /******************************************************************************
@@ -22,7 +24,7 @@ interface IProps {
 
 /** Default component. Renders nothing when the analysis matches the UI. */
 function AnalysisLanguageNotice(props: Readonly<IProps>) {
-  const { language, isPending, onRerun } = props
+  const { language, isPending, onRerun, hint } = props
   const { t, i18n } = useTranslation("common")
   const uiLanguage = i18n.resolvedLanguage
 
@@ -62,6 +64,14 @@ function AnalysisLanguageNotice(props: Readonly<IProps>) {
           >
             {t("aiLanguage.rerun")}
           </Button>
+          {hint && (
+            <p
+              className="basis-full text-xs text-muted-foreground"
+              data-testid="analysis-language-hint"
+            >
+              {hint}
+            </p>
+          )}
         </>
       )}
     </div>
