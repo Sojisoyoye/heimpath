@@ -113,5 +113,11 @@
     "cancel": "Cancel",
     "sending": "Sending...",
     "send": "Send Inquiry"
+  },
+  "translation": {
+    "automatic": "Automatically translated",
+    "original": "Original text",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation"
   }
 }

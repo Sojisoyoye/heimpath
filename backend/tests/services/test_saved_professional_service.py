@@ -25,7 +25,7 @@ def sample_professional() -> MagicMock:
     pro.name = "Hans Müller"
     pro.type = "lawyer"
     pro.city = "Berlin"
-    pro.languages = "German, English"
+    pro.languages = ["de", "en"]
     return pro
 
 

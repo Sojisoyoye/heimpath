@@ -6,6 +6,7 @@
 import { Filter, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { formatNumber } from "@/common/utils/formatters"
+import { languageName, sortByLanguageName } from "@/common/utils/languageNames"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -53,7 +54,7 @@ function ProfessionalFilters(props: Readonly<IProps>) {
   const { t } = useTranslation("professionals")
 
   const cities = filterOptions?.cities ?? []
-  const languages = filterOptions?.languages ?? []
+  const languages = sortByLanguageName(filterOptions?.languages ?? [])
 
   const activeFilterCount = [
     filters.type,
@@ -144,7 +145,7 @@ function ProfessionalFilters(props: Readonly<IProps>) {
             <SelectItem value="all">{t("filters.allLanguages")}</SelectItem>
             {languages.map((lang) => (
               <SelectItem key={lang} value={lang}>
-                {lang}
+                {languageName(lang)}
               </SelectItem>
             ))}
           </SelectContent>

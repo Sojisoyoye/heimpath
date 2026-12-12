@@ -6,6 +6,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { CheckCircle, Pencil, Plus, Trash2, XCircle } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
+import {
+  languageName,
+  SPOKEN_LANGUAGE_CODES,
+} from "@/common/utils/languageNames"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -44,6 +48,28 @@ const TYPES = [
   { value: "real_estate_agent", label: "Real Estate Agent" },
 ]
 
+/** The form's values for a professional, or for a new one. */
+function formValues(
+  professional: Professional | null,
+): Partial<ProfessionalCreate> {
+  if (!professional) return { isVerified: false, languages: [] }
+  return {
+    name: professional.name,
+    type: professional.type,
+    city: professional.city,
+    // Only codes from the fixed list can be saved (task #323).
+    languages: professional.languages.filter((code) =>
+      (SPOKEN_LANGUAGE_CODES as readonly string[]).includes(code),
+    ),
+    description: professional.description,
+    descriptionDe: professional.descriptionDe,
+    email: professional.email,
+    phone: professional.phone,
+    website: professional.website,
+    isVerified: professional.isVerified,
+  }
+}
+
 /******************************************************************************
                               Components
 ******************************************************************************/
@@ -63,37 +89,11 @@ function ProfessionalFormDialog({
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const { register, handleSubmit, reset, setValue } =
     useForm<ProfessionalCreate>({
-      defaultValues: editProfessional
-        ? {
-            name: editProfessional.name,
-            type: editProfessional.type,
-            city: editProfessional.city,
-            languages: editProfessional.languages,
-            description: editProfessional.description,
-            email: editProfessional.email,
-            phone: editProfessional.phone,
-            website: editProfessional.website,
-            isVerified: editProfessional.isVerified,
-          }
-        : { isVerified: false },
+      defaultValues: formValues(editProfessional),
     })
 
   useEffect(() => {
-    reset(
-      editProfessional
-        ? {
-            name: editProfessional.name,
-            type: editProfessional.type,
-            city: editProfessional.city,
-            languages: editProfessional.languages,
-            description: editProfessional.description,
-            email: editProfessional.email,
-            phone: editProfessional.phone,
-            website: editProfessional.website,
-            isVerified: editProfessional.isVerified,
-          }
-        : { isVerified: false },
-    )
+    reset(formValues(editProfessional))
   }, [editProfessional, reset])
 
   const mutation = useMutation({
@@ -157,16 +157,34 @@ function ProfessionalFormDialog({
               />
             </div>
           </div>
-          <div className="space-y-1">
-            <Label>Languages *</Label>
-            <Input
-              {...register("languages", { required: true })}
-              placeholder="German, English"
-            />
-          </div>
+          <fieldset className="space-y-1">
+            <legend className="text-sm font-medium">Languages *</legend>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
+              {SPOKEN_LANGUAGE_CODES.map((code) => (
+                <label key={code} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    value={code}
+                    {...register("languages", {
+                      validate: (codes) => codes.length > 0,
+                    })}
+                  />
+                  {languageName(code)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="space-y-1">
             <Label>Description</Label>
             <Textarea rows={3} {...register("description")} />
+          </div>
+          <div className="space-y-1">
+            <Label>German description (optional)</Label>
+            <Textarea rows={3} {...register("descriptionDe")} />
+            <p className="text-xs text-muted-foreground">
+              The professional's own German bio. German readers see it instead
+              of an automatic translation.
+            </p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">

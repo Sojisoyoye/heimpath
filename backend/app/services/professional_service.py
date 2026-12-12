@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select, update
 from sqlmodel import Session
 
+from app.core.spoken_languages import language_code
 from app.models.professional import (
     ContactInquiry,
     Professional,
@@ -14,6 +15,7 @@ from app.models.professional import (
     SavedProfessional,
     ServiceType,
 )
+from app.services import content_translation_service
 
 logger = logging.getLogger(__name__)
 
@@ -62,11 +64,10 @@ def get_professionals(
         query = query.where(Professional.city == city)
 
     if language:
-        # Escape SQL LIKE wildcards in user input to prevent pattern abuse
-        safe_language = language.replace("%", r"\%").replace("_", r"\_")
-        query = query.where(
-            Professional.languages.ilike(f"%{safe_language}%", escape="\\")
-        )
+        # A code ("de"); names ("German", "Deutsch") from older links still
+        # work. Values the migration kept as written match exactly.
+        code = language_code(language) or language.strip()
+        query = query.where(Professional.languages.contains([code]))
 
     if min_rating is not None:
         query = query.where(Professional.average_rating >= min_rating)
@@ -284,6 +285,21 @@ def update_professional(
 def delete_professional(session: Session, professional_id: uuid.UUID) -> None:
     """Delete a professional and cascade reviews (admin)."""
     professional = get_professional_by_id(session, professional_id)
+    review_ids = session.execute(
+        select(ProfessionalReview.id).where(
+            ProfessionalReview.professional_id == professional_id
+        )
+    ).scalars()
+    content_translation_service.delete_translations(
+        session,
+        content_translation_service.SOURCE_PROFESSIONAL_REVIEW,
+        list(review_ids),
+    )
+    content_translation_service.delete_translations(
+        session,
+        content_translation_service.SOURCE_PROFESSIONAL_DESCRIPTION,
+        [professional_id],
+    )
     session.delete(professional)
     session.commit()
 
@@ -295,15 +311,10 @@ def get_available_cities(session: Session) -> list[str]:
 
 
 def get_available_languages(session: Session) -> list[str]:
-    """Get distinct languages spoken by professionals."""
-    rows = session.execute(select(Professional.languages)).scalars().all()
-    languages: set[str] = set()
-    for lang_str in rows:
-        for lang in lang_str.split(","):
-            stripped = lang.strip()
-            if stripped:
-                languages.add(stripped)
-    return sorted(languages)
+    """Get the distinct language codes spoken by professionals."""
+    language = func.jsonb_array_elements_text(Professional.languages)
+    rows = session.execute(select(language).distinct()).scalars().all()
+    return sorted(value for value in rows if value)
 
 
 def submit_inquiry(

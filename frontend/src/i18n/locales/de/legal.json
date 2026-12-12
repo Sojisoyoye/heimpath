@@ -81,8 +81,8 @@
         ],
         [
           "Anthropic PBC",
-          "KI-gestützte Übersetzung und Analyse hochgeladener Dokumente (Claude API)",
-          "Aus hochgeladenen Dokumenten extrahierter Text"
+          "KI-gestützte Übersetzung und Analyse hochgeladener Dokumente; maschinelle Übersetzung von Expertenprofilen und Bewertungen (Claude API)",
+          "Aus hochgeladenen Dokumenten extrahierter Text; Profiltexte und Bewertungen im Expertenverzeichnis"
         ],
         [
           "Stripe",
@@ -107,6 +107,7 @@
         "Seitentyp, Hostname, verweisende Domain, Browser- und Gerätedaten, IP-Adresse (nur vorübergehend verwendet, nicht gespeichert; siehe Abschnitt 5)"
       ],
       "anthropic": "Aus hochgeladenen Dokumenten extrahierter Text wird über die kommerzielle API von Anthropic an Anthropic übermittelt, und zwar ausschließlich, um die von Ihnen angeforderte Übersetzung und Analyse zu erstellen.",
+      "anthropicProfessionals": "Profiltexte der Experten in unserem Verzeichnis und die Bewertungen, die Nutzer über sie schreiben, können von Anthropic (über die Claude API) maschinell übersetzt werden, damit sie auf Deutsch und Englisch lesbar sind. Der Originaltext bleibt unverändert erhalten und kann jederzeit angezeigt werden.",
       "hosting": "Unser Backend und Ihre hochgeladenen Dokumente werden von Hetzner in der EU gehostet. Einige Auftragsverarbeiter (Anthropic, Vercel, Stripe, Sentry und Resend) haben ihren Sitz in den Vereinigten Staaten.",
       "hostingTurnstile": "Auch Cloudflare, das die Bot-Prüfung bei der Registrierung durchführt, hat seinen Sitz in den Vereinigten Staaten.",
       "hostingAnalytics": "Auch die Umami Software, Inc. hat ihren Sitz in den Vereinigten Staaten; unsere Analysedaten werden jedoch in deren EU-Region gehostet.",

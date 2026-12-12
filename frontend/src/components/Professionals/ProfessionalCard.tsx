@@ -8,10 +8,12 @@ import { BadgeCheck, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/common/utils"
 import { formatNumber, formatRate } from "@/common/utils/formatters"
+import { formatLanguages } from "@/common/utils/languageNames"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useTrackClick } from "@/hooks/mutations"
 import type { Professional } from "@/models/professional"
+import { LocalizedTextBlock } from "./LocalizedTextBlock"
 import { SaveProfessionalButton } from "./SaveProfessionalButton"
 import { StarRating } from "./StarRating"
 
@@ -97,7 +99,7 @@ function ProfessionalCard(props: Readonly<IProps>) {
             </span>
             <span className="flex items-center gap-1.5">
               <Globe className="h-3.5 w-3.5 shrink-0" />
-              {professional.languages}
+              {formatLanguages(professional.languages)}
             </span>
             {professional.email && (
               <span className="flex items-center gap-1.5">
@@ -112,11 +114,12 @@ function ProfessionalCard(props: Readonly<IProps>) {
               </span>
             )}
           </div>
-          {professional.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {professional.description}
-            </p>
-          )}
+          <LocalizedTextBlock
+            value={professional.descriptionLocalized}
+            fallback={professional.description}
+            className="text-sm text-muted-foreground line-clamp-2"
+            compact
+          />
           <span className="inline-block text-sm font-medium text-primary group-hover:underline">
             {t("card.viewProfile")}
           </span>

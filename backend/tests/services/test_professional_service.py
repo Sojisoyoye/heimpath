@@ -21,7 +21,7 @@ def _make_professional(**overrides: object) -> MagicMock:
         "name": "Test Lawyer",
         "type": ProfessionalType.LAWYER.value,
         "city": "Berlin",
-        "languages": "German, English",
+        "languages": ["de", "en"],
         "description": "Test description",
         "email": "test@example.de",
         "phone": None,
@@ -49,7 +49,7 @@ class TestCreateProfessional:
             "name": "Dr. Mueller",
             "type": ProfessionalType.LAWYER.value,
             "city": "Munich",
-            "languages": "German, English",
+            "languages": ["de", "en"],
             "is_verified": False,
         }
 
@@ -68,7 +68,7 @@ class TestCreateProfessional:
             "name": "Steuerberater Schmidt",
             "type": ProfessionalType.TAX_ADVISOR.value,
             "city": "Frankfurt",
-            "languages": "German",
+            "languages": ["de"],
             "description": "Experienced tax advisor",
             "email": "schmidt@tax.de",
             "phone": "+49 69 123456",
