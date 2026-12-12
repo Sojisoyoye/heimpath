@@ -8,7 +8,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.api.deps import RequestLanguage, SessionDep, get_current_active_superuser
+from app.api.deps import (
+    RequestLanguage,
+    SessionDep,
+    content_cache_headers,
+    get_current_active_superuser,
+)
 from app.content_i18n import localize
 from app.models import User
 from app.models.glossary import GlossaryCategory, GlossaryTerm
@@ -63,7 +68,7 @@ def _term_to_summary(term: GlossaryTerm, language: str = "en") -> GlossaryTermSu
     return localize("glossary", summary, term, language)
 
 
-@router.get("/")
+@router.get("/", dependencies=[Depends(content_cache_headers)])
 async def list_terms(
     session: SessionDep,
     language: RequestLanguage,
@@ -84,7 +89,7 @@ async def list_terms(
     )
 
 
-@router.get("/search")
+@router.get("/search", dependencies=[Depends(content_cache_headers)])
 async def search_glossary(
     q: Annotated[str, Query(min_length=2, description="Search query")],
     session: SessionDep,
@@ -106,7 +111,7 @@ async def search_glossary(
     )
 
 
-@router.get("/categories")
+@router.get("/categories", dependencies=[Depends(content_cache_headers)])
 async def list_categories(
     session: SessionDep,
 ) -> GlossaryCategoriesResponse:
@@ -127,7 +132,7 @@ async def list_categories(
     return GlossaryCategoriesResponse(categories=categories)
 
 
-@router.get("/{slug}")
+@router.get("/{slug}", dependencies=[Depends(content_cache_headers)])
 async def get_term(
     slug: str,
     session: SessionDep,
