@@ -36,39 +36,46 @@ function OutcomePanel() {
   const pass = data?.data[0] ?? PASS_FALLBACK
   const launchNote = passLaunchNote(pass)
   return (
-    <aside className="hidden flex-col border-r bg-muted/60 px-12 py-10 lg:flex xl:px-16">
-      <Logo variant="full" />
-      <div className="my-auto max-w-md py-12">
-        <p className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance">
-          {t("layout.tagline")}
+    <aside className="hidden border-r bg-muted/60 px-12 py-10 lg:flex xl:px-16">
+      {/* Pinned to the divider, so on wide screens the copy sits near the
+          form instead of drifting to the far left edge. */}
+      <div className="ml-auto flex w-full max-w-md flex-col">
+        <Logo variant="full" />
+        <div className="my-auto py-12">
+          <p className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance">
+            {t("layout.tagline")}
+          </p>
+          <ol className="mt-8">
+            {OUTCOME_KEYS.map((key, i) => (
+              <li
+                key={key}
+                className="grid grid-cols-[24px_1fr] gap-x-3 border-t py-4 last:border-b"
+              >
+                <span className="tabular-nums text-sm text-ink-3">{i + 1}</span>
+                <div>
+                  <p className="font-medium">
+                    {t(`layout.outcomes.${key}.title`)}
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {t(`layout.outcomes.${key}.description`, {
+                      states: STATE_COUNT,
+                    })}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="text-sm text-ink-3">
+          {t("layout.offer", {
+            offer: formatPassOffer({
+              ...pass,
+              vat_note: PASS_FALLBACK.vat_note,
+            }),
+          })}
+          {launchNote && ` ${launchNote}`}
         </p>
-        <ol className="mt-8">
-          {OUTCOME_KEYS.map((key, i) => (
-            <li
-              key={key}
-              className="grid grid-cols-[24px_1fr] gap-x-3 border-t py-4 last:border-b"
-            >
-              <span className="tabular-nums text-sm text-ink-3">{i + 1}</span>
-              <div>
-                <p className="font-medium">
-                  {t(`layout.outcomes.${key}.title`)}
-                </p>
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  {t(`layout.outcomes.${key}.description`, {
-                    states: STATE_COUNT,
-                  })}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
-      <p className="text-sm text-ink-3">
-        {t("layout.offer", {
-          offer: formatPassOffer({ ...pass, vat_note: PASS_FALLBACK.vat_note }),
-        })}
-        {launchNote && ` ${launchNote}`}
-      </p>
     </aside>
   )
 }
@@ -115,7 +122,7 @@ function AuthLayout(props: IProps) {
             <Appearance />
           </div>
         </div>
-        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:justify-start lg:px-16 xl:px-24">
           <div className="w-full max-w-sm">{children}</div>
         </main>
         <Footer />
