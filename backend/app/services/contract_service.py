@@ -8,6 +8,7 @@ import logging
 import secrets
 import tempfile
 import uuid
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from typing import Any
 
@@ -22,6 +23,7 @@ from app.services.clause_analyzer_service import (
     ClauseAnalysisNoTextError,
     ClauseAnalysisUnavailableError,
     request_kaufvertrag_analysis,
+    request_kaufvertrag_rewrite,
 )
 
 logger = logging.getLogger(__name__)
@@ -50,6 +52,22 @@ class ContractTextNotFoundError(ContractAnalysisFailedError):
     """No text could be read from the contract, so it was not sent for analysis."""
 
 
+async def _ask_analyzer(
+    request: Callable[[Any, str], Awaitable[dict[str, Any]]],
+    payload: Any,
+    language: str,
+) -> dict[str, Any]:
+    """Run one analyzer call, mapping its errors to ContractAnalysisFailedError."""
+    try:
+        return await request(payload, language)
+    except ClauseAnalysisUnavailableError as exc:
+        raise ContractAnalysisUnavailableError(str(exc)) from exc
+    except ClauseAnalysisNoTextError as exc:
+        raise ContractTextNotFoundError(str(exc)) from exc
+    except ClauseAnalysisEmptyError as exc:
+        raise ContractAnalysisEmptyError(str(exc)) from exc
+
+
 async def _run_analysis(
     pages: list[dict[str, Any]], language: str = "en"
 ) -> dict[str, Any]:
@@ -58,14 +76,7 @@ async def _run_analysis(
     Raises a ContractAnalysisFailedError subclass instead of returning an
     empty result, so callers never persist an analysis with no clauses.
     """
-    try:
-        analysis_data = await request_kaufvertrag_analysis(pages, language)
-    except ClauseAnalysisUnavailableError as exc:
-        raise ContractAnalysisUnavailableError(str(exc)) from exc
-    except ClauseAnalysisNoTextError as exc:
-        raise ContractTextNotFoundError(str(exc)) from exc
-    except ClauseAnalysisEmptyError as exc:
-        raise ContractAnalysisEmptyError(str(exc)) from exc
+    analysis_data = await _ask_analyzer(request_kaufvertrag_analysis, pages, language)
 
     if not analysis_data.get("analyzed_clauses"):
         logger.warning("Contract analysis returned no clauses — nothing saved")
@@ -202,6 +213,51 @@ async def analyze_contract_pdf(
     record = _new_record(user_id, language)
     _populate_record_from_analysis(record, analysis_data)
 
+    session.add(record)
+    session.commit()
+    session.refresh(record)
+    return record
+
+
+def _stored_analysis(record: ContractAnalysis) -> dict[str, Any]:
+    """The saved AI result of a record, in the analyzer's shape."""
+    return {
+        "summary": record.summary,
+        "analyzed_clauses": record.analyzed_clauses or [],
+        "notary_checklist": record.notary_checklist or [],
+        "overall_risk_assessment": record.overall_risk_assessment,
+        "overall_risk_explanation": record.overall_risk_explanation,
+    }
+
+
+async def reanalyze_contract(
+    session: Session,
+    record: ContractAnalysis,
+    language: str,
+) -> ContractAnalysis:
+    """Write a saved analysis again in ``language`` and replace it.
+
+    The contract itself is never stored (GDPR), so the AI explains the saved
+    clauses again from their German quotes. Risk levels, quotes, the
+    checklist priorities and the price are kept; the prose, the label and
+    ``language`` change. The analysis keeps its creation date, so its
+    retention period does not restart.
+
+    Raises:
+        ContractAnalysisFailedError: Nothing usable came back; the saved
+            analysis is unchanged.
+    """
+    language = normalize_language(language)
+    analysis_data = await _ask_analyzer(
+        request_kaufvertrag_rewrite, _stored_analysis(record), language
+    )
+
+    record.summary = analysis_data.get("summary")
+    record.analyzed_clauses = analysis_data.get("analyzed_clauses", [])
+    record.notary_checklist = analysis_data.get("notary_checklist", [])
+    record.overall_risk_explanation = analysis_data.get("overall_risk_explanation")
+    record.language = language
+    record.filename = build_analysis_label(record.created_at, language)
     session.add(record)
     session.commit()
     session.refresh(record)

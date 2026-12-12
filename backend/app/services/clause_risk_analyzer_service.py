@@ -192,41 +192,16 @@ def _parse_risk_response(text: str, expected_count: int) -> list[dict] | None:
     return data
 
 
-async def analyze_clause_risks(clauses: list[dict], language: str = "en") -> list[dict]:
-    """Enrich detected clauses with AI-powered risk levels, explanations, and confidence.
+class ClauseRiskUnavailableError(Exception):
+    """No usable AI risk annotation: not configured, failed or unreadable."""
 
-    Takes the regex-detected clause list and returns a copy where each item
-    has an updated ``risk_level``, a new ``risk_reason`` field, and
-    ``confidence_level`` / ``confidence_score`` fields indicating how
-    accurately the English translation captures the original German meaning.
 
-    Falls back gracefully to rule-based confidence heuristics if the AI call
-    is unavailable or fails.
-
-    Args:
-        clauses: List of clause dicts (from regex detection). Each must have
-            at minimum ``clause_type``, ``original_text``, ``page_number``,
-            and ``risk_level`` keys.
-        language: Language of ``risk_reason`` ("en" or "de"); the scores and
-            levels are language-neutral.
-
-    Returns:
-        Enhanced clause list. Original list returned with heuristic confidence
-        on error.
-    """
-    if not clauses:
-        return clauses
-
+async def _request_annotations(batch: list[dict], language: str) -> list[dict]:
+    """The AI annotations for ``batch``; raises ClauseRiskUnavailableError."""
     client = _get_anthropic_client()
     if client is None:
         logger.info("Anthropic not configured — using heuristic clause confidence")
-        return _add_defaults(clauses)
-
-    # Process up to _MAX_CLAUSES; keep the rest unchanged
-    batch = clauses[:_MAX_CLAUSES]
-    remainder = clauses[_MAX_CLAUSES:]
-
-    clauses_text = _build_clauses_text(batch)
+        raise ClauseRiskUnavailableError("LLM not configured")
 
     try:
         raw = await _breaker_async_call(
@@ -234,25 +209,31 @@ async def analyze_clause_risks(clauses: list[dict], language: str = "en") -> lis
             asyncio.to_thread,
             _call_claude,
             client,
-            clauses_text,
+            _build_clauses_text(batch),
             normalize_language(language),
         )
         annotations = _parse_risk_response(raw, len(batch))
-    except pybreaker.CircuitBreakerError:
+    except pybreaker.CircuitBreakerError as exc:
         logger.warning("Anthropic circuit breaker open — using heuristic clause risks")
-        return _add_defaults(clauses)
-    except Exception:
+        raise ClauseRiskUnavailableError("Circuit open") from exc
+    except Exception as exc:
         logger.exception("Clause risk AI analysis failed")
-        return _add_defaults(clauses)
+        raise ClauseRiskUnavailableError("Provider call failed") from exc
 
     if annotations is None:
-        return _add_defaults(clauses)
+        raise ClauseRiskUnavailableError("Unreadable answer")
+    return annotations
 
+
+def _enrich(
+    batch: list[dict], remainder: list[dict], annotations: list[dict]
+) -> list[dict]:
+    """Merge the AI annotations into the clauses, heuristics for the rest."""
     enriched: list[dict] = []
     for i, clause in enumerate(batch):
+        conf_level, conf_score = _estimate_confidence(clause)
         if i < len(annotations):
             annotation = annotations[i]
-            conf_level, conf_score = _estimate_confidence(clause)
             enriched.append(
                 {
                     **clause,
@@ -263,7 +244,6 @@ async def analyze_clause_risks(clauses: list[dict], language: str = "en") -> lis
                 }
             )
         else:
-            conf_level, conf_score = _estimate_confidence(clause)
             enriched.append(
                 {
                     **clause,
@@ -287,6 +267,51 @@ async def analyze_clause_risks(clauses: list[dict], language: str = "en") -> lis
         )
 
     return enriched
+
+
+async def request_clause_risks(clauses: list[dict], language: str = "en") -> list[dict]:
+    """Like analyze_clause_risks, but raise instead of falling back.
+
+    Used when a stored result is replaced: a failed call must not overwrite
+    an AI annotation with heuristics.
+
+    Raises:
+        ClauseRiskUnavailableError: The AI is not configured, failed, or its
+            answer was unreadable.
+    """
+    if not clauses:
+        return clauses
+    batch = clauses[:_MAX_CLAUSES]
+    annotations = await _request_annotations(batch, language)
+    return _enrich(batch, clauses[_MAX_CLAUSES:], annotations)
+
+
+async def analyze_clause_risks(clauses: list[dict], language: str = "en") -> list[dict]:
+    """Enrich detected clauses with AI-powered risk levels, explanations, and confidence.
+
+    Takes the regex-detected clause list and returns a copy where each item
+    has an updated ``risk_level``, a new ``risk_reason`` field, and
+    ``confidence_level`` / ``confidence_score`` fields indicating how
+    accurately the English translation captures the original German meaning.
+
+    Falls back gracefully to rule-based confidence heuristics if the AI call
+    is unavailable or fails.
+
+    Args:
+        clauses: List of clause dicts (from regex detection). Each must have
+            at minimum ``clause_type``, ``original_text``, ``page_number``,
+            and ``risk_level`` keys.
+        language: Language of ``risk_reason`` ("en" or "de"); the scores and
+            levels are language-neutral.
+
+    Returns:
+        Enhanced clause list. Original list returned with heuristic confidence
+        on error.
+    """
+    try:
+        return await request_clause_risks(clauses, language)
+    except ClauseRiskUnavailableError:
+        return _add_defaults(clauses)
 
 
 def _add_defaults(clauses: list[dict]) -> list[dict]:

@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
-from app.api.deps import CurrentUser
+from app.api.deps import CurrentUser, RequestLanguage
 from app.schemas.translation import (
     BatchTranslationRequest,
     BatchTranslationResponse,
@@ -20,6 +20,7 @@ from app.schemas.translation import (
     TranslationResponse,
 )
 from app.services import rate_limit_service
+from app.services.legal_term_i18n import localize_warnings
 from app.services.translation_service import (
     TranslationError,
     get_translation_service,
@@ -68,6 +69,7 @@ LANGUAGE_NAMES = {
 async def translate_text(
     request: TranslationRequest,
     current_user: CurrentUser,
+    language: RequestLanguage,
 ) -> TranslationResponse:
     """
     Translate text from source to target language.
@@ -116,6 +118,7 @@ async def translate_text(
             target_language=request.target_language,
             include_legal_warnings=request.include_legal_warnings,
         )
+        result.legal_warnings = localize_warnings(result.legal_warnings, language)
         return result
     except TranslationError as e:
         raise HTTPException(
@@ -161,6 +164,7 @@ async def detect_language(
 async def batch_translate(
     request: BatchTranslationRequest,
     current_user: CurrentUser,
+    language: RequestLanguage,
 ) -> BatchTranslationResponse:
     """
     Translate multiple texts in a single request.
@@ -202,6 +206,8 @@ async def batch_translate(
             target_language=request.target_language,
             include_legal_warnings=request.include_legal_warnings,
         )
+        for item in result.translations:
+            item.legal_warnings = localize_warnings(item.legal_warnings, language)
         return result
     except TranslationError as e:
         raise HTTPException(

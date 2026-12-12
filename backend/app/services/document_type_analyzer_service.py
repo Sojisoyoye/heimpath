@@ -196,6 +196,60 @@ def _parse_response(text: str, required_keys: set[str]) -> dict | None:
     return data
 
 
+class DocumentTypeAnalysisUnavailableError(Exception):
+    """No usable AI analysis: not configured, no text, failed or unreadable."""
+
+
+async def request_document_type_analysis(
+    pages: list[dict], document_type: str, language: str = "en"
+) -> dict:
+    """Like analyze_document_type, but raise instead of returning None.
+
+    Raises:
+        DocumentTypeAnalysisUnavailableError: Unsupported type, missing API
+            key, empty text, provider error or unreadable answer.
+    """
+    if document_type not in SUPPORTED_TYPES:
+        raise DocumentTypeAnalysisUnavailableError("Unsupported type")
+
+    client = _get_anthropic_client()
+    if client is None:
+        logger.info(
+            "Anthropic not configured — skipping document type analysis for %s",
+            document_type,
+        )
+        raise DocumentTypeAnalysisUnavailableError("LLM not configured")
+
+    text = _build_document_text(pages)
+    if not text.strip():
+        logger.warning("No text extracted from %s — skipping analysis", document_type)
+        raise DocumentTypeAnalysisUnavailableError("No text")
+
+    try:
+        raw = await _breaker_async_call(
+            anthropic_breaker,
+            asyncio.to_thread,
+            _call_claude,
+            client,
+            document_type,
+            text,
+            normalize_language(language),
+        )
+        data = _parse_response(raw, _REQUIRED_KEYS[document_type])
+    except pybreaker.CircuitBreakerError as exc:
+        logger.warning(
+            "Anthropic circuit breaker open — skipping document type analysis for %s",
+            document_type,
+        )
+        raise DocumentTypeAnalysisUnavailableError("Circuit open") from exc
+    except Exception as exc:
+        logger.exception("Document type analysis failed for %s", document_type)
+        raise DocumentTypeAnalysisUnavailableError("Provider call failed") from exc
+    if data is None:
+        raise DocumentTypeAnalysisUnavailableError("Unreadable answer")
+    return data
+
+
 async def analyze_document_type(
     pages: list[dict], document_type: str, language: str = "en"
 ) -> dict | None:
@@ -211,39 +265,7 @@ async def analyze_document_type(
         Analysis dict, or None if analysis is unavailable (unsupported type,
         missing API key, empty text, or error).
     """
-    if document_type not in SUPPORTED_TYPES:
-        return None
-
-    client = _get_anthropic_client()
-    if client is None:
-        logger.info(
-            "Anthropic not configured — skipping document type analysis for %s",
-            document_type,
-        )
-        return None
-
-    text = _build_document_text(pages)
-    if not text.strip():
-        logger.warning("No text extracted from %s — skipping analysis", document_type)
-        return None
-
     try:
-        raw = await _breaker_async_call(
-            anthropic_breaker,
-            asyncio.to_thread,
-            _call_claude,
-            client,
-            document_type,
-            text,
-            normalize_language(language),
-        )
-        return _parse_response(raw, _REQUIRED_KEYS[document_type])
-    except pybreaker.CircuitBreakerError:
-        logger.warning(
-            "Anthropic circuit breaker open — skipping document type analysis for %s",
-            document_type,
-        )
-        return None
-    except Exception:
-        logger.exception("Document type analysis failed for %s", document_type)
+        return await request_document_type_analysis(pages, document_type, language)
+    except DocumentTypeAnalysisUnavailableError:
         return None

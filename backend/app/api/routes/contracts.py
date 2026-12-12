@@ -355,6 +355,55 @@ async def delete_contract_analysis(
 
 
 @router.post(
+    "/{analysis_id}/reanalyze",
+    response_model=ContractAnalysisResponse,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "Analysis not found"},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"description": "Hourly limit reached"},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {
+            "description": "The AI did not answer; the analysis is unchanged"
+        },
+    },
+)
+async def reanalyze_contract_analysis(
+    analysis_id: uuid.UUID,
+    current_user: CurrentUser,
+    session: SessionDep,
+    language: RequestLanguage,
+) -> ContractAnalysisResponse:
+    """Write a saved analysis again in the request language and replace it.
+
+    For an analysis written in another language than the reader's (e.g. an
+    English analysis read in the German app). An analysis already in the
+    request language is returned unchanged, without an AI call. Otherwise it
+    counts against the same hourly limit as a new analysis.
+
+    **Rate limits:**
+    - 5 analyses per hour per user (shared with new analyses)
+    """
+    try:
+        record = contract_service.get_analysis_by_id(
+            session, analysis_id, current_user.id
+        )
+    except contract_service.ContractAnalysisNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Analysis {analysis_id} not found",
+        ) from None
+
+    if normalize_language(record.language) != language:
+        _enforce_rate_limit(str(current_user.id))
+        try:
+            record = await contract_service.reanalyze_contract(
+                session, record, language
+            )
+        except contract_service.ContractAnalysisFailedError as exc:
+            raise _analysis_failed(exc, str(current_user.id)) from None
+
+    return _build_response(record, is_premium=_is_premium(current_user))
+
+
+@router.post(
     "/{analysis_id}/share",
     response_model=ContractAnalysisResponse,
 )
