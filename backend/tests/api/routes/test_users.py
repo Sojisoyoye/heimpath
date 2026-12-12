@@ -873,6 +873,33 @@ def test_upload_avatar_too_large(
     assert "File too large" in r.json()["detail"]
 
 
+def test_upload_avatar_uses_bounded_read(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    """Avatar upload reads at most MAX_AVATAR_SIZE_BYTES + 1 bytes."""
+    from starlette.datastructures import UploadFile
+
+    from app.api.routes.users import MAX_AVATAR_SIZE_BYTES
+
+    read_sizes: list[int] = []
+    original_read = UploadFile.read
+
+    async def spy_read(self: UploadFile, size: int = -1) -> bytes:
+        read_sizes.append(size)
+        return await original_read(self, size)
+
+    big = io.BytesIO(b"\x00" * (MAX_AVATAR_SIZE_BYTES + 512))
+    with patch.object(UploadFile, "read", spy_read):
+        r = client.put(
+            f"{settings.API_V1_STR}/users/me/avatar",
+            headers=normal_user_token_headers,
+            files={"file": ("big.png", big, "image/png")},
+        )
+    assert r.status_code == 400
+    assert "File too large" in r.json()["detail"]
+    assert read_sizes == [MAX_AVATAR_SIZE_BYTES + 1]
+
+
 def test_upload_avatar_unreadable_image(
     client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:

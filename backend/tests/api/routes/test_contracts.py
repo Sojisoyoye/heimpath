@@ -200,6 +200,62 @@ def test_analyze_contract_invalid_file_type(client: TestClient, db: Session) -> 
     assert r.status_code == 400
 
 
+def test_analyze_contract_fake_pdf_magic_bytes_returns_400(
+    client: TestClient, db: Session
+) -> None:
+    """Fake PDF with .pdf filename but missing %PDF- magic bytes returns 400."""
+    headers, _ = _get_auth_headers(client, db)
+
+    r = client.post(
+        f"{settings.API_V1_STR}/contracts/analyze",
+        files={
+            "file": (
+                "contract.pdf",
+                io.BytesIO(b"%PDF fake-not-real"),
+                "application/pdf",
+            )
+        },
+        headers=headers,
+    )
+    assert r.status_code == 400
+    assert "valid PDF" in r.json()["detail"]
+
+
+def test_analyze_contract_oversize_returns_413_with_bounded_read(
+    client: TestClient, db: Session
+) -> None:
+    """Oversize contract PDF is rejected with 413 using a bounded read."""
+    headers, _ = _get_auth_headers(client, db)
+    read_sizes: list[int] = []
+    from starlette.datastructures import UploadFile
+
+    original_read = UploadFile.read
+
+    async def spy_read(self: UploadFile, size: int = -1) -> bytes:
+        read_sizes.append(size)
+        return await original_read(self, size)
+
+    oversize = b"%PDF-1.4\n" + b"x" * 2048
+    with (
+        patch("app.api.routes.contracts._MAX_FILE_SIZE", 1024),
+        patch.object(UploadFile, "read", spy_read),
+    ):
+        r = client.post(
+            f"{settings.API_V1_STR}/contracts/analyze",
+            files={
+                "file": (
+                    "huge.pdf",
+                    io.BytesIO(oversize),
+                    "application/pdf",
+                )
+            },
+            headers=headers,
+        )
+    assert r.status_code == 413
+    assert "20 MB" in r.json()["detail"]
+    assert read_sizes == [1025]
+
+
 # ---------------------------------------------------------------------------
 # Analysis failures: 503/422, nothing saved, no leaked provider text
 # ---------------------------------------------------------------------------
