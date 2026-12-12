@@ -16,7 +16,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { EUR_FORMATTER_0 } from "@/common/utils/formatters"
+import { EUR_FORMATTER_0, formatCompactNumber } from "@/common/utils/formatters"
 import type { MortgageResult } from "@/models/mortgageAmortisation"
 
 interface IProps {
@@ -29,16 +29,6 @@ interface IProps {
 ******************************************************************************/
 
 const CURRENCY = EUR_FORMATTER_0
-
-/******************************************************************************
-                              Functions
-******************************************************************************/
-
-function formatYAxisTick(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
-  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}k`
-  return `${v}`
-}
 
 /******************************************************************************
                               Components
@@ -89,7 +79,7 @@ function MortgageAmortisationChart(props: Readonly<IProps>) {
           <YAxis
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
             stroke="var(--border)"
-            tickFormatter={formatYAxisTick}
+            tickFormatter={(v: number) => formatCompactNumber(v)}
           />
           <Tooltip
             formatter={(value, name) => {

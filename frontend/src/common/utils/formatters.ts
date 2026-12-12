@@ -3,7 +3,7 @@
  * Common formatters for dates, currencies, and percentages
  */
 
-import { getDateLocale, getNumberLocale } from "../../i18n/locales"
+import { getDateLocale, getLocale, getNumberLocale } from "../../i18n/locales"
 
 // ---------------------------------------------------------------------------
 // Money
@@ -174,6 +174,14 @@ export function formatDate(
   )
 }
 
+/**
+ * A calendar day from the API ("2026-01-15") in the active language:
+ * "January 15, 2026" / "15. Januar 2026", the same day in every time zone.
+ */
+export function formatDay(day: string): string {
+  return formatDate(day, { dateStyle: "long", timeZone: "UTC" })
+}
+
 /** Format an amount as EUR with no decimals ("€189,000"), or `fallback` if missing. */
 export function formatEur(amount?: number, fallback = "Not specified"): string {
   if (amount == null) return fallback
@@ -185,19 +193,80 @@ export function formatEur2(amount: number): string {
   return formatMoney(amount, { cents: true })
 }
 
-/** Format a whole-number percentage string (e.g. 3.57 -> "3.57%"). */
-export function formatPct(value: number): string {
-  return `${value.toFixed(2)}%`
-}
+const fixedPercentFormatters = new Map<string, Intl.NumberFormat>()
 
-/** Format a decimal as percentage string (e.g. 0.042 -> "4.20%"). */
+/** Format a decimal as a percentage with two decimals: 0.042 -> "4.20%" / "4,20 %". */
 export function formatPctFromDecimal(value: number): string {
-  return `${(value * 100).toFixed(2)}%`
+  const locale = getNumberLocale()
+  let formatter = fixedPercentFormatters.get(locale)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: "percent",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+    fixedPercentFormatters.set(locale, formatter)
+  }
+  return formatter.format(value)
 }
 
-/** Format a number as a factor display (e.g. 33.2 -> "33.2x"). */
+/** Format a percentage with two decimals: 3.57 -> "3.57%" / "3,57 %". */
+export function formatPct(value: number): string {
+  return formatPctFromDecimal(value / 100)
+}
+
+/** Format a number as a factor display: 33.2 -> "33.2x" / "33,2x". */
 export function formatFactor(value: number): string {
-  return `${value.toFixed(1)}x`
+  return `${formatNumber(value, 1)}x`
+}
+
+/** Units of compact numbers per language: "150k" / "150 Tsd.", "1.5M" / "1,5 Mio.". */
+const COMPACT_UNITS = {
+  en: { thousand: "k", million: "M" },
+  de: { thousand: "\u00a0Tsd.", million: "\u00a0Mio." },
+} as const
+
+interface ICompactOptions {
+  /** Most decimals, without trailing zeros (default: 0 for thousands, exactly 1 for millions). */
+  maxDecimals?: number
+  /** Never switch to millions (2,500,000 -> "2,500k"). */
+  thousandsOnly?: boolean
+}
+
+/** The scaled part of a compact number: `fixed` decimals, or up to `maxDecimals`. */
+function compactPart(
+  value: number,
+  fixed: number,
+  maxDecimals: number | undefined,
+): string {
+  return value.toLocaleString(
+    getNumberLocale(),
+    maxDecimals === undefined
+      ? { minimumFractionDigits: fixed, maximumFractionDigits: fixed }
+      : { maximumFractionDigits: maxDecimals },
+  )
+}
+
+/**
+ * A number in compact form, for chart axes, in the active language:
+ * 150000 -> "150k" / "150 Tsd.", 1500000 -> "1.5M" / "1,5 Mio.", 800 -> "800".
+ * Intl's compact notation does not fit: it gives "150K" in English and no
+ * thousands unit at all in German.
+ */
+export function formatCompactNumber(
+  value: number,
+  options: ICompactOptions = {},
+): string {
+  const { maxDecimals, thousandsOnly = false } = options
+  const units = COMPACT_UNITS[getLocale()]
+  const abs = Math.abs(value)
+  if (abs >= 1_000_000 && !thousandsOnly) {
+    return `${compactPart(value / 1_000_000, 1, maxDecimals)}${units.million}`
+  }
+  if (abs >= 1_000) {
+    return `${compactPart(value / 1_000, 0, maxDecimals)}${units.thousand}`
+  }
+  return formatNumber(value)
 }
 
 /**

@@ -18,9 +18,7 @@
     "amount": "Betrag",
     "description": "Beschreibung",
     "date": "Datum",
-    "type": "Art",
-    "tickK": "{{value}} Tsd.",
-    "tickM": "{{value}} Mio."
+    "type": "Art"
   },
   "page": {
     "title": "Portfolio",

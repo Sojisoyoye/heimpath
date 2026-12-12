@@ -6,15 +6,15 @@
  * licensed professionals. Every surface that explains contracts, laws, tax or
  * financing figures must show this copy.
  *
- * The on-screen copy (title and body per variant, the AI output notice, the
- * line under copied affordability estimates) lives in the `disclaimer`
- * namespace: src/i18n/locales/<lang>/disclaimer.json.
+ * The copy (title and body per variant, the AI output notice, the line under
+ * copied affordability estimates, the one-line PDF and print footer) lives in
+ * the `disclaimer` namespace: src/i18n/locales/<lang>/disclaimer.json.
  * Single source of truth — do not inline disclaimer text elsewhere.
  * Keep the English `variants.combined.body` and `aiOutput` in sync with
  * LEGAL_DISCLAIMER_TEXT in backend/app/core/legal.py (a backend test checks).
  */
 
-import enDisclaimer from "@/i18n/locales/en/disclaimer.json"
+import i18next from "i18next"
 
 /******************************************************************************
                               Types
@@ -23,13 +23,11 @@ import enDisclaimer from "@/i18n/locales/en/disclaimer.json"
 export type LegalDisclaimerVariant = "legal" | "tax" | "financial" | "combined"
 
 /******************************************************************************
-                              Constants
+                              Functions
 ******************************************************************************/
 
-/** Extra sentence shown alongside AI-generated translations and analyses
- * (English, for pages that are not translated yet). */
-export const AI_OUTPUT_NOTICE = enDisclaimer.aiOutput
-
-/** One-line disclaimer used in generated PDF footers and copied text. */
-export const PDF_DISCLAIMER_TEXT =
-  "General information only, not a legal service (RDG) or tax assistance (StBerG). Does not replace a Notar, Rechtsanwalt or Steuerberater. Figures are estimates."
+/** One-line disclaimer for generated PDF and print footers, in the active
+ * language. */
+export function getPdfDisclaimerText(): string {
+  return i18next.t("disclaimer:pdf")
+}

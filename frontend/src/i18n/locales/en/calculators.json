@@ -220,6 +220,32 @@
         "full": "Full (~15%)"
       },
       "tryNumbers": "Try these numbers yourself"
+    },
+    "pdf": {
+      "title": "Hidden Costs Calculator Report",
+      "totalOwnership": "Total Cost of Ownership",
+      "additionalCostsShare": "Additional Costs: {{percent}}",
+      "propertyDetails": "Property Details",
+      "costBreakdown": "Cost Breakdown",
+      "summary": "Summary",
+      "purchasePrice": "Purchase Price",
+      "state": "State (Bundesland)",
+      "propertyType": "Property Type",
+      "renovationLevel": "Renovation Level",
+      "transferTax": "Property Transfer Tax (Grunderwerbsteuer)",
+      "notary": "Notary Fees (Notarkosten)",
+      "landRegistry": "Land Registry Fee (Grundbuchgebühren)",
+      "agent": "Agent Commission (Maklerprovision)",
+      "renovation": "Renovation Estimate",
+      "moving": "Moving Costs",
+      "totalAdditional": "Total Additional Costs",
+      "additionalPercentage": "Additional Cost Percentage",
+      "renovationLevels": {
+        "none": "None",
+        "light": "Light ({{rate}})",
+        "medium": "Medium ({{rate}})",
+        "full": "Full ({{rate}})"
+      }
     }
   },
   "mortgage": {
@@ -814,5 +840,9 @@
     "highest": "Highest",
     "loading": "Loading comparison...",
     "emptyState": "Enter a property price to compare costs across all states"
+  },
+  "pdf": {
+    "generated": "Generated: {{date}}",
+    "page": "Page {{page}} of {{total}}"
   }
 }

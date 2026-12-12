@@ -2,8 +2,6 @@
   "shared": {
     "reset": "Reset",
     "resultsUpdate": "Results update automatically as you type",
-    "axisThousands": "{{value}}k",
-    "axisMillions": "{{value}}M",
     "perMille": "{{value}}‰",
     "yearCount_one": "{{count}} year",
     "yearCount_other": "{{count}} years",

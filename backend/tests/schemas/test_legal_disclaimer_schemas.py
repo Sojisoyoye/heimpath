@@ -84,7 +84,7 @@ _FRONTEND_COPY = (
 
 class TestDisclaimerMatchesFrontendCopy:
     def test_every_sentence_exists_in_frontend_copy(self) -> None:
-        """Backend text = frontend combined body + AI_OUTPUT_NOTICE."""
+        """Backend text = frontend combined body + aiOutput."""
         frontend_source = _FRONTEND_COPY.read_text(encoding="utf-8")
         sentences = [
             s.strip() + "." for s in LEGAL_DISCLAIMER_TEXT.split(". ") if s.strip()

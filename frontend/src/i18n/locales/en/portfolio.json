@@ -18,9 +18,7 @@
     "amount": "Amount",
     "description": "Description",
     "date": "Date",
-    "type": "Type",
-    "tickK": "{{value}}k",
-    "tickM": "{{value}}M"
+    "type": "Type"
   },
   "page": {
     "title": "Portfolio",

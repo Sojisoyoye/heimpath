@@ -313,5 +313,9 @@ test.describe("portfolio in German", () => {
     await expect(page.getByTestId("anlage-v-info")).toContainText(
       "Die AfA wird mit 2 % auf den Gebäudewert von 516.000 € berechnet",
     )
+    // The print-only footer carries the German RDG/StBerG disclaimer.
+    await expect(page.getByTestId("print-footer")).toContainText(
+      "Nur allgemeine Informationen, keine Rechtsdienstleistung (RDG)",
+    )
   })
 })
