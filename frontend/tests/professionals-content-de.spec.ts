@@ -162,10 +162,7 @@ test.describe("professionals in German", () => {
     await expect(bio.getByText(BIO_DE)).toBeVisible()
   })
 
-  test("the directory names languages in German", async ({
-    page,
-    baseURL,
-  }) => {
+  test("the directory names languages in German", async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openAs(page, baseURL, "de", "/professionals")
     const main = page.getByRole("main")
