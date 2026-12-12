@@ -174,7 +174,8 @@ jobs:
             --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.STAGING_UMAMI_WEBSITE_ID || vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
             --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
             --build-env VITE_UMAMI_DOMAINS=${{ vars.STAGING_UMAMI_DOMAINS || 'staging.heimpath.com' }} \
-            --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }}
+            --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }} \
+            --build-env VITE_FEATURE_GERMAN_ENABLED=${{ vars.FEATURE_GERMAN_ENABLED || 'true' }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -400,7 +401,8 @@ jobs:
             --build-env VITE_UMAMI_WEBSITE_ID=${{ vars.UMAMI_WEBSITE_ID || 'd116b58c-e9f2-4304-842b-0fe389f51ee2' }} \
             --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
             --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }} \
-            --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }}
+            --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }} \
+            --build-env VITE_FEATURE_GERMAN_ENABLED=${{ vars.PROD_FEATURE_GERMAN_ENABLED || 'false' }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
