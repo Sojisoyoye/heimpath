@@ -9,6 +9,7 @@ from app.api.deps import (
     CurrentUser,
     OptionalCurrentUser,
     RequestLanguage,
+    content_cache_headers,
     get_current_active_superuser,
     get_db,
 )
@@ -42,7 +43,11 @@ def _summary(article: Article, language: str) -> ArticleSummary:
 # ---------------------------------------------------------------------------
 
 
-@router.get("/", response_model=ArticleListResponse)
+@router.get(
+    "/",
+    response_model=ArticleListResponse,
+    dependencies=[Depends(content_cache_headers)],
+)
 async def list_articles(
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -69,7 +74,11 @@ async def list_articles(
     )
 
 
-@router.get("/search", response_model=ArticleSearchResponse)
+@router.get(
+    "/search",
+    response_model=ArticleSearchResponse,
+    dependencies=[Depends(content_cache_headers)],
+)
 async def search_articles(
     language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
@@ -94,7 +103,11 @@ async def search_articles(
     )
 
 
-@router.get("/categories", response_model=list[ArticleCategoryInfo])
+@router.get(
+    "/categories",
+    response_model=list[ArticleCategoryInfo],
+    dependencies=[Depends(content_cache_headers)],
+)
 async def get_categories(
     session: Session = Depends(get_db),
 ) -> list[ArticleCategoryInfo]:

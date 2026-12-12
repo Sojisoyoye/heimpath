@@ -270,6 +270,24 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
     return current_user
 
 
+CONTENT_CACHE_HEADERS = {
+    "Cache-Control": "private, max-age=300, stale-while-revalidate=600",
+    "Vary": "Accept-Language",
+}
+
+
+def content_cache_headers(response: Response) -> None:
+    """Let the browser reuse public reference content for a few minutes.
+
+    Glossary, law and article listings change only when the content is
+    reseeded. ``private`` keeps shared caches out (the language can come from
+    the signed-in user), and ``Vary`` keys the copy by the requested language.
+    Routes whose answer depends on the user (bookmarks, ratings) must not use
+    this.
+    """
+    response.headers.update(CONTENT_CACHE_HEADERS)
+
+
 def public_share_headers(response: Response) -> None:
     """Mark a public share-link response as uncacheable and unindexable.
 

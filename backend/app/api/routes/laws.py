@@ -14,6 +14,7 @@ from app.api.deps import (
     OptionalCurrentUser,
     RequestLanguage,
     SessionDep,
+    content_cache_headers,
     get_current_active_superuser,
     get_db,
 )
@@ -94,7 +95,9 @@ def _law_summary(law: Law, language: str) -> LawSummary:
     return localize("laws", summary, law, language)
 
 
-@router.get("/", response_model=LawListResponse)
+@router.get(
+    "/", response_model=LawListResponse, dependencies=[Depends(content_cache_headers)]
+)
 async def list_laws(
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -133,7 +136,11 @@ async def list_laws(
     )
 
 
-@router.get("/search", response_model=LawSearchResponse)
+@router.get(
+    "/search",
+    response_model=LawSearchResponse,
+    dependencies=[Depends(content_cache_headers)],
+)
 async def search_laws(
     language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
@@ -164,7 +171,7 @@ async def search_laws(
     )
 
 
-@router.get("/categories")
+@router.get("/categories", dependencies=[Depends(content_cache_headers)])
 async def get_categories() -> dict:
     """
     Get all law categories with counts.
@@ -193,7 +200,9 @@ def _get_category_description(category: LawCategory) -> str:
 
 
 @router.get(
-    "/by-journey-step/{step_content_key}", response_model=JourneyStepLawsResponse
+    "/by-journey-step/{step_content_key}",
+    response_model=JourneyStepLawsResponse,
+    dependencies=[Depends(content_cache_headers)],
 )
 async def get_laws_for_journey_step(
     step_content_key: str,
