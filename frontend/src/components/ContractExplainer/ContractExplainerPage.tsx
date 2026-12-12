@@ -344,6 +344,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
   const { analysis, isPremium, onDeleted, onReanalyzed } = props
   const { t } = useTranslation("contract")
   const { t: tDisclaimer } = useTranslation("disclaimer")
+  const { t: tCommon } = useTranslation("common")
   const { mutate: reanalyze, isPending: isReanalyzing } = useReanalyzeContract()
 
   const clauses = analysis.analyzedClauses ?? []
@@ -386,6 +387,7 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           language={analysis.language ?? "en"}
           isPending={isReanalyzing}
           onRerun={() => reanalyze(analysis.id, { onSuccess: onReanalyzed })}
+          hint={tCommon("aiLanguage.contractHint")}
         />
       )}
 

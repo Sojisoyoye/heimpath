@@ -108,6 +108,7 @@
     },
     "rerun": "Re-run in English",
     "rerunning": "Re-running the analysis in English. This can take up to a minute.",
+    "contractHint": "This keeps the risk ratings and quotes and only changes the language. For a fresh analysis, upload the contract again.",
     "errors": {
       "failed": "The analysis could not be re-run. Your saved analysis is unchanged. Please try again in a few minutes.",
       "rateLimited": "You have reached the hourly limit for AI analyses. Please try again later.",
