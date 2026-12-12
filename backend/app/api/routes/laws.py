@@ -95,9 +95,7 @@ def _law_summary(law: Law, language: str) -> LawSummary:
     return localize("laws", summary, law, language)
 
 
-@router.get(
-    "/", response_model=LawListResponse, dependencies=[Depends(content_cache_headers)]
-)
+@router.get("/", dependencies=[Depends(content_cache_headers)])
 async def list_laws(
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -138,7 +136,6 @@ async def list_laws(
 
 @router.get(
     "/search",
-    response_model=LawSearchResponse,
     dependencies=[Depends(content_cache_headers)],
 )
 async def search_laws(
@@ -201,7 +198,6 @@ def _get_category_description(category: LawCategory) -> str:
 
 @router.get(
     "/by-journey-step/{step_content_key}",
-    response_model=JourneyStepLawsResponse,
     dependencies=[Depends(content_cache_headers)],
 )
 async def get_laws_for_journey_step(

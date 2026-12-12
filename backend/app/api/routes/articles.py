@@ -45,7 +45,6 @@ def _summary(article: Article, language: str) -> ArticleSummary:
 
 @router.get(
     "/",
-    response_model=ArticleListResponse,
     dependencies=[Depends(content_cache_headers)],
 )
 async def list_articles(
@@ -76,7 +75,6 @@ async def list_articles(
 
 @router.get(
     "/search",
-    response_model=ArticleSearchResponse,
     dependencies=[Depends(content_cache_headers)],
 )
 async def search_articles(
@@ -105,7 +103,6 @@ async def search_articles(
 
 @router.get(
     "/categories",
-    response_model=list[ArticleCategoryInfo],
     dependencies=[Depends(content_cache_headers)],
 )
 async def get_categories(
