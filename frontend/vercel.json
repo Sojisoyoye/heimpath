@@ -30,6 +30,31 @@
   "headers": [
     {
       "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://*.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.heimpath.com https://api.staging.heimpath.com; font-src 'self' data:; frame-src https://challenges.cloudflare.com; connect-src 'self' https://api.heimpath.com https://api.staging.heimpath.com https://*.sentry.io https://*.umami.is https://*.umami.dev https://challenges.cloudflare.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none';"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
