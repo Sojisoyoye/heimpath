@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 import useCustomToast from "@/hooks/useCustomToast"
 import { queryKeys } from "@/query/queryKeys"
 import { ContractService } from "@/services/ContractService"
+import { reanalysisErrorMessage } from "./reanalysisError"
 
 /**
  * Upload a PDF and trigger AI contract analysis.
@@ -83,6 +84,29 @@ export function useDeleteContractAnalysis() {
     },
     onError: () => {
       showErrorToast(t("delete.failed"))
+    },
+  })
+}
+
+/**
+ * Write a saved analysis again in the current UI language (replaces it)
+ */
+export function useReanalyzeContract() {
+  const queryClient = useQueryClient()
+  const { showErrorToast } = useCustomToast()
+
+  return useMutation({
+    mutationFn: (analysisId: string) =>
+      ContractService.reanalyzeAnalysis(analysisId),
+    onSuccess: (analysis) => {
+      queryClient.setQueryData(
+        queryKeys.contracts.detail(analysis.id),
+        analysis,
+      )
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all })
+    },
+    onError: (err) => {
+      showErrorToast(reanalysisErrorMessage(err))
     },
   })
 }

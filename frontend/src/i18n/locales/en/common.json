@@ -100,5 +100,18 @@
     "messagePlaceholder": "Describe your feedback in detail (minimum 10 characters)",
     "submitting": "Submitting...",
     "submit": "Submit Feedback"
+  },
+  "aiLanguage": {
+    "notice": {
+      "en": "This analysis is in English.",
+      "de": "This analysis is in German."
+    },
+    "rerun": "Re-run in English",
+    "rerunning": "Re-running the analysis in English. This can take up to a minute.",
+    "errors": {
+      "failed": "The analysis could not be re-run. Your saved analysis is unchanged. Please try again in a few minutes.",
+      "rateLimited": "You have reached the hourly limit for AI analyses. Please try again later.",
+      "pageLimit": "This document has more pages than you can analyse without the HeimPath Pass. Get the pass to re-run its analysis."
+    }
   }
 }

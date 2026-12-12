@@ -32,9 +32,21 @@ from app.models.document import (
 from app.models.notification import Notification, NotificationType
 from app.schemas.translation import SupportedLanguage, TranslationResponse
 from app.services.ai_language import normalize_language
-from app.services.clause_analyzer_service import analyze_kaufvertrag
-from app.services.clause_risk_analyzer_service import analyze_clause_risks
-from app.services.document_type_analyzer_service import analyze_document_type
+from app.services.clause_analyzer_service import (
+    ClauseAnalysisError,
+    analyze_kaufvertrag,
+    request_kaufvertrag_analysis,
+)
+from app.services.clause_risk_analyzer_service import (
+    ClauseRiskUnavailableError,
+    analyze_clause_risks,
+    request_clause_risks,
+)
+from app.services.document_type_analyzer_service import (
+    DocumentTypeAnalysisUnavailableError,
+    analyze_document_type,
+    request_document_type_analysis,
+)
 from app.services.glossary_linker_service import link_glossary_terms
 from app.services.notification_i18n import notification_copy
 from app.services.notification_service import create_notification
@@ -555,6 +567,86 @@ async def _run_ai_analyses(
         type_analysis=type_analysis,
         glossary_links=glossary_links,
     )
+
+
+class DocumentReanalysisError(Exception):
+    """The AI analyses could not be written again; nothing was changed."""
+
+
+# Clause fields written by the AI risk pass; dropped before it runs again so
+# no text in the old language survives.
+_CLAUSE_AI_FIELDS = ("risk_reason", "confidence_level", "confidence_score")
+
+
+def _without_ai_fields(clause: dict) -> dict:
+    return {k: v for k, v in clause.items() if k not in _CLAUSE_AI_FIELDS}
+
+
+async def _rerun_clause_risks(clauses: list[dict], language: str) -> list[dict]:
+    """The stored clauses with their AI risk notes written again."""
+    if not any(c.get("risk_reason") for c in clauses):
+        # The AI never annotated them (heuristics only): nothing to rewrite.
+        return clauses
+    return await request_clause_risks(
+        [_without_ai_fields(c) for c in clauses], language
+    )
+
+
+async def _rerun_ai_analyses(
+    translation: DocumentTranslation, document_type: str, language: str
+) -> tuple[list[dict], dict | None, dict | None]:
+    """Run again, in ``language``, each AI analysis the translation holds.
+
+    Uses the saved page texts; the page translation is not repeated.
+
+    Raises:
+        DocumentReanalysisError: An analysis failed; nothing should be saved.
+    """
+    pages = [dict(page) for page in translation.translated_pages or []]
+    clauses = [dict(clause) for clause in translation.clauses_detected or []]
+    kaufvertrag_analysis = translation.kaufvertrag_analysis
+    type_analysis = translation.type_analysis
+    try:
+        clauses = await _rerun_clause_risks(clauses, language)
+        if kaufvertrag_analysis:
+            kaufvertrag_analysis = await request_kaufvertrag_analysis(pages, language)
+        if type_analysis:
+            type_analysis = await request_document_type_analysis(
+                pages, document_type, language
+            )
+    except (
+        ClauseAnalysisError,
+        ClauseRiskUnavailableError,
+        DocumentTypeAnalysisUnavailableError,
+    ) as exc:
+        raise DocumentReanalysisError(str(exc)) from exc
+    return clauses, kaufvertrag_analysis, type_analysis
+
+
+async def reanalyze_document(
+    session: AsyncSession, document: Document, language: str
+) -> None:
+    """Write a processed document's AI analyses again in ``language``.
+
+    Re-runs the clause risk notes and the Kaufvertrag or document-type
+    analysis that the saved result holds, from the saved page texts, and
+    replaces them together with ``language``. The German -> English page
+    translation and the glossary links stay as they are. All or nothing: when
+    any analysis fails, the saved result is left unchanged.
+
+    Raises:
+        DocumentReanalysisError: An analysis failed; nothing was changed.
+    """
+    translation = document.translation
+    language = normalize_language(language)
+    clauses, kaufvertrag_analysis, type_analysis = await _rerun_ai_analyses(
+        translation, document.document_type, language
+    )
+    translation.clauses_detected = clauses
+    translation.kaufvertrag_analysis = kaufvertrag_analysis
+    translation.type_analysis = type_analysis
+    translation.language = language
+    await session.commit()
 
 
 def _build_translation_record(

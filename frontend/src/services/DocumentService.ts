@@ -148,6 +148,17 @@ class DocumentServiceClass {
   }
 
   /**
+   * Write a document's AI analyses again in the app's current language
+   */
+  async reanalyzeDocument(documentId: string): Promise<DocumentDetail> {
+    const response = await request<Record<string, unknown>>(OpenAPI, {
+      method: "POST",
+      url: PATHS.DOCUMENTS.REANALYZE(documentId),
+    })
+    return transformKeys<DocumentDetail>(response)
+  }
+
+  /**
    * Get a shared document by share_id (no auth required)
    */
   async getSharedDocument(shareId: string): Promise<DocumentDetail> {

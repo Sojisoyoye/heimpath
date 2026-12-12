@@ -42,6 +42,7 @@ from app.schemas.document import (
 from app.services import document_service, rate_limit_service
 from app.services.ai_language import normalize_language
 from app.services.entitlements import has_paid_access
+from app.services.legal_term_i18n import localize_warning_dicts
 from app.services.pass_service import effective_tier
 from app.tasks.document_tasks import process_document_task
 
@@ -81,9 +82,13 @@ def _parse_kaufvertrag_analysis(
 
 
 def _build_translation_response(
-    t: DocumentTranslation,
+    t: DocumentTranslation, reader_language: str = "en"
 ) -> DocumentTranslationResponse:
-    """Build DocumentTranslationResponse from a DocumentTranslation row."""
+    """Build DocumentTranslationResponse from a DocumentTranslation row.
+
+    The rule-based risk notes are shown in ``reader_language``; the AI
+    analyses stay in the language they were written in (``language``).
+    """
     return DocumentTranslationResponse(
         id=str(t.id),
         document_id=str(t.document_id),
@@ -92,7 +97,7 @@ def _build_translation_response(
         language=normalize_language(t.language),
         translated_pages=t.translated_pages or [],
         clauses_detected=t.clauses_detected or [],
-        risk_warnings=t.risk_warnings or [],
+        risk_warnings=localize_warning_dicts(t.risk_warnings or [], reader_language),
         kaufvertrag_analysis=_parse_kaufvertrag_analysis(
             t.kaufvertrag_analysis, t.document_id
         ),
@@ -106,11 +111,15 @@ def _build_translation_response(
     )
 
 
-def _build_detail_response(document: Document) -> DocumentDetailResponse:
+def _build_detail_response(
+    document: Document, reader_language: str = "en"
+) -> DocumentDetailResponse:
     """Build DocumentDetailResponse from a Document model instance."""
     translation_response = None
     if document.translation:
-        translation_response = _build_translation_response(document.translation)
+        translation_response = _build_translation_response(
+            document.translation, reader_language
+        )
 
     return DocumentDetailResponse(
         id=str(document.id),
@@ -125,6 +134,37 @@ def _build_detail_response(document: Document) -> DocumentDetailResponse:
         created_at=document.created_at,
         translation=translation_response,
     )
+
+
+def _enforce_upload_limits(user_id: uuid.UUID) -> None:
+    """Consume one upload slot (burst and hourly); raise 429 when used up."""
+    user_id_str = str(user_id)
+
+    # Burst check first (tighter constraint — 3/minute)
+    burst_info = rate_limit_service.record_document_upload_burst(user_id_str)
+    if burst_info.is_locked:
+        retry_after = rate_limit_service.retry_after_seconds(
+            burst_info, rate_limit_service.UPLOAD_BURST_LOCKOUT
+        )
+        logger.warning("Document upload burst limit exceeded for user %s", user_id)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many uploads. Wait a minute before trying again.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    # Hourly check (10/hour)
+    hourly_info = rate_limit_service.record_document_upload_hourly(user_id_str)
+    if hourly_info.is_locked:
+        retry_after = rate_limit_service.retry_after_seconds(
+            hourly_info, rate_limit_service.UPLOAD_HOURLY_LOCKOUT
+        )
+        logger.warning("Document upload hourly limit exceeded for user %s", user_id)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Upload limit reached. You can upload up to {rate_limit_service.UPLOAD_HOURLY_MAX} documents per hour.",
+            headers={"Retry-After": str(retry_after)},
+        )
 
 
 @router.post(
@@ -154,37 +194,7 @@ async def upload_document(
     - 3 uploads per minute (burst)
     - 10 uploads per hour
     """
-    user_id_str = str(current_user.id)
-
-    # Burst check first (tighter constraint — 3/minute)
-    burst_info = rate_limit_service.record_document_upload_burst(user_id_str)
-    if burst_info.is_locked:
-        retry_after = rate_limit_service.retry_after_seconds(
-            burst_info, rate_limit_service.UPLOAD_BURST_LOCKOUT
-        )
-        logger.warning(
-            "Document upload burst limit exceeded for user %s", current_user.id
-        )
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many uploads. Wait a minute before trying again.",
-            headers={"Retry-After": str(retry_after)},
-        )
-
-    # Hourly check (10/hour)
-    hourly_info = rate_limit_service.record_document_upload_hourly(user_id_str)
-    if hourly_info.is_locked:
-        retry_after = rate_limit_service.retry_after_seconds(
-            hourly_info, rate_limit_service.UPLOAD_HOURLY_LOCKOUT
-        )
-        logger.warning(
-            "Document upload hourly limit exceeded for user %s", current_user.id
-        )
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=f"Upload limit reached. You can upload up to {rate_limit_service.UPLOAD_HOURLY_MAX} documents per hour.",
-            headers={"Retry-After": str(retry_after)},
-        )
+    _enforce_upload_limits(current_user.id)
 
     if file.content_type != "application/pdf":
         raise HTTPException(
@@ -277,6 +287,7 @@ async def get_usage(
 async def get_shared_document(
     share_id: str,
     session: AsyncSessionDep,
+    language: RequestLanguage,
 ) -> DocumentDetailResponse:
     """Get a shared document by share_id (no authentication required).
 
@@ -285,7 +296,7 @@ async def get_shared_document(
     filename and the owner's journey step are not shared.
     """
     document = await document_service.get_by_share_id(session, share_id)
-    response = _build_detail_response(document)
+    response = _build_detail_response(document, language)
     # Uploaded filenames often contain names or addresses; the journey step
     # and processing errors belong to the owner.
     response.original_filename = _SHARED_FILENAME
@@ -392,22 +403,107 @@ async def get_document(
     document_id: str,
     current_user: CurrentUser,
     session: AsyncSessionDep,
+    language: RequestLanguage,
 ) -> DocumentDetailResponse:
     """
     Get full document details including translation if completed.
     """
+    document = await _owned_document(session, document_id, current_user.id)
+    return _build_detail_response(document, language)
+
+
+async def _owned_document(
+    session: AsyncSessionDep, document_id: str, user_id: uuid.UUID
+) -> Document:
+    """The user's document with its translation; 404 for anyone else."""
     document = await document_service.get_document(
-        session=session,
-        document_id=document_id,
-        user_id=current_user.id,
+        session=session, document_id=document_id, user_id=user_id
     )
     if not document:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Document not found",
         )
+    return document
 
-    return _build_detail_response(document)
+
+_REANALYSIS_UNAVAILABLE_DETAIL = {
+    "code": "analysis_unavailable",
+    "message": (
+        "The analysis service is unavailable right now. Nothing was changed. "
+        "Please try again in a few minutes."
+    ),
+}
+
+
+def _require_page_allowance(document: Document, user: CurrentUser) -> None:
+    """403 when the document has more pages than the user's plan allows now.
+
+    The page limit was checked at upload; a pass may have ended since, and a
+    new analysis must not get around the free limit.
+    """
+    is_premium = has_paid_access(user)
+    max_pages = settings.MAX_PAGES_PREMIUM if is_premium else settings.MAX_PAGES_FREE
+    if document.page_count > max_pages:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"Document has {document.page_count} pages, exceeding the "
+                f"{max_pages}-page limit. Get a HeimPath pass for more pages."
+            ),
+        )
+
+
+@router.post(
+    "/{document_id}/reanalyze",
+    response_model=DocumentDetailResponse,
+    responses={
+        status.HTTP_403_FORBIDDEN: {"description": "Over the plan's page limit"},
+        status.HTTP_404_NOT_FOUND: {"description": "Document not found"},
+        status.HTTP_409_CONFLICT: {"description": "Document is not processed yet"},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"description": "Upload limit reached"},
+        status.HTTP_503_SERVICE_UNAVAILABLE: {
+            "description": "The AI did not answer; the analyses are unchanged"
+        },
+    },
+)
+async def reanalyze_document(
+    document_id: str,
+    current_user: CurrentUser,
+    session: AsyncSessionDep,
+    language: RequestLanguage,
+) -> DocumentDetailResponse:
+    """Write a document's AI analyses again in the request language.
+
+    Replaces the clause risk notes and the Kaufvertrag or document-type
+    analysis with new ones in the request language. The German -> English
+    page translation is kept. A document whose analyses are already in the
+    request language is returned unchanged, without an AI call. Otherwise it
+    counts against the same limits as an upload.
+
+    **Rate limits:**
+    - 3 per minute and 10 per hour (shared with uploads)
+    """
+    document = await _owned_document(session, document_id, current_user.id)
+    translation = document.translation
+    if document.status != DocumentStatus.COMPLETED.value or translation is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only processed documents can be analysed again",
+        )
+
+    if normalize_language(translation.language) != language:
+        _require_page_allowance(document, current_user)
+        _enforce_upload_limits(current_user.id)
+        try:
+            await document_service.reanalyze_document(session, document, language)
+        except document_service.DocumentReanalysisError:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=_REANALYSIS_UNAVAILABLE_DETAIL,
+            ) from None
+
+    return _build_detail_response(document, language)
 
 
 @router.post("/{document_id}/share", response_model=DocumentShareResponse)
@@ -457,6 +553,7 @@ async def get_document_translation(
     document_id: str,
     current_user: CurrentUser,
     session: AsyncSessionDep,
+    language: RequestLanguage,
 ) -> DocumentTranslationResponse:
     """
     Get translation results for a document.
@@ -480,7 +577,7 @@ async def get_document_translation(
             detail="Document translation is not yet completed",
         )
 
-    return _build_translation_response(document.translation)
+    return _build_translation_response(document.translation, language)
 
 
 @router.get("/{document_id}/status", response_model=DocumentStatusResponse)

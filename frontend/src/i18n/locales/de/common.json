@@ -100,5 +100,18 @@
     "messagePlaceholder": "Beschreiben Sie Ihr Feedback möglichst genau (mindestens 10 Zeichen)",
     "submitting": "Wird gesendet …",
     "submit": "Feedback senden"
+  },
+  "aiLanguage": {
+    "notice": {
+      "en": "Diese Analyse ist auf Englisch.",
+      "de": "Diese Analyse ist auf Deutsch."
+    },
+    "rerun": "Auf Deutsch neu erstellen",
+    "rerunning": "Die Analyse wird auf Deutsch neu erstellt. Das kann bis zu einer Minute dauern.",
+    "errors": {
+      "failed": "Die Analyse konnte nicht neu erstellt werden. Ihre gespeicherte Analyse bleibt unverändert. Bitte versuchen Sie es in ein paar Minuten erneut.",
+      "rateLimited": "Sie haben das stündliche Limit für KI-Analysen erreicht. Bitte versuchen Sie es später erneut.",
+      "pageLimit": "Dieses Dokument hat mehr Seiten, als ohne HeimPath Pass möglich sind. Mit dem Pass können Sie die Analyse neu erstellen."
+    }
   }
 }

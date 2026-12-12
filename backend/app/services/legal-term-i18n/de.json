@@ -1,0 +1,26 @@
+{
+  "explanations": {
+    "Kaufvertrag": "Vertrag über den Kauf der Immobilie. Muss in Deutschland notariell beurkundet werden.",
+    "Grundbuch": "Amtliches Register der Grundstücke. Entscheidend, um die Eigentumsverhältnisse zu prüfen.",
+    "Grundschuld": "Sicherungsrecht an der Immobilie. Eine Besonderheit des deutschen Rechts, die sich von einer Hypothek unterscheidet.",
+    "Auflassung": "Rechtliche Erklärung über den Eigentumsübergang. Muss notariell beurkundet werden.",
+    "Notar": "Bei Immobiliengeschäften in Deutschland vorgeschrieben. Hat andere Aufgaben als Notare in vielen anderen Ländern.",
+    "Vormerkung": "Vorläufige Eintragung, die die Rechte des Käufers bis zur endgültigen Eigentumsumschreibung sichert.",
+    "Wohnungseigentum": "Das deutsche Wohnungseigentumsrecht unterscheidet sich von den Regeln anderer Rechtsordnungen.",
+    "Erbbaurecht": "Langfristiges Recht, ein fremdes Grundstück zu bebauen und zu nutzen. Hat andere Folgen für die Eigentumsverhältnisse.",
+    "Grunderwerbsteuer": "Steuer auf den Immobilienerwerb. Der Satz hängt vom Bundesland ab (3,5–6,5 %).",
+    "Notarkosten": "Notargebühren nach der amtlichen Gebührenordnung. Etwa 1–1,5 % des Kaufpreises.",
+    "Maklerprovision": "Provision des Immobilienmaklers. Je nach Region unterschiedlich, oft zwischen Käufer und Verkäufer geteilt.",
+    "Nebenkosten": "Kaufnebenkosten wie Steuern, Notar- und Grundbuchgebühren.",
+    "Grundbuchamt": "Zuständige Behörde für Eintragungen ins Grundbuch.",
+    "Wertgutachten": "Bewertung der Immobilie. Die Methoden können von denen anderer Länder abweichen.",
+    "Eigenkapital": "Eigene Mittel für den Immobilienkauf. Deutsche Banken verlangen meist 20–30 %.",
+    "Finanzierungsbestätigung": "Bestätigung der Bank über die Finanzierung. Wird vor dem Kaufvertrag benötigt.",
+    "Immobilie": "Allgemeiner Begriff für Grundstücke, Häuser und Wohnungen.",
+    "Eigentümer": "Eigentümer der Immobilie.",
+    "Mieter": "Mieter. Der Mieterschutz ist in Deutschland stark ausgeprägt.",
+    "Wohnfläche": "Wohnfläche. Die Berechnung ist gesetzlich geregelt.",
+    "Baujahr": "Baujahr. Wichtig für die Einschätzung der Energieeffizienz.",
+    "Energieausweis": "Nachweis über die Energieeffizienz des Gebäudes. Beim Verkauf vorgeschrieben."
+  }
+}

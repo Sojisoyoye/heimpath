@@ -30,6 +30,7 @@ import {
   formatMoney,
   formatNumber,
 } from "@/common/utils/formatters"
+import { AnalysisLanguageNotice } from "@/components/Common/AnalysisLanguageNotice"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import { PreUploadNotice } from "@/components/Common/PreUploadNotice"
 import { Badge } from "@/components/ui/badge"
@@ -41,6 +42,7 @@ import {
   useAnalyzeContract,
   useAnalyzeContractText,
   useDeleteContractAnalysis,
+  useReanalyzeContract,
   useShareContractAnalysis,
 } from "@/hooks/mutations"
 import useAuth from "@/hooks/useAuth"
@@ -334,13 +336,15 @@ interface IResultsProps {
   analysis: ContractAnalysis
   isPremium: boolean
   onDeleted: () => void
+  onReanalyzed: (analysis: ContractAnalysis) => void
 }
 
 /** Renders the full analysis results. */
 function AnalysisResults(props: Readonly<IResultsProps>) {
-  const { analysis, isPremium, onDeleted } = props
+  const { analysis, isPremium, onDeleted, onReanalyzed } = props
   const { t } = useTranslation("contract")
   const { t: tDisclaimer } = useTranslation("disclaimer")
+  const { mutate: reanalyze, isPending: isReanalyzing } = useReanalyzeContract()
 
   const clauses = analysis.analyzedClauses ?? []
   const checklist = analysis.notaryChecklist ?? []
@@ -376,6 +380,14 @@ function AnalysisResults(props: Readonly<IResultsProps>) {
           />
         </div>
       </div>
+
+      {!isEmpty && (
+        <AnalysisLanguageNotice
+          language={analysis.language ?? "en"}
+          isPending={isReanalyzing}
+          onRerun={() => reanalyze(analysis.id, { onSuccess: onReanalyzed })}
+        />
+      )}
 
       <LegalDisclaimer variant="legal">
         {tDisclaimer("aiOutput")}
@@ -702,6 +714,7 @@ function ContractExplainerPage() {
             analysis={analysis}
             isPremium={isPremium}
             onDeleted={() => setAnalysis(null)}
+            onReanalyzed={setAnalysis}
           />
         </>
       )}
