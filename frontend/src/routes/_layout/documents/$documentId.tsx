@@ -211,7 +211,7 @@ function DocumentDetailPage() {
             </div>
           )}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList>
+            <TabsList className="h-auto max-w-full flex-wrap">
               <TabsTrigger value="translation">
                 {t("detail.tabs.translation")}
               </TabsTrigger>
