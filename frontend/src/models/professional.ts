@@ -19,13 +19,27 @@ export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
   legal: "Legal",
 }
 
+/**
+ * A user-written text in the reader's language (task #323): the
+ * professional's own German bio, or a machine translation
+ * (isMachineTranslated). `original` is the text as written.
+ */
+export interface LocalizedText {
+  text: string
+  original: string
+  isMachineTranslated: boolean
+}
+
 export interface Professional {
   id: string
   name: string
   type: ProfessionalType
   city: string
-  languages: string
+  /** ISO 639-1 codes ("de", "en"); see common/utils/languageNames. */
+  languages: string[]
   description?: string
+  descriptionDe?: string
+  descriptionLocalized?: LocalizedText
   email?: string
   phone?: string
   website?: string
@@ -68,6 +82,7 @@ export interface ProfessionalReview {
   professionalId: string
   rating: number
   comment?: string
+  commentLocalized?: LocalizedText
   serviceUsed?: ServiceType
   languageUsed?: string
   wouldRecommend?: boolean
@@ -107,8 +122,9 @@ export interface ProfessionalCreate {
   name: string
   type: ProfessionalType
   city: string
-  languages: string
+  languages: string[]
   description?: string
+  descriptionDe?: string
   email?: string
   phone?: string
   website?: string

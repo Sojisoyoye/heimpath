@@ -1813,6 +1813,19 @@ export type ListingImportTextRequest = {
 };
 
 /**
+ * A user-written text as the reader should see it (task #323).
+ *
+ * ``text`` is in the reader's language when a translation exists: the
+ * professional's own German bio, or a machine translation
+ * (``is_machine_translated``). ``original`` is the text as written.
+ */
+export type LocalizedText = {
+    text: string;
+    original: string;
+    is_machine_translated?: boolean;
+};
+
+/**
  * Schema for login request.
  */
 export type LoginRequest = {
@@ -2318,8 +2331,15 @@ export type ProfessionalCreateRequest = {
     name: string;
     type: ProfessionalType;
     city: string;
-    languages: string;
+    /**
+     * ISO 639-1 codes, e.g. ['de', 'en']
+     */
+    languages: Array<(string)>;
     description?: (string | null);
+    /**
+     * Optional German bio provided by the professional
+     */
+    description_de?: (string | null);
     email?: (string | null);
     phone?: (string | null);
     website?: (string | null);
@@ -2334,8 +2354,13 @@ export type ProfessionalDetailResponse = {
     name: string;
     type: ProfessionalType;
     city: string;
-    languages: string;
+    /**
+     * ISO 639-1 codes, e.g. ['de', 'en']
+     */
+    languages: Array<(string)>;
     description?: (string | null);
+    description_de?: (string | null);
+    description_localized?: (LocalizedText | null);
     email?: (string | null);
     phone?: (string | null);
     website?: (string | null);
@@ -2370,8 +2395,13 @@ export type ProfessionalResponse = {
     name: string;
     type: ProfessionalType;
     city: string;
-    languages: string;
+    /**
+     * ISO 639-1 codes, e.g. ['de', 'en']
+     */
+    languages: Array<(string)>;
     description?: (string | null);
+    description_de?: (string | null);
+    description_localized?: (LocalizedText | null);
     email?: (string | null);
     phone?: (string | null);
     website?: (string | null);
@@ -2398,8 +2428,9 @@ export type ProfessionalUpdateRequest = {
     name?: (string | null);
     type?: (ProfessionalType | null);
     city?: (string | null);
-    languages?: (string | null);
+    languages?: (Array<(string)> | null);
     description?: (string | null);
+    description_de?: (string | null);
     email?: (string | null);
     phone?: (string | null);
     website?: (string | null);
@@ -2862,6 +2893,7 @@ export type ReviewResponse = {
     professional_id: string;
     rating: number;
     comment?: (string | null);
+    comment_localized?: (LocalizedText | null);
     service_used?: (ServiceType | null);
     language_used?: (string | null);
     would_recommend?: (boolean | null);

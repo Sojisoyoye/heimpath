@@ -19,6 +19,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { formatDate, formatNumber, formatRate } from "@/common/utils/formatters"
+import { formatLanguages } from "@/common/utils/languageNames"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -33,6 +34,7 @@ import type {
 } from "@/models/professional"
 import { SERVICE_TYPE_LABELS } from "@/models/professional"
 import { ContactModal } from "./ContactModal"
+import { LocalizedTextBlock } from "./LocalizedTextBlock"
 import { ReviewForm } from "./ReviewForm"
 import { StarRating } from "./StarRating"
 
@@ -97,9 +99,11 @@ function ReviewItem(props: Readonly<{ review: ProfessionalReviewType }>) {
           </span>
         )}
       </div>
-      {review.comment && (
-        <p className="text-sm text-muted-foreground">{review.comment}</p>
-      )}
+      <LocalizedTextBlock
+        value={review.commentLocalized}
+        fallback={review.comment}
+        className="text-sm text-muted-foreground"
+      />
     </div>
   )
 }
@@ -160,15 +164,17 @@ function ProfessionalDetail(props: Readonly<IProps>) {
         {/* Main content */}
         <div className="min-w-0 lg:col-span-2 space-y-6">
           {/* Description */}
-          {professional.description && (
+          {(professional.descriptionLocalized || professional.description) && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">{t("detail.about")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {professional.description}
-                </p>
+                <LocalizedTextBlock
+                  value={professional.descriptionLocalized}
+                  fallback={professional.description}
+                  className="text-sm text-muted-foreground leading-relaxed"
+                />
               </CardContent>
             </Card>
           )}
@@ -289,7 +295,7 @@ function ProfessionalDetail(props: Readonly<IProps>) {
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span>{professional.languages}</span>
+                <span>{formatLanguages(professional.languages)}</span>
               </div>
               {professional.email && (
                 <div className="flex items-center gap-2 text-sm">

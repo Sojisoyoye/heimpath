@@ -14,6 +14,17 @@ evidence of compliance until every TODO is resolved and dated.
 | Legal basis | Art. 6(1)(b) GDPR (performance of the contract with the user). |
 | HeimPath retention | Stored file, extracted text and translation are deleted automatically `DOCUMENT_RETENTION_DAYS` (default 30) days after upload by the daily `purge-expired-documents` Celery beat job. Contract-explainer PDFs are not stored; the resulting analysis is kept until account deletion. |
 
+## Machine translation of professionals' bios and reviews (task #323)
+
+| Item | Detail |
+|---|---|
+| Data | Bios of professionals in the directory and the review comments users write about them. Reviews are free text and may mention people. |
+| Purpose | Showing them in the reader's language (English or German), next to the unchanged original. |
+| Processor | Anthropic PBC — Claude API (`TRANSLATION_MODEL` in `backend/app/core/config.py`). |
+| When | The first time a reader in the other language opens a profile; each text is sent once per language and text version. |
+| HeimPath retention | Translations are cached in the `content_translation` table, keyed by a hash of the source text, and deleted with the professional. A professional's own German bio (`description_de`) is never sent. |
+| Status | Privacy policy sentence added (section 4); TODO(founder): lawyer review. |
+
 ## To confirm with Anthropic
 
 - [ ] TODO(founder): Data Processing Addendum (DPA / AVV under Art. 28 GDPR) accepted for the

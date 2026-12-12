@@ -6474,6 +6474,32 @@ export const ListingImportTextRequestSchema = {
     description: 'Pasted listing text.'
 } as const;
 
+export const LocalizedTextSchema = {
+    properties: {
+        text: {
+            type: 'string',
+            title: 'Text'
+        },
+        original: {
+            type: 'string',
+            title: 'Original'
+        },
+        is_machine_translated: {
+            type: 'boolean',
+            title: 'Is Machine Translated',
+            default: false
+        }
+    },
+    type: 'object',
+    required: ['text', 'original'],
+    title: 'LocalizedText',
+    description: `A user-written text as the reader should see it (task #323).
+
+\`\`text\`\` is in the reader's language when a translation exists: the
+professional's own German bio, or a machine translation
+(\`\`is_machine_translated\`\`). \`\`original\`\` is the text as written.`
+} as const;
+
 export const LoginRequestSchema = {
     properties: {
         email: {
@@ -8621,9 +8647,14 @@ export const ProfessionalCreateRequestSchema = {
             title: 'City'
         },
         languages: {
-            type: 'string',
-            maxLength: 500,
-            title: 'Languages'
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            maxItems: 20,
+            minItems: 1,
+            title: 'Languages',
+            description: "ISO 639-1 codes, e.g. ['de', 'en']"
         },
         description: {
             anyOf: [
@@ -8635,6 +8666,18 @@ export const ProfessionalCreateRequestSchema = {
                 }
             ],
             title: 'Description'
+        },
+        description_de: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description De',
+            description: 'Optional German bio provided by the professional'
         },
         email: {
             anyOf: [
@@ -8703,8 +8746,12 @@ export const ProfessionalDetailResponseSchema = {
             title: 'City'
         },
         languages: {
-            type: 'string',
-            title: 'Languages'
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Languages',
+            description: "ISO 639-1 codes, e.g. ['de', 'en']"
         },
         description: {
             anyOf: [
@@ -8716,6 +8763,27 @@ export const ProfessionalDetailResponseSchema = {
                 }
             ],
             title: 'Description'
+        },
+        description_de: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description De'
+        },
+        description_localized: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/LocalizedText'
+                },
+                {
+                    type: 'null'
+                }
+            ]
         },
         email: {
             anyOf: [
@@ -8861,8 +8929,12 @@ export const ProfessionalResponseSchema = {
             title: 'City'
         },
         languages: {
-            type: 'string',
-            title: 'Languages'
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Languages',
+            description: "ISO 639-1 codes, e.g. ['de', 'en']"
         },
         description: {
             anyOf: [
@@ -8874,6 +8946,27 @@ export const ProfessionalResponseSchema = {
                 }
             ],
             title: 'Description'
+        },
+        description_de: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description De'
+        },
+        description_localized: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/LocalizedText'
+                },
+                {
+                    type: 'null'
+                }
+            ]
         },
         email: {
             anyOf: [
@@ -9006,8 +9099,12 @@ export const ProfessionalUpdateRequestSchema = {
         languages: {
             anyOf: [
                 {
-                    type: 'string',
-                    maxLength: 500
+                    items: {
+                        type: 'string'
+                    },
+                    type: 'array',
+                    maxItems: 20,
+                    minItems: 1
                 },
                 {
                     type: 'null'
@@ -9025,6 +9122,17 @@ export const ProfessionalUpdateRequestSchema = {
                 }
             ],
             title: 'Description'
+        },
+        description_de: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description De'
         },
         email: {
             anyOf: [
@@ -11459,6 +11567,16 @@ export const ReviewResponseSchema = {
                 }
             ],
             title: 'Comment'
+        },
+        comment_localized: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/LocalizedText'
+                },
+                {
+                    type: 'null'
+                }
+            ]
         },
         service_used: {
             anyOf: [

@@ -106,7 +106,7 @@ test.describe("German pricing and legal pages", () => {
       main.getByRole("heading", { name: "1. Verantwortlicher" }),
     ).toBeVisible()
     await expect(main).toContainText("Art. 6 Abs. 1 lit. b")
-    await expect(main).toContainText("Stand: 10. Dezember 2026")
+    await expect(main).toContainText("Stand: 12. Dezember 2026")
     const row = page.getByRole("row", { name: /Transaktions-E-Mails/ })
     await expect(row.getByRole("cell").first()).toHaveText("Resend")
     await expect(main.getByRole("link", { name: "Impressum" })).toHaveAttribute(

@@ -81,8 +81,8 @@
         ],
         [
           "Anthropic PBC",
-          "AI translation and analysis of uploaded documents (Claude API)",
-          "Text extracted from uploaded documents"
+          "AI translation and analysis of uploaded documents; machine translation of professionals' bios and reviews (Claude API)",
+          "Text extracted from uploaded documents; bios and reviews in the professionals directory"
         ],
         [
           "Stripe",
@@ -103,6 +103,7 @@
         "Page type, hostname, referring domain, browser and device details, IP address (used transiently, not stored; see section 5)"
       ],
       "anthropic": "Text extracted from uploaded documents is sent to Anthropic only to generate the translation and analysis you request, via Anthropic's commercial API.",
+      "anthropicProfessionals": "Bios of professionals in our directory, and the reviews users write about them, may be machine-translated by Anthropic (via the Claude API) so they can be read in English and German. The original text is kept unchanged and can be shown at any time.",
       "hosting": "Our backend and your uploaded documents are hosted by Hetzner in the EU. Some processors (Anthropic, Vercel, Stripe, Sentry and Resend) are based in the United States.",
       "hostingTurnstile": "Cloudflare, which runs the bot check on signup, is also based in the United States.",
       "hostingAnalytics": "Umami Software, Inc. is also based in the United States, but our analytics data is hosted in its EU region.",

@@ -48,6 +48,7 @@ interface IProcessorsCopy {
   turnstileRow: Row
   analyticsRow: Row
   anthropic: string
+  anthropicProfessionals: string
   hosting: string
   hostingTurnstile: string
   hostingAnalytics: string
@@ -81,7 +82,7 @@ interface IPrivacyCopy {
                               Constants
 ******************************************************************************/
 
-const LAST_UPDATED = "2026-12-10T12:00:00Z"
+const LAST_UPDATED = "2026-12-12T12:00:00Z"
 
 /******************************************************************************
                               Components
@@ -151,6 +152,9 @@ function ProcessorsSection(props: Readonly<{ copy: IProcessorsCopy }>) {
             retention period on Anthropic's side. Do not publish these
             claims before they are verified. */}
       </p>
+      {/* Pending the lawyer's review (task #323: machine translation of
+          professionals' bios and reviews). */}
+      <p>{copy.anthropicProfessionals}</p>
       <p>
         {copy.hosting}
         {IS_TURNSTILE_CONFIGURED && ` ${copy.hostingTurnstile}`}

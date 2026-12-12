@@ -55,6 +55,20 @@ def enable_mvp_feature_flags(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def no_content_translation_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never send bios or reviews to the real AI provider from a test.
+
+    Professional profiles translate on view (task #323); tests that exercise
+    translation patch in a fake client and fake call themselves.
+    """
+    from app.services import content_translation_service
+
+    monkeypatch.setattr(
+        content_translation_service, "_get_anthropic_client", lambda: None
+    )
+
+
+@pytest.fixture(autouse=True)
 def clear_client_cookies(request: pytest.FixtureRequest) -> None:
     """Clear the module-scoped client's cookie jar before each test.
 

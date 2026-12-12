@@ -39,6 +39,7 @@ from app.models.article import (
 from app.models.audit_log import AuditLog
 from app.models.base import Base
 from app.models.calculator import HiddenCostCalculation
+from app.models.content_translation import ContentTranslation
 from app.models.contract import ContractAnalysis
 from app.models.document import (
     Document,
@@ -124,6 +125,7 @@ __all__ = [
     "ArticleRating",
     "ArticleStatus",
     "Base",
+    "ContentTranslation",
     "DifficultyLevel",
     "Feedback",
     "FeedbackCategory",

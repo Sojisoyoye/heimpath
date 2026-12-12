@@ -43,7 +43,7 @@ def create_sample_professional(
         name=name,
         type=professional_type,
         city=city,
-        languages="German, English",
+        languages=["de", "en"],
         description="Test professional description.",
         email="test@example.de",
         is_verified=True,
@@ -110,18 +110,18 @@ def test_list_professionals_filter_by_city(client: TestClient, db: Session) -> N
 def test_list_professionals_filter_by_language(client: TestClient, db: Session) -> None:
     """Test filtering professionals by language."""
     create_sample_professional(db)
-    # Default languages is "German, English"
+    # Default languages are ["de", "en"]
 
     r = client.get(
         f"{settings.API_V1_STR}/professionals/",
-        params={"language": "English", "page_size": 100},
+        params={"language": "en", "page_size": 100},
     )
 
     assert r.status_code == 200
     data = r.json()
     assert data["total"] > 0
     for prof in data["data"]:
-        assert "English" in prof["languages"]
+        assert "en" in prof["languages"]
 
 
 def test_list_professionals_filter_by_min_rating(
@@ -298,7 +298,7 @@ def test_review_response_does_not_expose_user_id(
 def test_get_filter_options(client: TestClient, db: Session) -> None:
     """Test GET /professionals/filters returns cities and languages."""
     create_sample_professional(db, city="Munich")
-    # Default languages is "German, English"
+    # Default languages are ["de", "en"]
 
     r = client.get(f"{settings.API_V1_STR}/professionals/filters")
 
@@ -307,8 +307,8 @@ def test_get_filter_options(client: TestClient, db: Session) -> None:
     assert "cities" in data
     assert "languages" in data
     assert "Munich" in data["cities"]
-    assert "German" in data["languages"]
-    assert "English" in data["languages"]
+    assert "de" in data["languages"]
+    assert "en" in data["languages"]
 
 
 def test_create_review_with_structured_fields(client: TestClient, db: Session) -> None:
@@ -685,7 +685,7 @@ def test_create_professional_requires_superuser(
             "name": "Test Lawyer",
             "type": "lawyer",
             "city": "Berlin",
-            "languages": "German",
+            "languages": ["de"],
         },
         headers=headers,
     )
@@ -703,7 +703,7 @@ def test_create_professional_as_superuser(
             "name": "Notary Weber",
             "type": "notary",
             "city": "Hamburg",
-            "languages": "German, English",
+            "languages": ["de", "en"],
             "email": "weber@notary.de",
             "is_verified": True,
         },

@@ -5,7 +5,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
-from app.api.deps import CurrentUser, SessionDep, get_current_active_superuser
+from app.api.deps import (
+    CurrentUser,
+    RequestLanguage,
+    SessionDep,
+    get_current_active_superuser,
+)
 from app.models import User
 from app.schemas.professional import (
     ContactInquiryCreateRequest,
@@ -20,7 +25,7 @@ from app.schemas.professional import (
     SavedProfessionalListResponse,
     SavedProfessionalResponse,
 )
-from app.services import professional_service, rate_limit_service
+from app.services import professional_i18n, professional_service, rate_limit_service
 
 SuperUser = Annotated[User, Depends(get_current_active_superuser)]
 
@@ -34,7 +39,10 @@ router = APIRouter(prefix="/professionals", tags=["professionals"])
 
 @router.get("/filters")
 async def get_filter_options(session: SessionDep) -> dict:
-    """Get available filter values (cities and languages) from the directory."""
+    """Get available filter values from the directory.
+
+    Languages are ISO 639-1 codes; the frontend shows their names.
+    """
     cities = professional_service.get_available_cities(session)
     languages = professional_service.get_available_languages(session)
     return {"cities": cities, "languages": languages}
@@ -43,6 +51,7 @@ async def get_filter_options(session: SessionDep) -> dict:
 @router.get("/")
 async def list_professionals(
     session: SessionDep,
+    reader_language: RequestLanguage,
     type: str | None = None,
     city: str | None = None,
     language: str | None = None,
@@ -53,7 +62,11 @@ async def list_professionals(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ProfessionalListResponse:
-    """Get paginated list of professionals with optional filters."""
+    """Get paginated list of professionals with optional filters.
+
+    ``language`` filters by a spoken language (ISO 639-1 code). Bios come in
+    the reader's language when a translation is already cached.
+    """
     professionals, total = professional_service.get_professionals(
         session,
         professional_type=type,
@@ -64,7 +77,15 @@ async def list_professionals(
         page=page,
         page_size=page_size,
     )
-    data = [ProfessionalResponse.model_validate(p) for p in professionals]
+    bios = await professional_i18n.localize_bios(
+        session, professionals, reader_language
+    )
+    data = [
+        ProfessionalResponse.model_validate(p).model_copy(
+            update={"description_localized": bios.get(p.id)}
+        )
+        for p in professionals
+    ]
     return ProfessionalListResponse(
         data=data,
         count=len(data),
@@ -89,8 +110,14 @@ async def get_saved_professionals(
 async def get_professional(
     professional_id: uuid.UUID,
     session: SessionDep,
+    language: RequestLanguage,
 ) -> ProfessionalDetailResponse:
-    """Get professional detail with reviews."""
+    """Get professional detail with reviews.
+
+    The bio and review comments come in the reader's language as well
+    (``*_localized``): the professional's own German bio, or a machine
+    translation made on first view and cached. The originals are unchanged.
+    """
     try:
         professional = professional_service.get_professional_by_id(
             session, professional_id
@@ -104,12 +131,20 @@ async def get_professional(
     reviews = professional_service.get_reviews_for_professional(
         session, professional_id
     )
-    review_responses = [ReviewResponse.model_validate(r) for r in reviews]
+    bio, comments = await professional_i18n.localize_profile(
+        session, professional, reviews, language
+    )
+    review_responses = [
+        ReviewResponse.model_validate(r).model_copy(
+            update={"comment_localized": comments.get(r.id)}
+        )
+        for r in reviews
+    ]
 
     return ProfessionalDetailResponse(
         **ProfessionalResponse.model_validate(professional).model_dump(),
         reviews=review_responses,
-    )
+    ).model_copy(update={"description_localized": bio})
 
 
 # ---------------------------------------------------------------------------

@@ -15,7 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import ENUM as PgEnum
-from sqlalchemy.dialects.postgresql import JSON, UUID
+from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID
 from sqlalchemy.orm import relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -71,8 +71,13 @@ class Professional(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     name = Column(String(255), nullable=False)
     type = Column(_professional_type_enum, nullable=False, index=True)
     city = Column(String(255), nullable=False, index=True)
-    languages = Column(String(500), nullable=False)
+    # ISO 639-1 codes ("de", "en"); values the migration could not map
+    # from the old free-text column are kept as written.
+    languages = Column(JSONB, nullable=False, default=list)
+    # The bio as the professional wrote it (any language) ...
     description = Column(Text, nullable=True)
+    # ... and an optional German bio they provide themselves (task #323).
+    description_de = Column(Text, nullable=True)
     email = Column(String(255), nullable=True)
     phone = Column(String(50), nullable=True)
     website = Column(String(500), nullable=True)

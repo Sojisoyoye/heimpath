@@ -13,7 +13,8 @@ from app.models.professional import Professional, ProfessionalType
 
 logger = logging.getLogger(__name__)
 
-LANG_DE_EN = "German, English"
+# ISO 639-1 codes; the app shows their names in the reader's language.
+LANG_DE_EN = ["de", "en"]
 
 PROFESSIONALS: list[dict] = [
     # --- Lawyers ---
@@ -26,6 +27,12 @@ PROFESSIONALS: list[dict] = [
             "Specializes in German real estate law with over 15 years of experience "
             "helping international buyers navigate property transactions."
         ),
+        # Her own German bio: German readers see it instead of a machine
+        # translation.
+        "description_de": (
+            "Spezialisiert auf deutsches Immobilienrecht, mit über 15 Jahren "
+            "Erfahrung in der Begleitung internationaler Käufer beim Immobilienkauf."
+        ),
         "email": "fischer@example-law.de",
         "phone": "+49 30 1234567",
         "website": "https://fischer-law.example.de",
@@ -34,7 +41,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Mehmet Yılmaz",
         "type": ProfessionalType.LAWYER.value,
         "city": "Munich",
-        "languages": "German, English, Turkish",
+        "languages": ["de", "en", "tr"],
         "description": (
             "Real estate attorney focusing on cross-border property acquisitions "
             "and investment structures for foreign nationals."
@@ -46,7 +53,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Sarah O'Brien",
         "type": ProfessionalType.LAWYER.value,
         "city": "Frankfurt",
-        "languages": "German, English, French",
+        "languages": ["de", "en", "fr"],
         "description": (
             "Bilingual property lawyer assisting expats with due diligence, "
             "contract review, and title registration in Hesse."
@@ -71,7 +78,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Maria Gonzalez-Schmidt",
         "type": ProfessionalType.NOTARY.value,
         "city": "Hamburg",
-        "languages": "German, English, Spanish",
+        "languages": ["de", "en", "es"],
         "description": (
             "Notary specializing in international property transactions "
             "with a focus on Latin American and European buyers."
@@ -95,7 +102,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Li Wei Chen",
         "type": ProfessionalType.TAX_ADVISOR.value,
         "city": "Frankfurt",
-        "languages": "German, English, Mandarin",
+        "languages": ["de", "en", "zh"],
         "description": (
             "Tax advisor specializing in real estate taxation for international "
             "investors, including property transfer tax and rental income."
@@ -108,7 +115,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Fatima Al-Rashid",
         "type": ProfessionalType.TAX_ADVISOR.value,
         "city": "Düsseldorf",
-        "languages": "German, English, Arabic",
+        "languages": ["de", "en", "ar"],
         "description": (
             "Certified tax advisor helping property buyers understand German "
             "tax obligations, depreciation benefits, and deductions."
@@ -145,7 +152,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Yuki Tanaka",
         "type": ProfessionalType.MORTGAGE_BROKER.value,
         "city": "Munich",
-        "languages": "German, English, Japanese",
+        "languages": ["de", "en", "ja"],
         "description": (
             "Mortgage specialist connecting international buyers with German "
             "lenders. Expert in KfW financing and energy-efficient properties."
@@ -157,7 +164,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Elena Petrova",
         "type": ProfessionalType.MORTGAGE_BROKER.value,
         "city": "Hamburg",
-        "languages": "German, English, Russian",
+        "languages": ["de", "en", "ru"],
         "description": (
             "Certified financial advisor helping foreign nationals navigate "
             "the German mortgage market with access to 300+ lending partners."
@@ -169,7 +176,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Marco Rossi",
         "type": ProfessionalType.REAL_ESTATE_AGENT.value,
         "city": "Munich",
-        "languages": "German, English, Italian",
+        "languages": ["de", "en", "it"],
         "description": (
             "Licensed real estate agent specializing in residential properties "
             "for international buyers in Munich and surrounding areas."
@@ -182,7 +189,7 @@ PROFESSIONALS: list[dict] = [
         "name": "Priya Sharma",
         "type": ProfessionalType.REAL_ESTATE_AGENT.value,
         "city": "Berlin",
-        "languages": "German, English, Hindi",
+        "languages": ["de", "en", "hi"],
         "description": (
             "Berlin-based agent with deep knowledge of emerging neighborhoods "
             "and investment opportunities for international buyers."
@@ -216,7 +223,9 @@ def seed_professionals(session: Session) -> None:
 
     inserted = 0
     for data in PROFESSIONALS:
-        professional = Professional(**data, is_verified=True)
+        professional = Professional(
+            **{**data, "languages": list(data["languages"])}, is_verified=True
+        )
         session.add(professional)
         inserted += 1
 

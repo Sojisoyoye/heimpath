@@ -3481,7 +3481,9 @@ export class PortfolioService {
 export class ProfessionalsService {
     /**
      * Get Filter Options
-     * Get available filter values (cities and languages) from the directory.
+     * Get available filter values from the directory.
+     *
+     * Languages are ISO 639-1 codes; the frontend shows their names.
      * @returns unknown Successful Response
      * @throws ApiError
      */
@@ -3495,6 +3497,9 @@ export class ProfessionalsService {
     /**
      * List Professionals
      * Get paginated list of professionals with optional filters.
+     *
+     * ``language`` filters by a spoken language (ISO 639-1 code). Bios come in
+     * the reader's language when a translation is already cached.
      * @param data The data for the request.
      * @param data.type
      * @param data.city
@@ -3561,6 +3566,10 @@ export class ProfessionalsService {
     /**
      * Get Professional
      * Get professional detail with reviews.
+     *
+     * The bio and review comments come in the reader's language as well
+     * (``*_localized``): the professional's own German bio, or a machine
+     * translation made on first view and cached. The originals are unchanged.
      * @param data The data for the request.
      * @param data.professionalId
      * @returns ProfessionalDetailResponse Successful Response
