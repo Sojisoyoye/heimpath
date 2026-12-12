@@ -4,6 +4,7 @@
     "label": "Language",
     "en": "English",
     "de": "Deutsch",
+    "switchLabel": "Language: {{language}}",
     "description": "The language for HeimPath and our emails to you."
   },
   "notSet": "Not set",

@@ -11,7 +11,9 @@
   },
   "header": {
     "pricing": "Preise",
-    "dashboard": "Zum Dashboard"
+    "dashboard": "Zum Dashboard",
+    "dashboardShort": "Dashboard",
+    "checkFreeShort": "Kostenlos prüfen"
   },
   "menu": {
     "open": "Menü öffnen",

@@ -5,6 +5,7 @@ import { STATE_COUNT } from "@/common/constants/marketing"
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
 import { passLaunchNote } from "@/common/utils/passCopy"
 import { Appearance } from "@/components/Common/Appearance"
+import { LanguageSwitch } from "@/components/Common/LanguageSwitch"
 import { Logo } from "@/components/Common/Logo"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { Footer } from "./Footer"
@@ -111,7 +112,8 @@ function AuthLayout(props: IProps) {
           <div className="lg:hidden">
             <Logo variant="full" />
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitch />
             <Appearance />
           </div>
         </div>

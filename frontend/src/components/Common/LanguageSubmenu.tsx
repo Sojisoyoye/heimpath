@@ -5,19 +5,15 @@
 
 import { useTranslation } from "react-i18next"
 
+import { LanguageOptions } from "@/components/Common/LanguageSwitch"
 import {
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu"
-import { isLocale, SUPPORTED_LOCALES } from "@/i18n"
-import { useLanguage } from "@/i18n/useLanguage"
 
 function LanguageSubmenu() {
   const { t } = useTranslation()
-  const { locale, setLanguage } = useLanguage()
 
   return (
     <DropdownMenuSub>
@@ -25,23 +21,7 @@ function LanguageSubmenu() {
         {t("language.label")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
-        <DropdownMenuRadioGroup
-          value={locale}
-          onValueChange={(value) => {
-            if (isLocale(value)) void setLanguage(value)
-          }}
-        >
-          {SUPPORTED_LOCALES.map((option) => (
-            <DropdownMenuRadioItem
-              key={option}
-              value={option}
-              lang={option}
-              data-testid={`language-${option}`}
-            >
-              {t(`language.${option}`)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <LanguageOptions testIdPrefix="language" />
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   )
