@@ -193,7 +193,7 @@ TYPED_ANALYSIS_TYPES: frozenset[str] = frozenset(
 )
 
 
-PDF_MAGIC = b"%PDF"
+PDF_MAGIC = b"%PDF-"
 
 
 def validate_pdf_bytes(content: bytes) -> None:

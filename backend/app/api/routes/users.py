@@ -331,7 +331,7 @@ async def upload_avatar(
             detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
         )
 
-    data = await file.read()
+    data = await file.read(MAX_AVATAR_SIZE_BYTES + 1)
     if len(data) > MAX_AVATAR_SIZE_BYTES:
         raise HTTPException(
             status_code=400,

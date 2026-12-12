@@ -202,11 +202,24 @@ async def upload_document(
             detail="Only PDF files are accepted",
         )
 
-    content = await file.read()
+    max_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+    content = await file.read(max_bytes + 1)
     if not content:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file is empty",
+        )
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"File exceeds maximum size of {settings.MAX_FILE_SIZE_MB} MB",
+        )
+    try:
+        document_service.validate_pdf_bytes(content)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
         )
 
     is_premium = has_paid_access(current_user)

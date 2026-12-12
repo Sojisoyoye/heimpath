@@ -215,7 +215,7 @@ async def analyze_contract(
             detail="Only PDF files are accepted",
         )
 
-    file_bytes = await file.read()
+    file_bytes = await file.read(_MAX_FILE_SIZE + 1)
     if len(file_bytes) > _MAX_FILE_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,

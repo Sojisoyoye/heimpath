@@ -230,6 +230,10 @@ class TestValidatePdfBytes:
         with pytest.raises(ValueError, match="does not appear to be a valid PDF"):
             validate_pdf_bytes(js_bytes)
 
+    def test_prefix_without_hyphen_raises(self) -> None:
+        with pytest.raises(ValueError, match="does not appear to be a valid PDF"):
+            validate_pdf_bytes(b"%PDF 1.4 not valid header")
+
 
 # ── M6: Stored filename path sanitization ────────────────────────────────────
 

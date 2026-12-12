@@ -137,6 +137,71 @@ class TestDocumentUpload:
         assert r.status_code == 400
         assert "valid PDF" in r.json()["detail"]
 
+    def test_upload_fake_pdf_magic_bytes_returns_400_before_save(
+        self, client: TestClient, normal_user_token_headers: dict[str, str]
+    ) -> None:
+        """Fake PDF lacking %PDF- magic bytes is rejected before save_upload runs."""
+        mock_save = AsyncMock()
+        with (
+            _patch_upload_burst,
+            _patch_upload_hourly,
+            patch(
+                "app.api.routes.documents.document_service.save_upload",
+                mock_save,
+            ),
+        ):
+            r = client.post(
+                f"{BASE}/upload",
+                headers=normal_user_token_headers,
+                files={
+                    "file": (
+                        "fake.pdf",
+                        io.BytesIO(b"%PDF not-a-real-pdf"),
+                        "application/pdf",
+                    )
+                },
+            )
+        assert r.status_code == 400
+        assert "valid PDF" in r.json()["detail"]
+        mock_save.assert_not_called()
+
+    def test_upload_oversize_pdf_returns_400_with_bounded_read(
+        self, client: TestClient, normal_user_token_headers: dict[str, str]
+    ) -> None:
+        """Oversize PDF is rejected with bounded read before save_upload runs."""
+        mock_save = AsyncMock()
+        read_sizes: list[int] = []
+        from starlette.datastructures import UploadFile
+
+        original_read = UploadFile.read
+
+        async def spy_read(self: UploadFile, size: int = -1) -> bytes:
+            read_sizes.append(size)
+            return await original_read(self, size)
+
+        oversize = b"%PDF-1.4\n" + b"x" * (1024 * 1024 + 10)
+        with (
+            _patch_upload_burst,
+            _patch_upload_hourly,
+            patch("app.api.routes.documents.settings.MAX_FILE_SIZE_MB", 1),
+            patch(
+                "app.api.routes.documents.document_service.save_upload",
+                mock_save,
+            ),
+            patch.object(UploadFile, "read", spy_read),
+        ):
+            r = client.post(
+                f"{BASE}/upload",
+                headers=normal_user_token_headers,
+                files={
+                    "file": ("huge.pdf", io.BytesIO(oversize), "application/pdf"),
+                },
+            )
+        assert r.status_code == 400
+        assert "File exceeds maximum size of 1 MB" in r.json()["detail"]
+        assert read_sizes == [1024 * 1024 + 1]
+        mock_save.assert_not_called()
+
 
 class TestRetryDocumentProcessing:
     def _make_failed_document(
