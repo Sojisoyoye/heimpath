@@ -14,6 +14,7 @@ import {
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { requireFeature } from "@/common/utils/featureGuard"
+import { AnalysisLanguageNotice } from "@/components/Common/AnalysisLanguageNotice"
 import ErrorBoundary from "@/components/Common/ErrorBoundary"
 import { LegalDisclaimer } from "@/components/Common/LegalDisclaimer"
 import {
@@ -32,8 +33,10 @@ import { useDocumentActions } from "@/components/Documents/useDocumentActions"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useReanalyzeDocument } from "@/hooks/mutations"
 import { useDocument } from "@/hooks/queries"
 import { i18next } from "@/i18n"
+import type { DocumentTranslation } from "@/models/document"
 
 /******************************************************************************
                               Route
@@ -46,6 +49,19 @@ export const Route = createFileRoute("/_layout/documents/$documentId")({
     meta: [{ title: i18next.t("documents:page.detailMetaTitle") }],
   }),
 })
+
+/******************************************************************************
+                              Functions
+******************************************************************************/
+
+/** True when the translation holds text written by the AI analyses. */
+function hasAiAnalysis(translation: DocumentTranslation): boolean {
+  return Boolean(
+    translation.kaufvertragAnalysis ||
+      translation.typeAnalysis ||
+      translation.clausesDetected.some((clause) => clause.riskReason),
+  )
+}
 
 /******************************************************************************
                               Components
@@ -61,6 +77,7 @@ function DocumentDetailPage() {
   const { t: tDisclaimer } = useTranslation("disclaimer")
   const { deleteDocument, shareDocument, isDeleting, isSharing } =
     useDocumentActions()
+  const { mutate: reanalyze, isPending: isReanalyzing } = useReanalyzeDocument()
 
   // Functions
 
@@ -172,6 +189,13 @@ function DocumentDetailPage() {
       {/* Translation content (only when completed) */}
       {isCompleted && translation && (
         <>
+          {hasAiAnalysis(translation) && (
+            <AnalysisLanguageNotice
+              language={translation.language ?? "en"}
+              isPending={isReanalyzing}
+              onRerun={() => reanalyze(documentId)}
+            />
+          )}
           <LegalDisclaimer variant="legal">
             {tDisclaimer("aiOutput")}
           </LegalDisclaimer>

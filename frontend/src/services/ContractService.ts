@@ -92,6 +92,17 @@ class ContractServiceClass {
   }
 
   /**
+   * Write a saved analysis again in the app's current language
+   */
+  async reanalyzeAnalysis(analysisId: string): Promise<ContractAnalysis> {
+    const response = await request<Record<string, unknown>>(OpenAPI, {
+      method: "POST",
+      url: PATHS.CONTRACTS.REANALYZE(analysisId),
+    })
+    return transformKeys<ContractAnalysis>(response)
+  }
+
+  /**
    * Retrieve a shared contract analysis by share_id (no auth)
    */
   async getSharedAnalysis(shareId: string): Promise<ContractSharedPreview> {

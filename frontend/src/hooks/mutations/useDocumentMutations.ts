@@ -4,8 +4,10 @@
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import useCustomToast from "@/hooks/useCustomToast"
 import { queryKeys } from "@/query/queryKeys"
 import { DocumentService } from "@/services/DocumentService"
+import { reanalysisErrorMessage } from "./reanalysisError"
 
 interface UploadDocumentArgs {
   file: File
@@ -55,6 +57,28 @@ export function useShareDocument() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.documents.detail(documentId),
       })
+    },
+  })
+}
+
+/**
+ * Write a document's AI analyses again in the current UI language
+ */
+export function useReanalyzeDocument() {
+  const queryClient = useQueryClient()
+  const { showErrorToast } = useCustomToast()
+
+  return useMutation({
+    mutationFn: (documentId: string) =>
+      DocumentService.reanalyzeDocument(documentId),
+    onSuccess: (document, documentId) => {
+      queryClient.setQueryData(queryKeys.documents.detail(documentId), document)
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.documents.translation(documentId),
+      })
+    },
+    onError: (err) => {
+      showErrorToast(reanalysisErrorMessage(err))
     },
   })
 }

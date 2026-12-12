@@ -3906,6 +3906,12 @@ export type ContractsDeleteContractAnalysisData = {
 
 export type ContractsDeleteContractAnalysisResponse = (void);
 
+export type ContractsReanalyzeContractAnalysisData = {
+    analysisId: string;
+};
+
+export type ContractsReanalyzeContractAnalysisResponse = (ContractAnalysisResponse);
+
 export type ContractsShareContractAnalysisData = {
     analysisId: string;
 };
@@ -3956,6 +3962,12 @@ export type DocumentsDeleteDocumentData = {
 };
 
 export type DocumentsDeleteDocumentResponse = (void);
+
+export type DocumentsReanalyzeDocumentData = {
+    documentId: string;
+};
+
+export type DocumentsReanalyzeDocumentResponse = (DocumentDetailResponse);
 
 export type DocumentsShareDocumentData = {
     documentId: string;

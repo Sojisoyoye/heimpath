@@ -143,6 +143,7 @@ export const PATHS = {
     DELETE: (id: string) => `${API_V1}/documents/${id}`,
     TRANSLATION: (id: string) => `${API_V1}/documents/${id}/translation`,
     STATUS: (id: string) => `${API_V1}/documents/${id}/status`,
+    REANALYZE: (id: string) => `${API_V1}/documents/${id}/reanalyze`,
   },
 
   // Notifications
@@ -232,6 +233,7 @@ export const PATHS = {
     LIST: `${API_V1}/contracts/`,
     DETAIL: (id: string) => `${API_V1}/contracts/${id}`,
     SHARE: (id: string) => `${API_V1}/contracts/${id}/share`,
+    REANALYZE: (id: string) => `${API_V1}/contracts/${id}/reanalyze`,
     SHARED: (shareId: string) => `${API_V1}/contracts/shared/${shareId}`,
   },
 
