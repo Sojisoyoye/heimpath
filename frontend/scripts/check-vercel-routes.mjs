@@ -79,6 +79,24 @@ if (!stagingNoindex) {
   console.error("vercel.json: staging.heimpath.com has no noindex header")
   process.exit(1)
 }
+const globalHeadersRule = vercel.headers?.find(
+  (rule) => rule.source === "/(.*)" && !rule.has,
+)
+const globalHeaderKeys = new Set(
+  globalHeadersRule?.headers?.map((h) => h.key.toLowerCase()) ?? [],
+)
+for (const required of [
+  "x-frame-options",
+  "x-content-type-options",
+  "referrer-policy",
+  "permissions-policy",
+  "content-security-policy",
+]) {
+  if (!globalHeaderKeys.has(required)) {
+    console.error(`vercel.json: missing global security header ${required}`)
+    process.exit(1)
+  }
+}
 // Crawlers and chat apps ask for these fixed paths, whatever index.html says.
 for (const icon of ["favicon.ico", "apple-touch-icon.png"]) {
   if (!existsSync(join(root, "dist", icon))) {
