@@ -19,7 +19,7 @@ class ContractAnalysis(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
     filename = Column(String(255), nullable=False)
-    share_id = Column(String(12), unique=True, index=True, nullable=True)
+    share_id = Column(String(32), unique=True, index=True, nullable=True)
 
     # Analysis results stored as JSON
     summary = Column(Text, nullable=True)

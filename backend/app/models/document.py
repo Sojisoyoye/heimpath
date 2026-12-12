@@ -123,7 +123,7 @@ class Document(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     notification_retry_at = Column(DateTime(timezone=True), nullable=True)
 
     # Sharing
-    share_id = Column(String(12), unique=True, index=True, nullable=True)
+    share_id = Column(String(32), unique=True, index=True, nullable=True)
 
     # Relationships
     translation = relationship(

@@ -1,12 +1,14 @@
 """Migration c4a1e5d2b7f3: clear auto-created share links of saved calculations."""
 
-from collections.abc import Generator
+import secrets
+from collections.abc import Callable, Generator
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from sqlmodel import Session
 
+from app.core.db import engine
 from app.schemas.calculator import HiddenCostCalculationCreate
 from app.schemas.financing import FinancingAssessmentCreate
 from app.schemas.ownership_comparison import OwnershipComparisonRequest
@@ -35,6 +37,7 @@ def alembic_cfg(monkeypatch: pytest.MonkeyPatch) -> Generator[Config, None, None
     yield cfg
     # Leave the test database at head for the rest of the suite
     command.upgrade(cfg, "head")
+    engine.dispose()
 
 
 def _shared_records(db: Session) -> list[object]:
@@ -104,13 +107,29 @@ def _shared_records(db: Session) -> list[object]:
     ]
     for record in records:
         share_link_service.enable_share(db, record)  # type: ignore[arg-type]
+        # Links of that era were 12 characters; downgrading past 3f688d9d5981
+        # clears longer (current) ids, which the old columns cannot hold.
+        record.share_id = secrets.token_urlsafe(9)  # type: ignore[attr-defined]
+        db.add(record)
+    db.commit()
     return records
 
 
 def _share_ids(db: Session, records: list[object]) -> list[str | None]:
     for record in records:
         db.refresh(record)
-    return [record.share_id for record in records]  # type: ignore[attr-defined]
+    ids = [record.share_id for record in records]  # type: ignore[attr-defined]
+    # End the read transaction: a later migration alters these tables and
+    # would wait forever on the lock this session holds.
+    db.commit()
+    return ids
+
+
+def _migrate(step: Callable[[Config, str], None], cfg: Config, revision: str) -> None:
+    step(cfg, revision)
+    # 3f688d9d5981 changes the share_id column types; pooled connections keep
+    # prepared plans for the old types, which Postgres then refuses to run.
+    engine.dispose()
 
 
 def test_upgrade_clears_share_ids_and_downgrade_is_a_noop(
@@ -119,15 +138,15 @@ def test_upgrade_clears_share_ids_and_downgrade_is_a_noop(
     records = _shared_records(db)
     assert all(_share_ids(db, records))
 
-    command.downgrade(alembic_cfg, PREVIOUS)
+    _migrate(command.downgrade, alembic_cfg, PREVIOUS)
     # Downgrade changes no data (and must not fail)
     assert all(_share_ids(db, records))
 
-    command.upgrade(alembic_cfg, REVISION)
+    _migrate(command.upgrade, alembic_cfg, REVISION)
     assert _share_ids(db, records) == [None] * len(records)
 
     # Downgrading again keeps the links revoked; upgrading again is safe
-    command.downgrade(alembic_cfg, PREVIOUS)
+    _migrate(command.downgrade, alembic_cfg, PREVIOUS)
     assert _share_ids(db, records) == [None] * len(records)
-    command.upgrade(alembic_cfg, "head")
+    _migrate(command.upgrade, alembic_cfg, "head")
     assert _share_ids(db, records) == [None] * len(records)

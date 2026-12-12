@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 from fastapi import (
     APIRouter,
+    Depends,
     HTTPException,
     Query,
     UploadFile,
@@ -19,7 +20,12 @@ from fastapi import (
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import AsyncSessionDep, CurrentUser, RequestLanguage
+from app.api.deps import (
+    AsyncSessionDep,
+    CurrentUser,
+    RequestLanguage,
+    share_view_rate_limit,
+)
 from app.core.config import settings
 from app.core.data_retention import get_document_expiry
 from app.models.document import (
@@ -296,7 +302,11 @@ async def get_usage(
     )
 
 
-@router.get("/shared/{share_id}", response_model=DocumentDetailResponse)
+@router.get(
+    "/shared/{share_id}",
+    response_model=DocumentDetailResponse,
+    dependencies=[Depends(share_view_rate_limit)],
+)
 async def get_shared_document(
     share_id: str,
     session: AsyncSessionDep,

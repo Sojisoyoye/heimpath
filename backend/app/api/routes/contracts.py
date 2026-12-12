@@ -4,9 +4,14 @@ import logging
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 
-from app.api.deps import CurrentUser, RequestLanguage, SessionDep
+from app.api.deps import (
+    CurrentUser,
+    RequestLanguage,
+    SessionDep,
+    share_view_rate_limit,
+)
 from app.models.contract import ContractAnalysis
 from app.schemas.contract import (
     ClauseExplanation,
@@ -163,7 +168,11 @@ def _build_response(
 # ---------------------------------------------------------------------------
 
 
-@router.get("/shared/{share_id}", response_model=ContractSharedPreviewResponse)
+@router.get(
+    "/shared/{share_id}",
+    response_model=ContractSharedPreviewResponse,
+    dependencies=[Depends(share_view_rate_limit)],
+)
 async def get_shared_analysis(
     share_id: str,
     session: SessionDep,

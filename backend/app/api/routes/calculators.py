@@ -25,6 +25,7 @@ from app.api.deps import (
     RequestLanguage,
     SessionDep,
     public_share_headers,
+    share_view_rate_limit,
 )
 from app.models.notification import NotificationType
 from app.models.property_evaluation import PropertyEvaluation
@@ -117,7 +118,7 @@ async def compare_states(
 
 @router.get(
     "/hidden-costs/share/{share_id}",
-    dependencies=[Depends(public_share_headers)],
+    dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
     response_model=HiddenCostCalculationPublicResponse,
 )
 async def get_shared_calculation(
@@ -392,7 +393,7 @@ def _summaries_for(
 
 @router.get(
     "/property-evaluations/share/{share_id}",
-    dependencies=[Depends(public_share_headers)],
+    dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
     response_model=PropertyEvaluationPublicResponse,
 )
 async def get_shared_property_evaluation(
@@ -764,7 +765,7 @@ async def calculate_ownership_comparison(
 
 @router.get(
     "/ownership-comparison/share/{share_id}",
-    dependencies=[Depends(public_share_headers)],
+    dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
 )
 async def get_shared_ownership_comparison(
     share_id: str,

@@ -28,7 +28,7 @@ class OwnershipComparison(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     name = Column(String(255), nullable=True)
 
     # Shareable link identifier
-    share_id = Column(String(12), unique=True, index=True, nullable=True)
+    share_id = Column(String(32), unique=True, index=True, nullable=True)
 
     # Frozen inputs
     num_properties = Column(Integer, nullable=False)

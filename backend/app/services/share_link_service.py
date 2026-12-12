@@ -12,7 +12,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
-SHARE_ID_BYTES = 8  # secrets.token_urlsafe(8) -> 11 URL-safe characters
+SHARE_ID_BYTES = 16  # secrets.token_urlsafe(16) -> 22 URL-safe characters (128 bits)
 SHARE_ID_ATTEMPTS = 2
 
 # Sent on every public share-link response, errors included: shared views

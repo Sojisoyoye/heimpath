@@ -125,6 +125,8 @@ class ContentSizeLimitMiddleware:
 _LONG_TIMEOUT_PREFIXES: tuple[str, ...] = (
     f"{settings.API_V1_STR}/documents",
     f"{settings.API_V1_STR}/translations",
+    # Contract analysis runs inline and can take up to ~60s on long contracts.
+    f"{settings.API_V1_STR}/contracts",
 )
 
 _TIMEOUT_BODY = json.dumps(

@@ -9,7 +9,12 @@ import uuid
 from fastapi import APIRouter, Depends, status
 from sqlmodel import Session
 
-from app.api.deps import CurrentUser, get_db, public_share_headers
+from app.api.deps import (
+    CurrentUser,
+    get_db,
+    public_share_headers,
+    share_view_rate_limit,
+)
 from app.schemas.financing import (
     FinancingAssessmentCreate,
     FinancingAssessmentListResponse,
@@ -25,7 +30,7 @@ router = APIRouter(prefix="/financing", tags=["financing"])
 
 @router.get(
     "/eligibility/share/{share_id}",
-    dependencies=[Depends(public_share_headers)],
+    dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
     response_model=FinancingAssessmentPublicResponse,
 )
 async def get_shared_assessment(
