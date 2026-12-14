@@ -155,7 +155,7 @@ def _build_journey_response(journey: Journey, language: str) -> JourneyResponse:
     response_model=JourneyResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_journey(
+def create_journey(
     request: JourneyCreate,
     current_user: CurrentUser,
     language: RequestLanguage,
@@ -189,7 +189,7 @@ async def create_journey(
 
 
 @router.get("/", response_model=JourneysListResponse)
-async def list_journeys(
+def list_journeys(
     current_user: CurrentUser,
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -208,7 +208,7 @@ async def list_journeys(
 
 
 @router.get("/{journey_id}", response_model=JourneyDetailResponse)
-async def get_journey(
+def get_journey(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
     language: RequestLanguage,
@@ -261,7 +261,7 @@ async def get_journey(
 
 
 @router.patch("/{journey_id}", response_model=JourneyResponse)
-async def update_journey(
+def update_journey(
     journey_id: uuid.UUID,
     request: JourneyUpdate,
     current_user: CurrentUser,
@@ -295,7 +295,7 @@ async def update_journey(
 
 
 @router.get("/{journey_id}/progress", response_model=JourneyProgressResponse)
-async def get_journey_progress(
+def get_journey_progress(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -320,7 +320,7 @@ async def get_journey_progress(
 
 
 @router.get("/{journey_id}/next-step", response_model=NextStepResponse)
-async def get_next_step(
+def get_next_step(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
     language: RequestLanguage,
@@ -359,7 +359,7 @@ async def get_next_step(
     "/{journey_id}/steps/{step_id}",
     response_model=JourneyStepResponse,
 )
-async def update_step_status(
+def update_step_status(
     journey_id: uuid.UUID,
     step_id: uuid.UUID,
     request: JourneyStepUpdate,
@@ -427,7 +427,7 @@ async def update_step_status(
     "/{journey_id}/steps/{step_id}/tasks/{task_id}",
     response_model=JourneyTaskResponse,
 )
-async def update_task_status(
+def update_task_status(
     journey_id: uuid.UUID,
     step_id: uuid.UUID,
     task_id: uuid.UUID,
@@ -473,7 +473,7 @@ async def update_task_status(
 
 
 @router.delete("/{journey_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_journey(
+def delete_journey(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -499,7 +499,7 @@ async def delete_journey(
 
 
 @router.get("/{journey_id}/property-goals", response_model=PropertyGoals)
-async def get_property_goals(
+def get_property_goals(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -526,7 +526,7 @@ async def get_property_goals(
 
 
 @router.patch("/{journey_id}/property-goals", response_model=PropertyGoals)
-async def update_property_goals(
+def update_property_goals(
     journey_id: uuid.UUID,
     request: PropertyGoalsUpdate,
     current_user: CurrentUser,
