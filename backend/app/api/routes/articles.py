@@ -47,7 +47,7 @@ def _summary(article: Article, language: str) -> ArticleSummary:
     "/",
     dependencies=[Depends(content_cache_headers)],
 )
-async def list_articles(
+def list_articles(
     language: RequestLanguage,
     session: Session = Depends(get_db),
     category: ArticleCategory | None = None,
@@ -77,7 +77,7 @@ async def list_articles(
     "/search",
     dependencies=[Depends(content_cache_headers)],
 )
-async def search_articles(
+def search_articles(
     language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
     limit: int = Query(20, ge=1, le=100),
@@ -105,7 +105,7 @@ async def search_articles(
     "/categories",
     dependencies=[Depends(content_cache_headers)],
 )
-async def get_categories(
+def get_categories(
     session: Session = Depends(get_db),
 ) -> list[ArticleCategoryInfo]:
     """Get article categories with counts."""
@@ -113,7 +113,7 @@ async def get_categories(
 
 
 @router.get("/{slug}", response_model=ArticleDetailResponse)
-async def get_article(
+def get_article(
     slug: str,
     current_user: OptionalCurrentUser,
     language: RequestLanguage,
@@ -168,7 +168,7 @@ async def get_article(
     response_model=ArticleRatingResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def rate_article(
+def rate_article(
     slug: str,
     request: ArticleRatingRequest,
     current_user: CurrentUser,
@@ -203,7 +203,7 @@ async def rate_article(
     response_model=ArticleDetailResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_article(
+def create_article(
     request: ArticleCreateRequest,
     session: Session = Depends(get_db),
     _current_user=Depends(get_current_active_superuser),
@@ -221,7 +221,7 @@ async def create_article(
 
 
 @router.put("/{article_id}", response_model=ArticleDetailResponse)
-async def update_article(
+def update_article(
     article_id: uuid.UUID,
     request: ArticleUpdateRequest,
     session: Session = Depends(get_db),
@@ -252,7 +252,7 @@ async def update_article(
     "/{article_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_article(
+def delete_article(
     article_id: uuid.UUID,
     session: Session = Depends(get_db),
     _current_user=Depends(get_current_active_superuser),
