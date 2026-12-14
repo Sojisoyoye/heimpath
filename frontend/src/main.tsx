@@ -35,6 +35,15 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 // Initialize API client with base URL and token handler
 initializeApiClient()
 
+// Language (task #323): a /de URL, else the language picked on this device,
+// else English. The browser language is not used until the German
+// translations ship, so nobody gets German number formats in English copy.
+await initI18n(
+  (FEATURES.germanLanguage && localeFromPath(window.location.pathname)) ||
+    readDeviceLocale() ||
+    "en",
+)
+
 /** The address bar's URL in the current language ("/" <-> "/de"). */
 function localizedHref(): string | undefined {
   const { pathname, search, hash } = window.location
@@ -42,71 +51,53 @@ function localizedHref(): string | undefined {
   return next === pathname ? undefined : next + search + hash
 }
 
-function createAppRouter() {
-  return createRouter({
-    routeTree,
-    rewrite: localeRewrite,
-    context: { queryClient },
-    defaultPreloadStaleTime: 0,
-    scrollRestoration: true,
-  })
-}
+// A German device opening "/" lands on "/de" (and the reverse).
+const startHref = localizedHref()
+if (startHref) window.history.replaceState(window.history.state, "", startHref)
+
+const router = createRouter({
+  routeTree,
+  rewrite: localeRewrite,
+  context: { queryClient },
+  defaultPreloadStaleTime: 0,
+  scrollRestoration: true,
+})
+
+// Switching language moves pages with a German version to their /de URL, and
+// refetches data the API answers in the request language (plan steps).
+i18next.on("languageChanged", () => {
+  const href = localizedHref()
+  if (href) router.history.replace(href)
+  void queryClient.invalidateQueries()
+})
+
+// Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set.
+// Payloads only carry route templates, resolved by the router.
+initAnalytics((pathname) => resolveRouteTemplate(router, pathname))
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof createAppRouter>
+    router: typeof router
   }
 }
 
-async function bootstrap(): Promise<void> {
-  // Language (task #323): a /de URL, else the language picked on this device,
-  // else English. The browser language is not used until the German
-  // translations ship, so nobody gets German number formats in English copy.
-  await initI18n(
-    (FEATURES.germanLanguage && localeFromPath(window.location.pathname)) ||
-      readDeviceLocale() ||
-      "en",
-  )
+// <HeadContent /> renders the title, meta and canonical tags of every route
+// (root defaults included); drop the static copies so each appears once.
+removeStaticHeadTags()
 
-  // A German device opening "/" lands on "/de" (and the reverse).
-  const startHref = localizedHref()
-  if (startHref)
-    window.history.replaceState(window.history.state, "", startHref)
-
-  const router = createAppRouter()
-
-  // Switching language moves pages with a German version to their /de URL, and
-  // refetches data the API answers in the request language (plan steps).
-  i18next.on("languageChanged", () => {
-    const href = localizedHref()
-    if (href) router.history.replace(href)
-    void queryClient.invalidateQueries()
-  })
-
-  // Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set.
-  // Payloads only carry route templates, resolved by the router.
-  initAnalytics((pathname) => resolveRouteTemplate(router, pathname))
-
-  // <HeadContent /> renders the title, meta and canonical tags of every route
-  // (root defaults included); drop the static copies so each appears once.
-  removeStaticHeadTags()
-
-  ReactDOM.createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <ThemeProvider
-        defaultTheme="light"
-        storageKey="heimpath-theme"
-        legacyStorageKey="vite-ui-theme"
-      >
-        <QueryClientProvider client={queryClient}>
-          <LocaleRoot>
-            <RouterProvider router={router} />
-          </LocaleRoot>
-          <Toaster richColors closeButton />
-        </QueryClientProvider>
-      </ThemeProvider>
-    </StrictMode>,
-  )
-}
-
-void bootstrap()
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <ThemeProvider
+      defaultTheme="light"
+      storageKey="heimpath-theme"
+      legacyStorageKey="vite-ui-theme"
+    >
+      <QueryClientProvider client={queryClient}>
+        <LocaleRoot>
+          <RouterProvider router={router} />
+        </LocaleRoot>
+        <Toaster richColors closeButton />
+      </QueryClientProvider>
+    </ThemeProvider>
+  </StrictMode>,
+)
