@@ -67,9 +67,3 @@ function SharedEvaluationPage() {
     </SharedResultPage>
   )
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedEvaluationPage

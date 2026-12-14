@@ -286,5 +286,3 @@ function DocumentDetailPageWithBoundary() {
     </ErrorBoundary>
   )
 }
-
-export default DocumentDetailPageWithBoundary

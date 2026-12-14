@@ -62,9 +62,3 @@ function SharedFinancingPage() {
     </SharedResultPage>
   )
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedFinancingPage

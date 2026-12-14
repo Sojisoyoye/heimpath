@@ -26,9 +26,3 @@ export const Route = createFileRoute("/shared")({
 function SharedLayout() {
   return <Outlet />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedLayout

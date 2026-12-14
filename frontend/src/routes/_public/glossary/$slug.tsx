@@ -71,9 +71,3 @@ function GlossaryTermPage() {
 
   return <GlossaryDetail term={term} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default GlossaryTermPage

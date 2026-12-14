@@ -61,9 +61,3 @@ function SharedHiddenCostsPage() {
     </SharedResultPage>
   )
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedHiddenCostsPage

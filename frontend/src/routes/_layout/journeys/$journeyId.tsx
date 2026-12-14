@@ -39,9 +39,3 @@ function GatedJourneyLayout() {
   if (!hasPaidAccess(user)) return <ReadOnlyJourney journeyId={journeyId} />
   return <JourneyLayout />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default JourneyLayout

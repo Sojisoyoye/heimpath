@@ -38,7 +38,7 @@ initializeApiClient()
 // Language (task #323): a /de URL, else the language picked on this device,
 // else English. The browser language is not used until the German
 // translations ship, so nobody gets German number formats in English copy.
-initI18n(
+await initI18n(
   (FEATURES.germanLanguage && localeFromPath(window.location.pathname)) ||
     readDeviceLocale() ||
     "en",

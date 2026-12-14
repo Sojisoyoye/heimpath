@@ -71,9 +71,3 @@ function ArticleDetailPage() {
 
   return <ArticleDetail article={article} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default ArticleDetailPage

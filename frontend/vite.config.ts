@@ -38,12 +38,68 @@ function passPriceHtml(vatMode: string | undefined): Plugin {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, isSsrBuild }) => ({
   build: {
     // Disable Vite's inline modulepreload polyfill so it doesn't violate
     // the `script-src 'self'` CSP directive (the polyfill is only needed
     // for browsers that are >3 years old and no longer in our support matrix).
     modulePreload: { polyfill: false },
+    rolldownOptions: isSsrBuild
+      ? undefined
+      : {
+          output: {
+            codeSplitting: {
+              includeDependenciesRecursively: false,
+              groups: [
+                {
+                  name: "vendor-react",
+                  test: /node_modules\/(react|react-dom|scheduler)\//,
+                  priority: 50,
+                },
+                {
+                  name: "vendor-tanstack",
+                  test: /node_modules\/@tanstack\//,
+                  priority: 40,
+                },
+                {
+                  name: "vendor-radix",
+                  test: /node_modules\/(@radix-ui\/|radix-ui\/)/,
+                  priority: 40,
+                },
+                {
+                  name: "vendor-i18n",
+                  test: /node_modules\/(i18next|react-i18next)\//,
+                  priority: 40,
+                },
+                {
+                  name: "vendor-forms",
+                  test: /node_modules\/(react-hook-form|@hookform\/|zod)\//,
+                  priority: 40,
+                },
+                {
+                  name: "vendor-sentry",
+                  test: /node_modules\/@sentry\//,
+                  priority: 40,
+                },
+                {
+                  name: "vendor-charts",
+                  test: /node_modules\/(recharts|d3-[^/]+|victory-vendor|decimal\.js-light|eventemitter3)\//,
+                  priority: 30,
+                },
+                {
+                  name: "vendor-pdf",
+                  test: /node_modules\/(jspdf|jspdf-autotable|fflate|fast-png|iobuffer|pako)\//,
+                  priority: 30,
+                },
+                {
+                  name: "vendor-markdown",
+                  test: /node_modules\/(react-markdown|remark-[^/]+|rehype-[^/]+|unified|mdast-[^/]+|hast-[^/]+|micromark[^/]*|unist-[^/]+|vfile[^/]*)\//,
+                  priority: 30,
+                },
+              ],
+            },
+          },
+        },
   },
   resolve: {
     alias: {

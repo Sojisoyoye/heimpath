@@ -206,4 +206,19 @@ test.describe("html lang", () => {
       page.getByRole("link", { name: "Zur Startseite" }),
     ).toBeVisible()
   })
+
+  test("English visits do not fetch German locale bundles", async ({
+    page,
+  }) => {
+    const requestedUrls: string[] = []
+    page.on("request", (req) => requestedUrls.push(req.url()))
+
+    await page.goto("/tools")
+    await expect(page.locator("html")).toHaveAttribute("lang", "en")
+
+    const germanLocaleRequests = requestedUrls.filter((url) =>
+      /resources\.de|locales\/de\//.test(url),
+    )
+    expect(germanLocaleRequests).toEqual([])
+  })
 })
