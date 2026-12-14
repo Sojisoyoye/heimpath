@@ -11,7 +11,7 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 
 @router.get("/", response_model=GlobalSearchResponse)
-async def search(
+def search(
     _current_user: CurrentUser,
     language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
