@@ -12,7 +12,10 @@ import { getLocale } from "@/i18n/locales"
  * A resolver, so each request reads the language at the time it is sent.
  */
 export function apiHeaders(): Promise<Record<string, string>> {
-  return Promise.resolve({ "Accept-Language": getLocale() })
+  return Promise.resolve({
+    "Accept-Language": getLocale(),
+    "X-Requested-With": "XMLHttpRequest",
+  })
 }
 
 /**
@@ -27,10 +30,10 @@ export function apiHeaders(): Promise<Record<string, string>> {
  */
 export function initializeApiClient() {
   // Use VITE_API_URL as the base when set (production/staging on Vercel).
-  // The backend sets SameSite=None; Domain=.heimpath.com so cookies are sent
-  // cross-origin and logged_in=1 is readable on the frontend domain via
-  // document.cookie. In local dev VITE_API_URL is unset so relative URLs are
-  // used and the Vite proxy handles /api/ → backend (see vite.config.ts).
+  // The backend sets SameSite=Lax (configurable via COOKIE_SAMESITE) and
+  // Domain=.heimpath.com so cookies work across frontend/API subdomains and
+  // logged_in=1 is readable via document.cookie. In local dev VITE_API_URL is
+  // unset so relative URLs go through the Vite proxy (see vite.config.ts).
   OpenAPI.BASE = import.meta.env.VITE_API_URL ?? ""
   OpenAPI.WITH_CREDENTIALS = true
   OpenAPI.HEADERS = apiHeaders

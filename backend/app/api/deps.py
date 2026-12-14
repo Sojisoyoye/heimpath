@@ -357,3 +357,24 @@ async def require_turnstile(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=turnstile_service.CAPTCHA_FAILED_DETAIL,
         )
+
+
+def require_csrf_header(request: Request) -> None:
+    """Require X-Requested-With on cookie-authenticated multipart mutations.
+
+    HTML forms can submit multipart/form-data cross-site without a CORS
+    preflight (relevant if COOKIE_SAMESITE=none is enabled for cross-site
+    previews). Requests authenticated via an Authorization header are immune
+    to cookie CSRF, so only cookie-backed calls must carry X-Requested-With.
+    """
+    has_auth_header = bool(request.headers.get("authorization"))
+    has_auth_cookie = bool(request.cookies.get("access_token"))
+    if (
+        has_auth_cookie
+        and not has_auth_header
+        and not request.headers.get("x-requested-with")
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Missing required X-Requested-With header.",
+        )

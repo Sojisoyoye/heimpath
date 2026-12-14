@@ -24,6 +24,7 @@ from app.api.deps import (
     AsyncSessionDep,
     CurrentUser,
     RequestLanguage,
+    require_csrf_header,
     share_view_rate_limit,
 )
 from app.core.config import settings
@@ -177,6 +178,7 @@ def _enforce_upload_limits(user_id: uuid.UUID) -> None:
     "/upload",
     response_model=DocumentUploadResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_csrf_header)],
 )
 async def upload_document(
     file: UploadFile,

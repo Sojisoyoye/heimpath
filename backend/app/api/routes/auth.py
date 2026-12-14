@@ -286,10 +286,10 @@ async def login(
     )
 
     # Set HttpOnly cookies so the browser never exposes tokens to JS.
-    # SameSite=None is required for cross-origin requests (Vercel frontend →
-    # Hetzner backend). SameSite=None requires Secure=True, enforced for non-local.
+    # SameSite defaults to "lax" (same registrable domain) and can be
+    # overridden via COOKIE_SAMESITE for cross-site HTTPS preview deployments.
     secure = settings.ENVIRONMENT != "local"
-    samesite: str = "none" if secure else "lax"
+    samesite = settings.effective_cookie_samesite
     access_max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60  # always 15 min
     refresh_max_age = (
         settings.REMEMBER_ME_EXPIRE_DAYS * 24 * 60 * 60
@@ -377,7 +377,7 @@ async def refresh_token(
 
     # Rotate both cookies — new access token + new refresh token
     secure = settings.ENVIRONMENT != "local"
-    samesite: str = "none" if secure else "lax"
+    samesite = settings.effective_cookie_samesite
     refresh_max_age = settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     response.set_cookie(
         key="access_token",
@@ -435,7 +435,7 @@ async def logout(
     # secure + samesite must match the attributes used when setting the cookies
     # so that browsers (especially Safari) actually remove them.
     secure = settings.ENVIRONMENT != "local"
-    samesite: str = "none" if secure else "lax"
+    samesite = settings.effective_cookie_samesite
     response.delete_cookie(
         key="access_token", path="/", secure=secure, samesite=samesite
     )

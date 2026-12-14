@@ -25,6 +25,7 @@ from app.api.deps import (
     CurrentUser,
     SessionDep,
     get_current_active_superuser,
+    require_csrf_header,
     require_turnstile,
 )
 from app.core.config import settings
@@ -278,7 +279,7 @@ async def delete_user_me(
         auth_service.logout(refresh_token)
     # Clear all auth cookies so the browser stops sending them.
     secure = settings.ENVIRONMENT != "local"
-    samesite: str = "none" if secure else "lax"
+    samesite = settings.effective_cookie_samesite
     response.delete_cookie(
         key="access_token", path="/", secure=secure, httponly=True, samesite=samesite
     )
@@ -317,6 +318,7 @@ async def serve_avatar(user_id: uuid.UUID) -> FileResponse:
 @router.put(
     "/me/avatar",
     response_model=UserPublic,
+    dependencies=[Depends(require_csrf_header)],
     responses={400: {"description": "Invalid file type, size, or unreadable image"}},
 )
 async def upload_avatar(

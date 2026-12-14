@@ -45,6 +45,24 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379"
     FRONTEND_HOST: str = "http://localhost:5173"
     ENVIRONMENT: Literal["local", "staging", "production"] = "local"
+    # SameSite attribute for auth cookies. Production (heimpath.com <->
+    # api.heimpath.com), staging (staging.heimpath.com <->
+    # api.staging.heimpath.com), and local dev share a registrable domain so
+    # "lax" works everywhere while blocking cross-site CSRF. Set
+    # COOKIE_SAMESITE=none only for cross-site HTTPS preview deployments
+    # (e.g. *.vercel.app talking to api.staging.heimpath.com).
+    COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
+
+    @property
+    def effective_cookie_samesite(self) -> Literal["lax", "strict", "none"]:
+        """Effective SameSite attribute for auth cookies.
+
+        Browsers reject SameSite=None without Secure, so local HTTP always
+        uses "lax" regardless of COOKIE_SAMESITE.
+        """
+        if self.ENVIRONMENT == "local" and self.COOKIE_SAMESITE == "none":
+            return "lax"
+        return self.COOKIE_SAMESITE
 
     BACKEND_CORS_ORIGINS: Annotated[
         list[AnyUrl] | str, BeforeValidator(parse_cors)

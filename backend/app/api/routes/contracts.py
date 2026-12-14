@@ -10,6 +10,7 @@ from app.api.deps import (
     CurrentUser,
     RequestLanguage,
     SessionDep,
+    require_csrf_header,
     share_view_rate_limit,
 )
 from app.models.contract import ContractAnalysis
@@ -201,6 +202,7 @@ async def get_shared_analysis(
     "/analyze",
     status_code=status.HTTP_201_CREATED,
     response_model=ContractAnalysisResponse,
+    dependencies=[Depends(require_csrf_header)],
 )
 async def analyze_contract(
     current_user: CurrentUser,
