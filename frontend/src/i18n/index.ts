@@ -1,10 +1,10 @@
 /**
- * i18n setup (task #323): react-i18next with bundled resources.
+ * i18n setup (task #323): react-i18next with per-language dynamic imports.
  *
  * initI18n() runs once before the first render, in the browser (main.tsx) and
- * in the build-time prerender (entry-server.tsx). Init is synchronous because
- * the resources are bundled. changeLocale() switches language, updates
- * <html lang> and remembers the choice on this device.
+ * in the build-time prerender (entry-server.tsx), loading only the active
+ * language's catalogues. changeLocale() loads the target language on demand,
+ * updates <html lang> and remembers the choice on this device.
  */
 
 import i18next from "i18next"
@@ -18,7 +18,12 @@ import {
   SUPPORTED_LOCALES,
   setCurrentLocale,
 } from "./locales"
-import { DEFAULT_NS, resources } from "./resources"
+import {
+  DEFAULT_NS,
+  type LocaleResourceBundle,
+  loadLocaleResources,
+  NAMESPACES,
+} from "./resources"
 
 export * from "./locales"
 
@@ -29,15 +34,31 @@ function applyLocale(locale: Locale): void {
   }
 }
 
-export function initI18n(locale: Locale = DEFAULT_LOCALE) {
+function registerLocaleBundle(
+  locale: Locale,
+  bundle: LocaleResourceBundle,
+): void {
+  for (const [namespace, translations] of Object.entries(bundle)) {
+    i18next.addResourceBundle(locale, namespace, translations, true, true)
+  }
+}
+
+async function ensureLocaleLoaded(locale: Locale): Promise<void> {
+  if (i18next.hasResourceBundle(locale, DEFAULT_NS)) return
+  const bundle = await loadLocaleResources(locale)
+  registerLocaleBundle(locale, bundle)
+}
+
+export async function initI18n(locale: Locale = DEFAULT_LOCALE) {
   if (!i18next.isInitialized) {
-    i18next.use(initReactI18next).init({
-      resources,
+    const bundle = await loadLocaleResources(locale)
+    await i18next.use(initReactI18next).init({
+      resources: { [locale]: bundle },
       lng: locale,
       fallbackLng: DEFAULT_LOCALE,
       supportedLngs: [...SUPPORTED_LOCALES],
       defaultNS: DEFAULT_NS,
-      ns: Object.keys(resources.en),
+      ns: [...NAMESPACES],
       initAsync: false,
       interpolation: { escapeValue: false }, // React escapes
       react: { useSuspense: false },
@@ -45,8 +66,11 @@ export function initI18n(locale: Locale = DEFAULT_LOCALE) {
     i18next.on("languageChanged", (lng) => {
       if (isLocale(lng)) applyLocale(lng)
     })
-  } else if (i18next.language !== locale) {
-    i18next.changeLanguage(locale)
+  } else {
+    await ensureLocaleLoaded(locale)
+    if (i18next.language !== locale) {
+      await i18next.changeLanguage(locale)
+    }
   }
   applyLocale(locale)
   return i18next
@@ -69,6 +93,7 @@ export async function changeLocale(locale: Locale): Promise<void> {
   } catch {
     // Private mode or blocked storage: the choice lasts for this visit.
   }
+  await ensureLocaleLoaded(locale)
   await i18next.changeLanguage(locale)
 }
 

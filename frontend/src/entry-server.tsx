@@ -34,7 +34,7 @@ export async function renderPage(
   if (options.apiBase !== undefined) OpenAPI.BASE = options.apiBase
   // Content pages load their data in the page's language (Accept-Language).
   OpenAPI.HEADERS = apiHeaders
-  initI18n((FEATURES.germanLanguage && localeFromPath(url)) || "en")
+  await initI18n((FEATURES.germanLanguage && localeFromPath(url)) || "en")
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
