@@ -69,7 +69,7 @@ def _term_to_summary(term: GlossaryTerm, language: str = "en") -> GlossaryTermSu
 
 
 @router.get("/", dependencies=[Depends(content_cache_headers)])
-async def list_terms(
+def list_terms(
     session: SessionDep,
     language: RequestLanguage,
     category: GlossaryCategory | None = None,
@@ -90,7 +90,7 @@ async def list_terms(
 
 
 @router.get("/search", dependencies=[Depends(content_cache_headers)])
-async def search_glossary(
+def search_glossary(
     q: Annotated[str, Query(min_length=2, description="Search query")],
     session: SessionDep,
     language: RequestLanguage,
@@ -112,7 +112,7 @@ async def search_glossary(
 
 
 @router.get("/categories", dependencies=[Depends(content_cache_headers)])
-async def list_categories(
+def list_categories(
     session: SessionDep,
 ) -> GlossaryCategoriesResponse:
     """
@@ -133,7 +133,7 @@ async def list_categories(
 
 
 @router.get("/{slug}", dependencies=[Depends(content_cache_headers)])
-async def get_term(
+def get_term(
     slug: str,
     session: SessionDep,
     language: RequestLanguage,
@@ -177,7 +177,7 @@ async def get_term(
     "/",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_glossary_term(
+def create_glossary_term(
     request: GlossaryTermCreate,
     session: SessionDep,
     _current_user: _SuperUserDep,
@@ -205,7 +205,7 @@ async def create_glossary_term(
 
 
 @router.put("/{slug}")
-async def update_glossary_term(
+def update_glossary_term(
     slug: str,
     request: GlossaryTermUpdate,
     session: SessionDep,
@@ -240,7 +240,7 @@ async def update_glossary_term(
 
 
 @router.delete("/{slug}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_glossary_term(
+def delete_glossary_term(
     slug: str,
     session: SessionDep,
     _current_user: _SuperUserDep,
