@@ -25,7 +25,7 @@ _POSTCODE_RE = re.compile(r"^\d{5}$")
     "/rent-estimate",
     responses={422: {"description": "Invalid postcode format"}},
 )
-async def get_rent_estimate(
+def get_rent_estimate(
     postcode: Annotated[str, Query(description="German 5-digit postcode")],
     size_sqm: Annotated[
         float | None, Query(gt=0, description="Property size in m²")
@@ -57,7 +57,7 @@ async def get_rent_estimate(
 
 
 @router.get("/areas")
-async def list_areas() -> AreaListResponse:
+def list_areas() -> AreaListResponse:
     """List all available areas for comparison.
 
     No authentication required — public market data.
@@ -70,7 +70,7 @@ async def list_areas() -> AreaListResponse:
     "/compare",
     responses={400: {"description": "Invalid number of keys"}},
 )
-async def compare_areas(
+def compare_areas(
     keys: Annotated[
         list[str],
         Query(description="Area keys to compare (2–4)"),

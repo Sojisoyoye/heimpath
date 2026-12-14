@@ -217,7 +217,7 @@ async def batch_translate(
 
 
 @router.get("/languages", response_model=SupportedLanguagesResponse)
-async def get_supported_languages(
+def get_supported_languages(
     current_user: CurrentUser,  # noqa: ARG001
 ) -> SupportedLanguagesResponse:
     """

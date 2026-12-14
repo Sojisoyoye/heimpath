@@ -378,10 +378,17 @@ async def create_pass_checkout_session(
         )
     if result.customer_id and result.customer_id != current_user.stripe_customer_id:
         # Keep the Stripe customer so a second checkout does not create another.
-        current_user.stripe_customer_id = result.customer_id
-        session.add(current_user)
-        session.commit()
+        await run_in_threadpool(
+            _save_stripe_customer_id, session, current_user, result.customer_id
+        )
     return CheckoutResponse(session_id=result.session_id, url=result.url)
+
+
+def _save_stripe_customer_id(session: Session, user: User, customer_id: str) -> None:
+    """Persist a newly created Stripe customer ID on the user record."""
+    user.stripe_customer_id = customer_id
+    session.add(user)
+    session.commit()
 
 
 class RedeemCodeRequest(BaseModel):
@@ -452,7 +459,7 @@ def redeem_pass_code(
 
 
 @router.post("/checkout", response_model=CheckoutResponse, deprecated=True)
-async def create_checkout_session(
+def create_checkout_session(
     _request: CreateCheckoutRequest,
     _current_user: CurrentUser,
 ) -> CheckoutResponse:
@@ -801,7 +808,135 @@ async def handle_webhook(
 
     # Get raw body for signature verification
     payload = await request.body()
+    return await run_in_threadpool(
+        _process_webhook_event, session, payment_service, payload, stripe_signature
+    )
 
+
+def _handle_legacy_checkout_completed(
+    session: Session,
+    payment_service: PaymentService,
+    event: dict[str, Any],
+    webhook_event: Any,
+    stripe_event_id: str,
+) -> bool:
+    """Process a legacy subscription checkout.session.completed event.
+
+    Returns False when the event should short-circuit without recording it.
+    """
+    # Legacy subscription purchased — derive tier from price_id, not metadata,
+    # to prevent tier elevation via attacker-controlled metadata values.
+    user_id = webhook_event.metadata.get("user_id")
+    if not user_id:
+        return True
+
+    session_id = event["data"]["object"]["id"]
+    try:
+        user_uuid = _uuid.UUID(user_id)
+    except ValueError:
+        logger.warning(
+            "checkout.session.completed: invalid user_id %s in session %s",
+            user_id,
+            session_id,
+        )
+        return False
+
+    try:
+        price_id = payment_service.get_checkout_price_id(session_id)
+    except PaymentError:
+        session.rollback()
+        logger.exception("stripe lookup failed for event %s", stripe_event_id)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Payment provider unavailable; please retry",
+        )
+    if price_id is None:
+        logger.warning(
+            "checkout.session.completed: no line items for session %s",
+            session_id,
+        )
+        return False
+
+    tier = payment_service.get_tier_for_price(price_id)
+    if tier == SubscriptionTier.FREE:
+        logger.warning(
+            "checkout.session.completed: unknown price_id %s for session %s",
+            price_id,
+            session_id,
+        )
+        return False
+
+    user = session.exec(select(User).where(User.id == user_uuid)).first()
+    if user:
+        user.subscription_tier = tier
+        user.stripe_customer_id = webhook_event.customer_id
+        user.stripe_subscription_id = webhook_event.subscription_id
+        session.add(user)
+    return True
+
+
+def _handle_subscription_updated(
+    session: Session,
+    payment_service: PaymentService,
+    webhook_event: Any,
+) -> None:
+    """Subscription plan changed — update tier and subscription ID from price_id."""
+    if not webhook_event.customer_id or not webhook_event.price_id:
+        return
+    user = session.exec(
+        select(User).where(User.stripe_customer_id == webhook_event.customer_id)
+    ).first()
+    if not user:
+        return
+    user.subscription_tier = payment_service.get_tier_for_price(webhook_event.price_id)
+    if webhook_event.subscription_id:
+        user.stripe_subscription_id = webhook_event.subscription_id
+    session.add(user)
+
+
+def _handle_subscription_deleted(session: Session, webhook_event: Any) -> None:
+    """Subscription ended — downgrade to FREE."""
+    if not webhook_event.customer_id:
+        return
+    user = session.exec(
+        select(User).where(User.stripe_customer_id == webhook_event.customer_id)
+    ).first()
+    if not user:
+        return
+    user.subscription_tier = SubscriptionTier.FREE
+    user.stripe_subscription_id = None
+    session.add(user)
+
+
+def _handle_legacy_subscription_event(
+    session: Session,
+    payment_service: PaymentService,
+    event: dict[str, Any],
+    webhook_event: Any,
+    stripe_event_id: str,
+) -> bool:
+    """Dispatch legacy subscription webhook event types.
+
+    Returns False if the event should short-circuit without recording it.
+    """
+    if webhook_event.event_type == WebhookEventType.CHECKOUT_COMPLETED.value:
+        return _handle_legacy_checkout_completed(
+            session, payment_service, event, webhook_event, stripe_event_id
+        )
+    if webhook_event.event_type == WebhookEventType.SUBSCRIPTION_UPDATED.value:
+        _handle_subscription_updated(session, payment_service, webhook_event)
+    elif webhook_event.event_type == WebhookEventType.SUBSCRIPTION_DELETED.value:
+        _handle_subscription_deleted(session, webhook_event)
+    return True
+
+
+def _process_webhook_event(
+    session: Session,
+    payment_service: PaymentService,
+    payload: bytes,
+    stripe_signature: str,
+) -> WebhookResponse:
+    """Verify, deduplicate, and persist a Stripe webhook event (runs in threadpool)."""
     try:
         event = payment_service.verify_webhook_signature(payload, stripe_signature)
     except WebhookVerificationError as e:
@@ -850,83 +985,10 @@ async def handle_webhook(
             detail="Payment provider unavailable; please retry",
         )
 
-    if handled:
-        pass
-    elif webhook_event.event_type == WebhookEventType.CHECKOUT_COMPLETED.value:
-        # Legacy subscription purchased — derive tier from price_id, not metadata,
-        # to prevent tier elevation via attacker-controlled metadata values.
-        user_id = webhook_event.metadata.get("user_id")
-        session_id = event["data"]["object"]["id"]
-
-        if user_id:
-            try:
-                user_uuid = _uuid.UUID(user_id)
-            except ValueError:
-                logger.warning(
-                    "checkout.session.completed: invalid user_id %s in session %s",
-                    user_id,
-                    session_id,
-                )
-                return WebhookResponse(received=True)
-
-            try:
-                price_id = payment_service.get_checkout_price_id(session_id)
-            except PaymentError:
-                session.rollback()
-                logger.exception("stripe lookup failed for event %s", stripe_event_id)
-                raise HTTPException(
-                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail="Payment provider unavailable; please retry",
-                )
-            if price_id is None:
-                logger.warning(
-                    "checkout.session.completed: no line items for session %s",
-                    session_id,
-                )
-                return WebhookResponse(received=True)
-
-            tier = payment_service.get_tier_for_price(price_id)
-            if tier == SubscriptionTier.FREE:
-                logger.warning(
-                    "checkout.session.completed: unknown price_id %s for session %s",
-                    price_id,
-                    session_id,
-                )
-                return WebhookResponse(received=True)
-
-            statement = select(User).where(User.id == user_uuid)
-            user = session.exec(statement).first()
-            if user:
-                user.subscription_tier = tier
-                user.stripe_customer_id = webhook_event.customer_id
-                user.stripe_subscription_id = webhook_event.subscription_id
-                session.add(user)
-
-    elif webhook_event.event_type == WebhookEventType.SUBSCRIPTION_UPDATED.value:
-        # Subscription plan changed — update tier and subscription ID from the new price_id.
-        if webhook_event.customer_id and webhook_event.price_id:
-            statement = select(User).where(
-                User.stripe_customer_id == webhook_event.customer_id
-            )
-            user = session.exec(statement).first()
-            if user:
-                new_tier = payment_service.get_tier_for_price(webhook_event.price_id)
-                user.subscription_tier = new_tier
-                if webhook_event.subscription_id:
-                    user.stripe_subscription_id = webhook_event.subscription_id
-                session.add(user)
-
-    elif webhook_event.event_type == WebhookEventType.SUBSCRIPTION_DELETED.value:
-        # Subscription ended — downgrade to FREE.
-        if webhook_event.customer_id:
-            statement = select(User).where(
-                User.stripe_customer_id == webhook_event.customer_id
-            )
-            user = session.exec(statement).first()
-            if user:
-                user.subscription_tier = SubscriptionTier.FREE
-                user.stripe_subscription_id = None
-                session.add(user)
+    if not handled and not _handle_legacy_subscription_event(
+        session, payment_service, event, webhook_event, stripe_event_id
+    ):
+        return WebhookResponse(received=True)
 
     # Atomically record the processed event alongside any state changes.
     # If a concurrent delivery commits first the unique constraint raises

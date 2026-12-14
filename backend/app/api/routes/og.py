@@ -14,7 +14,6 @@ caches PNGs by card content: re-fetches of the same figures cost a DB lookup.
 HEAD requests get the headers only and are never rendered.
 """
 
-import asyncio
 from dataclasses import dataclass
 from html import escape
 from typing import Annotated, Literal
@@ -47,11 +46,11 @@ _METHODS = ["GET", "HEAD"]
 ShareId = Annotated[str, Path(max_length=32)]
 
 
-async def _png(request: Request, card: og_image_service.OgCard) -> Response:
+def _png(request: Request, card: og_image_service.OgCard) -> Response:
     """PNG response for a card; HEAD gets the headers with an empty body."""
     if request.method == "HEAD":
         return Response(media_type="image/png", headers=PUBLIC_SHARE_HEADERS)
-    png = await asyncio.to_thread(og_image_service.render_card, card)
+    png = og_image_service.render_card(card)
     return Response(content=png, media_type="image/png", headers=PUBLIC_SHARE_HEADERS)
 
 
@@ -61,7 +60,7 @@ async def _png(request: Request, card: og_image_service.OgCard) -> Response:
     response_class=Response,
     include_in_schema=False,
 )
-async def get_evaluation_og_image(
+def get_evaluation_og_image(
     request: Request, share_id: ShareId, session: SessionDep
 ) -> Response:
     """Share image of a shared property evaluation: verdict and 3 figures.
@@ -70,7 +69,7 @@ async def get_evaluation_og_image(
     """
     evaluation = property_evaluation_service.get_by_share_id(session, share_id)
     public = PropertyEvaluationPublicResponse.from_model(evaluation)
-    return await _png(request, og_image_service.evaluation_card(public))
+    return _png(request, og_image_service.evaluation_card(public))
 
 
 @router.api_route(
@@ -79,13 +78,13 @@ async def get_evaluation_og_image(
     response_class=Response,
     include_in_schema=False,
 )
-async def get_financing_og_image(
+def get_financing_og_image(
     request: Request, share_id: ShareId, session: SessionDep
 ) -> Response:
     """Share image of a shared mortgage eligibility check (no name)."""
     assessment = financing_service.get_by_share_id(session, share_id)
     public = FinancingAssessmentPublicResponse.from_model(assessment)
-    return await _png(request, og_image_service.financing_card(public))
+    return _png(request, og_image_service.financing_card(public))
 
 
 @router.api_route(
@@ -94,13 +93,13 @@ async def get_financing_og_image(
     response_class=Response,
     include_in_schema=False,
 )
-async def get_ownership_og_image(
+def get_ownership_og_image(
     request: Request, share_id: ShareId, session: SessionDep
 ) -> Response:
     """Share image of a shared GmbH vs. private comparison (no name)."""
     comparison = ownership_comparison_service.get_by_share_id(session, share_id)
     public = OwnershipComparisonPublicResponse.from_model(comparison)
-    return await _png(request, og_image_service.ownership_card(public))
+    return _png(request, og_image_service.ownership_card(public))
 
 
 # ---------------------------------------------------------------------------
@@ -209,7 +208,7 @@ def _preview_html(
     response_class=HTMLResponse,
     include_in_schema=False,
 )
-async def get_share_preview_page(
+def get_share_preview_page(
     request: Request,
     kind: PreviewKind,
     share_id: PreviewShareId,

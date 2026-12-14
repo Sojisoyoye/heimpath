@@ -4,6 +4,7 @@ import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import (
     CurrentUser,
@@ -38,7 +39,7 @@ router = APIRouter(prefix="/professionals", tags=["professionals"])
 
 
 @router.get("/filters")
-async def get_filter_options(session: SessionDep) -> dict:
+def get_filter_options(session: SessionDep) -> dict:
     """Get available filter values from the directory.
 
     Languages are ISO 639-1 codes; the frontend shows their names.
@@ -67,7 +68,8 @@ async def list_professionals(
     ``language`` filters by a spoken language (ISO 639-1 code). Bios come in
     the reader's language when a translation is already cached.
     """
-    professionals, total = professional_service.get_professionals(
+    professionals, total = await run_in_threadpool(
+        professional_service.get_professionals,
         session,
         professional_type=type,
         city=city,
@@ -96,7 +98,7 @@ async def list_professionals(
 
 
 @router.get("/saved")
-async def get_saved_professionals(
+def get_saved_professionals(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> SavedProfessionalListResponse:
@@ -119,8 +121,8 @@ async def get_professional(
     translation made on first view and cached. The originals are unchanged.
     """
     try:
-        professional = professional_service.get_professional_by_id(
-            session, professional_id
+        professional = await run_in_threadpool(
+            professional_service.get_professional_by_id, session, professional_id
         )
     except professional_service.ProfessionalNotFoundError:
         raise HTTPException(
@@ -128,8 +130,8 @@ async def get_professional(
             detail=f"Professional {professional_id} not found",
         )
 
-    reviews = professional_service.get_reviews_for_professional(
-        session, professional_id
+    reviews = await run_in_threadpool(
+        professional_service.get_reviews_for_professional, session, professional_id
     )
     bio, comments = await professional_i18n.localize_profile(
         session, professional, reviews, language
@@ -156,7 +158,7 @@ async def get_professional(
     "/{professional_id}/reviews",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_review(
+def create_review(
     professional_id: uuid.UUID,
     request: ReviewCreateRequest,
     current_user: CurrentUser,
@@ -193,7 +195,7 @@ async def create_review(
     "/{professional_id}/inquiries",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_inquiry(
+def create_inquiry(
     professional_id: uuid.UUID,
     request: ContactInquiryCreateRequest,
     _current_user: CurrentUser,
@@ -220,7 +222,7 @@ async def create_inquiry(
     "/{professional_id}/save",
     status_code=status.HTTP_201_CREATED,
 )
-async def save_professional(
+def save_professional(
     professional_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -247,7 +249,7 @@ async def save_professional(
     "/{professional_id}/save",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def unsave_professional(
+def unsave_professional(
     professional_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -265,7 +267,7 @@ async def unsave_professional(
 
 
 @router.post("/{professional_id}/click", status_code=status.HTTP_200_OK)
-async def track_professional_click(
+def track_professional_click(
     professional_id: uuid.UUID,
     session: SessionDep,
     request: Request,
@@ -300,7 +302,7 @@ async def track_professional_click(
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
-async def create_professional(
+def create_professional(
     request: ProfessionalCreateRequest,
     session: SessionDep,
     _current_user: SuperUser,
@@ -313,7 +315,7 @@ async def create_professional(
 
 
 @router.put("/{professional_id}")
-async def update_professional(
+def update_professional(
     professional_id: uuid.UUID,
     request: ProfessionalUpdateRequest,
     session: SessionDep,
@@ -335,7 +337,7 @@ async def update_professional(
 
 
 @router.delete("/{professional_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_professional(
+def delete_professional(
     professional_id: uuid.UUID,
     session: SessionDep,
     _current_user: SuperUser,
@@ -351,7 +353,7 @@ async def delete_professional(
 
 
 @router.patch("/{professional_id}/verify")
-async def toggle_verify_professional(
+def toggle_verify_professional(
     professional_id: uuid.UUID,
     session: SessionDep,
     _current_user: SuperUser,

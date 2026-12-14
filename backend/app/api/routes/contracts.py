@@ -5,6 +5,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import (
     CurrentUser,
@@ -173,7 +174,7 @@ def _build_response(
     "/shared/{share_id}",
     dependencies=[Depends(share_view_rate_limit)],
 )
-async def get_shared_analysis(
+def get_shared_analysis(
     share_id: str,
     session: SessionDep,
 ) -> ContractSharedPreviewResponse:
@@ -217,7 +218,7 @@ async def analyze_contract(
     **Rate limits:**
     - 5 analyses per hour per user
     """
-    _enforce_rate_limit(str(current_user.id))
+    await run_in_threadpool(_enforce_rate_limit, str(current_user.id))
 
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
@@ -280,7 +281,7 @@ async def analyze_contract_text(
             detail=f"Contract text must not exceed {_MAX_TEXT_CHARS:,} characters",
         )
 
-    _enforce_rate_limit(str(current_user.id))
+    await run_in_threadpool(_enforce_rate_limit, str(current_user.id))
 
     try:
         record = await contract_service.analyze_contract_text(
@@ -296,7 +297,7 @@ async def analyze_contract_text(
 
 
 @router.get("/", response_model=ContractAnalysisListResponse)
-async def list_contract_analyses(
+def list_contract_analyses(
     current_user: CurrentUser,
     session: SessionDep,
     page: Annotated[int, Query(ge=1)] = 1,
@@ -325,7 +326,7 @@ async def list_contract_analyses(
 
 
 @router.get("/{analysis_id}", response_model=ContractAnalysisResponse)
-async def get_contract_analysis(
+def get_contract_analysis(
     analysis_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -345,7 +346,7 @@ async def get_contract_analysis(
 
 
 @router.delete("/{analysis_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_contract_analysis(
+def delete_contract_analysis(
     analysis_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -392,8 +393,8 @@ async def reanalyze_contract_analysis(
     - 5 analyses per hour per user (shared with new analyses)
     """
     try:
-        record = contract_service.get_analysis_by_id(
-            session, analysis_id, current_user.id
+        record = await run_in_threadpool(
+            contract_service.get_analysis_by_id, session, analysis_id, current_user.id
         )
     except contract_service.ContractAnalysisNotFoundError:
         raise HTTPException(
@@ -402,7 +403,7 @@ async def reanalyze_contract_analysis(
         ) from None
 
     if normalize_language(record.language) != language:
-        _enforce_rate_limit(str(current_user.id))
+        await run_in_threadpool(_enforce_rate_limit, str(current_user.id))
         try:
             record = await contract_service.reanalyze_contract(
                 session, record, language
@@ -417,7 +418,7 @@ async def reanalyze_contract_analysis(
     "/{analysis_id}/share",
     response_model=ContractAnalysisResponse,
 )
-async def share_contract_analysis(
+def share_contract_analysis(
     analysis_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,

@@ -34,7 +34,7 @@ router = APIRouter(prefix="/portfolio", tags=["portfolio"])
     "/properties",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_property(
+def create_property(
     body: PortfolioPropertyCreate,
     current_user: CurrentUser,
     session: SessionDep,
@@ -48,7 +48,7 @@ async def create_property(
     "/properties/from-journey/{journey_id}",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_property_from_journey(
+def create_property_from_journey(
     journey_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -61,7 +61,7 @@ async def create_property_from_journey(
 
 
 @router.get("/properties")
-async def list_properties(
+def list_properties(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> PortfolioPropertyListResponse:
@@ -74,7 +74,7 @@ async def list_properties(
 
 
 @router.get("/properties/{property_id}")
-async def get_property(
+def get_property(
     property_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -85,7 +85,7 @@ async def get_property(
 
 
 @router.patch("/properties/{property_id}")
-async def update_property(
+def update_property(
     property_id: uuid.UUID,
     body: PortfolioPropertyUpdate,
     current_user: CurrentUser,
@@ -102,7 +102,7 @@ async def update_property(
     "/properties/{property_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_property(
+def delete_property(
     property_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -120,7 +120,7 @@ async def delete_property(
     "/properties/{property_id}/transactions",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_transaction(
+def create_transaction(
     property_id: uuid.UUID,
     body: PortfolioTransactionCreate,
     current_user: CurrentUser,
@@ -134,7 +134,7 @@ async def create_transaction(
 
 
 @router.get("/properties/{property_id}/transactions")
-async def list_transactions(
+def list_transactions(
     property_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -155,7 +155,7 @@ async def list_transactions(
     "/transactions/{transaction_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_transaction(
+def delete_transaction(
     transaction_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -170,7 +170,7 @@ async def delete_transaction(
 
 
 @router.get("/properties/{property_id}/cost-summary")
-async def get_cost_summary(
+def get_cost_summary(
     property_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -190,7 +190,7 @@ async def get_cost_summary(
 
 
 @router.get("/properties/{property_id}/tax-summary")
-async def get_tax_summary(
+def get_tax_summary(
     property_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -209,7 +209,7 @@ async def get_tax_summary(
 
 
 @router.get("/performance")
-async def get_portfolio_performance(
+def get_portfolio_performance(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> PortfolioPerformanceResponse:
@@ -224,7 +224,7 @@ async def get_portfolio_performance(
 
 
 @router.get("/summary")
-async def get_portfolio_summary(
+def get_portfolio_summary(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> PortfolioSummaryResponse:
@@ -239,7 +239,7 @@ async def get_portfolio_summary(
 
 
 @router.post("/generate-recurring", status_code=status.HTTP_201_CREATED)
-async def trigger_recurring_generation(
+def trigger_recurring_generation(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> dict[str, int]:

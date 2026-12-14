@@ -14,7 +14,7 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("/", response_model=DashboardOverviewResponse)
-async def get_dashboard_overview(
+def get_dashboard_overview(
     current_user: CurrentUser,
     language: RequestLanguage,
     session: Session = Depends(get_db),

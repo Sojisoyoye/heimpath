@@ -24,7 +24,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
 @router.get("/")
-async def list_notifications(
+def list_notifications(
     current_user: CurrentUser,
     session: SessionDep,
     language: RequestLanguage,
@@ -44,7 +44,7 @@ async def list_notifications(
 
 
 @router.put("/mark-all-read")
-async def mark_all_notifications_read(
+def mark_all_notifications_read(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> Message:
@@ -54,7 +54,7 @@ async def mark_all_notifications_read(
 
 
 @router.get("/preferences")
-async def get_notification_preferences(
+def get_notification_preferences(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> NotificationPreferencesResponse:
@@ -63,7 +63,7 @@ async def get_notification_preferences(
 
 
 @router.put("/preferences")
-async def update_notification_preferences(
+def update_notification_preferences(
     request: NotificationPreferencesUpdate,
     current_user: CurrentUser,
     session: SessionDep,
@@ -75,7 +75,7 @@ async def update_notification_preferences(
 
 
 @router.put("/{notification_id}/read")
-async def mark_notification_read(
+def mark_notification_read(
     notification_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -97,7 +97,7 @@ async def mark_notification_read(
     "/{notification_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_notification(
+def delete_notification(
     notification_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -114,7 +114,7 @@ async def delete_notification(
 
 
 @router.post("/unsubscribe")
-async def unsubscribe(
+def unsubscribe(
     body: UnsubscribeRequest,
     session: SessionDep,
 ) -> UnsubscribeResponse:
@@ -123,7 +123,7 @@ async def unsubscribe(
 
 
 @router.post("/unsubscribe/one-click")
-async def unsubscribe_one_click(
+def unsubscribe_one_click(
     token: Annotated[str, Query()],
     session: SessionDep,
 ) -> UnsubscribeResponse:
@@ -136,7 +136,7 @@ async def unsubscribe_one_click(
 
 
 @router.get("/unsubscribe/one-click", include_in_schema=False)
-async def unsubscribe_one_click_page(
+def unsubscribe_one_click_page(
     token: Annotated[str, Query()],
 ) -> RedirectResponse:
     """Mail clients without RFC 8058 open the List-Unsubscribe URL in a browser.

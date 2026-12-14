@@ -33,7 +33,7 @@ router = APIRouter(prefix="/financing", tags=["financing"])
     dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
     response_model=FinancingAssessmentPublicResponse,
 )
-async def get_shared_assessment(
+def get_shared_assessment(
     share_id: str,
     session: Session = Depends(get_db),
 ) -> FinancingAssessmentPublicResponse:
@@ -52,7 +52,7 @@ async def get_shared_assessment(
     response_model=FinancingAssessmentResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def save_assessment(
+def save_assessment(
     request: FinancingAssessmentCreate,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -71,7 +71,7 @@ async def save_assessment(
 
 
 @router.get("/eligibility", response_model=FinancingAssessmentListResponse)
-async def list_assessments(
+def list_assessments(
     current_user: CurrentUser,
     session: Session = Depends(get_db),
 ) -> FinancingAssessmentListResponse:
@@ -89,7 +89,7 @@ async def list_assessments(
 
 
 @router.get("/eligibility/{assessment_id}", response_model=FinancingAssessmentResponse)
-async def get_assessment(
+def get_assessment(
     assessment_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -109,7 +109,7 @@ async def get_assessment(
     "/eligibility/{assessment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_assessment(
+def delete_assessment(
     assessment_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -123,7 +123,7 @@ async def delete_assessment(
 
 
 @router.post("/eligibility/{assessment_id}/share", response_model=ShareLinkResponse)
-async def share_assessment(
+def share_assessment(
     assessment_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -145,7 +145,7 @@ async def share_assessment(
     "/eligibility/{assessment_id}/share",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def unshare_assessment(
+def unshare_assessment(
     assessment_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
