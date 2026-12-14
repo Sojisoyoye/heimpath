@@ -6,7 +6,6 @@ Provides registration and login endpoints with:
 - JWT access and refresh tokens
 """
 
-import asyncio
 import logging
 from datetime import datetime, timezone
 
@@ -67,7 +66,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     response_model=RegisterResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def register(
+def register(
     request: RegisterRequest,
     http_request: Request,
     session: Session = Depends(get_db),
@@ -163,8 +162,7 @@ async def register(
                 valid_hours=EMAIL_VERIFICATION_TOKEN_EXPIRY_HOURS,
                 language=user.preferred_language,
             )
-            await asyncio.to_thread(
-                send_email,
+            send_email(
                 email_to=user.email,
                 subject=email_data.subject,
                 html_content=email_data.html_content,
@@ -203,7 +201,7 @@ def _check_account_lockout(email: str) -> None:
 
 
 @router.post("/login", response_model=AuthToken)
-async def login(
+def login(
     request: LoginRequest,
     response: Response,
     http_request: Request,
@@ -339,7 +337,7 @@ async def login(
 
 
 @router.post("/refresh", response_model=AuthToken)
-async def refresh_token(
+def refresh_token(
     body: RefreshTokenRequest,
     http_request: Request,
     response: Response,
@@ -416,7 +414,7 @@ async def refresh_token(
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(
+def logout(
     body: LogoutRequest,
     http_request: Request,
     response: Response,
@@ -453,7 +451,7 @@ async def logout(
 
 
 @router.post("/verify-email", response_model=VerifyEmailResponse)
-async def verify_email(
+def verify_email(
     request: VerifyEmailRequest,
     session: Session = Depends(get_db),
 ) -> VerifyEmailResponse:
@@ -506,7 +504,7 @@ async def verify_email(
 
 
 @router.post("/resend-verification", response_model=VerifyEmailResponse)
-async def resend_verification(
+def resend_verification(
     request: ResendVerificationRequest,
     http_request: Request,
     session: Session = Depends(get_db),
@@ -597,8 +595,7 @@ async def resend_verification(
                 valid_hours=EMAIL_VERIFICATION_TOKEN_EXPIRY_HOURS,
                 language=user.preferred_language,
             )
-            await asyncio.to_thread(
-                send_email,
+            send_email(
                 email_to=user.email,
                 subject=email_data.subject,
                 html_content=email_data.html_content,
@@ -610,7 +607,7 @@ async def resend_verification(
 
 
 @router.post("/forgot-password", response_model=ForgotPasswordResponse)
-async def forgot_password(
+def forgot_password(
     request: ForgotPasswordRequest,
     http_request: Request,
     session: Session = Depends(get_db),
@@ -676,8 +673,7 @@ async def forgot_password(
                 token=token_data.token,
                 language=user.preferred_language,
             )
-            await asyncio.to_thread(
-                send_email,
+            send_email(
                 email_to=user.email,
                 subject=email_data.subject,
                 html_content=email_data.html_content,
@@ -689,7 +685,7 @@ async def forgot_password(
 
 
 @router.post("/reset-password", response_model=ResetPasswordResponse)
-async def reset_password(
+def reset_password(
     request: ResetPasswordRequest,
     session: Session = Depends(get_db),
 ) -> ResetPasswordResponse:
