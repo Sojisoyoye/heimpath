@@ -25,6 +25,7 @@ from app.api.deps import (
     RequestLanguage,
     SessionDep,
     public_share_headers,
+    require_csrf_header,
     share_view_rate_limit,
 )
 from app.models.notification import NotificationType
@@ -536,6 +537,7 @@ async def import_listing_from_text(
 @router.post(
     "/property-evaluations/import/pdf",
     response_model=ListingExtraction,
+    dependencies=[Depends(require_csrf_header)],
 )
 async def import_listing_from_pdf(
     current_user: CurrentUser,

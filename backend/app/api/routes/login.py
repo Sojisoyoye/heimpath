@@ -68,11 +68,10 @@ def login_access_token(
         user.id, expires_delta=access_token_expires
     )
     # Set HttpOnly cookie so the browser never exposes the token to JS.
-    # SameSite=None is required for cross-origin requests (Vercel frontend →
-    # Hetzner backend). SameSite=None requires Secure=True, which is already
-    # enforced for non-local environments.
+    # SameSite defaults to "lax" (same registrable domain) and can be
+    # overridden via COOKIE_SAMESITE for cross-site HTTPS preview deployments.
     secure = settings.ENVIRONMENT != "local"
-    samesite: str = "none" if secure else "lax"
+    samesite = settings.cookie_samesite
     access_max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
     response.set_cookie(
         key="access_token",
