@@ -378,10 +378,17 @@ async def create_pass_checkout_session(
         )
     if result.customer_id and result.customer_id != current_user.stripe_customer_id:
         # Keep the Stripe customer so a second checkout does not create another.
-        current_user.stripe_customer_id = result.customer_id
-        session.add(current_user)
-        session.commit()
+        await run_in_threadpool(
+            _save_stripe_customer_id, session, current_user, result.customer_id
+        )
     return CheckoutResponse(session_id=result.session_id, url=result.url)
+
+
+def _save_stripe_customer_id(session: Session, user: User, customer_id: str) -> None:
+    """Persist a newly created Stripe customer ID on the user record."""
+    user.stripe_customer_id = customer_id
+    session.add(user)
+    session.commit()
 
 
 class RedeemCodeRequest(BaseModel):
@@ -452,7 +459,7 @@ def redeem_pass_code(
 
 
 @router.post("/checkout", response_model=CheckoutResponse, deprecated=True)
-async def create_checkout_session(
+def create_checkout_session(
     _request: CreateCheckoutRequest,
     _current_user: CurrentUser,
 ) -> CheckoutResponse:
@@ -801,7 +808,18 @@ async def handle_webhook(
 
     # Get raw body for signature verification
     payload = await request.body()
+    return await run_in_threadpool(
+        _process_webhook_event, session, payment_service, payload, stripe_signature
+    )
 
+
+def _process_webhook_event(
+    session: Session,
+    payment_service: PaymentService,
+    payload: bytes,
+    stripe_signature: str,
+) -> WebhookResponse:
+    """Verify, deduplicate, and persist a Stripe webhook event (runs in threadpool)."""
     try:
         event = payment_service.verify_webhook_signature(payload, stripe_signature)
     except WebhookVerificationError as e:
