@@ -18,10 +18,10 @@ from dataclasses import dataclass
 from html import escape
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Path, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response
 from fastapi.responses import HTMLResponse
 
-from app.api.deps import SessionDep
+from app.api.deps import SessionDep, share_view_rate_limit
 from app.core.config import settings
 from app.schemas.financing import FinancingAssessmentPublicResponse
 from app.schemas.ownership_comparison import OwnershipComparisonPublicResponse
@@ -34,7 +34,11 @@ from app.services import (
 )
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 
-router = APIRouter(prefix="/og", tags=["og"])
+router = APIRouter(
+    prefix="/og",
+    tags=["og"],
+    dependencies=[Depends(share_view_rate_limit)],
+)
 
 # Link-preview crawlers sometimes probe with HEAD before GET. The images are
 # URLs for og:image, not API calls, so they stay out of the OpenAPI schema
