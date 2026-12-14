@@ -124,9 +124,3 @@ function GatedJourneysPage() {
   if (user === undefined) return null
   return <JourneysPage readOnly={!hasPaidAccess(user)} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default JourneysPage

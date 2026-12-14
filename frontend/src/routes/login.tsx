@@ -259,5 +259,3 @@ function Login() {
     </AuthLayout>
   )
 }
-
-export default Login

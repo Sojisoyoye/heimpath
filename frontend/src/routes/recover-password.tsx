@@ -162,5 +162,3 @@ function RecoverPassword() {
     </AuthLayout>
   )
 }
-
-export default RecoverPassword

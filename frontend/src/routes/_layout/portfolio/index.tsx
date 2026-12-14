@@ -28,9 +28,3 @@ export const Route = createFileRoute("/_layout/portfolio/")({
 function PortfolioOverviewPage() {
   return <PortfolioPage />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default PortfolioOverviewPage

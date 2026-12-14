@@ -39,9 +39,3 @@ function SharedContractAnalysisPage() {
   const { shareId } = Route.useParams()
   return <SharedContractAnalysis shareId={shareId} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedContractAnalysisPage

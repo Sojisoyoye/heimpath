@@ -19,9 +19,3 @@ export const Route = createFileRoute("/_layout/contract-explainer")({
     meta: [{ title: i18next.t("contract:pageTitle") }],
   }),
 })
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default ContractExplainerPage

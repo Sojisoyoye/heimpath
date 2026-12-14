@@ -39,9 +39,3 @@ function SharedDocumentPage() {
   const { shareId } = Route.useParams()
   return <SharedDocument shareId={shareId} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedDocumentPage

@@ -58,9 +58,3 @@ function ProfessionalDetailPage() {
 
   return <ProfessionalDetail professional={professional} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default ProfessionalDetailPage

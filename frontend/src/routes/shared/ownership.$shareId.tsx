@@ -45,9 +45,3 @@ function SharedOwnershipPage() {
   if (!FEATURES.advancedCalculators) return <SharedOwnershipUnavailable />
   return <SharedOwnershipContent shareId={shareId} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default SharedOwnershipPage

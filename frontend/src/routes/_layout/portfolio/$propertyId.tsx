@@ -29,9 +29,3 @@ function PropertyDetailRoute() {
   const { propertyId } = Route.useParams()
   return <PropertyDetailPage propertyId={propertyId} />
 }
-
-/******************************************************************************
-                              Export
-******************************************************************************/
-
-export default PropertyDetailRoute
