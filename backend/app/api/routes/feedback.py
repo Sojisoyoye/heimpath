@@ -10,7 +10,7 @@ router = APIRouter(prefix="/feedback", tags=["feedback"])
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
-async def submit_feedback(
+def submit_feedback(
     current_user: CurrentUser,
     session: SessionDep,
     background_tasks: BackgroundTasks,
