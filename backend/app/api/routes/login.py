@@ -71,7 +71,7 @@ def login_access_token(
     # SameSite defaults to "lax" (same registrable domain) and can be
     # overridden via COOKIE_SAMESITE for cross-site HTTPS preview deployments.
     secure = settings.ENVIRONMENT != "local"
-    samesite = settings.cookie_samesite
+    samesite = settings.effective_cookie_samesite
     access_max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
     response.set_cookie(
         key="access_token",

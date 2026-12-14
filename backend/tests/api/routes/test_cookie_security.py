@@ -31,9 +31,9 @@ def test_cookie_samesite_defaults_to_lax_in_all_environments() -> None:
     """COOKIE_SAMESITE defaults to lax even in staging and production."""
     assert settings.COOKIE_SAMESITE == "lax"
     with patch.object(settings, "ENVIRONMENT", "production"):
-        assert settings.cookie_samesite == "lax"
+        assert settings.effective_cookie_samesite == "lax"
     with patch.object(settings, "ENVIRONMENT", "staging"):
-        assert settings.cookie_samesite == "lax"
+        assert settings.effective_cookie_samesite == "lax"
 
 
 def test_cookie_samesite_configurable_and_clamped_locally() -> None:
@@ -42,13 +42,13 @@ def test_cookie_samesite_configurable_and_clamped_locally() -> None:
         patch.object(settings, "COOKIE_SAMESITE", "none"),
         patch.object(settings, "ENVIRONMENT", "staging"),
     ):
-        assert settings.cookie_samesite == "none"
+        assert settings.effective_cookie_samesite == "none"
 
     with (
         patch.object(settings, "COOKIE_SAMESITE", "none"),
         patch.object(settings, "ENVIRONMENT", "local"),
     ):
-        assert settings.cookie_samesite == "lax"
+        assert settings.effective_cookie_samesite == "lax"
 
 
 def test_login_refresh_logout_cookie_lifecycle_uses_lax_by_default(

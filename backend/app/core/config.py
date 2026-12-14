@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
 
     @property
-    def cookie_samesite(self) -> Literal["lax", "strict", "none"]:
+    def effective_cookie_samesite(self) -> Literal["lax", "strict", "none"]:
         """Effective SameSite attribute for auth cookies.
 
         Browsers reject SameSite=None without Secure, so local HTTP always

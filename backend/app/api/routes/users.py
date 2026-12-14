@@ -279,7 +279,7 @@ async def delete_user_me(
         auth_service.logout(refresh_token)
     # Clear all auth cookies so the browser stops sending them.
     secure = settings.ENVIRONMENT != "local"
-    samesite = settings.cookie_samesite
+    samesite = settings.effective_cookie_samesite
     response.delete_cookie(
         key="access_token", path="/", secure=secure, httponly=True, samesite=samesite
     )
