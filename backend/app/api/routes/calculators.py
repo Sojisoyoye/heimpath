@@ -4,7 +4,6 @@ Provides endpoints for hidden cost calculations and ROI analysis,
 including saving, sharing, and comparing scenarios.
 """
 
-import asyncio
 import uuid
 from typing import Annotated, Any, Literal
 
@@ -18,6 +17,7 @@ from fastapi import (
     status,
 )
 from sqlmodel import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import (
     CurrentUser,
@@ -87,7 +87,7 @@ router = APIRouter(prefix="/calculators", tags=["calculators"])
 
 
 @router.get("/state-rates", response_model=StateRatesResponse)
-async def get_state_rates() -> StateRatesResponse:
+def get_state_rates() -> StateRatesResponse:
     """
     Get all German state transfer tax rates and cost defaults.
 
@@ -100,7 +100,7 @@ async def get_state_rates() -> StateRatesResponse:
 
 
 @router.get("/hidden-costs/compare", response_model=StateComparisonResponse)
-async def compare_states(
+def compare_states(
     price: float = Query(..., gt=0, description="Property price in EUR"),
     include_agent: bool = Query(True, description="Include agent commission"),
 ) -> StateComparisonResponse:
@@ -122,7 +122,7 @@ async def compare_states(
     dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
     response_model=HiddenCostCalculationPublicResponse,
 )
-async def get_shared_calculation(
+def get_shared_calculation(
     share_id: str,
     session: SessionDep,
 ) -> HiddenCostCalculationPublicResponse:
@@ -140,7 +140,7 @@ async def get_shared_calculation(
     response_model=HiddenCostCalculationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def save_calculation(
+def save_calculation(
     request: HiddenCostCalculationCreate,
     current_user: CurrentUser,
     session: SessionDep,
@@ -168,7 +168,7 @@ async def save_calculation(
 
 
 @router.get("/hidden-costs", response_model=HiddenCostCalculationListResponse)
-async def list_calculations(
+def list_calculations(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> HiddenCostCalculationListResponse:
@@ -188,7 +188,7 @@ async def list_calculations(
 
 
 @router.get("/hidden-costs/{calc_id}", response_model=HiddenCostCalculationResponse)
-async def get_calculation(
+def get_calculation(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -206,7 +206,7 @@ async def get_calculation(
     "/hidden-costs/{calc_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_calculation(
+def delete_calculation(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -220,7 +220,7 @@ async def delete_calculation(
 
 
 @router.post("/hidden-costs/{calc_id}/share", response_model=ShareLinkResponse)
-async def share_calculation(
+def share_calculation(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -240,7 +240,7 @@ async def share_calculation(
     "/hidden-costs/{calc_id}/share",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def unshare_calculation(
+def unshare_calculation(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -260,7 +260,7 @@ async def unshare_calculation(
 
 
 @router.post("/roi/compare", response_model=ROICompareResponse)
-async def compare_roi_scenarios(
+def compare_roi_scenarios(
     request: ROICompareRequest,
 ) -> ROICompareResponse:
     """
@@ -281,7 +281,7 @@ async def compare_roi_scenarios(
     response_model=ROICalculationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def save_roi_calculation(
+def save_roi_calculation(
     request: ROICalculationCreate,
     current_user: CurrentUser,
     session: SessionDep,
@@ -309,7 +309,7 @@ async def save_roi_calculation(
 
 
 @router.get("/roi", response_model=ROICalculationListResponse)
-async def list_roi_calculations(
+def list_roi_calculations(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> ROICalculationListResponse:
@@ -327,7 +327,7 @@ async def list_roi_calculations(
 
 
 @router.get("/roi/{calc_id}", response_model=ROICalculationResponse)
-async def get_roi_calculation(
+def get_roi_calculation(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -345,7 +345,7 @@ async def get_roi_calculation(
     "/roi/{calc_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_roi_calculation(
+def delete_roi_calculation(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -397,7 +397,7 @@ def _summaries_for(
     dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
     response_model=PropertyEvaluationPublicResponse,
 )
-async def get_shared_property_evaluation(
+def get_shared_property_evaluation(
     share_id: str,
     session: SessionDep,
 ) -> PropertyEvaluationPublicResponse:
@@ -415,7 +415,7 @@ async def get_shared_property_evaluation(
     "/property-evaluations/step/{step_id}",
     response_model=PropertyEvaluationListResponse,
 )
-async def list_step_property_evaluations(
+def list_step_property_evaluations(
     step_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -429,9 +429,7 @@ async def list_step_property_evaluations(
         session, step_id, current_user.id
     )
     # Old rows may be recomputed (CPU work): keep it off the event loop.
-    summaries = await asyncio.to_thread(
-        _summaries_for, session, current_user, evaluations
-    )
+    summaries = _summaries_for(session, current_user, evaluations)
     return PropertyEvaluationListResponse(data=summaries, count=len(summaries))
 
 
@@ -439,7 +437,7 @@ async def list_step_property_evaluations(
     "/property-evaluations/calculate",
     response_model=PropertyEvaluationCalculateResponse,
 )
-async def calculate_property_evaluation(
+def calculate_property_evaluation(
     request: PropertyEvaluationCalculateRequest,
     current_user: OptionalCurrentUserOr401 = None,
 ) -> PropertyEvaluationCalculateResponse:
@@ -528,7 +526,7 @@ async def import_listing_from_text(
     pages. Text is processed in memory and not stored. Requires a pass.
     """
     _require_pass_for_import(current_user)
-    _enforce_listing_import_rate_limit(str(current_user.id))
+    await run_in_threadpool(_enforce_listing_import_rate_limit, str(current_user.id))
     return await _run_listing_import(
         listing_import_service.extract_listing(request.text, language)
     )
@@ -563,7 +561,7 @@ async def import_listing_from_pdf(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
         ) from exc
-    _enforce_listing_import_rate_limit(str(current_user.id))
+    await run_in_threadpool(_enforce_listing_import_rate_limit, str(current_user.id))
     return await _run_listing_import(
         listing_import_service.extract_listing_from_pdf(content, language)
     )
@@ -574,7 +572,7 @@ async def import_listing_from_pdf(
     response_model=PropertyEvaluationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def save_property_evaluation(
+def save_property_evaluation(
     request: PropertyEvaluationCreate,
     current_user: CurrentUser,
     session: SessionDep,
@@ -633,7 +631,7 @@ async def save_property_evaluation(
     "/property-evaluations",
     response_model=PropertyEvaluationListResponse,
 )
-async def list_property_evaluations(
+def list_property_evaluations(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> PropertyEvaluationListResponse:
@@ -648,9 +646,7 @@ async def list_property_evaluations(
         current_user.id,
     )
     # Old rows may be recomputed (CPU work): keep it off the event loop.
-    summaries = await asyncio.to_thread(
-        _summaries_for, session, current_user, evaluations
-    )
+    summaries = _summaries_for(session, current_user, evaluations)
     limit = saved_evaluation_limit(current_user)
     remaining = None if limit is None else max(0, limit - len(summaries))
     return PropertyEvaluationListResponse(
@@ -662,7 +658,7 @@ async def list_property_evaluations(
     "/property-evaluations/{eval_id}",
     response_model=PropertyEvaluationResponse,
 )
-async def get_property_evaluation(
+def get_property_evaluation(
     eval_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -682,7 +678,7 @@ async def get_property_evaluation(
 
 
 @router.post("/property-evaluations/{eval_id}/share", response_model=ShareLinkResponse)
-async def share_property_evaluation(
+def share_property_evaluation(
     eval_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -714,7 +710,7 @@ async def share_property_evaluation(
     "/property-evaluations/{eval_id}/share",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def unshare_property_evaluation(
+def unshare_property_evaluation(
     eval_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -734,7 +730,7 @@ async def unshare_property_evaluation(
     "/property-evaluations/{eval_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_property_evaluation(
+def delete_property_evaluation(
     eval_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -753,7 +749,7 @@ async def delete_property_evaluation(
 
 
 @router.post("/ownership-comparison/calculate")
-async def calculate_ownership_comparison(
+def calculate_ownership_comparison(
     request: OwnershipComparisonRequest,
 ) -> OwnershipComparisonResponse:
     """
@@ -769,7 +765,7 @@ async def calculate_ownership_comparison(
     "/ownership-comparison/share/{share_id}",
     dependencies=[Depends(share_view_rate_limit), Depends(public_share_headers)],
 )
-async def get_shared_ownership_comparison(
+def get_shared_ownership_comparison(
     share_id: str,
     session: SessionDep,
 ) -> OwnershipComparisonPublicResponse:
@@ -786,7 +782,7 @@ async def get_shared_ownership_comparison(
     "/ownership-comparison",
     status_code=status.HTTP_201_CREATED,
 )
-async def save_ownership_comparison(
+def save_ownership_comparison(
     request: OwnershipComparisonRequest,
     current_user: CurrentUser,
     session: SessionDep,
@@ -814,7 +810,7 @@ async def save_ownership_comparison(
 
 
 @router.get("/ownership-comparison")
-async def list_ownership_comparisons(
+def list_ownership_comparisons(
     current_user: CurrentUser,
     session: SessionDep,
 ) -> OwnershipComparisonListResponse:
@@ -834,7 +830,7 @@ async def list_ownership_comparisons(
 
 
 @router.get("/ownership-comparison/{calc_id}")
-async def get_ownership_comparison(
+def get_ownership_comparison(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -854,7 +850,7 @@ async def get_ownership_comparison(
     "/ownership-comparison/{calc_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_ownership_comparison(
+def delete_ownership_comparison(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -868,7 +864,7 @@ async def delete_ownership_comparison(
 
 
 @router.post("/ownership-comparison/{calc_id}/share")
-async def share_ownership_comparison(
+def share_ownership_comparison(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -890,7 +886,7 @@ async def share_ownership_comparison(
     "/ownership-comparison/{calc_id}/share",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def unshare_ownership_comparison(
+def unshare_ownership_comparison(
     calc_id: uuid.UUID,
     current_user: CurrentUser,
     session: SessionDep,
@@ -915,7 +911,7 @@ async def unshare_ownership_comparison(
     "/rent-ceiling/check",
     summary="Check if current rent exceeds the Mietpreisbremse cap",
 )
-async def check_rent_ceiling(
+def check_rent_ceiling(
     city: Annotated[
         Literal["berlin", "hamburg", "munich", "frankfurt"],
         Query(description="City covered by Mietpreisbremse"),
