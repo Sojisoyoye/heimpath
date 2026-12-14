@@ -96,7 +96,7 @@ def _law_summary(law: Law, language: str) -> LawSummary:
 
 
 @router.get("/", dependencies=[Depends(content_cache_headers)])
-async def list_laws(
+def list_laws(
     language: RequestLanguage,
     session: Session = Depends(get_db),
     category: LawCategory | None = None,
@@ -138,7 +138,7 @@ async def list_laws(
     "/search",
     dependencies=[Depends(content_cache_headers)],
 )
-async def search_laws(
+def search_laws(
     language: RequestLanguage,
     q: str = Query(..., min_length=2, description="Search query"),
     limit: int = Query(20, ge=1, le=50),
@@ -169,7 +169,7 @@ async def search_laws(
 
 
 @router.get("/categories", dependencies=[Depends(content_cache_headers)])
-async def get_categories() -> dict:
+def get_categories() -> dict:
     """
     Get all law categories with counts.
     """
@@ -200,7 +200,7 @@ def _get_category_description(category: LawCategory) -> str:
     "/by-journey-step/{step_content_key}",
     dependencies=[Depends(content_cache_headers)],
 )
-async def get_laws_for_journey_step(
+def get_laws_for_journey_step(
     step_content_key: str,
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -228,7 +228,7 @@ async def get_laws_for_journey_step(
 
 
 @router.get("/bookmarks", response_model=BookmarkListResponse)
-async def get_bookmarks(
+def get_bookmarks(
     current_user: CurrentUser,
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -256,7 +256,7 @@ async def get_bookmarks(
 
 
 @router.get("/{law_id}", response_model=LawDetailResponse)
-async def get_law(
+def get_law(
     law_id: uuid.UUID,
     language: RequestLanguage,
     session: Session = Depends(get_db),
@@ -363,7 +363,7 @@ async def get_law(
     response_model=BookmarkResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_bookmark(
+def create_bookmark(
     law_id: uuid.UUID,
     request: BookmarkCreate,
     current_user: CurrentUser,
@@ -415,7 +415,7 @@ async def create_bookmark(
 
 
 @router.delete("/{law_id}/bookmark", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_bookmark(
+def delete_bookmark(
     law_id: uuid.UUID,
     current_user: CurrentUser,
     session: Session = Depends(get_db),
@@ -445,7 +445,7 @@ async def delete_bookmark(
     "/",
     status_code=status.HTTP_201_CREATED,
 )
-async def create_law(
+def create_law(
     request: LawCreate,
     session: SessionDep,
     _current_user: _SuperUserDep,
@@ -462,7 +462,7 @@ async def create_law(
 
 
 @router.put("/{law_id}")
-async def update_law(
+def update_law(
     law_id: uuid.UUID,
     request: LawUpdate,
     session: SessionDep,
@@ -485,7 +485,7 @@ async def update_law(
 
 
 @router.delete("/{law_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_law(
+def delete_law(
     law_id: uuid.UUID,
     session: SessionDep,
     _current_user: _SuperUserDep,
