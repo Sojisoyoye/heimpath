@@ -1,4 +1,3 @@
-import asyncio
 import io
 import logging
 import os
@@ -18,7 +17,8 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse
 from PIL import Image
-from sqlmodel import func, select
+from sqlmodel import Session, func, select
+from starlette.concurrency import run_in_threadpool
 
 from app import crud
 from app.api.deps import (
@@ -86,7 +86,7 @@ def _avatar_url(user_id: uuid.UUID) -> str:
     dependencies=[Depends(get_current_active_superuser)],
     response_model=UsersPublic,
 )
-async def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
+def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
     """
     Retrieve users.
     """
@@ -103,7 +103,7 @@ async def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> An
 @router.post(
     "/", dependencies=[Depends(get_current_active_superuser)], response_model=UserPublic
 )
-async def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
+def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
     """
     Create new user.
     """
@@ -116,8 +116,7 @@ async def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
 
     user = crud.create_user(session=session, user_create=user_in)
     if settings.emails_enabled and user_in.email:
-        await asyncio.to_thread(
-            _send_new_account_email,
+        _send_new_account_email(
             user_id=str(user.id),
             email=user_in.email,
             language=user.preferred_language,
@@ -152,7 +151,7 @@ def _send_new_account_email(
 
 
 @router.patch("/me", response_model=UserPublic)
-async def update_user_me(
+def update_user_me(
     *, session: SessionDep, user_in: UserUpdateMe, current_user: CurrentUser
 ) -> Any:
     """
@@ -177,7 +176,7 @@ async def update_user_me(
 
 
 @router.patch("/me/password", response_model=Message)
-async def update_password_me(
+def update_password_me(
     *, session: SessionDep, body: UpdatePassword, current_user: CurrentUser
 ) -> Any:
     """
@@ -210,7 +209,7 @@ def _invalidate_reset_tokens(user_id: str) -> None:
 
 
 @router.get("/me", response_model=UserPublic)
-async def read_user_me(current_user: CurrentUser) -> Any:
+def read_user_me(current_user: CurrentUser) -> Any:
     """
     Get current user.
     """
@@ -218,7 +217,7 @@ async def read_user_me(current_user: CurrentUser) -> Any:
 
 
 @router.get("/me/export", response_model=UserDataExport)
-async def export_user_data(session: SessionDep, current_user: CurrentUser) -> Any:
+def export_user_data(session: SessionDep, current_user: CurrentUser) -> Any:
     """
     Export all user data (GDPR Article 20 - Right to Data Portability).
 
@@ -251,7 +250,7 @@ async def export_user_data(session: SessionDep, current_user: CurrentUser) -> An
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user_me(
+def delete_user_me(
     session: SessionDep,
     current_user: CurrentUser,
     http_request: Request,
@@ -268,9 +267,8 @@ async def delete_user_me(
     # Remove avatar file from disk (GDPR right-to-erasure)
     avatar_path = _avatar_path(current_user.id)
     # Rows cascade with the user; stored files would otherwise stay on disk.
-    # File I/O runs in a worker thread so it does not block the event loop.
     document_paths = get_user_document_file_paths(session, current_user.id)
-    await asyncio.to_thread(_remove_user_files, avatar_path, document_paths)
+    _remove_user_files(avatar_path, document_paths)
     session.delete(current_user)
     session.commit()
     # Invalidate the refresh token after the account is confirmed deleted so that
@@ -301,7 +299,7 @@ async def delete_user_me(
 # include_in_schema=False: the frontend uses the absolute URL stored in
 # avatar_url directly, so no generated client type is needed.
 @router.get("/avatars/{user_id}", include_in_schema=False)
-async def serve_avatar(user_id: uuid.UUID) -> FileResponse:
+def serve_avatar(user_id: uuid.UUID) -> FileResponse:
     """Serve a user avatar image file (no authentication required)."""
     path = _avatar_path(user_id)
     if not path.exists():
@@ -315,31 +313,8 @@ async def serve_avatar(user_id: uuid.UUID) -> FileResponse:
     )
 
 
-@router.put(
-    "/me/avatar",
-    response_model=UserPublic,
-    dependencies=[Depends(require_csrf_header)],
-    responses={400: {"description": "Invalid file type, size, or unreadable image"}},
-)
-async def upload_avatar(
-    session: SessionDep,
-    current_user: CurrentUser,
-    file: UploadFile,
-) -> Any:
-    """Upload or replace the current user's avatar."""
-    if file.content_type not in ALLOWED_AVATAR_TYPES:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
-        )
-
-    data = await file.read(MAX_AVATAR_SIZE_BYTES + 1)
-    if len(data) > MAX_AVATAR_SIZE_BYTES:
-        raise HTTPException(
-            status_code=400,
-            detail="File too large. Maximum size is 2 MB.",
-        )
-
+def _save_user_avatar(session: Session, current_user: User, data: bytes) -> User:
+    """Validate, resize, persist to disk, and update avatar_url in a worker thread."""
     try:
         img = Image.open(io.BytesIO(data))
     except OSError:
@@ -370,8 +345,36 @@ async def upload_avatar(
     return current_user
 
 
+@router.put(
+    "/me/avatar",
+    response_model=UserPublic,
+    dependencies=[Depends(require_csrf_header)],
+    responses={400: {"description": "Invalid file type, size, or unreadable image"}},
+)
+async def upload_avatar(
+    session: SessionDep,
+    current_user: CurrentUser,
+    file: UploadFile,
+) -> Any:
+    """Upload or replace the current user's avatar."""
+    if file.content_type not in ALLOWED_AVATAR_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
+        )
+
+    data = await file.read(MAX_AVATAR_SIZE_BYTES + 1)
+    if len(data) > MAX_AVATAR_SIZE_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail="File too large. Maximum size is 2 MB.",
+        )
+
+    return await run_in_threadpool(_save_user_avatar, session, current_user, data)
+
+
 @router.delete("/me/avatar", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_avatar(
+def delete_avatar(
     session: SessionDep,
     current_user: CurrentUser,
 ) -> None:
@@ -390,7 +393,7 @@ async def delete_avatar(
     response_model=UserPublic,
     dependencies=[Depends(require_turnstile)],
 )
-async def register_user(session: SessionDep, user_in: UserRegister) -> Any:
+def register_user(session: SessionDep, user_in: UserRegister) -> Any:
     """
     Create new user without the need to be logged in.
 
@@ -412,7 +415,7 @@ async def register_user(session: SessionDep, user_in: UserRegister) -> Any:
 
 
 @router.get("/{user_id}", response_model=UserPublic)
-async def read_user_by_id(
+def read_user_by_id(
     user_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
 ) -> Any:
     """
@@ -434,7 +437,7 @@ async def read_user_by_id(
     dependencies=[Depends(get_current_active_superuser)],
     response_model=UserPublic,
 )
-async def update_user(
+def update_user(
     *,
     session: SessionDep,
     user_id: uuid.UUID,
@@ -466,7 +469,7 @@ async def update_user(
     dependencies=[Depends(get_current_active_superuser)],
     status_code=status.HTTP_204_NO_CONTENT,
 )
-async def delete_user(
+def delete_user(
     session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID
 ) -> None:
     """
@@ -482,8 +485,7 @@ async def delete_user(
     # Remove avatar file from disk (GDPR right-to-erasure)
     avatar_path = _avatar_path(user.id)
     # Rows cascade with the user; stored files would otherwise stay on disk.
-    # File I/O runs in a worker thread so it does not block the event loop.
     document_paths = get_user_document_file_paths(session, user.id)
-    await asyncio.to_thread(_remove_user_files, avatar_path, document_paths)
+    _remove_user_files(avatar_path, document_paths)
     session.delete(user)
     session.commit()
