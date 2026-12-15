@@ -35,6 +35,10 @@ from app.services.calculator_service import STATE_RATES
 # Pre-compute income type string values for fast membership checks
 _INCOME_TYPE_VALUES = {t.value for t in INCOME_TYPES}
 
+# Upper bounds for per-user portfolio queries to prevent unbounded memory use
+MAX_PORTFOLIO_PROPERTIES = 500
+MAX_PORTFOLIO_TRANSACTIONS = 5000
+
 # ---------------------------------------------------------------------------
 # Property CRUD
 # ---------------------------------------------------------------------------
@@ -92,12 +96,15 @@ def get_property(
 def list_user_properties(
     session: Session,
     user_id: uuid.UUID,
+    *,
+    limit: int = MAX_PORTFOLIO_PROPERTIES,
 ) -> list[PortfolioProperty]:
-    """Get all properties for a user, newest first.
+    """Get properties for a user, newest first (bounded by limit).
 
     Args:
         session: Sync database session.
         user_id: Authenticated user's UUID.
+        limit: Maximum number of properties to return.
 
     Returns:
         List of PortfolioProperty models.
@@ -106,6 +113,7 @@ def list_user_properties(
         select(PortfolioProperty)
         .where(PortfolioProperty.user_id == user_id)
         .order_by(PortfolioProperty.created_at.desc())
+        .limit(limit)
     )
     return list(session.exec(statement).all())
 
@@ -274,6 +282,8 @@ def list_transactions(
     user_id: uuid.UUID,
     date_from: date | None = None,
     date_to: date | None = None,
+    *,
+    limit: int = MAX_PORTFOLIO_TRANSACTIONS,
 ) -> list[PortfolioTransaction]:
     """List transactions for a property with optional date filtering.
 
@@ -283,6 +293,7 @@ def list_transactions(
         user_id: Authenticated user's UUID.
         date_from: Optional start date filter.
         date_to: Optional end date filter.
+        limit: Maximum number of transactions to return.
 
     Returns:
         List of PortfolioTransaction models.
@@ -302,7 +313,7 @@ def list_transactions(
     if date_to:
         statement = statement.where(PortfolioTransaction.date <= date_to)
 
-    return list(session.exec(statement).all())
+    return list(session.exec(statement.limit(limit)).all())
 
 
 def delete_transaction(
@@ -473,17 +484,24 @@ def calculate_portfolio_summary(
         total_income, total_expenses, net_cash_flow, vacancy_rate,
         average_gross_yield.
     """
-    # Fetch all user properties
-    props_stmt = select(PortfolioProperty).where(PortfolioProperty.user_id == user_id)
+    # Fetch user properties (bounded)
+    props_stmt = (
+        select(PortfolioProperty)
+        .where(PortfolioProperty.user_id == user_id)
+        .order_by(PortfolioProperty.created_at.desc())
+        .limit(MAX_PORTFOLIO_PROPERTIES)
+    )
     properties = list(session.exec(props_stmt).all())
 
-    # Fetch trailing 12-month transactions
+    # Fetch trailing 12-month transactions (bounded)
     today = date.today()
     window_start = _trailing_window_start(today)
     txn_stmt = (
         select(PortfolioTransaction)
         .where(PortfolioTransaction.user_id == user_id)
         .where(PortfolioTransaction.date > window_start)
+        .order_by(PortfolioTransaction.date.desc())
+        .limit(MAX_PORTFOLIO_TRANSACTIONS)
     )
     transactions = list(session.exec(txn_stmt).all())
 
@@ -565,6 +583,8 @@ def calculate_monthly_performance(
         select(PortfolioTransaction)
         .where(PortfolioTransaction.user_id == user_id)
         .where(PortfolioTransaction.date >= start_month)
+        .order_by(PortfolioTransaction.date.desc())
+        .limit(MAX_PORTFOLIO_TRANSACTIONS)
     )
     transactions = list(session.exec(txn_stmt).all())
 
@@ -660,6 +680,9 @@ def calculate_cost_summary(
     if date_to:
         statement = statement.where(PortfolioTransaction.date <= date_to)
 
+    statement = statement.order_by(PortfolioTransaction.date.desc()).limit(
+        MAX_PORTFOLIO_TRANSACTIONS
+    )
     transactions = list(session.exec(statement).all())
 
     grouped: dict[str, list[PortfolioTransaction]] = {}
@@ -769,6 +792,8 @@ def calculate_anlage_v_summary(
         .where(PortfolioTransaction.user_id == user_id)
         .where(PortfolioTransaction.date >= year_start)
         .where(PortfolioTransaction.date <= year_end)
+        .order_by(PortfolioTransaction.date.desc())
+        .limit(MAX_PORTFOLIO_TRANSACTIONS)
     )
     transactions = list(session.exec(stmt).all())
 

@@ -450,15 +450,21 @@ def count_user_evaluations(session: Session, user_id: uuid.UUID) -> int:
     return int(session.exec(statement).one())
 
 
+MAX_USER_EVALUATIONS = 500
+
+
 def list_user_evaluations(
     session: Session,
     user_id: uuid.UUID,
+    *,
+    limit: int = MAX_USER_EVALUATIONS,
 ) -> list[PropertyEvaluation]:
-    """Get all saved evaluations for a user, newest first."""
+    """Get saved evaluations for a user, newest first (bounded by limit)."""
     statement = (
         select(PropertyEvaluation)
         .where(PropertyEvaluation.user_id == user_id)
         .order_by(PropertyEvaluation.created_at.desc())
+        .limit(limit)
     )
     return list(session.exec(statement).all())
 
@@ -467,6 +473,8 @@ def list_step_evaluations(
     session: Session,
     journey_step_id: uuid.UUID,
     user_id: uuid.UUID,
+    *,
+    limit: int = MAX_USER_EVALUATIONS,
 ) -> list[PropertyEvaluation]:
     """Get evaluations for a specific journey step owned by the user, newest first."""
     statement = (
@@ -474,6 +482,7 @@ def list_step_evaluations(
         .where(PropertyEvaluation.journey_step_id == journey_step_id)
         .where(PropertyEvaluation.user_id == user_id)
         .order_by(PropertyEvaluation.created_at.desc())
+        .limit(limit)
     )
     return list(session.exec(statement).all())
 

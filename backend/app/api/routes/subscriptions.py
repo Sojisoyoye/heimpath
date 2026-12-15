@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from pydantic import BaseModel, HttpUrl
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
@@ -211,7 +211,7 @@ def _launch_offer_response(price: PassPrice) -> LaunchOfferResponse | None:
 
 
 @router.get("/passes", response_model=PassCatalogResponse)
-def list_passes(session: SessionDep) -> PassCatalogResponse:
+def list_passes(session: SessionDep, http_response: Response) -> PassCatalogResponse:
     """
     List the one-time pass for the pricing page. Public; no login needed.
 
@@ -221,6 +221,7 @@ def list_passes(session: SessionDep) -> PassCatalogResponse:
     when the Stripe price does not match the displayed price (checked once,
     see pass_price_check), so the page never offers a broken checkout.
     """
+    http_response.headers["Cache-Control"] = "public, max-age=60"
     payment_service = get_payment_service()
     passes = [THE_PASS]
 

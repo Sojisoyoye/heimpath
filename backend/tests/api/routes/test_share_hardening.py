@@ -19,6 +19,9 @@ SHARED_ROUTES = (
     "/financing/eligibility/share/{id}",
     "/contracts/shared/{id}",
     "/documents/shared/{id}",
+    "/og/evaluation/{id}.png",
+    "/og/financing/{id}.png",
+    "/og/ownership/{id}.png",
 )
 
 
@@ -35,6 +38,23 @@ def test_share_view_over_the_limit_is_429(
 
     url = f"{settings.API_V1_STR}{route.format(id='doesnotexist')}"
     response = client.get(url)
+
+    assert response.status_code == 429
+    assert 0 < int(response.headers["Retry-After"]) <= 42
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_og_preview_over_the_limit_is_429(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    locked = rate_limit_service.RateLimitInfo(
+        is_locked=True,
+        attempts_remaining=0,
+        lockout_expires_at=datetime.now(timezone.utc) + timedelta(seconds=42),
+    )
+    monkeypatch.setattr(rate_limit_service, "record_share_view", lambda _ip: locked)
+
+    response = client.get(f"{settings.API_V1_STR}/og/evaluation/doesnotexist")
 
     assert response.status_code == 429
     assert 0 < int(response.headers["Retry-After"]) <= 42
