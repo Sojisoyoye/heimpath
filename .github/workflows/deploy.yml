@@ -376,6 +376,13 @@ jobs:
             # app default (a current model) applies.
             sed -i -E '/^(LLM_MODEL|ANTHROPIC_MODEL)=claude-sonnet-4-20250514\s*$/d' .env
 
+            # GrowthOS was retired on 2026-10-27 (modish-infra follow-up H4);
+            # its settings only make every feedback log a warning.
+            if grep -q '^GROWTHOS_' .env; then
+              cp .env ".env.bak-$(date +%Y%m%d%H%M%S)"
+              sed -i '/^GROWTHOS_/d' .env
+            fi
+
             PREVIOUS_TAG=$(cat .last-prod-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
             IMAGE_PREFIX="${{ needs.build.outputs.image-prefix }}"
@@ -432,7 +439,7 @@ jobs:
             --build-env VITE_UMAMI_SCRIPT_URL=${{ vars.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js' }} \
             --build-env VITE_UMAMI_DOMAINS=${{ vars.UMAMI_DOMAINS || 'heimpath.com' }} \
             --build-env VITE_TURNSTILE_SITE_KEY=${{ vars.TURNSTILE_SITE_KEY }} \
-            --build-env VITE_FEATURE_GERMAN_ENABLED=${{ vars.PROD_FEATURE_GERMAN_ENABLED || 'false' }}
+            --build-env VITE_FEATURE_GERMAN_ENABLED=${{ vars.PROD_FEATURE_GERMAN_ENABLED || 'true' }}
         working-directory: frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
