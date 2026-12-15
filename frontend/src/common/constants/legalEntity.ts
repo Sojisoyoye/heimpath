@@ -23,8 +23,14 @@ export interface ILegalEntity {
   street: string
   postalCodeCity: string
   country: string
-  /** Required: a second fast contact channel besides email (§5 Abs. 1 Nr. 2 DDG). */
+  /** Optional phone number; leave empty to show none. */
   phone: string
+  /**
+   * Second fast, direct contact channel besides email (§5 Abs. 1 Nr. 2 DDG):
+   * a phone number or this contact form (ECJ C-649/17). The legal check
+   * requires at least one of the two.
+   */
+  contactFormPath: string
   email: string
   registerCourt: string
   registerNumber: string
@@ -46,7 +52,8 @@ export const LEGAL_ENTITY: ILegalEntity = {
   street: "[Street address]",
   postalCodeCity: "[Postal code, City]",
   country: "Germany",
-  phone: "[Phone number to be added]",
+  phone: "",
+  contactFormPath: "/contact",
   email: CONTACT_EMAIL,
   registerCourt: "[Amtsgericht]",
   registerNumber: "[HRB number]",

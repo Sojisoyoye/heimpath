@@ -5,6 +5,15 @@ import { queryClient } from "@/query/client"
 const AUTH_CHANNEL_NAME = "heimpath-auth"
 
 /**
+ * Identifies this tab's messages. A BroadcastChannel also delivers to other
+ * channel objects in the sending tab, so without it the tab that logs out
+ * would reload /login on top of its own navigation there.
+ */
+const TAB_ID = Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) =>
+  n.toString(36),
+).join("")
+
+/**
  * How often to silently re-validate the session against the server.
  * A 401 from /users/me is caught by queryCache.onError in client.ts,
  * which clears the cache and redirects to /login.
@@ -22,7 +31,7 @@ const SESSION_POLL_INTERVAL_MS = 5 * 60 * 1000
 export function broadcastLogout(): void {
   try {
     const channel = new BroadcastChannel(AUTH_CHANNEL_NAME)
-    channel.postMessage({ type: "logout" })
+    channel.postMessage({ type: "logout", source: TAB_ID })
     channel.close()
   } catch (error) {
     if (!(error instanceof DOMException)) throw error
@@ -62,7 +71,7 @@ export function useAuthSync(): void {
     // 1. Cross-tab logout via BroadcastChannel
     let channel: BroadcastChannel | null = null
     const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === "logout") {
+      if (event.data?.type === "logout" && event.data.source !== TAB_ID) {
         queryClient.clear()
         window.location.href = "/login"
       }

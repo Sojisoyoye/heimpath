@@ -219,7 +219,8 @@
     "contact": {
       "title": "Kontakt",
       "email": "E-Mail:",
-      "phone": "Telefon:"
+      "phone": "Telefon:",
+      "form": "Kontaktformular:"
     },
     "representative": "Vertreten durch",
     "register": {
@@ -399,5 +400,28 @@
         ]
       }
     ]
+  },
+  "contactPage": {
+    "meta": {
+      "title": "Kontakt - HeimPath",
+      "description": "Schreiben Sie dem HeimPath-Team. Wir antworten in der Regel innerhalb von zwei Werktagen."
+    },
+    "title": "Kontakt",
+    "intro": "Fragen zu HeimPath, Ihrem Pass oder Ihren Daten? Schreiben Sie uns eine Nachricht oder eine E-Mail an",
+    "fields": {
+      "name": "Name",
+      "email": "E-Mail",
+      "message": "Nachricht"
+    },
+    "submit": "Nachricht senden",
+    "success": "Danke, Ihre Nachricht ist unterwegs. Wir antworten in der Regel innerhalb von zwei Werktagen.",
+    "captchaWaiting": "Wir prüfen noch, dass Sie ein Mensch sind. Bitte versuchen Sie es gleich noch einmal.",
+    "privacyNote": "Wir verwenden Ihren Namen und Ihre E-Mail-Adresse nur, um Ihre Nachricht zu beantworten.",
+    "validation": {
+      "name": "Bitte geben Sie Ihren Namen ein.",
+      "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "messageShort": "Bitte schreiben Sie mindestens 10 Zeichen.",
+      "messageLong": "Bitte bleiben Sie unter 5.000 Zeichen."
+    }
   }
 }

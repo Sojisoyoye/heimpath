@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as PublicRouteImport } from './routes/_public'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
@@ -86,6 +87,11 @@ const LayoutRoute = LayoutRouteImport.update({
 } as any)
 const PublicRoute = PublicRouteImport.update({
   id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImprintRoute = ImprintRouteImport.update({
@@ -414,6 +420,7 @@ const LayoutJourneysJourneyIdPropertyEvaluationRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
   '/imprint': typeof ImprintRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
@@ -479,6 +486,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
   '/imprint': typeof ImprintRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
@@ -545,6 +553,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_layout': typeof LayoutRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
+  '/contact': typeof ContactRoute
   '/imprint': typeof ImprintRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
@@ -612,6 +621,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/contact'
     | '/imprint'
     | '/login'
     | '/pricing'
@@ -677,6 +687,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/contact'
     | '/imprint'
     | '/login'
     | '/pricing'
@@ -742,6 +753,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_layout'
     | '/_public'
+    | '/contact'
     | '/imprint'
     | '/login'
     | '/pricing'
@@ -810,6 +822,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LayoutRoute: typeof LayoutRouteWithChildren
   PublicRoute: typeof PublicRouteWithChildren
+  ContactRoute: typeof ContactRoute
   ImprintRoute: typeof ImprintRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
@@ -847,6 +860,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof PublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/imprint': {
@@ -1435,6 +1455,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LayoutRoute: LayoutRouteWithChildren,
   PublicRoute: PublicRouteWithChildren,
+  ContactRoute: ContactRoute,
   ImprintRoute: ImprintRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
