@@ -9,7 +9,9 @@ const AUTH_CHANNEL_NAME = "heimpath-auth"
  * channel objects in the sending tab, so without it the tab that logs out
  * would reload /login on top of its own navigation there.
  */
-const TAB_ID = Math.random().toString(36).slice(2)
+const TAB_ID = Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) =>
+  n.toString(36),
+).join("")
 
 /**
  * How often to silently re-validate the session against the server.
