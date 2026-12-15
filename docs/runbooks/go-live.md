@@ -25,11 +25,17 @@ step 11), using the trading name chosen on 11 Dec 2026.
       current year.
 - [ ] Open a business bank account in the business name.
 
-## 2. Fill in the legal details (Claude, once step 1 is done)
+## 2. Fill in the legal details (Claude, the very last step)
+
+Soji gives the full name and the rented business address only once every
+other item in this checklist is done, so the address subscription starts
+at launch. The phone number is not needed: the imprint links to the
+contact form at `/contact` instead (approved by the lawyer, PR #565).
+The privacy policy has been checked by the lawyer.
 
 - [ ] `frontend/src/common/constants/legalEntity.ts`:
   - legal name "Bridge Synergy – Inhaber: Soji Soyoye";
-  - representative, address and phone;
+  - representative and address (leave `phone` empty);
   - editorially responsible person.
 
   Leave `registerCourt`, `registerNumber` and `vatId` empty: a sole trader
@@ -85,6 +91,17 @@ step 11), using the trading name chosen on 11 Dec 2026.
 - [ ] **Email.** Resend sends from the verified domain. Check that prod
       links point to heimpath.com, not staging.
 
+- [x] **German.** The prod frontend builds with German on. To turn it off,
+      set the repository variable `PROD_FEATURE_GERMAN_ENABLED=false`.
+- [x] **Server size.** The Hetzner box (2 vCPU, 4 GB RAM) is shared with
+      modishlog, n8n and pee-to-pee staging. Every HeimPath container has
+      a memory and CPU cap in `docker-compose.prod.yml` and
+      `docker-compose.staging.yml`. The prod API runs 2 workers
+      (`WEB_CONCURRENCY`), staging 1.
+- [ ] **Postgres connections.** Run `SHOW max_connections;` on the host
+      Postgres. HeimPath alone can open about 50 (prod and staging APIs,
+      workers and beat); modishlog uses the same server.
+
 ## 4. Backups (issue #417, H1)
 
 The workflow exists but only runs by hand. Details are in
@@ -107,8 +124,8 @@ The workflow exists but only runs by hand. Details are in
 - [ ] H3: check whether staging's background worker touched real prod
       users between 15 Aug and 27 Oct 2026 (duplicate emails, documents
       marked FAILED, duplicate recurring transactions).
-- [ ] H4: remove `GROWTHOS_API_URL` and `GROWTHOS_WEBHOOK_SECRET` from
-      `/opt/heimpath/.env`, backing the file up first.
+- [x] H4: the prod deploy now backs up `/opt/heimpath/.env` and removes
+      the `GROWTHOS_*` lines on its first run.
 - [ ] H5: re-enable the "Security Scan" workflow (Actions → Security Scan →
       Enable workflow).
 
@@ -145,16 +162,15 @@ The launch plan (timeline, beta, social media, founder video) is the
 Claude Doc "HeimPath launch plan":
 https://claude.ai/artifact/2aNSxeCF63Rkk8tYUi95Ys
 
-- [ ] Correct `GegRetrofitCalculator.tsx`: it still describes the
-      abolished 65% heating rule (found during the content fact check,
-      PR #527). Claude.
+- [x] Correct `GegRetrofitCalculator.tsx` (abolished 65% heating rule).
 - [ ] Founder video (75 s, plus 30 s and 15 s cuts): Soji records it,
       Claude makes the screen recordings, captions and cut list.
 - [ ] 3 to 5 real beta testimonials, each with written consent. Never
       invent one.
 - [ ] Social profiles (LinkedIn, YouTube, Instagram, TikTok, X) claimed,
       each linking to heimpath.com/imprint.
-- [ ] Affiliate and partner links labelled "Anzeige" or "Werbung".
+- [x] Affiliate and partner links labelled "Anzeige" (`PartnerCta`,
+      `rel="sponsored"`).
 
 ## 8. After launch
 

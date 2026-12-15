@@ -169,7 +169,6 @@ async function checkOverflow(page: any, label: string): Promise<boolean> {
   if (page.url().includes("/journeys/")) {
     // Look for any clickable step rows
     const clickableItems = await page.locator("button, a[href]").all()
-    let _clickedSomething = false
     for (const item of clickableItems.slice(0, 10)) {
       const text = await item.textContent()
       if (
@@ -191,7 +190,6 @@ async function checkOverflow(page: any, label: string): Promise<boolean> {
               fullPage: false,
             })
           }
-          _clickedSomething = true
           break
         } catch {
           // ignore

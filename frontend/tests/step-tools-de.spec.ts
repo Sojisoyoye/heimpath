@@ -112,22 +112,26 @@ test.describe("step tools in German", () => {
   test.skip(!GERMAN_ON, "German version is off in this build")
 
   test("goals form and market insights", async ({ page }) => {
-    await openGermanJourney(page, (journey) => ({
-      ...journey,
-      journey_version: 2,
-      current_phase: "research",
-      current_step_number: 1,
-      property_goals: undefined,
-      market_insights: undefined,
-      steps: [
-        {
-          ...journey.steps[0],
-          phase: "research",
-          content_key: "property_goals_and_market",
-          estimated_duration_days: 1,
-        },
-      ],
-    }))
+    await openGermanJourney(page, (journey) => {
+      const [firstStep] = journey.steps ?? []
+      if (!firstStep) throw new Error("Seed journey has no steps")
+      return {
+        ...journey,
+        journey_version: 2,
+        current_phase: "research",
+        current_step_number: 1,
+        property_goals: undefined,
+        market_insights: undefined,
+        steps: [
+          {
+            ...firstStep,
+            phase: "research",
+            content_key: "property_goals_and_market",
+            estimated_duration_days: 1,
+          },
+        ],
+      }
+    })
 
     const main = page.getByRole("main")
     await expect(
@@ -190,7 +194,7 @@ test.describe("step tools in German", () => {
   test("lease review and cover letter", async ({ page }) => {
     test.skip(!RENTAL_ON, "Rental journey is off in this build")
     await openGermanJourney(page, (journey) => {
-      const [first, second] = journey.steps
+      const [first, second] = journey.steps ?? []
       return {
         ...journey,
         journey_type: "rental",
