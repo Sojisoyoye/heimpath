@@ -74,6 +74,7 @@ const ROUTES = [
   "/tools/grunderwerbsteuer",
   ...TRANSFER_TAX_SLUGS.map((slug) => `/tools/grunderwerbsteuer/${slug}`),
   "/imprint",
+  "/contact",
   "/privacy",
   "/terms",
   // Public content pages — high SEO value, pre-rendered for Google indexing

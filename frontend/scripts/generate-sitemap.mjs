@@ -108,6 +108,7 @@ const STATIC_URLS = [
   { loc: "/terms", changefreq: "yearly", priority: "0.3" },
   { loc: "/privacy", changefreq: "yearly", priority: "0.3" },
   { loc: "/imprint", changefreq: "yearly", priority: "0.3" },
+  { loc: "/contact", changefreq: "yearly", priority: "0.3" },
 ]
 
 /**

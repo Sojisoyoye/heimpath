@@ -7,6 +7,7 @@ from app.api.routes import (
     auth,
     beta_admin,
     calculators,
+    contact,
     contracts,
     dashboard,
     documents,
@@ -67,3 +68,4 @@ api_router.include_router(og.router)
 api_router.include_router(partners.router)
 api_router.include_router(testimonials.router)
 api_router.include_router(leads.router)
+api_router.include_router(contact.router)

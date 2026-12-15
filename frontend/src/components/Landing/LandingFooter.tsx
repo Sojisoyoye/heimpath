@@ -52,7 +52,7 @@ const FOOTER_COLUMNS: readonly [
       ["glossary", "/glossary"],
     ],
   ],
-  ["company", [["contact", "mailto:support@heimpath.com"]]],
+  ["company", [["contact", "/contact"]]],
   [
     "legal",
     [

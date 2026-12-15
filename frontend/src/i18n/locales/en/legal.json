@@ -215,7 +215,8 @@
     "contact": {
       "title": "Contact",
       "email": "Email:",
-      "phone": "Phone:"
+      "phone": "Phone:",
+      "form": "Contact form:"
     },
     "representative": "Represented by",
     "register": {
@@ -395,5 +396,28 @@
         ]
       }
     ]
+  },
+  "contactPage": {
+    "meta": {
+      "title": "Contact - HeimPath",
+      "description": "Send the HeimPath team a message. We usually reply within two working days."
+    },
+    "title": "Contact us",
+    "intro": "Questions about HeimPath, your pass or your data? Send us a message, or email",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "message": "Message"
+    },
+    "submit": "Send message",
+    "success": "Thanks, your message is on its way. We usually reply within two working days.",
+    "captchaWaiting": "Checking that you're human. Please try again in a moment.",
+    "privacyNote": "We use your name and email only to answer your message.",
+    "validation": {
+      "name": "Please enter your name.",
+      "email": "Please enter a valid email address.",
+      "messageShort": "Please write at least 10 characters.",
+      "messageLong": "Please keep your message under 5,000 characters."
+    }
   }
 }

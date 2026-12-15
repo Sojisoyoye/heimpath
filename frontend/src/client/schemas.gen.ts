@@ -1548,6 +1548,45 @@ export const ContactInquiryResponseSchema = {
     description: 'Response schema for a contact inquiry.'
 } as const;
 
+export const ContactMessageCreateSchema = {
+    properties: {
+        name: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Name'
+        },
+        email: {
+            type: 'string',
+            format: 'email',
+            title: 'Email'
+        },
+        message: {
+            type: 'string',
+            maxLength: 5000,
+            minLength: 10,
+            title: 'Message'
+        }
+    },
+    type: 'object',
+    required: ['name', 'email', 'message'],
+    title: 'ContactMessageCreate',
+    description: 'A message sent through the public contact form.'
+} as const;
+
+export const ContactMessageResponseSchema = {
+    properties: {
+        status: {
+            type: 'string',
+            title: 'Status',
+            default: 'received'
+        }
+    },
+    type: 'object',
+    title: 'ContactMessageResponse',
+    description: 'Confirmation that the message was accepted for delivery.'
+} as const;
+
 export const ContractAnalysisListItemSchema = {
     properties: {
         id: {

@@ -20,7 +20,8 @@ import {
   LegalSections,
 } from "@/components/Common/LegalContent"
 import { LegalSection } from "@/components/Common/LegalSection"
-import { i18next } from "@/i18n"
+import { getLocale, i18next } from "@/i18n"
+import { publicPath } from "@/i18n/routing"
 
 export const Route = createFileRoute("/imprint")({
   component: ImprintPage,
@@ -79,8 +80,24 @@ function CompanyDetails() {
           <a href={`mailto:${entity.email}`} className={LINK_CLASS}>
             {entity.email}
           </a>
-          <br />
-          {t("imprint.contact.phone")} {entity.phone}
+          {entity.phone && (
+            <>
+              <br />
+              {t("imprint.contact.phone")} {entity.phone}
+            </>
+          )}
+          {entity.contactFormPath && (
+            <>
+              <br />
+              {t("imprint.contact.form")}{" "}
+              <a
+                href={publicPath(entity.contactFormPath, getLocale())}
+                className={LINK_CLASS}
+              >
+                {t("contactPage.title")}
+              </a>
+            </>
+          )}
         </p>
       </LegalSection>
 

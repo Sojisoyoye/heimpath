@@ -487,6 +487,22 @@ export type ContactInquiryResponse = {
 };
 
 /**
+ * A message sent through the public contact form.
+ */
+export type ContactMessageCreate = {
+    name: string;
+    email: string;
+    message: string;
+};
+
+/**
+ * Confirmation that the message was accepted for delivery.
+ */
+export type ContactMessageResponse = {
+    status?: string;
+};
+
+/**
  * Summary item for listing analyses.
  */
 export type ContractAnalysisListItem = {
@@ -3900,6 +3916,13 @@ export type CalculatorsCheckRentCeilingData = {
 };
 
 export type CalculatorsCheckRentCeilingResponse = (RentCeilingCheckResponse);
+
+export type ContactSendContactMessageData = {
+    requestBody: ContactMessageCreate;
+    xTurnstileToken?: (string | null);
+};
+
+export type ContactSendContactMessageResponse = (ContactMessageResponse);
 
 export type ContractsGetSharedAnalysisData = {
     shareId: string;

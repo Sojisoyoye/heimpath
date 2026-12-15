@@ -18,6 +18,7 @@ const LEGAL_LINKS = [
   { key: "imprint", to: "/imprint" },
   { key: "privacy", to: "/privacy" },
   { key: "terms", to: "/terms" },
+  { key: "contact", to: "/contact" },
 ] as const
 
 const LINK_CLASS =

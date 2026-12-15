@@ -27,7 +27,6 @@ const REQUIRED_FIELDS = [
   "street",
   "postalCodeCity",
   "country",
-  "phone",
   "editorialResponsibleName",
   "editorialResponsibleAddress",
 ]
@@ -50,6 +49,10 @@ const problems = [
   ...REQUIRED_FIELDS.filter((key) => !values.get(key)?.trim()).map(
     (key) => `  - ${key}: required but missing or empty`,
   ),
+  // §5 Abs. 1 Nr. 2 DDG: besides email, a phone number or a contact form.
+  ...(values.get("phone")?.trim() || values.get("contactFormPath")?.trim()
+    ? []
+    : ["  - phone or contactFormPath: one is required besides the email"]),
 ]
 
 if (problems.length === 0) {

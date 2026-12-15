@@ -78,9 +78,11 @@ def send_email(
     subject: str = "",
     html_content: str = "",
     unsubscribe_url: str | None = None,
+    reply_to: str | None = None,
 ) -> None:
     """Send an email. ``unsubscribe_url`` becomes the List-Unsubscribe header
-    and must accept the RFC 8058 one-click POST (see unsubscribe_links)."""
+    and must accept the RFC 8058 one-click POST (see unsubscribe_links).
+    ``reply_to`` sets Reply-To (Resend only; other transports ignore it)."""
     assert settings.emails_enabled, "no provided configuration for email variables"
 
     if settings.resend_enabled:
@@ -89,6 +91,7 @@ def send_email(
             subject=subject,
             html_content=html_content,
             unsubscribe_url=unsubscribe_url,
+            reply_to=reply_to,
         )
     elif settings.sendgrid_enabled:
         _send_email_sendgrid(
@@ -111,6 +114,7 @@ def _send_email_resend(
     subject: str,
     html_content: str,
     unsubscribe_url: str | None = None,
+    reply_to: str | None = None,
 ) -> None:
     """Send email via Resend API (preferred — resend.com, free tier 3k/month)."""
     import resend
@@ -127,6 +131,8 @@ def _send_email_resend(
         "subject": subject,
         "html": html_content,
     }
+    if reply_to:
+        params["reply_to"] = reply_to
     if unsubscribe_url:
         params["headers"] = {
             "List-Unsubscribe": f"<{unsubscribe_url}>",

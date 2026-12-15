@@ -754,6 +754,26 @@ def record_share_view(ip: str) -> RateLimitInfo:
     )
 
 
+CONTACT_MESSAGE_MAX: int = 5
+CONTACT_MESSAGE_WINDOW: int = 3600
+CONTACT_MESSAGE_LOCKOUT: int = 3600
+
+_CONTACT_MESSAGE_ATTEMPTS_PREFIX = "api:ratelimit:contact:attempts:"
+_CONTACT_MESSAGE_LOCKOUT_PREFIX = "api:ratelimit:contact:lockout:"
+
+
+def record_contact_message(ip: str) -> RateLimitInfo:
+    """Record one contact-form message (5 per hour per IP)."""
+    return _record_attempt(
+        ip,
+        _CONTACT_MESSAGE_ATTEMPTS_PREFIX,
+        _CONTACT_MESSAGE_LOCKOUT_PREFIX,
+        CONTACT_MESSAGE_MAX,
+        CONTACT_MESSAGE_WINDOW,
+        CONTACT_MESSAGE_LOCKOUT,
+    )
+
+
 def retry_after_seconds(info: RateLimitInfo, fallback: int = 3600) -> int:
     """Return seconds until the rate limit resets, for use in Retry-After headers."""
     if info.lockout_expires_at:
