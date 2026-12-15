@@ -19,8 +19,8 @@ async_engine = create_async_engine(
     echo=settings.ENVIRONMENT == "local",
     pool_pre_ping=True,
     connect_args=_async_connect_args,
-    pool_size=3,
-    max_overflow=5,
+    pool_size=settings.DB_ASYNC_POOL_SIZE,
+    max_overflow=settings.DB_ASYNC_MAX_OVERFLOW,
     pool_timeout=30,
     pool_recycle=1800,
 )

@@ -31,6 +31,10 @@ async function attemptRefresh(): Promise<void> {
 function forceLogout(): void {
   queryClient.clear()
   localStorage.removeItem("access_token")
+  // A request started just before a deliberate logout can fail its refresh
+  // after the logout has already moved to /login; reloading the page again
+  // would interrupt that navigation.
+  if (globalThis.location.pathname === "/login") return
   window.location.href = "/login"
 }
 

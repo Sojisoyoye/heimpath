@@ -17,8 +17,8 @@ from app.seed_laws import seed_laws
 #   - Neon Starter tier: 100 max direct connections.
 #   - Effective max per deployment = (_POOL_SIZE + _POOL_MAX_OVERFLOW) * WEB_CONCURRENCY * max_replicas
 #     With WEB_CONCURRENCY=2 and max_replicas=2: (3+5)*2*2 = 32 connections (32% of Starter limit).
-_POOL_SIZE = 3
-_POOL_MAX_OVERFLOW = 5
+_POOL_SIZE = settings.DB_POOL_SIZE
+_POOL_MAX_OVERFLOW = settings.DB_MAX_OVERFLOW
 _POOL_TIMEOUT_SECONDS = 30
 _POOL_RECYCLE_SECONDS = 1800
 

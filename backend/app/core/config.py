@@ -280,6 +280,13 @@ class Settings(BaseSettings):
     TRANSLATION_QUOTA_ALERT_THRESHOLD: float = 0.80
     MAX_JSON_BODY_SIZE_BYTES: int = 1_048_576  # 1 MB
     DB_STATEMENT_TIMEOUT_MS: int = 10_000  # 10 seconds
+    # Connections per worker process = pool size + overflow, for each engine
+    # (sync and async). Keep (sync + async) * WEB_CONCURRENCY + Celery below
+    # Postgres max_connections.
+    DB_POOL_SIZE: int = 3
+    DB_MAX_OVERFLOW: int = 5
+    DB_ASYNC_POOL_SIZE: int = 3
+    DB_ASYNC_MAX_OVERFLOW: int = 5
     POOL_EXHAUSTION_BACKOFF_SECONDS: int = 5
     REQUEST_TIMEOUT_SECONDS: int = 30  # default per-request wall-clock limit
     DOCUMENT_REQUEST_TIMEOUT_SECONDS: int = 120  # extended limit for upload/translation
