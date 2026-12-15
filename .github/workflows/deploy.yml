@@ -67,6 +67,20 @@ jobs:
           target: "/opt/heimpath"
           overwrite: true
 
+      # Staged next to the compose files; the deploy step below swaps it into
+      # the shared proxy only if Caddy accepts it, so a bad snippet never
+      # stays live for the other sites on this Caddy.
+      - name: Stage Caddy site snippet on server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "deploy/caddy/heimpath.caddy"
+          target: "/opt/heimpath/caddy-staged"
+          strip_components: 2
+          overwrite: true
+
       - name: Deploy backend-staging via SSH
         uses: appleboy/ssh-action@v1
         env:
@@ -135,7 +149,7 @@ jobs:
               run --rm prestart-staging
 
             docker compose -f docker-compose.prod.yml -f docker-compose.staging.yml \
-              up -d --no-deps --pull never backend-staging celery-worker-staging celery-beat-staging
+              up -d --no-deps --pull never redis-staging backend-staging celery-worker-staging celery-beat-staging
 
             if timeout 60 bash -c \
               'until curl -sf http://localhost:8001/api/v1/utils/health-check/; do sleep 3; done'; then
@@ -148,6 +162,22 @@ jobs:
                 docker compose -f docker-compose.prod.yml -f docker-compose.staging.yml \
                   up -d --no-deps --pull missing backend-staging celery-worker-staging celery-beat-staging
               exit 1
+            fi
+
+            # The proxy snippet serves staging and prod; apply it now so staging
+            # gets header and body-size changes without waiting for a prod deploy.
+            NEW_CADDY=/opt/heimpath/caddy-staged/heimpath.caddy
+            LIVE_CADDY=/opt/modish/sites/heimpath.caddy
+            if ! cmp -s "$NEW_CADDY" "$LIVE_CADDY"; then
+              [ -f "$LIVE_CADDY" ] && cp "$LIVE_CADDY" "$LIVE_CADDY.bak"
+              cp "$NEW_CADDY" "$LIVE_CADDY"
+              if docker exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
+                docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+              else
+                echo "❌ Caddy config validation failed — restoring the previous snippet"
+                if [ -f "$LIVE_CADDY.bak" ]; then cp "$LIVE_CADDY.bak" "$LIVE_CADDY"; else rm -f "$LIVE_CADDY"; fi
+                exit 1
+              fi
             fi
 
   # ── Job 3: Deploy frontend-staging to Vercel ───────────────────────────────
@@ -359,7 +389,7 @@ jobs:
             docker compose -f docker-compose.prod.yml run --rm prestart
 
             docker compose -f docker-compose.prod.yml \
-              up -d --no-deps --pull never backend celery-worker celery-beat
+              up -d --no-deps --pull never redis backend celery-worker celery-beat
 
             if timeout 60 bash -c \
               'until curl -sf http://localhost:8000/api/v1/utils/health-check/; do sleep 3; done'; then
