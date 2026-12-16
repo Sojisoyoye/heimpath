@@ -351,6 +351,43 @@
       "high": "Hohes Risiko",
       "warning": "Prüfen",
       "info": "Nachfragen"
+    },
+    "flags": {
+      "negativeCashflow": {
+        "title": "Sie zahlen jeden Monat drauf",
+        "detail": "Nach Steuern legen Sie etwa {{monthly}} im Monat ({{yearly}} im Jahr) aus eigener Tasche drauf.",
+        "ask": "Ist beim Preis noch Spielraum, können Sie mehr Eigenkapital einbringen, oder liegt die Miete unter dem Marktniveau und dürfte steigen?"
+      },
+      "highPriceFactor": {
+        "title": "Teuer im Verhältnis zur Miete",
+        "detail": "Der Preis entspricht dem {{factor}}-Fachen der Jahreskaltmiete (Bruttomietrendite {{yield}}). Ab dem {{threshold}}-Fachen lohnt sich eine Vermietung selten.",
+        "ask": "Was rechtfertigt den Preis: Lage, Zustand oder erwartete Mietsteigerungen?"
+      },
+      "aboveMarketPrice": {
+        "title": "Preis über dem Durchschnitt der Region",
+        "detail": "{{price}}/m² liegen etwa {{premium}} über dem Durchschnitt des Bundeslands von {{average}}/m². In sehr guten Lagen kann das gerechtfertigt sein, prüfen Sie aber aktuelle Verkäufe in der Nähe.",
+        "ask": "Welche vergleichbaren Wohnungen im Haus oder in der Straße wurden zuletzt verkauft, und zu welchem Preis?"
+      },
+      "rentAboveMarket": {
+        "title": "Die angenommene Miete wirkt optimistisch",
+        "detail": "{{rent}}/m² liegen über der üblichen Spanne im Bundesland (bis {{max}}/m²). Auch die Mietpreisbremse kann begrenzen, was Sie verlangen dürfen.",
+        "ask": "Ist die Wohnung derzeit vermietet? Fragen Sie nach dem aktuellen Mietvertrag und der Miete."
+      },
+      "highNonAllocableCosts": {
+        "title": "Hohe Kosten, die Sie nicht umlegen können",
+        "detail": "Das nicht umlagefähige Hausgeld beträgt {{share}} der Kaltmiete ({{monthly}} im Monat).",
+        "ask": "Fragen Sie nach dem Wirtschaftsplan und der letzten Hausgeldabrechnung."
+      },
+      "overFinanced": {
+        "title": "Finanzierung über dem Kaufpreis",
+        "detail": "Das Darlehen beträgt {{loan}} des Kaufpreises. Banken verlangen dafür höhere Zinsen und prüfen das Einkommen genau, besonders bei Käufern ohne Wohnsitz in Deutschland.",
+        "ask": "Holen Sie schriftliche Angebote von mindestens zwei Banken ein, bevor Sie sich festlegen."
+      },
+      "reservesUnknown": {
+        "title": "Prüfen Sie die Erhaltungsrücklage",
+        "detail": "Es ist kein Beitrag zur Rücklage eingetragen. Eine geringe Erhaltungsrücklage führt oft später zu einer Sonderumlage.",
+        "ask": "Wie hoch ist die Erhaltungsrücklage, und wurden in den letzten drei Eigentümerversammlungen Sonderumlagen beschlossen?"
+      }
     }
   },
   "email": {

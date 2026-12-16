@@ -180,6 +180,8 @@ export interface RedFlag {
   title: string
   detail: string
   ask: string
+  /** The figures in `detail`, unformatted (missing on older saved results). */
+  values?: Record<string, number>
 }
 
 export interface PropertyEvaluationState {

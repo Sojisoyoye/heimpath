@@ -2762,6 +2762,9 @@ export type RedFlag = {
     title: string;
     detail: string;
     ask: string;
+    values?: {
+        [key: string]: (number);
+    };
 };
 
 export type severity = 'high' | 'warning' | 'info';

@@ -13,7 +13,7 @@ import type { PropertyEvaluationState } from "./types"
 ******************************************************************************/
 
 /**
- * The inputs: 62 m², €189,000, €9.40/m² cold rent, €50 parking, Hausgeld
+ * The inputs: 62 m², €195,000, €9.40/m² cold rent, €50 parking, Hausgeld
  * €160 passed on and €75 not, 80% loan at 3.6% with 2% repayment. The state
  * is Saxony (Leipzig), so its 5.5% transfer tax applies and the price is
  * compared with the Saxon average. Everything else uses the calculator's
@@ -23,7 +23,7 @@ export const SAMPLE_LISTING = {
   address: "Leipzig-Gohlis",
   stateCode: "SN",
   squareMeters: 62,
-  purchasePrice: 189_000,
+  purchasePrice: 195_000,
   rentPerSqm: 9.4,
   parkingRent: 50,
   hausgeldAllocable: 160,
@@ -40,13 +40,13 @@ export const SAMPLE_LISTING = {
  * new figures from the endpoint, not by hand.
  */
 export const SAMPLE_RESULT = {
-  // 20% of the price plus buying costs of €20,922.30 (11.07%)
-  cashNeeded: 58_722.3,
-  monthlyAfterTax: -88.7,
-  monthlyBeforeTax: -147.8,
-  grossYield: 0.037,
-  // (−147.80 + 705.60) × 12 over price plus buying costs (€209,922.30)
-  netYield: 0.032,
+  // 20% of the price plus buying costs of €21,586.50 (11.07%)
+  cashNeeded: 60_586.5,
+  monthlyAfterTax: -101.8,
+  monthlyBeforeTax: -170.2,
+  grossYield: 0.036,
+  // (−170.20 + 728.00) × 12 over price plus buying costs (€216,586.50)
+  netYield: 0.031,
   /**
    * Red flags in the full report (the free result shows the top one): you
    * pay in every month, expensive compared with the rent, priced above the

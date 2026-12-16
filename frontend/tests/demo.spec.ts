@@ -96,8 +96,8 @@ test.describe("try-before-buy demo", () => {
     await expect(demoLink).toBeVisible()
     await expect(demoLink).not.toHaveAttribute("data-primary-cta")
     const [cashNeeded, monthly, grossYield] = await previewNumbers(page)
-    expect(cashNeeded).toBe("€58,722")
-    expect(monthly).toBe("−€89")
+    expect(cashNeeded).toBe("€60,587")
+    expect(monthly).toBe("−€102")
     await expect(
       page.getByTestId("hero-evaluation-preview").getByText(/things to ask/),
     ).toHaveText("4 things to ask before you make an offer")
@@ -113,10 +113,10 @@ test.describe("try-before-buy demo", () => {
       "Sample apartment",
     )
     await expect(page.getByTestId("evaluation-meta")).toHaveText(
-      "Leipzig-Gohlis · 62 m² · €189,000 · to rent out",
+      "Leipzig-Gohlis · 62 m² · €195,000 · to rent out",
     )
     await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-      "This apartment costs you €89 a month.",
+      "This apartment costs you €102 a month.",
     )
 
     // The free headline numbers match the hero preview.
@@ -127,7 +127,7 @@ test.describe("try-before-buy demo", () => {
     await expect(numbers).toContainText(monthly)
     await expect(numbers).toContainText("Gross yield")
     await expect(numbers).toContainText(grossYield)
-    await expect(numbers).toContainText("Net 3.2%")
+    await expect(numbers).toContainText("Net 3.1%")
 
     // Top red flag only; the full report stays locked behind the pass.
     await expect(
@@ -180,7 +180,7 @@ test.describe("try-before-buy demo", () => {
     })
     // Editing the sample doesn't replace the draft either.
     await page.getByRole("button", { name: "Change the numbers" }).click()
-    await expect(page.locator("#purchasePrice")).toHaveValue(/^189[,.]000$/)
+    await expect(page.locator("#purchasePrice")).toHaveValue(/^195[,.]000$/)
     // The sample is in Saxony, with its 5.5% transfer tax.
     await expect(page.locator("#stateCode")).toHaveText(/^Sachsen \(5[.,]5/)
     await page.locator("#purchasePrice").fill("199000")
@@ -207,7 +207,7 @@ test.describe("try-before-buy demo", () => {
     await page.getByTestId("hero-evaluation-preview").click()
     await expect(page).toHaveURL(/\/tools\/roi-calculator\?sample=1$/)
     await expect(page.getByTestId("evaluation-verdict")).toHaveText(
-      "This apartment costs you €89 a month.",
+      "This apartment costs you €102 a month.",
       { timeout: 15000 },
     )
   })
@@ -239,6 +239,13 @@ test.describe("try-before-buy demo in German", () => {
     const numbers = page.getByTestId("evaluation-key-numbers")
     await expect(numbers).toContainText(cashNeeded)
     await expect(numbers).toContainText(monthly)
+    // The top red flag is in German too, with German number formats.
+    const flag = page.getByTestId("red-flag-negative_cashflow")
+    await expect(flag).toContainText("Sie zahlen jeden Monat drauf")
+    await expect(flag).toContainText(
+      /etwa 102\s€ im Monat \(1\.221\s€ im Jahr\)/,
+    )
+    await expect(flag).not.toContainText("You pay in every month")
     await expect(page.getByTestId("pass-unlock-panel")).toBeVisible()
     await expect(page.getByTestId("legal-disclaimer")).toHaveAttribute(
       "data-variant",

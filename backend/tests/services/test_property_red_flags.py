@@ -127,3 +127,16 @@ def test_cashflow_flag_rounds_half_away_from_zero_like_the_app() -> None:
     flag = _cashflow_flag(-89.165)
     assert flag is not None
     assert "about €89 a month (€1,070 a year)" in flag.detail
+
+
+def test_flags_carry_their_figures_for_translation() -> None:
+    inp = _inputs()
+    flags = {f.code: f for f in compute_red_flags(inp, calculate(inp), "BE")}
+    cashflow = flags["negative_cashflow"]
+    assert set(cashflow.values) == {"monthly", "yearly"}
+    assert f"€{int(cashflow.values['monthly']):,} a month" in cashflow.detail
+    assert set(flags["high_price_factor"].values) == {"factor", "yield", "threshold"}
+    assert flags["reserves_unknown"].values == {}
+    # Keys stay single words so the app's camelCase conversion leaves them.
+    for flag in flags.values():
+        assert all(key.isalpha() and key.islower() for key in flag.values)

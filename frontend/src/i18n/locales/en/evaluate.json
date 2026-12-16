@@ -351,6 +351,43 @@
       "high": "High risk",
       "warning": "Check",
       "info": "Ask"
+    },
+    "flags": {
+      "negativeCashflow": {
+        "title": "You pay in every month",
+        "detail": "After tax you would top up about {{monthly}} a month ({{yearly}} a year) from your own pocket.",
+        "ask": "Can the price come down, can you put in more equity, or is the rent below market and likely to rise?"
+      },
+      "highPriceFactor": {
+        "title": "Expensive compared with the rent",
+        "detail": "The price is {{factor}}× the annual cold rent (gross yield {{yield}}). Above {{threshold}}× rarely pays off as a rental.",
+        "ask": "What justifies the price: location, condition, or expected rent rises?"
+      },
+      "aboveMarketPrice": {
+        "title": "Priced above the regional average",
+        "detail": "{{price}}/m² is about {{premium}} above the state average of {{average}}/m². Prime areas can justify this, but check recent sales nearby.",
+        "ask": "Which comparable apartments in the building or street sold recently, and for how much?"
+      },
+      "rentAboveMarket": {
+        "title": "Rent assumption looks optimistic",
+        "detail": "{{rent}}/m² is above the typical range for the state (up to {{max}}/m²). Rent caps (Mietpreisbremse) may also limit what you can charge.",
+        "ask": "Is the apartment rented today? Ask for the current lease and rent."
+      },
+      "highNonAllocableCosts": {
+        "title": "High costs you can't pass to the tenant",
+        "detail": "Non-allocable Hausgeld is {{share}} of the cold rent ({{monthly}} a month).",
+        "ask": "Ask for the Wirtschaftsplan and the last Hausgeldabrechnung."
+      },
+      "overFinanced": {
+        "title": "Financing more than the purchase price",
+        "detail": "The loan is {{loan}} of the price. Banks charge more for this and check income closely, especially for non-residents.",
+        "ask": "Get a written offer from at least two banks before you commit."
+      },
+      "reservesUnknown": {
+        "title": "Check the building's repair fund",
+        "detail": "No reserve contribution is entered. A thin Erhaltungsrücklage often leads to a special levy (Sonderumlage) later.",
+        "ask": "How big is the Erhaltungsrücklage, and were any Sonderumlagen decided in the last three owners' meetings?"
+      }
     }
   },
   "email": {

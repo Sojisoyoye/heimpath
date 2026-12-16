@@ -8,7 +8,9 @@
 import { useTranslation } from "react-i18next"
 
 import { Badge } from "@/components/ui/badge"
+import { getLocale } from "@/i18n/locales"
 import type { RedFlag } from "../types"
+import { localizeFlag } from "./flagCopy"
 import { severityTag } from "./severity"
 import type { EvaluateT } from "./translate"
 
@@ -36,8 +38,9 @@ function headingFor(count: number, t: EvaluateT): string {
 
 /** One numbered question. */
 function FlagItem(props: { flag: RedFlag; index: number }) {
-  const { flag, index } = props
+  const { index } = props
   const { t } = useTranslation("evaluate")
+  const flag = localizeFlag(props.flag, t, getLocale())
   const tag = severityTag(flag.severity, t)
   return (
     <li
