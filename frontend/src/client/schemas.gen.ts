@@ -11084,6 +11084,13 @@ export const RedFlagSchema = {
         ask: {
             type: 'string',
             title: 'Ask'
+        },
+        values: {
+            additionalProperties: {
+                type: 'number'
+            },
+            type: 'object',
+            title: 'Values'
         }
     },
     type: 'object',

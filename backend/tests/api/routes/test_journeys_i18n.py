@@ -119,6 +119,31 @@ def test_english_output_is_the_saved_text(
     )
 
 
+def test_english_cost_note_is_worked_out_again_for_old_saved_text(
+    client: TestClient, db: Session, user_headers: Any
+) -> None:
+    """Plans saved with "EUR" amounts read with "€" like the rest of the app."""
+    headers, _ = user_headers
+    journey = _create(client, headers)
+    task = db.exec(
+        select(JourneyTask)
+        .join(JourneyStep)
+        .where(
+            JourneyStep.journey_id == journey["id"],
+            JourneyTask.task_key == "calculate_total_cost",
+        )
+    ).one()
+    task.description = "About 34,710 EUR on top of 300,000 EUR in Berlin."
+    db.add(task)
+    db.commit()
+
+    detail = _detail(client, headers, journey["id"], "en")
+
+    assert _step(detail, 1)["tasks"][0]["description"] == (
+        "About €34,710 on top of €300,000 in Berlin, incl. agent commission if any."
+    )
+
+
 def test_unknown_language_falls_back_to_english(
     client: TestClient, user_headers: Any
 ) -> None:

@@ -12,7 +12,7 @@ General information only — not financial, legal or tax advice.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
 from app.services.market_data import MARKET_DATA_BY_STATE
@@ -45,6 +45,10 @@ class RedFlag:
     title: str
     detail: str
     ask: str
+    # The figures in ``detail``, unformatted, so the app can show the flag in
+    # the reader's language. Keys are single lower-case words (the app turns
+    # snake_case keys into camelCase).
+    values: dict[str, float] = field(default_factory=dict)
 
 
 def _whole_euros(value: float) -> int:
@@ -74,6 +78,7 @@ def _negative_cashflow(res: EvaluationResult) -> RedFlag | None:
             "Can the price come down, can you put in more equity, or is the "
             "rent below market and likely to rise?"
         ),
+        values={"monthly": _whole_euros(-cf), "yearly": _whole_euros(-cf * 12)},
     )
 
 
@@ -91,6 +96,11 @@ def _price_factor(res: EvaluationResult) -> RedFlag | None:
             f"Above {PRICE_FACTOR_WARNING:.0f}× rarely pays off as a rental."
         ),
         ask="What justifies the price: location, condition, or expected rent rises?",
+        values={
+            "factor": round(factor, 1),
+            "yield": round(res.gross_rental_yield * 100, 1),
+            "threshold": PRICE_FACTOR_WARNING,
+        },
     )
 
 
@@ -112,6 +122,11 @@ def _above_market(res: EvaluationResult, state_code: str | None) -> RedFlag | No
             "this, but check recent sales nearby."
         ),
         ask="Which comparable apartments in the building or street sold recently, and for how much?",
+        values={
+            "price": _whole_euros(res.price_per_m2),
+            "premium": round(premium * 100),
+            "average": _whole_euros(avg),
+        },
     )
 
 
@@ -132,6 +147,7 @@ def _rent_above_market(inp: EvaluationInputs, state_code: str | None) -> RedFlag
             "may also limit what you can charge."
         ),
         ask="Is the apartment rented today? Ask for the current lease and rent.",
+        values={"rent": round(inp.rent_per_m2, 2), "max": round(rent_max, 2)},
     )
 
 
@@ -148,6 +164,10 @@ def _high_non_allocable(res: EvaluationResult) -> RedFlag | None:
             f"({_eur(res.non_allocable_costs_monthly)} a month)."
         ),
         ask="Ask for the Wirtschaftsplan and the last Hausgeldabrechnung.",
+        values={
+            "share": round(share * 100),
+            "monthly": _whole_euros(res.non_allocable_costs_monthly),
+        },
     )
 
 
@@ -182,6 +202,7 @@ def _over_financed(inp: EvaluationInputs) -> RedFlag | None:
             "for non-residents."
         ),
         ask="Get a written offer from at least two banks before you commit.",
+        values={"loan": round(inp.loan_pct_of_purchase * 100)},
     )
 
 

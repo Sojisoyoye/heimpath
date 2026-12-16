@@ -239,6 +239,13 @@ test.describe("try-before-buy demo in German", () => {
     const numbers = page.getByTestId("evaluation-key-numbers")
     await expect(numbers).toContainText(cashNeeded)
     await expect(numbers).toContainText(monthly)
+    // The top red flag is in German too, with German number formats.
+    const flag = page.getByTestId("red-flag-negative_cashflow")
+    await expect(flag).toContainText("Sie zahlen jeden Monat drauf")
+    await expect(flag).toContainText(
+      /etwa 102\s€ im Monat \(1\.221\s€ im Jahr\)/,
+    )
+    await expect(flag).not.toContainText("You pay in every month")
     await expect(page.getByTestId("pass-unlock-panel")).toBeVisible()
     await expect(page.getByTestId("legal-disclaimer")).toHaveAttribute(
       "data-variant",

@@ -15,7 +15,7 @@
   "columns": {
     "flat": "Wohnung",
     "price": "Kaufpreis",
-    "cash": "Nötiges Eigenkapital",
+    "cash": "Benötigtes Eigenkapital",
     "monthly": "Monatlich, nach Steuern",
     "yield": "Bruttomietrendite",
     "toCheck": "Zu prüfen"

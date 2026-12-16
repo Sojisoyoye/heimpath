@@ -3182,13 +3182,15 @@ def localize_task(
     its saved text. The cost estimate is worked out again in ``language``
     from the plan's budget and state.
     """
-    copy = _plan_copy(step, journey, language)
-    title = copy["tasks"].get(task.task_key or "") if copy else None
-    if title is None:
-        return task.title, task.description
     description = task.description
     if description is not None and task.task_key == TOTAL_COST_TASK_KEY:
+        # Worked out again in every language, English too, so plans saved
+        # before the note used "€" ("40,495 EUR") read like the rest of the app.
         location = (journey.property_location or "").strip().upper()
         budget = _budget_in_range(journey.budget_euros)
         description = _total_cost_note(budget, location, language) or description
+    copy = _plan_copy(step, journey, language)
+    title = copy["tasks"].get(task.task_key or "") if copy else None
+    if title is None:
+        return task.title, description
     return _plan_wording(title, journey, language), description

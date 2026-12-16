@@ -65,10 +65,13 @@ const router = createRouter({
 
 // Switching language moves pages with a German version to their /de URL, and
 // refetches data the API answers in the request language (plan steps).
+// Requests still running were sent in the old language: cancel them first,
+// or their answer lands after the switch and clears the invalidation (an
+// English page with German plan steps after /de/journeys/... in English).
 i18next.on("languageChanged", () => {
   const href = localizedHref()
   if (href) router.history.replace(href)
-  void queryClient.invalidateQueries()
+  void queryClient.cancelQueries().then(() => queryClient.invalidateQueries())
 })
 
 // Cookieless analytics; a no-op unless the VITE_UMAMI_* env vars are set.
