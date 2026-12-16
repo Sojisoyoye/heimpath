@@ -155,10 +155,11 @@ REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379  # redis-staging:6379 for stagin
 SECRET_KEY=<random-64-char-hex>
 FIRST_SUPERUSER=<admin-email>  # see password manager for actual value per environment
 FIRST_SUPERUSER_PASSWORD=<secure-password>
-BACKEND_CORS_ORIGINS=https://heimpath.com,https://www.heimpath.com,https://staging.heimpath.com
+BACKEND_CORS_ORIGINS=https://heimpath.com,https://www.heimpath.com  # https://staging.heimpath.com for staging
 ```
 
 > **CORS:** `BACKEND_CORS_ORIGINS` must include **both** `https://heimpath.com` and `https://www.heimpath.com` — Vercel serves the frontend on both. Missing `www` causes a CORS error for users who land on the www subdomain.
+> Production must **not** list staging origins: the session cookies are scoped to `.heimpath.com`, so a staging page allowed by production CORS could make credentialed calls to the production API. Production ignores any origin whose host has a `staging` label (`app/core/config.py`), but keep the production `.env` clean as well.
 >
 > **REDIS_URL:** The `backend` service reads `REDIS_URL` from `.env` (not computed by docker-compose), so it must be set explicitly with the actual password expanded. The `celery-worker` and `celery-beat` services compute it at compose-time via `environment:`.
 >
