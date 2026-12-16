@@ -338,47 +338,30 @@ def test_user_public_has_no_onboarding_fields(client: TestClient, db: Session) -
     assert not hasattr(User, "onboarding_persona")
 
 
-def test_update_password_me(
-    client: TestClient, superuser_token_headers: dict[str, str], db: Session
-) -> None:
+def test_update_password_me(client: TestClient, db: Session) -> None:
+    # A fresh user: the change signs out older tokens, so the module's shared
+    # superuser token must not be the one used here.
+    email = random_email()
+    password = random_lower_string()
+    crud.create_user(session=db, user_create=UserCreate(email=email, password=password))
+    headers = user_authentication_headers(client=client, email=email, password=password)
     new_password = random_lower_string()
-    data = {
-        "current_password": settings.FIRST_SUPERUSER_PASSWORD,
-        "new_password": new_password,
-    }
+    data = {"current_password": password, "new_password": new_password}
     r = client.patch(
         f"{settings.API_V1_STR}/users/me/password",
-        headers=superuser_token_headers,
+        headers=headers,
         json=data,
     )
     assert r.status_code == 200
     updated_user = r.json()
     assert updated_user["message"] == "Password updated successfully"
 
-    user_query = select(User).where(User.email == settings.FIRST_SUPERUSER)
-    user_db = db.exec(user_query).first()
+    user_db = crud.get_user_by_email(session=db, email=email)
     assert user_db
-    assert user_db.email == settings.FIRST_SUPERUSER
+    db.refresh(user_db)
     verified, _ = verify_password(new_password, user_db.hashed_password)
     assert verified
-
-    # Revert to the old password to keep consistency in test
-    old_data = {
-        "current_password": new_password,
-        "new_password": settings.FIRST_SUPERUSER_PASSWORD,
-    }
-    r = client.patch(
-        f"{settings.API_V1_STR}/users/me/password",
-        headers=superuser_token_headers,
-        json=old_data,
-    )
-    db.refresh(user_db)
-
-    assert r.status_code == 200
-    verified, _ = verify_password(
-        settings.FIRST_SUPERUSER_PASSWORD, user_db.hashed_password
-    )
-    assert verified
+    assert user_db.password_changed_at is not None
 
 
 def test_update_password_me_incorrect_password(
@@ -903,7 +886,11 @@ def test_upload_avatar_uses_bounded_read(
 def test_upload_avatar_unreadable_image(
     client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
-    """Reject files that claim to be images but cannot be decoded."""
+    """Reject files that claim to be images but are none of the allowed ones.
+
+    Only the JPEG, PNG and WebP decoders look at the upload, so unknown bytes
+    get the same answer as another image format.
+    """
     garbage = io.BytesIO(b"not-a-real-image-payload")
     r = client.put(
         f"{settings.API_V1_STR}/users/me/avatar",
@@ -911,7 +898,7 @@ def test_upload_avatar_unreadable_image(
         files={"file": ("bad.png", garbage, "image/png")},
     )
     assert r.status_code == 400
-    assert "Cannot read image" in r.json()["detail"]
+    assert "Invalid file type" in r.json()["detail"]
 
 
 def test_upload_avatar_invalid_image_format(

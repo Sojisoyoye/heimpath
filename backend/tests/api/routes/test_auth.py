@@ -28,6 +28,9 @@ AUTH = f"{settings.API_V1_STR}/auth"
 
 # Password that always passes the strength validator
 _VALID_PASSWORD = "ValidPass1"
+# The app's API client sends this on every call; cookie-authenticated changes
+# need it (CSRF, see app.api.deps.check_cookie_csrf).
+_XHR = {"X-Requested-With": "XMLHttpRequest"}
 
 
 @pytest.fixture(autouse=True)
@@ -347,7 +350,7 @@ def test_cookie_auth_allows_protected_endpoint(client: TestClient, db: Session) 
     email = _make_verified_user(client, db)
     client.post(f"{AUTH}/login", json={"email": email, "password": _VALID_PASSWORD})
     # TestClient persists cookies from previous responses automatically
-    r = client.post(f"{settings.API_V1_STR}/login/test-token")
+    r = client.post(f"{settings.API_V1_STR}/login/test-token", headers=_XHR)
     assert r.status_code == 200
     assert r.json()["email"] == email
 
@@ -360,7 +363,7 @@ def test_logout_clears_cookies(client: TestClient, db: Session) -> None:
     )
     assert login_r.status_code == 200
 
-    r = client.post(f"{AUTH}/logout", json={})
+    r = client.post(f"{AUTH}/logout", json={}, headers=_XHR)
     assert r.status_code == 204
     # Cookies deleted: the jar should no longer have them
     assert "access_token" not in client.cookies
@@ -379,7 +382,7 @@ def test_logout_via_cookie_token(client: TestClient, db: Session) -> None:
     assert refresh_cookie is not None
 
     # Logout without body — should use the cookie
-    r = client.post(f"{AUTH}/logout", json={})
+    r = client.post(f"{AUTH}/logout", json={}, headers=_XHR)
     assert r.status_code == 204
 
     # The refresh token from the cookie must now be blacklisted
@@ -428,7 +431,7 @@ def test_refresh_via_cookie_token(client: TestClient, db: Session) -> None:
     # At this point client.cookies holds the refresh_token cookie from login
     assert client.cookies.get("refresh_token") is not None
 
-    r = client.post(f"{AUTH}/refresh", json={})
+    r = client.post(f"{AUTH}/refresh", json={}, headers=_XHR)
     assert r.status_code == 200
     body = r.json()
     assert "access_token" in body

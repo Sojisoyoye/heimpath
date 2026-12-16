@@ -101,6 +101,13 @@ class User(UserBase, table=True):
         default=None,
         sa_type=DateTime(timezone=True),  # type: ignore
     )
+    # Access and refresh tokens issued before this are rejected, so a password
+    # change or reset signs out every other session. See
+    # app.core.security.token_revoked_by_password_change.
+    password_changed_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore

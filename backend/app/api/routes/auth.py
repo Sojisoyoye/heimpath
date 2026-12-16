@@ -7,14 +7,19 @@ Provides registration and login endpoints with:
 """
 
 import logging
+import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlmodel import Session, select
 
-from app.api.deps import get_db, require_turnstile
+from app.api.deps import check_cookie_csrf, get_db, require_turnstile
 from app.core.config import settings
-from app.core.security import get_password_hash, verify_password
+from app.core.security import (
+    get_password_hash,
+    token_revoked_by_password_change,
+    verify_password,
+)
 from app.crud import DUMMY_HASH
 from app.models import User
 from app.schemas.auth import (
@@ -200,6 +205,59 @@ def _check_account_lockout(email: str) -> None:
     )
 
 
+def set_auth_cookies(
+    response: Response,
+    access_token: str,
+    refresh_token: str,
+    refresh_max_age: int | None = None,
+) -> None:
+    """Set the session cookies: ``access_token``, ``refresh_token``, ``logged_in``.
+
+    HttpOnly cookies so the browser never exposes tokens to JS. SameSite
+    defaults to "lax" (same registrable domain) and can be overridden via
+    COOKIE_SAMESITE for cross-site HTTPS preview deployments.
+    ``refresh_max_age`` defaults to ``REFRESH_TOKEN_EXPIRE_DAYS``.
+    """
+    secure = settings.ENVIRONMENT != "local"
+    samesite = settings.effective_cookie_samesite
+    if refresh_max_age is None:
+        refresh_max_age = settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=secure,
+        samesite=samesite,
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,  # always 15 min
+        path="/",
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=secure,
+        samesite=samesite,
+        max_age=refresh_max_age,
+        path="/",
+    )
+    # JS-readable indicator so the frontend can check login state synchronously.
+    # httponly=False is intentional: this cookie contains no secret, only the
+    # boolean "1" to signal to isLoggedIn() that an HttpOnly access token exists.
+    # Lifetime follows refresh_max_age so the indicator stays valid as long as
+    # silent refresh is possible.
+    # domain=.DOMAIN makes it readable from document.cookie on the frontend origin.
+    response.set_cookie(  # NOSONAR - S3330: httponly=False intentional for UI indicator
+        key="logged_in",
+        value="1",
+        httponly=False,
+        secure=secure,
+        samesite=samesite,
+        max_age=refresh_max_age,
+        path="/",
+        domain=f".{settings.DOMAIN}" if secure else None,
+    )
+
+
 @router.post("/login", response_model=AuthToken)
 def login(
     request: LoginRequest,
@@ -283,56 +341,31 @@ def login(
         subject=str(user.id), remember_me=request.remember_me
     )
 
-    # Set HttpOnly cookies so the browser never exposes tokens to JS.
-    # SameSite defaults to "lax" (same registrable domain) and can be
-    # overridden via COOKIE_SAMESITE for cross-site HTTPS preview deployments.
-    secure = settings.ENVIRONMENT != "local"
-    samesite = settings.effective_cookie_samesite
-    access_max_age = settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60  # always 15 min
     refresh_max_age = (
         settings.REMEMBER_ME_EXPIRE_DAYS * 24 * 60 * 60
         if request.remember_me
         else settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     )
-
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=secure,
-        samesite=samesite,
-        max_age=access_max_age,
-        path="/",
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token_value,
-        httponly=True,
-        secure=secure,
-        samesite=samesite,
-        max_age=refresh_max_age,
-        path="/",
-    )
-    # JS-readable indicator so the frontend can check login state synchronously.
-    # httponly=False is intentional: this cookie contains no secret, only the
-    # boolean "1" to signal to isLoggedIn() that an HttpOnly access token exists.
-    # Lifetime follows refresh_max_age so the indicator stays valid as long as
-    # silent refresh is possible.
-    # domain=.DOMAIN makes it readable from document.cookie on the frontend origin.
-    response.set_cookie(  # NOSONAR - S3330: httponly=False intentional for UI indicator
-        key="logged_in",
-        value="1",
-        httponly=False,
-        secure=secure,
-        samesite=samesite,
-        max_age=refresh_max_age,
-        path="/",
-        domain=f".{settings.DOMAIN}" if secure else None,
-    )
+    set_auth_cookies(response, access_token, refresh_token_value, refresh_max_age)
 
     return AuthToken(
         access_token=access_token,
         refresh_token=refresh_token_value,
+    )
+
+
+def _refresh_token_revoked(session: Session, token: str) -> bool:
+    """True when the user changed or reset the password after this token."""
+    payload = auth_service.decode_token(token)
+    if payload is None:
+        return False  # refresh_access_token rejects it
+    try:
+        user_id = uuid.UUID(str(payload.get("sub")))
+    except ValueError:
+        return False
+    user = session.get(User, user_id)
+    return user is not None and token_revoked_by_password_change(
+        payload, user.password_changed_at
     )
 
 
@@ -341,6 +374,7 @@ def refresh_token(
     body: RefreshTokenRequest,
     http_request: Request,
     response: Response,
+    session: Session = Depends(get_db),
 ) -> AuthToken:
     """
     Get new access token using refresh token.
@@ -351,8 +385,18 @@ def refresh_token(
     The refresh token may be supplied in the JSON body **or** via the HttpOnly
     ``refresh_token`` cookie set during login.
     """
-    token = body.refresh_token or http_request.cookies.get("refresh_token")
+    token = body.refresh_token
     if not token:
+        token = http_request.cookies.get("refresh_token")
+        if token:
+            check_cookie_csrf(http_request)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        )
+
+    if _refresh_token_revoked(session, token):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired refresh token",
@@ -374,38 +418,7 @@ def refresh_token(
     new_access_token, new_refresh_token = result
 
     # Rotate both cookies — new access token + new refresh token
-    secure = settings.ENVIRONMENT != "local"
-    samesite = settings.effective_cookie_samesite
-    refresh_max_age = settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
-    response.set_cookie(
-        key="access_token",
-        value=new_access_token,
-        httponly=True,
-        secure=secure,
-        samesite=samesite,
-        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        path="/",
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=new_refresh_token,
-        httponly=True,
-        secure=secure,
-        samesite=samesite,
-        max_age=refresh_max_age,
-        path="/",
-    )
-    # httponly=False is intentional: see the login endpoint comment.
-    response.set_cookie(  # NOSONAR - S3330: httponly=False intentional for UI indicator
-        key="logged_in",
-        value="1",
-        httponly=False,
-        secure=secure,
-        samesite=samesite,
-        max_age=refresh_max_age,
-        path="/",
-        domain=f".{settings.DOMAIN}" if secure else None,
-    )
+    set_auth_cookies(response, new_access_token, new_refresh_token)
 
     return AuthToken(
         access_token=new_access_token,
@@ -426,7 +439,11 @@ def logout(
     again.  All auth cookies (``access_token``, ``refresh_token``, ``logged_in``)
     are deleted from the browser.
     """
-    token = body.refresh_token or http_request.cookies.get("refresh_token")
+    token = body.refresh_token
+    if not token:
+        token = http_request.cookies.get("refresh_token")
+        if token:
+            check_cookie_csrf(http_request)
     if token:
         auth_service.logout(token)
     # Always clear cookies regardless of token validity.
@@ -721,6 +738,8 @@ def reset_password(
         )
 
     user.hashed_password = get_password_hash(request.new_password)
+    # Sign out every existing session: the reset may follow a stolen password.
+    user.password_changed_at = datetime.now(timezone.utc)
     # Receiving and acting on the password reset email proves email ownership —
     # treat this as implicit email verification so the user can log in immediately.
     user.email_verified = True
