@@ -22,6 +22,8 @@ from app.models import TokenPayload, User
 from app.services import rate_limit_service, turnstile_service
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 
+CREDENTIALS_INVALID_DETAIL = "Could not validate credentials"
+
 logger = logging.getLogger(__name__)
 
 reusable_oauth2 = OAuth2PasswordBearer(
@@ -146,13 +148,13 @@ def get_current_user(
         if payload.get("type") == "refresh":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Could not validate credentials",
+                detail=CREDENTIALS_INVALID_DETAIL,
             )
         token_data = TokenPayload(**payload)
     except (InvalidTokenError, ValidationError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
+            detail=CREDENTIALS_INVALID_DETAIL,
         )
     user = session.get(User, token_data.sub)
     if not user:
@@ -163,7 +165,7 @@ def get_current_user(
     if security.token_revoked_by_password_change(payload, user.password_changed_at):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
+            detail=CREDENTIALS_INVALID_DETAIL,
         )
     return user
 

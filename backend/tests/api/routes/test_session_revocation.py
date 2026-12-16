@@ -140,7 +140,8 @@ def test_password_change_keeps_the_current_session(
     assert r.status_code == 200
     new_access = r.cookies.get("access_token")
     new_refresh = r.cookies.get("refresh_token")
-    assert new_access and new_access != access
+    assert new_access
+    assert new_access != access
     assert new_refresh
     assert r.cookies.get("logged_in") == "1"
 

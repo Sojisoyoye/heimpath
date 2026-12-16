@@ -61,6 +61,8 @@ from app.utils import (
     send_email,
 )
 
+REFRESH_INVALID_DETAIL = "Invalid or expired refresh token"
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -393,13 +395,13 @@ def refresh_token(
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail=REFRESH_INVALID_DETAIL,
         )
 
     if _refresh_token_revoked(session, token):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail=REFRESH_INVALID_DETAIL,
         )
 
     try:
@@ -412,7 +414,7 @@ def refresh_token(
     if result is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail=REFRESH_INVALID_DETAIL,
         )
 
     new_access_token, new_refresh_token = result

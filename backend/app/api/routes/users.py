@@ -50,6 +50,8 @@ from app.services.document_retention_service import (
 )
 from app.utils import generate_new_account_email, send_email
 
+INVALID_AVATAR_TYPE_DETAIL = "Invalid file type. Allowed: JPEG, PNG, WebP."
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -337,7 +339,7 @@ def _save_user_avatar(session: Session, current_user: User, data: bytes) -> User
     except UnidentifiedImageError:
         raise HTTPException(
             status_code=400,
-            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
+            detail=INVALID_AVATAR_TYPE_DETAIL,
         )
     except OSError:
         raise HTTPException(status_code=400, detail="Cannot read image file.")
@@ -345,7 +347,7 @@ def _save_user_avatar(session: Session, current_user: User, data: bytes) -> User
     if img.format not in ALLOWED_IMAGE_FORMATS:
         raise HTTPException(
             status_code=400,
-            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
+            detail=INVALID_AVATAR_TYPE_DETAIL,
         )
 
     img.thumbnail((MAX_AVATAR_DIMENSION, MAX_AVATAR_DIMENSION), Image.LANCZOS)
@@ -382,7 +384,7 @@ async def upload_avatar(
     if file.content_type not in ALLOWED_AVATAR_TYPES:
         raise HTTPException(
             status_code=400,
-            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
+            detail=INVALID_AVATAR_TYPE_DETAIL,
         )
 
     data = await file.read(MAX_AVATAR_SIZE_BYTES + 1)
