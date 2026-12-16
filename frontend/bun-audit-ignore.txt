@@ -1,0 +1,37 @@
+# Advisories bun audit may ignore (Security Scan workflow, npm-audit job).
+# One GHSA ID per line; text after the ID is a comment. Keep every entry
+# narrow and give the reason; delete entries once the fix is installed.
+
+# @hey-api/openapi-ts 0.74.0 (dev only: `bun run generate-client`). The
+# advisory is about the buildClientParams template of newer client packages;
+# 0.74 neither ships nor generates it (src/client has no buildClientParams).
+# The fix is in 0.97, a breaking 0.x upgrade of the code generator.
+GHSA-hhx9-57xq-r5rw  # @hey-api/openapi-ts <0.97.3
+
+# tar 7.5.x (dev only: @hey-api/openapi-ts > c12 > giget > tar). Fixed only
+# in tar 8, a major release that giget's range excludes. giget downloads
+# templates for c12's remote "extends" configs, which the client generator
+# config does not use, so no untrusted archive is ever extracted, and none of
+# this reaches the app bundle. Remove with the openapi-ts upgrade.
+GHSA-25mm-r35j-6hgm  # tar <8
+GHSA-343g-5v7x-x325  # tar <8
+GHSA-3wwj-8j6r-q339  # tar <8
+GHSA-4pf9-5fpx-xmr6  # tar <8
+GHSA-5qxq-cgm8-6j7r  # tar <8
+GHSA-6wwr-g865-f46r  # tar <8
+GHSA-72fp-85cc-g945  # tar <8
+GHSA-7c32-79xj-j3jp  # tar <8
+GHSA-9239-v992-p74f  # tar <8
+GHSA-98v3-7xjr-fg83  # tar <8
+GHSA-9hmx-4f52-v64x  # tar <8
+GHSA-ffhw-4r4q-5cwv  # tar <8
+GHSA-gvrf-jx37-rjv5  # tar <8
+GHSA-hqgx-p3r3-2cfg  # tar <8
+GHSA-jmj2-9c5q-vw73  # tar <8
+GHSA-mhqm-9wj8-w7r4  # tar <8
+GHSA-mpg7-vg3p-wc3m  # tar <8
+GHSA-p96f-8xj2-g85p  # tar <8
+GHSA-qv2w-fc3h-pm27  # tar <8
+GHSA-rgjp-p5j7-w36x  # tar <8
+GHSA-wpwg-r92p-fjjh  # tar <8
+GHSA-xm6h-2993-3ch9  # tar <8
