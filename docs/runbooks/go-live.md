@@ -59,7 +59,7 @@ The privacy policy has been checked by the lawyer.
       `.github/workflows/deploy.yml`.
 - [ ] **Stripe live mode.** Staging uses a Stripe sandbox; prod reads its
       own names, never the staging ones. In Stripe live mode create the
-      €89 Pass price (one-time, EUR) and a webhook to
+      €59 Pass price (one-time, EUR) and a webhook to
       `https://api.heimpath.com/api/v1/subscriptions/webhook` (same events as
       the staging webhook). Then
       add, under GitHub → Settings → Secrets and variables → Actions, as
@@ -71,19 +71,17 @@ The privacy policy has been checked by the lawyer.
 
       The `legal-preflight` job checks all three before the approval
       prompt and stops the deploy if one is missing or is a test key.
-- [ ] **Launch offer (€59 for the first 100 buyers).** In Stripe live mode
-      add a second price to the same Pass product: €59, one-time, EUR, same
-      tax behaviour as the €89 price. Add its ID as the **repository**
-      variable `PROD_STRIPE_LAUNCH_PRICE_ID` (starts `price_`; the
-      `legal-preflight` job checks the prefix when it is set). For staging,
-      create the same price in the sandbox and set the variable
-      `STRIPE_LAUNCH_PRICE_ID`. After 100 paid launch passes the pricing page
-      and checkout switch to €89 by themselves. Without the variable there is
-      no offer. To end it early, delete `STRIPE_LAUNCH_PRICE_ID` from
-      `/opt/heimpath/.env` on the server and restart the backend (the deploy
-      only adds or updates keys, it never removes one). Check the pricing
-      page shows "€59" with "Launch price for the first 100 buyers, then €89."
-      and no struck-through price.
+- [ ] **One price: €59.** The Pass has a single price, €59 (one-time,
+      EUR); the backend default `PASS_PRICE_EUR` is 59. Make sure the Stripe
+      price behind `PROD_STRIPE_PASS_PRICE_ID` (and the staging sandbox
+      price behind `STRIPE_PASS_PRICE_ID`) is €59: a different amount marks
+      the pass unavailable. Delete any `PASS_PRICE_EUR` override with another
+      amount and any leftover `STRIPE_LAUNCH_PRICE_ID`,
+      `LAUNCH_OFFER_PRICE_EUR` or `LAUNCH_OFFER_LIMIT` lines from
+      `/opt/heimpath/.env` and `.env.staging` on the server (the deploy only
+      adds or updates keys, it never removes one), and the GitHub variables
+      `STRIPE_LAUNCH_PRICE_ID` and `PROD_STRIPE_LAUNCH_PRICE_ID` if they
+      exist. Check the pricing page shows "€59" and nothing else.
 - [ ] **Turnstile.** `TURNSTILE_SITE_KEY` (variable) and
       `TURNSTILE_SECRET_KEY` (secret) are in GitHub, and the prod deploy
       already passes both. The Cloudflare widget must list `heimpath.com`
@@ -138,7 +136,7 @@ The workflow exists but only runs by hand. Details are in
 - [ ] Smoke-test heimpath.com:
   - home, /pricing, /tools, /imprint, /terms, /privacy;
   - sign-up (Turnstile);
-  - one real €89 purchase (refund it afterwards) and its confirmation
+  - one real €59 purchase (refund it afterwards) and its confirmation
     email.
 - [ ] Afterwards, push the step-2 migration that drops the unused
       onboarding columns (`f1a2b3c4d5e6`, branch

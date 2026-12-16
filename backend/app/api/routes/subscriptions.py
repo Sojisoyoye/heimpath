@@ -32,14 +32,8 @@ from app.core.passes import (
     vat_note,
 )
 from app.models import PassPurchase, ProcessedWebhookEvent, SubscriptionTier, User
-from app.services import (
-    pass_code_service,
-    pass_pricing,
-    pass_service,
-    rate_limit_service,
-)
+from app.services import pass_code_service, pass_service, rate_limit_service
 from app.services.pass_price_check import pass_price_ok
-from app.services.pass_pricing import PassPrice
 from app.services.payment_service import (
     CustomerNotFoundError,
     PaymentError,
@@ -101,25 +95,12 @@ class SubscriptionResponse(BaseModel):
     has_legacy_subscription: bool = False
 
 
-class LaunchOfferResponse(BaseModel):
-    """The launch offer: a lower price for the first buyers, then the regular one."""
-
-    # True while checkout sells the pass at the launch price.
-    active: bool
-    price_eur_cents: int
-    regular_price_eur_cents: int
-    # How many buyers get the launch price in total, and how many places are left.
-    limit: int
-    remaining: int
-
-
 class PassResponse(BaseModel):
     """One purchasable pass, as shown on the pricing page."""
 
     code: PassCode
     name: str
     tagline: str
-    # What checkout charges now: the launch price while the offer is active.
     price_eur_cents: int
     currency: str = "eur"
     # Months of access per purchase; None means lifetime access.
@@ -130,8 +111,6 @@ class PassResponse(BaseModel):
     available: bool
     # Shown next to every price ("incl. VAT" or the §19 UStG note).
     vat_note: str
-    # None when no launch offer is set up (STRIPE_LAUNCH_PRICE_ID unset).
-    launch_offer: LaunchOfferResponse | None = None
 
 
 class SellerResponse(BaseModel):
@@ -186,37 +165,11 @@ def _same_origin_as_frontend(url: HttpUrl) -> bool:
     return (parts.scheme, parts.netloc) in allowed
 
 
-def _current_price(
-    session: Session,
-    payment_service: PaymentService | None,
-    definition: PassDefinition,
-) -> PassPrice:
-    """What checkout sells now (see pass_pricing.current_price). Blocking."""
-    return pass_pricing.current_price(
-        session, payment_service, definition, price_ok=pass_price_ok
-    )
-
-
-def _launch_offer_response(price: PassPrice) -> LaunchOfferResponse | None:
-    offer = price.offer
-    if not offer.configured:
-        return None
-    return LaunchOfferResponse(
-        active=price.launch,
-        price_eur_cents=offer.price_eur_cents,
-        regular_price_eur_cents=offer.regular_price_eur_cents,
-        limit=offer.limit,
-        remaining=offer.remaining,
-    )
-
-
 @router.get("/passes", response_model=PassCatalogResponse)
-def list_passes(session: SessionDep, http_response: Response) -> PassCatalogResponse:
+def list_passes(http_response: Response) -> PassCatalogResponse:
     """
     List the one-time pass for the pricing page. Public; no login needed.
 
-    ``price_eur_cents`` is what checkout charges now: the launch price while
-    the launch offer is active (see ``launch_offer``), else the regular price.
     ``available`` is false when the pass has no Stripe price configured, or
     when the Stripe price does not match the displayed price (checked once,
     see pass_price_check), so the page never offers a broken checkout.
@@ -225,31 +178,27 @@ def list_passes(session: SessionDep, http_response: Response) -> PassCatalogResp
     payment_service = get_payment_service()
     passes = [THE_PASS]
 
-    def available(price: PassPrice) -> bool:
-        if price.launch:
-            return True
-        if payment_service is None or not price.price_id:
+    def available(p: PassDefinition) -> bool:
+        if payment_service is None or not p.stripe_price_id:
             return False
-        return pass_price_ok(payment_service, price.price_id, price.price_eur_cents)
-
-    def response(p: PassDefinition) -> PassResponse:
-        price = _current_price(session, payment_service, p)
-        return PassResponse(
-            code=p.code,
-            name=p.name,
-            tagline=p.tagline,
-            price_eur_cents=price.price_eur_cents,
-            duration_months=p.duration_months,
-            lifetime=p.is_lifetime,
-            tier=p.tier,
-            features=p.live_features,
-            available=available(price),
-            vat_note=vat_note(),
-            launch_offer=_launch_offer_response(price),
-        )
+        return pass_price_ok(payment_service, p.stripe_price_id, p.price_eur_cents)
 
     return PassCatalogResponse(
-        data=[response(p) for p in passes],
+        data=[
+            PassResponse(
+                code=p.code,
+                name=p.name,
+                tagline=p.tagline,
+                price_eur_cents=p.price_eur_cents,
+                duration_months=p.duration_months,
+                lifetime=p.is_lifetime,
+                tier=p.tier,
+                features=p.live_features,
+                available=available(p),
+                vat_note=vat_note(),
+            )
+            for p in passes
+        ],
         seller=SellerResponse(**seller_details()),
     )
 
@@ -302,17 +251,10 @@ async def create_pass_checkout_session(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="This pass is not on sale",
         )
-    # The launch price while the offer is open, else the regular price. The
-    # count and the first price check are blocking: keep them off the loop.
-    price = await run_in_threadpool(
-        _current_price, session, payment_service, definition
-    )
-    price_id = price.price_id
-    if not price_id or not (
-        price.launch
-        or await run_in_threadpool(
-            pass_price_ok, payment_service, price_id, price.price_eur_cents
-        )
+    price_id = definition.stripe_price_id
+    # The first check reaches Stripe: keep it off the event loop.
+    if not price_id or not await run_in_threadpool(
+        pass_price_ok, payment_service, price_id, definition.price_eur_cents
     ):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

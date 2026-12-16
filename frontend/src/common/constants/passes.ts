@@ -57,7 +57,7 @@ const PASS_FALLBACK: PassResponse = {
 const IMMEDIATE_START_CONSENT_TEXT =
   "I want my HeimPath Pass to start immediately. If I withdraw within 14 days, I'll pay a pro-rata amount for the time used."
 
-/** "€89" from 8900 cents. */
+/** "€59" from 5900 cents. */
 function formatPassPrice(cents: number): string {
   return formatMoney(cents / 100)
 }
@@ -75,7 +75,7 @@ function formatPassTerm(months: number | null | undefined): string {
 }
 
 /**
- * Every price mention (task #312): "€89 for 12 months, incl. VAT where
+ * Every price mention (task #312): "€59 for 12 months, incl. VAT where
  * applicable". Never a bare "paid once".
  */
 function formatPassOffer(

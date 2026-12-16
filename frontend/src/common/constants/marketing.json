@@ -30,7 +30,7 @@
     "source": "BUYING_STEP_TEMPLATES_V3 in backend/app/services/journey_service.py over every questionnaire combination; checked by test_marketing_claims.py"
   },
   "pass": {
-    "priceEur": 89,
+    "priceEur": 59,
     "durationMonths": 12,
     "vatNotes": {
       "inclusive": "incl. VAT",

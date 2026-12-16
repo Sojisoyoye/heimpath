@@ -82,7 +82,7 @@ def test_unknown_pass_code_is_ignored() -> None:
 
 def test_catalog_defaults() -> None:
     assert THE_PASS.name == "HeimPath Pass"
-    assert THE_PASS.price_eur_cents == 8900
+    assert THE_PASS.price_eur_cents == 5900
     assert THE_PASS.tier == SubscriptionTier.PREMIUM
     assert THE_PASS.duration_months == 12
     assert "12 months of access, no auto-renewal" in THE_PASS.live_features

@@ -39,7 +39,7 @@ function passCatalog(available: boolean) {
         code: "buyer",
         name: "HeimPath Pass",
         tagline: "Full evaluations and a buying plan for your whole purchase.",
-        price_eur_cents: 8900,
+        price_eur_cents: 5900,
         duration_months: 12,
         lifetime: false,
         tier: "premium",

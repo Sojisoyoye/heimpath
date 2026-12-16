@@ -59,15 +59,15 @@ def _seller_context() -> dict[str, str]:
 
 
 def _euros(cents: int) -> str:
-    """'€89', or '€89.50' for a price with cents."""
+    """'€59', or '€59.50' for a price with cents."""
     return f"€{cents // 100}" if cents % 100 == 0 else f"€{cents / 100:.2f}"
 
 
 def _offer(definition: PassDefinition | None, price_cents: int | None = None) -> str:
-    """'€89 for 12 months, incl. VAT' as on the pricing page.
+    """'€59 for 12 months, incl. VAT' as on the pricing page.
 
-    ``price_cents`` is the amount actually paid (e.g. the launch price);
-    without it the regular price is shown.
+    ``price_cents`` is the amount actually paid; without it the current
+    price is shown.
     """
     if definition is None:
         return vat_note()
@@ -87,7 +87,7 @@ def _months(months: int) -> str:
 def _example_pass(
     definition: PassDefinition | None, price_cents: int | None = None
 ) -> str:
-    """'the €89 pass for 12 months', the pro-rata example in terms §5."""
+    """'the €59 pass for 12 months', the pro-rata example in terms §5."""
     if definition is None:
         return "the pass"
     term = (
@@ -111,8 +111,7 @@ def render_terms_html(price_cents: int | None = None) -> str:
 
     app/legal/terms.html, generated from the /terms page source; prices, VAT
     wording and seller details are filled in here. ``price_cents`` is the
-    amount the buyer paid (the launch price during the launch offer); the
-    regular price is used without it.
+    amount the buyer paid; the current price is used without it.
     """
     template = _TERMS_FILE.read_text(encoding="utf-8")
     return render_email_template_string(

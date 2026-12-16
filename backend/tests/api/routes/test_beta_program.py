@@ -276,7 +276,7 @@ class TestRedeem:
             definition=definition,
             checkout_session_id=f"cs_test_{user.id}",
             payment_intent_id=f"pi_test_{user.id}",
-            amount_cents=8900,
+            amount_cents=5900,
             currency="eur",
             duration_months=12,
         )

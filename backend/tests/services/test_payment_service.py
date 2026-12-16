@@ -417,7 +417,7 @@ class TestParsePassEvents:
                     "customer": "cus_123",
                     "subscription": None,
                     "payment_intent": "pi_123",
-                    "amount_total": 8900,
+                    "amount_total": 5900,
                     "currency": "eur",
                     "client_reference_id": "6c1f0a7e-0000-4000-8000-000000000001",
                     "metadata": {
@@ -430,7 +430,7 @@ class TestParsePassEvents:
         assert parsed.mode == "payment"
         assert parsed.payment_status == "paid"
         assert parsed.payment_intent_id == "pi_123"
-        assert parsed.amount_total == 8900
+        assert parsed.amount_total == 5900
         assert parsed.currency == "eur"
         assert parsed.customer_id == "cus_123"
         assert parsed.metadata["user_id"].endswith("0001")
@@ -487,8 +487,8 @@ class TestParsePassEvents:
                 {
                     "id": "ch_1",
                     "object": "charge",
-                    "amount": 8900,
-                    "amount_refunded": 8900,
+                    "amount": 5900,
+                    "amount_refunded": 5900,
                     "refunded": True,
                     "payment_intent": "pi_1",
                     "customer": "cus_1",
@@ -500,7 +500,7 @@ class TestParsePassEvents:
                 "charge.refunded",
                 {
                     "id": "ch_2",
-                    "amount": 8900,
+                    "amount": 5900,
                     "amount_refunded": 1000,
                     "refunded": False,
                     "payment_intent": "pi_2",

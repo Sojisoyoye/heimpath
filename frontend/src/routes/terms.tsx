@@ -59,7 +59,7 @@ function TermsPage() {
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
   const seller = data?.seller ?? SELLER_FALLBACK
-  // Short form for the pro-rata example: "the €89 pass for 12 months".
+  // Short form for the pro-rata example: "the €59 pass for 12 months".
   const examplePass = t("terms.example.pass", {
     price: formatPassPrice(pass.price_eur_cents),
     term: passTerm(pass.duration_months),

@@ -11,28 +11,11 @@
  * show as "Available soon". The webhook flow has backend tests.
  */
 
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
 import { createLapsedUserWithData, createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
-
-/** The backend serves the launch price as price_eur_cents plus the offer. */
-async function mockLaunchOffer(page: Page) {
-  await page.route("**/api/v1/subscriptions/passes", async (route) => {
-    const response = await route.fetch()
-    const body = await response.json()
-    body.data[0].price_eur_cents = 5900
-    body.data[0].launch_offer = {
-      active: true,
-      price_eur_cents: 5900,
-      regular_price_eur_cents: 8900,
-      limit: 100,
-      remaining: 37,
-    }
-    await route.fulfill({ response, json: body })
-  })
-}
 
 test.describe("pricing page", () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -41,7 +24,7 @@ test.describe("pricing page", () => {
     await page.goto("/pricing")
     const card = page.getByTestId("pass-card-buyer")
     await expect(card).toContainText("HeimPath Pass")
-    await expect(card).toContainText("€89")
+    await expect(card).toContainText("€59")
     await expect(card).toContainText("for 12 months")
     await expect(card).toContainText("incl. VAT")
     await expect(page.locator("[data-testid^='pass-card-']")).toHaveCount(1)
@@ -49,8 +32,13 @@ test.describe("pricing page", () => {
     await expect(page.getByText("no automatic renewal")).toBeVisible()
     await expect(page.getByText("Free, no account needed")).toBeVisible()
     await expect(
-      page.getByText("€89 for 12 months, incl. VAT").first(),
+      page.getByText("€59 for 12 months, incl. VAT").first(),
     ).toBeVisible()
+    // One price only: no second, introductory or struck-through price.
+    await expect(page.getByText(/launch price|first \d+ buyers/i)).toHaveCount(
+      0,
+    )
+    await expect(card.locator("s, del, .line-through")).toHaveCount(0)
     await expect(page.getByText(/paid once|pay once/i)).toHaveCount(0)
     for (const q of [
       "Is this a subscription?",
@@ -60,23 +48,6 @@ test.describe("pricing page", () => {
     ]) {
       await expect(page.getByText(q)).toBeVisible()
     }
-  })
-
-  test("launch offer shows the launch price without a reduction claim", async ({
-    page,
-  }) => {
-    await mockLaunchOffer(page)
-    await page.goto("/pricing")
-    const card = page.getByTestId("pass-card-buyer")
-    await expect(card).toContainText("€59")
-    await expect(page.getByTestId("pass-launch-offer")).toHaveText(
-      "Launch price for the first 100 buyers, then €89. 37 left.",
-    )
-    // €89 only as the later price: never struck through, never a saving.
-    await expect(card.locator("s, del, .line-through")).toHaveCount(0)
-    await expect(
-      card.getByText(/discount|\bsale\b|you save|reduced|was €89/i),
-    ).toHaveCount(0)
   })
 
   test("terms explain the pro-rata withdrawal and include the form", async ({
@@ -201,7 +172,7 @@ test.describe("pass checkout button", () => {
 
     await page.goto("/settings?tab=plan")
     const buy = page.getByTestId("buy-pass-buyer")
-    await expect(buy).toHaveText("Buy now – €89 for 12 months")
+    await expect(buy).toHaveText("Buy now – €59 for 12 months")
     await expect(buy).toBeDisabled()
     const consent = page.getByTestId("pass-immediate-start-consent")
     await expect(consent).not.toBeChecked()

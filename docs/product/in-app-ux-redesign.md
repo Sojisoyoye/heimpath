@@ -278,7 +278,7 @@ same four destinations.
 |---|---|---|
 | Left | Wordmark → `/dashboard` | Wordmark |
 | Destinations | **Properties** (`/dashboard`; `/evaluate` sits under it), **Buying plan** (`/journeys`, with the viewing checklist inside the plan), **Calculators**, **Learn** (laws, glossary, articles, city, mortgage and bank guides) | Bottom tabs: Properties · Plan · Calculators · Learn |
-| Right | Pass status ("Pass active until 9 Dec 2027"). Unpaid users get a text link "Get the pass – €89", never teal. Account menu (avatar). | Avatar opens the account sheet |
+| Right | Pass status ("Pass active until 9 Dec 2027"). Unpaid users get a text link "Get the pass – €59", never teal. Account menu (avatar). | Avatar opens the account sheet |
 | Account menu | Settings, Pass & billing, Notifications (a dot when unread), Appearance, Send feedback, Imprint, Log out | Same as a sheet |
 | Removed from the header | Search (moves into Learn), Activity history (deleted: no user job), floating Feedback button (moves into the account menu and footer), notification badge counts | |
 
@@ -395,7 +395,7 @@ Two steps on one route (audit row 7).
 #### Unlock panel (paywall) on the result
 
 - **Purpose:** show what is free and what the pass adds, on the same screen.
-- **Primary (unpaid):** "Unlock the full report – €89", the only teal button on the screen.
+- **Primary (unpaid):** "Unlock the full report – €59", the only teal button on the screen.
   Save becomes outline and opens the same offer.
 - **Layout:**
   - the free verdict, the 4 numbers and the top red flag stay visible (audit §5 Q2);
@@ -450,7 +450,7 @@ Two steps on one route (audit row 7).
 
 - **Purpose:** see whether the pass is active and until when, and extend it.
 - **Primary:**
-  - unpaid: "Buy now – €89 for 12 months" (BGB §312j wording);
+  - unpaid: "Buy now – €59 for 12 months" (BGB §312j wording);
   - paid: "Extend by 12 months" as **outline**, because nothing is urgent;
   - grandfathered subscribers: "Manage subscription".
 - **Layout:**
@@ -472,7 +472,7 @@ Two steps on one route (audit row 7).
 - **Verdicts restate the user's numbers.** "This flat costs you €89 a month." is fine. "Great
   investment!" is not.
 - **Buttons say what happens next** (P28): "Check a new flat", "Save this property", "Open step
-  2", "Write the email", "Unlock the full report – €89".
+  2", "Write the email", "Unlock the full report – €59".
 - **No greetings, no exclamation marks, no emoji, no weak words** (audit §3.2). Write empty
   states as an instruction plus one action.
 - **Errors say what to do:** "Enter the living space to see the rent." rather than "Invalid
@@ -510,7 +510,7 @@ PRs are ordered by visible impact per effort.
 | 3 | **Remove the rainbow from the app** | 5b | Delete `SECTION_COLORS`, `GRADE_COLORS` and phase and activity colour maps. `RedFlagsCard`: tags and text, red only for high risk. Cashflow: sign plus red only when negative. `JourneyRingChart` replaced by segments. Charts in greys and teal. Amber banners grey. PDF and email colours (audit row 5b). | M | The audit's grep returns 0 hits outside an allowlist. Red appears only on negatives, high risk, errors and delete (visual QA list). |
 | 4 | **App shell: top bar and bottom tabs** | 7 (new) | New `AppShell`: desktop top bar with 4 destinations, pass status and account menu; mobile bottom tab bar. Remove search, activity and badge counts from the header. Learn hub page (laws, glossary, articles, guides, with search). Viewing checklist moves under Buying plan. Admin goes into the account menu. | M | 4 items in the nav on all routes. Every former sidebar route is reachable in ≤2 taps on mobile. No hamburger on mobile. Footer Imprint is still present (DDG §5). Keyboard nav and skip link work. |
 | 5 | **Dashboard → "Your properties"** | 7 | Per §4.6 and `mockups/dashboard.html`. Table and mobile rows, one teal "Check a new flat", plan row, empty state. API: add `equity` and `redFlagHighCount`/`redFlagCount` to the evaluation list. Remove Getting Started, Quick Actions, donut, budget and target cards, saved-items cards. | M | Exactly 1 primary CTA (Playwright counts `[data-primary-cta]`). The table shows the 6 columns with tabular figures. Empty state for a new user. No weak words. |
-| 6 | **Evaluate: two steps and the verdict result** | 7 | Step 1 form (one column, plain sections, "Fill in from a listing" as the primary). Step 2 result per §4.6 and `mockups/evaluation-result.html`: verdict sentence generator (pure function, unit-tested: positive, negative, around zero, owner-occupier), KPI strip, red flags as "things to ask", breakdown, 11-year disclosure, exposé row, sticky mobile save bar. Unlock variant for unpaid users. The journey's property-evaluation route reuses it. | L (2 PRs: form, result) | 1 primary CTA before and after the result (Playwright). The verdict sentence matches the computed after-tax cashflow (unit tests). `LegalDisclaimer variant="tax"` is present. The unpaid view shows the free set from audit §5 Q2 and one "Unlock the full report – €89". |
+| 6 | **Evaluate: two steps and the verdict result** | 7 | Step 1 form (one column, plain sections, "Fill in from a listing" as the primary). Step 2 result per §4.6 and `mockups/evaluation-result.html`: verdict sentence generator (pure function, unit-tested: positive, negative, around zero, owner-occupier), KPI strip, red flags as "things to ask", breakdown, 11-year disclosure, exposé row, sticky mobile save bar. Unlock variant for unpaid users. The journey's property-evaluation route reuses it. | L (2 PRs: form, result) | 1 primary CTA before and after the result (Playwright). The verdict sentence matches the computed after-tax cashflow (unit tests). `LegalDisclaimer variant="tax"` is present. The unpaid view shows the free set from audit §5 Q2 and one "Unlock the full report – €59". |
 | 7 | **Calculators, settings and the journey restyle** | 7 | Calculators as a question list. Settings → "Pass & billing" with text tabs (mobile: list of pages). Journey plan restyle per §4.6. CTA copy per audit §3.4. | S–M | Customer names on `/calculators`. No crown or tab icons. One primary per screen (Playwright). The journey's step CTA is still the only primary. |
 | 8 | **Motion, empty states and copy sweep, plus a guardrail** | 9 (QA) | §4.8 motion. Empty states as instruction plus one action. Weak-word lint (audit step 4) applied to app copy. A Playwright "one primary CTA per route" test and a stylelint/grep rule banning raw palette classes. | S | CI fails on a second primary CTA or a raw palette class in `src/components` and `src/routes`. Reduced-motion is honoured. |
 | — | **Landing: one idea, one CTA** | 6 (unchanged) | Do it after PR 1–2 so the landing shares type, tokens and logo. Remove the gradient headline and dotted mono pills (`HeroSection.tsx:64`, pills). The hero shows the real verdict screen from PR 6. Also remove "contract explanations" and "start in 2 minutes", which are still live in the hero (audit P0, step 1). | per audit | per audit row 6 |

@@ -46,29 +46,6 @@ async function expectGermanHead(page: Page, bare: string) {
 test.describe("German pricing and legal pages", () => {
   test.skip(!GERMAN_ON, "German version is off in this build")
 
-  test("/de/pricing shows the launch offer line in German", async ({
-    page,
-  }) => {
-    await page.route("**/api/v1/subscriptions/passes", async (route) => {
-      const response = await route.fetch()
-      const body = await response.json()
-      body.data[0].price_eur_cents = 5900
-      body.data[0].launch_offer = {
-        active: true,
-        price_eur_cents: 5900,
-        regular_price_eur_cents: 8900,
-        limit: 100,
-        remaining: 37,
-      }
-      await route.fulfill({ response, json: body })
-    })
-    await page.goto("/de/pricing")
-    await expect(page.getByTestId("pass-card-buyer")).toContainText(/59\s€/)
-    await expect(page.getByTestId("pass-launch-offer")).toHaveText(
-      /^Einführungspreis für die ersten 100 Käufer, danach 89\s€\. Noch 37 verfügbar\.$/,
-    )
-  })
-
   test("/de/pricing is in German with the same price", async ({ page }) => {
     await page.goto("/de/pricing")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -77,12 +54,12 @@ test.describe("German pricing and legal pages", () => {
     await expect(page).toHaveTitle(/^Preise – HeimPath/)
     await expectGermanHead(page, "/pricing")
     await expect(
-      page.getByText(/89\s€ für 12 Monate, inkl\. MwSt\. · kein Abo/),
+      page.getByText(/59\s€ für 12 Monate, inkl\. MwSt\. · kein Abo/),
     ).toBeVisible()
 
     const card = page.getByTestId("pass-card-buyer")
     await expect(card).toContainText("HeimPath Pass")
-    await expect(card).toContainText(/89\s€/)
+    await expect(card).toContainText(/59\s€/)
     await expect(card).toContainText("für 12 Monate")
     await expect(card).toContainText("Kein Abo und keine automatische")
     await expect(card.getByRole("link", { name: "AGB" })).toHaveAttribute(
@@ -90,7 +67,7 @@ test.describe("German pricing and legal pages", () => {
       "/de/terms",
     )
     await expect(page.getByText("Ist das ein Abo?")).toBeVisible()
-    await expect(page.getByText("€89")).toHaveCount(0)
+    await expect(page.getByText("€59")).toHaveCount(0)
     await expect(page.getByText("Common questions")).toHaveCount(0)
   })
 
@@ -131,7 +108,7 @@ test.describe("German pricing and legal pages", () => {
     const withdrawal = page.getByTestId("withdrawal-expiry")
     await expect(withdrawal).toContainText("§ 356 Abs. 4 BGB")
     await expect(withdrawal).toContainText(
-      /Bei dem Pass zu 89\s€ für 12 Monate bedeutet/,
+      /Bei dem Pass zu 59\s€ für 12 Monate bedeutet/,
     )
     await expect(page.getByTestId("withdrawal-form")).toContainText(
       "Muster-Widerrufsformular",
