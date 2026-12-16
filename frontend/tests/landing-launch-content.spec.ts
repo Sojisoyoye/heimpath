@@ -22,7 +22,11 @@ const MARKETING = JSON.parse(
     "utf-8",
   ),
 )
-const HAS_VIDEO = MARKETING.founderVideo.src.trim() !== ""
+const HAS_VIDEO =
+  MARKETING.founderVideo.src.trim() !== "" &&
+  Object.values(MARKETING.founderVideo.captions).some(
+    (url) => String(url).trim() !== "",
+  )
 const HAS_SOCIAL = ["linkedin", "youtube", "instagram", "tiktok", "x"].some(
   (network) => MARKETING.social[network].trim() !== "",
 )
@@ -130,7 +134,10 @@ test("An approved testimonial appears as a card", async ({ page }) => {
 test("Founder video, when set, loads nothing before play and does not autoplay", async ({
   page,
 }) => {
-  test.skip(!HAS_VIDEO, "founderVideo.src is empty in marketing.json")
+  test.skip(
+    !HAS_VIDEO,
+    "founderVideo.src or captions are empty in marketing.json",
+  )
   await mockTestimonials(page, [])
   await openLanding(page)
 

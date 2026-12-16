@@ -27,17 +27,21 @@ const TEXT_ID = "founder-video-text"
  * "Why I built HeimPath": the founder's self-hosted video. Nothing loads
  * until play (preload="none"), nothing plays on its own. Captions in the
  * page language when marketing.json has a WebVTT URL for it. Renders nothing
- * while `src` is empty.
+ * while `src` or every captions URL is empty (captions are required).
  */
 function FounderVideoSection(props: Readonly<IFounderVideoSectionProps>) {
   const { video = FOUNDER_VIDEO } = props
   const { t, i18n } = useTranslation("landing")
 
   const src = video.src.trim()
-  if (!src) return null
-
   const lang = i18n.language === "de" ? "de" : "en"
-  const captions = video.captions[lang].trim()
+  const other = lang === "de" ? "en" : "de"
+  // Captions are required: use the page language, else the other one.
+  const ownCaptions = video.captions[lang].trim()
+  const captions = ownCaptions || video.captions[other].trim()
+  const captionsLang = ownCaptions ? lang : other
+  if (!src || !captions) return null
+
   const poster = video.poster.trim()
   // Captions from another origin (R2) load only with CORS.
   const crossOrigin = /^https?:\/\//.test(captions) ? "anonymous" : undefined
@@ -66,7 +70,6 @@ function FounderVideoSection(props: Readonly<IFounderVideoSectionProps>) {
 
         <AnimateIn>
           <div className="overflow-hidden rounded-lg border bg-card">
-            {/* biome-ignore lint/a11y/useMediaCaption: the captions track renders whenever marketing.json has a WebVTT URL for the language. */}
             <video
               // Remount so the captions track follows a language switch.
               key={lang}
@@ -80,15 +83,13 @@ function FounderVideoSection(props: Readonly<IFounderVideoSectionProps>) {
               aria-describedby={TEXT_ID}
             >
               <source src={src} type="video/mp4" />
-              {captions && (
-                <track
-                  kind="captions"
-                  src={captions}
-                  srcLang={lang}
-                  label={t("founderVideo.captionsLabel")}
-                  default
-                />
-              )}
+              <track
+                kind="captions"
+                src={captions}
+                srcLang={captionsLang}
+                label={t("founderVideo.captionsLabel")}
+                default
+              />
               <p className="p-6 text-sm text-muted-foreground">
                 {t("founderVideo.fallback")}{" "}
                 <a

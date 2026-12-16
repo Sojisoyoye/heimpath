@@ -182,7 +182,8 @@ staging first.
 
 - [ ] **Founder video** ("Why I built HeimPath", below the hero):
   1. Upload the MP4 (H.264/AAC), a poster image (JPG or WebP, 16:9) and
-     the captions as WebVTT (`.vtt`, one per language) to the R2 bucket
+     the captions as WebVTT (`.vtt`, one per language; the section stays
+     hidden without at least one captions file) to the R2 bucket
      served at `https://media.heimpath.com`, e.g. `founder/why-heimpath.mp4`,
      `founder/poster.jpg`, `founder/captions-en.vtt`,
      `founder/captions-de.vtt`. (Small files can also go under
