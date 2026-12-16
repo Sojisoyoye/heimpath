@@ -4237,6 +4237,9 @@ export class UsersService {
     /**
      * Update Password Me
      * Update own password.
+     *
+     * Signs out every other session (tokens issued before the change stop
+     * working) and gives this one fresh session cookies, so it stays signed in.
      * @param data The data for the request.
      * @param data.requestBody
      * @returns Message Successful Response
