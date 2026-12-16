@@ -75,13 +75,10 @@ The privacy policy has been checked by the lawyer.
       EUR); the backend default `PASS_PRICE_EUR` is 59. Make sure the Stripe
       price behind `PROD_STRIPE_PASS_PRICE_ID` (and the staging sandbox
       price behind `STRIPE_PASS_PRICE_ID`) is €59: a different amount marks
-      the pass unavailable. Delete any `PASS_PRICE_EUR` override with another
-      amount and any leftover `STRIPE_LAUNCH_PRICE_ID`,
-      `LAUNCH_OFFER_PRICE_EUR` or `LAUNCH_OFFER_LIMIT` lines from
-      `/opt/heimpath/.env` and `.env.staging` on the server (the deploy only
-      adds or updates keys, it never removes one), and the GitHub variables
-      `STRIPE_LAUNCH_PRICE_ID` and `PROD_STRIPE_LAUNCH_PRICE_ID` if they
-      exist. Check the pricing page shows "€59" and nothing else.
+      the pass unavailable. The deploy removes any leftover `PASS_PRICE_EUR`,
+      `STRIPE_LAUNCH_PRICE_ID` and `LAUNCH_OFFER_*` lines from the server env
+      files. Delete the GitHub variables `STRIPE_LAUNCH_PRICE_ID` and
+      `PROD_STRIPE_LAUNCH_PRICE_ID` if they exist. Check the pricing page shows "€59" and nothing else.
 - [ ] **Turnstile.** `TURNSTILE_SITE_KEY` (variable) and
       `TURNSTILE_SECRET_KEY` (secret) are in GitHub, and the prod deploy
       already passes both. The Cloudflare widget must list `heimpath.com`
