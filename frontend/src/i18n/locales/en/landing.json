@@ -36,6 +36,13 @@
       "kleinunternehmer": "no VAT is charged under §19 UStG (small business)"
     }
   },
+  "founderVideo": {
+    "heading": "Why I built HeimPath",
+    "text": "The founder on why HeimPath exists and who it is for.",
+    "captionsLabel": "English",
+    "fallback": "Your browser cannot play this video.",
+    "download": "Download the video"
+  },
   "preview": {
     "example": "Example",
     "caption": "Example result with sample figures. Yours uses the numbers you enter.",
@@ -193,6 +200,13 @@
       "available": "Available 24/7"
     }
   },
+  "testimonials": {
+    "heading": "What buyers say about HeimPath",
+    "count_one": "{{count}} verified user sharing their experience.",
+    "count_other": "{{count}} verified users sharing their experience.",
+    "share": "Used HeimPath?",
+    "shareLink": "Share your story →"
+  },
   "cta": {
     "loggedInHeading": "Pick up your buying plan.",
     "loggedInText": "Pick up where you left off and take the next step toward owning property in Germany.",
@@ -229,6 +243,14 @@
       "imprint": "Imprint"
     },
     "language": "Language",
-    "copyright": "© {{year}} HeimPath. All rights reserved."
+    "copyright": "© {{year}} HeimPath. All rights reserved.",
+    "social": {
+      "label": "HeimPath on social media",
+      "linkedin": "HeimPath on LinkedIn",
+      "youtube": "HeimPath on YouTube",
+      "instagram": "HeimPath on Instagram",
+      "tiktok": "HeimPath on TikTok",
+      "x": "HeimPath on X"
+    }
   }
 }

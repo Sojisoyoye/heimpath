@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { Quote } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 import { type ITestimonial, testimonials } from "@/data/testimonials"
 import { usePublicTestimonials } from "@/hooks/queries/useBetaProgramQueries"
@@ -70,55 +71,61 @@ function TestimonialCard(props: Readonly<ITestimonialCardProps>) {
 
 /**
  * Testimonials grid: renders only verified, consented user quotes, from
- * approved in-app submissions (#320) and the static list.
+ * approved in-app submissions (#320) and the static list. Renders nothing
+ * (no heading, no gap) while there are none, while loading and when the API
+ * fails.
  */
 function TestimonialsSection() {
+  const { t } = useTranslation("landing")
   const { data } = usePublicTestimonials()
   const all: IDisplayTestimonial[] = [
-    ...(data?.data ?? []).map((t) => ({
-      key: t.id,
-      quote: t.quote,
-      name: t.display_name,
-      details: [t.city, t.country].filter(Boolean).join(", "),
+    ...(data?.data ?? []).map((item) => ({
+      key: item.id,
+      quote: item.quote,
+      name: item.display_name,
+      details: [item.city, item.country].filter(Boolean).join(", "),
     })),
     ...testimonials.map(fromStatic),
   ]
   if (all.length === 0) return null
 
   const display = all.slice(0, MAX_DISPLAYED)
-  const plural = all.length > 1 ? "s" : ""
 
   return (
-    <section className="py-20 md:py-28" id="testimonials">
+    <section
+      className="border-t py-20 md:py-28"
+      id="testimonials"
+      data-testid="testimonials"
+    >
       <div className="mx-auto max-w-7xl px-4 md:px-6">
         <AnimateIn>
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="text-3xl font-semibold tracking-tight text-balance text-foreground md:text-4xl">
-              What buyers say about HeimPath
+              {t("testimonials.heading")}
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">
-              {all.length} verified user{plural} sharing real outcomes.
+              {t("testimonials.count", { count: all.length })}
             </p>
           </div>
         </AnimateIn>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {display.map((t, i) => (
-            <AnimateIn key={t.key} delayMs={i * 80}>
-              <TestimonialCard testimonial={t} />
+          {display.map((item, i) => (
+            <AnimateIn key={item.key} delayMs={i * 80}>
+              <TestimonialCard testimonial={item} />
             </AnimateIn>
           ))}
         </div>
 
         <AnimateIn>
           <p className="mt-10 text-center text-sm">
-            Used HeimPath?{" "}
+            {t("testimonials.share")}{" "}
             <Link
               to="/settings"
               search={{ tab: "plan" }}
               className="rounded-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              Share your story →
+              {t("testimonials.shareLink")}
             </Link>
           </p>
         </AnimateIn>

@@ -36,6 +36,13 @@
       "kleinunternehmer": "gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmer)"
     }
   },
+  "founderVideo": {
+    "heading": "Warum ich HeimPath gebaut habe",
+    "text": "Der Gründer erklärt, warum es HeimPath gibt und für wen es gedacht ist.",
+    "captionsLabel": "Deutsch",
+    "fallback": "Ihr Browser kann dieses Video nicht abspielen.",
+    "download": "Video herunterladen"
+  },
   "preview": {
     "example": "Beispiel",
     "caption": "Beispielergebnis mit Musterzahlen. Ihr Ergebnis beruht auf Ihren eigenen Angaben.",
@@ -193,6 +200,13 @@
       "available": "Rund um die Uhr verfügbar"
     }
   },
+  "testimonials": {
+    "heading": "Was Käufer über HeimPath sagen",
+    "count_one": "{{count}} verifizierte Person teilt ihre Erfahrung.",
+    "count_other": "{{count}} verifizierte Personen teilen ihre Erfahrungen.",
+    "share": "Sie haben HeimPath genutzt?",
+    "shareLink": "Erzählen Sie davon →"
+  },
   "cta": {
     "loggedInHeading": "Machen Sie mit Ihrem Kaufplan weiter.",
     "loggedInText": "Machen Sie dort weiter, wo Sie aufgehört haben, und gehen Sie den nächsten Schritt zur eigenen Immobilie.",
@@ -229,6 +243,14 @@
       "imprint": "Impressum"
     },
     "language": "Sprache",
-    "copyright": "© {{year}} HeimPath. Alle Rechte vorbehalten."
+    "copyright": "© {{year}} HeimPath. Alle Rechte vorbehalten.",
+    "social": {
+      "label": "HeimPath in sozialen Netzwerken",
+      "linkedin": "HeimPath auf LinkedIn",
+      "youtube": "HeimPath auf YouTube",
+      "instagram": "HeimPath auf Instagram",
+      "tiktok": "HeimPath auf TikTok",
+      "x": "HeimPath auf X"
+    }
   }
 }

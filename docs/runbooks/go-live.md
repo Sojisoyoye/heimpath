@@ -171,6 +171,47 @@ https://claude.ai/artifact/2aNSxeCF63Rkk8tYUi95Ys
 - [x] Affiliate and partner links labelled "Anzeige" (`PartnerCta`,
       `rel="sponsored"`).
 
+### Filling in the launch content
+
+The landing page has three slots that show nothing until they have real
+content, so nothing placeholder-like ever appears. The video and the social
+links are set in `frontend/src/common/constants/marketing.json`. A change
+there goes live on staging when it is merged to `main`, and on heimpath.com
+at the next production deploy (the approval in section 6). Check it on
+staging first.
+
+- [ ] **Founder video** ("Why I built HeimPath", below the hero):
+  1. Upload the MP4 (H.264/AAC), a poster image (JPG or WebP, 16:9) and
+     the captions as WebVTT (`.vtt`, one per language; the section stays
+     hidden without at least one captions file) to the R2 bucket
+     served at `https://media.heimpath.com`, e.g. `founder/why-heimpath.mp4`,
+     `founder/poster.jpg`, `founder/captions-en.vtt`,
+     `founder/captions-de.vtt`. (Small files can also go under
+     `frontend/public/media/` and be referenced as `/media/...`.)
+  2. In R2, add a CORS rule allowing `GET` from `https://heimpath.com` and
+     `https://staging.heimpath.com`: with captions on another origin the
+     player loads the video and the captions with CORS.
+  3. Set `founderVideo` in marketing.json:
+     `"src": "https://media.heimpath.com/founder/why-heimpath.mp4"`,
+     `"poster": ".../poster.jpg"`,
+     `"captions": { "en": ".../captions-en.vtt", "de": ".../captions-de.vtt" }`.
+     An empty caption URL means no captions in that language; add them,
+     the section is otherwise inaccessible to deaf viewers.
+  The video loads only when someone presses play and never plays on its
+  own. The CSP (`frontend/vercel.json`) allows media and images from
+  `https://media.heimpath.com`; another host would need a CSP change.
+- [ ] **Social links**: set the profile URLs in `social` (`linkedin`,
+      `youtube`, `instagram`, `tiktok`, `x`) in marketing.json. Each
+      non-empty URL appears as an icon in the public footer and in the
+      Organization JSON-LD (`sameAs`); empty ones are left out.
+- [ ] **Testimonials** come only from beta users: they submit a quote with
+      their consent in Settings → Plan (after redeeming a beta code), and
+      it shows on the landing page once approved in Admin → Testimonials.
+      Beta codes are created in Admin → Beta codes. No release is needed:
+      approved quotes are loaded from the API (up to three are shown), and
+      the section stays hidden while there are none. Never add quotes
+      to `frontend/src/data/testimonials.ts` without written consent.
+
 ## 8. After launch
 
 - [ ] Google Search Console: add heimpath.com, submit `sitemap.xml`,

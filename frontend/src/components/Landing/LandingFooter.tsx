@@ -7,6 +7,7 @@ import { inEnglishNotes } from "@/common/constants/translatedContent"
 import { cn } from "@/common/utils"
 import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
+import { SocialLinks } from "@/components/Common/SocialLinks"
 import { Separator } from "@/components/ui/separator"
 import { getLocale, type Locale } from "@/i18n"
 import type enLanding from "@/i18n/locales/en/landing.json"
@@ -172,7 +173,7 @@ function LandingFooter() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="border-t bg-muted/30">
+    <footer className="border-t bg-muted/30" data-testid="site-footer">
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-6">
           {/* Brand column */}
@@ -181,6 +182,7 @@ function LandingFooter() {
             <p className="max-w-xs text-sm text-muted-foreground">
               {t("footer.tagline")}
             </p>
+            <SocialLinks className="-ml-1" />
           </div>
 
           {/* Navigation columns */}
