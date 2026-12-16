@@ -173,7 +173,7 @@ function LandingFooter() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="border-t bg-muted/30">
+    <footer className="border-t bg-muted/30" data-testid="site-footer">
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <div className="grid gap-8 md:grid-cols-3 lg:grid-cols-6">
           {/* Brand column */}

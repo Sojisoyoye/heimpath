@@ -80,7 +80,7 @@ test("Empty launch content renders no video, social links or testimonials", asyn
   await mockTestimonials(page, [])
 
   await openLanding(page)
-  await expect(page.locator("footer")).toBeVisible()
+  await expect(page.getByTestId("site-footer")).toBeVisible()
 
   if (!HAS_VIDEO) {
     await expect(page.getByTestId("founder-video")).toHaveCount(0)
@@ -103,7 +103,7 @@ test("A failing testimonials API leaves no section and no error state", async ({
   await openLanding(page)
 
   await expect(page.getByTestId("testimonials")).toHaveCount(0)
-  await expect(page.locator("footer")).toBeVisible()
+  await expect(page.getByTestId("site-footer")).toBeVisible()
 })
 
 test("An approved testimonial appears as a card", async ({ page }) => {
