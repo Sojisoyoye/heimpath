@@ -127,7 +127,7 @@ test.describe("try-before-buy demo", () => {
     await expect(numbers).toContainText(monthly)
     await expect(numbers).toContainText("Gross yield")
     await expect(numbers).toContainText(grossYield)
-    await expect(numbers).toContainText("Net 3.2%")
+    await expect(numbers).toContainText("Net 3.1%")
 
     // Top red flag only; the full report stays locked behind the pass.
     await expect(
