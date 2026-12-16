@@ -7,6 +7,7 @@ import { inEnglishNotes } from "@/common/constants/translatedContent"
 import { cn } from "@/common/utils"
 import { FooterShareLinks } from "@/components/Common/FooterShareLinks"
 import { Logo } from "@/components/Common/Logo"
+import { SocialLinks } from "@/components/Common/SocialLinks"
 import { Separator } from "@/components/ui/separator"
 import { getLocale, type Locale } from "@/i18n"
 import type enLanding from "@/i18n/locales/en/landing.json"
@@ -181,6 +182,7 @@ function LandingFooter() {
             <p className="max-w-xs text-sm text-muted-foreground">
               {t("footer.tagline")}
             </p>
+            <SocialLinks className="-ml-1" />
           </div>
 
           {/* Navigation columns */}

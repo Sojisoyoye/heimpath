@@ -2,8 +2,9 @@
  * Testimonial data — add entries here only when a real user has given
  * written consent to publish their quote and name. Never add illustrative
  * or invented testimonials (misleading-claims risk under UWG).
- * TestimonialsSection is not mounted on the landing page until this list has
- * real entries — re-add it to LandingPage.tsx when it does.
+ * TestimonialsSection is mounted on the landing page and shows these together
+ * with beta submissions approved in Admin → Testimonials (the usual source).
+ * It renders nothing while both are empty, so this list may stay empty.
  */
 
 export interface ITestimonial {

@@ -9,6 +9,8 @@ import { defineConfig, loadEnv, type Plugin } from "vite"
  * Fills %PASS_PRICE_EUR%, %PASS_DURATION_MONTHS% and %VAT_NOTE% in index.html
  * (JSON-LD offer) from marketing.json, so the pass price and the VAT wording
  * (picked by VITE_VAT_MODE, as on the pricing page) live in one place.
+ * %ORG_SAME_AS% becomes the Organization's `sameAs` (the non-empty social
+ * profile URLs), or nothing while there are none.
  */
 function passPriceHtml(vatMode: string | undefined): Plugin {
   const marketing = JSON.parse(
@@ -21,6 +23,12 @@ function passPriceHtml(vatMode: string | undefined): Plugin {
     vatMode === "kleinunternehmer"
       ? marketing.pass.vatNotes.kleinunternehmer
       : marketing.pass.vatNotes.inclusive
+  const sameAs = ["linkedin", "youtube", "instagram", "tiktok", "x"]
+    .map((network) => String(marketing.social[network] ?? "").trim())
+    .filter(Boolean)
+  const sameAsJson = sameAs.length
+    ? `\n      "sameAs": ${JSON.stringify(sameAs)},`
+    : ""
   return {
     name: "heimpath-pass-price",
     transformIndexHtml: {
@@ -32,7 +40,8 @@ function passPriceHtml(vatMode: string | undefined): Plugin {
             "%PASS_DURATION_MONTHS%",
             String(marketing.pass.durationMonths),
           )
-          .replaceAll("%VAT_NOTE%", vatNote),
+          .replaceAll("%VAT_NOTE%", vatNote)
+          .replaceAll("%ORG_SAME_AS%", sameAsJson),
     },
   }
 }

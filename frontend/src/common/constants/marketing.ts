@@ -36,6 +36,64 @@ export const PASS_DURATION_MONTHS = MARKETING.pass.durationMonths
 export const VAT_NOTES = MARKETING.pass.vatNotes
 
 /******************************************************************************
+                              Launch content
+******************************************************************************/
+
+/** Founder video (URLs). An empty `src` hides the landing section. */
+export interface IFounderVideo {
+  /** MP4 file URL. */
+  src: string
+  /** Poster image URL, shown before play. */
+  poster: string
+  /** WebVTT captions URL per language; empty means no captions track. */
+  captions: { en: string; de: string }
+}
+
+export const FOUNDER_VIDEO: Readonly<IFounderVideo> = {
+  src: MARKETING.founderVideo.src,
+  poster: MARKETING.founderVideo.poster,
+  captions: {
+    en: MARKETING.founderVideo.captions.en,
+    de: MARKETING.founderVideo.captions.de,
+  },
+}
+
+export type SocialNetwork =
+  | "linkedin"
+  | "youtube"
+  | "instagram"
+  | "tiktok"
+  | "x"
+
+/** Display order of the social links. */
+export const SOCIAL_NETWORKS: readonly SocialNetwork[] = [
+  "linkedin",
+  "youtube",
+  "instagram",
+  "tiktok",
+  "x",
+]
+
+/** HeimPath's own profile URLs; an empty URL is not shown. */
+export const SOCIAL_LINKS: Readonly<Record<SocialNetwork, string>> = {
+  linkedin: MARKETING.social.linkedin,
+  youtube: MARKETING.social.youtube,
+  instagram: MARKETING.social.instagram,
+  tiktok: MARKETING.social.tiktok,
+  x: MARKETING.social.x,
+}
+
+/** The social profiles that have a URL, in display order. */
+export function socialProfiles(
+  links: Readonly<Record<SocialNetwork, string>> = SOCIAL_LINKS,
+): { network: SocialNetwork; url: string }[] {
+  return SOCIAL_NETWORKS.flatMap((network) => {
+    const url = links[network].trim()
+    return url ? [{ network, url }] : []
+  })
+}
+
+/******************************************************************************
                               Journey phases
 ******************************************************************************/
 
