@@ -126,6 +126,10 @@ The workflow exists but only runs by hand. Details are in
 
 ## 6. Deploy
 
+If the release or the live site goes wrong, follow
+[rollback.md](rollback.md): backend image, Vercel frontend, migrations, and
+when to restore from backup.
+
 - [ ] Merge to `main`, or re-run the Deploy workflow. The legal check now
       passes.
 - [ ] Approve the production step: Actions → the Deploy run → Review

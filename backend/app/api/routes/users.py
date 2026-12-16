@@ -16,7 +16,7 @@ from fastapi import (
     status,
 )
 from fastapi.responses import FileResponse
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from sqlmodel import Session, func, select
 from starlette.concurrency import run_in_threadpool
 
@@ -28,6 +28,7 @@ from app.api.deps import (
     require_csrf_header,
     require_turnstile,
 )
+from app.api.routes.auth import set_auth_cookies
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.models import (
@@ -48,6 +49,8 @@ from app.services.document_retention_service import (
     remove_stored_files,
 )
 from app.utils import generate_new_account_email, send_email
+
+INVALID_AVATAR_TYPE_DETAIL = "Invalid file type. Allowed: JPEG, PNG, WebP."
 
 logger = logging.getLogger(__name__)
 
@@ -177,10 +180,17 @@ def update_user_me(
 
 @router.patch("/me/password", response_model=Message)
 def update_password_me(
-    *, session: SessionDep, body: UpdatePassword, current_user: CurrentUser
+    *,
+    session: SessionDep,
+    body: UpdatePassword,
+    current_user: CurrentUser,
+    response: Response,
 ) -> Any:
     """
     Update own password.
+
+    Signs out every other session (tokens issued before the change stop
+    working) and gives this one fresh session cookies, so it stays signed in.
     """
     verified, _ = verify_password(body.current_password, current_user.hashed_password)
     if not verified:
@@ -191,9 +201,16 @@ def update_password_me(
         )
     hashed_password = get_password_hash(body.new_password)
     current_user.hashed_password = hashed_password
+    current_user.password_changed_at = datetime.now(timezone.utc)
     session.add(current_user)
     session.commit()
     _invalidate_reset_tokens(str(current_user.id))
+    # Issued after password_changed_at, so this session stays valid.
+    set_auth_cookies(
+        response,
+        auth_service.create_access_token(subject=str(current_user.id)),
+        auth_service.create_refresh_token(subject=str(current_user.id)),
+    )
     return Message(message="Password updated successfully")
 
 
@@ -316,14 +333,21 @@ def serve_avatar(user_id: uuid.UUID) -> FileResponse:
 def _save_user_avatar(session: Session, current_user: User, data: bytes) -> User:
     """Validate, resize, persist to disk, and update avatar_url in a worker thread."""
     try:
-        img = Image.open(io.BytesIO(data))
+        # Only the allowed decoders ever see the upload: Pillow's other format
+        # plugins (TIFF, FPX, MPO, ...) carry most of its parser advisories.
+        img = Image.open(io.BytesIO(data), formats=sorted(ALLOWED_IMAGE_FORMATS))
+    except UnidentifiedImageError:
+        raise HTTPException(
+            status_code=400,
+            detail=INVALID_AVATAR_TYPE_DETAIL,
+        )
     except OSError:
         raise HTTPException(status_code=400, detail="Cannot read image file.")
 
     if img.format not in ALLOWED_IMAGE_FORMATS:
         raise HTTPException(
             status_code=400,
-            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
+            detail=INVALID_AVATAR_TYPE_DETAIL,
         )
 
     img.thumbnail((MAX_AVATAR_DIMENSION, MAX_AVATAR_DIMENSION), Image.LANCZOS)
@@ -360,7 +384,7 @@ async def upload_avatar(
     if file.content_type not in ALLOWED_AVATAR_TYPES:
         raise HTTPException(
             status_code=400,
-            detail="Invalid file type. Allowed: JPEG, PNG, WebP.",
+            detail=INVALID_AVATAR_TYPE_DETAIL,
         )
 
     data = await file.read(MAX_AVATAR_SIZE_BYTES + 1)

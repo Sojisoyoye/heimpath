@@ -10,6 +10,10 @@
 
 import { type APIRequestContext, expect, test } from "@playwright/test"
 
+// Direct API calls below are authenticated by the session cookie, so they
+// need the same CSRF header the app's API client sends.
+test.use({ extraHTTPHeaders: { "X-Requested-With": "XMLHttpRequest" } })
+
 const ADVANCED_ENABLED =
   process.env.VITE_FEATURE_ADVANCED_CALCULATORS_ENABLED === "true"
 

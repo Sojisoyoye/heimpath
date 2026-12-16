@@ -338,6 +338,14 @@ class TestRedisCircuitBreakerBehavior:
             mock_breaker.call.side_effect = pybreaker.CircuitBreakerError()
             assert is_token_in_grace_period("some-jti") is False
 
+    def test_blacklist_token_does_not_raise_when_redis_is_full(self) -> None:
+        """Prod Redis uses noeviction: a full Redis refuses writes with OOM."""
+        oom = redis_lib.exceptions.OutOfMemoryError("OOM command not allowed")
+        with patch("app.services.auth_service.redis_breaker") as mock_breaker:
+            mock_breaker.call.side_effect = oom
+            blacklist_token("test-jti", datetime.now(timezone.utc) + timedelta(hours=1))
+            assert is_token_blacklisted("test-jti") is False
+
     def test_blacklist_token_does_not_raise_on_redis_error(self) -> None:
         with patch("app.services.auth_service.redis_breaker") as mock_breaker:
             mock_breaker.call.side_effect = redis_lib.RedisError("connection refused")

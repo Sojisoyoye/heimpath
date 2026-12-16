@@ -1,5 +1,6 @@
 """Migration y5a7c9e1g3i5: journey steps cite the GModG, not the GEG or EnEV."""
 
+import uuid
 from collections.abc import Generator
 
 import pytest
@@ -29,10 +30,11 @@ def alembic_cfg(monkeypatch: pytest.MonkeyPatch) -> Generator[Config, None, None
     command.upgrade(cfg, "head")
 
 
-def _steps(db: Session, laws: list[list[str] | None]) -> list[JourneyStep]:
-    user = create_random_user(db)
+def _steps(
+    db: Session, user_id: uuid.UUID, laws: list[list[str] | None]
+) -> list[JourneyStep]:
     journey = Journey(
-        user_id=user.id,
+        user_id=user_id,
         journey_type=JourneyType.BUYING,
         current_phase=JourneyPhase.RESEARCH,
     )
@@ -59,8 +61,12 @@ def _laws(db: Session, steps: list[JourneyStep]) -> list[list[str] | None]:
 
 
 def test_replaces_old_energy_law_labels(db: Session, alembic_cfg: Config) -> None:
+    # The user row is written at head (the ORM model has newer user columns);
+    # keep only its id, so nothing reloads it at the old revision.
+    user_id = create_random_user(db).id
+    db.commit()  # release the read lock before the schema change
     command.downgrade(alembic_cfg, PREVIOUS)
-    steps = _steps(db, [[GBO, GEG], [ENEV, GBO], [OTHER], None])
+    steps = _steps(db, user_id, [[GBO, GEG], [ENEV, GBO], [OTHER], None])
 
     command.upgrade(alembic_cfg, REVISION)
 
@@ -68,8 +74,10 @@ def test_replaces_old_energy_law_labels(db: Session, alembic_cfg: Config) -> Non
 
 
 def test_downgrade_restores_the_geg_label(db: Session, alembic_cfg: Config) -> None:
+    user_id = create_random_user(db).id
+    db.commit()  # release the read lock before the schema change
     command.downgrade(alembic_cfg, PREVIOUS)
-    steps = _steps(db, [[GBO, GEG], [OTHER]])
+    steps = _steps(db, user_id, [[GBO, GEG], [OTHER]])
     command.upgrade(alembic_cfg, REVISION)
 
     command.downgrade(alembic_cfg, PREVIOUS)

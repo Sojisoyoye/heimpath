@@ -1,0 +1,62 @@
+# Vulnerabilities pip-audit may ignore (Security Scan workflow, python-audit).
+# One ID per line; text after the ID is a comment. Keep every entry narrow and
+# give the reason; delete the entries once the fix is installed.
+#
+# Context: the backend runs on Python 3.10 (backend/Dockerfile, CI). The fixed
+# releases below need Python >= 3.11, so no fix can be installed until the
+# Python upgrade, tracked as a follow-up.
+
+# dnspython 2.8.0 -> fixed in 2.9.x (needs Python >= 3.11). Only reached via
+# email-validator, which the app runs without DNS deliverability checks
+# (pydantic EmailStr), and the app parses no zone files.
+CVE-2026-114605  # dnspython, fixed in 2.9.0
+CVE-2026-128089  # dnspython, fixed in 2.9.2
+
+# Pillow 12.3.0 -> fixed in 13.0.0, a major release that also needs
+# Python >= 3.11. NOT harmless: Pillow decodes untrusted avatar uploads. The
+# upload now opens them with the JPEG, PNG and WebP decoders only
+# (app/api/routes/users.py), which removes the TIFF, FPX, MPO, DCX, SPIDER,
+# XBM, BMP, GIF, EPS, PDF, MSP, WMF and TarIO advisories from reach, but a few
+# JPEG/PNG/EXIF ones remain. Upgrade Python and Pillow soon, then delete this.
+CVE-2026-112390  # pillow, fixed in 13.0.0
+CVE-2026-112391  # pillow, fixed in 13.0.0
+CVE-2026-112393  # pillow, fixed in 13.0.0
+CVE-2026-112395  # pillow, fixed in 13.0.0
+CVE-2026-112399  # pillow, fixed in 13.0.0
+CVE-2026-112400  # pillow, fixed in 13.0.0
+CVE-2026-112401  # pillow, fixed in 13.0.0
+CVE-2026-112404  # pillow, fixed in 13.0.0
+CVE-2026-112406  # pillow, fixed in 13.0.0
+CVE-2026-112891  # pillow, fixed in 13.0.0
+CVE-2026-112892  # pillow, fixed in 13.0.0
+CVE-2026-112893  # pillow, fixed in 13.0.0
+CVE-2026-112894  # pillow, fixed in 13.0.0
+CVE-2026-112895  # pillow, fixed in 13.0.0
+CVE-2026-112897  # pillow, fixed in 13.0.0
+CVE-2026-112899  # pillow, fixed in 13.0.0
+CVE-2026-112900  # pillow, fixed in 13.0.0
+CVE-2026-128066  # pillow, fixed in 13.0.0
+CVE-2026-128067  # pillow, fixed in 13.0.0
+CVE-2026-96638  # pillow, fixed in 13.0.0
+CVE-2026-96640  # pillow, fixed in 13.0.0
+CVE-2026-96778  # pillow, fixed in 13.0.0
+GHSA-78g4-xqwv-q3g8  # pillow, fixed in 13.0.0
+PYSEC-2026-4326  # pillow, fixed in 13.0.0
+PYSEC-2026-4327  # pillow, fixed in 13.0.0
+PYSEC-2026-4328  # pillow, fixed in 13.0.0
+PYSEC-2026-4329  # pillow, fixed in 13.0.0
+PYSEC-2026-4330  # pillow, fixed in 13.0.0
+PYSEC-2026-4331  # pillow, fixed in 13.0.0
+PYSEC-2026-4332  # pillow, fixed in 13.0.0
+PYSEC-2026-4333  # pillow, fixed in 13.0.0
+PYSEC-2026-4334  # pillow, fixed in 13.0.0
+PYSEC-2026-4335  # pillow, fixed in 13.0.0
+PYSEC-2026-4336  # pillow, fixed in 13.0.0
+PYSEC-2026-4337  # pillow, fixed in 13.0.0
+PYSEC-2026-4338  # pillow, fixed in 13.0.0
+PYSEC-2026-4339  # pillow, fixed in 13.0.0
+PYSEC-2026-4340  # pillow, fixed in 13.0.0
+PYSEC-2026-4341  # pillow, fixed in 13.0.0
+PYSEC-2026-4342  # pillow, fixed in 13.0.0
+PYSEC-2026-4343  # pillow, fixed in 13.0.0
+PYSEC-2026-4363  # pillow, fixed in 13.0.0

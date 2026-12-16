@@ -15,6 +15,10 @@ import {
   test,
 } from "@playwright/test"
 
+// Direct API calls below are authenticated by the session cookie, so they
+// need the same CSRF header the app's API client sends.
+test.use({ extraHTTPHeaders: { "X-Requested-With": "XMLHttpRequest" } })
+
 const LOGGED_OUT = { storageState: { cookies: [], origins: [] } }
 const CTA = "Check your own apartment for free"
 const SITE = "https://heimpath.com"

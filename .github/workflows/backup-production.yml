@@ -5,16 +5,19 @@ name: Production database backup
 # shared VPS, so losing the disk or a bad migration would lose every user.
 #
 # Each run:
-#   1. dumps the prod database on the server (pg_dump -Fc, read-only) into
-#      /opt/heimpath/backups, keeping the last 7 days there;
-#   2. copies the dump to the runner and restores it into a throwaway
-#      Postgres 16, so every backup is also a tested restore;
-#   3. encrypts it (AES-256, gpg) and uploads it to S3-compatible storage
+#   1. dumps the prod database on the server (pg_dump -Fc, read-only) and
+#      packs the uploaded files (the app-uploads volume: documents, avatars)
+#      into a tarball, both into /opt/heimpath/backups, keeping the last 7
+#      days there;
+#   2. copies both to the runner, restores the dump into a throwaway
+#      Postgres 16 and unpacks the tarball, so every backup is also a tested
+#      restore;
+#   3. encrypts both (AES-256, gpg) and uploads them to S3-compatible storage
 #      off the server (Cloudflare R2, Backblaze B2, ...), deleting copies
 #      older than BACKUP_RETENTION_DAYS (default 30).
 #
-# The plain dump never leaves the runner unencrypted and is not kept as an
-# artifact: it holds personal data.
+# The plain dump and tarball never leave the runner unencrypted and are not
+# kept as artifacts: they hold personal data.
 #
 # Settings (GitHub → Settings → Secrets and variables → Actions):
 #   variables: BACKUP_S3_ENDPOINT   e.g. https://<account-id>.r2.cloudflarestorage.com
@@ -72,7 +75,7 @@ jobs:
           printf 'Host vps\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/id_vps\n  StrictHostKeyChecking accept-new\n  ServerAliveInterval 30\n' \
             "$VPS_HOST" > ~/.ssh/config
 
-      - name: Dump the production database on the server
+      - name: Dump the production database and uploads on the server
         run: |
           ssh vps BACKUP_NAME="$BACKUP_NAME" 'bash -s' <<'REMOTE'
           set -euo pipefail
@@ -105,23 +108,43 @@ jobs:
                   -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
                   -f "/backups/$$BACKUP_NAME.dump.partial"
                   && mv "/backups/$$BACKUP_NAME.dump.partial" "/backups/$$BACKUP_NAME.dump"
+            # The uploaded files (documents, avatars): the app-uploads volume
+            # the backend and worker mount at /app/backend/uploads, read-only
+            # here. Runs as root to read every file, then hands the tarball
+            # to the deploy user.
+            uploads-backup:
+              image: alpine:3.20
+              network_mode: none
+              volumes:
+                - app-uploads:/uploads:ro
+                - ./backups:/backups
+              entrypoint: ["sh", "-c"]
+              command:
+                - >-
+                  tar -C /uploads -czf "/backups/$$BACKUP_NAME.uploads.tar.gz.partial" .
+                  && chown "$$OWNER" "/backups/$$BACKUP_NAME.uploads.tar.gz.partial"
+                  && mv "/backups/$$BACKUP_NAME.uploads.tar.gz.partial" "/backups/$$BACKUP_NAME.uploads.tar.gz"
           YML
 
           docker compose -f docker-compose.prod.yml -f "$OVERRIDE" run --rm --no-deps -T \
             --user "$(id -u):$(id -g)" -e BACKUP_NAME="$BACKUP_NAME" pg-backup
+          docker compose -f docker-compose.prod.yml -f "$OVERRIDE" run --rm --no-deps -T \
+            -e BACKUP_NAME="$BACKUP_NAME" -e OWNER="$(id -u):$(id -g)" uploads-backup
 
-          ls -lh "backups/$BACKUP_NAME.dump"
+          ls -lh "backups/$BACKUP_NAME.dump" "backups/$BACKUP_NAME.uploads.tar.gz"
           # Keep a week on the server; the off-server copy keeps longer.
           find backups -name 'heimpath-prod-*.dump' -mtime +6 -delete
+          find backups -name 'heimpath-prod-*.uploads.tar.gz' -mtime +6 -delete
           find backups -name '*.partial' -mtime +0 -delete
           echo "On-server backups:"; ls -1 backups | tail -n 10
           df -h / | tail -1
           REMOTE
 
-      - name: Copy the dump to the runner
+      - name: Copy the dump and uploads to the runner
         run: |
           scp "vps:/opt/heimpath/backups/$BACKUP_NAME.dump" .
-          ls -lh "$BACKUP_NAME.dump"
+          scp "vps:/opt/heimpath/backups/$BACKUP_NAME.uploads.tar.gz" .
+          ls -lh "$BACKUP_NAME.dump" "$BACKUP_NAME.uploads.tar.gz"
 
       - name: Test the restore
         run: |
@@ -140,6 +163,19 @@ jobs:
             echo "::error::Restore test failed: the dump looks empty or incomplete"
             exit 1
           fi
+
+          # Unpack the uploads (reads the whole archive, so a truncated or
+          # corrupt tarball fails here) and compare with the database.
+          mkdir restore-uploads
+          tar -C restore-uploads -xzf "$BACKUP_NAME.uploads.tar.gz"
+          files=$(find restore-uploads -type f | wc -l)
+          documents=$(check "select count(*) from document")
+          echo "Restored uploads: ${files} files ($(du -sh restore-uploads | cut -f1)); ${documents} document rows"
+          if [ "$documents" -gt 0 ] && [ "$files" -eq 0 ]; then
+            echo "::error::Restore test failed: the database lists documents but the uploads archive is empty"
+            exit 1
+          fi
+          rm -rf restore-uploads
 
       - name: Encrypt and upload off the server
         env:
@@ -160,21 +196,24 @@ jobs:
             [ -n "${!v}" ] || missing="$missing $v"
           done
           if [ -n "$missing" ]; then
-            echo "::error::Off-server backup storage is not configured (missing:${missing}). The dump was made and restore-tested, and is on the server under /opt/heimpath/backups only."
+            echo "::error::Off-server backup storage is not configured (missing:${missing}). The dump and uploads tarball were made and restore-tested, and are on the server under /opt/heimpath/backups only."
             exit 1
           fi
 
           stamp=$(date -u +%Y%m%d-%H%M)
-          object="heimpath-prod/heimpath-prod-${stamp}.dump.gpg"
-          printf '%s' "$BACKUP_ENCRYPTION_PASSPHRASE" | gpg --batch --yes --quiet \
-            --pinentry-mode loopback --passphrase-fd 0 \
-            --symmetric --cipher-algo AES256 \
-            -o "$BACKUP_NAME.dump.gpg" "$BACKUP_NAME.dump"
-          rm -f "$BACKUP_NAME.dump"
-
           s3() { aws --endpoint-url "$BACKUP_S3_ENDPOINT" s3 "$@"; }
-          s3 cp --only-show-errors "$BACKUP_NAME.dump.gpg" "s3://${BACKUP_S3_BUCKET}/${object}"
-          echo "Uploaded s3://${BACKUP_S3_BUCKET}/${object}"
+          # Database dump and uploads tarball, under the same timestamp so
+          # the retention below keeps and deletes them together.
+          for ext in dump uploads.tar.gz; do
+            printf '%s' "$BACKUP_ENCRYPTION_PASSPHRASE" | gpg --batch --yes --quiet \
+              --pinentry-mode loopback --passphrase-fd 0 \
+              --symmetric --cipher-algo AES256 \
+              -o "$BACKUP_NAME.$ext.gpg" "$BACKUP_NAME.$ext"
+            rm -f "$BACKUP_NAME.$ext"
+            object="heimpath-prod/heimpath-prod-${stamp}.${ext}.gpg"
+            s3 cp --only-show-errors "$BACKUP_NAME.$ext.gpg" "s3://${BACKUP_S3_BUCKET}/${object}"
+            echo "Uploaded s3://${BACKUP_S3_BUCKET}/${object}"
+          done
 
           cutoff=$(date -u -d "-${RETENTION_DAYS} days" +%Y%m%d)
           s3 ls "s3://${BACKUP_S3_BUCKET}/heimpath-prod/" | awk '{print $4}' | while read -r name; do
@@ -185,8 +224,8 @@ jobs:
             fi
           done
           echo "Off-server backups:"
-          s3 ls "s3://${BACKUP_S3_BUCKET}/heimpath-prod/" | tail -n 5
+          s3 ls "s3://${BACKUP_S3_BUCKET}/heimpath-prod/" | tail -n 6
 
       - name: Clean up
         if: always()
-        run: rm -f ./*.dump ./*.dump.gpg ~/.ssh/id_vps
+        run: rm -rf ./*.dump ./*.dump.gpg ./*.tar.gz ./*.tar.gz.gpg restore-uploads ~/.ssh/id_vps

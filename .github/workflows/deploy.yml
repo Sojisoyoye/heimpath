@@ -81,6 +81,32 @@ jobs:
           strip_components: 2
           overwrite: true
 
+      # Backend error reporting. Its own step so the deploy step's env lists
+      # stay untouched. Only written when the secret is set: an unset secret
+      # never blanks a DSN already in the server env file.
+      - name: Sync staging Sentry DSN to server
+        uses: appleboy/ssh-action@v1
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: SENTRY_DSN
+          script: |
+            set -e
+            ENV_FILE=/opt/heimpath/.env.staging
+            if [ -z "$SENTRY_DSN" ]; then
+              echo "SENTRY_DSN not set; ${ENV_FILE} left unchanged"
+              exit 0
+            fi
+            TMP_ENV=$(mktemp)
+            grep -v '^SENTRY_DSN=' "${ENV_FILE}" > "${TMP_ENV}" || true
+            printf 'SENTRY_DSN=%s\n' "$SENTRY_DSN" >> "${TMP_ENV}"
+            cat "${TMP_ENV}" > "${ENV_FILE}"
+            rm -f "${TMP_ENV}"
+            echo "SENTRY_DSN synced to ${ENV_FILE}"
+
       - name: Deploy backend-staging via SSH
         uses: appleboy/ssh-action@v1
         env:
@@ -316,6 +342,32 @@ jobs:
           source: "docker-compose.prod.yml"
           target: "/opt/heimpath"
           overwrite: true
+
+      # Backend error reporting. Its own step so the deploy step's env lists
+      # stay untouched. Only written when the secret is set: an unset secret
+      # never blanks a DSN already in the server env file.
+      - name: Sync production Sentry DSN to server
+        uses: appleboy/ssh-action@v1
+        env:
+          SENTRY_DSN: ${{ secrets.PROD_SENTRY_DSN }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: deploy
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: SENTRY_DSN
+          script: |
+            set -e
+            ENV_FILE=/opt/heimpath/.env
+            if [ -z "$SENTRY_DSN" ]; then
+              echo "PROD_SENTRY_DSN not set; ${ENV_FILE} left unchanged"
+              exit 0
+            fi
+            TMP_ENV=$(mktemp)
+            grep -v '^SENTRY_DSN=' "${ENV_FILE}" > "${TMP_ENV}" || true
+            printf 'SENTRY_DSN=%s\n' "$SENTRY_DSN" >> "${TMP_ENV}"
+            cat "${TMP_ENV}" > "${ENV_FILE}"
+            rm -f "${TMP_ENV}"
+            echo "SENTRY_DSN synced to ${ENV_FILE}"
 
       - name: Deploy backend-prod via SSH
         uses: appleboy/ssh-action@v1

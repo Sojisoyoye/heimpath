@@ -1,37 +1,76 @@
-# Migration Rollback Runbook
+# Database migrations
 
-## When to Use This
+Production and staging each have their own database in the host's
+Postgres 16 on the Hetzner VPS (`heimpath` and `heimpath_staging`, see
+`infra/DEPLOYMENT.md`). Alembic migrations live in
+`backend/app/alembic/versions/`.
 
-Use this runbook when a migration has been applied but needs to be reversed — e.g., a bad column type, wrong constraint, or data corruption.
+## How migrations run
 
-## Staging (Neon branch)
+Nobody runs migrations by hand. Every deploy (`.github/workflows/deploy.yml`)
+runs the `prestart` service (`prestart-staging` for staging) with the new
+backend image before it starts the new containers. `prestart` runs
+`backend/scripts/prestart.sh`: wait for the database, `alembic upgrade head`,
+then create the initial data. If a migration fails, the deploy stops and the
+old containers keep running.
 
-Neon creates a branch per PR. To roll back:
+So for a short while the **old** code runs against the **new** schema, and
+after an image rollback it can stay that way. Every migration must therefore
+work with the release before it. See "Migration policy" in
+[rollback.md](rollback.md#migration-policy-expand-then-contract).
 
-1. Identify the previous revision: `alembic history --verbose | head -20`
-2. Run downgrade: `alembic downgrade -1` (one step) or `alembic downgrade <rev>` (to specific revision)
-3. Verify: `alembic current`
+## Before merging a migration
 
-## Production (Neon main branch)
+- Its `down_revision` is the current head (`alembic heads` shows one head).
+- It is backward compatible with the running release (expand only), or it is
+  the contract step of an earlier change that production no longer reads.
+- `downgrade()` reverses it, or says in its docstring why it cannot (a data
+  rewrite that loses information) and that recovery is a backup restore.
+- Upgrade, downgrade and upgrade again work on a local database:
+  `alembic upgrade head && alembic downgrade -1 && alembic upgrade head`.
+- It ran on staging (every merge to `main` deploys staging first) before
+  production is approved.
 
-**STOP: Get sign-off from a second engineer before proceeding.**
+## Checking the state on the server
 
-1. Scale down the app to 0 replicas to prevent writes during rollback:
+```bash
+ssh deploy@<VPS_HOST>
+cd /opt/heimpath
+export BACKEND_IMAGE_TAG=$(cat .last-prod-deployed-tag)
+
+# Revision the production database is at, and the head the image knows
+docker compose -f docker-compose.prod.yml run --rm --no-deps prestart alembic current
+docker compose -f docker-compose.prod.yml run --rm --no-deps prestart alembic heads
+```
+
+For staging use `.last-deployed-tag`, add `-f docker-compose.staging.yml` and
+use the `prestart-staging` service.
+
+## Downgrading
+
+Downgrading is rarely needed: after an expand-only migration, rolling the
+image back is enough and the schema can stay ahead (see
+[rollback.md](rollback.md)). Downgrade only when the new schema breaks the
+old code and `downgrade()` is safe, as described in
+[rollback.md](rollback.md#when-a-downgrade-is-safe).
+
+1. Take a fresh backup: run the "Production database backup" workflow by hand
+   and wait for it to pass ([backups.md](backups.md)).
+2. Run the downgrade with the image that **contains** the migration (an older
+   image does not know the revision):
    ```bash
-   az containerapp update --name heimpath-api --resource-group heimpath-prod --min-replicas 0 --max-replicas 0
+   cd /opt/heimpath
+   export BACKEND_IMAGE_TAG=<tag of the release that added the migration>
+   docker compose -f docker-compose.prod.yml run --rm --no-deps prestart \
+     alembic downgrade <revision to go back to>   # or -1 for one step
+   docker compose -f docker-compose.prod.yml run --rm --no-deps prestart alembic current
    ```
-2. Take a database snapshot via the Neon console before any changes.
-3. Run the downgrade:
-   ```bash
-   DATABASE_URL=<prod_url> alembic downgrade -1
-   ```
-4. Deploy the previous app version (or revert code that depended on the migrated schema).
-5. Scale replicas back up.
-6. Monitor error rates for 10 minutes.
+3. Roll the backend image back as described in [rollback.md](rollback.md).
+4. Revert the migration on `main`, so the next deploy does not apply it again.
 
-## Emergency: Data Loss or Corruption
+## Data loss or corruption
 
-1. Immediately scale app to 0 replicas.
-2. In Neon console: use **Branch Restore** to restore the database branch to a point-in-time before the bad migration.
-3. Re-deploy the previous app version.
-4. Investigate root cause before re-applying migration.
+Do not try to repair production data with a downgrade. Stop the backend,
+worker and beat, and restore from the last good backup as described in
+[backups.md](backups.md#restoring). Then revert the bad change on `main`
+before the next deploy.

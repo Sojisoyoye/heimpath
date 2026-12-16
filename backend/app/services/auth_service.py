@@ -95,16 +95,18 @@ def create_access_token(
     Returns:
         Encoded JWT string.
     """
-    expire = (
-        datetime.now(timezone.utc) + expires_delta
+    now = datetime.now(timezone.utc)
+    expire = now + (
+        expires_delta
         if expires_delta is not None
-        else datetime.now(timezone.utc)
-        + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        else timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
+    # iat lets a password change revoke older tokens (password_changed_at).
     to_encode: dict[str, Any] = {
         "sub": subject,
         "type": TokenType.ACCESS.value,
         "exp": expire,
+        "iat": now,
     }
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
 
@@ -129,21 +131,19 @@ def create_refresh_token(
     Returns:
         Encoded JWT string.
     """
+    now = datetime.now(timezone.utc)
     if expires_delta is not None:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = now + expires_delta
     elif remember_me:
-        expire = datetime.now(timezone.utc) + timedelta(
-            days=settings.REMEMBER_ME_EXPIRE_DAYS
-        )
+        expire = now + timedelta(days=settings.REMEMBER_ME_EXPIRE_DAYS)
     else:
-        expire = datetime.now(timezone.utc) + timedelta(
-            days=settings.REFRESH_TOKEN_EXPIRE_DAYS
-        )
+        expire = now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     jti = str(uuid.uuid4())
     to_encode: dict[str, Any] = {
         "sub": subject,
         "type": TokenType.REFRESH.value,
         "exp": expire,
+        "iat": now,
         "jti": jti,
     }
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)

@@ -22,6 +22,8 @@ from app.models import TokenPayload, User
 from app.services import rate_limit_service, turnstile_service
 from app.services.share_link_service import PUBLIC_SHARE_HEADERS
 
+CREDENTIALS_INVALID_DETAIL = "Could not validate credentials"
+
 logger = logging.getLogger(__name__)
 
 reusable_oauth2 = OAuth2PasswordBearer(
@@ -117,8 +119,16 @@ def _resolve_token(
     Reading the cookie via ``request.cookies`` (not via FastAPI's ``Cookie()``
     parameter type) prevents the cookie from being documented in the OpenAPI
     schema, which would pollute every endpoint's generated SDK input type.
+
+    A state-changing request authenticated by the cookie must also carry
+    X-Requested-With (see :func:`check_cookie_csrf`).
     """
-    return bearer or request.cookies.get("access_token")
+    if bearer:
+        return bearer
+    token = request.cookies.get("access_token")
+    if token:
+        check_cookie_csrf(request)
+    return token
 
 
 def get_current_user(
@@ -138,19 +148,25 @@ def get_current_user(
         if payload.get("type") == "refresh":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Could not validate credentials",
+                detail=CREDENTIALS_INVALID_DETAIL,
             )
         token_data = TokenPayload(**payload)
     except (InvalidTokenError, ValidationError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
+            detail=CREDENTIALS_INVALID_DETAIL,
         )
     user = session.get(User, token_data.sub)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
+    # A password change or reset signs out sessions issued before it.
+    if security.token_revoked_by_password_change(payload, user.password_changed_at):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=CREDENTIALS_INVALID_DETAIL,
+        )
     return user
 
 
@@ -176,6 +192,8 @@ def get_optional_current_user(
         return None
     user = session.get(User, token_data.sub)
     if not user or not user.is_active:
+        return None
+    if security.token_revoked_by_password_change(payload, user.password_changed_at):
         return None
     return user
 
@@ -359,6 +377,32 @@ async def require_turnstile(
         )
 
 
+CSRF_SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
+CSRF_FAILED_DETAIL = "Missing required X-Requested-With header."
+
+
+def check_cookie_csrf(request: Request) -> None:
+    """Refuse a cookie-authenticated change without X-Requested-With (403).
+
+    Called wherever a session cookie authenticates a request: every route that
+    resolves the user from the ``access_token`` cookie (``_resolve_token``),
+    and ``/auth/refresh`` and ``/auth/logout`` for the ``refresh_token``
+    cookie. A cross-site page can make the browser send cookies with a plain
+    form POST, but it cannot add a custom header without a CORS preflight,
+    which CORS refuses for other origins. The app's API client sends the header
+    on every call. Requests authenticated by an Authorization header never get
+    here, and routes that use no session cookie (login, register, the Stripe
+    webhook) are not affected.
+    """
+    if request.method in CSRF_SAFE_METHODS:
+        return
+    if not request.headers.get("x-requested-with"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=CSRF_FAILED_DETAIL,
+        )
+
+
 def require_csrf_header(request: Request) -> None:
     """Require X-Requested-With on cookie-authenticated multipart mutations.
 
@@ -366,15 +410,10 @@ def require_csrf_header(request: Request) -> None:
     preflight (relevant if COOKIE_SAMESITE=none is enabled for cross-site
     previews). Requests authenticated via an Authorization header are immune
     to cookie CSRF, so only cookie-backed calls must carry X-Requested-With.
+    Runs before the upload is read; ``_resolve_token`` applies the same rule
+    to every other cookie-authenticated change.
     """
     has_auth_header = bool(request.headers.get("authorization"))
     has_auth_cookie = bool(request.cookies.get("access_token"))
-    if (
-        has_auth_cookie
-        and not has_auth_header
-        and not request.headers.get("x-requested-with")
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Missing required X-Requested-With header.",
-        )
+    if has_auth_cookie and not has_auth_header:
+        check_cookie_csrf(request)

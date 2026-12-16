@@ -44,6 +44,8 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     pass_code = Column(String(20), nullable=True)
     pass_expires_at = Column(DateTime(timezone=True), nullable=True, index=True)
     pass_reminder_sent_at = Column(DateTime(timezone=True), nullable=True)
+    # Tokens issued before this are rejected (password change or reset).
+    password_changed_at = Column(DateTime(timezone=True), nullable=True)
 
     journeys = relationship(
         "Journey",

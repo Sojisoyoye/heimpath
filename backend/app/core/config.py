@@ -1,6 +1,7 @@
 import logging
 import warnings
 from typing import Annotated, Any, Literal
+from urllib.parse import urlparse
 
 from pydantic import (
     AliasChoices,
@@ -25,6 +26,12 @@ def parse_cors(v: Any) -> list[str] | str:
     elif isinstance(v, list | str):
         return v
     raise ValueError(v)
+
+
+def _is_staging_origin(origin: str) -> bool:
+    """True for an origin whose host has a ``staging`` label (staging.heimpath.com)."""
+    host = urlparse(origin).hostname or ""
+    return "staging" in host.split(".")
 
 
 class Settings(BaseSettings):
@@ -71,9 +78,13 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def all_cors_origins(self) -> list[str]:
-        return [str(origin).rstrip("/") for origin in self.BACKEND_CORS_ORIGINS] + [
-            self.FRONTEND_HOST
-        ]
+        origins = [str(origin).rstrip("/") for origin in self.BACKEND_CORS_ORIGINS]
+        if self.ENVIRONMENT == "production":
+            # Production must never trust a staging frontend: the session
+            # cookies are scoped to the shared parent domain, so a staging
+            # origin could make credentialed calls to the production API.
+            origins = [o for o in origins if not _is_staging_origin(o)]
+        return origins + [self.FRONTEND_HOST]
 
     PROJECT_NAME: str
     SENTRY_DSN: HttpUrl | None = None

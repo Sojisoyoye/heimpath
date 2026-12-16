@@ -166,3 +166,35 @@ def test_legal_entity_placeholder_is_quiet_in_local(
     with caplog.at_level("ERROR", logger="app.core.config"):
         Settings(**_base_settings_kwargs(), ENVIRONMENT="local", _env_file=None)
     assert not [r for r in caplog.records if "LEGAL_ENTITY" in r.getMessage()]
+
+
+# ── CORS origins ───────────────────────────────────────────────────────────
+
+_CORS = "https://heimpath.com,https://www.heimpath.com,https://staging.heimpath.com"
+
+
+def test_production_cors_drops_staging_origins() -> None:
+    """Production never trusts a staging frontend, even if .env lists it."""
+    s = Settings(
+        **_base_settings_kwargs(),
+        ENVIRONMENT="production",
+        BACKEND_CORS_ORIGINS=_CORS,
+        FRONTEND_HOST="https://heimpath.com",
+        _env_file=None,
+    )
+    assert s.all_cors_origins == [
+        "https://heimpath.com",
+        "https://www.heimpath.com",
+        "https://heimpath.com",
+    ]
+
+
+def test_staging_cors_keeps_staging_origins() -> None:
+    s = Settings(
+        **_base_settings_kwargs(),
+        ENVIRONMENT="staging",
+        BACKEND_CORS_ORIGINS="https://staging.heimpath.com",
+        FRONTEND_HOST="https://staging.heimpath.com",
+        _env_file=None,
+    )
+    assert "https://staging.heimpath.com" in s.all_cors_origins

@@ -13,6 +13,8 @@ from app.models import UserCreate
 from tests.utils.utils import random_email, random_lower_string
 
 API = settings.API_V1_STR
+# The app's API client sends this; cookie-authenticated changes need it.
+XHR = {"X-Requested-With": "XMLHttpRequest"}
 
 
 def _create_verified_user(db: Session) -> tuple[str, str]:
@@ -73,6 +75,7 @@ def test_login_refresh_logout_cookie_lifecycle_uses_lax_by_default(
         refresh_res = client.post(
             f"{API}/auth/refresh",
             json={},
+            headers=XHR,
             cookies={"refresh_token": refresh_token},
         )
         assert refresh_res.status_code == 200
@@ -85,6 +88,7 @@ def test_login_refresh_logout_cookie_lifecycle_uses_lax_by_default(
         logout_res = client.post(
             f"{API}/auth/logout",
             json={},
+            headers=XHR,
             cookies={"refresh_token": rotated_refresh},
         )
         assert logout_res.status_code == 204
@@ -98,6 +102,7 @@ def test_login_refresh_logout_cookie_lifecycle_uses_lax_by_default(
         reuse_res = client.post(
             f"{API}/auth/refresh",
             json={},
+            headers=XHR,
             cookies={"refresh_token": rotated_refresh},
         )
         assert reuse_res.status_code == 401
