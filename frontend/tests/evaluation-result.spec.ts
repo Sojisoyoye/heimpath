@@ -14,6 +14,10 @@ import { createLapsedUserWithEvaluation } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
 
+// Direct API calls below are authenticated by the session cookie, so they
+// need the same CSRF header the app's API client sends.
+test.use({ extraHTTPHeaders: { "X-Requested-With": "XMLHttpRequest" } })
+
 /** The Leipzig-Gohlis example from the approved mockup (−€89 after tax). */
 async function fillGohlis(page: Page, { owner = false } = {}) {
   await page.locator("#address").fill("Leipzig-Gohlis")

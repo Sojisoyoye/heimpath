@@ -15,6 +15,10 @@ import { createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, openUserMenu } from "./utils/user"
 
+// Direct API calls below are authenticated by the session cookie, so they
+// need the same CSRF header the app's API client sends.
+test.use({ extraHTTPHeaders: { "X-Requested-With": "XMLHttpRequest" } })
+
 const FRONTEND_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
