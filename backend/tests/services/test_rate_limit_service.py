@@ -6,6 +6,7 @@ from unittest.mock import patch
 import fakeredis
 import pybreaker
 import pytest
+import redis as redis_lib
 
 from app.services.rate_limit_service import (
     _REDIS_OPEN_INFO,
@@ -408,6 +409,14 @@ class TestRedisCircuitBreakerBehavior:
         with patch("app.services.rate_limit_service.redis_breaker") as mock_breaker:
             mock_breaker.call.side_effect = pybreaker.CircuitBreakerError()
             record_successful_login("test@example.com")  # must not raise
+
+    def test_record_fails_open_when_redis_is_full(self) -> None:
+        """Prod Redis uses noeviction: a full Redis refuses writes with OOM."""
+        oom = redis_lib.exceptions.OutOfMemoryError("OOM command not allowed")
+        with patch("app.services.rate_limit_service.redis_breaker") as mock_breaker:
+            mock_breaker.call.side_effect = oom
+            assert record_failed_attempt("test@example.com") == _REDIS_OPEN_INFO
+            assert is_locked("test@example.com") is False
 
     def test_redis_open_info_sentinel_values(self) -> None:
         assert _REDIS_OPEN_INFO.is_locked is False

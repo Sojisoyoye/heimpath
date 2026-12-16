@@ -10,8 +10,11 @@ services:
     # Limits for the shared 2 vCPU / 4 GB Hetzner box; staging stays smaller
     # than production.
     mem_limit: 256m
-    # Cap memory so a cache spike evicts old keys instead of eating the host.
-    command: redis-server --requirepass ${REDIS_PASSWORD?Variable not set} --maxmemory 200mb --maxmemory-policy allkeys-lru
+    # Cap memory so Redis cannot eat the host. noeviction, not an LRU policy:
+    # Redis holds the Celery queue and the refresh-token blacklist, which must
+    # never be dropped silently. When full, writes fail instead; rate limits
+    # then fail open and the app keeps serving (app/services/*: RedisError).
+    command: redis-server --requirepass ${REDIS_PASSWORD?Variable not set} --maxmemory 200mb --maxmemory-policy noeviction
     environment:
       - REDISCLI_AUTH=${REDIS_PASSWORD?Variable not set}
     healthcheck:
