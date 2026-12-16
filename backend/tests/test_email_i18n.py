@@ -115,8 +115,8 @@ def test_dates_per_language() -> None:
 
 
 def test_money_per_language() -> None:
-    assert format_eur(89, "de") == f"89{NBSP}€"
-    assert format_eur(89, "en") == "€89"
+    assert format_eur(59, "de") == f"59{NBSP}€"
+    assert format_eur(59, "en") == "€59"
     assert format_eur(1234.5, "de") == f"1.234,50{NBSP}€"
     assert format_eur(1234.5, "en") == "€1,234.50"
     assert format_eur(350000, "de", decimals=0) == f"350.000{NBSP}€"
@@ -388,7 +388,7 @@ def test_german_pass_confirmation(db: Session) -> None:
     assert email.subject == "Ihre Bestellbestätigung: HeimPath Pass"
     assert "10. Dezember 2026" in html  # order date, Berlin
     assert "10. Dezember 2027" in html  # end date
-    assert f"89{NBSP}€" in html
+    assert f"59{NBSP}€" in html
     assert "inkl. MwSt." in html
     assert "12 Monate" in html
     assert "10. Dezember 2026, 00:28 Uhr MEZ" in html  # consent timestamp

@@ -79,10 +79,10 @@ async function expectFreeView(page: Page) {
   const panel = page.getByTestId("pass-unlock-panel")
   await expect(panel).toHaveCount(1)
   await expect(panel).toContainText("In the full report")
-  await expect(panel).toContainText("€89 for 12 months, incl. VAT")
+  await expect(panel).toContainText("€59 for 12 months, incl. VAT")
   await expect(page.locator("[data-primary-cta]:visible")).toHaveCount(1)
   await expect(page.locator("[data-primary-cta]:visible")).toHaveText(
-    "Unlock the full report – €89",
+    "Unlock the full report – €59",
   )
 
   // Pass-only parts are not shown.

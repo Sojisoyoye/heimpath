@@ -139,7 +139,7 @@ test.describe("try-before-buy demo", () => {
     const panel = page.getByTestId("pass-unlock-panel")
     await expect(panel).toBeVisible()
     await expect(panel.getByRole("link")).toHaveText(
-      "Unlock the full report – €89",
+      "Unlock the full report – €59",
     )
     await expect(page.getByTestId("multi-year-disclosure")).toHaveCount(0)
 

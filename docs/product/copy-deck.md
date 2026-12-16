@@ -47,8 +47,8 @@ Use these three lines, in this order, wherever we list what HeimPath does
 | Moment | Say | Don't say |
 |---|---|---|
 | Public primary CTA | Check a flat for free | Get Started, Start My Journey, Sign Up Free |
-| Buy (BGB §312j) | Buy now – €89 for 12 months | Upgrade, Get Started Free, Subscribe |
-| Unlock in a result | Unlock the full report – €89 | Upgrade to Premium |
+| Buy (BGB §312j) | Buy now – €59 for 12 months | Upgrade, Get Started Free, Subscribe |
+| Unlock in a result | Unlock the full report – €59 | Upgrade to Premium |
 | Next journey step | Open next step | Continue |
 | New buying plan | Start a buying plan / Create my buying plan | New Journey, Start Journey |
 | Calculator action | Show my total cost / Show my monthly payment | Calculate |
@@ -82,7 +82,7 @@ German term to explain in brackets the first time it appears.
 | Building insurance | Wohngebäudeversicherung |
 | Registered address | Anmeldung |
 | Save this property | Save Evaluation |
-| HeimPath Pass, €89 for 12 months | Premium, subscription, plan, tier |
+| HeimPath Pass, €59 for 12 months | Premium, subscription, plan, tier |
 | Free calculators | Free account, free plan, free tier |
 
 ## 6. Words we don't use

@@ -47,7 +47,7 @@ def _purchase(
         user_id=user.id,
         pass_code="buyer",
         duration_months=months,
-        amount_cents=8900,
+        amount_cents=5900,
         currency="eur",
         stripe_checkout_session_id=f"cs_{uuid.uuid4().hex}",
         purchased_at=purchased_at,
@@ -67,7 +67,7 @@ def test_contents_are_inline_and_complete(db: Session) -> None:
     assert "HeimPath Pass" in email.subject
     assert "10 December 2026" in html  # order date in Europe/Berlin
     assert "10 December 2027" in html  # end date, 12 calendar months later
-    assert "€89" in html and "incl. VAT" in html
+    assert "€59" in html and "incl. VAT" in html
     assert "12 months" in html
     assert IMMEDIATE_START_CONSENT_TEXT.replace("'", "&#39;") in html
     assert "10 December 2026, 00:28 CET" in html  # consent timestamp, Berlin
@@ -129,7 +129,7 @@ def test_lists_features_bought_and_inlines_the_terms(db: Session) -> None:
         assert heading in html
     assert "12. Contact" in html
     assert "{{" not in html
-    assert "€89 for 12 months, incl. VAT" in html
+    assert "€59 for 12 months, incl. VAT" in html
 
 
 def test_order_date_is_the_checkout_and_end_date_is_stacked(db: Session) -> None:

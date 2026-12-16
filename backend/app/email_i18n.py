@@ -147,7 +147,7 @@ def format_number(value: float, language: object, decimals: int = 0) -> str:
 
 
 def format_eur(value: float, language: object, decimals: int | None = None) -> str:
-    """'€89' / '89 €'. Without ``decimals``, cents only when there are any.
+    """'€59' / '59 €'. Without ``decimals``, cents only when there are any.
 
     Negative amounts get a minus sign: '−€120' / '−120 €'.
     """

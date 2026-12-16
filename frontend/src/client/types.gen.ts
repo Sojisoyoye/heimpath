@@ -1586,17 +1586,6 @@ export type LanguageDetectionResponse = {
 };
 
 /**
- * The launch offer: a lower price for the first buyers, then the regular one.
- */
-export type LaunchOfferResponse = {
-    active: boolean;
-    price_eur_cents: number;
-    regular_price_eur_cents: number;
-    limit: number;
-    remaining: number;
-};
-
-/**
  * Categories for German real estate laws.
  */
 export type LawCategory = 'buying_process' | 'costs_and_taxes' | 'rental_law' | 'condominium' | 'agent_regulations';
@@ -2159,7 +2148,6 @@ export type PassResponse = {
     features: Array<(string)>;
     available: boolean;
     vat_note: string;
-    launch_offer?: (LaunchOfferResponse | null);
 };
 
 /**

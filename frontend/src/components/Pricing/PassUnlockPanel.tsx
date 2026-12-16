@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next"
 
 import { PASS_FALLBACK } from "@/common/constants/passes"
 import { cn } from "@/common/utils"
-import { passLaunchNote, passOffer } from "@/common/utils/passCopy"
+import { passOffer } from "@/common/utils/passCopy"
 import { Button } from "@/components/ui/button"
 import { usePasses } from "@/hooks/queries/useSubscriptionQueries"
 import { isLoggedIn } from "@/hooks/useAuth"
@@ -22,13 +22,12 @@ interface IProps {
   className?: string
 }
 
-/** Default component. "Unlock with the HeimPath Pass – €89 for 12 months". */
+/** Default component. "Unlock with the HeimPath Pass – €59 for 12 months". */
 function PassUnlockPanel(props: Readonly<IProps>) {
   const { features, className } = props
   const { t } = useTranslation("pricing")
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
-  const launchNote = passLaunchNote(pass)
   // Read the auth cookie after mount so prerendered markup hydrates cleanly.
   const [loggedIn, setLoggedIn] = useState(false)
   useEffect(() => setLoggedIn(isLoggedIn()), [])
@@ -42,9 +41,6 @@ function PassUnlockPanel(props: Readonly<IProps>) {
         <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{t("unlock.title", { offer: passOffer(pass) })}</span>
       </p>
-      {launchNote && (
-        <p className="mt-1 pl-6 text-sm text-muted-foreground">{launchNote}</p>
-      )}
       <ul className="mt-2 list-disc space-y-0.5 pl-10 text-sm text-muted-foreground">
         {features.map((feature) => (
           <li key={feature}>{feature}</li>

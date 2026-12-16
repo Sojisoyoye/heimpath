@@ -108,7 +108,7 @@ def test_catalog_has_the_single_pass(client: TestClient) -> None:
     (p,) = data
     assert p["code"] == "buyer"
     assert p["name"] == "HeimPath Pass"
-    assert p["price_eur_cents"] == 8900
+    assert p["price_eur_cents"] == 5900
     assert p["tier"] == "premium"
     assert "highlighted" not in p
 
@@ -404,7 +404,7 @@ def _checkout_event(
             "mode": "payment",
             "payment_status": payment_status,
             "payment_intent_id": f"pi_{session_id}_{user.id.hex[:8]}",
-            "amount_total": 8900,
+            "amount_total": 5900,
             "currency": "eur",
         },
         price_id=price_id,
@@ -634,7 +634,7 @@ def _purchase(db: Session, user: User, months: int | None, at: datetime) -> None
             user_id=user.id,
             pass_code="buyer",
             duration_months=months,
-            amount_cents=8900,
+            amount_cents=5900,
             currency="eur",
             stripe_checkout_session_id=f"cs_{uuid.uuid4().hex}",
             purchased_at=at,
@@ -1247,7 +1247,7 @@ def test_admin_withdrawal_ends_the_pass(
         user_id=user.id,
         pass_code="buyer",
         duration_months=12,
-        amount_cents=8900,
+        amount_cents=5900,
         currency="eur",
         stripe_checkout_session_id=f"cs_{uuid.uuid4().hex}",
         stripe_payment_intent_id=intent,
@@ -1522,7 +1522,7 @@ def _price_service(price: dict | Exception) -> MagicMock:
 
 
 GOOD_PRICE = {
-    "unit_amount": 8900,
+    "unit_amount": 5900,
     "currency": "eur",
     "tax_behavior": "inclusive",
     "type": "one_time",
@@ -1564,15 +1564,15 @@ def test_price_problems_by_vat_mode(monkeypatch: pytest.MonkeyPatch) -> None:
 
     exclusive = {**GOOD_PRICE, "tax_behavior": "exclusive"}
     monkeypatch.setattr(settings, "VAT_MODE", "inclusive")
-    assert price_problems(GOOD_PRICE, 8900) == []
-    assert price_problems(exclusive, 8900)
-    assert price_problems({**GOOD_PRICE, "currency": "usd"}, 8900)
+    assert price_problems(GOOD_PRICE, 5900) == []
+    assert price_problems(exclusive, 5900)
+    assert price_problems({**GOOD_PRICE, "currency": "usd"}, 5900)
     monkeypatch.setattr(settings, "VAT_MODE", "kleinunternehmer")
     monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", False)
-    assert price_problems(exclusive, 8900) == []
+    assert price_problems(exclusive, 5900) == []
     # Stripe would add VAT the page says is not charged: not on sale.
     monkeypatch.setattr(settings, "STRIPE_AUTOMATIC_TAX", True)
-    assert any("STRIPE_AUTOMATIC_TAX" in p for p in price_problems(exclusive, 8900))
+    assert any("STRIPE_AUTOMATIC_TAX" in p for p in price_problems(exclusive, 5900))
 
 
 @pytest.mark.usefixtures("real_price_check")
@@ -1580,10 +1580,10 @@ def test_price_lookup_error_is_not_cached() -> None:
     from app.services.pass_price_check import pass_price_ok
 
     service = _price_service(PaymentError("down"))
-    assert pass_price_ok(service, "price_x", 8900) is False
+    assert pass_price_ok(service, "price_x", 5900) is False
     service.get_price.side_effect = None
     service.get_price.return_value = GOOD_PRICE
-    assert pass_price_ok(service, "price_x", 8900) is True
+    assert pass_price_ok(service, "price_x", 5900) is True
 
 
 @pytest.mark.parametrize(

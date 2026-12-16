@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next"
 
 import { STATE_COUNT } from "@/common/constants/marketing"
 import { formatPassOffer, PASS_FALLBACK } from "@/common/constants/passes"
-import { passLaunchNote } from "@/common/utils/passCopy"
 import { Appearance } from "@/components/Common/Appearance"
 import { LanguageSwitch } from "@/components/Common/LanguageSwitch"
 import { Logo } from "@/components/Common/Logo"
@@ -32,10 +31,9 @@ const AUTH_LINK_CLASS =
 /** Desktop side panel: the one-liner and what you get, in plain ink. */
 function OutcomePanel() {
   const { t } = useTranslation("auth")
-  // The live price (e.g. the launch offer) once the API answers.
+  // The live price once the API answers.
   const { data } = usePasses()
   const pass = data?.data[0] ?? PASS_FALLBACK
-  const launchNote = passLaunchNote(pass)
   return (
     <aside className="hidden border-r bg-muted/60 px-12 py-10 lg:flex xl:px-16">
       {/* Pinned to the divider, so on wide screens the copy sits near the
@@ -74,7 +72,6 @@ function OutcomePanel() {
               vat_note: PASS_FALLBACK.vat_note,
             }),
           })}
-          {launchNote && ` ${launchNote}`}
         </p>
       </div>
     </aside>

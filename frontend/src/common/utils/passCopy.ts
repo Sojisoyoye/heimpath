@@ -62,7 +62,7 @@ function passDuration(months: number | null | undefined): string {
     : i18next.t("pricing:offer.durationLifetime")
 }
 
-/** Every price mention: "€89 for 12 months, incl. VAT" / "89 € für 12 Monate, inkl. MwSt.". */
+/** Every price mention: "€59 for 12 months, incl. VAT" / "59 € für 12 Monate, inkl. MwSt.". */
 function passOffer(
   pass: Pick<PassResponse, "price_eur_cents" | "duration_months"> & {
     vat_note?: string | null
@@ -72,24 +72,6 @@ function passOffer(
     price: formatPassPrice(pass.price_eur_cents),
     term: passTerm(pass.duration_months),
     vat: passVatNote(pass.vat_note ?? VAT_NOTE),
-  })
-}
-
-/**
- * "Launch price for the first 100 buyers, then €89. 12 left." while the
- * launch offer is active, else null. Deliberately no struck-through regular
- * price and no "save"/"discount" wording: the regular price has not been
- * charged before, so a reduction claim would mislead (PAngV §11, UWG §5).
- */
-function passLaunchNote(
-  pass: Pick<PassResponse, "launch_offer">,
-): string | null {
-  const offer = pass.launch_offer
-  if (!offer?.active) return null
-  return i18next.t("pricing:card.launchOffer", {
-    limit: offer.limit,
-    regular: formatPassPrice(offer.regular_price_eur_cents),
-    remaining: offer.remaining,
   })
 }
 
@@ -117,7 +99,6 @@ function passTagline(tagline: string): string {
 export {
   passDuration,
   passFeature,
-  passLaunchNote,
   passOffer,
   passTagline,
   passTerm,

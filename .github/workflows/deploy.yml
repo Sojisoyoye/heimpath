@@ -92,8 +92,6 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           STRIPE_PASS_PRICE_ID: ${{ vars.STRIPE_PASS_PRICE_ID }}
-          # Launch offer price (unset = no launch offer).
-          STRIPE_LAUNCH_PRICE_ID: ${{ vars.STRIPE_LAUNCH_PRICE_ID }}
           VAT_MODE: ${{ vars.VAT_MODE }}
           STRIPE_AUTOMATIC_TAX: ${{ vars.STRIPE_AUTOMATIC_TAX }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
@@ -103,7 +101,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,STRIPE_LAUNCH_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL,TURNSTILE_SECRET_KEY
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX,LLM_MODEL,TURNSTILE_SECRET_KEY
           script: |
             set -e
             cd /opt/heimpath
@@ -125,8 +123,8 @@ jobs:
               echo "${name} synced to ${ENV_FILE}"
             }
             for key in LLM_API_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
-                       STRIPE_PASS_PRICE_ID STRIPE_LAUNCH_PRICE_ID VAT_MODE \
-                       STRIPE_AUTOMATIC_TAX LLM_MODEL TURNSTILE_SECRET_KEY; do
+                       STRIPE_PASS_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX \
+                       LLM_MODEL TURNSTILE_SECRET_KEY; do
               sync_env "$key"
             done
 
@@ -134,6 +132,9 @@ jobs:
             # app default (a current model) applies. Sonnet 4 was retired on
             # 15 June 2026 and made every listing import fail.
             sed -i -E '/^(LLM_MODEL|ANTHROPIC_MODEL)=claude-sonnet-4-20250514\s*$/d' "${ENV_FILE}"
+            # One €59 price since the launch offer was dropped: a leftover
+            # PASS_PRICE_EUR or launch key would override the code default.
+            sed -i -E '/^(PASS_PRICE_EUR|STRIPE_LAUNCH_PRICE_ID|LAUNCH_OFFER_[A-Z_]*)=/d' "${ENV_FILE}"
 
             PREVIOUS_TAG=$(cat .last-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
@@ -262,7 +263,6 @@ jobs:
           PROD_STRIPE_SECRET_KEY: ${{ secrets.PROD_STRIPE_SECRET_KEY }}
           PROD_STRIPE_WEBHOOK_SECRET: ${{ secrets.PROD_STRIPE_WEBHOOK_SECRET }}
           PROD_STRIPE_PASS_PRICE_ID: ${{ vars.PROD_STRIPE_PASS_PRICE_ID }}
-          PROD_STRIPE_LAUNCH_PRICE_ID: ${{ vars.PROD_STRIPE_LAUNCH_PRICE_ID }}
         run: |
           fail=0
           case "$PROD_STRIPE_SECRET_KEY" in
@@ -279,11 +279,6 @@ jobs:
             price_*) ;;
             "") echo "::error::Variable PROD_STRIPE_PASS_PRICE_ID is not set"; fail=1 ;;
             *) echo "::error::PROD_STRIPE_PASS_PRICE_ID must start with price_"; fail=1 ;;
-          esac
-          # Optional: the launch offer runs only while this is set.
-          case "$PROD_STRIPE_LAUNCH_PRICE_ID" in
-            price_*|"") ;;
-            *) echo "::error::PROD_STRIPE_LAUNCH_PRICE_ID must start with price_"; fail=1 ;;
           esac
           exit "$fail"
 
@@ -335,8 +330,6 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.PROD_STRIPE_SECRET_KEY }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.PROD_STRIPE_WEBHOOK_SECRET }}
           STRIPE_PASS_PRICE_ID: ${{ vars.PROD_STRIPE_PASS_PRICE_ID }}
-          # Launch offer price (unset = no launch offer).
-          STRIPE_LAUNCH_PRICE_ID: ${{ vars.PROD_STRIPE_LAUNCH_PRICE_ID }}
           # Kleinunternehmer (§19 UStG): no VAT charged, so no Stripe Tax.
           # Fixed here so production never falls back to "incl. VAT" wording.
           VAT_MODE: kleinunternehmer
@@ -345,7 +338,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: deploy
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,STRIPE_LAUNCH_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
+          envs: GHCR_TOKEN,GHCR_USER,LLM_API_KEY,TURNSTILE_SECRET_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,STRIPE_PASS_PRICE_ID,VAT_MODE,STRIPE_AUTOMATIC_TAX
           script: |
             set -e
             cd /opt/heimpath
@@ -367,8 +360,8 @@ jobs:
               echo "${name} synced to ${ENV_FILE}"
             }
             for key in LLM_API_KEY TURNSTILE_SECRET_KEY STRIPE_SECRET_KEY \
-                       STRIPE_WEBHOOK_SECRET STRIPE_PASS_PRICE_ID \
-                       STRIPE_LAUNCH_PRICE_ID VAT_MODE STRIPE_AUTOMATIC_TAX; do
+                       STRIPE_WEBHOOK_SECRET STRIPE_PASS_PRICE_ID VAT_MODE \
+                       STRIPE_AUTOMATIC_TAX; do
               sync_env "$key"
             done
 
@@ -382,6 +375,8 @@ jobs:
               cp .env ".env.bak-$(date +%Y%m%d%H%M%S)"
               sed -i '/^GROWTHOS_/d' .env
             fi
+            # One €59 price since the launch offer was dropped (see staging).
+            sed -i -E '/^(PASS_PRICE_EUR|STRIPE_LAUNCH_PRICE_ID|LAUNCH_OFFER_[A-Z_]*)=/d' .env
 
             PREVIOUS_TAG=$(cat .last-prod-deployed-tag 2>/dev/null || echo "")
             CURRENT_TAG="${{ needs.build.outputs.image-tag }}"
