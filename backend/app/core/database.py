@@ -1,6 +1,8 @@
 """Async database configuration for SQLAlchemy."""
 
-from collections.abc import AsyncGenerator
+import asyncio
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from typing import TypeVar
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -39,3 +41,27 @@ async def get_async_db() -> AsyncGenerator[AsyncSession, None]:
             yield session
         finally:
             await session.close()
+
+
+T = TypeVar("T")
+
+
+def run_in_fresh_loop(main: Callable[[], Awaitable[T]]) -> T:
+    """Run ``main()`` with ``asyncio.run()`` for a sync Celery task.
+
+    Each call gets a new event loop, and pooled asyncpg connections belong to
+    the loop that opened them. So this run's connections are closed before
+    its loop ends, and any left from an earlier run (whose loop is already
+    closed and cannot close them) are dropped without closing. Closing those
+    from the new loop logged "RuntimeError: Event loop is closed" on every
+    scheduled task run.
+    """
+
+    async def _wrapped() -> T:
+        await async_engine.dispose(close=False)
+        try:
+            return await main()
+        finally:
+            await async_engine.dispose()
+
+    return asyncio.run(_wrapped())
