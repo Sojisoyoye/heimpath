@@ -20,6 +20,12 @@ import { createUser } from "./utils/privateApi"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, openUserMenu } from "./utils/user"
 
+// Routes that re-fetch the real response can still be running when a test
+// ends; drop them first so the closing page doesn't fail the test.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" })
+})
+
 const ADVANCED_ENABLED =
   process.env.VITE_FEATURE_ADVANCED_CALCULATORS_ENABLED === "true"
 

@@ -21,6 +21,12 @@ import { firstSuperuser, firstSuperuserPassword } from "./config"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
 
+// Routes that re-fetch the real response can still be running when a test
+// ends; drop them first so the closing page doesn't fail the test.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" })
+})
+
 const FRONTEND_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",

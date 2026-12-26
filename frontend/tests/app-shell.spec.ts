@@ -1,5 +1,11 @@
 import { expect, type Page, test } from "@playwright/test"
 
+// Routes that re-fetch the real response can still be running when a test
+// ends; drop them first so the closing page doesn't fail the test.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" })
+})
+
 // Feature flags as built into the app under test (same env as the dev server).
 const FLAG_ON = (name: string, defaultOn = false) => {
   const value = process.env[name]

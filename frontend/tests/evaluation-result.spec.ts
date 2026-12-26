@@ -14,6 +14,12 @@ import { createLapsedUserWithEvaluation } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser } from "./utils/user"
 
+// Routes that re-fetch the real response can still be running when a test
+// ends; drop them first so the closing page doesn't fail the test.
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" })
+})
+
 // Direct API calls below are authenticated by the session cookie, so they
 // need the same CSRF header the app's API client sends.
 test.use({ extraHTTPHeaders: { "X-Requested-With": "XMLHttpRequest" } })
