@@ -6,13 +6,12 @@ destabilising web workers and eliminates duplicate execution in multi-worker
 deployments.
 """
 
-import asyncio
 import logging
 
 import sentry_sdk
 from sqlmodel import Session
 
-from app.core.database import AsyncSessionLocal, async_engine
+from app.core.database import AsyncSessionLocal, run_in_fresh_loop
 from app.core.db import engine
 from app.services.document_retention_service import run_document_retention
 from app.services.document_service import mark_stuck_documents_failed
@@ -73,11 +72,10 @@ def cleanup_stuck_documents_task() -> int:
     """
 
     async def _run() -> int:
-        await async_engine.dispose()
         return await _cleanup_stuck_documents_async()
 
     try:
-        count = asyncio.run(_run())
+        count = run_in_fresh_loop(_run)
         if count:
             logger.info("Stuck document cleanup: marked %d as failed", count)
         return count
@@ -109,11 +107,10 @@ def purge_expired_documents_task() -> int:
     """
 
     async def _run() -> int:
-        await async_engine.dispose()
         return await _purge_expired_documents_async()
 
     try:
-        count = asyncio.run(_run())
+        count = run_in_fresh_loop(_run)
     except Exception as exc:
         sentry_sdk.capture_exception(exc)
         logger.exception("Document retention purge failed")

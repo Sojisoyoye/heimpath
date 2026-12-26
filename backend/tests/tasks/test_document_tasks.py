@@ -3,7 +3,7 @@
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from celery.exceptions import Retry
@@ -23,7 +23,7 @@ class TestProcessDocumentTask:
 
         with (
             patch(
-                "app.tasks.document_tasks.async_engine",
+                "app.core.database.async_engine",
             ) as mock_engine,
             patch(
                 "app.tasks.document_tasks.document_service.process_document",
@@ -37,7 +37,8 @@ class TestProcessDocumentTask:
 
         mock_process.assert_called_once()
         assert mock_process.call_args[1]["document_id"] == document_id
-        mock_engine.dispose.assert_awaited_once()
+        # Old-loop connections dropped first, this run's closed at the end.
+        assert mock_engine.dispose.await_args_list == [call(close=False), call()]
 
     def test_process_document_task_retries_on_exception(self) -> None:
         """Task triggers Celery retry when process_document raises a transient exception."""
@@ -234,7 +235,7 @@ class TestRetryFailedNotifications:
             yield mock_session
 
         with (
-            patch("app.tasks.document_tasks.async_engine") as mock_engine,
+            patch("app.core.database.async_engine") as mock_engine,
             patch(
                 "app.tasks.document_tasks.AsyncSessionLocal",
                 return_value=_factory(),
@@ -245,13 +246,14 @@ class TestRetryFailedNotifications:
             result = retry_failed_notifications.apply()
 
         assert result.get() == 0
-        mock_engine.dispose.assert_awaited_once()
+        # Old-loop connections dropped first, this run's closed at the end.
+        assert mock_engine.dispose.await_args_list == [call(close=False), call()]
         mock_heartbeat.assert_called_once_with("notification_retry")
 
     def test_retry_failed_notifications_records_heartbeat_on_exception(self) -> None:
         """record_job_run fires even when the task raises."""
         with (
-            patch("app.tasks.document_tasks.async_engine") as mock_engine,
+            patch("app.core.database.async_engine") as mock_engine,
             patch(
                 "app.tasks.document_tasks.AsyncSessionLocal",
                 side_effect=RuntimeError("DB down"),

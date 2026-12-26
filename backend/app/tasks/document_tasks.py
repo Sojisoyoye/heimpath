@@ -1,6 +1,5 @@
 """Celery tasks for document processing."""
 
-import asyncio
 import logging
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -9,7 +8,7 @@ import sentry_sdk
 from sqlalchemy import select
 from sqlmodel import Session as SyncSession
 
-from app.core.database import AsyncSessionLocal, async_engine
+from app.core.database import AsyncSessionLocal, run_in_fresh_loop
 from app.core.db import engine as sync_engine
 from app.models.document import Document, DocumentStatus
 from app.models.notification import NotificationType
@@ -41,7 +40,7 @@ _NON_RETRYABLE = (ValueError, TypeError)
 def process_document_task(  # type: ignore[misc]
     self, document_id_str: str, language: str = "en"
 ) -> None:
-    """Run process_document() inside asyncio.run() (Celery workers are sync).
+    """Run process_document() in a fresh event loop (Celery workers are sync).
 
     ``language`` is the language of the AI analyses; tasks queued before it
     existed carry no value and get English.
@@ -52,9 +51,6 @@ def process_document_task(  # type: ignore[misc]
     """
 
     async def _run() -> None:
-        # Dispose stale asyncpg connections from prior asyncio.run() loops
-        # before creating new sessions in the current event loop.
-        await async_engine.dispose()
         await document_service.process_document(
             document_id=uuid.UUID(document_id_str),
             session_factory=AsyncSessionLocal,
@@ -62,7 +58,7 @@ def process_document_task(  # type: ignore[misc]
         )
 
     try:
-        asyncio.run(_run())
+        run_in_fresh_loop(_run)
     except _NON_RETRYABLE as exc:
         # Non-transient errors (bad UUID, programming mistake) — do not retry.
         logger.error("Non-retryable error in process_document_task: %s", exc)
@@ -163,11 +159,10 @@ def retry_failed_notifications() -> int:
     """
 
     async def _run() -> int:
-        await async_engine.dispose()
         return await _retry_failed_notifications_async()
 
     try:
-        return asyncio.run(_run())
+        return run_in_fresh_loop(_run)
     except Exception as exc:
         sentry_sdk.capture_exception(exc)
         logger.exception("Notification retry task failed")

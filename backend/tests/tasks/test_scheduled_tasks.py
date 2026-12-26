@@ -1,7 +1,7 @@
 """Tests for scheduled Celery beat tasks (recurring generation + stuck-doc cleanup)."""
 
 from contextlib import asynccontextmanager
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 from app.services.document_retention_service import PurgeResult
 from app.tasks.scheduled_tasks import (
@@ -99,7 +99,7 @@ class TestCleanupStuckDocumentsTask:
             yield mock_session
 
         with (
-            patch("app.tasks.scheduled_tasks.async_engine") as mock_engine,
+            patch("app.core.database.async_engine") as mock_engine,
             patch(
                 "app.tasks.scheduled_tasks.AsyncSessionLocal",
                 return_value=_factory(),
@@ -115,7 +115,8 @@ class TestCleanupStuckDocumentsTask:
             result = cleanup_stuck_documents_task.apply()
 
         mock_cleanup.assert_awaited_once()
-        mock_engine.dispose.assert_awaited_once()
+        # Old-loop connections dropped first, this run's closed at the end.
+        assert mock_engine.dispose.await_args_list == [call(close=False), call()]
         assert result.get() == 2
 
     def test_records_job_run_even_on_exception(self) -> None:
@@ -197,7 +198,7 @@ class TestPurgeExpiredDocumentsTask:
             yield mock_session
 
         with (
-            patch("app.tasks.scheduled_tasks.async_engine") as mock_engine,
+            patch("app.core.database.async_engine") as mock_engine,
             patch(
                 "app.tasks.scheduled_tasks.AsyncSessionLocal",
                 return_value=_factory(),
@@ -225,7 +226,7 @@ class TestPurgeExpiredDocumentsTask:
             yield  # unreachable — makes this a valid async generator
 
         with (
-            patch("app.tasks.scheduled_tasks.async_engine") as mock_engine,
+            patch("app.core.database.async_engine") as mock_engine,
             patch(
                 "app.tasks.scheduled_tasks.AsyncSessionLocal",
                 return_value=_failing_factory(),

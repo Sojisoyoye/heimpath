@@ -12,7 +12,8 @@
     "rollup": "^4.59.0",
     "picomatch": ">=4.0.4",
     "defu": ">=6.1.5",
-    "esbuild": ">=0.28.1"
+    "esbuild": ">=0.28.1",
+    "es-toolkit": "^1.53.1"
   },
   "scripts": {
     "dev": "bun run --filter frontend dev",

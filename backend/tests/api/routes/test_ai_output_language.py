@@ -157,7 +157,7 @@ def test_document_task_forwards_language() -> None:
     from app.tasks.document_tasks import process_document_task
 
     with (
-        patch("app.tasks.document_tasks.async_engine") as engine,
+        patch("app.core.database.async_engine") as engine,
         patch(
             "app.tasks.document_tasks.document_service.process_document",
             new=AsyncMock(return_value=None),
