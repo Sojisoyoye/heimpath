@@ -60,3 +60,9 @@ PYSEC-2026-4341  # pillow, fixed in 13.0.0
 PYSEC-2026-4342  # pillow, fixed in 13.0.0
 PYSEC-2026-4343  # pillow, fixed in 13.0.0
 PYSEC-2026-4363  # pillow, fixed in 13.0.0
+
+# Pillow 12.3.0, no fixed release listed yet (GHSA-rr9w-vmjp-9cg9): ImageMath
+# integer divide/modulo of INT32_MIN by -1 crashes the process; the INT32_MIN
+# pixel needs a crafted mode-I TIFF. Not reachable: the app never calls
+# ImageMath, and avatar uploads open only JPEG, PNG and WebP.
+CVE-2026-137940  # pillow ImageMath divide overflow
